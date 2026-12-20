@@ -19,35 +19,44 @@ struct Cli {
 #[derive(Subcommand)]
 #[allow(clippy::large_enum_variant, reason = "parsed once, at start")]
 enum Command {
-    /// Build a module from a folder of USFM files, one book per file, or from a SWORD module.
+    /// Build a module from a folder of USFM files, one book per file, from a SWORD module, or
+    /// from an e-Sword Bible.
     BuildModule {
         /// Folder holding the USFM files.
-        #[arg(long, required_unless_present = "sword", conflicts_with = "sword")]
+        #[arg(
+            long,
+            required_unless_present_any = ["sword", "esword"],
+            conflicts_with_all = ["sword", "esword"]
+        )]
         usfm: Option<PathBuf>,
         /// An unpacked SWORD Bible module: the folder holding `mods.d` and `modules`.
-        #[arg(long)]
+        #[arg(long, conflicts_with = "esword")]
         sword: Option<PathBuf>,
-        /// Book names to use with --sword, one `CODE<tab>Name` a line.
-        #[arg(long, requires = "sword")]
+        /// An e-Sword Bible: a `.bblx` or `.bbli` file. The id, name, abbreviation and language
+        /// default to what the file says.
+        #[arg(long)]
+        esword: Option<PathBuf>,
+        /// Book names to use with --sword or --esword, one `CODE<tab>Name` a line.
+        #[arg(long, conflicts_with = "usfm")]
         book_names: Option<PathBuf>,
         /// Where to write the module.
         #[arg(long)]
         out: PathBuf,
         /// Short identifier, such as "kjv".
         #[arg(long)]
-        id: String,
+        id: Option<String>,
         /// Full name, such as "King James Version".
         #[arg(long)]
-        name: String,
+        name: Option<String>,
         /// Abbreviation, such as "KJV".
         #[arg(long)]
-        abbreviation: String,
+        abbreviation: Option<String>,
         /// Language of the text as a BCP 47 tag, such as "en".
         #[arg(long)]
-        language: String,
+        language: Option<String>,
         /// Licence the text is distributed under.
         #[arg(long)]
-        license: String,
+        license: Option<String>,
         /// Where the text came from.
         #[arg(long)]
         source: Option<String>,
@@ -78,28 +87,66 @@ enum Command {
     },
 }
 
-/// Builds a module from USFM files or from a SWORD module, whichever was given.
+/// Where the text of a new module comes from.
+enum Source {
+    Usfm(PathBuf),
+    Sword(PathBuf),
+    Esword(PathBuf),
+}
+
+/// Builds a module from USFM files, a SWORD module or an e-Sword Bible, whichever was given.
 fn import(
-    usfm: Option<PathBuf>,
-    sword: Option<PathBuf>,
+    source: &Source,
     book_names: Option<&std::path::Path>,
     out: &std::path::Path,
     info: &ModuleInfo,
 ) -> Result<bible_import::Summary> {
-    match (usfm, sword) {
-        (Some(usfm), _) => bible_import::import_usfm_dir(&usfm, out, info)
-            .with_context(|| format!("could not build a module from {}", usfm.display())),
-        (None, Some(sword)) => {
-            let names = match book_names {
-                Some(path) => bible_import::read_names(path)
-                    .with_context(|| format!("could not read {}", path.display()))?,
-                None => bible_import::Names::new(),
-            };
-            bible_import::import_sword(&sword, out, info, &names)
-                .with_context(|| format!("could not build a module from {}", sword.display()))
-        }
-        (None, None) => anyhow::bail!("say where the text is, with --usfm or --sword"),
-    }
+    let names = match book_names {
+        Some(path) => bible_import::read_names(path)
+            .with_context(|| format!("could not read {}", path.display()))?,
+        None => bible_import::Names::new(),
+    };
+    let (path, built) = match source {
+        Source::Usfm(path) => (path, bible_import::import_usfm_dir(path, out, info)),
+        Source::Sword(path) => (path, bible_import::import_sword(path, out, info, &names)),
+        Source::Esword(path) => (path, bible_import::import_esword(path, out, info, &names)),
+    };
+    built.with_context(|| format!("could not build a module from {}", path.display()))
+}
+
+/// The module's description: the flags given, and for an e-Sword Bible what the file says
+/// where a flag is not given.
+#[allow(clippy::too_many_arguments, reason = "one argument per flag")]
+fn describe(
+    source: &Source,
+    id: Option<String>,
+    name: Option<String>,
+    abbreviation: Option<String>,
+    language: Option<String>,
+    license: Option<String>,
+    source_note: Option<String>,
+) -> Result<ModuleInfo> {
+    let stated = match source {
+        Source::Esword(path) => Some(
+            bible_import::esword::read_details(path)
+                .with_context(|| format!("could not read {}", path.display()))?
+                .info(),
+        ),
+        Source::Usfm(_) | Source::Sword(_) => None,
+    };
+    let pick = |given: Option<String>, from: fn(ModuleInfo) -> String, flag: &str| {
+        given
+            .or_else(|| stated.clone().map(from))
+            .with_context(|| format!("say --{flag}"))
+    };
+    Ok(ModuleInfo {
+        id: pick(id, |info| info.id, "id")?,
+        name: pick(name, |info| info.name, "name")?,
+        abbreviation: pick(abbreviation, |info| info.abbreviation, "abbreviation")?,
+        language: pick(language, |info| info.language, "language")?,
+        license: pick(license, |info| info.license, "license")?,
+        source: source_note.or_else(|| stated.clone().and_then(|info| info.source)),
+    })
 }
 
 fn main() -> Result<()> {
@@ -107,6 +154,7 @@ fn main() -> Result<()> {
         Command::BuildModule {
             usfm,
             sword,
+            esword,
             book_names,
             out,
             id,
@@ -116,15 +164,16 @@ fn main() -> Result<()> {
             license,
             source,
         } => {
-            let info = ModuleInfo {
-                id,
-                name,
-                abbreviation,
-                language,
-                license,
-                source,
+            let from = match (usfm, sword, esword) {
+                (Some(path), _, _) => Source::Usfm(path),
+                (None, Some(path), _) => Source::Sword(path),
+                (None, None, Some(path)) => Source::Esword(path),
+                (None, None, None) => {
+                    anyhow::bail!("say where the text is, with --usfm, --sword or --esword")
+                }
             };
-            let summary = import(usfm, sword, book_names.as_deref(), &out, &info)?;
+            let info = describe(&from, id, name, abbreviation, language, license, source)?;
+            let summary = import(&from, book_names.as_deref(), &out, &info)?;
             println!(
                 "Wrote {}: {} books, {} verses.",
                 out.display(),
@@ -132,7 +181,7 @@ fn main() -> Result<()> {
                 summary.verses
             );
             if !summary.skipped.is_empty() {
-                println!("Left out (not Bible books): {}", summary.skipped.join(", "));
+                println!("Left out: {}", summary.skipped.join(", "));
             }
         }
         Command::Info { module } => {

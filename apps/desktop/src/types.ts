@@ -9,6 +9,11 @@ export interface ModuleInfo {
   language: string;
   license: string;
   source: string | null;
+  /**
+   * The reader added it from a file, so it can be removed. Set by `list_modules` only
+   * (apps/desktop/src-tauri/src/lib.rs).
+   */
+  added?: boolean;
 }
 
 export type BookGroup = "old_testament" | "new_testament" | "deuterocanon";
