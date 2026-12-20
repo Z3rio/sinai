@@ -19,6 +19,7 @@ import {
   useState,
 } from "react";
 import { useAppearance } from "../appearance";
+import { useChapterAbout } from "../chapterAbout";
 import { glide, topWithin, useKeyboardScroll } from "../motion";
 import { bookName, neighbours } from "../navigation";
 import { useNotes } from "../notes";
@@ -32,6 +33,7 @@ import { registerCommand } from "../workspace/registry";
 import { linkScroller } from "../workspace/scrolling";
 import { measureOf } from "../workspace/width";
 import { AppearanceMenu } from "./AppearanceMenu";
+import { ChapterAbout } from "./ChapterAbout";
 import { ChapterText, type Markup } from "./ChapterText";
 import { PaneRoot } from "./PaneRoot";
 import { firstVerseInView, ReadAloudBar, ReadAloudButton, useReadAloud } from "./ReadAloud";
@@ -70,6 +72,10 @@ export function Reader({
   const name = bookName(books, location.book);
   const place = `${location.book} ${location.chapter}`;
   const { previous, next } = neighbours(books, location);
+  // What is said about the chapter above its first verse. The text waits the moment it takes to
+  // find, so a verse jumped to is placed with the block already above it.
+  const about = useChapterAbout(location.book, location.chapter, info.language);
+  const ready = reading.status === "ready" && about !== undefined;
   const defaultLayout = useAppearance((state) => state.layout);
   const layout = tab?.layout ?? defaultLayout;
   const loadNotes = useNotes((state) => state.loadChapter);
@@ -156,7 +162,7 @@ export function Reader({
   // just opened, so it is drawn already in place, and with a glide in one already being read.
   const shown = useRef<string | null>(null);
   useLayoutEffect(() => {
-    if (reading.status !== "ready") return;
+    if (!ready) return;
     const wasShown = shown.current === place;
     shown.current = place;
     const box = scroller.current;
@@ -166,7 +172,7 @@ export function Reader({
     const top = Math.max(0, topWithin(verse, box) - Math.max(96, box.clientHeight * 0.22));
     if (wasShown) glide(box, top);
     else box.scrollTop = top;
-  }, [reading.status, place, focus]);
+  }, [ready, place, focus]);
 
   useKeyboardScroll(scroller, leading);
 
@@ -263,8 +269,15 @@ export function Reader({
               </p>
               <p className="mt-1">{reading.message}</p>
             </div>
-          ) : (
+          ) : !ready ? null : (
             <div key={`text ${place}`} className="chapter-enter-late">
+              {about == null ? null : (
+                <ChapterAbout
+                  about={about}
+                  chapter={{ book: location.book, chapter: location.chapter }}
+                  onGo={(at) => void goTo(at)}
+                />
+              )}
               <ChapterText
                 verses={reading.chapter.verses}
                 layout={layout}
@@ -275,7 +288,7 @@ export function Reader({
             </div>
           )}
 
-          {reading.status !== "ready" ? null : (
+          {!ready ? null : (
             <ChapterEnd
               key={`end ${place}`}
               here={location}

@@ -8,7 +8,7 @@ mod voices;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, RwLock};
 
-use bible_core::module::{Commentary, Kind, Module, ModuleInfo, kind_of};
+use bible_core::module::{Commentary, Guide, Guides, Kind, Module, ModuleInfo, kind_of};
 use bible_core::notes::Notebook;
 use bible_core::search::SearchIndex;
 use bible_core::study::Study;
@@ -373,12 +373,62 @@ impl Commentaries {
     }
 }
 
+/// The guides to the chapters the app has, one module a language, in the order of their file
+/// names. One that does not open is left out.
+struct ChapterGuides(Vec<(ModuleInfo, Mutex<Guides>)>);
+
+/// The language every guide falls back to.
+const GUIDE_FALLBACK: &str = "en";
+
+impl ChapterGuides {
+    fn open(folder: &Path) -> Self {
+        let opened = module_files(folder)
+            .iter()
+            .filter(|path| matches!(kind_of(path), Ok(Kind::Guide)))
+            .filter_map(|path| Guides::open(path).ok())
+            .map(|guides| (guides.info().clone(), Mutex::new(guides)))
+            .collect();
+        Self(opened)
+    }
+
+    /// The guide to a chapter in `language` (a BCP 47 tag; only its language counts, so `sv-FI`
+    /// is Swedish), or in English when there is none in that language. With it, the guide
+    /// module it comes from.
+    fn find(
+        &self,
+        book: &str,
+        chapter: u16,
+        language: &str,
+    ) -> Result<Option<(ModuleInfo, Guide)>, String> {
+        let wanted = language
+            .split(['-', '_'])
+            .next()
+            .unwrap_or_default()
+            .to_ascii_lowercase();
+        for language in [wanted.as_str(), GUIDE_FALLBACK] {
+            for (info, guides) in self.0.iter().filter(|(info, _)| info.language == language) {
+                let guides = guides
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner);
+                if let Some(guide) = guides
+                    .chapter(book, chapter)
+                    .map_err(|error| error.to_string())?
+                {
+                    return Ok(Some((info.clone(), guide)));
+                }
+            }
+        }
+        Ok(None)
+    }
+}
+
 #[allow(
     clippy::needless_pass_by_value,
     reason = "Tauri hands managed state to commands by value"
 )]
 mod commands {
-    use bible_core::module::{Book, Chapter, Entry, ModuleInfo};
+    use bible_core::content::Node;
+    use bible_core::module::{Book, Chapter, Entry, ModuleInfo, OutlinePart};
     use bible_core::notes::{
         ChapterMarks, Colour, Favourite, FollowedPlan, Highlight, Note, NoteDraft, ReadChapter,
     };
@@ -391,7 +441,7 @@ mod commands {
     use bible_core::sync::{Report, Setup, SyncKey};
 
     use super::sync::{Http, Syncing, address, check};
-    use super::{Commentaries, Library, Notes, PeoplePlaces, now, warm_index};
+    use super::{ChapterGuides, Commentaries, Library, Notes, PeoplePlaces, now, warm_index};
 
     /// A translation as the menu lists it.
     #[derive(Serialize)]
@@ -400,6 +450,28 @@ mod commands {
         info: ModuleInfo,
         /// The reader added it from a file, so it can be removed.
         added: bool,
+    }
+
+    /// The guide to a chapter, as the reader is shown it.
+    #[derive(Serialize)]
+    pub struct ChapterGuide {
+        /// The language it is written in.
+        language: String,
+        /// The guide module's name.
+        name: String,
+        /// Where the guide comes from, such as "Written for Sinai".
+        source: Option<String>,
+        /// What it says.
+        nodes: Vec<Node>,
+    }
+
+    /// A commentary's outline of a chapter.
+    #[derive(Serialize)]
+    pub struct ChapterOutline {
+        /// The commentary's name, to credit it.
+        name: String,
+        /// The parts of the chapter.
+        parts: Vec<OutlinePart>,
     }
 
     /// Whether the notebook syncs, and how it stands.
@@ -742,6 +814,44 @@ mod commands {
             .map_err(|error| error.to_string())
     }
 
+    /// A commentary's short outline of a chapter, from its introduction to the chapter, with the
+    /// commentary's name, when it has one. Verses are numbered as the KJV numbers them.
+    #[tauri::command]
+    pub fn commentary_outline(
+        commentaries: State<'_, Commentaries>,
+        id: &str,
+        book: &str,
+        chapter: u16,
+    ) -> Result<Option<ChapterOutline>, String> {
+        let commentary = commentaries.get(id)?;
+        let parts = commentary
+            .outline(book, chapter)
+            .map_err(|error| error.to_string())?;
+        Ok(parts.map(|parts| ChapterOutline {
+            name: commentary.info().name.clone(),
+            parts,
+        }))
+    }
+
+    /// The guide to a chapter in the language of the translation being read, or in English when
+    /// there is none in that language; none when no guide has been written to the chapter.
+    #[tauri::command]
+    pub fn chapter_guide(
+        guides: State<'_, ChapterGuides>,
+        book: &str,
+        chapter: u16,
+        language: &str,
+    ) -> Result<Option<ChapterGuide>, String> {
+        Ok(guides
+            .find(book, chapter, language)?
+            .map(|(info, guide)| ChapterGuide {
+                language: info.language,
+                name: info.name,
+                source: info.source,
+                nodes: guide.nodes,
+            }))
+    }
+
     /// The people and places a chapter names, verse by verse, in the King James Version's
     /// numbering.
     #[tauri::command]
@@ -844,6 +954,10 @@ pub fn run() {
                 |_| Commentaries(Vec::new()),
                 |folder| Commentaries::open(folder),
             ));
+            app.manage(folder.as_ref().map_or_else(
+                |_| ChapterGuides(Vec::new()),
+                |folder| ChapterGuides::open(folder),
+            ));
             app.manage(match &folder {
                 Ok(folder) => PeoplePlaces::open(&folder.join(PEOPLE_PLACES_FILE)),
                 Err(error) => PeoplePlaces(Err(error.to_string())),
@@ -881,6 +995,8 @@ pub fn run() {
             commands::list_commentaries,
             commands::commentary_chapter,
             commands::commentary_verse,
+            commands::commentary_outline,
+            commands::chapter_guide,
             commands::chapter_names,
             commands::person_or_place,
             commands::places_on_map,
@@ -1083,6 +1199,47 @@ mod tests {
             .unwrap();
         assert_eq!(on_genesis.len(), 1);
         assert!(commentaries.get("kjv").is_err());
+    }
+
+    #[test]
+    fn a_chapter_guide_follows_the_language_and_falls_back_to_english() {
+        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/modules");
+        let guides = ChapterGuides::open(&folder);
+        let languages: Vec<&str> = guides
+            .0
+            .iter()
+            .map(|(info, _)| info.language.as_str())
+            .collect();
+        assert_eq!(languages, ["en", "sv"]);
+
+        let language = |book: &str, chapter: u16, wanted: &str| {
+            guides
+                .find(book, chapter, wanted)
+                .unwrap()
+                .map(|(info, _)| info.language)
+        };
+        // Every chapter of Mark has a guide, in English and in Swedish.
+        for chapter in 1..=16 {
+            assert_eq!(language("MRK", chapter, "en").as_deref(), Some("en"));
+            assert_eq!(language("MRK", chapter, "sv").as_deref(), Some("sv"));
+        }
+        assert_eq!(language("MRK", 1, "sv-FI").as_deref(), Some("sv"));
+        assert_eq!(language("MRK", 1, "de").as_deref(), Some("en"));
+        assert_eq!(language("MRK", 17, "en"), None);
+        assert_eq!(language("JHN", 3, "sv"), None);
+
+        // Guides are not offered as translations or commentaries.
+        let library = Library::open(&folder, None);
+        assert!(
+            library
+                .modules()
+                .unwrap()
+                .iter()
+                .all(|open| !open.info.id.starts_with("guide"))
+        );
+        let commentaries = Commentaries::open(&folder);
+        let outline = commentaries.get("mhcc").unwrap().outline("MRK", 5).unwrap();
+        assert_eq!(outline.map(|parts| parts.len()), Some(3));
     }
 
     #[test]

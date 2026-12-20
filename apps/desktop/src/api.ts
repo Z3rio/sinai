@@ -2,7 +2,9 @@ import { Channel, invoke } from "@tauri-apps/api/core";
 import type {
   Book,
   Chapter,
+  ChapterGuide,
   ChapterNotes,
+  ChapterOutline,
   Colour,
   CommentaryEntry,
   DownloadProgress,
@@ -112,6 +114,27 @@ export function commentaryVerse(
   verse: number,
 ): Promise<CommentaryEntry[]> {
   return invoke<CommentaryEntry[]>("commentary_verse", { id, book, chapter, verse });
+}
+
+/**
+ * The guide to a chapter in `language` (the translation's), or in English when there is none in
+ * it; null when no guide has been written to the chapter.
+ */
+export function chapterGuide(
+  book: string,
+  chapter: number,
+  language: string,
+): Promise<ChapterGuide | null> {
+  return invoke<ChapterGuide | null>("chapter_guide", { book, chapter, language });
+}
+
+/** A commentary's short outline of a chapter, when its introduction to the chapter is one. */
+export function commentaryOutline(
+  id: string,
+  book: string,
+  chapter: number,
+): Promise<ChapterOutline | null> {
+  return invoke<ChapterOutline | null>("commentary_outline", { id, book, chapter });
 }
 
 /** The people and places a chapter names, verse by verse, in the King James Version's numbering. */
