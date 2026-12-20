@@ -426,6 +426,7 @@ fn drop_restated_range(nodes: &mut Vec<Node>, first: u16, last: u16) {
 /// at the start or end of a paragraph or twice in a row, and no paragraph break that starts
 /// nothing (at the start or end, twice, or next to a heading).
 fn settle(nodes: Vec<Node>) -> Vec<Node> {
+    let nodes = unbold_runaway(nodes);
     let mut out: Vec<Node> = Vec::new();
     for node in nodes {
         match node {
@@ -473,6 +474,40 @@ fn settle(nodes: Vec<Node>) -> Vec<Node> {
         trim_end(&mut out);
     }
     out
+}
+
+/// Takes the bold off a paragraph that is mostly bold. A commentary sets in bold only the words
+/// it explains, a short phrase before the explanation; a long paragraph in bold is a `<hi>`
+/// that the source never closed (76 entries of JFB, its introduction to Mark among them).
+fn unbold_runaway(mut nodes: Vec<Node>) -> Vec<Node> {
+    /// Shorter paragraphs are left as they are: a phrase explained may stand alone.
+    const LONG: usize = 200;
+    let mut start = 0;
+    while start < nodes.len() {
+        let end = nodes[start..]
+            .iter()
+            .position(|node| matches!(node, Node::Break(_) | Node::Heading(_)))
+            .map_or(nodes.len(), |at| start + at);
+        let (mut all, mut bold) = (0, 0);
+        for node in &nodes[start..end] {
+            if let Node::Text(run) = node {
+                let length = run.text.chars().count();
+                all += length;
+                if run.marks.contains(&Mark::Bold) {
+                    bold += length;
+                }
+            }
+        }
+        if all > LONG && bold * 5 > all * 3 {
+            for node in &mut nodes[start..end] {
+                if let Node::Text(run) = node {
+                    run.marks.retain(|mark| *mark != Mark::Bold);
+                }
+            }
+        }
+        start = end + 1;
+    }
+    nodes
 }
 
 /// Takes the space off the end of the text that ends the nodes so far.
@@ -556,6 +591,25 @@ mod tests {
     fn converted(osis: &str) -> (Vec<Node>, BTreeMap<String, usize>) {
         let mut dropped = BTreeMap::new();
         (settle(convert(osis, 2, &mut dropped)), dropped)
+    }
+
+    #[test]
+    fn a_paragraph_left_in_bold_by_the_source_is_set_plain() {
+        let long = "But no reason whatever is assigned for this opinion. ".repeat(5);
+        let (nodes, _) = converted(&format!(
+            "<div sID=\"a\" type=\"x-p\"/><hi type=\"bold\">{long}</hi>\
+             <div eID=\"a\" type=\"x-p\"/><div sID=\"b\" type=\"x-p\"/>\
+             <hi type=\"bold\">1. the heavens--</hi>as in the beginning.<div eID=\"b\" type=\"x-p\"/>"
+        ));
+        assert_eq!(
+            nodes,
+            [
+                Node::text(long.trim_end()),
+                Node::paragraph(),
+                bold("1. the heavens--"),
+                Node::text("as in the beginning."),
+            ]
+        );
     }
 
     #[test]
