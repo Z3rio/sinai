@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import { jump } from "../jump";
+import { scrollBehaviour } from "../motion";
 import { bookName } from "../navigation";
 import { type Editing, useNotes } from "../notes";
 import { sectionOf } from "../sections";
@@ -293,7 +294,7 @@ function NoteCard({ note, books, short }: { note: Note; books: readonly Book[]; 
 
   useEffect(() => {
     if (spotlight !== null)
-      card.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+      card.current?.scrollIntoView?.({ block: "nearest", behavior: scrollBehaviour() });
   }, [spotlight]);
 
   const { passage } = note;

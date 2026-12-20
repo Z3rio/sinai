@@ -42,6 +42,11 @@ export interface Markup {
   onNote: (id: string) => void;
 }
 
+/** Verses jumped to, to mark. A new `key` is a new jump, which marks them afresh. */
+export interface Focus extends VerseRange {
+  key?: number;
+}
+
 const NO_MARKUP: Markup = {
   highlights: {},
   selected: null,
@@ -57,7 +62,7 @@ interface Context {
   verseOf: ReadonlyMap<Inline | VerseBlock, number>;
   /** The last piece of each verse's text, after which a note marker goes. */
   lastOf: ReadonlyMap<number, Inline>;
-  focus: VerseRange | null;
+  focus: Focus | null;
   markup: Markup;
   /** Laid out in paragraphs, where each piece of text carries its verse's marks itself. */
   paragraphs: boolean;
@@ -72,9 +77,11 @@ const inRange = (range: VerseRange | null, verse: number | undefined) =>
 /** The data attributes that mark a verse, or a piece of one, for the stylesheet. */
 function verseAttributes(context: Context, verse: number | undefined) {
   const colour = verse === undefined ? undefined : context.markup.highlights[verse];
+  // Every other jump is marked "again", which starts the mark afresh even on the same verse.
+  const again = (context.focus?.key ?? 0) % 2 === 1;
   return {
     "data-v": verse,
-    "data-focus": inRange(context.focus, verse) ? "" : undefined,
+    "data-focus": inRange(context.focus, verse) ? (again ? "again" : "") : undefined,
     "data-selected": inRange(context.markup.selected, verse) ? "" : undefined,
     "data-highlight": colour,
     "data-favourite":
@@ -90,7 +97,7 @@ export function ChapterText({
 }: {
   verses: readonly Verse[];
   layout?: TextLayout;
-  focus?: VerseRange | null;
+  focus?: Focus | null;
   markup?: Markup;
 }) {
   const page = useMemo(

@@ -154,6 +154,12 @@
     overflow: hidden;
   }
 
+  /* The window itself never bounces on a phone: only the text, the lists and the notes scroll. */
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+
   body {
     background: var(--ground);
     color: var(--ink);
@@ -248,6 +254,7 @@
   min-height: 0;
   padding: 4px 8px 24px;
   overflow-y: auto;
+  overscroll-behavior-y: contain;
   mask-image: linear-gradient(to bottom, transparent, black 10px);
 }
 
@@ -632,6 +639,7 @@ button.note-place:hover {
 /* Books slip out of sight under the search field instead of being cut off by it. */
 .book-list,
 .result-list {
+  overscroll-behavior-y: contain;
   scroll-padding-block: 16px;
   mask-image: linear-gradient(to bottom, transparent, black 14px);
 }
@@ -716,11 +724,16 @@ button.note-place:hover {
   border-bottom-color: var(--line);
 }
 
+/*
+ * The text scrolls under the bar. On a phone it runs on with momentum and gives at its ends by
+ * itself, without handing the pull on to the window and dragging the bar with it.
+ */
 .scroller {
   position: relative;
   flex: 1;
   overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior-y: contain;
   scrollbar-gutter: stable both-edges;
   container: reading / inline-size;
 }
@@ -883,6 +896,21 @@ button.note-place:hover {
   }
 }
 
+/*
+ * Going to another page or chapter, the old one gives way in a short crossfade (motion.ts
+ * starts it where the web view has view transitions). The new page then settles in as above.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: var(--ease-out);
+}
+
+/* A press during the fade reaches the new page, so a quick second Next is not lost. */
+::view-transition {
+  pointer-events: none;
+}
+
 .reveal {
   animation: reveal 220ms var(--ease-out) both;
 }
@@ -948,5 +976,11 @@ button.note-place:hover {
 
   .glow {
     transition: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
   }
 }

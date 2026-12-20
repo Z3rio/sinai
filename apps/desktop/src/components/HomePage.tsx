@@ -1,6 +1,7 @@
 import { ArrowRight, NotebookPen, Star } from "lucide-react";
-import { type CSSProperties, useEffect, useMemo, useState } from "react";
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { excerptKey, useExcerpts } from "../excerpts";
+import { useKeyboardScroll } from "../motion";
 import { bookName, neighbours } from "../navigation";
 import { useNotes } from "../notes";
 import { type FavouritePassage, favouritePassages, localDate, progressOf } from "../progress";
@@ -41,6 +42,8 @@ export function HomePage({ info, books }: { info: ModuleInfo; books: readonly Bo
   const loadAll = useNotes((state) => state.loadAll);
   const [now] = useState(() => Date.now());
   const [scrolled, setScrolled] = useState(false);
+  const scroller = useRef<HTMLDivElement>(null);
+  useKeyboardScroll(scroller);
 
   useEffect(() => {
     void loadProgress();
@@ -57,6 +60,7 @@ export function HomePage({ info, books }: { info: ModuleInfo; books: readonly Bo
       </PageBar>
       <div className="glow" aria-hidden="true" />
       <div
+        ref={scroller}
         className="scroller"
         onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 8)}
       >

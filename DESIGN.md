@@ -532,12 +532,24 @@ radius. The command key is written the platform's way (Ctrl or the Command symbo
 - Section change recolours the window over 700ms; the sidebar slides over 360ms.
 - Small things: menus and cards pop in 180ms, lists reveal in 220ms, the scrim fades in 200ms,
   loading text waits 250ms before it appears.
+- Going to another page or chapter (home, a book's page, the text), the old one crossfades into
+  the new over 200ms, a view transition of the whole window, and the new one then settles in as
+  above. Where the web view has no view transitions (older WKWebView) it changes at once. The
+  fade lives in the store's navigation (`motion.ts`), so every way of moving gets it.
 - A verse jumped to lights up in the soft accent (a rounded panel in verse-by-verse layout, a
   highlighter behind the text in paragraphs), holds, and fades over 3.2s. Its number keeps the
-  full accent. A range reads as one panel.
-- Under reduced motion, the slide, the recolour, all entrance animations, the wash's fade and
-  the end-of-chapter arrow's nudge are switched off. A verse jumped to stays marked instead of
-  fading.
+  full accent. A range reads as one panel. In the chapter being read the text glides to it (the
+  web view's own smooth scroll); in another chapter the text is placed at the verse before it
+  is first drawn, and never scrolls there from the top.
+- The keys glide the text: Space and Shift+Space, Page Up and Down, the arrows (40px) and Home
+  and End, wherever the focus is on the page, but not in a field, the book list, the notes or a
+  menu. A screen's step leaves 48px of the last one in sight below the bar. A key pressed again
+  mid-glide goes on from where the glide was going.
+- On a phone the text, the lists and the notes scroll with momentum and give at their own ends;
+  the window itself, and the bar with it, never bounces.
+- Under reduced motion, the slide, the recolour, all entrance animations, the crossfade between
+  pages, every glide, the wash's fade and the end-of-chapter arrow's nudge are switched off. A
+  verse jumped to stays marked instead of fading.
 
 ## Do's and Don'ts
 
