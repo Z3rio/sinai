@@ -26,6 +26,12 @@
     overflow: hidden;
   }
 
+  /* Sideways swipes are the app's own (gestures.ts); up, down and pinching stay the browser's. */
+  .shell,
+  .shell * {
+    touch-action: pan-y pinch-zoom;
+  }
+
   /* The page runs edge to edge in both looks: margins round a card waste a phone's width. */
   .pane,
   :root[data-look="inset"] .pane,
