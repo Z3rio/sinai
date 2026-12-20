@@ -4,6 +4,7 @@ import "@fontsource-variable/literata/opsz-italic.css";
 import "./styles/app.css";
 import "./styles/reading.css";
 import "./styles/pages.css";
+import "./styles/commentary.css";
 import "./styles/window.css";
 import "./styles/workspace.css";
 // Last: a phone or narrow window overrides the rest.

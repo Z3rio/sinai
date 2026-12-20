@@ -45,6 +45,9 @@ pub struct Text {
     /// How the text should be set apart.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub marks: Vec<Mark>,
+    /// The passage this text refers to, for a reference that goes there, as in a commentary.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reference: Option<Reference>,
 }
 
 /// A way a run of text is set apart from its surroundings.
@@ -59,6 +62,69 @@ pub enum Mark {
     WordsOfJesus,
     /// Words left in their original language, such as "Eli, Eli, lama sabachthani".
     Foreign,
+    /// Printed in italics for emphasis or as a title, as in a commentary.
+    Italic,
+    /// Printed in bold, as a commentary prints the words it is about to explain.
+    Bold,
+}
+
+/// A passage of the Bible: from one verse to another, in one book.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Reference {
+    /// The USFM book code.
+    pub book: String,
+    /// The chapter of the first verse.
+    pub chapter: u16,
+    /// The first verse.
+    pub verse: u16,
+    /// The chapter of the last verse.
+    pub end_chapter: u16,
+    /// The last verse. The same as `verse` for a single verse.
+    pub end_verse: u16,
+}
+
+impl std::fmt::Display for Reference {
+    /// `GEN 1:3`, `GEN 1:3-5` or `GEN 1:31-2:3`, the form a module stores.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} {}:{}", self.book, self.chapter, self.verse)?;
+        if self.end_chapter != self.chapter {
+            write!(f, "-{}:{}", self.end_chapter, self.end_verse)
+        } else if self.end_verse != self.verse {
+            write!(f, "-{}", self.end_verse)
+        } else {
+            Ok(())
+        }
+    }
+}
+
+impl std::str::FromStr for Reference {
+    type Err = String;
+
+    /// Reads the form [`Reference`] is displayed in.
+    fn from_str(text: &str) -> Result<Self, String> {
+        let wrong = || format!("{text:?} is not a reference such as GEN 1:3-5");
+        let (book, place) = text.split_once(' ').ok_or_else(wrong)?;
+        let (first, last) = place.split_once('-').unwrap_or((place, ""));
+        let (chapter, verse) = first.split_once(':').ok_or_else(wrong)?;
+        let number = |digits: &str| digits.parse::<u16>().map_err(|_| wrong());
+        let (chapter, verse) = (number(chapter)?, number(verse)?);
+        let (end_chapter, end_verse) = match last.split_once(':') {
+            _ if last.is_empty() => (chapter, verse),
+            Some((end_chapter, end_verse)) => (number(end_chapter)?, number(end_verse)?),
+            None => (chapter, number(last)?),
+        };
+        if book.is_empty() || (end_chapter, end_verse) < (chapter, verse) {
+            return Err(wrong());
+        }
+        Ok(Self {
+            book: book.to_owned(),
+            chapter,
+            verse,
+            end_chapter,
+            end_verse,
+        })
+    }
 }
 
 /// A change of layout.
@@ -165,13 +231,13 @@ mod tests {
             Node::Text(Text {
                 text: "In".into(),
                 strong: vec!["G1722".into()],
-                marks: vec![],
+                ..Text::default()
             }),
             Node::text(" the beginning "),
             Node::Text(Text {
                 text: "was".into(),
-                strong: vec![],
                 marks: vec![Mark::Added],
+                ..Text::default()
             }),
             Node::Note(Note {
                 note: "Or, the Word.".into(),
@@ -218,6 +284,42 @@ mod tests {
     #[test]
     fn plain_text_keeps_words_and_drops_apparatus() {
         assert_eq!(plain_text(&sample()), "In the beginning was");
+    }
+
+    #[test]
+    fn a_reference_goes_to_its_passage() {
+        let node = Node::Text(Text {
+            text: "Is 34:11".into(),
+            marks: vec![Mark::Italic],
+            reference: Some("ISA 34:11".parse().unwrap()),
+            ..Text::default()
+        });
+        let json = serde_json::to_string(&node).unwrap();
+        assert_eq!(
+            json,
+            concat!(
+                r#"{"text":"Is 34:11","marks":["italic"],"reference":{"book":"ISA","#,
+                r#""chapter":34,"verse":11,"end_chapter":34,"end_verse":11}}"#
+            )
+        );
+        assert_eq!(serde_json::from_str::<Node>(&json).unwrap(), node);
+    }
+
+    #[test]
+    fn a_reference_is_written_as_short_as_it_can_be() {
+        for text in ["GEN 1:3", "GEN 1:3-5", "GEN 1:31-2:3"] {
+            assert_eq!(text.parse::<Reference>().unwrap().to_string(), text);
+        }
+        for wrong in [
+            "GEN",
+            "GEN 1",
+            "GEN 1:5-3",
+            "GEN 2:1-1:9",
+            "GEN a:1",
+            " 1:1",
+        ] {
+            assert!(wrong.parse::<Reference>().is_err(), "{wrong}");
+        }
     }
 
     #[test]

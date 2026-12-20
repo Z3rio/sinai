@@ -7,7 +7,8 @@ pub const FORMAT_VERSION: u32 = 1;
 /// The bytes spell "BIBL".
 pub(super) const APPLICATION_ID: i32 = 0x4249_424C;
 
-pub(super) const CREATE: &str = "
+/// The tables every kind of module has.
+pub(super) const CREATE_COMMON: &str = "
     CREATE TABLE meta (
         key   TEXT PRIMARY KEY,
         value TEXT NOT NULL
@@ -18,12 +19,28 @@ pub(super) const CREATE: &str = "
         position INTEGER NOT NULL,
         name     TEXT NOT NULL
     ) WITHOUT ROWID;
+";
 
+/// The text of a Bible.
+pub(super) const CREATE_BIBLE: &str = "
     CREATE TABLE verses (
         book    TEXT NOT NULL REFERENCES books (code),
         chapter INTEGER NOT NULL,
         verse   INTEGER NOT NULL,
         content TEXT NOT NULL,
+        PRIMARY KEY (book, chapter, verse)
+    );
+";
+
+/// The entries of a commentary.
+pub(super) const CREATE_COMMENTARY: &str = "
+    CREATE TABLE entries (
+        book        TEXT NOT NULL REFERENCES books (code),
+        chapter     INTEGER NOT NULL,
+        verse       INTEGER NOT NULL,
+        end_chapter INTEGER NOT NULL,
+        end_verse   INTEGER NOT NULL,
+        content     TEXT NOT NULL,
         PRIMARY KEY (book, chapter, verse)
     );
 ";

@@ -47,6 +47,20 @@ sidebar unless the reader opens **Search in a pane**; while that pane is there, 
 Commentaries, cross-references, people and places, and the lexicon come as further kinds of pane
 when the study tools arrive.
 
+**Commentary** is built and waits to be registered:
+`CommentaryPane` in `apps/desktop/src/components/CommentaryPane.tsx`. It takes the place to
+follow (`place`: book, chapter and the verse being read, if any) and a callback to go to a
+passage (`onGo`), and optionally the translation's `books` to name places with and a
+controlled `commentary` id with `onCommentaryChange`. It loads its own entries
+(`commentary_chapter`), switches between the bundled commentaries (Matthew Henry's Concise
+first, then Jamieson-Fausset-Brown), marks and scrolls to the entry on the verse being read,
+and credits the commentary at its foot. It fills the height it is given and scrolls inside.
+
+Commentaries number verses as the KJV does, and the pane follows the verse by the same
+numbers whatever the translation. Swedish 1917 numbers about a hundred chapters differently
+(most psalms with a title count it as verse 1; Job 38–41, Daniel 3–4 and a few others shift),
+so there the marked entry can be a verse or two out until a versification mapping exists.
+
 ## Built from parts
 
 Each feature registers what it adds in one place: a **kind of pane**, a **command** (for the

@@ -8,7 +8,7 @@ mod voices;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, RwLock};
 
-use bible_core::module::{Module, ModuleInfo};
+use bible_core::module::{Commentary, Kind, Module, ModuleInfo, kind_of};
 use bible_core::notes::Notebook;
 use bible_core::search::SearchIndex;
 use tauri::Manager;
@@ -186,6 +186,10 @@ impl Library {
         let mut modules: Vec<Arc<Open>> = Vec::new();
         let mut first_problem = None;
         for (path, added) in paths {
+            // Commentaries sit in the same folder; they are not translations to read.
+            if matches!(kind_of(path), Ok(Kind::Commentary)) {
+                continue;
+            }
             match Open::read(path, *added) {
                 Ok(open) if modules.iter().any(|known| known.info.id == open.info.id) => {}
                 Ok(open) => modules.push(Arc::new(open)),
@@ -306,12 +310,52 @@ impl Library {
     }
 }
 
+/// The commentaries the app has, in the order of their file names. One that does not open is
+/// left out; the text can be read without it.
+struct Commentaries(Vec<(ModuleInfo, Mutex<Commentary>)>);
+
+impl Commentaries {
+    fn open(folder: &Path) -> Self {
+        let mut paths: Vec<PathBuf> = std::fs::read_dir(folder)
+            .map(|entries| {
+                entries
+                    .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+                    .filter(|path| path.extension().is_some_and(|e| e == "sqlite"))
+                    .filter(|path| matches!(kind_of(path), Ok(Kind::Commentary)))
+                    .collect()
+            })
+            .unwrap_or_default();
+        paths.sort();
+        let mut opened: Vec<(ModuleInfo, Mutex<Commentary>)> = Vec::new();
+        for commentary in paths.iter().filter_map(|path| Commentary::open(path).ok()) {
+            if !opened
+                .iter()
+                .any(|(info, _)| info.id == commentary.info().id)
+            {
+                opened.push((commentary.info().clone(), Mutex::new(commentary)));
+            }
+        }
+        Self(opened)
+    }
+
+    fn get(&self, id: &str) -> Result<MutexGuard<'_, Commentary>, String> {
+        let (_, commentary) = self
+            .0
+            .iter()
+            .find(|(info, _)| info.id == id)
+            .ok_or_else(|| format!("There is no commentary {id}."))?;
+        Ok(commentary
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner))
+    }
+}
+
 #[allow(
     clippy::needless_pass_by_value,
     reason = "Tauri hands managed state to commands by value"
 )]
 mod commands {
-    use bible_core::module::{Book, Chapter, ModuleInfo};
+    use bible_core::module::{Book, Chapter, Entry, ModuleInfo};
     use bible_core::notes::{
         ChapterMarks, Colour, Favourite, FollowedPlan, Highlight, Note, NoteDraft, ReadChapter,
     };
@@ -323,7 +367,7 @@ mod commands {
     use bible_core::sync::{Report, Setup, SyncKey};
 
     use super::sync::{Http, Syncing, address, check};
-    use super::{Library, Notes, now, warm_index};
+    use super::{Commentaries, Library, Notes, now, warm_index};
 
     /// A translation as the menu lists it.
     #[derive(Serialize)]
@@ -649,6 +693,46 @@ mod commands {
             .map_err(|error| error.to_string())
     }
 
+    /// Every commentary the app has, in the order to offer them.
+    #[tauri::command]
+    pub fn list_commentaries(commentaries: State<'_, Commentaries>) -> Vec<ModuleInfo> {
+        commentaries
+            .0
+            .iter()
+            .map(|(info, _)| info.clone())
+            .collect()
+    }
+
+    /// A commentary's entries on a chapter: the introductions, then every entry that reaches
+    /// into it. Numbered as the KJV numbers its verses.
+    #[tauri::command]
+    pub fn commentary_chapter(
+        commentaries: State<'_, Commentaries>,
+        id: &str,
+        book: &str,
+        chapter: u16,
+    ) -> Result<Vec<Entry>, String> {
+        commentaries
+            .get(id)?
+            .chapter(book, chapter)
+            .map_err(|error| error.to_string())
+    }
+
+    /// A commentary's entries that cover one verse.
+    #[tauri::command]
+    pub fn commentary_verse(
+        commentaries: State<'_, Commentaries>,
+        id: &str,
+        book: &str,
+        chapter: u16,
+        verse: u16,
+    ) -> Result<Vec<Entry>, String> {
+        commentaries
+            .get(id)?
+            .covering(book, chapter, verse)
+            .map_err(|error| error.to_string())
+    }
+
     /// The most verses one search hands over at a time.
     const PAGE_LIMIT: usize = 500;
 
@@ -695,13 +779,18 @@ pub fn run() {
         .setup(|app| {
             let data = app.path().app_data_dir();
             let added = data.as_ref().ok().map(|folder| folder.join(ADDED_MODULES));
-            let library = match app.path().resolve(MODULES_PATH, BaseDirectory::Resource) {
-                Ok(folder) => Library::open(&folder, added.as_deref()),
+            let folder = app.path().resolve(MODULES_PATH, BaseDirectory::Resource);
+            let library = match &folder {
+                Ok(folder) => Library::open(folder, added.as_deref()),
                 Err(error) => Library(Err(format!(
                     "The Bible module location could not be found: {error}."
                 ))),
             };
             app.manage(library);
+            app.manage(folder.map_or_else(
+                |_| Commentaries(Vec::new()),
+                |folder| Commentaries::open(&folder),
+            ));
             let (notes, path) = match data {
                 Ok(folder) => {
                     #[cfg(desktop)]
@@ -732,6 +821,9 @@ pub fn run() {
             commands::list_books,
             commands::get_chapter,
             commands::search,
+            commands::list_commentaries,
+            commands::commentary_chapter,
+            commands::commentary_verse,
             commands::chapter_notes,
             commands::list_notes,
             commands::save_note,
@@ -867,6 +959,34 @@ mod tests {
                 assert!(plan.days.iter().all(|day| !day.is_empty()), "{file}");
             }
         }
+    }
+
+    #[test]
+    fn commentaries_are_not_offered_as_translations() {
+        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/modules");
+        let library = Library::open(&folder, None);
+        let ids: Vec<String> = library
+            .modules()
+            .unwrap()
+            .iter()
+            .map(|open| open.info.id.clone())
+            .collect();
+        assert_eq!(ids, ["kjv", "swe1917"]);
+
+        let commentaries = Commentaries::open(&folder);
+        let ids: Vec<&str> = commentaries
+            .0
+            .iter()
+            .map(|(info, _)| info.id.as_str())
+            .collect();
+        assert_eq!(ids, ["jfb", "mhcc"]);
+        let on_genesis = commentaries
+            .get("mhcc")
+            .unwrap()
+            .covering("GEN", 1, 1)
+            .unwrap();
+        assert_eq!(on_genesis.len(), 1);
+        assert!(commentaries.get("kjv").is_err());
     }
 
     #[test]

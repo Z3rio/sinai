@@ -10,6 +10,7 @@
 //!   {"t": "In", "s": ["G1722"]},
 //!   " the beginning ",
 //!   {"t": "was", "m": ["added"]},
+//!   {"t": "Is 34:11", "r": "ISA 34:11"},
 //!   {"n": "Or, the Word."},
 //!   {"b": "line", "l": 2},
 //!   {"h": "title", "t": "A Psalm of David."}
@@ -22,7 +23,7 @@ use serde::de::{self, MapAccess, Visitor};
 use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::Result;
-use crate::content::{Break, BreakKind, Heading, HeadingKind, Mark, Node, Note, Text};
+use crate::content::{Break, BreakKind, Heading, HeadingKind, Mark, Node, Note, Reference, Text};
 
 /// One node as it is written to disk.
 ///
@@ -51,7 +52,28 @@ enum Stored {
         s: Vec<String>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         m: Vec<Mark>,
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            serialize_with = "short_reference"
+        )]
+        r: Option<Reference>,
     },
+}
+
+/// A reference in the short form, `GEN 1:3-5`.
+#[allow(
+    clippy::ref_option,
+    reason = "serde hands `serialize_with` the field itself"
+)]
+fn short_reference<S: serde::Serializer>(
+    reference: &Option<Reference>,
+    serializer: S,
+) -> std::result::Result<S::Ok, S::Error> {
+    match reference {
+        Some(reference) => serializer.collect_str(reference),
+        None => serializer.serialize_none(),
+    }
 }
 
 /// The keys a stored node may have.
@@ -65,6 +87,7 @@ enum Key {
     N,
     S,
     M,
+    R,
 }
 
 impl<'de> Deserialize<'de> for Stored {
@@ -98,6 +121,7 @@ impl<'de> Visitor<'de> for StoredVisitor {
         let mut note = None;
         let mut strong: Option<Vec<String>> = None;
         let mut marks: Option<Vec<Mark>> = None;
+        let mut reference: Option<Reference> = None;
         while let Some(key) = map.next_key()? {
             match key {
                 Key::B => kind = Some(map.next_value()?),
@@ -107,9 +131,13 @@ impl<'de> Visitor<'de> for StoredVisitor {
                 Key::N => note = Some(map.next_value()?),
                 Key::S => strong = Some(map.next_value()?),
                 Key::M => marks = Some(map.next_value()?),
+                Key::R => {
+                    let text: String = map.next_value()?;
+                    reference = Some(text.parse().map_err(de::Error::custom)?);
+                }
             }
         }
-        let annotated = strong.is_some() || marks.is_some();
+        let annotated = strong.is_some() || marks.is_some() || reference.is_some();
         match (kind, heading, note, text) {
             (Some(b), None, None, None) if !annotated => Ok(Stored::Break { b, l: level }),
             (None, Some(h), None, Some(t)) if !annotated && level.is_none() => {
@@ -120,6 +148,7 @@ impl<'de> Visitor<'de> for StoredVisitor {
                 t,
                 s: strong.unwrap_or_default(),
                 m: marks.unwrap_or_default(),
+                r: reference,
             }),
             _ => Err(de::Error::custom(
                 "a stored node has a mixture of keys that belong to different kinds of node",
@@ -131,13 +160,16 @@ impl<'de> Visitor<'de> for StoredVisitor {
 impl From<&Node> for Stored {
     fn from(node: &Node) -> Self {
         match node {
-            Node::Text(run) if run.strong.is_empty() && run.marks.is_empty() => {
+            Node::Text(run)
+                if run.strong.is_empty() && run.marks.is_empty() && run.reference.is_none() =>
+            {
                 Self::Plain(run.text.clone())
             }
             Node::Text(run) => Self::Run {
                 t: run.text.clone(),
                 s: run.strong.clone(),
                 m: run.marks.clone(),
+                r: run.reference.clone(),
             },
             Node::Break(br) => Self::Break {
                 b: br.kind,
@@ -158,10 +190,11 @@ impl From<Stored> for Node {
     fn from(stored: Stored) -> Self {
         match stored {
             Stored::Plain(text) => Self::text(text),
-            Stored::Run { t, s, m } => Self::Text(Text {
+            Stored::Run { t, s, m, r } => Self::Text(Text {
                 text: t,
                 strong: s,
                 marks: m,
+                reference: r,
             }),
             Stored::Break { b, l } => Self::Break(Break { kind: b, level: l }),
             Stored::Heading { h, t } => Self::Heading(Heading {
@@ -195,13 +228,19 @@ mod tests {
             Node::Text(Text {
                 text: "In".into(),
                 strong: vec!["G1722".into()],
-                marks: vec![],
+                ..Text::default()
             }),
             Node::text(" the beginning "),
             Node::Text(Text {
                 text: "was".into(),
-                strong: vec![],
                 marks: vec![Mark::Added],
+                ..Text::default()
+            }),
+            Node::Text(Text {
+                text: "Is 34:11".into(),
+                marks: vec![Mark::Bold],
+                reference: Some("ISA 34:11-14".parse().unwrap()),
+                ..Text::default()
             }),
             Node::Note(Note {
                 note: "Or, the Word.".into(),
@@ -223,6 +262,7 @@ mod tests {
                 r#"{"t":"In","s":["G1722"]},"#,
                 r#"" the beginning ","#,
                 r#"{"t":"was","m":["added"]},"#,
+                r#"{"t":"Is 34:11","m":["bold"],"r":"ISA 34:11-14"},"#,
                 r#"{"n":"Or, the Word."},"#,
                 r#"{"b":"line","l":2},"#,
                 r#"{"h":"title","t":"A Psalm of David."}]"#,
@@ -243,5 +283,7 @@ mod tests {
         assert!(decode(r#"[{"x":"unknown"}]"#).is_err());
         assert!(decode("[{}]").is_err());
         assert!(decode("not json").is_err());
+        assert!(decode(r#"[{"t":"Is","r":"Isaiah"}]"#).is_err());
+        assert!(decode(r#"[{"b":"paragraph","r":"ISA 1:1"}]"#).is_err());
     }
 }

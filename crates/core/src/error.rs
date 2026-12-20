@@ -21,6 +21,17 @@ pub enum Error {
     #[error("{} is not a module file", .0.display())]
     NotAModule(PathBuf),
 
+    /// The file is a module, but of another kind: a commentary opened as a Bible, say.
+    #[error("{} is a {found} module, not a {expected}", path.display())]
+    WrongKind {
+        /// The module file.
+        path: PathBuf,
+        /// The kind that was asked for.
+        expected: &'static str,
+        /// The kind the module says it is.
+        found: String,
+    },
+
     /// The file exists but is not a notebook of notes and highlights.
     #[error("the file is not a notebook")]
     NotANotebook,

@@ -1219,6 +1219,7 @@ fn to_nodes(
                     text,
                     strong: Vec::new(),
                     marks,
+                    reference: None,
                 }));
             }
             Piece::Strong(numbers) => attach(&mut nodes, numbers),
@@ -1273,12 +1274,14 @@ fn attach(nodes: &mut Vec<Node>, numbers: Vec<String>) {
         text: word,
         strong: numbers,
         marks: marks.clone(),
+        reference: None,
     }));
     if !after.is_empty() {
         nodes.push(Node::Text(Text {
             text: after,
             strong: Vec::new(),
             marks,
+            reference: None,
         }));
     }
 }
@@ -1387,6 +1390,7 @@ mod tests {
             text: text.into(),
             strong: strong.iter().map(|s| (*s).to_owned()).collect(),
             marks: marks.to_vec(),
+            reference: None,
         })
     }
 

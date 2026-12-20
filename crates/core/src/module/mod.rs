@@ -1,8 +1,10 @@
-//! Module files: one `SQLite` database per Bible translation.
+//! Module files: one `SQLite` database per Bible translation or commentary.
 //!
-//! [`ModuleWriter`] builds a file and [`Module`] reads one. The layout of the file is described
-//! in `docs/module-format.md`.
+//! [`ModuleWriter`] builds a Bible and [`Module`] reads one; [`CommentaryWriter`] and
+//! [`Commentary`] do the same for a commentary. The layout of the file is described in
+//! `docs/module-format.md`.
 
+mod commentary;
 mod reader;
 mod schema;
 mod stored;
@@ -13,9 +15,30 @@ use serde::{Deserialize, Serialize};
 use crate::canon::BookGroup;
 use crate::content::Node;
 
-pub use reader::Module;
+pub use commentary::{Commentary, CommentaryWriter, Entry};
+pub use reader::{Module, kind_of};
 pub use schema::FORMAT_VERSION;
 pub use writer::ModuleWriter;
+
+/// What a module holds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Kind {
+    /// The text of a Bible translation, verse by verse.
+    Bible,
+    /// A commentary: entries on passages, each covering one verse or several.
+    Commentary,
+}
+
+impl Kind {
+    /// The name the module's `kind` setting gives it.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Bible => "bible",
+            Self::Commentary => "commentary",
+        }
+    }
+}
 
 /// What a module says about itself.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

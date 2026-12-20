@@ -6,4 +6,6 @@ export const MARK_CLASS: Record<Mark, string> = {
   divine_name: "mark-divine-name",
   words_of_jesus: "mark-words-of-jesus",
   foreign: "mark-foreign",
+  italic: "mark-italic",
+  bold: "mark-bold",
 };

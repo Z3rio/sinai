@@ -131,6 +131,14 @@ so nothing you read leaves it. If there is no voice for the language, the app sa
 are added in the system's speech settings); where the system has no voices at all, as on many
 Linux systems, the button is not shown.
 
+### Commentaries
+
+Two commentaries come with the app: Matthew Henry's Concise Commentary and Jamieson, Fausset
+and Brown's _Commentary Critical and Explanatory_. A commentary pane shows what one says on the
+chapter being read, with the entry on the verse you are reading marked and scrolled to, and the
+references in it as links to their verses. It is built and waits for the workspace of panes to
+take it in.
+
 ### Sync
 
 Sync keeps your notes, highlights, favourites, chapters read and reading plan the same on every device, through a small server of your
@@ -183,7 +191,8 @@ those need every flag.
 
 ```
 crates/core     Rust. Module files, the content model, the canon. Knows nothing about any UI.
-crates/import   Rust. Turns Bible texts in other formats (USFM, SWORD, e-Sword) into modules.
+crates/import   Rust. Turns Bible texts and commentaries in other formats (USFM, SWORD,
+                e-Sword) into module files.
 crates/cli      Rust. The `bible` command: build, inspect and search modules.
 apps/desktop    The desktop app: Tauri 2 shell (Rust) and a React + TypeScript interface.
 apps/sync       The sync server: stores sealed notes it cannot read. Runs on Vercel.
@@ -191,7 +200,7 @@ data/sources    Source texts the bundled modules are built from.
 docs            The module format and other documentation.
 ```
 
-Each translation is one SQLite file, a _module_, in a documented format:
+Each translation, and each commentary, is one SQLite file, a _module_, in a documented format:
 [docs/module-format.md](docs/module-format.md). The core is kept free of interface code so the
 same logic can later run on phones and, compiled to WebAssembly, in the browser.
 
@@ -219,6 +228,8 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
    so a plugin system and themes can follow later. How it works:
    [docs/workspace.md](docs/workspace.md). Still to come: panes in windows of their own.
 9. **Study panel**: cross-references, Strong's numbers with a lexicon, a commentary pane.
+   Done so far: Matthew Henry's Concise and Jamieson-Fausset-Brown, imported from CrossWire's
+   SWORD commentary modules, and a pane that follows the verse being read.
 10. **Android**, then **web**.
 
 Also done: a home screen with reading progress and favourites, and a page for every book with
@@ -267,6 +278,24 @@ Bible's own, from [`book-names.tsv`](data/sources/swe-1917/book-names.tsv), as t
 own are uneven. Verse numbers are the 1917 Bible's where the module marks them, otherwise the
 module's own (NRSVA). The printed text's footnotes come through as footnotes; a few point to a
 glossary (_Ordförklaringar_) that is not included.
+
+## The bundled commentaries
+
+Both come from the CrossWire Bible Society's SWORD modules, from the Christian Classics Ethereal
+Library's text, and are in the public domain. They are kept in
+[`data/sources/sword-commentaries`](data/sources/sword-commentaries) and numbered by the KJV's
+verses.
+
+- **Matthew Henry's Concise Commentary on the Whole Bible**, a shortened form of Matthew
+  Henry's commentary (1706–1721): CrossWire's
+  [MHCC](https://crosswire.org/sword/modules/ModInfo.jsp?modName=MHCC) module.
+- **Jamieson, Fausset and Brown**, _Commentary Critical and Explanatory on the Whole Bible_
+  (1871), by Robert Jamieson, A. R. Fausset and David Brown: CrossWire's
+  [JFB](https://crosswire.org/sword/modules/ModInfo.jsp?modName=JFB) module.
+
+Paragraphs, bold and italic text, titles and references to scripture are kept. Each chapter
+outline (a table in Matthew Henry) becomes a paragraph a line, and a reference inside a title
+keeps its words but is not a link.
 
 ## Licence
 

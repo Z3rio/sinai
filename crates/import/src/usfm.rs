@@ -310,6 +310,7 @@ impl Parser {
                     text: text.to_owned(),
                     strong,
                     marks: self.marks.clone(),
+                    reference: None,
                 }));
             }
         }
@@ -530,6 +531,7 @@ mod tests {
             text: text.into(),
             strong: strong.iter().map(|s| (*s).to_owned()).collect(),
             marks: vec![],
+            reference: None,
         })
     }
 
@@ -538,6 +540,7 @@ mod tests {
             text: text.into(),
             strong: vec![],
             marks: marks.to_vec(),
+            reference: None,
         })
     }
 
@@ -688,6 +691,7 @@ mod tests {
                     text: "I".into(),
                     strong: vec!["G1473".into()],
                     marks: vec![Mark::WordsOfJesus],
+                    reference: None,
                 }),
                 marked(" am.", &[Mark::WordsOfJesus]),
             ]

@@ -5,7 +5,7 @@ use std::time::Instant;
 
 use anyhow::{Context, Result};
 use bible_core::content::plain_text;
-use bible_core::module::{Module, ModuleInfo};
+use bible_core::module::{Commentary, Kind, Module, ModuleInfo, kind_of};
 use bible_core::search::SearchIndex;
 use clap::{Parser, Subcommand};
 
@@ -25,19 +25,22 @@ enum Command {
         /// Folder holding the USFM files.
         #[arg(
             long,
-            required_unless_present_any = ["sword", "esword"],
-            conflicts_with_all = ["sword", "esword"]
+            required_unless_present_any = ["sword", "esword", "sword_commentary"],
+            conflicts_with_all = ["sword", "esword", "sword_commentary"]
         )]
         usfm: Option<PathBuf>,
         /// An unpacked SWORD Bible module: the folder holding `mods.d` and `modules`.
-        #[arg(long, conflicts_with = "esword")]
+        #[arg(long, conflicts_with_all = ["esword", "sword_commentary"])]
         sword: Option<PathBuf>,
         /// An e-Sword Bible: a `.bblx` or `.bbli` file. The id, name, abbreviation and language
         /// default to what the file says.
-        #[arg(long)]
+        #[arg(long, conflicts_with = "sword_commentary")]
         esword: Option<PathBuf>,
+        /// An unpacked SWORD commentary module (zCom or zCom4), to build a commentary.
+        #[arg(long)]
+        sword_commentary: Option<PathBuf>,
         /// Book names to use with --sword or --esword, one `CODE<tab>Name` a line.
-        #[arg(long, conflicts_with = "usfm")]
+        #[arg(long, conflicts_with_all = ["usfm", "sword_commentary"])]
         book_names: Option<PathBuf>,
         /// Where to write the module.
         #[arg(long)]
@@ -61,12 +64,12 @@ enum Command {
         #[arg(long)]
         source: Option<String>,
     },
-    /// Describe a module: what it is and which books it holds.
+    /// Describe a module, a Bible or a commentary: what it is and which books it holds.
     Info {
         /// The module file.
         module: PathBuf,
     },
-    /// Print one chapter of a module as plain text.
+    /// Print one chapter of a module as plain text, or a commentary's entries on it.
     Show {
         /// The module file.
         module: PathBuf,
@@ -92,6 +95,8 @@ enum Source {
     Usfm(PathBuf),
     Sword(PathBuf),
     Esword(PathBuf),
+    /// A SWORD commentary, which becomes a commentary module rather than a Bible.
+    SwordCommentary(PathBuf),
 }
 
 /// Builds a module from USFM files, a SWORD module or an e-Sword Bible, whichever was given.
@@ -110,6 +115,9 @@ fn import(
         Source::Usfm(path) => (path, bible_import::import_usfm_dir(path, out, info)),
         Source::Sword(path) => (path, bible_import::import_sword(path, out, info, &names)),
         Source::Esword(path) => (path, bible_import::import_esword(path, out, info, &names)),
+        Source::SwordCommentary(path) => {
+            anyhow::bail!("{} is a commentary, not a Bible", path.display())
+        }
     };
     built.with_context(|| format!("could not build a module from {}", path.display()))
 }
@@ -132,7 +140,7 @@ fn describe(
                 .with_context(|| format!("could not read {}", path.display()))?
                 .info(),
         ),
-        Source::Usfm(_) | Source::Sword(_) => None,
+        Source::Usfm(_) | Source::Sword(_) | Source::SwordCommentary(_) => None,
     };
     let pick = |given: Option<String>, from: fn(ModuleInfo) -> String, flag: &str| {
         given
@@ -155,6 +163,7 @@ fn main() -> Result<()> {
             usfm,
             sword,
             esword,
+            sword_commentary,
             book_names,
             out,
             id,
@@ -164,15 +173,19 @@ fn main() -> Result<()> {
             license,
             source,
         } => {
-            let from = match (usfm, sword, esword) {
-                (Some(path), _, _) => Source::Usfm(path),
-                (None, Some(path), _) => Source::Sword(path),
-                (None, None, Some(path)) => Source::Esword(path),
-                (None, None, None) => {
-                    anyhow::bail!("say where the text is, with --usfm, --sword or --esword")
-                }
+            let from = match (usfm, sword, esword, sword_commentary) {
+                (Some(path), ..) => Source::Usfm(path),
+                (None, Some(path), ..) => Source::Sword(path),
+                (None, None, Some(path), _) => Source::Esword(path),
+                (None, None, None, Some(path)) => Source::SwordCommentary(path),
+                (None, None, None, None) => anyhow::bail!(
+                    "say where the text is, with --usfm, --sword, --esword or --sword-commentary"
+                ),
             };
             let info = describe(&from, id, name, abbreviation, language, license, source)?;
+            if let Source::SwordCommentary(root) = &from {
+                return build_commentary(root, &out, &info);
+            }
             let summary = import(&from, book_names.as_deref(), &out, &info)?;
             println!(
                 "Wrote {}: {} books, {} verses.",
@@ -184,26 +197,12 @@ fn main() -> Result<()> {
                 println!("Left out: {}", summary.skipped.join(", "));
             }
         }
-        Command::Info { module } => {
-            let opened = open(&module)?;
-            let info = opened.info();
-            println!("{} ({})", info.name, info.abbreviation);
-            println!(
-                "id: {}  language: {}  licence: {}",
-                info.id, info.language, info.license
-            );
-            if let Some(source) = &info.source {
-                println!("source: {source}");
-            }
-            for book in opened.books()? {
-                println!(
-                    "{:<4} {:<24} {:>3} chapters",
-                    book.code,
-                    book.name,
-                    book.chapters.len()
-                );
-            }
-        }
+        Command::Info { module } => print_info(&module)?,
+        Command::Show {
+            module,
+            book,
+            chapter,
+        } if is_commentary(&module) => show_commentary(&module, &book, chapter)?,
         Command::Show {
             module,
             book,
@@ -250,6 +249,83 @@ fn main() -> Result<()> {
         }
     }
     Ok(())
+}
+
+/// Builds a commentary module from a SWORD commentary, and says what was left out.
+fn build_commentary(
+    root: &std::path::Path,
+    out: &std::path::Path,
+    info: &ModuleInfo,
+) -> Result<()> {
+    let summary = bible_import::import_sword_commentary(root, out, info)
+        .with_context(|| format!("could not build a commentary from {}", root.display()))?;
+    println!(
+        "Wrote {}: {} books, {} entries.",
+        out.display(),
+        summary.books,
+        summary.entries
+    );
+    for (what, count) in &summary.dropped {
+        println!("Left out: {what}, {count} times.");
+    }
+    Ok(())
+}
+
+/// Prints what a module, a Bible or a commentary, says about itself and which books it has.
+fn print_info(path: &std::path::Path) -> Result<()> {
+    let (info, books, kind) = if is_commentary(path) {
+        let opened = open_commentary(path)?;
+        (opened.info().clone(), opened.books()?, ", a commentary")
+    } else {
+        let opened = open(path)?;
+        (opened.info().clone(), opened.books()?, "")
+    };
+    println!("{} ({}){kind}", info.name, info.abbreviation);
+    println!(
+        "id: {}  language: {}  licence: {}",
+        info.id, info.language, info.license
+    );
+    if let Some(source) = &info.source {
+        println!("source: {source}");
+    }
+    for book in books {
+        println!(
+            "{:<4} {:<24} {:>3} chapters",
+            book.code,
+            book.name,
+            book.chapters.len()
+        );
+    }
+    Ok(())
+}
+
+/// Prints a commentary's entries on a chapter, each after the verses it is on.
+fn show_commentary(path: &std::path::Path, book: &str, chapter: u16) -> Result<()> {
+    let opened = open_commentary(path)?;
+    for entry in opened.chapter(&book.to_ascii_uppercase(), chapter)? {
+        let place = match (entry.chapter, entry.verse) {
+            (0, _) => "Book".to_owned(),
+            (_, 0) => "Chapter".to_owned(),
+            _ if entry.end_chapter != entry.chapter => format!(
+                "{}:{}-{}:{}",
+                entry.chapter, entry.verse, entry.end_chapter, entry.end_verse
+            ),
+            _ if entry.end_verse != entry.verse => format!("{}-{}", entry.verse, entry.end_verse),
+            _ => entry.verse.to_string(),
+        };
+        println!("{place:>7}  {}\n", plain_text(&entry.nodes));
+    }
+    Ok(())
+}
+
+fn open_commentary(path: &std::path::Path) -> Result<Commentary> {
+    Commentary::open(path).with_context(|| format!("could not open {}", path.display()))
+}
+
+/// Whether the file is a commentary module. Anything else is opened as a Bible, which reports
+/// what is wrong with it.
+fn is_commentary(path: &std::path::Path) -> bool {
+    matches!(kind_of(path), Ok(Kind::Commentary))
 }
 
 fn open(path: &std::path::Path) -> Result<Module> {
