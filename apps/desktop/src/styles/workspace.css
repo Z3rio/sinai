@@ -227,7 +227,9 @@
   background: var(--hover);
 }
 
+/* In a narrow pane the tab shown keeps its name; the others give way, down to their icons. */
 .pane-tab[aria-selected="true"] {
+  flex-shrink: 0;
   color: var(--ink);
   font-weight: 500;
 }

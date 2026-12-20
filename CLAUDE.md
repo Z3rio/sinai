@@ -13,10 +13,12 @@ Write commits and pull request descriptions with the human author only: leave ou
 
 - **The app is called Sinai, after Mount Sinai.** Its mark (a mountain, cream and gold on
   ink) is the app icon, made from `apps/desktop/src-tauri/icons/source` with `pnpm icons`. In
-  the interface the name is only in the window title, and the logo appears nowhere yet. The
-  identifier `dev.sinai.bible` is the same on every platform and must not change once the app
-  is on an App Store. The crates and the command-line tool keep their plain names (`bible-core`, `bible`), and the
-  local folder may still be called `bible-app`.
+  the interface the mark (`components/SinaiMark.tsx`, in the text colour and the section's
+  accent, never the icon's cream and gold) appears only where DESIGN.md's "The mark" says: the
+  foot of the book list, starting up, and About Sinai. The identifier `dev.sinai.bible` is the
+  same on every platform and must not change once the app is on an App Store. The crates and
+  the command-line tool keep their plain names (`bible-core`, `bible`), and the local folder
+  may still be called `bible-app`.
 - **`pnpm modules` must have run before the desktop crate compiles.** `apps/desktop/src-tauri`
   bundles every module in `resources/modules` (generated, gitignored) and the built frontend in
   `apps/desktop/dist`. Without them `cargo clippy --workspace` and `cargo test --workspace` fail
