@@ -145,7 +145,7 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
    two translations, notes, search and later the study tools sit side by side, as in e-Sword. The
    text width set by dragging its margins, as on a ruler. A phone keeps one pane at a time.
    Features are built as parts that plug into the workspace (a pane, a command, a menu entry),
-   so a plugin system and themes can follow later.
+   so a plugin system and themes can follow later. Decided: [docs/workspace.md](docs/workspace.md).
 9. **Study panel**: cross-references, Strong's numbers with a lexicon, a commentary pane.
 10. **Android**, then **web**.
 
