@@ -48,6 +48,17 @@ pub struct Book {
     pub chapters: Vec<u16>,
 }
 
+/// How long one chapter of a module is, in verses.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ChapterLength {
+    /// The USFM book code.
+    pub book: String,
+    /// The chapter number.
+    pub chapter: u16,
+    /// How many verses the module has in it.
+    pub verses: u16,
+}
+
 /// One verse of a chapter.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Verse {
