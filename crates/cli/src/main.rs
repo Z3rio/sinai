@@ -17,12 +17,19 @@ struct Cli {
 }
 
 #[derive(Subcommand)]
+#[allow(clippy::large_enum_variant, reason = "parsed once, at start")]
 enum Command {
-    /// Build a module from a folder of USFM files, one book per file.
+    /// Build a module from a folder of USFM files, one book per file, or from a SWORD module.
     BuildModule {
         /// Folder holding the USFM files.
+        #[arg(long, required_unless_present = "sword", conflicts_with = "sword")]
+        usfm: Option<PathBuf>,
+        /// An unpacked SWORD Bible module: the folder holding `mods.d` and `modules`.
         #[arg(long)]
-        usfm: PathBuf,
+        sword: Option<PathBuf>,
+        /// Book names to use with --sword, one `CODE<tab>Name` a line.
+        #[arg(long, requires = "sword")]
+        book_names: Option<PathBuf>,
         /// Where to write the module.
         #[arg(long)]
         out: PathBuf,
@@ -71,10 +78,36 @@ enum Command {
     },
 }
 
+/// Builds a module from USFM files or from a SWORD module, whichever was given.
+fn import(
+    usfm: Option<PathBuf>,
+    sword: Option<PathBuf>,
+    book_names: Option<&std::path::Path>,
+    out: &std::path::Path,
+    info: &ModuleInfo,
+) -> Result<bible_import::Summary> {
+    match (usfm, sword) {
+        (Some(usfm), _) => bible_import::import_usfm_dir(&usfm, out, info)
+            .with_context(|| format!("could not build a module from {}", usfm.display())),
+        (None, Some(sword)) => {
+            let names = match book_names {
+                Some(path) => bible_import::read_names(path)
+                    .with_context(|| format!("could not read {}", path.display()))?,
+                None => bible_import::Names::new(),
+            };
+            bible_import::import_sword(&sword, out, info, &names)
+                .with_context(|| format!("could not build a module from {}", sword.display()))
+        }
+        (None, None) => anyhow::bail!("say where the text is, with --usfm or --sword"),
+    }
+}
+
 fn main() -> Result<()> {
     match Cli::parse().command {
         Command::BuildModule {
             usfm,
+            sword,
+            book_names,
             out,
             id,
             name,
@@ -91,8 +124,7 @@ fn main() -> Result<()> {
                 license,
                 source,
             };
-            let summary = bible_import::import_usfm_dir(&usfm, &out, &info)
-                .with_context(|| format!("could not build a module from {}", usfm.display()))?;
+            let summary = import(usfm, sword, book_names.as_deref(), &out, &info)?;
             println!(
                 "Wrote {}: {} books, {} verses.",
                 out.display(),

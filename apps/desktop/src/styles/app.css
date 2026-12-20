@@ -763,6 +763,48 @@ button.note-place:hover {
   background: var(--active);
 }
 
+/* The translation in the top bar: a faint label that opens the list of translations. */
+.translation-button {
+  display: flex;
+  flex: none;
+  gap: 3px;
+  align-items: center;
+  height: 28px;
+  padding: 0 6px 0 8px;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--faint);
+  border-radius: 7px;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+
+.translation-button:hover,
+.translation-button[aria-expanded="true"] {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+.translation-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 8px;
+  text-align: left;
+  border-radius: 8px;
+  transition: background-color 120ms;
+}
+
+.translation-row:hover {
+  background: var(--hover);
+}
+
+.translation-row[aria-pressed="true"] {
+  background: var(--accent-soft);
+}
+
 .kbd {
   display: inline-grid;
   place-items: center;

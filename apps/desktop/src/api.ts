@@ -16,6 +16,16 @@ export function moduleInfo(): Promise<ModuleInfo> {
   return invoke<ModuleInfo>("module_info");
 }
 
+/** Every translation the app has, in the order to offer them. */
+export function listModules(): Promise<ModuleInfo[]> {
+  return invoke<ModuleInfo[]>("list_modules");
+}
+
+/** Makes another translation the one being read. */
+export function chooseModule(id: string): Promise<ModuleInfo> {
+  return invoke<ModuleInfo>("use_module", { id });
+}
+
 export function listBooks(): Promise<Book[]> {
   return invoke<Book[]>("list_books");
 }

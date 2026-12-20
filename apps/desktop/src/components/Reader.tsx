@@ -10,6 +10,7 @@ import type { Book, Colour, Location, ModuleInfo } from "../types";
 import { AppearanceMenu } from "./AppearanceMenu";
 import { ChapterText, type Markup } from "./ChapterText";
 import { SelectionBar } from "./SelectionBar";
+import { TranslationMenu } from "./TranslationMenu";
 
 const NO_HIGHLIGHTS: Readonly<Record<number, Colour>> = {};
 
@@ -122,6 +123,7 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
         <article
           ref={page}
           className="page"
+          lang={info.language}
           data-from={arrival.from}
           onPointerDown={(event) => press(event.target)}
         >
@@ -214,6 +216,8 @@ function anyHighlighted(highlights: Readonly<Record<number, Colour>>, from: numb
   return false;
 }
 
+const NO_MODULES: readonly ModuleInfo[] = [];
+
 function TopBar({
   info,
   books,
@@ -230,6 +234,9 @@ function TopBar({
   onGo: (location: Location) => Promise<void>;
 }) {
   const sidebarOpen = useReader((state) => state.sidebarOpen);
+  const modules = useReader((state) =>
+    state.library.status === "ready" ? state.library.modules : NO_MODULES,
+  );
   const toggleSidebar = useReader((state) => state.toggleSidebar);
   const setPaletteOpen = useReader((state) => state.setPaletteOpen);
   const book = books.find((candidate) => candidate.code === location.book);
@@ -271,9 +278,7 @@ function TopBar({
       </button>
 
       <div className="ml-auto flex flex-none items-center gap-0.5">
-        <span title={info.name} className="mr-2 font-medium text-[12px] text-faint">
-          {info.abbreviation}
-        </span>
+        <TranslationMenu info={info} modules={modules} />
         <button
           type="button"
           className="icon-button"

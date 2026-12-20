@@ -1,17 +1,18 @@
-//! The desktop shell: opens the bundled module and serves it to the web view.
+//! The desktop shell: opens the bundled modules and serves the one being read to the web view.
 
 mod sync;
 
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, OnceLock};
 
-use bible_core::module::Module;
+use bible_core::module::{Module, ModuleInfo};
 use bible_core::notes::Notebook;
 use bible_core::search::SearchIndex;
 use tauri::Manager;
 use tauri::path::BaseDirectory;
 
-const MODULE_PATH: &str = "resources/modules/kjv.sqlite";
+/// The folder of bundled modules, one translation a file.
+const MODULES_PATH: &str = "resources/modules";
 /// The reader's notes and highlights, in the app's own data folder.
 const NOTEBOOK_FILE: &str = "notes.sqlite";
 
@@ -50,53 +51,121 @@ fn now() -> i64 {
         })
 }
 
-/// The module the app reads from, or the reason it could not be opened.
+/// The modules the app reads from, or the reason none could be opened. One of them is the one
+/// being read.
 ///
 /// A missing or broken module must not stop the window from opening, so the failure is kept
 /// and reported by every command instead.
-struct Library(Result<Open, String>);
+struct Library(Result<Shelf, String>);
+
+struct Shelf {
+    modules: Vec<Open>,
+    active: Mutex<usize>,
+}
 
 /// A module that opened, and its search index once that has been built.
 struct Open {
     path: PathBuf,
+    info: ModuleInfo,
     module: Mutex<Module>,
     index: OnceLock<Result<SearchIndex, String>>,
 }
 
 impl Library {
-    fn open(path: &Path) -> Self {
-        if !path.exists() {
-            return Self(Err(format!(
-                "The Bible module was not found at {}.",
-                path.display()
-            )));
-        }
-        Self(
-            Module::open(path)
-                .map(|module| Open {
-                    path: path.to_owned(),
+    /// Opens every module in `folder`, in the order of their file names. Files that do not
+    /// open are left out, and so is a module whose id an earlier one already has; with none
+    /// left, the library is the reason.
+    fn open(folder: &Path) -> Self {
+        let mut paths: Vec<PathBuf> = std::fs::read_dir(folder)
+            .map(|entries| {
+                entries
+                    .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+                    .filter(|path| path.extension().is_some_and(|e| e == "sqlite"))
+                    .collect()
+            })
+            .unwrap_or_default();
+        paths.sort();
+        Self::open_files(&paths, folder)
+    }
+
+    fn open_files(paths: &[PathBuf], folder: &Path) -> Self {
+        let mut modules = Vec::new();
+        let mut first_problem = None;
+        for path in paths {
+            match Module::open(path) {
+                Ok(module)
+                    if modules
+                        .iter()
+                        .any(|open: &Open| open.info.id == module.info().id) => {}
+                Ok(module) => modules.push(Open {
+                    path: path.clone(),
+                    info: module.info().clone(),
                     module: Mutex::new(module),
                     index: OnceLock::new(),
-                })
-                .map_err(|error| format!("The Bible module could not be opened: {error}.")),
-        )
+                }),
+                Err(error) => {
+                    first_problem.get_or_insert_with(|| {
+                        format!("The Bible module could not be opened: {error}.")
+                    });
+                }
+            }
+        }
+        if modules.is_empty() {
+            return Self(Err(first_problem.unwrap_or_else(|| {
+                format!("No Bible module was found in {}.", folder.display())
+            })));
+        }
+        Self(Ok(Shelf {
+            modules,
+            active: Mutex::new(0),
+        }))
+    }
+
+    fn shelf(&self) -> Result<&Shelf, String> {
+        self.0.as_ref().map_err(Clone::clone)
+    }
+
+    /// The module being read.
+    fn active(&self) -> Result<&Open, String> {
+        let all = self.shelf()?;
+        let chosen = *all
+            .active
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        all.modules
+            .get(chosen)
+            .ok_or_else(|| "No module is open.".to_owned())
+    }
+
+    /// Makes the module with this id the one being read.
+    fn choose(&self, id: &str) -> Result<(), String> {
+        let all = self.shelf()?;
+        let found = all
+            .modules
+            .iter()
+            .position(|open| open.info.id == id)
+            .ok_or_else(|| format!("There is no module {id}."))?;
+        *all.active
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = found;
+        Ok(())
     }
 
     fn module(&self) -> Result<MutexGuard<'_, Module>, String> {
-        let open = self.0.as_ref().map_err(Clone::clone)?;
         // A poisoned lock only means an earlier command panicked; the connection is still usable.
-        Ok(open
+        Ok(self
+            .active()?
             .module
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner))
     }
 
-    /// The search index, built on first use. A caller that arrives while another thread is
-    /// building it waits for that build instead of starting a second one.
+    /// The search index of the module being read, built on first use. A caller that arrives
+    /// while another thread is building it waits for that build instead of starting a second.
     ///
     /// The build reads through a connection of its own, so chapters keep opening meanwhile.
     fn index(&self) -> Result<&SearchIndex, String> {
-        let open = self.0.as_ref().map_err(Clone::clone)?;
+        let open = self.active()?;
         open.index
             .get_or_init(|| {
                 Module::open(&open.path)
@@ -122,7 +191,7 @@ mod commands {
     use bible_core::sync::{Report, Setup, SyncKey};
 
     use super::sync::{Http, Syncing, address, check};
-    use super::{Library, Notes, now};
+    use super::{Library, Notes, now, warm_index};
 
     /// Whether the notebook syncs, and how it stands.
     #[derive(Serialize)]
@@ -299,7 +368,30 @@ mod commands {
 
     #[tauri::command]
     pub fn module_info(library: State<'_, Library>) -> Result<ModuleInfo, String> {
-        Ok(library.module()?.info().clone())
+        Ok(library.active()?.info.clone())
+    }
+
+    /// Every translation the app has, in the order to offer them.
+    #[tauri::command]
+    pub fn list_modules(library: State<'_, Library>) -> Result<Vec<ModuleInfo>, String> {
+        Ok(library
+            .shelf()?
+            .modules
+            .iter()
+            .map(|open| open.info.clone())
+            .collect())
+    }
+
+    /// Switches to another translation, and starts building its search index.
+    #[tauri::command]
+    pub fn use_module(
+        app: tauri::AppHandle,
+        library: State<'_, Library>,
+        id: &str,
+    ) -> Result<ModuleInfo, String> {
+        library.choose(id)?;
+        warm_index(&app);
+        Ok(library.active()?.info.clone())
     }
 
     #[tauri::command]
@@ -339,6 +431,15 @@ mod commands {
     }
 }
 
+/// Builds the search index of the module being read on a thread of its own, so it is ready by
+/// the first search.
+fn warm_index(app: &tauri::AppHandle) {
+    let handle = app.clone();
+    std::thread::spawn(move || {
+        let _ready = handle.state::<Library>().index();
+    });
+}
+
 /// Starts the app.
 ///
 /// # Panics
@@ -348,8 +449,8 @@ mod commands {
 pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
-            let library = match app.path().resolve(MODULE_PATH, BaseDirectory::Resource) {
-                Ok(path) => Library::open(&path),
+            let library = match app.path().resolve(MODULES_PATH, BaseDirectory::Resource) {
+                Ok(folder) => Library::open(&folder),
                 Err(error) => Library(Err(format!(
                     "The Bible module location could not be found: {error}."
                 ))),
@@ -370,15 +471,13 @@ pub fn run() {
             };
             app.manage(notes);
             app.manage(sync::Syncing::new(path));
-            // Build the search index straight away, so it is ready by the first search.
-            let handle = app.handle().clone();
-            std::thread::spawn(move || {
-                let _ready = handle.state::<Library>().index();
-            });
+            warm_index(app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             commands::module_info,
+            commands::list_modules,
+            commands::use_module,
             commands::list_books,
             commands::get_chapter,
             commands::search,
@@ -403,9 +502,9 @@ mod tests {
 
     #[test]
     fn a_missing_module_becomes_an_error_for_every_command() {
-        let library = Library::open(Path::new("does/not/exist.sqlite"));
+        let library = Library::open(Path::new("does/not/exist"));
         let error = library.module().err();
-        assert!(error.is_some_and(|message| message.contains("was not found")));
+        assert!(error.is_some_and(|message| message.contains("was found")));
     }
 
     #[test]
@@ -431,8 +530,30 @@ mod tests {
 
     #[test]
     fn a_file_that_is_not_a_module_becomes_an_error() {
-        let library = Library::open(&Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"));
+        let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
+        let library = Library::open_files(&[file], Path::new("."));
         let error = library.module().err();
         assert!(error.is_some_and(|message| message.contains("could not be opened")));
+    }
+
+    #[test]
+    fn opens_each_translation_once_and_switches_between_them() {
+        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/modules");
+        let kjv = folder.join("kjv.sqlite");
+        let library =
+            Library::open_files(&[kjv.clone(), folder.join("swe1917.sqlite"), kjv], &folder);
+        let ids: Vec<String> = library
+            .shelf()
+            .unwrap()
+            .modules
+            .iter()
+            .map(|open| open.info.id.clone())
+            .collect();
+        assert_eq!(ids, ["kjv", "swe1917"]);
+
+        library.choose("swe1917").unwrap();
+        assert_eq!(library.active().unwrap().info.language, "sv");
+        assert!(library.choose("nothing").is_err());
+        assert_eq!(library.active().unwrap().info.id, "swe1917");
     }
 }

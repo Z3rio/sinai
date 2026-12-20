@@ -355,8 +355,12 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
 - **Chapter grid:** seven columns of 28px cells. The chapter being read is a solid accent cell
   with accent ink.
 - **Top bar:** sidebar toggle; a place button (section dot, section name, chevron, book and chapter
-  in ink) that opens the palette; then on the right the translation abbreviation as a plain faint
-  label, previous, next and the appearance menu.
+  in ink) that opens the palette; then on the right the translation, previous, next and the appearance
+  menu.
+- **Translation menu:** the abbreviation in faint 12px medium with a small chevron; hover or open
+  inks it on the hover tint. It opens a 248px raised list headed "Translation": each row is the
+  full name in ink over the abbreviation and language in faint, 44px tall; the one being read
+  has the soft accent and an accent check. With one translation it is a plain faint label.
 - **Palette** (Ctrl+K or Cmd+K): a 540px raised dialog at 16vh over a tinted, lightly blurred
   scrim. Rows are 40px with the section dot, the place in ink and the section name (or why it is
   offered) on the right; the active row gets the soft accent. A footer lists the keys. Words with

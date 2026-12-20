@@ -16,7 +16,7 @@ Write commits and pull request descriptions with the human author only: leave ou
   crates and the command-line tool keep their plain names (`bible-core`, `bible`), and the
   local folder may still be called `bible-app`.
 - **`pnpm modules` must have run before the desktop crate compiles.** `apps/desktop/src-tauri`
-  bundles `resources/modules/kjv.sqlite` (generated, gitignored) and the built frontend in
+  bundles every module in `resources/modules` (generated, gitignored) and the built frontend in
   `apps/desktop/dist`. Without them `cargo clippy --workspace` and `cargo test --workspace` fail
   in `bible-desktop`. `pnpm dev` and `pnpm build` run it for you.
 - **Two wire forms for verse content.** On disk a module stores the short form

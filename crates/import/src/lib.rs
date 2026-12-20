@@ -1,5 +1,6 @@
 //! Turns Bible texts published in other formats into module files.
 
+pub mod sword;
 pub mod usfm;
 
 use std::path::{Path, PathBuf};
@@ -22,6 +23,14 @@ pub enum Error {
     /// The folder holds no file we recognise as a book of the Bible.
     #[error("no Bible books found in {}", .0.display())]
     NoBooks(PathBuf),
+
+    /// The source uses a part of its format this importer does not read yet.
+    #[error("cannot import this yet: {0}")]
+    Unsupported(String),
+
+    /// A source file is not what its format says it should be.
+    #[error("the source is damaged: {0}")]
+    Damaged(String),
 
     /// The module could not be written.
     #[error(transparent)]
@@ -62,22 +71,82 @@ pub fn import_usfm_dir(dir: &Path, output: &Path, info: &ModuleInfo) -> Result<S
         .collect();
     files.sort();
 
-    let mut books = Vec::new();
-    let mut skipped = Vec::new();
+    let mut sources = Vec::new();
     for file in &files {
         let source = std::fs::read_to_string(file).map_err(read_error(file))?;
-        let book = usfm::parse(&source);
+        let name = file
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        sources.push((name, source));
+    }
+    write_module(dir, &sources, output, info, &Names::new())
+}
+
+/// Names to give books in place of those in the source, by USFM code.
+pub type Names = std::collections::BTreeMap<String, String>;
+
+/// Reads book names from a file of lines `CODE<tab>Name`. Empty lines and lines starting with
+/// `#` are skipped.
+pub fn read_names(path: &Path) -> Result<Names, Error> {
+    let text = std::fs::read_to_string(path).map_err(|source| Error::Read {
+        path: path.to_owned(),
+        source,
+    })?;
+    Ok(text
+        .lines()
+        .filter(|line| !line.trim().is_empty() && !line.starts_with('#'))
+        .filter_map(|line| line.split_once('\t'))
+        .map(|(code, name)| (code.trim().to_owned(), name.trim().to_owned()))
+        .collect())
+}
+
+/// Builds a module at `output` from a SWORD Bible module unpacked at `root`, the folder that
+/// holds `mods.d` and `modules`. See [`sword`] for what is read.
+///
+/// Book names come from the module, unless `names` gives one.
+pub fn import_sword(
+    root: &Path,
+    output: &Path,
+    info: &ModuleInfo,
+    names: &Names,
+) -> Result<Summary, Error> {
+    let sources: Vec<(String, String)> = sword::read_books(root)?
+        .into_iter()
+        .map(|book| {
+            let code = book.get(4..7).unwrap_or_default().to_owned();
+            (code, book)
+        })
+        .collect();
+    write_module(root, &sources, output, info, names)
+}
+
+/// Writes the books of USFM `sources`, each with a name to report it by, as a module.
+fn write_module(
+    from: &Path,
+    sources: &[(String, String)],
+    output: &Path,
+    info: &ModuleInfo,
+    names: &Names,
+) -> Result<Summary, Error> {
+    let read_error = |path: &Path| {
+        let path = path.to_owned();
+        move |source| Error::Read { path, source }
+    };
+    let mut books = Vec::new();
+    let mut skipped = Vec::new();
+    for (name, source) in sources {
+        let mut book = usfm::parse(source);
+        if let Some(name) = names.get(&book.code) {
+            book.name.clone_from(name);
+        }
         match canon::lookup(&book.code) {
             Some(entry) if !book.verses.is_empty() => books.push((entry.position, book)),
-            _ => skipped.push(
-                file.file_name()
-                    .map(|name| name.to_string_lossy().into_owned())
-                    .unwrap_or_default(),
-            ),
+            _ => skipped.push(name.clone()),
         }
     }
     if books.is_empty() {
-        return Err(Error::NoBooks(dir.to_owned()));
+        return Err(Error::NoBooks(from.to_owned()));
     }
     books.sort_by_key(|(position, _)| *position);
 

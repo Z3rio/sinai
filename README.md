@@ -28,7 +28,7 @@ starts the app.
 | -------------- | ------------------------------------------------------------ |
 | `pnpm dev`     | Build the module and run the app with live reload            |
 | `pnpm build`   | Build the module and a release build of the app              |
-| `pnpm modules` | Only build the module                                        |
+| `pnpm modules` | Only build the modules                                       |
 | `pnpm check`   | Everything CI checks: lint, formatting, type check and tests |
 | `pnpm format`  | Fix formatting                                               |
 
@@ -113,10 +113,17 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
 5. **Sync** (done on the desktop): notes and highlights between your devices, end-to-end
    encrypted, through a small server you host on Vercel.
 6. **iPhone**, built from the same code with Tauri.
-7. **Parallel translations**, a **module catalogue and importers** (including e-Sword Bibles),
-   and the Swedish 1917 translation.
+7. **Parallel translations**, a **module catalogue and importers** (including e-Sword Bibles).
+   Done so far: a second bundled translation, Swedish 1917, a switcher in the top bar, and an
+   importer for CrossWire's SWORD Bible modules.
 8. **Study panel**: cross-references, Strong's numbers with a lexicon, a commentary pane.
 9. **Android**, then **web**.
+
+### Smaller things to do
+
+- **A right-click menu of our own** in place of the web view's (Refresh, Save as, Print, dev
+  tools). On a verse: copy with the reference, highlight, write a note, search for the selected
+  words. Elsewhere: go to a passage. Dev tools stay reachable in development builds only.
 
 ### Ideas parked for later
 
@@ -143,6 +150,16 @@ The King James Version (1769 standardised text, with Apocrypha and Strong's numb
 Society. It is in the public domain in most of the world. In the United Kingdom the Crown holds
 letters patent over printing it; see
 [`data/sources/eng-kjv/usfm/copr.htm`](data/sources/eng-kjv/usfm/copr.htm).
+
+The Swedish 1917 translation (_Gamla och Nya Testamentet_, the Church of Sweden's 1917 Bible,
+with the Apocrypha it has) comes from the CrossWire Bible Society's
+[Swe1917](https://crosswire.org/sword/modules/ModInfo.jsp?modName=Swe1917) module, from
+Projekt Runeberg's text. It is in the public domain. The module is in
+[`data/sources/swe-1917/sword`](data/sources/swe-1917/sword); the book names are the 1917
+Bible's own, from [`book-names.tsv`](data/sources/swe-1917/book-names.tsv), as the module's
+own are uneven. Verse numbers are the 1917 Bible's where the module marks them, otherwise the
+module's own (NRSVA). The printed text's footnotes come through as footnotes; a few point to a
+glossary (_Ordförklaringar_) that is not included.
 
 ## Licence
 

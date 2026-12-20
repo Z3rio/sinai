@@ -338,7 +338,12 @@ impl Parser {
         let Some(verse) = self.verse.take() else {
             return;
         };
-        if !nodes.iter().any(|node| matches!(node, Node::Text(_))) {
+        // A verse needs words, or at least a note: a translation that leaves a verse out may
+        // keep it as a note saying so.
+        if !nodes
+            .iter()
+            .any(|node| matches!(node, Node::Text(_) | Node::Note(_)))
+        {
             return;
         }
         // A verse split into parts (12a, 12b) arrives as two verses with the same number.

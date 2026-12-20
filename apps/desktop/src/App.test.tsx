@@ -23,6 +23,28 @@ const info: ModuleInfo = {
   source: null,
 };
 
+const swedish: ModuleInfo = {
+  id: "swe1917",
+  name: "Svenska 1917",
+  abbreviation: "SV1917",
+  language: "sv",
+  license: "Public Domain",
+  source: null,
+};
+
+const swedishBooks: Book[] = [
+  { code: "GEN", name: "Första Moseboken", group: "old_testament", chapters: range(1, 50) },
+  { code: "JHN", name: "Johannes", group: "new_testament", chapters: range(1, 21) },
+];
+
+const swedishChapters: Record<string, Chapter> = {
+  "JHN 1": {
+    book: "JHN",
+    chapter: 1,
+    verses: [{ number: 1, nodes: [{ break: "paragraph" }, { text: "I begynnelsen var Ordet." }] }],
+  },
+};
+
 const books: Book[] = [
   { code: "GEN", name: "Genesis", group: "old_testament", chapters: range(1, 50) },
   { code: "LUK", name: "Luke", group: "new_testament", chapters: range(1, 24) },
@@ -185,13 +207,23 @@ function notebookCommand(
 
 const mockedInvoke = vi.mocked(invoke);
 
-function serveModule() {
+function serveModule({ translations = [info] }: { translations?: ModuleInfo[] } = {}) {
+  let reading = translations[0] ?? info;
   mockedInvoke.mockImplementation(async (command, args) => {
-    if (command === "module_info") return info;
-    if (command === "list_books") return books;
+    const inSwedish = reading.id === swedish.id;
+    if (command === "list_modules") return translations;
+    if (command === "module_info") return reading;
+    if (command === "use_module") {
+      const { id } = args as { id: string };
+      const found = translations.find((translation) => translation.id === id);
+      if (found === undefined) throw `There is no module ${id}.`;
+      reading = found;
+      return found;
+    }
+    if (command === "list_books") return inSwedish ? swedishBooks : books;
     if (command === "get_chapter") {
       const { book, chapter } = args as { book: string; chapter: number };
-      const found = chapters[`${book} ${chapter}`];
+      const found = (inSwedish ? swedishChapters : chapters)[`${book} ${chapter}`];
       if (found === undefined) throw `${book} ${chapter} is not in this module`;
       return found;
     }
@@ -529,12 +561,40 @@ describe("App", () => {
     expect(localStorage.getItem("bible.appearance")).toContain('"layout":"paragraphs"');
   });
 
+  it("switches to another translation at the same place, and keeps it for next time", async () => {
+    serveModule({ translations: [info, swedish] });
+    const user = userEvent.setup();
+    render(<App />);
+
+    await screen.findByRole("heading", { level: 1, name: "John 1" });
+    await user.click(screen.getByRole("button", { name: "Translation: King James Version" }));
+    await user.click(screen.getByRole("button", { name: /Svenska 1917/ }));
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Johannes 1" }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText("I begynnelsen var Ordet.")).toBeInTheDocument();
+    expect(screen.getByRole("article")).toHaveAttribute("lang", "sv");
+    expect(localStorage.getItem("bible.translation")).toBe('"swe1917"');
+  });
+
+  it("opens in the translation chosen last time", async () => {
+    localStorage.setItem("bible.translation", '"swe1917"');
+    serveModule({ translations: [info, swedish] });
+    render(<App />);
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Johannes 1" }),
+    ).toBeInTheDocument();
+    expect(mockedInvoke).toHaveBeenCalledWith("use_module", { id: "swe1917" });
+  });
+
   it("explains how to build the module when it is missing", async () => {
-    mockedInvoke.mockRejectedValue("The Bible module was not found at C:\\app\\kjv.sqlite.");
+    mockedInvoke.mockRejectedValue("No Bible module was found in C:\\app\\modules.");
     render(<App />);
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("The Bible module was not found");
+    expect(alert).toHaveTextContent("No Bible module was found");
     expect(alert).toHaveTextContent("pnpm modules");
   });
 });

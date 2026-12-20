@@ -1,5 +1,13 @@
 import { create } from "zustand";
-import { errorMessage, getChapter, listBooks, moduleInfo, search } from "./api";
+import {
+  chooseModule,
+  errorMessage,
+  getChapter,
+  listBooks,
+  listModules,
+  moduleInfo,
+  search,
+} from "./api";
 import { recall, remember } from "./remember";
 import { type SectionId, sectionOf } from "./sections";
 import type { Book, Chapter, Location, ModuleInfo, Place, SearchResults } from "./types";
@@ -8,7 +16,7 @@ export const START: Location = { book: "JHN", chapter: 1 };
 
 type Library =
   | { status: "loading" }
-  | { status: "ready"; info: ModuleInfo; books: Book[] }
+  | { status: "ready"; info: ModuleInfo; books: Book[]; modules: ModuleInfo[] }
   | { status: "error"; message: string };
 
 type Reading =
@@ -52,6 +60,8 @@ interface ReaderState {
   paletteOpen: boolean;
   search: Search;
   start: () => Promise<void>;
+  /** Switches to another translation, staying at the same place where it has that place. */
+  chooseTranslation: (id: string) => Promise<void>;
   /** Opens a chapter. With a verse, also brings it into view, without reloading if it is open. */
   goTo: (place: Place) => Promise<void>;
   /** Shows the search in the sidebar, searching for `query` if one is given. */
@@ -101,14 +111,46 @@ export const useReader = create<ReaderState>()((set, get) => ({
     set({ library: { status: "loading" } });
     let books: Book[];
     try {
-      const [info, listed] = await Promise.all([moduleInfo(), listBooks()]);
-      books = listed;
-      set({ library: { status: "ready", info, books } });
+      const modules = await listModules();
+      let info = await moduleInfo();
+      const wanted = recall<string>("translation");
+      if (wanted !== null && wanted !== info.id && modules.some((module) => module.id === wanted)) {
+        info = await chooseModule(wanted);
+      }
+      books = await listBooks();
+      set({ library: { status: "ready", info, books, modules } });
     } catch (error) {
       set({ library: { status: "error", message: errorMessage(error) } });
       return;
     }
     await get().goTo(lastPlace(books) ?? get().reading.location);
+  },
+
+  async chooseTranslation(id) {
+    const { library } = get();
+    if (library.status !== "ready" || library.info.id === id) return;
+    let books: Book[];
+    try {
+      const info = await chooseModule(id);
+      books = await listBooks();
+      set({ library: { ...library, info, books } });
+      remember("translation", id);
+    } catch (error) {
+      set({ library: { status: "error", message: errorMessage(error) } });
+      return;
+    }
+    // Stay at the same place. A translation without this chapter opens the book's first
+    // chapter, and one without the book opens its own first book.
+    const here = get().reading.location;
+    const book = books.find((candidate) => candidate.code === here.book) ?? books[0];
+    if (book === undefined) return;
+    const chapter = book.chapters.includes(here.chapter) ? here.chapter : book.chapters[0];
+    if (chapter === undefined) return;
+    await get().goTo({ book: book.code, chapter });
+    const { sidebarView, search: current } = get();
+    if (sidebarView === "search" && current.query.trim() !== "") {
+      await get().runSearch(current.query);
+    }
   },
 
   async goTo(place) {
