@@ -157,8 +157,9 @@ literal values.
 A quiet desktop reader finished to the standard of Linear, Raycast, Arc and Craft (the owner's
 craft bar). The window is the category-standard sidebar beside a reading column; its one act of
 identity is colour. Each of the eight parts of the canon owns a hue, every surface carries a trace
-of it, and moving to another part turns the whole window to the new colour. Until the app has a
-name and logo, that colour is the identity.
+of it, and moving to another part turns the whole window to the new colour. That colour is the
+identity; the mark (a mountain, after Mount Sinai) only signs the window, quietly, in the few
+places listed under [The mark](#the-mark).
 
 The page is the product. Scripture and anything named as scripture is set in Literata; everything
 that operates the app is set small in Inter, so the chrome stays out of the way. Density is low,
@@ -627,6 +628,37 @@ the accent on hover or when open.
   serif, one row each, with "Person, verses 16, 18" faint on the right; a row opens its card
   in place, inset on the raised surface.
 
+### The mark
+
+The mountain of the app icon without its tile: `components/SinaiMark.tsx`, drawn from
+`src-tauri/icons/source/app-icon.svg` in a 100 by 53 box (give it a width; the height follows).
+The face towards the light is `currentColor` and the face in shadow is `--accent`, so the mark
+wears the section's colour like everything else, in light and dark. The icon's cream and gold
+belong to the icon alone; in the interface there is no fixed brand colour. Where the name is
+written beside it, the mark is hidden from screen readers; on its own it is an image named
+"Sinai".
+
+It appears in three places, and nowhere else:
+
+- **The foot of the book list:** a 30px row (40px on a phone) under the books, 8px from the
+  bottom like the Inset page: the mark at 24px in `--muted`, seated on the text's baseline, then
+  "Sinai" in Inter 12.5px medium. Hover inks both on the hover tint. It opens About Sinai. The
+  books fade out under it as they do under the Go to field. The search panel, which takes the
+  sidebar's place, has no foot.
+- **Starting up:** while the books load, the mark at 56px in `--muted` over "Loading…" (12.5px
+  faint), centred in the page, after the same 250ms wait as the loading text always had. When no
+  Bible opens, the mark at 40px stands above the message.
+- **About Sinai:** a 440px raised card over the scrim, like the sync dialog, opened from the foot
+  or the palette ("About Sinai"). The mark at 46px in ink beside "Sinai" (17px semibold) and the
+  version in faint tabular figures, one paragraph on what the app is and its licence, then the
+  credits as quiet lines under 12px medium headings: each translation with its licence and
+  source (from the modules), the commentaries, the people and places data, the map, the
+  typefaces and the icons. The CC BY sources must stay credited here. Done is the one
+  accent-filled button.
+
+The name is not written anywhere else in the chrome, and the mark is never a watermark, a
+background or a decoration of the reading surface.
+
 ### Keys
 
 `kbd` chips: 20px tall, 11px medium Inter, faint text on the hover tint with a hairline and 5px
@@ -700,8 +732,9 @@ as in a native app. The logic is `apps/desktop/src/gestures.ts`.
 
 - **Don't** turn reading into a game: no badges, points, confetti or nagging about a broken
   streak. Progress is counted quietly for the reader's own sake.
-- **Don't** put the name Sinai or a logo anywhere in the interface. The name lives in the
-  window title only until there is a logo.
+- **Don't** spread the mark or the name Sinai beyond the places in [The mark](#the-mark), and
+  don't colour it with the icon's cream and gold: in the interface it is `currentColor` and the
+  accent.
 - **Don't** add crosses, parchment, gold, stained glass or old-book decoration.
 - **Don't** introduce a fixed brand colour or a plain grey; colour comes from the section.
 - **Don't** set the root `--accent-h` directly; let `App.tsx` turn it the short way round.

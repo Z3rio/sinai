@@ -3,8 +3,10 @@ import { type CSSProperties, useEffect, useRef } from "react";
 import { SECTIONS, type Section, sectionOf } from "../sections";
 import { useReader } from "../store";
 import type { Book } from "../types";
+import { useAbout } from "./AboutDialog";
 import { SearchPanel } from "./SearchPanel";
 import { Shortcut } from "./Shortcut";
+import { SinaiMark } from "./SinaiMark";
 
 export function Sidebar({ books }: { books: readonly Book[] }) {
   const open = useReader((state) => state.sidebarOpen);
@@ -44,6 +46,17 @@ export function Sidebar({ books }: { books: readonly Book[] }) {
           />
         ))}
       </nav>
+      <div className="sidebar-foot">
+        <button
+          type="button"
+          aria-label="About Sinai"
+          title="About Sinai"
+          onClick={() => useAbout.getState().setOpen(true)}
+        >
+          <SinaiMark width={24} className="-translate-y-0.5" />
+          Sinai
+        </button>
+      </div>
     </aside>
   );
 }

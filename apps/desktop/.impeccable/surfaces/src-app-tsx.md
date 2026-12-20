@@ -13,7 +13,7 @@ Mode: Read. Code-led build; no image generation.
 
 THESIS: A calm desktop reader finished to the standard of Linear, Raycast, Arc and Craft, whose one act of identity is that the whole window takes the colour of the part of the Bible being read.
 
-OWN-WORLD: Eight canon sections (Law, History, Poetry, Prophets, Gospels and Acts, Letters, Revelation, Apocrypha) each own a hue. Neutrals carry a trace of that hue, so nothing is plain grey; changing section glides the window from one colour to the next. Scripture and the chapter title are set in Literata; the interface in Inter. The name Sinai appears in the window title only; no logo, nothing churchy or ornamental, nothing heavy.
+OWN-WORLD: Eight canon sections (Law, History, Poetry, Prophets, Gospels and Acts, Letters, Revelation, Apocrypha) each own a hue. Neutrals carry a trace of that hue, so nothing is plain grey; changing section glides the window from one colour to the next. Scripture and the chapter title are set in Literata; the interface in Inter. The mark (a mountain, in the text colour and the accent) signs the window only at the foot of the book list, while starting up and in About Sinai (DESIGN.md, The mark); nothing churchy or ornamental, nothing heavy.
 
 STORY: Open the app and it is where you stopped. The chapter settles into focus. Ctrl+K, type "jn 3", Enter, and the window turns from one section's colour to another's as the new chapter arrives. Footnotes open as small cards; the sidebar folds away for reading.
 

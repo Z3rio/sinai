@@ -1,11 +1,13 @@
 import { useEffect, useRef } from "react";
 import { useCompact } from "./compact";
+import { AboutDialog } from "./components/AboutDialog";
 import { BookPage } from "./components/BookPage";
 import { HomePage } from "./components/HomePage";
 import { NotesPanel } from "./components/NotesPanel";
 import { Palette } from "./components/Palette";
 import { Reader } from "./components/Reader";
 import { Sidebar } from "./components/Sidebar";
+import { SinaiMark } from "./components/SinaiMark";
 import { SyncDialog } from "./components/SyncDialog";
 import { WindowBar } from "./components/WindowBar";
 import { Workspace } from "./components/Workspace";
@@ -98,6 +100,7 @@ export function App() {
           </div>
           <Palette books={library.books} />
           <SyncDialog />
+          <AboutDialog />
         </>
       ) : library.status === "ready" ? (
         <>
@@ -124,16 +127,21 @@ export function App() {
           <NotesPanel books={library.books} />
           <Palette books={library.books} />
           <SyncDialog />
+          <AboutDialog />
         </>
       ) : (
         <>
           <div className="sidebar" />
           <main className="pane">
-            <div className="mx-auto w-full max-w-[44rem] px-14 pt-[108px]">
-              {library.status === "loading" ? (
-                <p className="quiet-loading text-faint">Loading…</p>
-              ) : (
+            {library.status === "loading" ? (
+              <div className="startup quiet-loading" role="status">
+                <SinaiMark width={56} className="text-muted" />
+                Loading…
+              </div>
+            ) : (
+              <div className="mx-auto w-full max-w-[44rem] px-14 pt-[108px]">
                 <div role="alert" className="max-w-[520px] text-[14px]">
+                  <SinaiMark width={40} className="mb-5 block text-muted" />
                   <h1 className="mb-2 font-semibold text-[20px] text-ink">
                     The Bible text isn't available
                   </h1>
@@ -146,8 +154,8 @@ export function App() {
                     in the repository root, then restart the app.
                   </p>
                 </div>
-              )}
-            </div>
+              </div>
+            )}
           </main>
         </>
       )}

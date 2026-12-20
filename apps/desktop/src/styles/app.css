@@ -474,6 +474,62 @@ button.note-place:hover {
   opacity: 0.45;
 }
 
+/* ---------- About Sinai ---------- */
+
+.about-heading {
+  margin: 18px 0 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.about-line {
+  margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--faint);
+  text-wrap: pretty;
+}
+
+/* The foot of the book list: the mark and the name, which open About Sinai. */
+.sidebar-foot {
+  flex: none;
+  padding: 2px 8px 8px;
+}
+
+.sidebar-foot button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 30px;
+  padding: 0 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  border-radius: 6px;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+
+.sidebar-foot button:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+/* While the books come, the mark waits in the middle of the page. */
+.startup {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding-bottom: 8vh;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
 /* ---------- The bar over selected verses ---------- */
 
 .selection-bar {
@@ -739,6 +795,17 @@ button.note-place:hover {
   overscroll-behavior-y: contain;
   scroll-padding-block: 16px;
   mask-image: linear-gradient(to bottom, transparent, black 14px);
+}
+
+/* And slip out under the foot with the name. */
+.book-list {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 14px,
+    black calc(100% - 14px),
+    transparent
+  );
 }
 
 .shell[data-sidebar="closed"] .sidebar {

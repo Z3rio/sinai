@@ -175,4 +175,8 @@
   .mark-read {
     height: 40px;
   }
+
+  .sidebar-foot button {
+    height: 40px;
+  }
 }

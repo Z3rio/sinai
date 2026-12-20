@@ -2,6 +2,7 @@ import {
   BookOpen,
   BookOpenText,
   Columns2,
+  Info,
   Link2,
   Link2Off,
   NotebookPen,
@@ -13,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { isCompact } from "../compact";
+import { useAbout } from "../components/AboutDialog";
 import { CommentaryPane } from "../components/CommentaryPane";
 import { NotesPanel } from "../components/NotesPanel";
 import { PeoplePlacesPane } from "../components/PeoplePlacesPane";
@@ -195,6 +197,17 @@ export function registerBuiltins(): void {
     icon: BookOpen,
     when: desk,
     run: () => arrange("reading"),
+  });
+  registerCommand({
+    id: "about",
+    title: "About Sinai",
+    words: "version licence license credits",
+    icon: Info,
+    when: ready,
+    run: () => {
+      useReader.getState().setPaletteOpen(false);
+      useAbout.getState().setOpen(true);
+    },
   });
 
   // A pane's tab: open beside, link, close.
