@@ -20,6 +20,103 @@
   display: none;
 }
 
+/* ---------- The study drawer: notes, commentary, people and places, map ---------- */
+
+/* A row of four even tabs, each its icon over its name, as a phone's tab bar is; the one shown
+   in ink on a quiet chip with its icon in the accent. The close button ends the row. */
+.drawer-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 52px;
+  padding: 0 max(6px, env(safe-area-inset-right)) 0 max(6px, env(safe-area-inset-left));
+}
+
+.drawer-tabs {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  min-width: 0;
+}
+
+.drawer-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  border-radius: 9px;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+
+.drawer-tab svg {
+  flex: none;
+  color: var(--faint);
+  transition: color 120ms;
+}
+
+.drawer-tab:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+.drawer-tab[aria-selected="true"] {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+.drawer-tab[aria-selected="true"] svg {
+  color: var(--accent);
+}
+
+.drawer-tab-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drawer-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.drawer-body[hidden] {
+  display: none;
+}
+
+/* The notes under the tabs: their own head, without the window's title-bar steps. */
+.drawer-notes {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+:root[data-look] .drawer-notes .notes-head {
+  height: 44px;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+/* The map is a page, as in the workspace. */
+.drawer-body[data-kind="map"] {
+  background: var(--pane);
+}
+
 @media (max-width: 720px) {
   .shell {
     position: relative;
@@ -30,6 +127,12 @@
   .shell,
   .shell * {
     touch-action: pan-y pinch-zoom;
+  }
+
+  /* Except on the map, which a finger drags and pinches itself (MapPane.tsx). */
+  .shell .map-surface,
+  .shell .map-surface * {
+    touch-action: none;
   }
 
   /* The page runs edge to edge in both looks: margins round a card waste a phone's width. */

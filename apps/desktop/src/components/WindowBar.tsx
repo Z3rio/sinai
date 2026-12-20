@@ -19,12 +19,14 @@ import { useSync } from "../sync";
 import { runCommand } from "../workspace/registry";
 import { AppearanceMenu } from "./AppearanceMenu";
 import { ReadAloudButton } from "./ReadAloud";
-import { NotesButton } from "./Reader";
+import { StudyPaneButton, StudyToolsMenu } from "./StudyTools";
 
 /**
  * The window's own bar, above the panes: what belongs to the whole window. The book list, the
- * place being read (which opens Go to), search, the panes' arrangement, sync and the look.
- * Its empty parts drag the window; the window controls sit at its right end.
+ * place being read (which opens Go to), search and read aloud; the study tools (notes,
+ * commentary, people and places, map), each a pane; the panes' arrangement, sync and the look.
+ * Its empty parts drag the window; the window controls sit at its right end. Where the bar is
+ * narrow, the commentary, people and places and map fold into one menu (`workspace.css`).
  */
 export function WindowBar() {
   const sidebarOpen = useReader((state) => state.sidebarOpen);
@@ -89,7 +91,18 @@ export function WindowBar() {
           <Search size={16} strokeWidth={1.75} aria-hidden="true" />
         </button>
         <ReadAloudButton onStart={() => runCommand("read-aloud")} />
-        <NotesButton />
+        <span className="bar-rule" aria-hidden="true" />
+        {/* biome-ignore lint/a11y/useSemanticElements: a group of buttons, not a form's fieldset */}
+        <div role="group" aria-label="Study tools" className="study-tools">
+          <StudyPaneButton kind="notes" />
+          <div className="study-wide">
+            <StudyPaneButton kind="commentary" />
+            <StudyPaneButton kind="people" />
+            <StudyPaneButton kind="map" />
+          </div>
+          <StudyToolsMenu />
+        </div>
+        <span className="bar-rule" aria-hidden="true" />
         <ArrangeMenu />
         <SyncButton />
         <AppearanceMenu />

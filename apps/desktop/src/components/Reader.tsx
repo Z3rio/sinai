@@ -4,7 +4,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Headphones,
-  NotebookPen,
   PanelLeft,
   Star,
 } from "lucide-react";
@@ -38,6 +37,7 @@ import { ChapterText, type Markup } from "./ChapterText";
 import { PaneRoot } from "./PaneRoot";
 import { firstVerseInView, ReadAloudBar, ReadAloudButton, useReadAloud } from "./ReadAloud";
 import { SelectionBar } from "./SelectionBar";
+import { StudyButton } from "./StudyTools";
 import { TranslationMenu } from "./TranslationMenu";
 import { WidthHandles } from "./WidthHandles";
 
@@ -465,40 +465,10 @@ function TopBar({
           <ChevronRight size={17} strokeWidth={1.75} aria-hidden="true" />
         </button>
         <ReadAloudButton onStart={onReadAloud} />
-        <NotesButton />
+        <StudyButton />
         <AppearanceMenu />
       </div>
     </header>
-  );
-}
-
-/** Shows or hides the notes beside the text, with a dot when this chapter has some. */
-export function NotesButton() {
-  const open = useNotes((state) => state.panelOpen);
-  const setPanelOpen = useNotes((state) => state.setPanelOpen);
-  const place = useReader(
-    (state) => `${state.reading.location.book} ${state.reading.location.chapter}`,
-  );
-  const some = useNotes(
-    (state) => state.chapter?.place === place && state.chapter.notes.length > 0,
-  );
-  return (
-    <button
-      type="button"
-      className="icon-button relative"
-      aria-label={open ? "Hide notes" : "Show notes"}
-      aria-pressed={open}
-      title={open ? "Hide notes" : "Show notes"}
-      onClick={() => setPanelOpen(!open)}
-    >
-      <NotebookPen size={16} strokeWidth={1.75} aria-hidden="true" />
-      {some && !open ? (
-        <span
-          aria-hidden="true"
-          className="absolute top-[5px] right-[5px] size-[5px] rounded-full bg-accent"
-        />
-      ) : null}
-    </button>
   );
 }
 

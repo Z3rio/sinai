@@ -16,14 +16,17 @@ import {
 } from "lucide-react";
 import { isCompact } from "../compact";
 import { useAbout } from "../components/AboutDialog";
-import { CommentaryPane } from "../components/CommentaryPane";
-import { MapPane } from "../components/MapPane";
 import { NotesPanel } from "../components/NotesPanel";
-import { PeoplePlacesPane } from "../components/PeoplePlacesPane";
 import { SearchPanel } from "../components/SearchPanel";
+import {
+  CommentaryStudyPane,
+  MapStudyPane,
+  PeopleStudyPane,
+  useBooks,
+} from "../components/StudyTools";
 import { useNotes } from "../notes";
 import { useReader } from "../store";
-import type { Book, Place } from "../types";
+import { openNotes, TOOLS, toggleStudyPane, useStudy } from "../study";
 import { type MenuAction, registerCommand, registerMenu, registerPane } from "./registry";
 import { isText, type Preset, useWorkspace } from "./store";
 import { findGroup } from "./tree";
@@ -37,8 +40,6 @@ import { setLinked, textPanes } from "./wiring";
 const ready = () => useReader.getState().library.status === "ready";
 /** The workspace is shown: on a computer, not on a phone. */
 const desk = () => ready() && !isCompact();
-
-const NO_BOOKS: Book[] = [];
 
 /** The translation for a second text pane: another than the lead's, if there is one. */
 function secondTranslation(): string | null {
@@ -62,8 +63,8 @@ export function registerBuiltins(): void {
   registerPane({ kind: "text", title: "Bible", icon: BookOpen, render: () => null });
   registerPane({
     kind: "notes",
-    title: "Notes",
-    icon: NotebookPen,
+    title: TOOLS.notes.title,
+    icon: TOOLS.notes.icon,
     single: true,
     render: () => <NotesPane />,
   });
@@ -77,22 +78,22 @@ export function registerBuiltins(): void {
 
   registerPane({
     kind: "commentary",
-    title: "Commentary",
-    icon: ScrollText,
+    title: TOOLS.commentary.title,
+    icon: TOOLS.commentary.icon,
     single: true,
     render: () => <CommentaryStudyPane />,
   });
   registerPane({
     kind: "people",
-    title: "People and places",
-    icon: Users,
+    title: TOOLS.people.title,
+    icon: TOOLS.people.icon,
     single: true,
     render: () => <PeopleStudyPane />,
   });
   registerPane({
     kind: "map",
-    title: "Map",
-    icon: MapIcon,
+    title: TOOLS.map.title,
+    icon: TOOLS.map.icon,
     single: true,
     render: () => <MapStudyPane />,
   });
@@ -137,8 +138,14 @@ export function registerBuiltins(): void {
     keys: { key: "n", mod: true, shift: true },
     when: ready,
     run: () => {
+      if (!isCompact()) {
+        toggleStudyPane("notes");
+        return;
+      }
+      // On a phone the drawer closes if it shows the notes, and otherwise turns to them.
       const notes = useNotes.getState();
-      notes.setPanelOpen(!notes.panelOpen);
+      if (notes.panelOpen && useStudy.getState().tool === "notes") notes.setPanelOpen(false);
+      else openNotes();
     },
   });
   registerCommand({
@@ -293,10 +300,6 @@ export function registerBuiltins(): void {
   });
 }
 
-/** The books of the translation being read, for the panes that name them. */
-const useBooks = () =>
-  useReader((state) => (state.library.status === "ready" ? state.library.books : NO_BOOKS));
-
 function NotesPane() {
   return <NotesPanel books={useBooks()} docked />;
 }
@@ -317,47 +320,4 @@ function SearchPane() {
       />
     </div>
   );
-}
-
-/** Where the text being read is: its chapter, and the verse gone to in it, if any. */
-function useReadingPlace(): Place {
-  const book = useReader((state) => state.reading.location.book);
-  const chapter = useReader((state) => state.reading.location.chapter);
-  const verse = useReader((state) =>
-    state.focus !== null &&
-    state.focus.book === state.reading.location.book &&
-    state.focus.chapter === state.reading.location.chapter
-      ? state.focus.from
-      : undefined,
-  );
-  return { book, chapter, verse };
-}
-
-const go = (place: Place) => {
-  void useReader.getState().goTo(place);
-};
-
-/** The commentary on the text being read, following it verse by verse. */
-function CommentaryStudyPane() {
-  return (
-    <div className="study-pane">
-      <CommentaryPane place={useReadingPlace()} onGo={go} books={useBooks()} />
-    </div>
-  );
-}
-
-/** The people and places the chapter being read names. */
-function PeopleStudyPane() {
-  const { book, chapter } = useReadingPlace();
-  return (
-    <div className="study-pane">
-      <PeoplePlacesPane place={{ book, chapter }} onGo={go} />
-    </div>
-  );
-}
-
-/** The map of the Bible lands, marking the places the chapter being read names. */
-function MapStudyPane() {
-  const { book, chapter } = useReadingPlace();
-  return <MapPane place={{ book, chapter }} onGo={go} books={useBooks()} />;
 }

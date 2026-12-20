@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { useReader } from "../store";
 import type { ModuleInfo } from "../types";
 import { AppearanceMenu } from "./AppearanceMenu";
-import { NotesButton } from "./Reader";
+import { StudyButton } from "./StudyTools";
 import { TranslationMenu } from "./TranslationMenu";
 
 const NO_MODULES: readonly ModuleInfo[] = [];
@@ -29,7 +29,7 @@ export function PageBar({ info, children }: { info: ModuleInfo; children: ReactN
       <div className="ml-1 flex h-7 min-w-0 items-center gap-2 px-2 text-muted">{children}</div>
       <div className="ml-auto flex flex-none items-center gap-0.5">
         <TranslationMenu info={info} modules={modules} />
-        <NotesButton />
+        <StudyButton />
         <AppearanceMenu />
       </div>
     </header>

@@ -8,6 +8,7 @@ import { usePlans } from "../plans";
 import { type FavouritePassage, favouritePassages, localDate, progressOf } from "../progress";
 import { type Section, sectionOf } from "../sections";
 import { useReader } from "../store";
+import { openNotes } from "../study";
 import type { Book, Location, ModuleInfo, Note, Place } from "../types";
 import { useIsLead, usePane, useView } from "../workspace/pane";
 import { passageName, when } from "./NotesPanel";
@@ -354,7 +355,7 @@ export function usePaneGoTo(): (place: Place) => Promise<void> {
 export function openNote(note: Note) {
   const notes = useNotes.getState();
   if (note.passage === null) {
-    notes.setPanelOpen(true);
+    openNotes();
     notes.setView("all");
     void notes.edit(note);
     return;
@@ -414,9 +415,8 @@ export function RecentNotes({
           type="button"
           className="home-more"
           onClick={() => {
-            const panel = useNotes.getState();
-            panel.setPanelOpen(true);
-            panel.setView("all");
+            openNotes();
+            useNotes.getState().setView("all");
           }}
         >
           All notes
