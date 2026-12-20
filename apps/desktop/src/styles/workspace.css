@@ -146,6 +146,15 @@
   min-height: 0;
 }
 
+/* The study tools (commentary, people and places) fill their pane and scroll within it. */
+.study-pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 /* ---------- Tab strips ---------- */
 
 .pane-strip {

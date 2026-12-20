@@ -87,6 +87,17 @@ describe("the workspace", () => {
     expect(kinds()).toEqual(["text", "search"]);
   });
 
+  it("gathers the study tools into one pane beside the text, leaving the text its room", () => {
+    const commentary = state().show("commentary");
+    const pane = groupOf(state().root, commentary)?.id;
+    expect(pane).not.toBe(groupOf(state().root, MAIN)?.id);
+    const people = state().show("people");
+    const notes = state().show("notes");
+    expect(groupOf(state().root, people)?.id).toBe(pane);
+    expect(groupOf(state().root, notes)?.id).toBe(pane);
+    expect(kinds()).toEqual(["text", "commentary", "people", "notes"]);
+  });
+
   it("lays out the presets, keeping the text being read", () => {
     state().setText(MAIN, { place: { book: "ROM", chapter: 8 } });
     state().preset("study", "swe1917");

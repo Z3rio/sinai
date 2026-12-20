@@ -273,7 +273,8 @@ export const useWorkspace = create<WorkspaceState>()((set, get) => {
       const tab: Tab =
         kind === "text" ? textTab(id, isText(like) ? { ...like, linked: true } : {}) : { id, kind };
       const fresh = group(newId("pane"), [id]);
-      const size = kind === "notes" ? notesShare() : 0.5;
+      // A text takes half; the notes and the other side panes take the notes' narrower share.
+      const size = kind === "text" ? 0.5 : notesShare();
       const next = splitBeside(root, pane.id, side, fresh, newId("split"), size);
       commit({ root: next, tabs: { ...tabs, [id]: tab }, focused: fresh.id });
       return id;
@@ -287,10 +288,14 @@ export const useWorkspace = create<WorkspaceState>()((set, get) => {
         if (pane !== null && pane.active !== there) commit({ root: activate(root, there) });
         return there;
       }
-      if (kind === "search") {
-        // Search joins the notes as a tab when they are open, rather than taking more room.
-        const notes = tabsOf(root).find((id) => tabs[id]?.kind === "notes");
-        const pane = notes === undefined ? null : groupOf(root, notes);
+      if (kind !== "text") {
+        // Search and the study tools join the pane beside the text as a tab (the notes, if they
+        // are open), rather than taking room from the text.
+        const ids = tabsOf(root);
+        const beside =
+          ids.find((id) => tabs[id]?.kind === "notes") ??
+          ids.find((id) => tabs[id] !== undefined && !isText(tabs[id]));
+        const pane = beside === undefined ? null : groupOf(root, beside);
         if (pane !== null) {
           const id = newId(kind);
           commit({
