@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import { BookPage } from "./components/BookPage";
+import { HomePage } from "./components/HomePage";
 import { NotesPanel } from "./components/NotesPanel";
 import { Palette } from "./components/Palette";
 import { Reader } from "./components/Reader";
@@ -16,7 +18,11 @@ export function App() {
   const sidebarOpen = useReader((state) => state.sidebarOpen);
   const sidebarView = useReader((state) => state.sidebarView);
   const notesOpen = useNotes((state) => state.panelOpen);
-  const book = useReader((state) => state.reading.location.book);
+  const page = useReader((state) => state.page);
+  // A book's page wears the book's colour; home wears the colour of the place to go back to.
+  const book = useReader((state) =>
+    state.page.kind === "book" ? state.page.book : state.reading.location.book,
+  );
 
   useEffect(() => {
     void start();
@@ -75,7 +81,13 @@ export function App() {
       {library.status === "ready" ? (
         <>
           <Sidebar books={library.books} />
-          <Reader info={library.info} books={library.books} />
+          {page.kind === "home" ? (
+            <HomePage info={library.info} books={library.books} />
+          ) : page.kind === "book" ? (
+            <BookPage info={library.info} books={library.books} code={page.book} />
+          ) : (
+            <Reader info={library.info} books={library.books} />
+          )}
           <NotesPanel books={library.books} />
           <Palette books={library.books} />
           <SyncDialog />

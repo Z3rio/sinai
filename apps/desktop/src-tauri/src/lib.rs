@@ -183,7 +183,9 @@ impl Library {
 )]
 mod commands {
     use bible_core::module::{Book, Chapter, ModuleInfo};
-    use bible_core::notes::{Colour, Highlight, Note, NoteDraft};
+    use bible_core::notes::{
+        ChapterMarks, Colour, Favourite, Highlight, Note, NoteDraft, ReadChapter,
+    };
     use bible_core::search::SearchResults;
     use serde::Serialize;
     use tauri::State;
@@ -311,6 +313,7 @@ mod commands {
     pub struct ChapterNotes {
         notes: Vec<Note>,
         highlights: Vec<Highlight>,
+        marks: ChapterMarks,
     }
 
     #[tauri::command]
@@ -324,7 +327,57 @@ mod commands {
         Ok(ChapterNotes {
             notes: notebook.notes_in_chapter(book, chapter).map_err(found)?,
             highlights: notebook.highlights(book, chapter).map_err(found)?,
+            marks: notebook.chapter_marks(book, chapter).map_err(found)?,
         })
+    }
+
+    #[tauri::command]
+    pub fn set_read(
+        notes: State<'_, Notes>,
+        book: &str,
+        chapter: u16,
+        read: bool,
+    ) -> Result<(), String> {
+        notes
+            .notebook()?
+            .set_read(book, chapter, read, now())
+            .map_err(|error| error.to_string())
+    }
+
+    #[tauri::command]
+    pub fn read_chapters(notes: State<'_, Notes>) -> Result<Vec<ReadChapter>, String> {
+        notes
+            .notebook()?
+            .read_chapters()
+            .map_err(|error| error.to_string())
+    }
+
+    /// Makes verses `from` to `to` favourites, or with no verses the whole chapter.
+    #[tauri::command]
+    pub fn set_favourite(
+        notes: State<'_, Notes>,
+        book: &str,
+        chapter: u16,
+        from: Option<u16>,
+        to: Option<u16>,
+        favourite: bool,
+    ) -> Result<(), String> {
+        let verses = from.map(|from| {
+            let to = to.unwrap_or(from);
+            from.min(to)..=from.max(to)
+        });
+        notes
+            .notebook()?
+            .set_favourite(book, chapter, verses, favourite, now())
+            .map_err(|error| error.to_string())
+    }
+
+    #[tauri::command]
+    pub fn favourites(notes: State<'_, Notes>) -> Result<Vec<Favourite>, String> {
+        notes
+            .notebook()?
+            .favourites()
+            .map_err(|error| error.to_string())
     }
 
     #[tauri::command]
@@ -486,6 +539,10 @@ pub fn run() {
             commands::save_note,
             commands::delete_note,
             commands::set_highlight,
+            commands::set_read,
+            commands::read_chapters,
+            commands::set_favourite,
+            commands::favourites,
             commands::sync_status,
             commands::sync_key,
             commands::start_sync,

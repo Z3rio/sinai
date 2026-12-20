@@ -1,0 +1,502 @@
+{
+  "MAT": {
+    "summary": "Matthew tells of the life, teaching, death and resurrection of Jesus, presenting him as the Messiah promised in Israel’s scriptures.",
+    "about": [
+      "Matthew opens with a family tree reaching back to Abraham and follows Jesus from his birth in Bethlehem, through his work in Galilee, to his death in Jerusalem and the empty tomb. Again and again the writer notes how events fulfil the words of the Hebrew prophets, tying the story of Jesus to the long story of Israel and its hopes.",
+      "At its heart are five long blocks of teaching, the best known being the Sermon on the Mount, with the Beatitudes and the Lord’s Prayer. Its parables of the kingdom of heaven, its concern for mercy and justice, and its closing charge to make disciples of all nations made it the most quoted gospel in the early church, and it has stood first among the Gospels ever since."
+    ],
+    "written": "Tradition names Matthew, the tax collector who became one of the twelve apostles. Most scholars think an unnamed Jewish Christian wrote it around AD 80–90, drawing on Mark’s Gospel and on a shared collection of Jesus’ sayings.",
+    "outline": [
+      { "from": 1, "to": 4, "title": "Birth and preparation" },
+      { "from": 5, "to": 7, "title": "The Sermon on the Mount" },
+      { "from": 8, "to": 18, "title": "Teaching and healing in Galilee" },
+      { "from": 19, "to": 25, "title": "On to Jerusalem" },
+      { "from": 26, "to": 28, "title": "Death and resurrection" }
+    ],
+    "passages": [
+      { "chapter": 2, "verse": 1, "to": 12, "title": "The wise men from the east" },
+      { "chapter": 5, "verse": 3, "to": 12, "title": "The Beatitudes" },
+      { "chapter": 6, "verse": 9, "to": 13, "title": "The Lord’s Prayer" },
+      { "chapter": 28, "verse": 18, "to": 20, "title": "Go and teach all nations" }
+    ]
+  },
+  "MRK": {
+    "summary": "The shortest of the four Gospels, Mark tells the story of Jesus at a brisk pace, from his baptism to the empty tomb.",
+    "about": [
+      "Mark says nothing of Jesus’ birth. It opens with John the Baptist in the wilderness and moves quickly, scene after scene, through healings, exorcisms and arguments with religious leaders in Galilee. Crowds press in, yet even his closest followers struggle to grasp who Jesus is, and he often tells those he heals to keep quiet about it.",
+      "Halfway through, Peter declares that Jesus is the Christ, and the story turns towards Jerusalem and the cross; almost a third of the book covers Jesus’ last week. Readers value Mark for its vivid, unpolished detail and its honest picture of disciples who fail. The oldest surviving manuscripts end at 16:8, with the women running from the empty tomb in fear; the verses after it are missing from them."
+    ],
+    "written": "Early tradition says John Mark, a companion of Peter, set down Peter’s preaching, probably in Rome in the 60s AD. Most scholars agree it is the earliest Gospel, written around AD 65–75, though many doubt the link with Peter.",
+    "outline": [
+      { "from": 1, "to": 8, "title": "Healing and teaching in Galilee" },
+      { "from": 9, "to": 10, "title": "The road to Jerusalem" },
+      { "from": 11, "to": 13, "title": "Last days in Jerusalem" },
+      { "from": 14, "to": 16, "title": "Death and the empty tomb" }
+    ],
+    "passages": [
+      { "chapter": 4, "verse": 35, "to": 41, "title": "Jesus calms the storm" },
+      { "chapter": 8, "verse": 27, "to": 30, "title": "Peter’s confession" },
+      { "chapter": 10, "verse": 13, "to": 16, "title": "Jesus blesses the children" },
+      { "chapter": 16, "verse": 1, "to": 8, "title": "The empty tomb" }
+    ]
+  },
+  "LUK": {
+    "summary": "Luke gives an orderly account of Jesus’ life, with particular care for the poor, women and outsiders, as the first of two volumes.",
+    "about": [
+      "Luke begins with a dedication to a man named Theophilus and promises him an orderly account. It tells of the births of John the Baptist and of Jesus, with the angels, the shepherds and the manger, then follows Jesus through Galilee and on a long journey to Jerusalem, where he dies and rises again. The story carries on in the Book of Acts, by the same author.",
+      "Many of the best-loved parables appear only here, among them the Good Samaritan, the Prodigal Son, and the rich man and Lazarus. Luke gives special attention to prayer, to the Holy Spirit and to people others overlooked: the poor, the sick, women, Samaritans and tax collectors. Its songs, such as Mary’s Magnificat, have been sung in worship for centuries, and its Christmas story is the one most people know."
+    ],
+    "written": "Tradition names Luke, a physician and travelling companion of Paul, as author of this Gospel and of Acts. Most scholars accept that one person wrote both, are less certain who he was, and date the Gospel to around AD 80–90.",
+    "outline": [
+      { "from": 1, "to": 2, "title": "The births of John and Jesus" },
+      { "from": 3, "to": 9, "title": "Baptism and ministry in Galilee" },
+      { "from": 10, "to": 19, "title": "The journey to Jerusalem" },
+      { "from": 20, "to": 21, "title": "Teaching in the temple" },
+      { "from": 22, "to": 24, "title": "Death and resurrection" }
+    ],
+    "passages": [
+      { "chapter": 2, "verse": 1, "to": 20, "title": "The birth of Jesus" },
+      { "chapter": 10, "verse": 25, "to": 37, "title": "The Good Samaritan" },
+      { "chapter": 15, "verse": 11, "to": 32, "title": "The Prodigal Son" },
+      { "chapter": 24, "verse": 13, "to": 35, "title": "The road to Emmaus" }
+    ]
+  },
+  "JHN": {
+    "summary": "John presents Jesus as the eternal Word made flesh, through signs, long conversations and his final hours with his friends.",
+    "about": [
+      "John opens not with a birth but with the beginning of all things: the Word who was with God and became a human being. The book then tells of signs, from water turned into wine at a wedding in Cana to the raising of Lazarus, and of long conversations with people such as Nicodemus and a Samaritan woman at a well. Jesus describes himself in a series of sayings that begin ‘I am’.",
+      "Nearly half the book covers the final days: Jesus washing his disciples’ feet, his long farewell talk and prayer, his trial, his death and his appearances after rising. The writer says plainly that the book was written so that readers might believe and have life. Its simple words and deep ideas have made it a favourite of first-time readers and theologians alike, and 3:16 may be the best-known verse in the Bible."
+    ],
+    "written": "Tradition credits John the apostle, son of Zebedee, identified with ‘the disciple whom Jesus loved’, writing late in life at Ephesus. Most scholars date it to around AD 90–100 and see it as shaped by a community that kept that disciple’s witness.",
+    "outline": [
+      { "from": 1, "to": 1, "title": "The Word becomes flesh" },
+      { "from": 2, "to": 12, "title": "Signs among the people" },
+      { "from": 13, "to": 17, "title": "The last evening together" },
+      { "from": 18, "to": 20, "title": "Death and resurrection" },
+      { "from": 21, "to": 21, "title": "Morning by the lake" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 1, "to": 14, "title": "In the beginning was the Word" },
+      { "chapter": 3, "verse": 16, "title": "God so loved the world" },
+      { "chapter": 11, "verse": 1, "to": 44, "title": "The raising of Lazarus" },
+      { "chapter": 20, "verse": 24, "to": 29, "title": "Thomas sees and believes" }
+    ]
+  },
+  "ACT": {
+    "summary": "Acts tells how the first followers of Jesus carried their message from Jerusalem across the Roman world, ending with Paul in Rome.",
+    "about": [
+      "Acts picks up where Luke’s Gospel ends, with Jesus taken up into heaven. At Pentecost the Holy Spirit comes upon the disciples in Jerusalem and Peter preaches to the crowds. The young community shares its goods, faces arrest and loses its first martyr, Stephen. Then the message moves outward: to Samaria, to an Ethiopian official on a desert road and to a Roman officer named Cornelius.",
+      "From chapter 13 the focus shifts to Paul, once a persecutor of the church, now a tireless traveller founding communities across what is now Turkey and Greece. The book ends with him under house arrest in Rome, still teaching. Acts is the only account of the church’s first decades, and readers have turned to it for its momentum and its picture of a community learning to welcome outsiders."
+    ],
+    "written": "By tradition its author is Luke, who also wrote the Gospel and is thought to be the ‘we’ of several travel passages. Most scholars date it to around AD 80–90; some place it in the early 60s, where its story ends.",
+    "outline": [
+      { "from": 1, "to": 7, "title": "The church in Jerusalem" },
+      { "from": 8, "to": 12, "title": "The message spreads outward" },
+      { "from": 13, "to": 20, "title": "Paul’s missionary journeys" },
+      { "from": 21, "to": 28, "title": "Arrest and the road to Rome" }
+    ],
+    "passages": [
+      { "chapter": 2, "verse": 1, "to": 13, "title": "The day of Pentecost" },
+      { "chapter": 9, "verse": 1, "to": 19, "title": "Saul on the Damascus road" },
+      { "chapter": 17, "verse": 22, "to": 31, "title": "Paul speaks in Athens" },
+      { "chapter": 27, "verse": 13, "to": 44, "title": "Storm and shipwreck" }
+    ]
+  },
+  "ROM": {
+    "summary": "Paul’s longest letter sets out his understanding of the gospel: that all people, Jew and Gentile alike, are made right with God through faith.",
+    "about": [
+      "Paul wrote to the church in Rome before he had ever visited it, and the letter is the fullest account of his thinking. He argues that all people have fallen short, that God puts them right through faith in Christ rather than by keeping the law, and that the Spirit brings a new life no longer ruled by sin and death. Chapter 8 ends in a celebrated passage on a love nothing can break.",
+      "In chapters 9 to 11 Paul wrestles with why most of his own people have not accepted Jesus, and insists that God has not abandoned them. The closing chapters turn to daily life: love without pretence, respect for authorities, and patience between believers who disagree about food and holy days. Few books have shaped Christian thought as much, from Augustine to Luther and Wesley."
+    ],
+    "written": "Almost all scholars agree with the tradition that Paul wrote Romans. He dictated it to a scribe named Tertius, probably in Corinth around AD 56–57, before taking a collection of money to Jerusalem.",
+    "outline": [
+      { "from": 1, "to": 4, "title": "Made right through faith" },
+      { "from": 5, "to": 8, "title": "New life in the Spirit" },
+      { "from": 9, "to": 11, "title": "God and Israel" },
+      { "from": 12, "to": 15, "title": "Living the new life" },
+      { "from": 16, "to": 16, "title": "Greetings to friends in Rome" }
+    ],
+    "passages": [
+      { "chapter": 3, "verse": 21, "to": 26, "title": "Righteousness through faith" },
+      { "chapter": 8, "verse": 28, "title": "All things work together" },
+      { "chapter": 8, "verse": 35, "to": 39, "title": "Nothing can separate us" },
+      { "chapter": 12, "verse": 1, "to": 2, "title": "A living sacrifice" }
+    ]
+  },
+  "1CO": {
+    "summary": "Paul writes to a gifted but divided church in Corinth, answering its questions and calling it to unity, holiness and love.",
+    "about": [
+      "The church in Corinth, a busy Greek port city, was lively and quarrelsome. Its members had split into factions behind favourite leaders, taken one another to court and tolerated conduct that shocked Paul. He responds point by point, then answers questions they had written to him about marriage, food offered to idols, order in worship and spiritual gifts such as prophecy and speaking in tongues.",
+      "Two passages stand out. Chapter 13 describes love as patient and kind, and is read at countless weddings. Chapter 15 gives one of the earliest lists of those who saw Jesus after he rose, followed by a long reflection on resurrection. The letter also holds one of the oldest accounts of the Lord’s Supper. Its practical wisdom about living together across differences keeps it among the most read of Paul’s letters."
+    ],
+    "written": "Nearly all scholars accept that Paul wrote it, naming Sosthenes as co-sender, from Ephesus around AD 53–55. It was not his first letter to Corinth: he mentions an earlier one, now lost.",
+    "outline": [
+      { "from": 1, "to": 4, "title": "Divisions in the church" },
+      { "from": 5, "to": 6, "title": "Problems of conduct" },
+      { "from": 7, "to": 10, "title": "Marriage and food offered to idols" },
+      { "from": 11, "to": 14, "title": "Worship and spiritual gifts" },
+      { "from": 15, "to": 15, "title": "The resurrection of the dead" },
+      { "from": 16, "to": 16, "title": "Plans and greetings" }
+    ],
+    "passages": [
+      { "chapter": 11, "verse": 23, "to": 26, "title": "The Lord’s Supper" },
+      { "chapter": 12, "verse": 12, "to": 27, "title": "One body, many members" },
+      { "chapter": 13, "verse": 1, "to": 13, "title": "The way of love" },
+      { "chapter": 15, "verse": 3, "to": 8, "title": "Witnesses of the risen Jesus" }
+    ]
+  },
+  "2CO": {
+    "summary": "A deeply personal letter in which Paul defends his work, reflects on strength found in weakness and appeals for a collection for Jerusalem.",
+    "about": [
+      "After a painful visit and a severe letter, Paul writes to Corinth with relief that the relationship is mending, though still stung by criticism. He describes his work as treasure carried in clay jars, a message of reconciliation entrusted to fragile people. In chapters 8 and 9 he urges the Corinthians to give generously to a collection for the poor believers in Jerusalem, holding up the example of the churches in Macedonia.",
+      "The last four chapters change tone sharply as Paul confronts rival teachers who prized eloquence and status. Reluctantly he boasts, listing beatings, shipwrecks and sleepless nights, and tells of a thorn in the flesh he asked God to remove. The answer he received, that grace is enough and power is made perfect in weakness, has steadied many readers. No other letter shows so much of Paul’s heart."
+    ],
+    "written": "All agree that Paul wrote it, with Timothy as co-sender, from Macedonia around AD 55–56. Many scholars think it joins two or more letters, pointing to the abrupt change of tone at chapter 10; others read it as one letter.",
+    "outline": [
+      { "from": 1, "to": 7, "title": "Paul’s ministry and reconciliation" },
+      { "from": 8, "to": 9, "title": "The collection for Jerusalem" },
+      { "from": 10, "to": 13, "title": "Paul defends his authority" }
+    ],
+    "passages": [
+      { "chapter": 4, "verse": 7, "to": 10, "title": "Treasure in earthen vessels" },
+      { "chapter": 5, "verse": 17, "title": "A new creature" },
+      { "chapter": 9, "verse": 6, "to": 7, "title": "A cheerful giver" },
+      { "chapter": 12, "verse": 7, "to": 10, "title": "Strength in weakness" }
+    ]
+  },
+  "GAL": {
+    "summary": "A forceful letter in which Paul insists that faith in Christ, not the law of Moses, makes Gentiles full members of God’s people.",
+    "about": [
+      "Paul writes in alarm. Teachers have arrived in the churches of Galatia saying that Gentile believers must be circumcised and keep the Jewish law. Paul skips his usual thanksgiving and defends his gospel, recounting his own calling and a public quarrel with Peter at Antioch over whether Jewish and Gentile believers could eat at the same table.",
+      "He argues from the story of Abraham that God’s promise came through faith, and that in Christ the old divisions of Jew and Greek, slave and free, male and female no longer define a person. Freedom is not licence: Paul contrasts the works of the flesh with the fruit of the Spirit. Galatians was central to Luther and the Reformation and is often called the charter of Christian freedom."
+    ],
+    "written": "Nearly all scholars accept that Paul wrote it. Its date and first readers are debated: either churches in southern Galatia around AD 48–49, which would make it his earliest letter, or in the north in the early to mid 50s.",
+    "outline": [
+      { "from": 1, "to": 2, "title": "Paul’s gospel and calling" },
+      { "from": 3, "to": 4, "title": "Faith and the promise" },
+      { "from": 5, "to": 6, "title": "Freedom in the Spirit" }
+    ],
+    "passages": [
+      { "chapter": 2, "verse": 20, "title": "Crucified with Christ" },
+      { "chapter": 3, "verse": 28, "title": "All one in Christ" },
+      { "chapter": 5, "verse": 22, "to": 23, "title": "The fruit of the Spirit" }
+    ]
+  },
+  "EPH": {
+    "summary": "A letter celebrating God’s plan to unite all things in Christ, and describing a church in which Jew and Gentile become one body.",
+    "about": [
+      "The first half of Ephesians is praise and prayer. It speaks of blessings chosen before the world began, of being saved by grace through faith, and of Christ breaking down the wall that divided Jews and Gentiles to make one new people. Paul prays that his readers may grasp the breadth, length, depth and height of Christ’s love.",
+      "The second half turns to how that calling is lived: unity in the church, gifts given for its growth, truthful speech, kindness and forgiveness. It sets out duties within the household and ends with the image of the armour God provides for spiritual struggle. Readers have long valued its sweeping vision and its prayerful, lofty language, which has fed hymns and liturgies for centuries."
+    ],
+    "written": "Tradition holds that Paul wrote it from prison, perhaps in Rome around AD 60–62. Many scholars think a follower wrote it in his name around AD 80–90, citing its style, and the words ‘at Ephesus’ are missing from some early manuscripts.",
+    "outline": [
+      { "from": 1, "to": 3, "title": "God’s plan in Christ" },
+      { "from": 4, "to": 6, "title": "A life worthy of the calling" }
+    ],
+    "passages": [
+      { "chapter": 2, "verse": 8, "to": 10, "title": "Saved by grace" },
+      { "chapter": 3, "verse": 14, "to": 21, "title": "Prayer for the love of Christ" },
+      { "chapter": 4, "verse": 1, "to": 6, "title": "One body, one Spirit" },
+      { "chapter": 6, "verse": 10, "to": 18, "title": "The armour of God" }
+    ]
+  },
+  "PHP": {
+    "summary": "A warm letter of thanks from Paul in prison, full of joy, urging the church at Philippi to share the humble mind of Christ.",
+    "about": [
+      "Paul writes from custody, unsure whether he will live or die, yet joy runs through the whole letter. He thanks the believers at Philippi, the first church he founded in Europe, for their long partnership and for a gift brought by their messenger Epaphroditus, who fell dangerously ill while with him. Paul is sending him home with this letter.",
+      "At the centre is a poem, perhaps an early hymn, describing Christ emptying himself, taking the form of a servant and being raised to the highest place. Paul holds it up as the pattern for a church troubled by rivalry. He speaks of pressing on toward the goal, of learning contentment in every circumstance and of a peace beyond understanding. Many readers return to it in hard times."
+    ],
+    "written": "Scholars widely agree that Paul wrote it, with Timothy. Where he was imprisoned is debated: tradition says Rome, around AD 60–62, while some suggest Ephesus in the mid 50s, or Caesarea.",
+    "outline": [
+      { "from": 1, "to": 1, "title": "Paul’s situation and hopes" },
+      { "from": 2, "to": 2, "title": "The mind of Christ" },
+      { "from": 3, "to": 3, "title": "Pressing on to the goal" },
+      { "from": 4, "to": 4, "title": "Peace and contentment" }
+    ],
+    "passages": [
+      { "chapter": 2, "verse": 5, "to": 11, "title": "Christ humbled and exalted" },
+      { "chapter": 3, "verse": 13, "to": 14, "title": "Pressing toward the mark" },
+      { "chapter": 4, "verse": 4, "to": 7, "title": "Rejoice in the Lord" },
+      { "chapter": 4, "verse": 13, "title": "Strength through Christ" }
+    ]
+  },
+  "COL": {
+    "summary": "A letter presenting Christ as supreme over all creation and enough for the believer, against teaching that added rules and rituals.",
+    "about": [
+      "The church at Colossae, in what is now western Turkey, had never met Paul in person. It had heard teachers urging special rules about food and festivals, the worship of angels and hidden kinds of wisdom. The letter answers with a hymn-like passage presenting Christ as the image of the unseen God, through whom all things were made and in whom they hold together.",
+      "From this follows a call to set the mind on things above and to put on a new self marked by compassion, patience, forgiveness and, above all, love. Like Ephesians, which it closely resembles, it sets out household duties, and it ends with news of co-workers, among them Onesimus, whose story lies behind Philemon. Readers value its compact and exalted picture of Christ."
+    ],
+    "written": "The letter names Paul and Timothy, and tradition places it in Paul’s Roman imprisonment around AD 60–62. Many scholars think its style and ideas point to a disciple writing soon after Paul’s death; others accept it as his.",
+    "outline": [
+      { "from": 1, "to": 1, "title": "Christ above all things" },
+      { "from": 2, "to": 2, "title": "Warnings against empty teaching" },
+      { "from": 3, "to": 4, "title": "The new life and greetings" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 15, "to": 20, "title": "The image of the invisible God" },
+      { "chapter": 3, "verse": 12, "to": 17, "title": "Put on love" },
+      { "chapter": 3, "verse": 23, "title": "Work as for the Lord" }
+    ]
+  },
+  "1TH": {
+    "summary": "Perhaps the earliest surviving Christian writing, a letter of encouragement to a young church facing hostility and grief.",
+    "about": [
+      "Paul had to leave Thessalonica in a hurry after a short stay, and he worried about the new believers he left behind. When Timothy brings good news of their faith and love, Paul writes with relief and affection, recalling how he worked night and day so as not to burden them, and how they had turned from idols to serve the living God.",
+      "Some in the church had died, and the others feared that their loved ones would miss Christ’s return. Paul assures them that the dead will rise first and that all will be with the Lord, and he urges them to stay alert, work quietly and encourage one another. Its short closing commands, to rejoice always, pray without ceasing and give thanks in everything, are much loved."
+    ],
+    "written": "Paul, Silvanus and Timothy are named as senders, and nearly all scholars accept the letter as Paul’s. It was written from Corinth around AD 50–51, which makes it one of the earliest Christian writings to survive.",
+    "outline": [
+      { "from": 1, "to": 3, "title": "Thanksgiving and Paul’s concern" },
+      { "from": 4, "to": 5, "title": "Holy living and the Lord’s coming" }
+    ],
+    "passages": [
+      { "chapter": 4, "verse": 13, "to": 18, "title": "Hope for those who have died" },
+      { "chapter": 5, "verse": 2, "title": "A thief in the night" },
+      { "chapter": 5, "verse": 16, "to": 18, "title": "Rejoice, pray, give thanks" }
+    ]
+  },
+  "2TH": {
+    "summary": "A short follow-up letter that corrects the belief that the day of the Lord had already come, and tells idle members to work.",
+    "about": [
+      "The church at Thessalonica was still under pressure from its neighbours. Paul thanks God that its faith and love keep growing despite persecution, and promises that God will one day set things right. But some members, perhaps unsettled by a letter falsely claiming to come from Paul, had come to believe that the day of the Lord had already arrived.",
+      "Paul replies that certain things must happen first, including a great falling away and the appearance of a ‘man of sin’, whom he describes in mysterious terms that readers have debated ever since. Meanwhile the believers are to hold fast to what they were taught. Some had stopped working, perhaps expecting the end, and Paul gives the blunt rule that anyone unwilling to work should not eat."
+    ],
+    "written": "The letter names Paul, Silvanus and Timothy, and tradition dates it soon after 1 Thessalonians, around AD 51. Scholars are divided: many accept it as Paul’s, while others see differences in tone and teaching that suggest a later writer using his name.",
+    "outline": [
+      { "from": 1, "to": 1, "title": "Encouragement under persecution" },
+      { "from": 2, "to": 2, "title": "The day of the Lord" },
+      { "from": 3, "to": 3, "title": "A warning against idleness" }
+    ],
+    "passages": [
+      { "chapter": 2, "verse": 1, "to": 12, "title": "The man of sin" },
+      { "chapter": 3, "verse": 10, "to": 13, "title": "Work quietly, do good" }
+    ]
+  },
+  "1TI": {
+    "summary": "Advice from Paul to his younger colleague Timothy on leading the church in Ephesus: sound teaching, worthy leaders and godly living.",
+    "about": [
+      "Paul has left Timothy in Ephesus to deal with teachers spreading speculation and endless argument. The letter, one of three known as the Pastoral Epistles, sets out how the church should pray and worship, what qualities to look for in its overseers and deacons, and how to care for widows, honour elders and guide relations between slaves and masters.",
+      "Mixed with this practical guidance are personal words of encouragement. Timothy is not to let anyone look down on him for being young, and he is urged to fight the good fight of faith. The letter is remembered for its call to be content with food and clothing, and for its warning that the love of money lies at the root of every kind of evil."
+    ],
+    "written": "The letter names Paul as author, writing after release from a first Roman imprisonment, in the early 60s AD. Many scholars think a later follower wrote the Pastoral Epistles around AD 90–110, citing vocabulary and church order; others defend Paul’s authorship.",
+    "outline": [
+      { "from": 1, "to": 1, "title": "Charge to Timothy" },
+      { "from": 2, "to": 3, "title": "Prayer, worship and leaders" },
+      { "from": 4, "to": 5, "title": "Caring for the church family" },
+      { "from": 6, "to": 6, "title": "Contentment and the good fight" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 15, "title": "Christ came to save sinners" },
+      { "chapter": 4, "verse": 12, "title": "Let no man despise thy youth" },
+      { "chapter": 6, "verse": 6, "to": 10, "title": "Godliness with contentment" },
+      { "chapter": 6, "verse": 12, "title": "Fight the good fight" }
+    ]
+  },
+  "2TI": {
+    "summary": "Paul’s final letter, written from prison as he faces death, urging Timothy to stay faithful and to keep passing on the gospel.",
+    "about": [
+      "Paul is in chains in Rome, deserted by many and expecting to die. He writes to Timothy, whom he calls his dearly beloved son, recalling the faith of Timothy’s grandmother Lois and mother Eunice and urging him to stir up the gift God gave him. Timothy is to endure hardship like a soldier, an athlete or a farmer, and to entrust what he has learned to faithful people who can teach others.",
+      "Paul warns of hard times to come, when people will turn away from the truth, and describes the scriptures as inspired by God and useful for teaching and correction. The letter closes with some of the most moving lines in his writings: he has fought the good fight, finished the race and kept the faith. He asks Timothy to come quickly, and to bring his cloak and his books."
+    ],
+    "written": "Tradition holds that Paul wrote it during a second Roman imprisonment, shortly before his execution, around AD 64–67. Many scholars group it with the other Pastoral Epistles as the work of a later follower; some think it preserves Paul’s own words.",
+    "outline": [
+      { "from": 1, "to": 1, "title": "Do not be ashamed" },
+      { "from": 2, "to": 2, "title": "A good soldier of Christ" },
+      { "from": 3, "to": 3, "title": "Hard times and the scriptures" },
+      { "from": 4, "to": 4, "title": "Paul’s last charge" }
+    ],
+    "passages": [
+      { "chapter": 2, "verse": 15, "title": "Rightly dividing the word" },
+      { "chapter": 3, "verse": 16, "to": 17, "title": "Given by inspiration of God" },
+      { "chapter": 4, "verse": 7, "to": 8, "title": "I have fought a good fight" }
+    ]
+  },
+  "TIT": {
+    "summary": "A short letter of instructions from Paul to Titus, his co-worker on Crete, about appointing leaders and teaching good conduct.",
+    "about": [
+      "Paul has left Titus on the island of Crete to set the new churches in order and to appoint elders in every town. The letter describes the kind of leader needed: blameless, hospitable, self-controlled and able to hold to sound teaching. It deals bluntly with troublemakers, even quoting a Cretan poet’s unflattering verdict on his own people.",
+      "Paul then gives guidance for older and younger men and women and for slaves, so that their conduct will commend the faith to outsiders. Twice he pauses for compact summaries of his message, telling of the kindness of God that saves not because of good works but through mercy, renewal and the Holy Spirit. These summaries are among the clearest statements of grace in Paul’s letters."
+    ],
+    "written": "The letter names Paul as author, writing to Titus in the early 60s AD after a time of work together on Crete. Many scholars think a later follower wrote the Pastoral Epistles around AD 90–110; others defend Paul’s authorship.",
+    "outline": [
+      { "from": 1, "to": 1, "title": "Leaders for the churches of Crete" },
+      { "from": 2, "to": 2, "title": "Sound teaching for every age" },
+      { "from": 3, "to": 3, "title": "Ready for every good work" }
+    ],
+    "passages": [
+      { "chapter": 2, "verse": 11, "to": 14, "title": "The grace of God appears" },
+      { "chapter": 3, "verse": 4, "to": 7, "title": "Saved by mercy, not works" }
+    ]
+  },
+  "PHM": {
+    "summary": "Paul’s shortest letter, a personal appeal to Philemon to welcome back his slave Onesimus as a brother in Christ.",
+    "about": [
+      "Onesimus, a slave belonging to Philemon, a Christian at Colossae, has somehow come to Paul in prison and become a believer. Paul is now sending him back with this letter. He plays on the name Onesimus, which means useful, saying that the man who was once useless to Philemon has become useful to them both, and that sending him away is like sending part of himself.",
+      "With tact, warmth and some gentle pressure, Paul asks Philemon to receive Onesimus as he would receive Paul himself, and offers to repay anything Onesimus owes. He hints that Philemon might do even more than he asks. The letter does not settle the question of slavery, but readers have long been struck by how it asks a master to see his slave as a brother."
+    ],
+    "written": "Paul wrote it from prison together with Timothy, and scholars almost universally accept it as his. The place is uncertain: Rome around AD 60–62 by tradition, or Ephesus in the mid 50s, as some suggest.",
+    "outline": [],
+    "passages": [
+      { "chapter": 1, "verse": 10, "to": 16, "title": "More than a servant" },
+      { "chapter": 1, "verse": 17, "to": 19, "title": "Put that on mine account" }
+    ]
+  },
+  "HEB": {
+    "summary": "A carefully argued sermon in letter form, showing Jesus as greater than angels, Moses and the priesthood, and urging readers not to give up.",
+    "about": [
+      "Hebrews is addressed to believers, probably of Jewish background, who were tempted to drift away under pressure. It sets Jesus beside the great figures and institutions of Israel’s faith, the angels, Moses, the priests and the sacrifices of the tabernacle, and argues that he surpasses them all. Its central image is of Jesus as a high priest who shares human weakness and offers himself once for all.",
+      "Woven through the argument are urgent warnings and encouragements. Chapter 11 is a roll call of men and women of faith, from Abel and Abraham to Rahab, who trusted promises they did not live to see fulfilled. Readers are then pictured as runners surrounded by a great cloud of witnesses, told to keep looking to Jesus. Its polished Greek and rich use of the Hebrew scriptures make it unique in the New Testament."
+    ],
+    "written": "The author is not named. Older tradition credited Paul, though doubts were voiced even in the early church. Most scholars today think it was someone else, with Apollos and Barnabas among the suggestions. Dates range from about AD 60 to 95.",
+    "outline": [
+      { "from": 1, "to": 4, "title": "Greater than angels and Moses" },
+      { "from": 5, "to": 7, "title": "A high priest for ever" },
+      { "from": 8, "to": 10, "title": "A better covenant and sacrifice" },
+      { "from": 11, "to": 11, "title": "The heroes of faith" },
+      { "from": 12, "to": 13, "title": "Running the race" }
+    ],
+    "passages": [
+      { "chapter": 4, "verse": 12, "title": "Sharper than any two-edged sword" },
+      { "chapter": 11, "verse": 1, "title": "The substance of things hoped for" },
+      { "chapter": 12, "verse": 1, "to": 2, "title": "A great cloud of witnesses" }
+    ]
+  },
+  "JAS": {
+    "summary": "A practical letter of wisdom urging a faith that shows itself in action, care for the poor and control of the tongue.",
+    "about": [
+      "James reads less like a letter than a collection of teaching in the tradition of Jewish wisdom writing, moving briskly from one subject to the next. It speaks of trials that test and strengthen faith, of asking God for wisdom, of being doers of the word and not hearers only, and of the wrong of favouring the rich over the poor when the church gathers.",
+      "Its best-known section insists that faith without works is dead, which led Luther to call it an ‘epistle of straw’, though he kept it in his Bible. James warns that the tongue is a small fire that can set a whole forest alight, condemns the rich who hold back their workers’ wages, and commends patience and prayer for the sick. Echoes of the Sermon on the Mount run all through it."
+    ],
+    "written": "Tradition names James, the brother of Jesus and leader of the Jerusalem church, who died around AD 62; that would place it in the 40s or 50s. Many scholars think it was written later in his name, perhaps AD 70–100.",
+    "outline": [
+      { "from": 1, "to": 1, "title": "Trials, wisdom and the word" },
+      { "from": 2, "to": 2, "title": "Faith that works" },
+      { "from": 3, "to": 3, "title": "Taming the tongue" },
+      { "from": 4, "to": 5, "title": "Humility, patience and prayer" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 22, "title": "Doers of the word" },
+      { "chapter": 2, "verse": 14, "to": 26, "title": "Faith without works" },
+      { "chapter": 3, "verse": 1, "to": 12, "title": "The power of the tongue" },
+      { "chapter": 5, "verse": 13, "to": 16, "title": "Pray for one another" }
+    ]
+  },
+  "1PE": {
+    "summary": "A letter of hope to scattered believers suffering for their faith, reminding them of their new identity as God’s people.",
+    "about": [
+      "First Peter is addressed to Christians scattered across what is now northern Turkey, who faced suspicion and abuse from their neighbours. It tells them they have been born again to a living hope and an inheritance that cannot fade, and that their trials, like fire refining gold, prove the worth of their faith. Christ’s own suffering is held up as both their example and their comfort.",
+      "Using titles once given to Israel, the letter calls its readers a chosen generation, a royal priesthood and a holy nation, strangers and pilgrims in the world. It urges good conduct within households and toward authorities, so that critics will be silenced, and asks elders to care for their people as shepherds. Its gentle, steady encouragement has made it a favourite of believers under pressure."
+    ],
+    "written": "The letter names Peter as author, with Silvanus as his helper, writing from ‘Babylon’, usually taken to mean Rome, in the early 60s AD. Many scholars think a later follower wrote it around AD 70–90, noting its polished Greek.",
+    "outline": [
+      { "from": 1, "to": 1, "title": "A living hope" },
+      { "from": 2, "to": 3, "title": "Living well among outsiders" },
+      { "from": 4, "to": 5, "title": "Suffering and shepherding" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 3, "to": 9, "title": "Born again to a living hope" },
+      { "chapter": 2, "verse": 9, "to": 10, "title": "A royal priesthood" },
+      { "chapter": 3, "verse": 15, "title": "A reason for your hope" },
+      { "chapter": 5, "verse": 7, "title": "Cast all your care on him" }
+    ]
+  },
+  "2PE": {
+    "summary": "A farewell letter warning against false teachers and defending the promise that Christ will return, however long it seems to take.",
+    "about": [
+      "The letter is written as Peter’s last testament, aware that his death is near. It urges readers to add virtue, knowledge, self-control, patience, godliness and love to their faith, and recalls the writer seeing Jesus’ glory on the holy mountain of the Transfiguration. It insists that prophecy did not come from human will, but from people moved by the Holy Spirit.",
+      "The middle chapter denounces false teachers in vivid language, much of it shared with the Letter of Jude. The last answers scoffers who ask where the promised coming is. The writer replies that with the Lord a day is as a thousand years, that God is patient, not wanting anyone to perish, and that the day will come like a thief. It also calls some things in Paul’s letters hard to understand."
+    ],
+    "written": "It names Simon Peter as author, which would date it before his death in the mid 60s AD. Most scholars think it was written in his name later, perhaps around AD 100–125, and it was among the last books accepted into the New Testament.",
+    "outline": [
+      { "from": 1, "to": 1, "title": "Growing in faith" },
+      { "from": 2, "to": 2, "title": "False teachers" },
+      { "from": 3, "to": 3, "title": "The day of the Lord" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 5, "to": 8, "title": "Add to your faith" },
+      { "chapter": 1, "verse": 20, "to": 21, "title": "Moved by the Holy Ghost" },
+      { "chapter": 3, "verse": 8, "to": 10, "title": "One day as a thousand years" }
+    ]
+  },
+  "1JN": {
+    "summary": "A reflective letter on love, truth and assurance, insisting that knowing God shows itself in loving one another.",
+    "about": [
+      "First John is less a letter than a sermon, written to reassure a community shaken by a split. Some had left, teaching that Jesus had not truly come in the flesh. The writer begins with what was seen, heard and touched from the beginning, and offers marks of genuine faith: walking in the light, keeping the commandments and confessing Jesus as the Christ.",
+      "Its great theme is love. Twice it says simply that God is love, and it argues that anyone who claims to love God while hating a brother is not telling the truth. The language is plain, the ideas circle and return, and readers have found in it both comfort and challenge. It was written, it says, so that its readers might know that they have eternal life."
+    ],
+    "written": "The letter names no author. Tradition credits John the apostle, writing from Ephesus late in the first century. Many scholars attribute it to a leader in the same community as John’s Gospel, writing around AD 90–110.",
+    "outline": [
+      { "from": 1, "to": 2, "title": "Walking in the light" },
+      { "from": 3, "to": 3, "title": "Children of God" },
+      { "from": 4, "to": 4, "title": "God is love" },
+      { "from": 5, "to": 5, "title": "Faith and assurance" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 9, "title": "If we confess our sins" },
+      { "chapter": 4, "verse": 7, "to": 12, "title": "God is love" },
+      { "chapter": 4, "verse": 18, "title": "Perfect love casts out fear" }
+    ]
+  },
+  "2JN": {
+    "summary": "A brief note from ‘the elder’ urging a church to keep loving one another and not to welcome teachers who deceive.",
+    "about": [
+      "Second John is one of the shortest books in the Bible. The elder writes to ‘the elect lady and her children’, most likely a local church and its members, rejoicing that some of them are walking in the truth. He repeats the commandment they have heard from the beginning, that they love one another, and explains that love means living by God’s commandments.",
+      "He warns that many deceivers have gone out into the world, denying that Jesus Christ came in the flesh, and tells the church not to take such teachers into their homes or even greet them. He has much more to say, but would rather not use paper and ink; he hopes instead to visit and speak with them face to face."
+    ],
+    "written": "The writer calls himself only ‘the elder’. Tradition identifies him with John the apostle, author of the Gospel and 1 John. Many scholars think he was a different leader in the same circle, writing around AD 90–110.",
+    "outline": [],
+    "passages": [
+      { "chapter": 1, "verse": 5, "to": 6, "title": "Love one another" },
+      { "chapter": 1, "verse": 12, "title": "Face to face" }
+    ]
+  },
+  "3JN": {
+    "summary": "A personal letter from ‘the elder’ to Gaius, praising his welcome of travelling teachers and criticising a domineering leader, Diotrephes.",
+    "about": [
+      "Third John is the most personal of the three letters of John. The elder writes to his dear friend Gaius, wishing him good health and rejoicing at reports that he is walking in the truth. He thanks Gaius for looking after travelling Christian workers, even those he did not know, and asks him to send them on their way in a manner worthy of God.",
+      "Not everyone was so generous. A church leader named Diotrephes, who loved to be first, has refused to receive the elder’s messengers, spread malicious talk and put out of the church those who welcomed them. In contrast the elder commends a man called Demetrius. The short letter offers a rare glimpse of the everyday life, friendships and frictions of the early churches."
+    ],
+    "written": "Like 2 John, it comes from ‘the elder’, whom tradition identifies with John the apostle. Many scholars think he was a different leader in the same community, writing around AD 90–110.",
+    "outline": [],
+    "passages": [
+      { "chapter": 1, "verse": 2, "title": "Prosper and be in health" },
+      { "chapter": 1, "verse": 11, "title": "Follow that which is good" }
+    ]
+  },
+  "JUD": {
+    "summary": "A short, urgent letter calling readers to contend for the faith against intruders, closing with one of the Bible’s best-known blessings.",
+    "about": [
+      "Jude meant to write about the salvation he shared with his readers, but felt he must urge them instead to contend for the faith once delivered to the saints. Certain people had slipped in among them, he says, turning God’s grace into an excuse for immorality. He compares them with examples of judgement from Israel’s past, among them the angels who left their place and the cities of Sodom and Gomorrah.",
+      "Jude draws on writings outside the Hebrew Bible, mentioning a dispute between the archangel Michael and the devil over the body of Moses, and quoting a prophecy of Enoch. Much of its material reappears in 2 Peter. It ends with a hymn of praise to the God who is able to keep believers from falling, a blessing still widely used to close services of worship."
+    ],
+    "written": "The writer calls himself Jude, brother of James, traditionally the brother of Jesus named in Mark 6:3. Proposed dates range from the 50s to around AD 100, and scholars are divided over whether Jude wrote it himself or another wrote in his name.",
+    "outline": [],
+    "passages": [
+      { "chapter": 1, "verse": 3, "title": "Contend for the faith" },
+      { "chapter": 1, "verse": 24, "to": 25, "title": "Able to keep you from falling" }
+    ]
+  },
+  "REV": {
+    "summary": "A vision given to John on Patmos, picturing in vivid symbols the struggle between good and evil and the renewal of all things.",
+    "about": [
+      "Revelation begins with messages from the risen Christ to seven churches in Asia Minor, praising, warning and encouraging each. John is then taken up into heaven, where he sees God’s throne and a Lamb that had been slain, worthy to open a sealed scroll. What follows is a series of visions in sevens, seals, trumpets and bowls, with beasts, a dragon, plagues and the fall of a great city called Babylon.",
+      "The book belongs to a kind of Jewish writing called apocalyptic, which uses symbols, numbers and images to speak of hidden realities and the end of history. Readers have understood it in many ways: as a coded word about Rome, as a map of the future, or as a timeless picture of faith facing power. It ends with a new heaven and a new earth, where God wipes away every tear."
+    ],
+    "written": "The author calls himself John, writing from Patmos. Tradition identifies him with the apostle and dates the book to about AD 95, under the emperor Domitian. Many scholars think he was another John, a Christian prophet; some date it to the late 60s.",
+    "outline": [
+      { "from": 1, "to": 3, "title": "Letters to seven churches" },
+      { "from": 4, "to": 5, "title": "The throne and the Lamb" },
+      { "from": 6, "to": 11, "title": "Seals and trumpets" },
+      { "from": 12, "to": 14, "title": "The dragon and the beasts" },
+      { "from": 15, "to": 18, "title": "Bowls and the fall of Babylon" },
+      { "from": 19, "to": 20, "title": "Victory and judgement" },
+      { "from": 21, "to": 22, "title": "A new heaven and earth" }
+    ],
+    "passages": [
+      { "chapter": 3, "verse": 20, "title": "I stand at the door" },
+      { "chapter": 4, "verse": 8, "to": 11, "title": "Holy, holy, holy" },
+      { "chapter": 21, "verse": 1, "to": 5, "title": "All things made new" },
+      { "chapter": 22, "verse": 20, "to": 21, "title": "Come, Lord Jesus" }
+    ]
+  }
+}

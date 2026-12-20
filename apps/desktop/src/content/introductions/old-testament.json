@@ -1,0 +1,733 @@
+{
+  "GEN": {
+    "summary": "The book of beginnings: the creation of the world, the first human families, and the story of Abraham and his descendants.",
+    "about": [
+      "Genesis opens with the making of the heavens and the earth, then tells of Adam and Eve, Cain and Abel, Noah and the flood, and the tower of Babel. From chapter 12 it narrows to one family: Abraham and Sarah, called to leave their home for a land they do not know, and the generations after them, Isaac, Jacob and his twelve sons, ending with Joseph in Egypt.",
+      "Its themes run through the whole Bible: a good creation, human wrongdoing and its cost, and a promise of land, descendants and blessing made to Abraham. The stories are told with striking honesty about flawed people, rivalry between brothers and the slow work of reconciliation. Readers have long returned to Genesis for its questions about where the world and humanity come from, and for some of the best-known stories ever told."
+    ],
+    "written": "Jewish and Christian tradition credit Moses as author. Most modern scholars see the book as woven from several sources and edited over centuries, reaching its final form around the sixth or fifth century BCE.",
+    "outline": [
+      { "from": 1, "to": 11, "title": "The beginnings of the world" },
+      { "from": 12, "to": 24, "title": "Abraham and Sarah" },
+      { "from": 25, "to": 36, "title": "Isaac, Jacob and Esau" },
+      { "from": 37, "to": 50, "title": "Joseph and his brothers" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 1, "to": 3, "title": "In the beginning" },
+      { "chapter": 12, "verse": 1, "to": 3, "title": "The call of Abraham" },
+      { "chapter": 22, "verse": 1, "to": 14, "title": "The binding of Isaac" },
+      { "chapter": 45, "verse": 1, "to": 15, "title": "Joseph makes himself known" }
+    ]
+  },
+  "EXO": {
+    "summary": "Israel’s escape from slavery in Egypt under Moses, the covenant made at Mount Sinai, and the building of a sanctuary for God.",
+    "about": [
+      "Exodus begins with the descendants of Jacob enslaved in Egypt. Moses, raised in Pharaoh’s household, meets God in a burning bush and is sent to demand his people’s release. After ten plagues the Israelites leave in haste, cross the sea and set out into the wilderness. At Mount Sinai they receive the Ten Commandments and a body of law, and agree to a covenant with God.",
+      "The second half turns to the tabernacle, a portable sanctuary built so that God might dwell among the people, interrupted by the crisis of the golden calf. Exodus is the founding story of Israel as a people, retold every year at Passover. Its account of freedom from oppression has also spoken to many movements for liberation far beyond its first readers."
+    ],
+    "written": "Tradition holds that Moses wrote it. Most scholars see it, like the other books of the Torah, as drawn from several sources and shaped into its present form between the seventh and fifth centuries BCE.",
+    "outline": [
+      { "from": 1, "to": 15, "title": "Slavery and escape from Egypt" },
+      { "from": 16, "to": 18, "title": "Into the wilderness" },
+      { "from": 19, "to": 24, "title": "The covenant at Sinai" },
+      { "from": 25, "to": 31, "title": "Instructions for the tabernacle" },
+      { "from": 32, "to": 34, "title": "The golden calf" },
+      { "from": 35, "to": 40, "title": "Building the tabernacle" }
+    ],
+    "passages": [
+      { "chapter": 3, "verse": 1, "to": 15, "title": "The burning bush" },
+      { "chapter": 14, "verse": 21, "to": 31, "title": "Crossing the sea" },
+      { "chapter": 20, "verse": 1, "to": 17, "title": "The Ten Commandments" }
+    ]
+  },
+  "LEV": {
+    "summary": "Laws for worship, sacrifice and holy living, given to Israel’s priests and people at Mount Sinai.",
+    "about": [
+      "Leviticus continues at Mount Sinai and is almost entirely instruction. It describes the offerings brought to the tabernacle, the ordination of Aaron and his sons as priests, the rules of clean and unclean, and the Day of Atonement. Its later chapters, often called the Holiness Code, set out how the whole people are to live: in family life, at work, in the calendar of feasts and in the care of the land.",
+      "Its repeated call is to be holy because God is holy, a holiness that reaches from the altar to everyday dealings with neighbours, strangers and the poor. The command to love your neighbour as yourself first appears here. Though its rituals can seem remote, Leviticus has shaped Jewish practice deeply and was traditionally the first book Jewish children studied, while Christian readers draw from it the language of sacrifice and atonement."
+    ],
+    "written": "Tradition attributes it to Moses. Many scholars link it to the priestly circles of the Jerusalem temple and date its final form to around the sixth or fifth century BCE, drawing on older practice.",
+    "outline": [
+      { "from": 1, "to": 7, "title": "Offerings and sacrifices" },
+      { "from": 8, "to": 10, "title": "The first priests" },
+      { "from": 11, "to": 15, "title": "Clean and unclean" },
+      { "from": 16, "to": 16, "title": "The Day of Atonement" },
+      { "from": 17, "to": 27, "title": "Living as a holy people" }
+    ],
+    "passages": [
+      { "chapter": 16, "verse": 29, "to": 34, "title": "The Day of Atonement" },
+      { "chapter": 19, "verse": 18, "title": "Love thy neighbour" },
+      { "chapter": 25, "verse": 8, "to": 12, "title": "The year of jubilee" }
+    ]
+  },
+  "NUM": {
+    "summary": "Israel’s forty years in the wilderness, from Mount Sinai to the edge of the promised land, with censuses, laws and rebellions.",
+    "about": [
+      "Numbers takes its name from the two counts of the people that frame it. It follows the Israelites as they leave Sinai and travel through the desert towards Canaan. Scouts are sent into the land, but the people lose heart, and a whole generation is told it will die in the wilderness before its children enter. The journey is marked by complaint, rebellion and plague, and by moments of provision.",
+      "The book ends with a new generation camped on the plains of Moab, across the Jordan from Jericho. Among its stories are the bronze serpent and the foreign seer Balaam, whose donkey speaks and who blesses Israel instead of cursing it. Numbers explores faithfulness and failure, leadership under strain and a promise kept across generations. It also holds the priestly blessing, still spoken in synagogues and churches."
+    ],
+    "written": "Tradition credits Moses. Scholars generally see it as compiled from older lists, laws and stories, edited in priestly circles and reaching its present form around the fifth century BCE.",
+    "outline": [
+      { "from": 1, "to": 10, "title": "Preparing to leave Sinai" },
+      { "from": 11, "to": 21, "title": "Wandering in the wilderness" },
+      { "from": 22, "to": 36, "title": "On the plains of Moab" }
+    ],
+    "passages": [
+      { "chapter": 6, "verse": 24, "to": 26, "title": "The priestly blessing" },
+      { "chapter": 13, "verse": 25, "to": 33, "title": "The report of the spies" },
+      { "chapter": 21, "verse": 4, "to": 9, "title": "The bronze serpent" },
+      { "chapter": 22, "verse": 21, "to": 35, "title": "Balaam’s donkey" }
+    ]
+  },
+  "DEU": {
+    "summary": "Moses’ farewell speeches to Israel on the edge of the promised land, retelling their journey and restating God’s law.",
+    "about": [
+      "Deuteronomy, meaning “second law”, is set on the plains of Moab just before Israel crosses the Jordan. In a series of speeches Moses looks back over forty years in the wilderness, repeats the Ten Commandments and sets out laws for life in the land: worship, justice, kingship, war, family and care for the poor. It closes with blessings and curses, a song, and the death of Moses on Mount Nebo.",
+      "Its tone is urgent and personal, pleading with the people to remember and to choose life. At its heart is the Shema, the declaration that the LORD is one and is to be loved with all the heart, soul and strength, recited daily in Jewish prayer. The book’s outlook shaped the histories that follow it, and it is among the books most often quoted in the New Testament."
+    ],
+    "written": "Tradition holds that Moses spoke and wrote it, apart from the account of his death. Many scholars connect its core with King Josiah’s reforms in the late seventh century BCE, with later additions made during the exile.",
+    "outline": [
+      { "from": 1, "to": 4, "title": "Looking back on the journey" },
+      { "from": 5, "to": 11, "title": "The great commandment" },
+      { "from": 12, "to": 26, "title": "Laws for life in the land" },
+      { "from": 27, "to": 30, "title": "Blessings, curses and covenant" },
+      { "from": 31, "to": 34, "title": "The last days of Moses" }
+    ],
+    "passages": [
+      { "chapter": 6, "verse": 4, "to": 9, "title": "The Shema" },
+      { "chapter": 30, "verse": 15, "to": 20, "title": "Choose life" },
+      { "chapter": 34, "verse": 1, "to": 8, "title": "The death of Moses" }
+    ]
+  },
+  "JOS": {
+    "summary": "Israel’s entry into Canaan under Joshua, the conquest of the land, and its division among the twelve tribes.",
+    "about": [
+      "After the death of Moses, Joshua leads the Israelites across the Jordan into Canaan. Rahab shelters the spies in Jericho, the river is crossed on dry ground, and the city walls fall. A series of campaigns follows in the centre, south and north of the land. The second half of the book records how the territory was shared out among the tribes, and sets aside cities of refuge and towns for the Levites.",
+      "Joshua is a book about a promise fulfilled and the call to stay faithful. It ends with Joshua gathering the people at Shechem and challenging them to choose whom they will serve. Its accounts of war against Canaan’s inhabitants trouble many modern readers, and Jewish and Christian interpreters have long wrestled with them. The crossing into the land has become an image of new beginnings."
+    ],
+    "written": "Tradition credits Joshua himself, with the closing verses added later. Most scholars treat it as part of a larger history running from Deuteronomy to Kings, compiled in the seventh and sixth centuries BCE from older traditions.",
+    "outline": [
+      { "from": 1, "to": 5, "title": "Crossing the Jordan" },
+      { "from": 6, "to": 12, "title": "Taking the land" },
+      { "from": 13, "to": 21, "title": "Dividing the land" },
+      { "from": 22, "to": 24, "title": "Joshua’s farewell" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 6, "to": 9, "title": "Be strong and of good courage" },
+      { "chapter": 6, "verse": 15, "to": 20, "title": "The fall of Jericho" },
+      { "chapter": 24, "verse": 14, "to": 15, "title": "Choose whom you will serve" }
+    ]
+  },
+  "JDG": {
+    "summary": "Israel’s unsettled years in the land before the kings, told through the stories of leaders called judges.",
+    "about": [
+      "After Joshua’s death the tribes live among the peoples of Canaan without a central ruler. Judges tells the same pattern again and again: the people turn to other gods, fall under an oppressor, cry out, and are rescued by a leader raised up for the moment. These judges include Deborah the prophetess, Gideon with his small band, Jephthah and his tragic vow, and Samson with his great strength.",
+      "As the book goes on, the cycle spirals downward, and the final chapters tell of idolatry, violence and civil war among the tribes. The refrain is that there was no king in Israel and everyone did what was right in their own eyes. Judges is vivid, often brutal storytelling, frank about the failures of its heroes, and it raises lasting questions about leadership and a people’s moral drift."
+    ],
+    "written": "Jewish tradition names Samuel as author. Most scholars see old hero stories gathered and framed by later editors as part of the history from Deuteronomy to Kings, in the seventh and sixth centuries BCE.",
+    "outline": [
+      { "from": 1, "to": 2, "title": "Israel after Joshua" },
+      { "from": 3, "to": 5, "title": "Othniel, Ehud and Deborah" },
+      { "from": 6, "to": 9, "title": "Gideon and Abimelech" },
+      { "from": 10, "to": 12, "title": "Jephthah and other judges" },
+      { "from": 13, "to": 16, "title": "Samson" },
+      { "from": 17, "to": 21, "title": "Days without a king" }
+    ],
+    "passages": [
+      { "chapter": 5, "verse": 1, "to": 5, "title": "The song of Deborah" },
+      { "chapter": 6, "verse": 11, "to": 16, "title": "The call of Gideon" },
+      { "chapter": 16, "verse": 25, "to": 30, "title": "The death of Samson" }
+    ]
+  },
+  "RUT": {
+    "summary": "A short story of loyalty and kindness, in which a widow from Moab stays with her mother-in-law and finds a new home in Bethlehem.",
+    "about": [
+      "In a time of famine, Naomi leaves Bethlehem with her family for Moab, where her husband and both sons die. One widowed daughter-in-law, Ruth, refuses to leave her and goes with her back to Bethlehem. There Ruth gleans in the fields of Boaz, a relative of Naomi’s husband, who treats her generously. Through Naomi’s planning and Boaz’s honourable dealing, he marries Ruth and a son is born.",
+      "The book is a story of steadfast love shown between ordinary people, and of a foreigner fully welcomed into Israel. Its closing lines reveal that Ruth’s son was the grandfather of King David. Ruth is read in synagogues at the feast of Shavuot, and the words of devotion Ruth speaks to Naomi on the road are among the most quoted in the Bible."
+    ],
+    "written": "Jewish tradition names Samuel as author. Scholars are divided: some place it in the time of the kings, others after the exile, in the fifth or fourth century BCE.",
+    "outline": [
+      { "from": 1, "to": 1, "title": "Naomi and Ruth return" },
+      { "from": 2, "to": 2, "title": "In the fields of Boaz" },
+      { "from": 3, "to": 3, "title": "At the threshing floor" },
+      { "from": 4, "to": 4, "title": "A redeemer and a son" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 16, "to": 17, "title": "Ruth’s promise to Naomi" },
+      { "chapter": 4, "verse": 13, "to": 17, "title": "The birth of Obed" }
+    ]
+  },
+  "1SA": {
+    "summary": "The move from judges to kings in Israel: the prophet Samuel, the rise and fall of Saul, and the young David.",
+    "about": [
+      "First Samuel begins with Hannah, who prays for a child and dedicates her son Samuel to serve at the shrine of Shiloh. Samuel grows into a prophet and judge, and when the people ask for a king like other nations, he anoints Saul. Saul starts well but disobeys, and Samuel secretly anoints David, a shepherd boy from Bethlehem, who wins fame by defeating the giant Goliath.",
+      "The rest of the book follows Saul’s growing jealousy and David’s years as a fugitive, helped by Saul’s son Jonathan, whose friendship with David is one of the Bible’s great portraits of loyalty. It ends with Saul’s death in battle. The book is rich in character, exploring power, envy and faithfulness, and the difference between how people look and what lies in their hearts."
+    ],
+    "written": "Tradition credits Samuel, with the prophets Nathan and Gad completing it. Most scholars see older court and prophetic stories combined into the history from Deuteronomy to Kings, edited in the seventh and sixth centuries BCE.",
+    "outline": [
+      { "from": 1, "to": 7, "title": "Samuel the prophet" },
+      { "from": 8, "to": 15, "title": "Saul becomes king" },
+      { "from": 16, "to": 20, "title": "David at Saul’s court" },
+      { "from": 21, "to": 31, "title": "David the fugitive" }
+    ],
+    "passages": [
+      { "chapter": 3, "verse": 1, "to": 10, "title": "The call of Samuel" },
+      { "chapter": 16, "verse": 6, "to": 13, "title": "David is anointed" },
+      { "chapter": 17, "verse": 41, "to": 51, "title": "David and Goliath" }
+    ]
+  },
+  "2SA": {
+    "summary": "The reign of King David, from his rise to the throne to the troubles of his later years.",
+    "about": [
+      "Second Samuel opens with David mourning Saul and Jonathan. He becomes king first over Judah and then over all Israel, captures Jerusalem and brings the ark of the covenant there. Through the prophet Nathan, God promises David a lasting dynasty. At the height of his power, however, David takes Bathsheba and arranges the death of her husband Uriah, and Nathan confronts him with a parable.",
+      "From then on, trouble fills David’s household: violence among his children and the rebellion of his son Absalom, whose death David mourns bitterly. The book closes with an appendix of songs, lists and stories. It is a strikingly candid portrait of a gifted and flawed king, and the promise to David became central to later Jewish hope for a messiah and to Christian belief about Jesus."
+    ],
+    "written": "Tradition credits the prophets Nathan and Gad, completing Samuel’s work. Scholars see older sources, such as a court history of David’s succession, combined into the larger history edited in the seventh and sixth centuries BCE.",
+    "outline": [
+      { "from": 1, "to": 4, "title": "David king over Judah" },
+      { "from": 5, "to": 10, "title": "David’s kingdom established" },
+      { "from": 11, "to": 12, "title": "David and Bathsheba" },
+      { "from": 13, "to": 20, "title": "Trouble in David’s house" },
+      { "from": 21, "to": 24, "title": "Closing songs and stories" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 19, "to": 27, "title": "How are the mighty fallen" },
+      { "chapter": 7, "verse": 8, "to": 16, "title": "The promise to David" },
+      { "chapter": 12, "verse": 1, "to": 7, "title": "Nathan’s parable" },
+      { "chapter": 18, "verse": 33, "title": "O my son Absalom" }
+    ]
+  },
+  "1KI": {
+    "summary": "Solomon’s reign and temple, the split of the kingdom in two, and the prophet Elijah’s struggle against the worship of Baal.",
+    "about": [
+      "First Kings begins with the aged David and the succession of his son Solomon, famed for his wisdom, his wealth and the temple he builds in Jerusalem. Yet Solomon’s many foreign wives turn his heart to other gods. After his death the kingdom splits: ten northern tribes form Israel under Jeroboam, while Judah in the south stays with David’s line in Jerusalem.",
+      "The second half tells the reigns of kings on both sides, each judged by faithfulness to God. It is dominated by the prophet Elijah, who confronts King Ahab and Queen Jezebel, defeats the prophets of Baal on Mount Carmel and then, exhausted, meets God in a still small voice. The book traces how power, worship and justice are bound together in the life of a nation."
+    ],
+    "written": "Jewish tradition names Jeremiah as author of Kings. Most scholars see it as part of the history from Deuteronomy to Kings, drawing on royal annals and prophetic stories, completed during the exile in the sixth century BCE.",
+    "outline": [
+      { "from": 1, "to": 2, "title": "Solomon succeeds David" },
+      { "from": 3, "to": 11, "title": "The reign of Solomon" },
+      { "from": 12, "to": 16, "title": "The kingdom divided" },
+      { "from": 17, "to": 22, "title": "Elijah and Ahab" }
+    ],
+    "passages": [
+      { "chapter": 3, "verse": 16, "to": 28, "title": "Solomon’s wise judgement" },
+      { "chapter": 18, "verse": 30, "to": 39, "title": "Elijah on Mount Carmel" },
+      { "chapter": 19, "verse": 11, "to": 13, "title": "A still small voice" }
+    ]
+  },
+  "2KI": {
+    "summary": "The later kings of Israel and Judah, the ministry of Elisha, and the fall of both kingdoms to Assyria and Babylon.",
+    "about": [
+      "Second Kings opens with Elijah taken up to heaven in a whirlwind and his successor Elisha beginning a ministry of miracles, among them the healing of Naaman, a Syrian commander. The book then follows the two kingdoms side by side. The northern kingdom of Israel falls to Assyria in 722 BCE and its people are deported. Judah survives, with reforming kings such as Hezekiah and Josiah.",
+      "Yet Judah too declines, and in 587 or 586 BCE the Babylonians destroy Jerusalem and its temple and carry its leaders into exile. The book ends on a small note of hope: the exiled king Jehoiachin released from prison in Babylon. Second Kings asks why the nation fell, and answers in terms of faithfulness and its neglect. It is the backdrop to much of the prophetic writing that follows."
+    ],
+    "written": "As with First Kings, Jewish tradition names Jeremiah. Most scholars see it as the close of a history running from Deuteronomy to Kings, drawing on royal records and completed in exile in the sixth century BCE.",
+    "outline": [
+      { "from": 1, "to": 8, "title": "Elijah’s departure and Elisha" },
+      { "from": 9, "to": 17, "title": "The fall of Israel" },
+      { "from": 18, "to": 23, "title": "Hezekiah and Josiah" },
+      { "from": 24, "to": 25, "title": "The fall of Jerusalem" }
+    ],
+    "passages": [
+      { "chapter": 2, "verse": 9, "to": 12, "title": "Elijah taken up" },
+      { "chapter": 5, "verse": 9, "to": 14, "title": "The healing of Naaman" },
+      { "chapter": 22, "verse": 8, "to": 13, "title": "The book of the law found" }
+    ]
+  },
+  "1CH": {
+    "summary": "A retelling of Israel’s story from Adam to David, focused on David’s reign and his preparations for the temple.",
+    "about": [
+      "First Chronicles opens with nine chapters of genealogies, tracing the line from Adam through the tribes of Israel, with special attention to Judah, David’s family and the Levites. The narrative then begins with the death of Saul and moves quickly to David, who becomes king, takes Jerusalem and brings the ark of the covenant into the city with music and celebration.",
+      "Much of the book concerns worship: David organises the priests, Levites, musicians and gatekeepers, gathers materials for the temple and hands its plans to Solomon. Compared with Samuel, Chronicles leaves out most of David’s failings and dwells on his role as founder of worship. Written for a community rebuilding after the exile, it offers a story of identity, continuity and hope centred on the temple."
+    ],
+    "written": "Jewish tradition names Ezra as author. Most scholars attribute Chronicles to an unnamed writer, often called the Chronicler, working in Jerusalem in the fourth century BCE and drawing on Samuel, Kings and other sources.",
+    "outline": [
+      { "from": 1, "to": 9, "title": "Genealogies from Adam" },
+      { "from": 10, "to": 16, "title": "David becomes king" },
+      { "from": 17, "to": 21, "title": "David’s kingdom and wars" },
+      { "from": 22, "to": 29, "title": "Preparing for the temple" }
+    ],
+    "passages": [
+      { "chapter": 4, "verse": 9, "to": 10, "title": "The prayer of Jabez" },
+      { "chapter": 16, "verse": 8, "to": 15, "title": "David’s song of thanks" },
+      { "chapter": 29, "verse": 10, "to": 13, "title": "Thine is the greatness" }
+    ]
+  },
+  "2CH": {
+    "summary": "Solomon and his temple, and the kings of Judah down to the Babylonian exile, ending with a decree to return.",
+    "about": [
+      "Second Chronicles begins with Solomon’s wisdom and the building and dedication of the temple, when fire falls and the glory of God fills the house. After Solomon, the book follows only the southern kingdom of Judah and David’s line, mostly passing over the northern kings. Each reign is measured by its care for the temple and its trust in God, with revivals under kings such as Asa, Jehoshaphat, Hezekiah and Josiah.",
+      "The story ends with the destruction of Jerusalem and the exile to Babylon, but its last verses record the decree of Cyrus of Persia allowing the exiles to go home and rebuild. Chronicles stresses that turning back is always possible, and that worship lies at the centre of a people’s life. In the Hebrew Bible it is the last book of all, closing the collection on a note of return."
+    ],
+    "written": "Jewish tradition names Ezra. Most scholars see Chronicles as one work by an unnamed writer of the fourth century BCE, drawing on Samuel and Kings for a community restored after the exile.",
+    "outline": [
+      { "from": 1, "to": 9, "title": "Solomon and the temple" },
+      { "from": 10, "to": 20, "title": "Rehoboam to Jehoshaphat" },
+      { "from": 21, "to": 28, "title": "Judah’s troubled kings" },
+      { "from": 29, "to": 32, "title": "The reforms of Hezekiah" },
+      { "from": 33, "to": 36, "title": "Last kings, exile and return" }
+    ],
+    "passages": [
+      { "chapter": 7, "verse": 1, "to": 3, "title": "Glory fills the temple" },
+      { "chapter": 7, "verse": 14, "title": "If my people" },
+      { "chapter": 36, "verse": 22, "to": 23, "title": "The decree of Cyrus" }
+    ]
+  },
+  "EZR": {
+    "summary": "The return of Jewish exiles from Babylon, the rebuilding of the temple in Jerusalem, and Ezra’s mission to teach the law.",
+    "about": [
+      "Ezra begins where Chronicles ends, with Cyrus of Persia allowing the exiles to return. A first group goes back to Jerusalem and, under Zerubbabel, lays the foundations of a new temple, amid both shouts of joy and weeping. Opposition from neighbouring peoples halts the work for years, until the prophets Haggai and Zechariah urge the people on and the temple is finished and dedicated.",
+      "Decades later Ezra, a priest and scribe skilled in the law of Moses, travels from Babylon with another group. Faced with marriages to foreign women, he leads the community in a painful act of separation. The book is about rebuilding a people’s life and identity after catastrophe. It includes Persian decrees and letters, and parts of it are written in Aramaic rather than Hebrew."
+    ],
+    "written": "Tradition credits Ezra himself. Scholars generally see Ezra and Nehemiah as one work, using the memoirs of both men and official documents, compiled in the late fifth or fourth century BCE.",
+    "outline": [
+      { "from": 1, "to": 6, "title": "The return and the temple" },
+      { "from": 7, "to": 10, "title": "Ezra comes to Jerusalem" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 1, "to": 4, "title": "The decree of Cyrus" },
+      { "chapter": 3, "verse": 10, "to": 13, "title": "The foundations are laid" },
+      { "chapter": 7, "verse": 10, "title": "Ezra’s purpose" }
+    ]
+  },
+  "NEH": {
+    "summary": "Nehemiah’s return from Persia to rebuild Jerusalem’s walls, and the renewal of the community’s covenant with God.",
+    "about": [
+      "Nehemiah, cupbearer to the Persian king, hears that Jerusalem’s walls lie in ruins. He prays, gains the king’s permission and travels to the city as governor. Despite mockery and threats from local officials, the people rebuild the walls in fifty-two days, some working with a tool in one hand and a weapon in the other. Nehemiah also confronts wealthy members of the community who exploit poor families.",
+      "With the walls complete, Ezra reads the law aloud to the gathered people, who weep and then celebrate the feast of tabernacles. They confess their history and sign a covenant to keep the law. The book is told largely in Nehemiah’s own voice, frank and practical. It is valued as a picture of prayerful leadership, shared effort and a community deliberately renewing its commitments."
+    ],
+    "written": "Much of it is Nehemiah’s first-person memoir from the mid-fifth century BCE. Tradition joins it to Ezra, and most scholars agree they form one work, compiled by a later editor in the late fifth or fourth century BCE.",
+    "outline": [
+      { "from": 1, "to": 7, "title": "Rebuilding the walls" },
+      { "from": 8, "to": 10, "title": "The law read and renewed" },
+      { "from": 11, "to": 13, "title": "Resettling and reform" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 4, "to": 11, "title": "Nehemiah’s prayer" },
+      { "chapter": 4, "verse": 16, "to": 18, "title": "Building with weapons at hand" },
+      { "chapter": 8, "verse": 1, "to": 8, "title": "Ezra reads the law" }
+    ]
+  },
+  "EST": {
+    "summary": "A Jewish woman becomes queen of Persia and risks her life to save her people from a plot to destroy them.",
+    "about": [
+      "At the court of the Persian king Ahasuerus, often identified with Xerxes, the young Jewish woman Esther is chosen as queen, keeping her background hidden. Her cousin Mordecai refuses to bow to the powerful official Haman, who in revenge plots to destroy all the Jews of the empire. Urged by Mordecai, Esther goes uninvited before the king, at the risk of her life, and exposes Haman.",
+      "The plot is reversed, and the Jews are allowed to defend themselves. The festival of Purim, still celebrated with joy and a public reading of the book, recalls this deliverance. Unusually, the Hebrew text of Esther never mentions God, yet readers have long seen providence at work in its turns of fortune. It is a story of courage, identity and survival far from home."
+    ],
+    "written": "The author is unknown. Jewish tradition credits the men of the Great Assembly, and some have suggested Mordecai. Scholars generally date it to the late Persian or early Hellenistic period, in the fourth or third century BCE.",
+    "outline": [
+      { "from": 1, "to": 2, "title": "Esther becomes queen" },
+      { "from": 3, "to": 5, "title": "Haman’s plot" },
+      { "from": 6, "to": 7, "title": "Haman’s downfall" },
+      { "from": 8, "to": 10, "title": "Deliverance and Purim" }
+    ],
+    "passages": [
+      { "chapter": 4, "verse": 13, "to": 16, "title": "For such a time as this" },
+      { "chapter": 7, "verse": 1, "to": 6, "title": "Esther exposes Haman" },
+      { "chapter": 9, "verse": 20, "to": 22, "title": "The feast of Purim" }
+    ]
+  },
+  "JOB": {
+    "summary": "A poetic drama about a good man who loses everything, and his searching argument about why the innocent suffer.",
+    "about": [
+      "Job is a wealthy, upright man from the land of Uz. In a scene in the heavenly court, a figure called the satan, “the accuser”, suggests that Job is faithful only because he is blessed. Job then loses his children, his wealth and his health. Three friends come to comfort him and sit with him in silence, then begin a long debate in poetry, insisting that suffering must be punishment for sin.",
+      "Job rejects their answers, protests his innocence and demands a hearing from God. At last God speaks out of the whirlwind, not explaining Job’s suffering but displaying the vast wonders of creation, and at the end Job is restored. The book is one of the great works of world literature, honest about grief and doubt, and it has given a voice to sufferers and questioners in every age."
+    ],
+    "written": "The author and date are unknown. Jewish tradition suggests Moses, and the story is set in the age of the patriarchs. Most scholars date the poem between the sixth and fourth centuries BCE, perhaps reworking an older folk tale.",
+    "outline": [
+      { "from": 1, "to": 2, "title": "Job’s trials" },
+      { "from": 3, "to": 31, "title": "Job and his friends debate" },
+      { "from": 32, "to": 37, "title": "The speeches of Elihu" },
+      { "from": 38, "to": 41, "title": "God speaks from the whirlwind" },
+      { "from": 42, "to": 42, "title": "Job restored" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 20, "to": 22, "title": "Job’s grief and worship" },
+      { "chapter": 19, "verse": 25, "to": 27, "title": "I know that my redeemer liveth" },
+      { "chapter": 38, "verse": 1, "to": 11, "title": "Out of the whirlwind" }
+    ]
+  },
+  "PSA": {
+    "summary": "A collection of 150 songs and prayers of praise, lament, thanksgiving and trust, sung in Jewish and Christian worship through the ages.",
+    "about": [
+      "The Psalms are Israel’s hymnbook and prayer book, written over several centuries. They cover the whole range of human feeling: joy, gratitude, fear, anger, guilt, longing and hope. Some praise God as creator and king, some cry out from distress or illness, some celebrate the law, Jerusalem or the king, and some recall the nation’s history. Many carry titles naming an author, a tune or an occasion.",
+      "The book is arranged in five parts, each ending with a short blessing, which some have seen as echoing the five books of Moses. Psalms are sung and prayed daily in synagogues, churches and monasteries, and many people know at least the twenty-third by heart. Their frankness, making room for complaint and doubt as well as praise, has made them a companion in every circumstance of life."
+    ],
+    "written": "Seventy-three psalms carry David’s name; others name Asaph, the sons of Korah, Solomon and Moses. Scholars see them composed over many centuries, from the monarchy to after the exile, with the collection taking its final shape in the last centuries BCE.",
+    "outline": [
+      { "from": 1, "to": 41, "title": "Book one" },
+      { "from": 42, "to": 72, "title": "Book two" },
+      { "from": 73, "to": 89, "title": "Book three" },
+      { "from": 90, "to": 106, "title": "Book four" },
+      { "from": 107, "to": 150, "title": "Book five" }
+    ],
+    "passages": [
+      { "chapter": 23, "verse": 1, "to": 6, "title": "The LORD is my shepherd" },
+      { "chapter": 51, "verse": 1, "to": 12, "title": "A prayer for mercy" },
+      { "chapter": 121, "verse": 1, "to": 8, "title": "I will lift up mine eyes" },
+      { "chapter": 139, "verse": 1, "to": 12, "title": "Searched and known" }
+    ]
+  },
+  "PRO": {
+    "summary": "A collection of wise sayings and instruction for living well, teaching that wisdom begins with reverence for God.",
+    "about": [
+      "Proverbs opens with a father’s long speeches to his son, urging him to seek wisdom above all else. Wisdom herself is pictured as a woman calling out in the streets and present beside God at creation, with Folly as her rival. From chapter 10 the book becomes a collection of short, pointed sayings, most of them a single verse, about work, speech, money, friendship, family, justice and self-control.",
+      "Its key idea is that the fear of the LORD is the beginning of knowledge: practical good sense and reverence belong together. It closes with a portrait of a capable and admirable woman. Proverbs is down to earth, often witty and sometimes blunt, and its sayings have entered everyday speech in many languages. It shares a tradition of wisdom writing with other cultures of the ancient Near East."
+    ],
+    "written": "Tradition credits Solomon, who is named in its headings alongside Agur, Lemuel and the “men of Hezekiah”. Scholars see older collections, some from the monarchy, brought together after the exile, perhaps in the fifth or fourth century BCE.",
+    "outline": [
+      { "from": 1, "to": 9, "title": "In praise of wisdom" },
+      { "from": 10, "to": 24, "title": "Sayings of Solomon and the wise" },
+      { "from": 25, "to": 29, "title": "Hezekiah’s collection" },
+      { "from": 30, "to": 31, "title": "Words of Agur and Lemuel" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 7, "title": "The beginning of knowledge" },
+      { "chapter": 3, "verse": 5, "to": 6, "title": "Trust in the LORD" },
+      { "chapter": 31, "verse": 10, "to": 31, "title": "The virtuous woman" }
+    ]
+  },
+  "ECC": {
+    "summary": "A teacher’s searching reflection on the meaning of life, finding everything under the sun fleeting, yet urging joy and reverence.",
+    "about": [
+      "Ecclesiastes speaks in the voice of Qoheleth, “the Preacher” or teacher, presented as a king in Jerusalem. He sets out to understand life by trying everything: wisdom, pleasure, great works and wealth. Again and again he concludes that all is vanity, a word meaning vapour or breath, fleeting and beyond grasping. The same fate awaits the wise and the foolish, and time and chance happen to all.",
+      "Yet the book is not simply gloomy. Its refrain is to enjoy food, work and companionship as gifts from God while they last, and its close calls the reader to fear God and keep his commandments. Its poem on a time for everything is famous far beyond religious circles. Honest and unsettling, Ecclesiastes is read in synagogues at the feast of tabernacles."
+    ],
+    "written": "Tradition credits Solomon, whom the opening describes without naming. Most scholars date it to the fourth or third century BCE, from its late Hebrew style, and see Solomon as a literary persona.",
+    "outline": [
+      { "from": 1, "to": 2, "title": "All is vanity" },
+      { "from": 3, "to": 6, "title": "Time, toil and wealth" },
+      { "from": 7, "to": 10, "title": "The limits of wisdom" },
+      { "from": 11, "to": 12, "title": "Remember your creator" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 2, "to": 11, "title": "Nothing new under the sun" },
+      { "chapter": 3, "verse": 1, "to": 8, "title": "A time for everything" },
+      { "chapter": 12, "verse": 1, "to": 7, "title": "Remember now thy Creator" },
+      { "chapter": 12, "verse": 13, "to": 14, "title": "The end of the matter" }
+    ]
+  },
+  "SNG": {
+    "summary": "A collection of love poems in which a woman and a man delight in each other, celebrating desire, beauty and devotion.",
+    "about": [
+      "The Song of Songs, also called the Song of Solomon, is a series of poems spoken mostly by a young woman and her beloved, with a chorus of the daughters of Jerusalem. They praise each other’s beauty in rich imagery of gardens, vineyards, spices, animals and landscapes. They long for each other, search, find and lose one another, and rejoice in their love. God is mentioned rarely, if at all.",
+      "Read plainly, the Song honours human love and desire as good. Jewish tradition has also read it as a picture of the love between God and Israel, and it is read at Passover; Christian interpreters have seen in it Christ and the church, or God and the soul. Its declaration that love is as strong as death has made it one of the most quoted love poems in the world."
+    ],
+    "written": "The title links it to Solomon, and tradition long held him to be its author. Many scholars see it as a collection of love poetry, perhaps drawing on older songs, compiled in the Persian or Hellenistic period.",
+    "outline": [
+      { "from": 1, "to": 2, "title": "The lovers’ longing" },
+      { "from": 3, "to": 5, "title": "Seeking and finding" },
+      { "from": 6, "to": 8, "title": "Love as strong as death" }
+    ],
+    "passages": [
+      { "chapter": 2, "verse": 10, "to": 13, "title": "The winter is past" },
+      { "chapter": 8, "verse": 6, "to": 7, "title": "Love strong as death" }
+    ]
+  },
+  "ISA": {
+    "summary": "Prophecies of judgement and hope for Judah and the nations, with visions of a coming king, a suffering servant and a new creation.",
+    "about": [
+      "Isaiah prophesied in Jerusalem in the eighth century BCE, under the threat of Assyria. The first part of the book warns Judah of judgement for injustice and idolatry, while promising a righteous king from David’s line and a time of peace. Later chapters speak to exiles in Babylon, announcing comfort and a homecoming, and the final section turns to the community back in Jerusalem.",
+      "Isaiah’s poetry is among the finest in the Bible: the vision of God in the temple, swords beaten into ploughshares, the servant who suffers for others, and new heavens and a new earth. Jewish readers hear its words of comfort in the synagogue readings after the fast of Av. Christian readers find in it many prophecies they relate to Jesus, and the New Testament quotes it often."
+    ],
+    "written": "Tradition credits Isaiah son of Amoz, active around 740–700 BCE. Most scholars see chapters 40–66 as the work of later prophets in his tradition, during and after the exile in the sixth century BCE.",
+    "outline": [
+      { "from": 1, "to": 12, "title": "Judgement and hope for Judah" },
+      { "from": 13, "to": 23, "title": "Oracles against the nations" },
+      { "from": 24, "to": 35, "title": "Judgement and salvation" },
+      { "from": 36, "to": 39, "title": "Hezekiah and Assyria" },
+      { "from": 40, "to": 55, "title": "Comfort for the exiles" },
+      { "from": 56, "to": 66, "title": "New heavens and a new earth" }
+    ],
+    "passages": [
+      { "chapter": 6, "verse": 1, "to": 8, "title": "Isaiah’s vision in the temple" },
+      { "chapter": 9, "verse": 6, "to": 7, "title": "Unto us a child is born" },
+      { "chapter": 40, "verse": 1, "to": 11, "title": "Comfort ye my people" },
+      { "chapter": 53, "verse": 1, "to": 12, "title": "The suffering servant" }
+    ]
+  },
+  "JER": {
+    "summary": "The words and life of Jeremiah, who warned Judah of coming disaster and lived through the fall of Jerusalem.",
+    "about": [
+      "Jeremiah was called as a young man and prophesied for about forty years, through the last kings of Judah and the Babylonian siege. He warned that Jerusalem would fall unless the people changed their ways, and was beaten, imprisoned and called a traitor for it. The book mixes poetic oracles, sermons and stories about his life, recorded with the help of his scribe Baruch.",
+      "Jeremiah is the most personal of the prophets, recording his own anguish and his complaints to God. Amid the warnings come promises of restoration, including a new covenant written on the heart. After the city falls he is taken, against his will, to Egypt. The book has spoken to readers facing loss and national crisis, and to anyone who must speak an unwelcome truth."
+    ],
+    "written": "The prophet Jeremiah, active from about 627 BCE until after the fall of Jerusalem, with his scribe Baruch. Scholars note later editing: the Greek version is shorter and differently ordered, suggesting the book grew in stages.",
+    "outline": [
+      { "from": 1, "to": 25, "title": "Warnings to Judah" },
+      { "from": 26, "to": 29, "title": "Jeremiah against false prophets" },
+      { "from": 30, "to": 33, "title": "Promises of restoration" },
+      { "from": 34, "to": 45, "title": "Siege, fall and aftermath" },
+      { "from": 46, "to": 51, "title": "Oracles against the nations" },
+      { "from": 52, "to": 52, "title": "The fall of Jerusalem retold" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 4, "to": 10, "title": "The call of Jeremiah" },
+      { "chapter": 18, "verse": 1, "to": 6, "title": "At the potter’s house" },
+      { "chapter": 29, "verse": 10, "to": 14, "title": "A letter to the exiles" },
+      { "chapter": 31, "verse": 31, "to": 34, "title": "A new covenant" }
+    ]
+  },
+  "LAM": {
+    "summary": "Five poems of grief over the destruction of Jerusalem and its temple by the Babylonians.",
+    "about": [
+      "Lamentations mourns Jerusalem after its fall: the temple burned, the people starving, killed or taken into exile. The city is pictured as a widow weeping alone in the night. The first four poems are acrostics, each verse or group of verses beginning with the next letter of the Hebrew alphabet, as if to express grief from first to last. The fifth is a prayer of the whole community.",
+      "The poems do not hide from horror or anger, and they ask openly how God could allow such suffering. Yet at the centre of the book, in the third chapter, comes a turn to hope: God’s mercies are new every morning. Lamentations is read in synagogues on Tisha b’Av, the fast that mourns the temple’s destruction, and it gives words to grief of every kind."
+    ],
+    "written": "Tradition credits Jeremiah, and the Greek version opens by naming him. Most scholars think the poems are by one or more unknown poets in Judah, written soon after the fall of Jerusalem in the sixth century BCE.",
+    "outline": [
+      { "from": 1, "to": 1, "title": "The city sits alone" },
+      { "from": 2, "to": 2, "title": "The Lord’s anger" },
+      { "from": 3, "to": 3, "title": "Hope in the midst of suffering" },
+      { "from": 4, "to": 4, "title": "The siege remembered" },
+      { "from": 5, "to": 5, "title": "A prayer for restoration" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 1, "to": 4, "title": "The lonely city" },
+      { "chapter": 3, "verse": 22, "to": 26, "title": "New every morning" }
+    ]
+  },
+  "EZK": {
+    "summary": "The visions and messages of a priest and prophet among the exiles in Babylon, from judgement on Jerusalem to a restored people and temple.",
+    "about": [
+      "Ezekiel was a priest taken to Babylon in the first deportation of 597 BCE. Among the exiles by the river Chebar he sees a dazzling vision of God’s glory on a throne borne by living creatures. He acts out his messages in strange signs, lying on his side for months and shaving his head, and warns that Jerusalem will fall. In a vision he watches God’s glory leave the temple.",
+      "After news of the city’s fall, his message turns to hope: God will be a true shepherd, give the people a new heart and spirit, and bring a valley of dry bones to life. The book ends with a detailed vision of a new temple and a renewed land watered by a river. Bold and often strange, Ezekiel deeply influenced Jewish mystical thought and the book of Revelation."
+    ],
+    "written": "The prophet Ezekiel, writing in Babylon between about 593 and 571 BCE; the book is dated with unusual precision. Most scholars accept much of it as his, with some later expansion by his followers.",
+    "outline": [
+      { "from": 1, "to": 3, "title": "The call of Ezekiel" },
+      { "from": 4, "to": 24, "title": "Judgement on Jerusalem" },
+      { "from": 25, "to": 32, "title": "Oracles against the nations" },
+      { "from": 33, "to": 39, "title": "Hope for restoration" },
+      { "from": 40, "to": 48, "title": "Vision of a new temple" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 26, "to": 28, "title": "The likeness of God’s glory" },
+      { "chapter": 36, "verse": 26, "to": 27, "title": "A new heart" },
+      { "chapter": 37, "verse": 1, "to": 10, "title": "The valley of dry bones" },
+      { "chapter": 47, "verse": 1, "to": 9, "title": "The river from the temple" }
+    ]
+  },
+  "DAN": {
+    "summary": "Stories of Daniel and his friends staying faithful at the Babylonian court, followed by visions of empires and God’s coming kingdom.",
+    "about": [
+      "The first half of Daniel tells stories set in Babylon and Persia. Daniel and his three friends, young exiles from Judah, serve at court while refusing to compromise their faith. The friends survive a fiery furnace, Daniel interprets the king’s dreams and the writing on the wall, and he is thrown to the lions for praying to his God, yet comes out unharmed.",
+      "The second half turns to Daniel’s own visions: beasts rising from the sea, one like a son of man receiving an everlasting kingdom, and a sequence of empires ending in the triumph of God’s people. This kind of writing, called apocalyptic, offered hope to those suffering persecution. In the Hebrew Bible Daniel stands among the Writings; Christian Bibles place it with the prophets."
+    ],
+    "written": "Tradition holds that Daniel wrote it in the sixth century BCE. Most scholars date the finished book to around 165 BCE, during the persecution under Antiochus IV, with the stories older than the visions.",
+    "outline": [
+      { "from": 1, "to": 6, "title": "Daniel and his friends at court" },
+      { "from": 7, "to": 12, "title": "Daniel’s visions" }
+    ],
+    "passages": [
+      { "chapter": 3, "verse": 16, "to": 25, "title": "The fiery furnace" },
+      { "chapter": 5, "verse": 25, "to": 28, "title": "The writing on the wall" },
+      { "chapter": 6, "verse": 16, "to": 23, "title": "Daniel in the lions’ den" },
+      { "chapter": 7, "verse": 13, "to": 14, "title": "One like the Son of man" }
+    ]
+  },
+  "HOS": {
+    "summary": "A prophet’s troubled marriage becomes a picture of God’s love for unfaithful Israel, in warnings of judgement and promises of healing.",
+    "about": [
+      "Hosea prophesied in the northern kingdom of Israel in its last decades before the Assyrian conquest. He is told to marry Gomer, who proves unfaithful, and to give their children names that carry messages of judgement. His marriage becomes a living parable: Israel has turned to other gods and to foreign alliances, as an unfaithful wife turns to other lovers.",
+      "Yet the book keeps returning to a love that will not let go. God is pictured as a husband seeking to win back his bride, and as a parent who taught a child to walk. Hosea’s language is passionate and raw, swinging between anger and tenderness. It values steadfast love and the knowledge of God above sacrifice, a line Jesus quotes in the Gospels."
+    ],
+    "written": "The prophet Hosea, active in the northern kingdom from around 750 BCE until shortly before its fall in 722 BCE. Scholars see his words as preserved and edited in Judah, with some later additions.",
+    "outline": [
+      { "from": 1, "to": 3, "title": "Hosea’s marriage" },
+      { "from": 4, "to": 13, "title": "Charges against Israel" },
+      { "from": 14, "to": 14, "title": "A call to return" }
+    ],
+    "passages": [
+      { "chapter": 6, "verse": 6, "title": "Mercy, not sacrifice" },
+      { "chapter": 11, "verse": 1, "to": 4, "title": "When Israel was a child" },
+      { "chapter": 14, "verse": 1, "to": 4, "title": "Return unto the LORD" }
+    ]
+  },
+  "JOL": {
+    "summary": "A plague of locusts becomes a call to repentance and a vision of the day of the LORD, when God’s spirit is poured out.",
+    "about": [
+      "Joel begins with a devastating swarm of locusts that strips the land bare, leaving farmers and priests in mourning. The prophet calls the people to fast, gather and return to God with all their hearts, tearing their hearts and not their garments. He sees in the disaster a sign of the coming day of the LORD, a day of darkness and judgement.",
+      "The book then turns to promise: the land will be restored and the years the locusts ate repaid. God will pour out his spirit on all people, so that sons and daughters prophesy and old and young see visions and dreams. The nations will be judged and Jerusalem made secure. The New Testament quotes the outpouring of the spirit in its account of Pentecost."
+    ],
+    "written": "Nothing is known of Joel except his father’s name. The book gives no date; proposals range from the ninth century BCE to after the exile, with many scholars favouring the Persian period.",
+    "outline": [
+      { "from": 1, "to": 1, "title": "The plague of locusts" },
+      { "from": 2, "to": 2, "title": "The day of the LORD" },
+      { "from": 3, "to": 3, "title": "Judgement on the nations" }
+    ],
+    "passages": [
+      { "chapter": 2, "verse": 12, "to": 13, "title": "Rend your heart" },
+      { "chapter": 2, "verse": 28, "to": 29, "title": "I will pour out my spirit" }
+    ]
+  },
+  "AMO": {
+    "summary": "A shepherd from Judah denounces the injustice of the northern kingdom, demanding that justice roll down like waters.",
+    "about": [
+      "Amos was a herdsman and tender of fig trees from Tekoa in Judah, sent north to Israel in a time of prosperity under Jeroboam II. He begins with judgements against the surrounding nations, then turns the same charge on Israel itself. The wealthy lie on beds of ivory while the poor are sold for a pair of shoes, and worship goes on while justice is trampled.",
+      "Amos warns that the day of the LORD will be darkness, not light, and that exile is coming. He records five visions, among them a plumb line and a basket of summer fruit, and a clash with the priest of Bethel. The book ends with a promise of a rebuilt house of David. Its call for justice was famously echoed by Martin Luther King Jr."
+    ],
+    "written": "The prophet Amos, active around 760–750 BCE in the reign of Jeroboam II. Most scholars accept the core as his, with some passages, perhaps including the hopeful ending, added by later editors.",
+    "outline": [
+      { "from": 1, "to": 2, "title": "Judgement on the nations" },
+      { "from": 3, "to": 6, "title": "Charges against Israel" },
+      { "from": 7, "to": 9, "title": "Visions of judgement and hope" }
+    ],
+    "passages": [
+      { "chapter": 5, "verse": 21, "to": 24, "title": "Let justice roll down" },
+      { "chapter": 7, "verse": 7, "to": 9, "title": "The plumb line" },
+      { "chapter": 7, "verse": 14, "to": 15, "title": "I was no prophet" }
+    ]
+  },
+  "OBA": {
+    "summary": "The shortest book in the Old Testament: a prophecy against Edom for its violence towards Judah when Jerusalem fell.",
+    "about": [
+      "Obadiah is a single chapter of twenty-one verses aimed at Edom, Israel’s neighbour to the south-east, whose people tradition traces to Esau, the brother of Jacob. Edom trusted in its mountain strongholds, but the prophet declares that its pride will bring it down. Its offence was to stand by and gloat, and even to join in the plunder, when enemies broke into Jerusalem.",
+      "The prophecy widens to the day of the LORD over all nations, when what Edom has done will be done to it, and ends with exiles returning and the kingdom belonging to the LORD. Short as it is, Obadiah speaks about pride, the duty owed between kin, and the hope that wrongs done in a time of disaster will not have the last word."
+    ],
+    "written": "Nothing is known of Obadiah; the name means “servant of the LORD”. Most scholars date the book soon after the fall of Jerusalem in the sixth century BCE, though some traditions place it earlier.",
+    "outline": [],
+    "passages": [
+      { "chapter": 1, "verse": 3, "to": 4, "title": "Pride brings Edom down" },
+      { "chapter": 1, "verse": 15, "title": "The day of the LORD" }
+    ]
+  },
+  "JON": {
+    "summary": "A reluctant prophet runs from God’s call, is swallowed by a great fish, and is sent to warn the city of Nineveh.",
+    "about": [
+      "Jonah is told to preach against Nineveh, capital of Assyria and Israel’s great enemy, but he boards a ship going the opposite way. A storm rises, the sailors throw him overboard, and he is swallowed by a great fish, from whose belly he prays. Brought back to land, he goes to Nineveh, and to his dismay the whole city repents and is spared.",
+      "The book ends with Jonah angry and sulking beside a withered plant, while God asks whether he should not care for a great city full of people and animals. Unlike other prophetic books, Jonah is a story about a prophet rather than a collection of his sayings. Read in synagogues on Yom Kippur, it explores mercy, repentance and the narrowness of resentment."
+    ],
+    "written": "Tradition links the book to Jonah son of Amittai, a prophet of the eighth century BCE mentioned in Kings. Most scholars think it was written later, in the Persian period, by an unknown author.",
+    "outline": [
+      { "from": 1, "to": 2, "title": "Jonah runs from God" },
+      { "from": 3, "to": 4, "title": "Jonah in Nineveh" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 1, "to": 3, "title": "Jonah runs away" },
+      { "chapter": 2, "verse": 1, "to": 10, "title": "Jonah’s prayer from the fish" },
+      { "chapter": 3, "verse": 4, "to": 10, "title": "Nineveh repents" },
+      { "chapter": 4, "verse": 10, "to": 11, "title": "Should not I spare Nineveh?" }
+    ]
+  },
+  "MIC": {
+    "summary": "A prophet from the countryside of Judah condemns injustice in Jerusalem and Samaria and foresees a ruler from Bethlehem.",
+    "about": [
+      "Micah, from the small town of Moresheth, prophesied in the late eighth century BCE, in the time of Isaiah. He speaks against landowners who seize fields and houses, rulers who pervert justice, and prophets who preach for pay, and he warns that Jerusalem will become a heap of ruins. His warning was remembered a century later, when it helped to save Jeremiah’s life.",
+      "Alternating with judgement are visions of hope: nations streaming to Zion, swords beaten into ploughshares, and a ruler from little Bethlehem who will shepherd his people. The book also gives a famous summary of what God requires: to do justly, to love mercy and to walk humbly with God. Christian readers connect the Bethlehem passage with the birth of Jesus."
+    ],
+    "written": "The prophet Micah, active around 735–700 BCE in Judah. Many scholars hold that chapters 1–3 are largely his, with later material, some from after the exile, added in chapters 4–7.",
+    "outline": [
+      { "from": 1, "to": 3, "title": "Judgement on Samaria and Jerusalem" },
+      { "from": 4, "to": 5, "title": "Hope for Zion" },
+      { "from": 6, "to": 7, "title": "God’s case against Israel" }
+    ],
+    "passages": [
+      { "chapter": 4, "verse": 1, "to": 4, "title": "Swords into ploughshares" },
+      { "chapter": 5, "verse": 2, "title": "Out of Bethlehem" },
+      { "chapter": 6, "verse": 6, "to": 8, "title": "What the LORD requires" }
+    ]
+  },
+  "NAM": {
+    "summary": "A poem celebrating the coming fall of Nineveh, capital of the Assyrian empire that had long oppressed Israel and Judah.",
+    "about": [
+      "Nahum is a single sustained prophecy against Nineveh. It opens with a hymn to God as slow to anger but great in power, a refuge for those who trust him and a judge of his enemies. It then describes the attack on the city in vivid, fast-moving poetry: chariots racing through the streets, gates thrown open, and the plunder of its silver and gold.",
+      "For peoples who had suffered under Assyria, the fall of Nineveh in 612 BCE meant relief and good news. Nahum gives voice to that longing for justice against an oppressor. Its fierceness can be hard to read, but it stands as a counterpart to Jonah, which shows the same city spared, and together the two books hold mercy and judgement side by side."
+    ],
+    "written": "The prophet Nahum of Elkosh, otherwise unknown. Since it mentions the fall of Thebes in 663 BCE and anticipates Nineveh’s fall in 612 BCE, most scholars date it between those years.",
+    "outline": [
+      { "from": 1, "to": 1, "title": "The LORD’s power and judgement" },
+      { "from": 2, "to": 3, "title": "The fall of Nineveh" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 7, "title": "A strong hold in trouble" },
+      { "chapter": 1, "verse": 15, "title": "Good tidings on the mountains" }
+    ]
+  },
+  "HAB": {
+    "summary": "A prophet questions God about injustice and violence, waits for an answer, and ends in a song of trust.",
+    "about": [
+      "Habakkuk opens not by speaking for God to the people but by questioning God: why are violence and injustice allowed to go on in Judah? The answer, that the Babylonians are being raised up, only troubles him more, since they are crueller still. He takes his stand on the watchtower to wait, and is told that the just shall live by their faithfulness.",
+      "The second chapter pronounces woes on the greedy and the violent. The book ends with a psalm of awe at God’s power, closing in remarkable trust: even if the fig tree fails and the fields yield nothing, the prophet will rejoice. Habakkuk gives honest questions a place in faith. Its line on living by faith became central for Paul and, much later, for the Protestant Reformation."
+    ],
+    "written": "The prophet Habakkuk, of whom little is known. The rise of the Babylonians points to a date around 605–597 BCE, which most scholars accept, though some see later editing, especially of the closing psalm.",
+    "outline": [
+      { "from": 1, "to": 1, "title": "The prophet’s complaint" },
+      { "from": 2, "to": 2, "title": "The answer and five woes" },
+      { "from": 3, "to": 3, "title": "Habakkuk’s prayer" }
+    ],
+    "passages": [
+      { "chapter": 2, "verse": 1, "to": 4, "title": "Waiting on the watchtower" },
+      { "chapter": 3, "verse": 17, "to": 19, "title": "Although the fig tree fail" }
+    ]
+  },
+  "ZEP": {
+    "summary": "A warning of the day of the LORD against Judah and the nations, ending in joyful promise for a humble remnant.",
+    "about": [
+      "Zephaniah prophesied in the days of King Josiah, probably before his reforms took hold. He announces the day of the LORD as a day of wrath, distress and darkness, sweeping away those who worship other gods and those who think God will do neither good nor evil. Judgement falls on the surrounding nations and then on Jerusalem itself, with its corrupt officials, judges, prophets and priests.",
+      "Yet those who seek righteousness and humility may be sheltered, and a humble, honest remnant will remain. The book ends in one of the most joyful passages in the prophets, in which God rejoices over his people with singing. Zephaniah’s picture of the day of wrath inspired the medieval Latin hymn Dies irae, later set to music by many composers."
+    ],
+    "written": "The prophet Zephaniah, whose ancestry is traced to a Hezekiah, perhaps the king, active under Josiah around 640–610 BCE. Many scholars accept this, with some later additions, especially in the hopeful closing passages.",
+    "outline": [
+      { "from": 1, "to": 1, "title": "The day of the LORD" },
+      { "from": 2, "to": 2, "title": "Judgement on the nations" },
+      { "from": 3, "to": 3, "title": "Jerusalem judged and restored" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 14, "to": 16, "title": "The great day of the LORD" },
+      { "chapter": 3, "verse": 14, "to": 17, "title": "He will rejoice over thee" }
+    ]
+  },
+  "HAG": {
+    "summary": "A short call to the returned exiles to stop neglecting God’s house and rebuild the temple in Jerusalem.",
+    "about": [
+      "Haggai’s messages are dated precisely to a few months in 520 BCE. The exiles who returned from Babylon have built their own houses but left the temple in ruins, and their harvests have failed. Haggai tells them to consider their ways and build. The governor Zerubbabel and the high priest Joshua respond, and the people begin the work.",
+      "When older people grieve that the new temple seems as nothing compared with Solomon’s, Haggai promises that its glory will be greater. He ends with a promise to Zerubbabel, of David’s line, that he will be like a signet ring. Haggai shows how a prophet’s word could stir a discouraged community to action, and how much the temple meant to its sense of itself."
+    ],
+    "written": "The prophet Haggai, whose messages date from August to December 520 BCE. The book’s narrative framing suggests it was edited soon after, perhaps by the same circle that preserved Zechariah 1–8.",
+    "outline": [
+      { "from": 1, "to": 1, "title": "A call to rebuild" },
+      { "from": 2, "to": 2, "title": "The glory of the new temple" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 5, "to": 8, "title": "Consider your ways" },
+      { "chapter": 2, "verse": 6, "to": 9, "title": "The glory of the latter house" }
+    ]
+  },
+  "ZEC": {
+    "summary": "Night visions and prophecies encouraging the returned exiles to rebuild, with later oracles of a coming king and a renewed Jerusalem.",
+    "about": [
+      "Zechariah began to prophesy in 520 BCE, alongside Haggai, among the exiles who had returned to Jerusalem. The first part records eight night visions, among them horsemen, horns, a measuring line, a lampstand between two olive trees and a flying scroll, each assuring the people that God has returned to Zion and that the temple will be finished, not by might but by God’s spirit.",
+      "Questions about fasting lead to a call for justice, mercy and truth. The last six chapters change in style, with oracles about a humble king riding on a donkey, a rejected shepherd, mourning for one who was pierced, and a final day when the LORD is king over all the earth. The Gospels draw on these chapters in telling of Jesus’ last days."
+    ],
+    "written": "Zechariah son of Berechiah, a prophet of priestly family, active from 520 BCE. Many scholars see chapters 9–14 as later material by others, from the fifth century BCE or after, joined to his book.",
+    "outline": [
+      { "from": 1, "to": 6, "title": "Eight night visions" },
+      { "from": 7, "to": 8, "title": "Fasting and the future" },
+      { "from": 9, "to": 14, "title": "The coming king and final day" }
+    ],
+    "passages": [
+      { "chapter": 4, "verse": 6, "title": "Not by might" },
+      { "chapter": 8, "verse": 4, "to": 5, "title": "Streets full of children" },
+      { "chapter": 9, "verse": 9, "to": 10, "title": "Thy King cometh" }
+    ]
+  },
+  "MAL": {
+    "summary": "The last book of the Old Testament in Christian Bibles: a series of disputes calling the restored community back to faithful worship.",
+    "about": [
+      "Malachi speaks to the community in Jerusalem after the temple had been rebuilt, when enthusiasm had faded. The book is set out as a series of arguments: God makes a statement, the people question it, and God replies. Priests offer blemished animals, people withhold their tithes, husbands break faith with the wives of their youth, and many ask what good it does to serve God.",
+      "Malachi answers by restating God’s love and promising a coming day of refining fire and of healing. A messenger will prepare the way, and Elijah will return before the great day of the LORD, turning the hearts of parents and children towards each other. In Christian Bibles these closing words lead directly into the New Testament."
+    ],
+    "written": "The name means “my messenger” and may be a title rather than a name. Scholars generally date the book to the Persian period, around 500–450 BCE, after the temple’s rebuilding and before Nehemiah’s reforms.",
+    "outline": [
+      { "from": 1, "to": 2, "title": "Faithless priests and people" },
+      { "from": 3, "to": 4, "title": "The coming day" }
+    ],
+    "passages": [
+      { "chapter": 3, "verse": 1, "title": "A messenger to prepare the way" },
+      { "chapter": 3, "verse": 10, "title": "Bring ye all the tithes" },
+      { "chapter": 4, "verse": 5, "to": 6, "title": "Elijah the prophet" }
+    ]
+  }
+}

@@ -1,4 +1,12 @@
-import { ArrowRight, ChevronLeft, ChevronRight, NotebookPen, PanelLeft } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  NotebookPen,
+  PanelLeft,
+  Star,
+} from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAppearance } from "../appearance";
 import { bookName, neighbours } from "../navigation";
@@ -6,13 +14,14 @@ import { useNotes } from "../notes";
 import { sectionOf } from "../sections";
 import { useVerseSelection, versesAsText } from "../selection";
 import { useReader } from "../store";
-import type { Book, Colour, Location, ModuleInfo } from "../types";
+import type { Book, ChapterMarks, Colour, Location, ModuleInfo } from "../types";
 import { AppearanceMenu } from "./AppearanceMenu";
 import { ChapterText, type Markup } from "./ChapterText";
 import { SelectionBar } from "./SelectionBar";
 import { TranslationMenu } from "./TranslationMenu";
 
 const NO_HIGHLIGHTS: Readonly<Record<number, Colour>> = {};
+const NO_MARKS: ChapterMarks = { read: false, favourite: false, favourite_verses: [] };
 
 /** `16`, or `16–18` for a range. */
 const verseLabel = (from: number, to: number) => (from === to ? `${from}` : `${from}\u2013${to}`);
@@ -41,6 +50,8 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
 
   const mine = chapterNotes?.place === place ? chapterNotes : null;
   const highlights = mine?.highlights ?? NO_HIGHLIGHTS;
+  const marks = mine?.marks ?? NO_MARKS;
+  const favourites = useMemo(() => new Set(marks.favourite_verses), [marks.favourite_verses]);
   const markup = useMemo<Markup>(() => {
     const noted = new Map<number, string>();
     for (const note of mine?.notes ?? []) {
@@ -53,10 +64,11 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
       highlights,
       selected: marked !== null && !marked.byText ? marked : null,
       noted,
+      favourites,
       onVerse: pickVerse,
       onNote: (id) => useNotes.getState().show(id),
     };
-  }, [mine, highlights, marked, pickVerse, location.chapter]);
+  }, [mine, highlights, favourites, marked, pickVerse, location.chapter]);
 
   // A chapter arrives from the side it lies on: later ones from the right, earlier ones from
   // the left. Where the reader came from is kept until the place changes again.
@@ -127,9 +139,27 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
           data-from={arrival.from}
           onPointerDown={(event) => press(event.target)}
         >
-          <h1 key={`title ${place}`} className="chapter-title chapter-enter">
-            {name} <span className="chapter-number">{location.chapter}</span>
-          </h1>
+          <div key={`title ${place}`} className="chapter-head chapter-enter">
+            <h1 className="chapter-title">
+              {name} <span className="chapter-number">{location.chapter}</span>
+            </h1>
+            <button
+              type="button"
+              className="title-star"
+              aria-pressed={marks.favourite}
+              aria-label={
+                marks.favourite
+                  ? `Remove ${name} ${location.chapter} from favourites`
+                  : `Add ${name} ${location.chapter} to favourites`
+              }
+              title={marks.favourite ? "Remove from favourites" : "Add to favourites"}
+              onClick={() =>
+                void useNotes.getState().setFavourite(location, null, null, !marks.favourite)
+              }
+            >
+              <Star size={19} strokeWidth={1.6} aria-hidden="true" />
+            </button>
+          </div>
 
           {reading.status === "loading" ? (
             <p className="quiet-loading text-faint">Loading…</p>
@@ -153,8 +183,15 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
             </div>
           )}
 
-          {next === null || reading.status !== "ready" ? null : (
-            <Continue key={`end ${place}`} target={next} books={books} onGo={goTo} />
+          {reading.status !== "ready" ? null : (
+            <ChapterEnd
+              key={`end ${place}`}
+              here={location}
+              read={marks.read}
+              next={next}
+              books={books}
+              onGo={goTo}
+            />
           )}
         </article>
       </div>
@@ -176,6 +213,14 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
               end_chapter: location.chapter,
               end_verse: selection.to,
             });
+            clear();
+          }}
+          favourite={allFavourite(favourites, selection.from, selection.to)}
+          onFavourite={() => {
+            const favourite = !allFavourite(favourites, selection.from, selection.to);
+            void useNotes
+              .getState()
+              .setFavourite(location, selection.from, selection.to, favourite);
             clear();
           }}
           onCopy={() => {
@@ -207,6 +252,13 @@ function sharedColour(
     if (highlights[verse] !== first) return null;
   }
   return first;
+}
+
+function allFavourite(favourites: ReadonlySet<number>, from: number, to: number) {
+  for (let verse = from; verse <= to; verse++) {
+    if (!favourites.has(verse)) return false;
+  }
+  return true;
 }
 
 function anyHighlighted(highlights: Readonly<Record<number, Colour>>, from: number, to: number) {
@@ -309,7 +361,7 @@ function TopBar({
 }
 
 /** Shows or hides the notes beside the text, with a dot when this chapter has some. */
-function NotesButton() {
+export function NotesButton() {
   const open = useNotes((state) => state.panelOpen);
   const setPanelOpen = useNotes((state) => state.setPanelOpen);
   const place = useReader(
@@ -338,29 +390,54 @@ function NotesButton() {
   );
 }
 
-/** The quiet way on at the foot of a chapter: the next one, named as a title is. */
-function Continue({
-  target,
+/**
+ * The foot of a chapter: one tap marks it read, and the quiet way on names the next chapter
+ * the way a title does.
+ */
+function ChapterEnd({
+  here,
+  read,
+  next,
   books,
   onGo,
 }: {
-  target: Location;
+  here: Location;
+  read: boolean;
+  next: Location | null;
   books: readonly Book[];
   onGo: (location: Location) => Promise<void>;
 }) {
-  const name = bookName(books, target.book);
+  const name = (target: Location) => bookName(books, target.book);
   return (
     <nav aria-label="Chapters" className="chapter-end">
+      {next === null ? null : (
+        <button
+          type="button"
+          className="continue"
+          aria-label={`Continue to ${name(next)} ${next.chapter}`}
+          onClick={() => void onGo(next)}
+        >
+          <span>
+            {name(next)} <span className="chapter-number">{next.chapter}</span>
+          </span>
+          <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" className="continue-arrow" />
+        </button>
+      )}
       <button
         type="button"
-        className="continue"
-        aria-label={`Continue to ${name} ${target.chapter}`}
-        onClick={() => void onGo(target)}
+        className="mark-read"
+        aria-pressed={read}
+        aria-label={
+          read
+            ? `${name(here)} ${here.chapter} is read. Mark it as not read`
+            : `Mark ${name(here)} ${here.chapter} as read`
+        }
+        onClick={() => void useNotes.getState().setRead(here, !read)}
       >
-        <span>
-          {name} <span className="chapter-number">{target.chapter}</span>
+        <span className="mark-read-box" aria-hidden="true">
+          <Check size={13} strokeWidth={2.5} />
         </span>
-        <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" className="continue-arrow" />
+        {read ? "Read" : "Mark as read"}
       </button>
     </nav>
   );

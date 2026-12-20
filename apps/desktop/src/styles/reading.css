@@ -7,8 +7,58 @@
   padding: 108px 56px 120px;
 }
 
-.chapter-title {
+/* The title, with the star that makes the whole chapter a favourite beside it. */
+.chapter-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   margin: 0 0 40px;
+}
+
+.title-star {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-top: 8px;
+  color: var(--faint);
+  border-radius: 8px;
+  opacity: 0;
+  transition:
+    opacity 160ms,
+    color 160ms,
+    background-color 160ms;
+}
+
+/* Out of the way until the title is hovered or the chapter is a favourite. */
+:where(.chapter-head:hover) .title-star,
+.title-star:focus-visible,
+.title-star[aria-pressed="true"] {
+  opacity: 1;
+}
+
+.title-star:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+.title-star[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.title-star[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
+@media (hover: none) {
+  .title-star {
+    opacity: 1;
+  }
+}
+
+.chapter-title {
+  margin: 0;
   font-family: var(--font-serif);
   font-size: 46px;
   font-weight: 560;
@@ -209,6 +259,37 @@
   color: var(--accent);
 }
 
+/* A favourite verse: its number in the full accent, with a small star beside it. */
+.verse[data-favourite] .verse-label,
+.verse-number[data-favourite] {
+  color: var(--accent);
+}
+
+.verse[data-favourite] .verse-label {
+  position: relative;
+}
+
+.verse[data-favourite] .verse-label::before {
+  content: "";
+  position: absolute;
+  top: calc(0.5lh - 3.5px);
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  mask: var(--star) center / contain no-repeat;
+}
+
+.verse-number[data-favourite]::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 2px;
+  background: var(--accent);
+  mask: var(--star) center / contain no-repeat;
+}
+
 /* ---------- A verse jumped to ---------- */
 
 /*
@@ -397,9 +478,76 @@
 /* ---------- The end of a chapter ---------- */
 
 .chapter-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
   margin-top: 72px;
   padding-top: 28px;
   border-top: 1px solid var(--line);
+}
+
+/* One tap marks the chapter read; it stays quiet beside the way on. */
+.mark-read {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  height: 34px;
+  margin-left: auto;
+  padding: 0 14px 0 10px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  transition:
+    color 160ms,
+    background-color 160ms,
+    border-color 160ms;
+}
+
+.mark-read:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+.mark-read-box {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: transparent;
+  border: 1.5px solid var(--faint);
+  border-radius: 999px;
+  transition:
+    color 160ms,
+    background-color 160ms,
+    border-color 160ms;
+}
+
+.mark-read[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: transparent;
+}
+
+.mark-read[aria-pressed="true"] .mark-read-box {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+  animation: mark-in 360ms var(--ease-out);
+}
+
+@keyframes mark-in {
+  from {
+    transform: scale(0.6);
+  }
+  to {
+    transform: none;
+  }
 }
 
 .continue {

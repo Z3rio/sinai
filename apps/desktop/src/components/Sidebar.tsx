@@ -1,4 +1,4 @@
-import { ChevronRight, Search } from "lucide-react";
+import { ChevronRight, House, Search } from "lucide-react";
 import { type CSSProperties, useEffect, useRef } from "react";
 import { SECTIONS, type Section, sectionOf } from "../sections";
 import { useReader } from "../store";
@@ -35,6 +35,7 @@ export function Sidebar({ books }: { books: readonly Book[] }) {
         </button>
       </div>
       <nav aria-label="Books" className="book-list min-h-0 flex-1 overflow-y-auto px-2 pb-6">
+        <HomeRow />
         {SECTIONS.map((section) => (
           <SectionGroup
             key={section.id}
@@ -44,6 +45,24 @@ export function Sidebar({ books }: { books: readonly Book[] }) {
         ))}
       </nav>
     </aside>
+  );
+}
+
+function HomeRow() {
+  const home = useReader((state) => state.page.kind === "home");
+  const showHome = useReader((state) => state.showHome);
+  return (
+    <button
+      type="button"
+      aria-current={home ? "page" : undefined}
+      onClick={showHome}
+      className={`mt-1 flex h-[30px] w-full items-center gap-2 rounded-md px-2 text-left transition-colors ${
+        home ? "bg-active font-medium text-ink" : "text-muted hover:bg-hover hover:text-ink"
+      }`}
+    >
+      <House size={14} strokeWidth={1.9} aria-hidden="true" className="flex-none" />
+      Home
+    </button>
   );
 }
 
@@ -88,9 +107,13 @@ function SectionGroup({ section, books }: { section: Section; books: readonly Bo
 function BookRow({ book }: { book: Book }) {
   const open = useReader((state) => state.openBook === book.code);
   const reading = useReader((state) => state.reading.location);
+  const page = useReader((state) => state.page);
   const toggleBook = useReader((state) => state.toggleBook);
+  const showBook = useReader((state) => state.showBook);
   const goTo = useReader((state) => state.goTo);
-  const current = reading.book === book.code;
+  const onPage = page.kind === "book" && page.book === book.code;
+  // The book being read is marked while its text or its own page is showing.
+  const current = onPage || (page.kind === "text" && reading.book === book.code);
   const row = useRef<HTMLLIElement>(null);
 
   // Jumping to a far-off book should bring it into view in the list, with its neighbours
@@ -111,7 +134,9 @@ function BookRow({ book }: { book: Book }) {
       <button
         type="button"
         aria-expanded={open}
-        onClick={() => toggleBook(book.code)}
+        aria-current={onPage ? "page" : undefined}
+        // The first press opens the book's page; pressing it again there folds its chapters.
+        onClick={() => (onPage ? toggleBook(book.code) : showBook(book.code))}
         className={`flex h-[30px] w-full items-center gap-2 rounded-md pr-2 pl-[23px] text-left transition-colors ${
           current
             ? "bg-accent-soft font-medium text-ink"
@@ -126,7 +151,8 @@ function BookRow({ book }: { book: Book }) {
       {open ? (
         <div className="reveal grid grid-cols-7 gap-0.5 py-1.5 pr-1 pl-[17px]">
           {book.chapters.map((chapter) => {
-            const selected = current && reading.chapter === chapter;
+            const selected =
+              page.kind === "text" && reading.book === book.code && reading.chapter === chapter;
             return (
               <button
                 key={chapter}

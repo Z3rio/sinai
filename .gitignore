@@ -25,3 +25,6 @@ Thumbs.db
 
 # Vercel project links
 .vercel/
+
+# Worktrees of parallel agents and sessions
+.claude/worktrees/

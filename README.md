@@ -58,19 +58,32 @@ Search runs as you type and lists the verses found book by book, in the order of
 
 Headings and footnotes are not searched. Accents count: `får` is not `far`.
 
+### Home, books, favourites and reading
+
+The app opens on a home screen: a large card goes back to where you stopped (or on to the next
+chapter, if you marked that one read), with how far you have read, a week of reading, the days
+in a row, progress through each part of the Bible, your favourites and your latest notes. Each
+book has a page of its own, opened from its name in the book list: what it is about, who wrote
+it and when, how it goes, well-known passages, and every chapter, with the ones you have read
+filled in. The introductions are written for Sinai, in English for now.
+
+At the end of a chapter, **Mark as read** counts it. A star beside the chapter title makes the
+whole chapter a favourite; the star in the selection bar does the same for verses.
+
 ### Notes and highlights
 
 Click a verse number to pick that verse, Shift-click another to take in a range, or select
-some text. A small bar offers five highlight colours, a note, and copying the verses. Notes sit
+some text. A small bar offers five highlight colours, a note, a star, and copying the verses. Notes sit
 beside the text: the notes of the chapter you are reading, or all of them, newest first, with a
 filter. A study note stands on its own with a title; references in it such as `jn 3:16` become
 links. Everything saves as you type.
 
-Your notes live in `notes.sqlite` in the app's data folder, apart from the Bible modules.
+Your notes, highlights, favourites and chapters read live in `notes.sqlite` in the app's data
+folder, apart from the Bible modules.
 
 ### Sync
 
-Sync keeps your notes and highlights the same on every device, through a small server of your
+Sync keeps your notes, highlights, favourites and chapters read the same on every device, through a small server of your
 own. Everything is encrypted on your device first: the server only ever holds what it cannot
 read. There are no accounts; a **sync key** made on your first device lets the others in.
 
@@ -118,6 +131,9 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
    importer for CrossWire's SWORD Bible modules.
 8. **Study panel**: cross-references, Strong's numbers with a lexicon, a commentary pane.
 9. **Android**, then **web**.
+
+Also done: a home screen with reading progress and favourites, and a page for every book with
+an introduction written for Sinai.
 
 ### Smaller things to do
 

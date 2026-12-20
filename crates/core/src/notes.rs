@@ -1,12 +1,13 @@
-//! The reader's own writing: notes and highlights.
+//! The reader's own writing and marks: notes, highlights, favourites and chapters read.
 //!
 //! They live in a file of their own, a [`Notebook`], kept apart from the modules: a module is a
 //! translation anyone can have, a notebook belongs to one person. A notebook is an `SQLite` file
-//! with `application_id` `0x5349_4E4E` (`SINN`) and `user_version` 1.
+//! with `application_id` `0x5349_4E4E` (`SINN`) and `user_version` 2. A notebook of version 1
+//! (without marks) is brought up to date when it is opened.
 //!
 //! # Ready for sync
 //!
-//! Nothing is ever deleted outright. A removed note or highlight stays behind as a marker with
+//! Nothing is ever deleted outright. A removed note, highlight or mark stays behind as a marker with
 //! its content cleared, so another device can learn that it is gone. Every change also marks
 //! the row as not yet sent (`dirty`) and records when it was made, and each notebook has a
 //! random device id. [`crate::sync`] builds on all of that.
@@ -22,7 +23,7 @@ use serde::{Deserialize, Serialize};
 use crate::{Error, Result};
 
 const APPLICATION_ID: i32 = 0x5349_4E4E;
-const VERSION: i32 = 1;
+const VERSION: i32 = 2;
 
 const SCHEMA: &str = "
 CREATE TABLE meta (
@@ -57,6 +58,24 @@ CREATE TABLE highlights (
     PRIMARY KEY (book, chapter, verse)
 ) WITHOUT ROWID;
 ";
+
+/// Marks the reader sets on a place: `kind` is `favourite` or `read`, a `verse` of 0 stands for
+/// the whole chapter, and `marked` is 0 once the mark is taken away again.
+const MARKS: &str = "
+CREATE TABLE marks (
+    kind    TEXT NOT NULL,
+    book    TEXT NOT NULL,
+    chapter INTEGER NOT NULL,
+    verse   INTEGER NOT NULL,
+    marked  INTEGER NOT NULL,
+    updated INTEGER NOT NULL,
+    dirty   INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY (kind, book, chapter, verse)
+) WITHOUT ROWID;
+";
+
+const FAVOURITE: &str = "favourite";
+const READ: &str = "read";
 
 /// The verses a note is about: from one verse to another, in one book.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -152,7 +171,42 @@ pub struct Highlight {
     pub colour: Colour,
 }
 
-/// The reader's notes and highlights, in one file.
+/// A chapter the reader marked as read.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ReadChapter {
+    /// The USFM book code.
+    pub book: String,
+    /// The chapter.
+    pub chapter: u16,
+    /// When it was marked as read, in milliseconds since the Unix epoch.
+    pub read: i64,
+}
+
+/// A favourite: one verse, or a whole chapter.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Favourite {
+    /// The USFM book code.
+    pub book: String,
+    /// The chapter.
+    pub chapter: u16,
+    /// The verse, or none for the whole chapter.
+    pub verse: Option<u16>,
+    /// When it was made a favourite.
+    pub added: i64,
+}
+
+/// What the reader marked in one chapter.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ChapterMarks {
+    /// The chapter was marked as read.
+    pub read: bool,
+    /// The whole chapter is a favourite.
+    pub favourite: bool,
+    /// Its favourite verses, in order.
+    pub favourite_verses: Vec<u16>,
+}
+
+/// The reader's notes, highlights and marks, in one file.
 pub struct Notebook {
     conn: Connection,
 }
@@ -185,6 +239,7 @@ impl Notebook {
             conn.execute_batch(&format!(
                 "BEGIN;
                  {SCHEMA}
+                 {MARKS}
                  PRAGMA application_id = {APPLICATION_ID};
                  PRAGMA user_version = {VERSION};
                  COMMIT;"
@@ -195,6 +250,16 @@ impl Notebook {
             )?;
         } else if application_id != APPLICATION_ID {
             return Err(Error::NotANotebook);
+        } else if version == 1 {
+            // Marks came with version 2. Another device may already have synced some, which
+            // this one skipped as a kind of record it did not know: so pull everything again.
+            conn.execute_batch(&format!(
+                "BEGIN;
+                 {MARKS}
+                 DELETE FROM meta WHERE key = 'sync.cursor';
+                 PRAGMA user_version = {VERSION};
+                 COMMIT;"
+            ))?;
         } else if version != VERSION {
             return Err(Error::UnsupportedNotebook(version));
         }
@@ -375,6 +440,119 @@ impl Notebook {
         transaction.commit()?;
         Ok(())
     }
+
+    /// Marks a chapter as read, or as not read again.
+    pub fn set_read(&mut self, book: &str, chapter: u16, read: bool, now: i64) -> Result<()> {
+        self.set_marks(READ, book, chapter, 0..=0, read, now)
+    }
+
+    /// Every chapter marked as read, the most recently read first.
+    pub fn read_chapters(&self) -> Result<Vec<ReadChapter>> {
+        let mut statement = self.conn.prepare_cached(
+            "SELECT book, chapter, updated FROM marks
+             WHERE kind = 'read' AND verse = 0 AND marked = 1
+             ORDER BY updated DESC, book, chapter",
+        )?;
+        let read = statement
+            .query_map([], |row| {
+                Ok(ReadChapter {
+                    book: row.get(0)?,
+                    chapter: row.get(1)?,
+                    read: row.get(2)?,
+                })
+            })?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(read)
+    }
+
+    /// Makes verses of a chapter favourites, or with no verses the whole chapter; or with
+    /// `favourite` false, takes them out of the favourites.
+    pub fn set_favourite(
+        &mut self,
+        book: &str,
+        chapter: u16,
+        verses: Option<std::ops::RangeInclusive<u16>>,
+        favourite: bool,
+        now: i64,
+    ) -> Result<()> {
+        self.set_marks(
+            FAVOURITE,
+            book,
+            chapter,
+            verses.unwrap_or(0..=0),
+            favourite,
+            now,
+        )
+    }
+
+    /// Every favourite, the most recently added first, and verses added together in order.
+    pub fn favourites(&self) -> Result<Vec<Favourite>> {
+        let mut statement = self.conn.prepare_cached(
+            "SELECT book, chapter, verse, updated FROM marks
+             WHERE kind = 'favourite' AND marked = 1
+             ORDER BY updated DESC, book, chapter, verse",
+        )?;
+        let favourites = statement
+            .query_map([], |row| {
+                let verse: u16 = row.get(2)?;
+                Ok(Favourite {
+                    book: row.get(0)?,
+                    chapter: row.get(1)?,
+                    verse: (verse > 0).then_some(verse),
+                    added: row.get(3)?,
+                })
+            })?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(favourites)
+    }
+
+    /// What is marked in one chapter.
+    pub fn chapter_marks(&self, book: &str, chapter: u16) -> Result<ChapterMarks> {
+        let mut statement = self.conn.prepare_cached(
+            "SELECT kind, verse FROM marks
+             WHERE book = ?1 AND chapter = ?2 AND marked = 1
+             ORDER BY verse",
+        )?;
+        let mut rows = statement.query(params![book, chapter])?;
+        let mut marks = ChapterMarks::default();
+        while let Some(row) = rows.next()? {
+            let kind: String = row.get(0)?;
+            let verse: u16 = row.get(1)?;
+            match (kind.as_str(), verse) {
+                (READ, 0) => marks.read = true,
+                (FAVOURITE, 0) => marks.favourite = true,
+                (FAVOURITE, verse) => marks.favourite_verses.push(verse),
+                // A kind of mark from a newer version is left alone.
+                _ => {}
+            }
+        }
+        Ok(marks)
+    }
+
+    fn set_marks(
+        &mut self,
+        kind: &str,
+        book: &str,
+        chapter: u16,
+        verses: std::ops::RangeInclusive<u16>,
+        marked: bool,
+        now: i64,
+    ) -> Result<()> {
+        let transaction = self.conn.transaction()?;
+        {
+            let mut statement = transaction.prepare_cached(
+                "INSERT INTO marks (kind, book, chapter, verse, marked, updated, dirty)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1)
+                 ON CONFLICT (kind, book, chapter, verse)
+                 DO UPDATE SET marked = excluded.marked, updated = excluded.updated, dirty = 1",
+            )?;
+            for verse in verses {
+                statement.execute(params![kind, book, chapter, verse, marked, now])?;
+            }
+        }
+        transaction.commit()?;
+        Ok(())
+    }
 }
 
 const SELECT_NOTE: &str = "SELECT id, title, body, book, chapter, verse, end_chapter, end_verse,
@@ -458,6 +636,89 @@ mod tests {
         assert_eq!(notebook.device().unwrap(), device);
         assert_eq!(device.len(), 32);
         assert_eq!(notebook.list_notes("").unwrap()[0].body, "Kept");
+    }
+
+    #[test]
+    fn a_notebook_of_version_one_gains_marks_and_keeps_its_notes() {
+        let dir = TempDir::new().unwrap();
+        let path = dir.path().join("notes.sqlite");
+        {
+            let conn = Connection::open(&path).unwrap();
+            conn.execute_batch(&format!(
+                "{SCHEMA}
+                 PRAGMA application_id = {APPLICATION_ID};
+                 PRAGMA user_version = 1;
+                 INSERT INTO meta (key, value) VALUES ('device', 'old'), ('sync.cursor', '9.x');
+                 INSERT INTO notes (id, body, created, updated) VALUES ('n', 'Kept', 1, 1);"
+            ))
+            .unwrap();
+        }
+        let mut notebook = Notebook::open(&path).unwrap();
+        assert_eq!(notebook.list_notes("").unwrap()[0].body, "Kept");
+        notebook.set_read("JHN", 3, true, 5).unwrap();
+        assert!(notebook.chapter_marks("JHN", 3).unwrap().read);
+        let cursor: Option<String> = notebook
+            .conn
+            .query_row(
+                "SELECT value FROM meta WHERE key = 'sync.cursor'",
+                [],
+                |row| row.get(0),
+            )
+            .optional()
+            .unwrap();
+        assert_eq!(cursor, None);
+        drop(notebook);
+        // Opening it again finds it up to date.
+        assert!(Notebook::open(&path).is_ok());
+    }
+
+    #[test]
+    fn chapters_are_marked_read_and_unread() {
+        let mut notebook = Notebook::in_memory().unwrap();
+        notebook.set_read("JHN", 1, true, 1).unwrap();
+        notebook.set_read("GEN", 1, true, 2).unwrap();
+        notebook.set_read("JHN", 1, false, 3).unwrap();
+        notebook.set_read("JHN", 2, true, 4).unwrap();
+        let read: Vec<(String, u16, i64)> = notebook
+            .read_chapters()
+            .unwrap()
+            .into_iter()
+            .map(|read| (read.book, read.chapter, read.read))
+            .collect();
+        assert_eq!(read, [("JHN".into(), 2, 4), ("GEN".into(), 1, 2)]);
+        assert!(!notebook.chapter_marks("JHN", 1).unwrap().read);
+    }
+
+    #[test]
+    fn verses_and_chapters_become_favourites_and_stop_being_so() {
+        let mut notebook = Notebook::in_memory().unwrap();
+        notebook
+            .set_favourite("JHN", 3, Some(16..=17), true, 1)
+            .unwrap();
+        notebook.set_favourite("PSA", 23, None, true, 2).unwrap();
+        notebook
+            .set_favourite("JHN", 3, Some(17..=17), false, 3)
+            .unwrap();
+
+        assert_eq!(
+            notebook.chapter_marks("JHN", 3).unwrap(),
+            ChapterMarks {
+                read: false,
+                favourite: false,
+                favourite_verses: vec![16],
+            }
+        );
+        assert!(notebook.chapter_marks("PSA", 23).unwrap().favourite);
+        let favourites: Vec<(String, u16, Option<u16>)> = notebook
+            .favourites()
+            .unwrap()
+            .into_iter()
+            .map(|favourite| (favourite.book, favourite.chapter, favourite.verse))
+            .collect();
+        assert_eq!(
+            favourites,
+            [("PSA".into(), 23, None), ("JHN".into(), 3, Some(16))]
+        );
     }
 
     #[test]

@@ -118,6 +118,10 @@ const nothing: SearchResults = { total: 0, books: [], verses: [] };
 let notebook: {
   notes: Note[];
   highlights: Map<string, Colour>;
+  /** Chapters read, as `JHN 1`, with when. */
+  read: Map<string, number>;
+  /** Favourites, as `JHN 3:16`, or `PSA 23:0` for a whole chapter, with when. */
+  favourites: Map<string, number>;
   clock: number;
   server: string | null;
   last: number | null;
@@ -144,8 +148,66 @@ function notebookCommand(
       const highlights = [...notebook.highlights]
         .filter(([key]) => key.startsWith(`${book} ${chapter}:`))
         .map(([key, colour]) => ({ verse: Number(key.split(":")[1]), colour }));
-      return { value: { notes, highlights } };
+      const starred = [...notebook.favourites.keys()].filter((key) =>
+        key.startsWith(`${book} ${chapter}:`),
+      );
+      const marks = {
+        read: notebook.read.has(`${book} ${chapter}`),
+        favourite: starred.includes(`${book} ${chapter}:0`),
+        favourite_verses: starred
+          .map((key) => Number(key.split(":")[1]))
+          .filter((verse) => verse > 0)
+          .sort((a, b) => a - b),
+      };
+      return { value: { notes, highlights, marks } };
     }
+    case "set_read": {
+      const { book, chapter, read } = args as { book: string; chapter: number; read: boolean };
+      // A real time: the home screen counts days of reading by the date.
+      if (read) notebook.read.set(`${book} ${chapter}`, Date.now());
+      else notebook.read.delete(`${book} ${chapter}`);
+      return { value: null };
+    }
+    case "read_chapters":
+      return {
+        value: [...notebook.read]
+          .map(([key, read]) => {
+            const [book, chapter] = key.split(" ");
+            return { book, chapter: Number(chapter), read };
+          })
+          .sort((a, b) => b.read - a.read),
+      };
+    case "set_favourite": {
+      const { book, chapter, from, to, favourite } = args as {
+        book: string;
+        chapter: number;
+        from: number | null;
+        to: number | null;
+        favourite: boolean;
+      };
+      const verses = from === null ? [0] : [];
+      if (from !== null) for (let verse = from; verse <= (to ?? from); verse++) verses.push(verse);
+      for (const verse of verses) {
+        if (favourite) notebook.favourites.set(`${book} ${chapter}:${verse}`, ++notebook.clock);
+        else notebook.favourites.delete(`${book} ${chapter}:${verse}`);
+      }
+      return { value: null };
+    }
+    case "favourites":
+      return {
+        value: [...notebook.favourites]
+          .map(([key, added]) => {
+            const [place = "", verse] = key.split(":");
+            const [book, chapter] = place.split(" ");
+            return {
+              book,
+              chapter: Number(chapter),
+              verse: verse === "0" ? null : Number(verse),
+              added,
+            };
+          })
+          .sort((a, b) => b.added - a.added),
+      };
     case "sync_status":
       return { value: syncStatus() };
     case "sync_key":
@@ -244,12 +306,15 @@ describe("App", () => {
       .getState()
       .set({ theme: "system", look: "inset", layout: "verses", width: "medium" });
     localStorage.clear();
-    useReader.setState(initialState);
+    // Most tests start in the text; those about the home screen start there themselves.
+    useReader.setState({ ...initialState, page: { kind: "text" } });
     useNotes.setState(notesInitialState);
     useSync.setState(syncInitialState);
     notebook = {
       notes: [],
       highlights: new Map(),
+      read: new Map(),
+      favourites: new Map(),
       clock: 1000,
       server: null,
       last: null,
@@ -587,6 +652,93 @@ describe("App", () => {
       await screen.findByRole("heading", { level: 1, name: "Johannes 1" }),
     ).toBeInTheDocument();
     expect(mockedInvoke).toHaveBeenCalledWith("use_module", { id: "swe1917" });
+  });
+
+  it("opens on the home screen, with the way back to where the reader stopped", async () => {
+    useReader.setState({ page: { kind: "home" } });
+    localStorage.setItem("bible.location", JSON.stringify({ book: "JHN", chapter: 2 }));
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    const card = await screen.findByRole("button", { name: "Continue reading: John 2" });
+    expect(screen.getByRole("heading", { level: 1, name: /Good/ })).toBeInTheDocument();
+    expect(screen.getByText("of 109 chapters read").previousSibling).toHaveTextContent("0");
+
+    await user.click(card);
+    expect(await screen.findByRole("heading", { level: 1, name: "John 2" })).toBeInTheDocument();
+  });
+
+  it("marks a chapter read at its end, and counts it at home", async () => {
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("In");
+
+    await user.click(screen.getByRole("button", { name: "Mark John 1 as read" }));
+    expect(
+      screen.getByRole("button", { name: "John 1 is read. Mark it as not read" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(mockedInvoke).toHaveBeenCalledWith("set_read", { book: "JHN", chapter: 1, read: true });
+
+    await user.click(screen.getByRole("button", { name: "Home" }));
+    // A chapter already read sends the reader on to the next one.
+    expect(await screen.findByRole("button", { name: "Read on: John 2" })).toBeInTheDocument();
+    expect(screen.getByText("of 109 chapters read").previousSibling).toHaveTextContent("1");
+    expect(screen.getByText("day in a row").previousSibling).toHaveTextContent("1");
+  });
+
+  it("stars verses and whole chapters, and gathers them at home", async () => {
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("In");
+    const page = within(screen.getByRole("main"));
+
+    await user.click(page.getByRole("button", { name: "Select verse 1" }));
+    const bar = screen.getByRole("toolbar", { name: "Verses 1" });
+    await user.click(within(bar).getByRole("button", { name: "Add to favourites" }));
+    expect(page.getByText("In").closest(".verse")).toHaveAttribute("data-favourite", "");
+    expect(mockedInvoke).toHaveBeenCalledWith("set_favourite", {
+      book: "JHN",
+      chapter: 1,
+      from: 1,
+      to: 1,
+      favourite: true,
+    });
+
+    await user.click(page.getByRole("button", { name: "Add John 1 to favourites" }));
+    expect(page.getByRole("button", { name: "Remove John 1 from favourites" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Home" }));
+    const favourites = within(await screen.findByRole("region", { name: "Favourites" }));
+    expect(favourites.getByText("John 1:1")).toBeInTheDocument();
+    expect(favourites.getByText("Whole chapter")).toBeInTheDocument();
+    // The verse, and the chapter by its opening verse.
+    expect(await favourites.findAllByText("In the beginning was the Word.")).toHaveLength(2);
+
+    await user.click(favourites.getByText("John 1:1"));
+    expect(await screen.findByRole("heading", { level: 1, name: "John 1" })).toBeInTheDocument();
+  });
+
+  it("gives each book a page of its own that leads into its chapters", async () => {
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("In");
+
+    const sidebar = within(screen.getByRole("navigation", { name: "Books" }));
+    await user.click(sidebar.getByText("John"));
+    expect(await screen.findByRole("heading", { level: 1, name: "John" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "About the book" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Well-known passages" })).toBeInTheDocument();
+
+    const main = within(screen.getByRole("main"));
+    await user.click(main.getByRole("button", { name: "John 2" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "John 2" })).toBeInTheDocument();
   });
 
   it("explains how to build the module when it is missing", async () => {

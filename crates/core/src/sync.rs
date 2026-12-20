@@ -250,7 +250,7 @@ pub struct Report {
     pub sent: usize,
 }
 
-/// A note or a highlighted verse, as it travels between devices.
+/// A note, a highlighted verse or a mark, as it travels between devices.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 enum Entry {
@@ -269,6 +269,16 @@ enum Entry {
         verse: u16,
         // A name, not a `Colour`, so a colour from a newer version passes through unharmed.
         colour: Option<String>,
+        updated: i64,
+    },
+    /// A favourite or a chapter read. The kind is a name, so a kind of mark from a newer
+    /// version passes through unharmed too.
+    Mark {
+        mark: String,
+        book: String,
+        chapter: u16,
+        verse: u16,
+        marked: bool,
         updated: i64,
     },
 }
@@ -290,12 +300,21 @@ impl Entry {
                 verse,
                 ..
             } => format!("highlight:{book}.{chapter}.{verse}"),
+            Self::Mark {
+                mark,
+                book,
+                chapter,
+                verse,
+                ..
+            } => format!("mark:{mark}:{book}.{chapter}.{verse}"),
         }
     }
 
     fn updated(&self) -> i64 {
         match self {
-            Self::Note { updated, .. } | Self::Highlight { updated, .. } => *updated,
+            Self::Note { updated, .. }
+            | Self::Highlight { updated, .. }
+            | Self::Mark { updated, .. } => *updated,
         }
     }
 
@@ -403,6 +422,18 @@ fn send(
                  WHERE book = ?1 AND chapter = ?2 AND verse = ?3 AND updated = ?4",
                 params![book, chapter, verse, updated],
             )?,
+            Entry::Mark {
+                mark,
+                book,
+                chapter,
+                verse,
+                updated,
+                ..
+            } => transaction.execute(
+                "UPDATE marks SET dirty = 0
+                 WHERE kind = ?1 AND book = ?2 AND chapter = ?3 AND verse = ?4 AND updated = ?5",
+                params![mark, book, chapter, verse, updated],
+            )?,
         };
     }
     transaction.commit()?;
@@ -411,7 +442,7 @@ fn send(
     Ok(sent)
 }
 
-/// Every note and highlight changed here since it was last sent.
+/// Every note, highlight and mark changed here since it was last sent.
 fn outgoing(conn: &Connection) -> Result<Vec<Entry>> {
     let mut entries = Vec::new();
     let mut notes = conn.prepare(&format!("{SELECT_NOTE} WHERE dirty = 1"))?;
@@ -422,6 +453,10 @@ fn outgoing(conn: &Connection) -> Result<Vec<Entry>> {
     for highlight in highlights.query_map([], highlight_entry)? {
         entries.push(highlight?);
     }
+    let mut marks = conn.prepare(&format!("{SELECT_MARK} WHERE dirty = 1"))?;
+    for mark in marks.query_map([], mark_entry)? {
+        entries.push(mark?);
+    }
     Ok(entries)
 }
 
@@ -429,6 +464,18 @@ const SELECT_NOTE: &str = "SELECT id, title, body, book, chapter, verse, end_cha
     created, updated, deleted, dirty FROM notes";
 const SELECT_HIGHLIGHT: &str =
     "SELECT book, chapter, verse, colour, updated, dirty FROM highlights";
+const SELECT_MARK: &str = "SELECT kind, book, chapter, verse, marked, updated, dirty FROM marks";
+
+fn mark_entry(row: &rusqlite::Row<'_>) -> rusqlite::Result<Entry> {
+    Ok(Entry::Mark {
+        mark: row.get(0)?,
+        book: row.get(1)?,
+        chapter: row.get(2)?,
+        verse: row.get(3)?,
+        marked: row.get(4)?,
+        updated: row.get(5)?,
+    })
+}
 
 fn note_entry(row: &rusqlite::Row<'_>) -> rusqlite::Result<Entry> {
     let book: Option<String> = row.get(3)?;
@@ -481,6 +528,21 @@ fn merge(transaction: &Transaction<'_>, incoming: &Entry) -> Result<Merged> {
                 &format!("{SELECT_HIGHLIGHT} WHERE book = ?1 AND chapter = ?2 AND verse = ?3"),
                 params![book, chapter, verse],
                 |row| Ok((highlight_entry(row)?, row.get::<_, bool>(5)?)),
+            )
+            .optional()?,
+        Entry::Mark {
+            mark,
+            book,
+            chapter,
+            verse,
+            ..
+        } => transaction
+            .query_row(
+                &format!(
+                    "{SELECT_MARK} WHERE kind = ?1 AND book = ?2 AND chapter = ?3 AND verse = ?4"
+                ),
+                params![mark, book, chapter, verse],
+                |row| Ok((mark_entry(row)?, row.get::<_, bool>(6)?)),
             )
             .optional()?,
     };
@@ -563,6 +625,22 @@ fn write(transaction: &Transaction<'_>, entry: &Entry) -> Result<()> {
                 params![book, chapter, verse, colour, updated],
             )?;
         }
+        Entry::Mark {
+            mark,
+            book,
+            chapter,
+            verse,
+            marked,
+            updated,
+        } => {
+            transaction.execute(
+                "INSERT INTO marks (kind, book, chapter, verse, marked, updated, dirty)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0)
+                 ON CONFLICT (kind, book, chapter, verse) DO UPDATE SET
+                     marked = excluded.marked, updated = excluded.updated, dirty = 0",
+                params![mark, book, chapter, verse, marked, updated],
+            )?;
+        }
     }
     Ok(())
 }
@@ -581,6 +659,17 @@ fn mark(transaction: &Transaction<'_>, entry: &Entry, dirty: bool) -> Result<()>
         } => transaction.execute(
             "UPDATE highlights SET dirty = ?4 WHERE book = ?1 AND chapter = ?2 AND verse = ?3",
             params![book, chapter, verse, dirty],
+        )?,
+        Entry::Mark {
+            mark,
+            book,
+            chapter,
+            verse,
+            ..
+        } => transaction.execute(
+            "UPDATE marks SET dirty = ?5
+             WHERE kind = ?1 AND book = ?2 AND chapter = ?3 AND verse = ?4",
+            params![mark, book, chapter, verse, dirty],
         )?,
     };
     Ok(())
@@ -626,8 +715,10 @@ impl Notebook {
         set_meta(&transaction, "sync.cursor", None)?;
         set_meta(&transaction, "sync.last", None)?;
         if setup.is_some() {
-            transaction
-                .execute_batch("UPDATE notes SET dirty = 1; UPDATE highlights SET dirty = 1;")?;
+            transaction.execute_batch(
+                "UPDATE notes SET dirty = 1; UPDATE highlights SET dirty = 1;
+                     UPDATE marks SET dirty = 1;",
+            )?;
         }
         transaction.commit()?;
         Ok(())
@@ -638,11 +729,12 @@ impl Notebook {
         Ok(meta(self.conn(), "sync.last")?.and_then(|text| text.parse().ok()))
     }
 
-    /// How many notes and highlights have changed since they were last sent.
+    /// How many notes, highlights and marks have changed since they were last sent.
     pub fn unsent(&self) -> Result<usize> {
         let count: i64 = self.conn().query_row(
             "SELECT (SELECT count(*) FROM notes WHERE dirty = 1)
-                  + (SELECT count(*) FROM highlights WHERE dirty = 1)",
+                  + (SELECT count(*) FROM highlights WHERE dirty = 1)
+                  + (SELECT count(*) FROM marks WHERE dirty = 1)",
             [],
             |row| row.get(0),
         )?;
@@ -871,6 +963,37 @@ mod tests {
         assert_eq!(verses, [16, 18]);
         // Nothing went back: what came in was already on the server.
         assert_eq!(report.sent, 0);
+    }
+
+    #[test]
+    fn favourites_and_chapters_read_travel_between_two_devices() {
+        let key = SyncKey::generate().unwrap();
+        let link = Link::default();
+        let mut desk = device(&key);
+        let mut phone = device(&key);
+
+        desk.set_read("JHN", 3, true, 10).unwrap();
+        desk.set_favourite("JHN", 3, Some(16..=16), true, 11)
+            .unwrap();
+        desk.set_favourite("PSA", 23, None, true, 12).unwrap();
+        assert_eq!(run(&mut desk, &link, 100).sent, 3);
+
+        assert_eq!(run(&mut phone, &link, 101).changed, 3);
+        assert_eq!(phone.read_chapters().unwrap().len(), 1);
+        assert_eq!(phone.favourites().unwrap().len(), 2);
+
+        phone.set_read("JHN", 3, false, 20).unwrap();
+        phone.set_favourite("PSA", 23, None, false, 21).unwrap();
+        run(&mut phone, &link, 102);
+        assert_eq!(run(&mut desk, &link, 103).changed, 2);
+        assert!(desk.read_chapters().unwrap().is_empty());
+        let left: Vec<Option<u16>> = desk
+            .favourites()
+            .unwrap()
+            .into_iter()
+            .map(|favourite| favourite.verse)
+            .collect();
+        assert_eq!(left, [Some(16)]);
     }
 
     #[test]

@@ -1,4 +1,4 @@
-import { Copy, Eraser, NotebookPen } from "lucide-react";
+import { Copy, Eraser, NotebookPen, Star } from "lucide-react";
 import { useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Colour } from "../types";
@@ -37,6 +37,8 @@ export function SelectionBar({
   onHighlight,
   onNote,
   onCopy,
+  favourite,
+  onFavourite,
 }: {
   /** The verses selected, as a reference: `16–18`. */
   label: string;
@@ -48,6 +50,9 @@ export function SelectionBar({
   onHighlight: (colour: Colour | null) => void;
   onNote: () => void;
   onCopy: () => void;
+  /** Every selected verse is already a favourite. */
+  favourite: boolean;
+  onFavourite: () => void;
 }) {
   const [position, setPosition] = useState<Position | null>(null);
 
@@ -119,6 +124,17 @@ export function SelectionBar({
       <button type="button" className="bar-button gap-1.5 px-2" onClick={onNote}>
         <NotebookPen size={15} strokeWidth={1.75} aria-hidden="true" />
         Note
+      </button>
+      <button
+        type="button"
+        className="bar-button size-7 justify-center"
+        aria-label={favourite ? "Remove from favourites" : "Add to favourites"}
+        title={favourite ? "Remove from favourites" : "Add to favourites"}
+        aria-pressed={favourite}
+        data-favourite={favourite ? "" : undefined}
+        onClick={onFavourite}
+      >
+        <Star size={15} strokeWidth={1.75} aria-hidden="true" />
       </button>
       <button
         type="button"

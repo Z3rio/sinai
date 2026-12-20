@@ -1,0 +1,275 @@
+{
+  "TOB": {
+    "summary": "A family story of exile, faithfulness and an angel in disguise, told of a devout Israelite in Nineveh and his son’s journey.",
+    "about": [
+      "Tobit is a devout Israelite in exile in Nineveh who keeps the law, gives to the poor and buries the dead, and is blinded for his trouble. Far away, a young woman named Sarah has lost seven bridegrooms on their wedding night. Both pray for death on the same day. Tobit sends his son Tobias on a long errand, guided by a stranger who is really the angel Raphael, and the two stories meet in a marriage, a cure and a homecoming.",
+      "Readers have loved the book for its warmth: a dog trots along on the journey, parents fret when their son is late, and ordinary kindness matters. It commends almsgiving, prayer, honour for parents and care for the dead. Catholic and Orthodox Christians read it as scripture. Anglicans and Lutherans keep it among the Apocrypha, to be read for example and instruction, while Jewish tradition and most Protestant churches do not count it as scripture."
+    ],
+    "written": "Unknown author, probably in the third or early second century BC, somewhere among the Jews living outside the land of Israel. It was written in Aramaic or Hebrew; fragments of both were found at Qumran, but the full text survives in Greek.",
+    "outline": [
+      { "from": 1, "to": 3, "title": "Two people in distress" },
+      { "from": 4, "to": 6, "title": "Tobias sets out with Raphael" },
+      { "from": 7, "to": 9, "title": "A wedding at Raguel’s house" },
+      { "from": 10, "to": 11, "title": "Homecoming and healing" },
+      { "from": 12, "to": 14, "title": "Raphael revealed and Tobit’s farewell" }
+    ],
+    "passages": [
+      { "chapter": 4, "verse": 15, "title": "Do to no one what you hate" },
+      { "chapter": 8, "verse": 4, "to": 8, "title": "Tobias and Sarah pray together" },
+      { "chapter": 12, "verse": 11, "to": 22, "title": "Raphael makes himself known" }
+    ]
+  },
+  "JDT": {
+    "summary": "A story of how a devout widow saves her besieged town by walking into the enemy camp and killing its general.",
+    "about": [
+      "The armies of Nebuchadnezzar, under his general Holofernes, sweep west and close in on the small hill town of Bethulia, which guards the way to Jerusalem. With the water cut off, the elders agree to surrender within five days. Judith, a wealthy and devout widow, rebukes them for setting God a deadline. She prays, dresses in her finest clothes and walks into the enemy camp, where she wins Holofernes’ trust and, at the end of a feast, cuts off his head.",
+      "The book is a carefully built story rather than a chronicle: it mixes Assyrian and Babylonian names freely, and Bethulia is known from nowhere else. Its themes are courage, prayer and a God who saves through the weak, and Judith became a favourite subject of painters. Catholic and Orthodox Christians read it as scripture; Anglicans and Lutherans place it among the Apocrypha. It is not in the Jewish Bible or most Protestant Bibles, though Jewish retellings of her story were linked with Hanukkah."
+    ],
+    "written": "Unknown author, probably in Judea in the second half of the second century BC, when the Maccabean wars were fresh in memory. It was most likely written in Hebrew, but only Greek and later translations survive.",
+    "outline": [
+      { "from": 1, "to": 3, "title": "Nebuchadnezzar’s war on the west" },
+      { "from": 4, "to": 7, "title": "Bethulia under siege" },
+      { "from": 8, "to": 9, "title": "Judith steps forward and prays" },
+      { "from": 10, "to": 13, "title": "Judith in the enemy camp" },
+      { "from": 14, "to": 16, "title": "Victory and Judith’s song" }
+    ],
+    "passages": [
+      { "chapter": 9, "verse": 11, "title": "A God of the lowly" },
+      { "chapter": 13, "verse": 6, "to": 10, "title": "Judith in Holofernes’ tent" },
+      { "chapter": 16, "verse": 1, "to": 17, "title": "Judith’s song of praise" }
+    ]
+  },
+  "ESG": {
+    "summary": "Six passages added to the Book of Esther in its Greek translation, giving the story prayers, royal letters and a dream.",
+    "about": [
+      "The Hebrew Book of Esther tells how a Jewish queen of Persia saved her people from a plot to destroy them, without once naming God. Its Greek translation added six passages: a dream of Mordecai and its meaning, a plot by two eunuchs, the text of two royal decrees, prayers by Mordecai and Esther, and a dramatic scene in which Esther faints before the king. Together they make God’s hand in the story plain.",
+      "The King James Version, following Jerome’s Latin Bible, gathers these passages after the end of Esther as chapters 10 to 16, out of the order of the story, and this app does the same. Catholic and Orthodox Christians read the Greek Esther, additions included, as scripture. Anglicans and Lutherans keep the additions among the Apocrypha. Jewish tradition and most Protestant churches read only the Hebrew Esther."
+    ],
+    "written": "Written by Jewish authors in the second or first century BC, mostly in Greek. A note in the text says Lysimachus of Jerusalem translated the book and that it reached Egypt in a fourth year of Ptolemy and Cleopatra, probably 78–77 BC.",
+    "outline": [
+      { "from": 10, "to": 10, "title": "Mordecai’s dream explained" },
+      { "from": 11, "to": 12, "title": "The dream and the plot" },
+      { "from": 13, "to": 14, "title": "A decree and two prayers" },
+      { "from": 15, "to": 15, "title": "Esther goes before the king" },
+      { "from": 16, "to": 16, "title": "The king’s second decree" }
+    ],
+    "passages": [
+      { "chapter": 13, "verse": 8, "to": 17, "title": "Mordecai’s prayer" },
+      { "chapter": 14, "verse": 3, "to": 19, "title": "Esther’s prayer" },
+      { "chapter": 15, "verse": 1, "to": 16, "title": "Esther before the king" }
+    ]
+  },
+  "WIS": {
+    "summary": "A book of poetry and reflection, written in Solomon’s voice, on wisdom, justice and the hope that lies beyond death.",
+    "about": [
+      "The book opens by urging rulers to love justice, and sets the hope of the righteous against the reasoning of the godless, who think life is short and death the end. Speaking as King Solomon, the writer then describes his love for Wisdom, pictured as a woman, a breath of God’s power and a reflection of eternal light. The last part retells Israel’s history, above all the Exodus, as wisdom at work, with a long passage on the folly of idols.",
+      "Its lines on the souls of the righteous in the hand of God are often read at funerals, and early Christian writers drew deeply on its picture of Wisdom. It joins Jewish faith with the language of Greek philosophy. Catholic and Orthodox Christians read it as scripture. Anglicans and Lutherans place it among the Apocrypha, valued for reading and instruction, and it is not part of the Jewish Bible or most Protestant Bibles."
+    ],
+    "written": "Written in Greek by an unnamed Jewish teacher, most likely in Alexandria, sometime between the late first century BC and the middle of the first century AD. It speaks in Solomon’s voice, though Solomon lived some nine centuries earlier.",
+    "outline": [
+      { "from": 1, "to": 5, "title": "The righteous and the godless" },
+      { "from": 6, "to": 9, "title": "Solomon’s love of wisdom" },
+      { "from": 10, "to": 12, "title": "Wisdom at work in history" },
+      { "from": 13, "to": 15, "title": "The folly of idols" },
+      { "from": 16, "to": 19, "title": "The Exodus retold" }
+    ],
+    "passages": [
+      { "chapter": 3, "verse": 1, "to": 9, "title": "The souls of the righteous" },
+      { "chapter": 7, "verse": 22, "to": 30, "title": "Wisdom, a breath of God’s power" },
+      { "chapter": 9, "verse": 1, "to": 18, "title": "Solomon prays for wisdom" }
+    ]
+  },
+  "SIR": {
+    "summary": "A large collection of a Jerusalem teacher’s wisdom on faith and everyday life, ending with a hymn to Israel’s famous ancestors.",
+    "about": [
+      "Also called Ecclesiasticus or the Wisdom of Ben Sira, this is the longest wisdom book in the Bible. Its teacher, Jesus son of Sirach, gives counsel on almost everything: fearing God, honouring parents, choosing friends, guarding the tongue, lending money, raising children, behaving at banquets and going to the doctor. In chapter 24 Wisdom speaks in her own voice and is identified with the law of Moses. The book closes with a long praise of famous ancestors, from Enoch to the high priest Simon.",
+      "Readers value its shrewd, practical voice, close to the Book of Proverbs, and the early Church used it so much for teaching that its Latin name probably means “the church book”. Catholic and Orthodox Christians read it as scripture; Anglicans and Lutherans keep it among the Apocrypha. It is not in the Jewish Bible, although the rabbis quoted it with respect, and most Protestant churches do not count it as scripture."
+    ],
+    "written": "Written in Hebrew in Jerusalem around 190–180 BC by Jesus (Yeshua) son of Sirach, a teacher of the law. His grandson translated it into Greek in Egypt after 132 BC. Large parts of the Hebrew have been recovered since 1896.",
+    "outline": [
+      { "from": 1, "to": 23, "title": "Wisdom for daily life" },
+      { "from": 24, "to": 24, "title": "Wisdom speaks for herself" },
+      { "from": 25, "to": 41, "title": "Counsel on home and society" },
+      { "from": 42, "to": 43, "title": "The glory of creation" },
+      { "from": 44, "to": 50, "title": "In praise of famous ancestors" },
+      { "from": 51, "to": 51, "title": "A closing prayer and poem" }
+    ],
+    "passages": [
+      { "chapter": 2, "verse": 1, "to": 6, "title": "Prepare yourself for testing" },
+      { "chapter": 6, "verse": 14, "to": 17, "title": "A faithful friend" },
+      { "chapter": 44, "verse": 1, "to": 15, "title": "Let us now praise famous men" }
+    ]
+  },
+  "BAR": {
+    "summary": "A short book of confession, wisdom and comfort for exiles, under the name of Jeremiah’s scribe, with the Letter of Jeremiah.",
+    "about": [
+      "The book presents itself as written by Baruch, the secretary of the prophet Jeremiah, to be read by the Jews exiled in Babylon and sent on to Jerusalem. It moves through three moods: a prayer confessing the sins that led to exile, a poem asking where wisdom is to be found and answering that God gave it to Israel in the law, and words of comfort in which Jerusalem calls her scattered children home. The sixth chapter, the Letter of Jeremiah, mocks the idols of Babylon.",
+      "Its confession echoes the prayer in Daniel 9, and its wisdom poem was much loved by early Christian writers. Catholic Christians read Baruch as scripture, with the Letter of Jeremiah as its sixth chapter. Orthodox Christians read both, usually as separate books. Anglicans and Lutherans place them among the Apocrypha, and they are not part of the Jewish Bible or most Protestant Bibles."
+    ],
+    "written": "Probably the work of several writers, put together in the second or first century BC, the first part likely in Hebrew. The Letter of Jeremiah is older, perhaps fourth to second century BC; a Greek fragment of it survives from Qumran.",
+    "outline": [
+      { "from": 1, "to": 2, "title": "A confession from exile" },
+      { "from": 3, "to": 3, "title": "Where wisdom is found" },
+      { "from": 4, "to": 5, "title": "Jerusalem comforts her children" },
+      { "from": 6, "to": 6, "title": "The Letter of Jeremiah" }
+    ],
+    "passages": [
+      { "chapter": 3, "verse": 9, "to": 37, "title": "Where is wisdom to be found?" },
+      { "chapter": 5, "verse": 1, "to": 9, "title": "Jerusalem, put off your mourning" }
+    ]
+  },
+  "S3Y": {
+    "summary": "A prayer and a hymn sung in the fiery furnace, added to the Book of Daniel in its Greek translation.",
+    "about": [
+      "In Daniel 3, three young Jews refuse to bow to King Nebuchadnezzar’s golden statue and are thrown into a blazing furnace. The Greek version of Daniel adds what they said there. Azariah, also called Abednego, prays, confessing the sins of his people and asking for mercy. A short passage tells how an angel came down and made the heart of the fire like a cool, damp breeze. Then all three sing a long song calling on all creation, from sun and moon to whales and birds, to praise God.",
+      "The song, known as the Benedicite from its first word in Latin, has been sung in Christian worship for centuries and is still a canticle of Anglican morning prayer. In Catholic and Orthodox Bibles these verses stand within Daniel 3, between verses 23 and 24, and are read as scripture. Anglicans and Lutherans count them among the Apocrypha. They are not in the Hebrew Daniel or most Protestant Bibles."
+    ],
+    "written": "Unknown authors, probably in the second century BC; the prayer and song may first have been written in Hebrew or Aramaic. They survive in two Greek versions of Daniel, the Old Greek and the one ascribed to Theodotion.",
+    "outline": [],
+    "passages": [
+      { "chapter": 1, "verse": 3, "to": 22, "title": "Azariah’s prayer in the fire" },
+      { "chapter": 1, "verse": 23, "to": 27, "title": "The angel in the furnace" },
+      { "chapter": 1, "verse": 35, "to": 68, "title": "All creation, bless the Lord" }
+    ]
+  },
+  "SUS": {
+    "summary": "A courtroom drama in which young Daniel saves a faithful woman from death by exposing the two elders who lied about her.",
+    "about": [
+      "Susanna, the beautiful and devout wife of a wealthy Jew in Babylon, is cornered in her garden by two elders who serve as judges. They threaten to accuse her of adultery unless she gives in, and she refuses. At the trial their word is believed and she is condemned to death. As she is led away, a young man named Daniel stops the crowd, questions the elders one at a time, and catches them out when each names a different tree.",
+      "It has been called one of the first detective stories, and its lesson that witnesses must be questioned apart still echoes in courtrooms. Artists have painted Susanna again and again. Catholic and Orthodox Christians read it as scripture, as chapter 13 of Daniel or at its beginning. Anglicans and Lutherans place it among the Apocrypha. It is not in the Hebrew Daniel or most Protestant Bibles."
+    ],
+    "written": "Unknown author, probably in the second or first century BC. It may first have been written in Hebrew or Aramaic, though puns on the names of the trees in the Greek have led some to think of Greek. It survives in two Greek versions.",
+    "outline": [],
+    "passages": [
+      { "chapter": 1, "verse": 22, "to": 23, "title": "Susanna’s choice" },
+      { "chapter": 1, "verse": 42, "to": 44, "title": "Susanna’s cry to God" },
+      { "chapter": 1, "verse": 51, "to": 59, "title": "Daniel questions the elders" }
+    ]
+  },
+  "BEL": {
+    "summary": "Two short tales in which Daniel exposes the priests of the idol Bel and kills a dragon worshipped in Babylon.",
+    "about": [
+      "In the first story King Cyrus asks Daniel why he does not worship Bel, an idol who seems to eat a great meal every night. Daniel has ashes scattered on the temple floor, and in the morning footprints lead to a secret door used by the priests and their families. In the second, Daniel kills a living dragon with cakes of pitch, fat and hair, is thrown to the lions, and is fed there by the prophet Habakkuk, carried from Judea by an angel.",
+      "Both stories mock the worship of idols with sharp humour and show a God who cares for the faithful; the second echoes Daniel’s night with the lions in chapter 6. Catholic and Orthodox Christians read them as scripture, as chapter 14 of Daniel or at the close of the book. Anglicans and Lutherans place them among the Apocrypha, and they are not in the Hebrew Daniel or most Protestant Bibles."
+    ],
+    "written": "Unknown author, probably in the second century BC, perhaps from Hebrew or Aramaic originals. The tales survive in Greek, in two versions of Daniel: the Old Greek and the one ascribed to Theodotion.",
+    "outline": [],
+    "passages": [
+      { "chapter": 1, "verse": 14, "to": 22, "title": "Footprints in the ashes" },
+      { "chapter": 1, "verse": 23, "to": 27, "title": "Daniel and the dragon" },
+      { "chapter": 1, "verse": 33, "to": 39, "title": "Habakkuk brings Daniel his dinner" }
+    ]
+  },
+  "1MA": {
+    "summary": "A history of the Jewish revolt against the Seleucid kings and of the Maccabee brothers who led it, from about 175 to 134 BC.",
+    "about": [
+      "When the Greek king Antiochus IV outlaws the Jewish law and sets up a pagan altar in the temple of Jerusalem, the old priest Mattathias refuses to sacrifice and takes to the hills with his five sons. The book follows the war they lead, first under Judas Maccabeus, who retakes and rededicates the temple, then under his brothers Jonathan and Simon, who win independence through battle and diplomacy, including treaties with Rome and Sparta.",
+      "Written in a sober style modelled on the books of Kings, it is a main historical source for the period and tells how the eight-day festival of Hanukkah began. Catholic and Orthodox Christians read it as scripture; Anglicans and Lutherans place it among the Apocrypha. It is not part of the Jewish Bible or most Protestant Bibles, though Jewish readers have long valued it as a record of the Hanukkah story."
+    ],
+    "written": "Written in Hebrew by an unknown Jewish author in Judea around 100 BC, a supporter of the Hasmonean family descended from Simon. The Hebrew is lost; the book survives in a Greek translation.",
+    "outline": [
+      { "from": 1, "to": 2, "title": "Persecution and revolt" },
+      { "from": 3, "to": 9, "title": "The campaigns of Judas" },
+      { "from": 10, "to": 12, "title": "Jonathan leads the people" },
+      { "from": 13, "to": 16, "title": "Simon and independence" }
+    ],
+    "passages": [
+      { "chapter": 1, "verse": 54, "to": 64, "title": "Persecution under Antiochus" },
+      { "chapter": 2, "verse": 15, "to": 28, "title": "Mattathias refuses at Modin" },
+      { "chapter": 4, "verse": 36, "to": 59, "title": "The temple rededicated" }
+    ]
+  },
+  "2MA": {
+    "summary": "A vivid retelling of the struggle for the temple under Judas Maccabeus, condensed from a longer five-volume history.",
+    "about": [
+      "Opening with two letters urging the Jews of Egypt to keep the new festival of the temple’s cleansing, the book tells of the troubles in Jerusalem before the revolt: a royal official struck down as he tries to rob the treasury, high priests who buy their office, and the persecution under Antiochus IV. It then follows Judas Maccabeus to his defeat of the general Nicanor. It covers less time than 1 Maccabees, but tells it with more colour and comment.",
+      "Its stories of the aged scribe Eleazar and of a mother who sees her seven sons die rather than break the law shaped later ideas of martyrdom. It speaks of resurrection and of prayer for the dead, which made it important in later Christian debates. Catholic and Orthodox Christians read it as scripture; Anglicans and Lutherans place it among the Apocrypha; it is not in the Jewish Bible or most Protestant Bibles."
+    ],
+    "written": "Written in Greek, probably in the late second or early first century BC, by an unnamed editor who condensed the five-volume history of Jason of Cyrene, now lost. The first of the opening letters is dated to 124 BC.",
+    "outline": [
+      { "from": 1, "to": 2, "title": "Two letters and a preface" },
+      { "from": 3, "to": 5, "title": "Trouble over the temple" },
+      { "from": 6, "to": 7, "title": "Faithful unto death" },
+      { "from": 8, "to": 10, "title": "Judas restores the temple" },
+      { "from": 11, "to": 15, "title": "Wars to Nicanor’s defeat" }
+    ],
+    "passages": [
+      { "chapter": 2, "verse": 19, "to": 32, "title": "The writer’s preface" },
+      { "chapter": 7, "verse": 1, "to": 41, "title": "A mother and her seven sons" },
+      { "chapter": 12, "verse": 43, "to": 45, "title": "Prayer for the fallen" }
+    ]
+  },
+  "1ES": {
+    "summary": "A Greek retelling of Israel’s return from exile, from King Josiah’s Passover to Ezra’s reading of the law, with a contest at the Persian court.",
+    "about": [
+      "Most of the book retells, in a different order, the story found at the end of 2 Chronicles, in Ezra and in part of Nehemiah: the fall of Jerusalem, the return under Cyrus, the rebuilding of the temple and Ezra’s reforms. Its one new episode is the best known. Three young bodyguards of King Darius debate what is strongest: wine, the king or women. The third, Zerubbabel, adds that truth is stronger than all, wins the prize and asks to rebuild Jerusalem.",
+      "The cry “Great is Truth, and mighty above all things” became a well-known saying in its Latin form. The Orthodox Church reads the book as scripture, under the name Esdras A. The Catholic Church does not, and the Latin Vulgate printed it in an appendix as 3 Esdras. Anglicans keep it among the Apocrypha. It is not in the Jewish Bible, Luther left it out of his, and most Protestant Bibles do the same."
+    ],
+    "written": "Unknown author or translator, probably in the second century BC, perhaps in Egypt. It is in Greek, drawing on a Hebrew and Aramaic text of Chronicles, Ezra and Nehemiah that sometimes differs from the one that has come down to us.",
+    "outline": [
+      { "from": 1, "to": 1, "title": "From Josiah to the exile" },
+      { "from": 2, "to": 2, "title": "Cyrus sends the exiles home" },
+      { "from": 3, "to": 4, "title": "The contest of three guards" },
+      { "from": 5, "to": 7, "title": "The temple rebuilt" },
+      { "from": 8, "to": 9, "title": "Ezra and the law" }
+    ],
+    "passages": [
+      { "chapter": 3, "verse": 1, "to": 12, "title": "Three guards set a contest" },
+      { "chapter": 4, "verse": 33, "to": 41, "title": "Great is truth" },
+      { "chapter": 9, "verse": 37, "to": 55, "title": "Ezra reads the law" }
+    ]
+  },
+  "2ES": {
+    "summary": "A Jewish apocalypse in which Ezra wrestles with God’s justice after Jerusalem’s fall, framed by later Christian chapters.",
+    "about": [
+      "At its heart, in chapters 3–14, Ezra mourns the destruction of Jerusalem and puts hard questions to God: why Israel suffers while its enemies thrive, and why so few are saved. The angel Uriel answers with riddles and signs of the end. Visions follow, among them a grieving woman who becomes a shining city, an eagle rebuked by a lion, and a man rising from the sea. In the last, Ezra rewrites the lost scriptures. Christian writers later added chapters 1–2 and 15–16.",
+      "Its honest anguish over suffering has struck many readers, and lines from chapter 2 entered the Latin requiem mass. The King James Version’s chapter 7 lacks some seventy verses found in a Latin manuscript in 1875. The Ethiopian Orthodox Church reads the central part as scripture, and Slavonic Bibles include the book. The Vulgate printed it in an appendix as 4 Esdras, and Anglicans keep it among the Apocrypha. Jewish tradition, the Catholic Church and most Protestant churches do not count it as scripture."
+    ],
+    "written": "Chapters 3–14 were written by a Jewish author around AD 100, after the Romans destroyed the temple, in Hebrew or Aramaic; they survive in Latin and other translations. Chapters 1–2 and 15–16 are Christian additions of the second and third centuries.",
+    "outline": [
+      { "from": 1, "to": 2, "title": "God’s complaint and a new people" },
+      { "from": 3, "to": 10, "title": "Ezra’s questions and early visions" },
+      { "from": 11, "to": 13, "title": "Dream visions of the end" },
+      { "from": 14, "to": 14, "title": "Ezra restores the books" },
+      { "from": 15, "to": 16, "title": "Woes upon the nations" }
+    ],
+    "passages": [
+      { "chapter": 2, "verse": 34, "to": 35, "title": "Everlasting rest and light" },
+      { "chapter": 4, "verse": 1, "to": 11, "title": "Uriel’s riddles" },
+      { "chapter": 14, "verse": 37, "to": 48, "title": "Ezra restores the books" }
+    ]
+  },
+  "MAN": {
+    "summary": "A short, heartfelt prayer of repentance, set in the mouth of the most notorious of Judah’s kings.",
+    "about": [
+      "2 Chronicles 33 tells how King Manasseh, who filled Judah with idols, was taken in chains to Babylon, humbled himself and prayed, and was restored, and it says his prayer was written down. This book offers such a prayer. It praises God as the creator who shut up the deep, confesses sins more numerous than the sand of the sea, and asks for forgiveness, trusting that God has appointed repentance for sinners. It is often counted among the finest prayers of penitence.",
+      "It has long been used in Christian worship, and Anglican prayer books still offer it as a canticle. Orthodox Bibles include it, among the Odes in Greek Bibles or after 2 Chronicles in Slavonic ones. The Latin Vulgate printed it in an appendix, and it is not part of the Catholic canon. Anglicans and Lutherans keep it among the Apocrypha, and it is not in the Jewish Bible or most Protestant Bibles."
+    ],
+    "written": "Unknown author, probably between the second century BC and the first century AD, most likely in Greek, though a Hebrew original is possible. Its earliest known copy is in a third-century Christian church manual, the Didascalia.",
+    "outline": [],
+    "passages": [
+      { "chapter": 1, "verse": 1, "to": 7, "title": "The God of great compassion" },
+      { "chapter": 1, "verse": 11, "to": 15, "title": "Bowing the knee of the heart" }
+    ]
+  },
+  "3MA": {
+    "summary": "A tale of Egyptian Jews saved from a king’s plan to have them trampled by elephants; despite its name, it is not about the Maccabees.",
+    "about": [
+      "The story is set around 217 BC. After a victory in battle, King Ptolemy IV of Egypt tries to enter the holy of holies in Jerusalem and is struck down. Back in Alexandria he turns on the Jews of Egypt, strips them of their rights and finally herds them into a stadium to be crushed by elephants maddened with wine. The prayer of an old priest named Eleazar is answered, the elephants turn on the soldiers, and the king becomes the Jews’ protector.",
+      "It is a story of faithfulness under pressure and of a festival kept in thanks for deliverance. Its name probably comes from its place beside the books of Maccabees in Greek Bibles and its like theme of persecution. The Orthodox Church reads it as scripture. Catholics, Anglicans, Lutherans and most Protestants do not, and it is not in the Jewish Bible. It was never part of the King James Version’s Apocrypha."
+    ],
+    "written": "Written in Greek by an unknown Jewish author, almost certainly in Alexandria, probably in the first century BC, though some date it to the early Roman period.",
+    "outline": [],
+    "passages": []
+  },
+  "4MA": {
+    "summary": "A philosophical speech arguing that devout reason can master the passions, drawing on the martyrs of the Maccabean persecution.",
+    "about": [
+      "Written as a speech or lecture, the book sets out to prove that reason guided by devotion to God is master of passions such as fear, pain and desire. After examples from Israel’s history, it turns to the martyrs of 2 Maccabees: the aged priest Eleazar, and seven brothers and their mother, who all die under torture rather than eat forbidden food. Their endurance is praised, in the language of Greek philosophy, as the victory of reason.",
+      "Its picture of the martyrs’ deaths as an offering for their people influenced early Christian thinking about martyrdom. Greek Bibles have long printed it in an appendix, and the Georgian Orthodox Church counts it as scripture. Other Orthodox churches, Catholics, Anglicans, Lutherans and most Protestants do not, and it is not in the Jewish Bible. It was never part of the King James Version’s Apocrypha."
+    ],
+    "written": "Written in Greek by an unknown Jewish author schooled in Stoic philosophy, probably in the first century AD, perhaps in Antioch or Alexandria. It was once wrongly credited to the historian Josephus.",
+    "outline": [],
+    "passages": []
+  }
+}

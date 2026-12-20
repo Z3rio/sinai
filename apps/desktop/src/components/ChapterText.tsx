@@ -35,6 +35,8 @@ export interface Markup {
   selected: VerseRange | null;
   /** The verse each note starts at in this chapter, with the note's id. */
   noted: ReadonlyMap<number, string>;
+  /** Verses the reader has made favourites. */
+  favourites?: ReadonlySet<number>;
   /** A verse number was clicked; with Shift held the selection runs on to it. */
   onVerse: (verse: number, extend: boolean) => void;
   onNote: (id: string) => void;
@@ -75,6 +77,8 @@ function verseAttributes(context: Context, verse: number | undefined) {
     "data-focus": inRange(context.focus, verse) ? "" : undefined,
     "data-selected": inRange(context.markup.selected, verse) ? "" : undefined,
     "data-highlight": colour,
+    "data-favourite":
+      verse !== undefined && context.markup.favourites?.has(verse) === true ? "" : undefined,
   };
 }
 

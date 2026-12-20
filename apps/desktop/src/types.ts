@@ -128,6 +128,30 @@ export interface Highlight {
 export interface ChapterNotes {
   notes: Note[];
   highlights: Highlight[];
+  marks: ChapterMarks;
+}
+
+/** What the reader marked in one chapter. */
+export interface ChapterMarks {
+  read: boolean;
+  /** The whole chapter is a favourite. */
+  favourite: boolean;
+  favourite_verses: number[];
+}
+
+/** A chapter marked as read, and when, in milliseconds since the Unix epoch. */
+export interface ReadChapter {
+  book: string;
+  chapter: number;
+  read: number;
+}
+
+/** A favourite verse, or a whole chapter when `verse` is null. */
+export interface Favourite {
+  book: string;
+  chapter: number;
+  verse: number | null;
+  added: number;
 }
 
 /** Whether the notebook syncs, and how it stands. */

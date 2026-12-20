@@ -396,6 +396,53 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   `--line-strong` hairline, a growing text field, the save state, Delete (asks once more) and
   Done. A note opened from its marker flashes the soft accent.
 
+### Home and book pages
+
+The app opens on **home**; a book's name in the sidebar opens its **page**, and a second press
+there folds its chapters. Both sit in the same pane and top bar as the text (the bar keeps the
+sidebar toggle, translation, notes and appearance, and names the page: "Home", or a "Home ›
+John" crumb). Home wears the colour of the place to go back to; a book page wears its book's.
+
+- **Home:** a 62rem column, 92px from the top. The date (13px muted) over a greeting (Inter 30px
+  semibold). Then the **continue card**: raised, 14px radius, the pane shadow, the section glow
+  in its top-left; section dot and "Continue reading · Law" (12.5px), the place in the serif at
+  38px with the numeral in the accent, the opening verse in the serif at 17px (two lines), and a
+  foot with a thin meter, "4 of 50 chapters read" and a solid accent Continue. A chapter already
+  marked read makes it "Read on" to the next. Below, two columns (one under 760px): **Your
+  reading** (three figures at 28px semibold: chapters read of all, days in a row, days of
+  reading; a seven-day bar chart, today last; a meter for each part in its own colour) and a
+  column of **Favourites** and **Recent notes**, five rows each. Rows are flat until hovered:
+  the reference in ink 500, the verse's words in the serif at 15px, muted, two lines. Empty
+  lists say how to fill them, in a dashed hairline box.
+- **Panels** on home: raised at 60% on the pane, a hairline, 12px radius, 20px padding, a 13px
+  semibold muted heading with a faint count.
+- **Meter:** 4px, fully rounded, the accent over a 14% accent track. It is the only chart
+  language: no rings, no pies.
+- **Book page:** a 46rem column like the text's. Section dot and name, the book's name as a
+  chapter title (serif 46px), the one-sentence summary at 17px, then a solid accent button
+  ("Start reading", "Continue at chapter 3", "Read it again") beside a meter and count. Then the
+  **chapter grid** (40px cells, 36px tall, 7px radius, on a 3.5% ink tint; read chapters on the
+  soft accent in the accent at 600; where you are has an accent ring; a favourite chapter
+  carries a small star in its corner), **About the book** (Inter 15px, 1.68; "Who wrote it, and
+  when"), **How it goes** (chapter ranges in the accent, titles in ink) and **Well-known
+  passages** (references in the accent, names in the serif at 16px because they are the text's
+  own words). The reader's favourites and notes in the book close the page.
+- **Introductions** are in `apps/desktop/src/content/introductions/*.json`, keyed by book code:
+  a summary, two paragraphs, who wrote it, an outline by chapters and well-known passages (KJV
+  numbering). Plain, friendly English for someone new to the Bible, fair to every tradition.
+
+### Read and favourites
+
+- **Mark as read:** at the foot of a chapter, right of the next-chapter link: a 34px pill with a
+  round box, "Mark as read". Read, it fills with the soft accent, the box turns solid with a
+  check, and it says "Read". It is the only way a chapter counts; opening one does not.
+- **Chapter star:** a 34px button beside the chapter title, faint and hidden until the title is
+  hovered (always shown on touch), solid accent when the chapter is a favourite.
+- **Verse star:** in the selection bar between Note and Copy; filled in the accent when every
+  picked verse is a favourite, and pressing it then takes them out.
+- **Favourite verses** carry their number in the full accent and a 7px star (`--star`, a mask)
+  just left of it; in paragraphs a 6px star before the raised number.
+
 ### Sync
 
 - **Sync line:** the foot of the notes panel, 36px under a hairline, 12px faint: a cloud and
@@ -455,6 +502,8 @@ radius. The command key is written the platform's way (Ctrl or the Command symbo
 
 ### Don't:
 
+- **Don't** turn reading into a game: no badges, points, confetti or nagging about a broken
+  streak. Progress is counted quietly for the reader's own sake.
 - **Don't** put the name Sinai or a logo anywhere in the interface. The name lives in the
   window title only until there is a logo.
 - **Don't** add crosses, parchment, gold, stained glass or old-book decoration.

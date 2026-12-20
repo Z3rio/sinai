@@ -1,7 +1,16 @@
 import { create } from "zustand";
 import * as api from "./api";
 import { recall, remember } from "./remember";
-import type { Colour, Location, Note, NoteDraft, Passage } from "./types";
+import type {
+  ChapterMarks,
+  Colour,
+  Favourite,
+  Location,
+  Note,
+  NoteDraft,
+  Passage,
+  ReadChapter,
+} from "./types";
 
 /** What the notes panel shows: the notes of the chapter being read, or every note. */
 export type NotesView = "chapter" | "all";
@@ -21,6 +30,14 @@ interface ChapterData {
   notes: Note[];
   /** Highlighted verses and their colours. */
   highlights: Record<number, Colour>;
+  marks: ChapterMarks;
+}
+
+/** Everything read and starred, for the home screen and the book pages. */
+export interface ReadingRecord {
+  read: ReadChapter[];
+  favourites: Favourite[];
+  loaded: boolean;
 }
 
 interface NotesState {
@@ -28,6 +45,7 @@ interface NotesState {
   view: NotesView;
   chapter: ChapterData | null;
   all: { filter: string; notes: Note[]; loaded: boolean };
+  progress: ReadingRecord;
   editing: Editing | null;
   /** A note to bring into view and mark in the panel, such as one opened from the text. */
   spotlight: { id: string; key: number } | null;
@@ -35,6 +53,16 @@ interface NotesState {
   problem: string | null;
   loadChapter: (location: Location) => Promise<void>;
   loadAll: (filter?: string) => Promise<void>;
+  loadProgress: () => Promise<void>;
+  /** Marks a chapter as read, or as not read again. */
+  setRead: (location: Location, read: boolean) => Promise<void>;
+  /** Stars verses `from` to `to`, or with `from` null the whole chapter; or takes the star away. */
+  setFavourite: (
+    location: Location,
+    from: number | null,
+    to: number | null,
+    favourite: boolean,
+  ) => Promise<void>;
   setPanelOpen: (open: boolean) => void;
   setView: (view: NotesView) => void;
   highlight: (location: Location, from: number, to: number, colour: Colour | null) => Promise<void>;
@@ -67,6 +95,7 @@ export const notesInitialState = {
   view: "chapter",
   chapter: null,
   all: { filter: "", notes: [], loaded: false },
+  progress: { read: [], favourites: [], loaded: false },
   editing: null,
   spotlight: null,
   problem: null,
@@ -80,6 +109,7 @@ const isEmpty = (draft: NoteDraft) => draft.body.trim() === "" && (draft.title ?
 
 let latestChapter = 0;
 let latestList = 0;
+let latestProgress = 0;
 let saveTimer: number | undefined;
 // Saves run one after another, so a new note is created once and then only changed.
 let saving: Promise<void> = Promise.resolve();
@@ -137,7 +167,16 @@ export const useNotes = create<NotesState>()((set, get) => {
       }
     }
     if (all.loaded || (panelOpen && view === "all")) await get().loadAll(all.filter);
+    if (get().progress.loaded) await get().loadProgress();
   };
+
+  /** Changes the open chapter's marks on screen at once; the notebook catches up. */
+  const markChapter = (location: Location, change: (marks: ChapterMarks) => ChapterMarks) =>
+    set((state) =>
+      state.chapter?.place === placeKey(location)
+        ? { chapter: { ...state.chapter, marks: change(state.chapter.marks) } }
+        : {},
+    );
 
   return {
     ...notesInitialState,
@@ -152,7 +191,14 @@ export const useNotes = create<NotesState>()((set, get) => {
         if (request !== latestChapter) return;
         const highlights: Record<number, Colour> = {};
         for (const { verse, colour } of found.highlights) highlights[verse] = colour;
-        set({ chapter: { place: placeKey(location), notes: found.notes, highlights } });
+        set({
+          chapter: {
+            place: placeKey(location),
+            notes: found.notes,
+            highlights,
+            marks: found.marks,
+          },
+        });
       } catch (error) {
         if (request === latestChapter) {
           set({ chapter: null, problem: api.errorMessage(error) });
@@ -169,6 +215,47 @@ export const useNotes = create<NotesState>()((set, get) => {
       } catch (error) {
         if (request === latestList) set({ problem: api.errorMessage(error) });
       }
+    },
+
+    async loadProgress() {
+      const request = ++latestProgress;
+      try {
+        const [read, favourites] = await Promise.all([api.readChapters(), api.favourites()]);
+        if (request === latestProgress) set({ progress: { read, favourites, loaded: true } });
+      } catch (error) {
+        if (request === latestProgress) set({ problem: api.errorMessage(error) });
+      }
+    },
+
+    async setRead(location, read) {
+      markChapter(location, (marks) => ({ ...marks, read }));
+      try {
+        await api.setRead(location.book, location.chapter, read);
+        wrote();
+      } catch (error) {
+        set({ problem: api.errorMessage(error) });
+      }
+      await refresh();
+    },
+
+    async setFavourite(location, from, to, favourite) {
+      markChapter(location, (marks) => {
+        if (from === null) return { ...marks, favourite };
+        const low = Math.min(from, to ?? from);
+        const high = Math.max(from, to ?? from);
+        const others = marks.favourite_verses.filter((verse) => verse < low || verse > high);
+        const added = favourite
+          ? Array.from({ length: high - low + 1 }, (_, index) => low + index)
+          : [];
+        return { ...marks, favourite_verses: [...others, ...added].sort((a, b) => a - b) };
+      });
+      try {
+        await api.setFavourite(location.book, location.chapter, from, to, favourite);
+        wrote();
+      } catch (error) {
+        set({ problem: api.errorMessage(error) });
+      }
+      await refresh();
     },
 
     setPanelOpen(open) {

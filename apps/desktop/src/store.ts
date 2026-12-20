@@ -24,6 +24,9 @@ type Reading =
   | { status: "ready"; location: Location; chapter: Chapter }
   | { status: "error"; location: Location; message: string };
 
+/** What the main pane shows: the home screen, a book's own page, or the text being read. */
+export type Page = { kind: "home" } | { kind: "book"; book: string } | { kind: "text" };
+
 /** Verses to bring into view and mark, in the chapter being read. */
 export interface Focus extends Location {
   from: number;
@@ -49,6 +52,7 @@ export const SEARCH_PAGE = 200;
 
 interface ReaderState {
   library: Library;
+  page: Page;
   reading: Reading;
   focus: Focus | null;
   /** The book whose chapter grid is open in the sidebar, if any. */
@@ -62,8 +66,14 @@ interface ReaderState {
   start: () => Promise<void>;
   /** Switches to another translation, staying at the same place where it has that place. */
   chooseTranslation: (id: string) => Promise<void>;
-  /** Opens a chapter. With a verse, also brings it into view, without reloading if it is open. */
-  goTo: (place: Place) => Promise<void>;
+  /**
+   * Opens a chapter. With a verse, also brings it into view, without reloading if it is open.
+   * With `show` false the chapter is made ready behind the page being shown, which stays.
+   */
+  goTo: (place: Place, show?: boolean) => Promise<void>;
+  showHome: () => void;
+  /** Shows a book's own page, with its chapter grid open in the sidebar. */
+  showBook: (code: string) => void;
   /** Shows the search in the sidebar, searching for `query` if one is given. */
   openSearch: (query?: string) => void;
   closeSearch: () => void;
@@ -77,6 +87,7 @@ interface ReaderState {
 
 export const initialState = {
   library: { status: "loading" },
+  page: { kind: "home" },
   reading: { status: "loading", location: START },
   focus: null,
   openBook: START.book,
@@ -123,7 +134,8 @@ export const useReader = create<ReaderState>()((set, get) => ({
       set({ library: { status: "error", message: errorMessage(error) } });
       return;
     }
-    await get().goTo(lastPlace(books) ?? get().reading.location);
+    // The app opens on the home screen, with the place the reader stopped ready behind it.
+    await get().goTo(lastPlace(books) ?? get().reading.location, get().page.kind === "text");
   },
 
   async chooseTranslation(id) {
@@ -146,14 +158,19 @@ export const useReader = create<ReaderState>()((set, get) => ({
     if (book === undefined) return;
     const chapter = book.chapters.includes(here.chapter) ? here.chapter : book.chapters[0];
     if (chapter === undefined) return;
-    await get().goTo({ book: book.code, chapter });
+    const { page } = get();
+    if (page.kind === "book" && !books.some((candidate) => candidate.code === page.book)) {
+      set({ page: { kind: "home" } });
+    }
+    await get().goTo({ book: book.code, chapter }, get().page.kind === "text");
     const { sidebarView, search: current } = get();
     if (sidebarView === "search" && current.query.trim() !== "") {
       await get().runSearch(current.query);
     }
   },
 
-  async goTo(place) {
+  async goTo(place, show = true) {
+    if (show && get().page.kind !== "text") set({ page: { kind: "text" } });
     const location: Location = { book: place.book, chapter: place.chapter };
     const focus: Focus | null =
       place.verse === undefined
@@ -199,6 +216,28 @@ export const useReader = create<ReaderState>()((set, get) => ({
         set({ reading: { status: "error", location, message: errorMessage(error) } });
       }
     }
+  },
+
+  showHome() {
+    set({ page: { kind: "home" } });
+  },
+
+  showBook(code) {
+    set((state) => {
+      const { library } = state;
+      const book =
+        library.status === "ready"
+          ? library.books.find((candidate) => candidate.code === code)
+          : undefined;
+      return {
+        page: { kind: "book", book: code },
+        openBook: code,
+        collapsedSections:
+          book === undefined
+            ? state.collapsedSections
+            : { ...state.collapsedSections, [sectionOf(book).id]: false },
+      };
+    });
   },
 
   toggleBook(code) {

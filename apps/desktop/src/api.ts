@@ -4,9 +4,11 @@ import type {
   Chapter,
   ChapterNotes,
   Colour,
+  Favourite,
   ModuleInfo,
   Note,
   NoteDraft,
+  ReadChapter,
   SearchResults,
   Synced,
   SyncStatus,
@@ -69,6 +71,32 @@ export function setHighlight(
   colour: Colour | null,
 ): Promise<void> {
   return invoke<void>("set_highlight", { book, chapter, from, to, colour });
+}
+
+/** Marks a chapter as read, or as not read again. */
+export function setRead(book: string, chapter: number, read: boolean): Promise<void> {
+  return invoke<void>("set_read", { book, chapter, read });
+}
+
+/** Every chapter marked as read, the most recently read first. */
+export function readChapters(): Promise<ReadChapter[]> {
+  return invoke<ReadChapter[]>("read_chapters");
+}
+
+/** Makes verses `from` to `to` favourites, or with no verses the whole chapter. */
+export function setFavourite(
+  book: string,
+  chapter: number,
+  from: number | null,
+  to: number | null,
+  favourite: boolean,
+): Promise<void> {
+  return invoke<void>("set_favourite", { book, chapter, from, to, favourite });
+}
+
+/** Every favourite, the most recently added first. */
+export function favourites(): Promise<Favourite[]> {
+  return invoke<Favourite[]>("favourites");
 }
 
 /** Commands reject with a plain string; anything else is turned into one. */

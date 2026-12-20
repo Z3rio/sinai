@@ -1,6 +1,6 @@
 # Sync
 
-Sinai syncs the reader's notebook (notes and highlights) between devices through a small
+Sinai syncs the reader's notebook (notes, highlights, favourites and chapters read) between devices through a small
 server that only ever holds data it cannot read. This page is the protocol: the server
 (`apps/sync`) and the client (`crates/core/src/sync.rs`, with the network calls in
 `apps/desktop/src-tauri`) both follow it.
@@ -27,8 +27,10 @@ seal or names keys.
 
 ## Records
 
-Each note and each highlighted verse is one record. Its **name** says what it is:
-`note:<id>` or `highlight:<BOOK>.<chapter>.<verse>`. On the wire a record goes by its **id**,
+Each note, each highlighted verse and each mark is one record. Its **name** says what it is:
+`note:<id>`, `highlight:<BOOK>.<chapter>.<verse>` or `mark:<kind>:<BOOK>.<chapter>.<verse>`.
+A mark's kind is `favourite` (a verse, or a whole chapter as verse 0) or `read` (a chapter,
+always verse 0). On the wire a record goes by its **id**,
 the first 16 bytes of `HMAC-SHA256(names key, name)` as 32 hex characters, so the server
 cannot tell which verses are highlighted.
 
@@ -40,9 +42,15 @@ The contents are JSON:
   "created": 1797780183285, "updated": 1797780183285, "deleted": false }
 { "v": 1, "kind": "highlight", "book": "JHN", "chapter": 3, "verse": 16,
   "colour": "yellow", "updated": 1797780183285 }
+{ "v": 1, "kind": "mark", "mark": "read", "book": "JHN", "chapter": 3, "verse": 0,
+  "marked": true, "updated": 1797780183285 }
 ```
 
-A removed note has `deleted: true` and empty contents; a removed highlight has `colour: null`.
+A removed note has `deleted: true` and empty contents; a removed highlight has `colour: null`;
+a mark taken away has `marked: false`. A chapter's `updated` is also when it was read.
+A client keeps a record whose `kind`, `colour` or `mark` it does not know, without acting on
+it, and skips contents it cannot read at all. Marks came after notes and highlights: a client
+that gains them pulls everything again once, from no cursor, to pick up marks it had skipped.
 Records are never removed from the server.
 
 Sealed, a record is `base64url(0x01 ‖ nonce (24 bytes) ‖ ciphertext and tag)`, with the

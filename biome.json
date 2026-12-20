@@ -12,6 +12,7 @@
       "!**/resources",
       "!data",
       "!**/.impeccable",
+      "!.claude",
       "!pnpm-lock.yaml"
     ]
   },
