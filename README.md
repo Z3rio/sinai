@@ -32,6 +32,19 @@ starts the app.
 | `pnpm check`   | Everything CI checks: lint, formatting, type check and tests |
 | `pnpm format`  | Fix formatting                                               |
 
+### Keys
+
+| Key                       | What it does                                 |
+| ------------------------- | -------------------------------------------- |
+| `Ctrl K` (`⌘ K` on a Mac) | Go to a book and chapter: `jn 3`, `psalm 23` |
+| `Ctrl B` (`⌘ B`)          | Hide or show the list of books               |
+| `Alt ←` and `Alt →`       | Previous and next chapter                    |
+
+The app opens where you stopped reading.
+
+The sliders button at the top right sets how the text is laid out (verse by verse or in
+paragraphs), how wide it may run, the theme and the window style.
+
 ## How it is put together
 
 ```
@@ -50,8 +63,9 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
 ## Roadmap
 
 1. **First slice** (done): the app opens a KJV chapter from a real module file.
-2. **Design pass**: give the app a look of its own.
-3. **Desktop reader**: paragraph layout, a command bar (`jn 3 16`), full-text search.
+2. **Design pass** (done): a look of its own, verse-by-verse and paragraph layouts, and a
+   quick way to jump to a book and chapter.
+3. **Desktop reader**: jumping to an exact verse (`jn 3 16`), full-text search.
 4. **Highlights, verse notes, parallel translations.**
 5. **Module catalogue and importers**, including an importer for e-Sword Bibles, and the Swedish
    1917 translation.

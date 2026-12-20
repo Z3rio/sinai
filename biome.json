@@ -11,6 +11,7 @@
       "!**/gen",
       "!**/resources",
       "!data",
+      "!**/.impeccable",
       "!pnpm-lock.yaml"
     ]
   },

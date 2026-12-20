@@ -1,93 +1,208 @@
-import { useEffect, useRef } from "react";
+import { ArrowRight, ChevronLeft, ChevronRight, PanelLeft } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useAppearance } from "../appearance";
 import { bookName, neighbours } from "../navigation";
+import { sectionOf } from "../sections";
 import { useReader } from "../store";
 import type { Book, Location, ModuleInfo } from "../types";
+import { AppearanceMenu } from "./AppearanceMenu";
 import { ChapterText } from "./ChapterText";
 
 export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book[] }) {
   const reading = useReader((state) => state.reading);
   const goTo = useReader((state) => state.goTo);
   const scroller = useRef<HTMLDivElement>(null);
+  const [scrolled, setScrolled] = useState(false);
   const { location } = reading;
-  const title = `${bookName(books, location.book)} ${location.chapter}`;
+  const name = bookName(books, location.book);
+  const place = `${location.book} ${location.chapter}`;
   const { previous, next } = neighbours(books, location);
+  const layout = useAppearance((state) => state.layout);
+
+  // A chapter arrives from the side it lies on: later ones from the right, earlier ones from
+  // the left. Where the reader came from is kept until the place changes again.
+  const order = books.findIndex((book) => book.code === location.book) * 1000 + location.chapter;
+  const [arrival, setArrival] = useState({ place, order, from: "start" });
+  if (arrival.place !== place) {
+    setArrival({ place, order, from: order > arrival.order ? "forward" : "back" });
+  }
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new chapter starts at the top
   useEffect(() => {
     if (scroller.current) scroller.current.scrollTop = 0;
-  }, [location]);
+    setScrolled(false);
+  }, [place]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!event.altKey || event.ctrlKey || event.metaKey) return;
+      const target =
+        event.key === "ArrowLeft" ? previous : event.key === "ArrowRight" ? next : null;
+      if (target === null) return;
+      event.preventDefault();
+      void goTo(target);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [previous, next, goTo]);
 
   return (
-    <main ref={scroller} className="min-w-0 flex-1 overflow-y-auto">
-      <article className="mx-auto max-w-[700px] px-14 pt-11 pb-36">
-        <div className="mb-1.5 text-[12.5px] text-faint">{info.name}</div>
-        <h1 className="mb-6 font-bold text-[34px] text-ink leading-[1.15] tracking-[-0.022em]">
-          {title}
-        </h1>
+    <main className="pane" data-scrolled={scrolled}>
+      <TopBar
+        info={info}
+        books={books}
+        location={location}
+        previous={previous}
+        next={next}
+        onGo={goTo}
+      />
+      <div className="glow" aria-hidden="true" />
+      <div
+        ref={scroller}
+        className="scroller"
+        onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 8)}
+      >
+        <article className="page" data-from={arrival.from}>
+          <h1 key={`title ${place}`} className="chapter-title chapter-enter">
+            {name} <span className="chapter-number">{location.chapter}</span>
+          </h1>
 
-        {reading.status === "loading" ? (
-          <p className="quiet-loading text-faint">Loading…</p>
-        ) : reading.status === "error" ? (
-          <div role="alert" className="text-muted">
-            <p className="font-medium text-ink">{title} could not be shown.</p>
-            <p className="mt-1">{reading.message}</p>
-          </div>
-        ) : (
-          <ChapterText verses={reading.chapter.verses} />
-        )}
+          {reading.status === "loading" ? (
+            <p className="quiet-loading text-faint">Loading…</p>
+          ) : reading.status === "error" ? (
+            <div role="alert" className="text-[14px] text-muted">
+              <p className="font-medium text-ink">
+                {name} {location.chapter} could not be shown.
+              </p>
+              <p className="mt-1">{reading.message}</p>
+            </div>
+          ) : (
+            <div key={`text ${place}`} className="chapter-enter-late">
+              <ChapterText verses={reading.chapter.verses} layout={layout} />
+            </div>
+          )}
 
-        <nav
-          aria-label="Chapters"
-          className="mt-9 flex justify-between border-line border-t pt-3.5"
-        >
-          <NavButton target={previous} books={books} direction="previous" onGo={goTo} />
-          <NavButton target={next} books={books} direction="next" onGo={goTo} />
-        </nav>
-      </article>
+          {next === null || reading.status !== "ready" ? null : (
+            <Continue key={`end ${place}`} target={next} books={books} onGo={goTo} />
+          )}
+        </article>
+      </div>
     </main>
   );
 }
 
-function NavButton({
-  target,
+function TopBar({
+  info,
   books,
-  direction,
+  location,
+  previous,
+  next,
   onGo,
 }: {
-  target: Location | null;
+  info: ModuleInfo;
   books: readonly Book[];
-  direction: "previous" | "next";
+  location: Location;
+  previous: Location | null;
+  next: Location | null;
   onGo: (location: Location) => Promise<void>;
 }) {
-  if (target === null) return <span />;
-  const label = `${bookName(books, target.book)} ${target.chapter}`;
+  const sidebarOpen = useReader((state) => state.sidebarOpen);
+  const toggleSidebar = useReader((state) => state.toggleSidebar);
+  const setPaletteOpen = useReader((state) => state.setPaletteOpen);
+  const book = books.find((candidate) => candidate.code === location.book);
+  const label = (target: Location) => `${bookName(books, target.book)} ${target.chapter}`;
+
   return (
-    <button
-      type="button"
-      onClick={() => void onGo(target)}
-      aria-label={`${direction === "previous" ? "Previous" : "Next"} chapter: ${label}`}
-      className="inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-muted hover:bg-hover hover:text-ink"
-    >
-      {direction === "previous" ? <Arrow d="M9.5 4L5.5 8l4 4" /> : null}
-      {label}
-      {direction === "next" ? <Arrow d="M6.5 4l4 4-4 4" /> : null}
-    </button>
+    <header className="topbar">
+      <button
+        type="button"
+        className="icon-button"
+        aria-label={sidebarOpen ? "Hide the book list" : "Show the book list"}
+        aria-pressed={sidebarOpen}
+        onClick={toggleSidebar}
+      >
+        <PanelLeft size={16} strokeWidth={1.75} aria-hidden="true" />
+      </button>
+
+      <button
+        type="button"
+        onClick={() => setPaletteOpen(true)}
+        aria-label={`Go to another place. Now reading ${bookName(books, location.book)} ${location.chapter}`}
+        className="ml-1 flex h-7 min-w-0 items-center gap-2 rounded-md px-2 text-muted transition-colors hover:bg-hover hover:text-ink"
+      >
+        <span aria-hidden="true" className="size-[7px] flex-none rounded-full bg-accent" />
+        {book === undefined ? null : (
+          <>
+            <span className="truncate">{sectionOf(book).label}</span>
+            <ChevronRight
+              size={12}
+              strokeWidth={2}
+              aria-hidden="true"
+              className="flex-none text-faint"
+            />
+          </>
+        )}
+        <span className="truncate font-medium text-ink">
+          {bookName(books, location.book)} {location.chapter}
+        </span>
+      </button>
+
+      <div className="ml-auto flex flex-none items-center gap-0.5">
+        <span title={info.name} className="mr-2 font-medium text-[12px] text-faint">
+          {info.abbreviation}
+        </span>
+        <button
+          type="button"
+          className="icon-button"
+          aria-label={
+            previous === null ? "Previous chapter" : `Previous chapter: ${label(previous)}`
+          }
+          title={previous === null ? undefined : label(previous)}
+          disabled={previous === null}
+          onClick={() => previous !== null && void onGo(previous)}
+        >
+          <ChevronLeft size={17} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="icon-button"
+          aria-label={next === null ? "Next chapter" : `Next chapter: ${label(next)}`}
+          title={next === null ? undefined : label(next)}
+          disabled={next === null}
+          onClick={() => next !== null && void onGo(next)}
+        >
+          <ChevronRight size={17} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+        <AppearanceMenu />
+      </div>
+    </header>
   );
 }
 
-function Arrow({ d }: { d: string }) {
+/** The quiet way on at the foot of a chapter: the next one, named as a title is. */
+function Continue({
+  target,
+  books,
+  onGo,
+}: {
+  target: Location;
+  books: readonly Book[];
+  onGo: (location: Location) => Promise<void>;
+}) {
+  const name = bookName(books, target.book);
   return (
-    <svg
-      viewBox="0 0 16 16"
-      aria-hidden="true"
-      className="size-4"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={d} />
-    </svg>
+    <nav aria-label="Chapters" className="chapter-end">
+      <button
+        type="button"
+        className="continue"
+        aria-label={`Continue to ${name} ${target.chapter}`}
+        onClick={() => void onGo(target)}
+      >
+        <span>
+          {name} <span className="chapter-number">{target.chapter}</span>
+        </span>
+        <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" className="continue-arrow" />
+      </button>
+    </nav>
   );
 }

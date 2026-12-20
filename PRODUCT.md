@@ -1,0 +1,91 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+The interface is drawn with web technology inside a Tauri 2 desktop window (Windows, macOS,
+Linux). iPhone, Android and a browser version follow later from the same interface code.
+
+## Users
+
+The primary user is a regular reader who also studies: someone who reads most days, switches
+between translations, looks things up and takes notes, and already knows their way around the
+Bible. They use it at a desk on Windows or macOS, and later on a phone.
+
+Newcomers to the Bible matter later (guided reading plans are a parked idea), but the reading
+screen is designed for the regular reader first.
+
+## Product Purpose
+
+A fast, modern, open-source Bible reader and study app: a present-day alternative to e-Sword.
+Reading comes first and should feel good; the study tools grow until they match e-Sword
+(parallel translations, cross-references, Strong's numbers and lexicons, commentaries,
+highlights, notes).
+
+Success for the reading screen: reading feels good. The page is the thing, and the reader wants
+to stay and keep reading, closer to a well-made printed Bible than to a web page.
+
+## Positioning
+
+Free and open source under the GPL, fully offline, no account, no telemetry. One documented
+file format for texts. Runs on every desktop system, with phone and web planned.
+
+## Operating Context
+
+- Daily reading and study at a desk, in a resizable desktop window.
+- Navigation by sidebar now; a command bar (`jn 3 16`) and full-text search are the next
+  milestone.
+- Three working states are planned: Workspace (sidebar, reading column, side peek), Focus
+  (sidebar hidden), Study (translations side by side with an inspector).
+
+## Capabilities and Constraints
+
+- Today: opens a chapter of the King James Version (with Apocrypha) from a module file. The
+  text carries paragraphs, poetry lines, psalm titles, words added by the translators, the
+  divine name, the words of Jesus, footnotes and Strong's numbers.
+- The app makes no network requests. Fonts and all other assets are bundled.
+- Light and dark appearance, following the system.
+- The interface language is English and will be translatable; Bible texts come in many
+  languages (Swedish 1917 is next), so type must hold up beyond English.
+- Undecided: the app's name and logo, automatic updates, a public sync service.
+
+## Brand Commitments
+
+- No name and no logo yet. The window title is "Bible". New interface work stays free of a
+  product name until one is chosen.
+- Scripture text is set in a serif face; the interface around it in a sans face. The specific
+  fonts are open.
+- The window keeps a sidebar beside a reading column.
+- Not churchy or ornamental: no crosses, parchment, gold, stained glass or old-book decoration.
+- Not heavy or moody: it should be something you open casually every morning.
+- Earlier guidance from the owner: clean and modern ("think tech startup, think Notion"), with
+  "some kind of book vibe" but without role-playing a book. The first slice was judged "a bit
+  bland, not really that designed". Neutral base colours are not a commitment.
+- The craft bar is Linear, Raycast, Arc and Craft. A round of sketches was rejected as
+  "unfinished templates": what was missing was finish and detail, a real identity, more than
+  new colours, and movement and feel.
+- Keep it calm and uncluttered, and keep the dark mode.
+- Colour follows the part of the Bible being read (Law, History, Poetry, Prophets, Gospels and
+  Acts, Letters, Revelation, Apocrypha). This is the app's identity until a name and logo exist.
+- The reader decides how the text is laid out. The owner disliked long chapters as one flowing
+  block ("they don't really display/wrap that nicely") and a column locked narrow on an
+  ultra-wide screen ("it shouldn't be forced"). Verse by verse is the default, paragraphs the
+  alternative; text width runs from narrow to the full window.
+- Both window styles stay: Inset (the default) and Edge.
+
+## Evidence on Hand
+
+- The complete King James Version as real content, in `data/sources/eng-kjv`.
+- No screenshots of other users, testimonials, usage numbers or reviews exist. Do not invent
+  any.
+
+## Product Principles
+
+1. Reading first. Every study feature must leave the reading experience intact.
+2. Fast and quiet. Nothing moves, loads or asks for attention unless the reader caused it.
+3. The text is the authority. The interface never decorates, paraphrases or competes with it.
+4. Private by default. Offline, no account, nothing collected.
+5. Open. Open source, open file format, self-hostable sync.

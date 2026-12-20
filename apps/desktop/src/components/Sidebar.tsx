@@ -1,47 +1,75 @@
+import { ChevronRight, Search } from "lucide-react";
+import { type CSSProperties, useEffect, useRef } from "react";
+import { SECTIONS, type Section, sectionOf } from "../sections";
 import { useReader } from "../store";
-import type { Book, BookGroup } from "../types";
-
-const GROUPS: { group: BookGroup; label: string }[] = [
-  { group: "old_testament", label: "Old Testament" },
-  { group: "new_testament", label: "New Testament" },
-  { group: "deuterocanon", label: "Apocrypha" },
-];
+import type { Book } from "../types";
+import { Shortcut } from "./Shortcut";
 
 export function Sidebar({ books }: { books: readonly Book[] }) {
-  const collapsed = useReader((state) => state.collapsedGroups);
-  const toggleGroup = useReader((state) => state.toggleGroup);
+  const open = useReader((state) => state.sidebarOpen);
+  const setPaletteOpen = useReader((state) => state.setPaletteOpen);
 
   return (
-    <nav
-      aria-label="Books"
-      className="flex w-[244px] flex-none flex-col overflow-y-auto border-line border-r bg-sidebar px-1.5 pt-2 pb-4"
-    >
-      {GROUPS.map(({ group, label }) => {
-        const members = books.filter((book) => book.group === group);
-        if (members.length === 0) return null;
-        const open = !collapsed[group];
-        return (
-          <section key={group} className="mb-1">
-            <button
-              type="button"
-              aria-expanded={open}
-              onClick={() => toggleGroup(group)}
-              className="mt-3 mb-1 flex h-7 w-full items-center rounded-md px-2 text-left font-medium text-[11.5px] text-faint hover:bg-hover hover:text-muted"
-            >
-              {label}
-              <Chevron open={open} />
-            </button>
-            {open ? (
-              <ul>
-                {members.map((book) => (
-                  <BookRow key={book.code} book={book} />
-                ))}
-              </ul>
-            ) : null}
-          </section>
-        );
-      })}
-    </nav>
+    <aside className="sidebar" inert={!open}>
+      <div className="sidebar-head">
+        <button
+          type="button"
+          onClick={() => setPaletteOpen(true)}
+          className="flex h-8 w-full items-center gap-2 rounded-lg border border-line bg-pane/60 pr-1.5 pl-2.5 text-left text-faint transition-colors hover:border-line-strong hover:text-muted"
+        >
+          <Search size={14} strokeWidth={2} aria-hidden="true" />
+          <span className="flex-1">Go to…</span>
+          <Shortcut keys="K" />
+        </button>
+      </div>
+      <nav aria-label="Books" className="book-list min-h-0 flex-1 overflow-y-auto px-2 pb-6">
+        {SECTIONS.map((section) => (
+          <SectionGroup
+            key={section.id}
+            section={section}
+            books={books.filter((book) => sectionOf(book).id === section.id)}
+          />
+        ))}
+      </nav>
+    </aside>
+  );
+}
+
+function SectionGroup({ section, books }: { section: Section; books: readonly Book[] }) {
+  const open = useReader((state) => state.collapsedSections[section.id] !== true);
+  const toggleSection = useReader((state) => state.toggleSection);
+  if (books.length === 0) return null;
+
+  // Each section wears its own colour, whatever the reader is currently in.
+  const colour = { "--accent-h": section.hue, "--accent-c": section.chroma } as CSSProperties;
+
+  return (
+    <section className="tint" style={colour}>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => toggleSection(section.id)}
+        className="group mt-3 flex h-7 w-full items-center gap-2 rounded-md px-2 text-left font-medium text-[11.5px] text-muted transition-colors hover:bg-hover hover:text-ink"
+      >
+        <span aria-hidden="true" className="size-[7px] flex-none rounded-full bg-accent" />
+        <span className="flex-1 truncate">{section.label}</span>
+        <ChevronRight
+          size={13}
+          strokeWidth={2}
+          aria-hidden="true"
+          className={`text-faint opacity-0 transition-[transform,opacity] duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 ${
+            open ? "rotate-90" : ""
+          }`}
+        />
+      </button>
+      {open ? (
+        <ul className="reveal">
+          {books.map((book) => (
+            <BookRow key={book.code} book={book} />
+          ))}
+        </ul>
+      ) : null}
+    </section>
   );
 }
 
@@ -51,22 +79,40 @@ function BookRow({ book }: { book: Book }) {
   const toggleBook = useReader((state) => state.toggleBook);
   const goTo = useReader((state) => state.goTo);
   const current = reading.book === book.code;
+  const row = useRef<HTMLLIElement>(null);
+
+  // Jumping to a far-off book should bring it into view in the list, with its neighbours
+  // around it. A book that is already in view stays where it is.
+  useEffect(() => {
+    const item = row.current;
+    const list = item?.closest("nav");
+    if (!current || !item || !list) return;
+    const box = item.getBoundingClientRect();
+    const frame = list.getBoundingClientRect();
+    if (box.top < frame.top + 16 || box.bottom > frame.bottom - 16) {
+      item.scrollIntoView?.({ block: box.height > frame.height * 0.8 ? "start" : "center" });
+    }
+  }, [current]);
 
   return (
-    <li>
+    <li ref={row}>
       <button
         type="button"
         aria-expanded={open}
         onClick={() => toggleBook(book.code)}
-        className={`flex h-[30px] w-full items-center gap-2 rounded-md px-2 text-left ${
-          current ? "bg-active font-medium text-ink" : "text-muted hover:bg-hover"
+        className={`flex h-[30px] w-full items-center gap-2 rounded-md pr-2 pl-[23px] text-left transition-colors ${
+          current
+            ? "bg-accent-soft font-medium text-ink"
+            : "text-muted hover:bg-hover hover:text-ink"
         }`}
       >
         <span className="truncate">{book.name}</span>
-        <span className="ml-auto text-[12px] text-faint tabular-nums">{book.chapters.length}</span>
+        <span className="ml-auto text-[11.5px] text-faint tabular-nums">
+          {book.chapters.length}
+        </span>
       </button>
       {open ? (
-        <div className="grid grid-cols-7 gap-0.5 py-1 pr-2 pl-6">
+        <div className="reveal grid grid-cols-7 gap-0.5 py-1.5 pr-1 pl-[17px]">
           {book.chapters.map((chapter) => {
             const selected = current && reading.chapter === chapter;
             return (
@@ -76,8 +122,10 @@ function BookRow({ book }: { book: Book }) {
                 aria-label={`${book.name} ${chapter}`}
                 aria-current={selected ? "page" : undefined}
                 onClick={() => void goTo({ book: book.code, chapter })}
-                className={`h-6 rounded-[5px] text-center text-[12px] tabular-nums ${
-                  selected ? "bg-ink font-medium text-canvas" : "text-muted hover:bg-hover"
+                className={`h-7 rounded-md text-center text-[12px] tabular-nums transition-colors ${
+                  selected
+                    ? "bg-accent font-semibold text-accent-ink"
+                    : "text-muted hover:bg-hover hover:text-ink"
                 }`}
               >
                 {chapter}
@@ -87,22 +135,5 @@ function BookRow({ book }: { book: Book }) {
         </div>
       ) : null}
     </li>
-  );
-}
-
-function Chevron({ open }: { open: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      aria-hidden="true"
-      className={`ml-auto size-3.5 transition-transform ${open ? "rotate-90" : ""}`}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M6.5 4l4 4-4 4" />
-    </svg>
   );
 }

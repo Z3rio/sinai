@@ -1,14 +1,46 @@
+/* The reading surface. Hand-written: the page is the product. */
+
+.page {
+  position: relative;
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 108px 56px 120px;
+}
+
+.chapter-title {
+  margin: 0 0 40px;
+  font-family: var(--font-serif);
+  font-size: 46px;
+  font-weight: 560;
+  font-variation-settings: "opsz" 46;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+  color: var(--ink);
+  text-wrap: balance;
+  user-select: text;
+}
+
+.chapter-number {
+  font-weight: 400;
+  color: var(--accent);
+}
+
 .scripture {
-  font-family: "Source Serif 4 Variable", Charter, "Sitka Text", Georgia, serif;
-  font-size: 18.5px;
-  line-height: 1.7;
-  color: var(--app-ink);
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-variation-settings: "opsz" 15;
+  font-weight: var(--scripture-weight);
+  line-height: 1.72;
+  color: var(--scripture-ink);
+  font-feature-settings: "onum";
+  hanging-punctuation: first;
   user-select: text;
   cursor: text;
 }
 
 .scripture-paragraph {
   margin: 0 0 1.05em;
+  text-wrap: pretty;
 }
 
 .scripture-line {
@@ -35,12 +67,12 @@
 }
 
 .scripture-section {
-  margin: 1.9em 0 0.6em;
+  margin: 2.1em 0 0.7em;
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 600;
   line-height: 1.4;
-  color: var(--app-muted);
+  color: var(--muted);
 }
 
 .scripture > .scripture-section:first-child {
@@ -48,37 +80,60 @@
 }
 
 .scripture-title {
-  margin: 0 0 0.6em;
+  margin: -16px 0 1.4em;
   font-style: italic;
-  color: var(--app-muted);
+  color: var(--muted);
 }
 
 .verse-number {
-  margin-right: 0.25em;
+  margin-right: 0.28em;
   font-family: var(--font-sans);
   font-size: 10.5px;
   font-weight: 600;
+  font-feature-settings: "tnum";
   line-height: 0;
-  color: var(--app-faint);
-  vertical-align: super;
-  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklch, var(--accent) 70%, var(--faint));
+  vertical-align: 0.62em;
   user-select: none;
 }
 
 .footnote {
-  margin-left: 0.1em;
+  position: relative;
+  margin: 0 0.05em 0 0.12em;
+  padding: 0 3px;
   font-family: var(--font-sans);
   font-size: 10.5px;
   font-weight: 600;
-  line-height: 0;
-  color: var(--app-faint);
-  vertical-align: super;
-  cursor: help;
+  line-height: 1.5;
+  color: var(--faint);
+  vertical-align: 0.58em;
+  border-radius: 4px;
+  transition:
+    color 120ms,
+    background-color 120ms;
   user-select: none;
 }
 
-.footnote:hover {
-  color: var(--app-muted);
+.footnote:hover,
+.footnote[aria-expanded="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.note-card {
+  position: fixed;
+  z-index: 20;
+  width: 300px;
+  padding: 11px 13px;
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  box-shadow: var(--shadow-pop);
+  pointer-events: none;
 }
 
 .mark-added,
@@ -88,13 +143,116 @@
 
 .mark-divine-name {
   font-variant-caps: small-caps;
+  letter-spacing: 0.02em;
 }
 
 .mark-words-of-jesus {
-  color: var(--app-jesus);
+  color: var(--jesus);
 }
 
 /* Poetry has no paragraph spacing of its own, so give the block after it some room. */
 .scripture-line + .scripture-paragraph {
   margin-top: 1.05em;
+}
+
+/* ---------- Verse by verse ---------- */
+
+/* Each verse starts on its own line, with its number standing in the margin beside it. */
+.verse {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  align-items: baseline;
+  margin: 0.5em 0 0 -2.25rem;
+}
+
+/* The verse that opens a paragraph or stanza stands a little apart. */
+.verse[data-opens] {
+  margin-top: 1.3em;
+}
+
+.scripture-section + .verse,
+.scripture-title + .verse {
+  margin-top: 0;
+}
+
+.scripture > .verse:first-child {
+  margin-top: 0;
+}
+
+.verse-label {
+  padding-right: 0.8rem;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-feature-settings: "tnum";
+  line-height: 1;
+  text-align: right;
+  color: color-mix(in oklch, var(--accent) 70%, var(--faint));
+  user-select: none;
+}
+
+.verse-prose {
+  margin: 0;
+}
+
+/* ---------- The end of a chapter ---------- */
+
+.chapter-end {
+  margin-top: 72px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.continue {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  color: var(--muted);
+  border-radius: 8px;
+  transition: color 160ms;
+}
+
+.continue:hover {
+  color: var(--ink);
+}
+
+.continue-arrow {
+  color: var(--faint);
+  transition:
+    transform 300ms var(--ease-out),
+    color 160ms;
+}
+
+.continue:hover .continue-arrow {
+  color: var(--accent);
+  transform: translateX(4px);
+}
+
+/* In a narrow window the margins give way first, then the type, so the lines stay readable. */
+@container reading (max-width: 600px) {
+  .verse {
+    grid-template-columns: 1.9rem minmax(0, 1fr);
+    margin-left: 0;
+  }
+
+  .verse-label {
+    padding-right: 0.6rem;
+  }
+
+  .page {
+    padding: 92px 28px 96px;
+  }
+
+  .chapter-title {
+    margin-bottom: 32px;
+    font-size: 38px;
+  }
+
+  .scripture {
+    font-size: 17.5px;
+  }
 }

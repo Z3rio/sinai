@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import { errorMessage, getChapter, listBooks, moduleInfo } from "./api";
-import type { Book, BookGroup, Chapter, Location, ModuleInfo } from "./types";
+import { recall, remember } from "./remember";
+import { type SectionId, sectionOf } from "./sections";
+import type { Book, Chapter, Location, ModuleInfo } from "./types";
 
 export const START: Location = { book: "JHN", chapter: 1 };
 
@@ -19,61 +21,80 @@ interface ReaderState {
   reading: Reading;
   /** The book whose chapter grid is open in the sidebar, if any. */
   openBook: string | null;
-  collapsedGroups: Record<BookGroup, boolean>;
+  collapsedSections: Partial<Record<SectionId, boolean>>;
+  sidebarOpen: boolean;
+  paletteOpen: boolean;
   start: () => Promise<void>;
   goTo: (location: Location) => Promise<void>;
   toggleBook: (code: string) => void;
-  toggleGroup: (group: BookGroup) => void;
+  toggleSection: (section: SectionId) => void;
+  toggleSidebar: () => void;
+  setPaletteOpen: (open: boolean) => void;
 }
 
 export const initialState = {
   library: { status: "loading" },
   reading: { status: "loading", location: START },
   openBook: START.book,
-  collapsedGroups: { old_testament: false, new_testament: false, deuterocanon: true },
+  collapsedSections: { apocrypha: true },
+  sidebarOpen: true,
+  paletteOpen: false,
 } satisfies Partial<ReaderState>;
 
 // Only the most recent chapter request may update the screen, so quick clicks cannot leave an
 // older chapter showing under a newer title.
 let latestRequest = 0;
 
+/** The place the reader stopped last time, if this module still has it. */
+function lastPlace(books: readonly Book[]): Location | null {
+  const saved = recall<Location>("location");
+  if (saved === null || typeof saved.book !== "string" || typeof saved.chapter !== "number") {
+    return null;
+  }
+  const book = books.find((candidate) => candidate.code === saved.book);
+  return book?.chapters.includes(saved.chapter) ? saved : null;
+}
+
 export const useReader = create<ReaderState>()((set, get) => ({
   ...initialState,
 
   async start() {
     set({ library: { status: "loading" } });
+    let books: Book[];
     try {
-      const [info, books] = await Promise.all([moduleInfo(), listBooks()]);
+      const [info, listed] = await Promise.all([moduleInfo(), listBooks()]);
+      books = listed;
       set({ library: { status: "ready", info, books } });
     } catch (error) {
       set({ library: { status: "error", message: errorMessage(error) } });
       return;
     }
-    await get().goTo(get().reading.location);
+    await get().goTo(lastPlace(books) ?? get().reading.location);
   },
 
   async goTo(location) {
     const request = ++latestRequest;
     set((state) => {
       const { library } = state;
-      const group =
+      const book =
         library.status === "ready"
-          ? library.books.find((book) => book.code === location.book)?.group
+          ? library.books.find((candidate) => candidate.code === location.book)
           : undefined;
       return {
         reading: { status: "loading", location },
         openBook: location.book,
         // The sidebar should always be able to show where the reader is.
-        collapsedGroups:
-          group === undefined
-            ? state.collapsedGroups
-            : { ...state.collapsedGroups, [group]: false },
+        collapsedSections:
+          book === undefined
+            ? state.collapsedSections
+            : { ...state.collapsedSections, [sectionOf(book).id]: false },
       };
     });
     try {
       const chapter = await getChapter(location.book, location.chapter);
       if (request === latestRequest) {
         set({ reading: { status: "ready", location, chapter } });
+        remember("location", location);
       }
     } catch (error) {
       if (request === latestRequest) {
@@ -86,9 +107,20 @@ export const useReader = create<ReaderState>()((set, get) => ({
     set((state) => ({ openBook: state.openBook === code ? null : code }));
   },
 
-  toggleGroup(group) {
+  toggleSection(section) {
     set((state) => ({
-      collapsedGroups: { ...state.collapsedGroups, [group]: !state.collapsedGroups[group] },
+      collapsedSections: {
+        ...state.collapsedSections,
+        [section]: !state.collapsedSections[section],
+      },
     }));
+  },
+
+  toggleSidebar() {
+    set((state) => ({ sidebarOpen: !state.sidebarOpen }));
+  },
+
+  setPaletteOpen(open) {
+    set({ paletteOpen: open });
   },
 }));

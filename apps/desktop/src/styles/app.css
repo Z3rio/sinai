@@ -1,43 +1,134 @@
 @import "tailwindcss";
 
+/*
+ * The app takes the colour of the part of the Bible being read. That colour is a hue and a
+ * strength, set on the page by the app (see sections.ts); registering them as numbers lets
+ * the whole interface glide from one colour to the next when the reader changes section.
+ */
+@property --accent-h {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 258;
+}
+
+@property --accent-c {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.13;
+}
+
 :root {
-  --app-bg: #ffffff;
-  --app-sidebar: #f8f8f6;
-  --app-line: #ececea;
-  --app-ink: #1d1d1b;
-  --app-muted: #6f6e69;
-  --app-faint: #a5a49f;
-  --app-hover: rgba(55, 53, 47, 0.06);
-  --app-active: rgba(55, 53, 47, 0.11);
-  --app-jesus: #a2403a;
   color-scheme: light dark;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --slide: 360ms;
+  --recolour: 700ms;
+  transition:
+    --accent-h var(--recolour) var(--ease-out),
+    --accent-c var(--recolour) var(--ease-out);
+
+  /* Surfaces: every neutral carries a trace of the accent hue, so nothing is plain grey. */
+  --ground: light-dark(oklch(0.968 0.005 var(--accent-h)), oklch(0.172 0.006 var(--accent-h)));
+  --pane: light-dark(oklch(0.997 0.001 var(--accent-h)), oklch(0.208 0.005 var(--accent-h)));
+  --raised: light-dark(oklch(1 0 0), oklch(0.248 0.007 var(--accent-h)));
+  --line: light-dark(oklch(0.912 0.006 var(--accent-h)), oklch(0.285 0.007 var(--accent-h)));
+  --line-strong: light-dark(oklch(0.86 0.008 var(--accent-h)), oklch(0.36 0.009 var(--accent-h)));
+
+  --ink: light-dark(oklch(0.21 0.012 var(--accent-h)), oklch(0.94 0.004 var(--accent-h)));
+  --muted: light-dark(oklch(0.44 0.014 var(--accent-h)), oklch(0.75 0.009 var(--accent-h)));
+  --faint: light-dark(oklch(0.54 0.014 var(--accent-h)), oklch(0.62 0.01 var(--accent-h)));
+  --hover: color-mix(in oklch, var(--ink) 6%, transparent);
+  --active: color-mix(in oklch, var(--ink) 10%, transparent);
+  --jesus: light-dark(oklch(0.47 0.15 27), oklch(0.8 0.075 27));
+  /* Light text on dark looks heavier than it is, so scripture is set softer and finer there. */
+  --scripture-ink: light-dark(var(--ink), oklch(0.885 0.006 var(--accent-h)));
+  --scripture-weight: 400;
+  /* How wide the column of text may grow: the reader's choice, see appearance.ts. */
+  --measure: 52rem;
+
+  --shadow-pane-tone: light-dark(oklch(0.4 0.03 var(--accent-h) / 0.1), oklch(0 0 0 / 0.45));
+  --shadow-pane: 0 1px 2px var(--shadow-pane-tone), 0 18px 44px -22px var(--shadow-pane-tone);
+  --shadow-pop:
+    0 1px 1px oklch(0 0 0 / 0.06), 0 8px 24px -6px oklch(0 0 0 / 0.22),
+    0 24px 60px -20px oklch(0 0 0 / 0.3);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* The inset look: a ground that is visibly coloured, with the page floating on it. */
+:root[data-look="inset"] {
+  --ground: light-dark(oklch(0.955 0.016 var(--accent-h)), oklch(0.158 0.02 var(--accent-h)));
+  --shadow-pane-tone: light-dark(oklch(0.4 0.06 var(--accent-h) / 0.16), oklch(0 0 0 / 0.55));
+}
+
+/*
+ * Colours derived from the accent. They are a class and not on :root because the sidebar
+ * shows every section in its own colour: each section re-declares the hue and wears this
+ * class again.
+ */
+:root[data-width="narrow"] {
+  --measure: 44rem;
+}
+
+:root[data-width="wide"] {
+  --measure: 68rem;
+}
+
+:root[data-width="full"] {
+  --measure: none;
+}
+
+:root[data-theme="dark"] {
+  --scripture-weight: 370;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --app-bg: #191919;
-    --app-sidebar: #1f1f1f;
-    --app-line: #2c2c2c;
-    --app-ink: #ecebe8;
-    --app-muted: #9c9b97;
-    --app-faint: #686763;
-    --app-hover: rgba(255, 255, 255, 0.055);
-    --app-active: rgba(255, 255, 255, 0.1);
-    --app-jesus: #d98a80;
+  :root:not([data-theme="light"]) {
+    --scripture-weight: 370;
   }
+}
+
+.tint {
+  --accent: light-dark(
+    oklch(0.5 calc(var(--accent-c) * 1.2) var(--accent-h)),
+    oklch(0.8 var(--accent-c) var(--accent-h))
+  );
+  --accent-ink: light-dark(oklch(0.99 0.005 var(--accent-h)), oklch(0.17 0.03 var(--accent-h)));
+  --accent-soft: color-mix(in oklch, var(--accent) 15%, transparent);
+  /* In light mode the washes are pastels of the section's hue: a mix of the dark accent
+     would only read as grey haze. */
+  --glow: light-dark(
+    oklch(0.95 calc(var(--accent-c) * 0.5) var(--accent-h)),
+    color-mix(in oklch, var(--accent) 18%, transparent)
+  );
+  --wash: light-dark(
+    oklch(0.9 calc(var(--accent-c) * 0.6) var(--accent-h) / 0.55),
+    color-mix(in oklch, var(--accent) 13%, transparent)
+  );
 }
 
 @theme inline {
   --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
-  --font-serif: "Source Serif 4 Variable", Charter, Georgia, serif;
-  --color-canvas: var(--app-bg);
-  --color-sidebar: var(--app-sidebar);
-  --color-line: var(--app-line);
-  --color-ink: var(--app-ink);
-  --color-muted: var(--app-muted);
-  --color-faint: var(--app-faint);
-  --color-hover: var(--app-hover);
-  --color-active: var(--app-active);
+  --font-serif: "Literata Variable", Charter, "Sitka Text", Georgia, serif;
+  --color-ground: var(--ground);
+  --color-pane: var(--pane);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-hover: var(--hover);
+  --color-active: var(--active);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
@@ -50,14 +141,16 @@
   }
 
   body {
-    background: var(--app-bg);
-    color: var(--app-ink);
+    background: var(--ground);
+    color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 13.5px;
+    font-size: 13px;
     line-height: 1.45;
+    font-feature-settings: "cv11", "ss03";
     -webkit-font-smoothing: antialiased;
     user-select: none;
     cursor: default;
+    caret-color: var(--accent);
   }
 
   button {
@@ -65,33 +158,329 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--app-active);
-    outline-offset: 1px;
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--accent) 32%, transparent);
   }
 
   ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 12px;
+    height: 12px;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: var(--app-active);
-    border: 3px solid transparent;
-    border-radius: 10px;
+    background: var(--active);
+    border: 4px solid transparent;
+    border-radius: 12px;
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklch, var(--ink) 22%, transparent);
+    border: 4px solid transparent;
     background-clip: content-box;
   }
 }
 
-/* Waiting briefly before showing the loading text keeps fast loads from flickering. */
-.quiet-loading {
-  animation: quiet-appear 0.2s ease 0.25s both;
+/* ---------- Window ---------- */
+
+.shell {
+  display: flex;
+  height: 100%;
+  background: var(--ground);
 }
 
-@keyframes quiet-appear {
+:root[data-look="inset"] .shell {
+  background: radial-gradient(90% 70% at 0% 0%, var(--wash), transparent 65%), var(--ground);
+}
+
+.sidebar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 264px;
+  transition:
+    margin-left var(--slide) var(--ease-out),
+    opacity 240ms var(--ease-out),
+    visibility 0s;
+}
+
+/* As tall as the page's bar, so the search field and the bar's controls sit on one line. */
+.sidebar-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 44px;
+  padding: 0 12px;
+}
+
+:root[data-look="inset"] .sidebar-head {
+  margin-top: 9px;
+}
+
+/* Books slip out of sight under the search field instead of being cut off by it. */
+.book-list {
+  scroll-padding-block: 16px;
+  mask-image: linear-gradient(to bottom, transparent, black 14px);
+}
+
+.shell[data-sidebar="closed"] .sidebar {
+  margin-left: -264px;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    margin-left var(--slide) var(--ease-out),
+    opacity 240ms var(--ease-out),
+    visibility 0s var(--slide);
+}
+
+.pane {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--pane);
+  border-left: 1px solid var(--line);
+  transition:
+    margin var(--slide) var(--ease-out),
+    border-radius var(--slide) var(--ease-out);
+}
+
+.shell[data-sidebar="closed"] .pane {
+  border-left-color: transparent;
+}
+
+:root[data-look="inset"] .pane {
+  margin: 8px 8px 8px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow-pane);
+}
+
+:root[data-look="inset"] .shell[data-sidebar="closed"] .pane {
+  margin-left: 8px;
+}
+
+/* The edge look marks the top of the page with a hairline of the section's colour. */
+:root[data-look="edge"] .pane::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 5%, var(--accent) 50%, transparent 95%);
+  opacity: 0.55;
+}
+
+/* The bar floats over the text, which scrolls beneath it out of focus. */
+.topbar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 8px;
+  background: color-mix(in oklch, var(--pane) 72%, transparent);
+  backdrop-filter: blur(16px) saturate(1.5);
+  border-bottom: 1px solid transparent;
+  transition: border-color 200ms;
+}
+
+.pane[data-scrolled="true"] .topbar {
+  border-bottom-color: var(--line);
+}
+
+.scroller {
+  position: relative;
+  flex: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
+  container: reading / inline-size;
+}
+
+/* A wash of the section's colour behind the chapter opening. It dims once reading begins. */
+.glow {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 340px;
+  transition: opacity 500ms var(--ease-out);
+  background: linear-gradient(
+    to bottom,
+    var(--glow),
+    color-mix(in oklch, var(--glow) 62%, transparent) 26%,
+    color-mix(in oklch, var(--glow) 30%, transparent) 52%,
+    color-mix(in oklch, var(--glow) 9%, transparent) 78%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.pane[data-scrolled="true"] .glow {
+  opacity: 0.4;
+}
+
+.icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--muted);
+  border-radius: 7px;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+
+.icon-button:disabled {
+  opacity: 0.35;
+}
+
+.icon-button:hover:not(:disabled),
+.icon-button[aria-expanded="true"] {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+.icon-button:active:not(:disabled) {
+  background: var(--active);
+}
+
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--faint);
+  background: var(--hover);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+
+/* ---------- Motion ---------- */
+
+/* A chapter opens by settling into focus: the one authored moment of the app. */
+/* It arrives from the side it lies on: see the reader, which says where it came from. */
+.page {
+  --enter-x: 0px;
+  --enter-y: 10px;
+}
+
+.page[data-from="forward"] {
+  --enter-x: 20px;
+  --enter-y: 0px;
+}
+
+.page[data-from="back"] {
+  --enter-x: -20px;
+  --enter-y: 0px;
+}
+
+.chapter-enter {
+  animation: chapter-in 520ms var(--ease-out) both;
+}
+
+/* The text only fades and rises: blurring a whole chapter would cost frames on long ones. */
+.chapter-enter-late {
+  animation: text-in 620ms var(--ease-out) 60ms both;
+}
+
+@keyframes text-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--enter-x), var(--enter-y));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes chapter-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--enter-x), var(--enter-y));
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+.reveal {
+  animation: reveal 220ms var(--ease-out) both;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pop {
+  animation: pop 180ms var(--ease-out) both;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.scrim {
+  animation: scrim 200ms ease-out both;
+}
+
+@keyframes scrim {
   from {
     opacity: 0;
   }
   to {
     opacity: 1;
+  }
+}
+
+/* Waiting briefly before showing the loading text keeps fast loads from flickering. */
+.quiet-loading {
+  animation: scrim 0.2s ease 0.25s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --slide: 0ms;
+    --recolour: 0ms;
+  }
+
+  .chapter-enter,
+  .chapter-enter-late,
+  .reveal,
+  .pop,
+  .scrim {
+    animation: none;
   }
 }

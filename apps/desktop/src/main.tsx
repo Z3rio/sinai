@@ -1,11 +1,15 @@
 import "@fontsource-variable/inter";
-import "@fontsource-variable/source-serif-4";
-import "@fontsource-variable/source-serif-4/wght-italic.css";
+import "@fontsource-variable/literata/opsz.css";
+import "@fontsource-variable/literata/opsz-italic.css";
 import "./styles/app.css";
 import "./styles/reading.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { applyAppearance, useAppearance } from "./appearance";
+
+// Before the first paint, so the window never flashes in the wrong theme.
+applyAppearance(useAppearance.getState());
 
 const root = document.getElementById("root");
 if (root === null) {

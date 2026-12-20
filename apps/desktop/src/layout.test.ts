@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Block, type Inline, layoutChapter } from "./layout";
+import { type Block, type Inline, layoutChapter, layoutVerses } from "./layout";
 import type { Verse } from "./types";
 
 const text = (value: string): Inline => ({ kind: "text", text: value, marks: [], strong: [] });
@@ -151,6 +151,63 @@ describe("layoutChapter", () => {
 
     expect(layoutChapter(verses)).toEqual<Block[]>([
       { kind: "paragraph", content: [verse(1), text("Amen.")] },
+    ]);
+  });
+});
+
+describe("layoutVerses", () => {
+  it("gives every verse its own block and marks the ones that open a paragraph", () => {
+    const blocks = layoutVerses([
+      { number: 1, nodes: [{ text: "One." }] },
+      { number: 2, nodes: [{ text: "Two." }, { break: "paragraph" }] },
+      { number: 3, nodes: [{ text: "Three." }] },
+    ]);
+
+    expect(blocks.map((block) => block.kind === "verse" && [block.number, block.opens])).toEqual([
+      [1, true],
+      [2, false],
+      [3, true],
+    ]);
+  });
+
+  it("keeps the lines and indents of poetry inside the verse", () => {
+    const [verse] = layoutVerses([
+      {
+        number: 1,
+        nodes: [
+          { break: "line", level: 1 },
+          { text: "The LORD is my shepherd;" },
+          { break: "line", level: 2 },
+          { text: "I shall not want." },
+        ],
+      },
+    ]);
+
+    expect(verse).toMatchObject({
+      kind: "verse",
+      number: 1,
+      lines: [{ level: 1 }, { level: 2 }],
+    });
+  });
+
+  it("puts a heading before its verse and never numbers a verse twice", () => {
+    const blocks = layoutVerses([
+      {
+        number: 1,
+        nodes: [
+          { heading: "title", text: "A Psalm of David." },
+          { text: "First half," },
+          { heading: "section", text: "Second part" },
+          { text: "second half." },
+        ],
+      },
+    ]);
+
+    expect(blocks.map((block) => (block.kind === "verse" ? block.number : block.text))).toEqual([
+      "A Psalm of David.",
+      1,
+      "Second part",
+      null,
     ]);
   });
 });

@@ -1,39 +1,76 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { Palette } from "./components/Palette";
 import { Reader } from "./components/Reader";
+import { commandKey } from "./components/Shortcut";
 import { Sidebar } from "./components/Sidebar";
+import { sectionOf } from "./sections";
 import { useReader } from "./store";
 
 export function App() {
   const library = useReader((state) => state.library);
   const start = useReader((state) => state.start);
+  const sidebarOpen = useReader((state) => state.sidebarOpen);
+  const book = useReader((state) => state.reading.location.book);
 
   useEffect(() => {
     void start();
   }, [start]);
 
+  // The whole app wears the colour of the part of the Bible being read. The hue turns the
+  // short way round the colour wheel, so going from one section to another never flashes
+  // through the colours between them; it may therefore run past 360 or below 0.
+  const hue = useRef<number | null>(null);
+  useEffect(() => {
+    const section = sectionOf({ code: book });
+    const root = document.documentElement;
+    const from = hue.current;
+    const turn = from === null ? 0 : ((((section.hue - from) % 360) + 540) % 360) - 180;
+    hue.current = from === null ? section.hue : from + turn;
+    root.style.setProperty("--accent-h", String(hue.current));
+    root.style.setProperty("--accent-c", String(section.chroma));
+  }, [book]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!commandKey(event) || event.altKey || event.shiftKey) return;
+      const { paletteOpen, setPaletteOpen, toggleSidebar } = useReader.getState();
+      const key = event.key.toLowerCase();
+      if (key === "k") {
+        event.preventDefault();
+        setPaletteOpen(!paletteOpen);
+      } else if (key === "b") {
+        event.preventDefault();
+        toggleSidebar();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   return (
-    <div className="flex h-full bg-canvas text-ink">
+    <div className="shell" data-sidebar={sidebarOpen ? "open" : "closed"}>
       {library.status === "ready" ? (
         <>
           <Sidebar books={library.books} />
           <Reader info={library.info} books={library.books} />
+          <Palette books={library.books} />
         </>
       ) : (
         <>
-          <div className="w-[244px] flex-none border-line border-r bg-sidebar" />
-          <main className="min-w-0 flex-1 overflow-y-auto">
-            <div className="mx-auto max-w-[700px] px-14 pt-11">
+          <div className="sidebar" />
+          <main className="pane">
+            <div className="mx-auto w-full max-w-[44rem] px-14 pt-[108px]">
               {library.status === "loading" ? (
                 <p className="quiet-loading text-faint">Loading…</p>
               ) : (
-                <div role="alert" className="max-w-[520px]">
+                <div role="alert" className="max-w-[520px] text-[14px]">
                   <h1 className="mb-2 font-semibold text-[20px] text-ink">
                     The Bible text isn't available
                   </h1>
                   <p className="text-muted">{library.message}</p>
                   <p className="mt-3 text-muted">
                     Build the module by running{" "}
-                    <code className="rounded bg-active px-1.5 py-0.5 text-[12.5px] text-ink">
+                    <code className="rounded-[5px] bg-active px-1.5 py-0.5 text-[12.5px] text-ink">
                       pnpm modules
                     </code>{" "}
                     in the repository root, then restart the app.

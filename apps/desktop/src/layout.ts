@@ -80,3 +80,80 @@ export function layoutChapter(verses: readonly Verse[]): Block[] {
     }
   }
 }
+
+/** One line of a verse: prose at level 0, poetry at the level its line break gave. */
+export interface VerseLine {
+  level: number;
+  content: Inline[];
+}
+
+/** One unit of a chapter laid out verse by verse. */
+export type VerseBlock =
+  | { kind: "heading"; level: "section" | "title"; text: string }
+  | {
+      kind: "verse";
+      /** Null for the rest of a verse that a heading interrupted. */
+      number: number | null;
+      /** A paragraph or stanza starts here, so the verse stands a little apart. */
+      opens: boolean;
+      lines: VerseLine[];
+    };
+
+/**
+ * Turns a chapter's verses into one block per verse, each starting on its own line.
+ *
+ * Paragraphs are kept as a wider gap before the verse that opens one, and poetry keeps its
+ * line breaks and indents inside the verse.
+ */
+export function layoutVerses(verses: readonly Verse[]): VerseBlock[] {
+  const blocks: VerseBlock[] = [];
+  let level = 0;
+  // The start of a chapter counts as the start of a paragraph.
+  let opens = true;
+
+  for (const verse of verses) {
+    let row: Extract<VerseBlock, { kind: "verse" }> | null = null;
+    let line: VerseLine | null = null;
+    let numbered = false;
+
+    const append = (inline: Inline) => {
+      if (row === null) {
+        row = { kind: "verse", number: numbered ? null : verse.number, opens, lines: [] };
+        numbered = true;
+        blocks.push(row);
+      }
+      if (line === null) {
+        line = { level, content: [] };
+        row.lines.push(line);
+      }
+      opens = false;
+      line.content.push(inline);
+    };
+
+    for (const node of verse.nodes) {
+      if ("break" in node) {
+        line = null;
+        if (node.break === "line") {
+          level = Math.max(1, node.level);
+        } else {
+          if (node.break === "paragraph") level = 0;
+          opens = true;
+        }
+      } else if ("heading" in node) {
+        row = null;
+        line = null;
+        blocks.push({ kind: "heading", level: node.heading, text: node.text });
+      } else if ("note" in node) {
+        append({ kind: "note", text: node.note });
+      } else {
+        append({
+          kind: "text",
+          text: node.text,
+          marks: node.marks ?? [],
+          strong: node.strong ?? [],
+        });
+      }
+    }
+  }
+  return blocks;
+}

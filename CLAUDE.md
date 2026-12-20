@@ -29,5 +29,9 @@ Write commits and pull request descriptions with the human author only: leave ou
   telemetry.
 - **The core must run everywhere.** `crates/core` and `crates/import` take no dependency on
   Tauri or on anything desktop-only: they will be compiled for phones and WebAssembly.
-- **A design pass is the next milestone**, so the current look is a placeholder. Structure and
-  behaviour are worth getting right now; visual polish waits for that pass.
+- **The look is designed, not a placeholder.** The window takes the colour of the part of the
+  Bible being read (`apps/desktop/src/sections.ts`; tokens in `styles/app.css`). Read
+  [DESIGN.md](DESIGN.md) and [PRODUCT.md](PRODUCT.md) before changing how anything looks.
+- **How the text is laid out is the reader's choice** (`apps/desktop/src/appearance.ts`): verse
+  by verse or paragraphs, four text widths, two window looks. Anything on the reading surface
+  has to work in every combination, in light and dark.
