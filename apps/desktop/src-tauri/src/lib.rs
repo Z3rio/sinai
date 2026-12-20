@@ -384,7 +384,7 @@ mod commands {
     };
     use bible_core::plans::Plan;
     use bible_core::search::SearchResults;
-    use bible_core::study::{Card, Mention};
+    use bible_core::study::{Card, MapPlace, Mention};
     use serde::Serialize;
     use tauri::State;
 
@@ -777,6 +777,15 @@ mod commands {
         people.study()?.card(id).map_err(|error| error.to_string())
     }
 
+    /// Every place with a point, for the map of the Bible lands: the most often named first.
+    #[tauri::command]
+    pub fn places_on_map(people: State<'_, PeoplePlaces>) -> Result<Vec<MapPlace>, String> {
+        people
+            .study()?
+            .places_on_map()
+            .map_err(|error| error.to_string())
+    }
+
     /// The most verses one search hands over at a time.
     const PAGE_LIMIT: usize = 500;
 
@@ -874,6 +883,7 @@ pub fn run() {
             commands::commentary_verse,
             commands::chapter_names,
             commands::person_or_place,
+            commands::places_on_map,
             commands::chapter_notes,
             commands::list_notes,
             commands::save_note,
@@ -978,6 +988,15 @@ mod tests {
             named
                 .iter()
                 .any(|m| m.verse == 16 && m.id == "Joseph@Mat.1.16-Jhn")
+        );
+        // Every place with a point is on the map, Jerusalem among the most named.
+        let places = study.places_on_map().unwrap();
+        assert!(places.len() > 900);
+        assert!(
+            places
+                .iter()
+                .take(10)
+                .any(|place| place.name == "Jerusalem")
         );
         drop(study);
 

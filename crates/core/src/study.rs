@@ -217,6 +217,24 @@ pub struct Card {
     pub samples: Vec<Reference>,
 }
 
+/// A place as the map of the Bible lands draws it: where it is, and how often the Bible names it,
+/// which decides whose name the map writes first when there is not room for all.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct MapPlace {
+    /// The place, as [`Study::card`] takes it.
+    pub id: String,
+    /// Its name.
+    pub name: String,
+    /// Degrees east.
+    pub longitude: f64,
+    /// Degrees north.
+    pub latitude: f64,
+    /// In how many verses it is named.
+    pub verses: u32,
+    /// Its own site is not known: the point is that of a place it is known to be near.
+    pub near: bool,
+}
+
 /// What a study module says about itself.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct StudyInfo {
@@ -461,6 +479,35 @@ impl Study {
             visit(&at, &strong);
         }
         Ok(())
+    }
+
+    /// Every place with a point on the map, the most often named first (then by name), with how
+    /// many verses name each.
+    pub fn places_on_map(&self) -> Result<Vec<MapPlace>> {
+        let mut statement = self.conn.prepare_cached(
+            "SELECT entries.key, entries.name, entries.longitude, entries.latitude,
+               entries.near IS NOT NULL, COALESCE(counted.verses, 0)
+             FROM entries
+             LEFT JOIN (
+               SELECT entry, COUNT(*) AS verses
+               FROM (SELECT DISTINCT entry, book, chapter, verse FROM mentions)
+               GROUP BY entry
+             ) AS counted ON counted.entry = entries.id
+             WHERE entries.kind = 'place'
+               AND entries.longitude IS NOT NULL AND entries.latitude IS NOT NULL
+             ORDER BY 6 DESC, entries.name, entries.key",
+        )?;
+        let rows = statement.query_map([], |row| {
+            Ok(MapPlace {
+                id: row.get(0)?,
+                name: row.get(1)?,
+                longitude: row.get(2)?,
+                latitude: row.get(3)?,
+                near: row.get(4)?,
+                verses: row.get(5)?,
+            })
+        })?;
+        Ok(rows.collect::<std::result::Result<_, _>>()?)
     }
 
     /// The card for one person or place.
@@ -787,6 +834,97 @@ mod tests {
         assert!(json.get("point").is_some_and(serde_json::Value::is_null));
         let back: Card = serde_json::from_value(json).unwrap();
         assert_eq!(back, card);
+    }
+
+    #[test]
+    fn the_map_has_every_place_with_a_point_the_most_named_first() {
+        let dir = TempDir::new().unwrap();
+        let path = dir.path().join("study.sqlite");
+        let info = StudyInfo {
+            id: "people-places".into(),
+            name: "People and places".into(),
+            license: "CC BY 4.0".into(),
+            source: None,
+        };
+        let place = |id: &str, name: &str, point: Option<Point>| Entry {
+            id: id.into(),
+            kind: Kind::Place,
+            name: name.into(),
+            summary: None,
+            meaning: None,
+            description: None,
+            point,
+        };
+        let at_point = |longitude, latitude, near: Option<&str>| Point {
+            longitude,
+            latitude,
+            near: near.map(Into::into),
+            site: None,
+        };
+        let mut writer = StudyWriter::create(&path, &info).unwrap();
+        writer
+            .add_entry(&place(
+                "Bethlehem@Gen.35.19-Mat",
+                "Bethlehem",
+                Some(at_point(35.2, 31.7, None)),
+            ))
+            .unwrap();
+        writer
+            .add_entry(&place(
+                "Jerusalem@Jos.10.1-Rev",
+                "Jerusalem",
+                Some(at_point(35.23, 31.78, None)),
+            ))
+            .unwrap();
+        writer
+            .add_entry(&place(
+                "Ephrath@Gen.35.16",
+                "Ephrath",
+                Some(at_point(35.2, 31.7, Some("Bethlehem"))),
+            ))
+            .unwrap();
+        writer
+            .add_entry(&place("Ophir@Gen.10.29", "Ophir", None))
+            .unwrap();
+        writer
+            .add_entry(&person("Rachel@Gen.29.6-Mat", "Rachel", "Jacob's wife"))
+            .unwrap();
+        // Jerusalem in three verses, one of them by two words; Bethlehem in one.
+        for (strong, verse) in [("H3389", 1), ("H3389", 2), ("H6726", 2), ("H3389", 3)] {
+            writer
+                .add_mention("Jerusalem@Jos.10.1-Rev", strong, &at("PSA", 122, verse))
+                .unwrap();
+        }
+        writer
+            .add_mention("Bethlehem@Gen.35.19-Mat", "G965", &at("MAT", 2, 1))
+            .unwrap();
+        writer
+            .add_mention("Ophir@Gen.10.29", "H211", &at("GEN", 10, 29))
+            .unwrap();
+        writer.finish().unwrap();
+
+        let study = Study::open(&path).unwrap();
+        let places = study.places_on_map().unwrap();
+        let summary: Vec<_> = places
+            .iter()
+            .map(|p| (p.name.as_str(), p.verses, p.near))
+            .collect();
+        // No person, and no place without a point; one named nowhere still has its point.
+        assert_eq!(
+            summary,
+            [
+                ("Jerusalem", 3, false),
+                ("Bethlehem", 1, false),
+                ("Ephrath", 0, true)
+            ]
+        );
+        assert!((places[0].longitude - 35.23).abs() < 1e-9);
+        assert!((places[0].latitude - 31.78).abs() < 1e-9);
+        assert_eq!(places[0].id, "Jerusalem@Jos.10.1-Rev");
+
+        let json = serde_json::to_value(&places[2]).unwrap();
+        assert_eq!(json["near"], true);
+        assert_eq!(json["verses"], 0);
     }
 
     #[test]
