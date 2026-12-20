@@ -8,6 +8,7 @@ import { notesInitialState, useNotes } from "../notes";
 import { initialState, useReader } from "../store";
 import { syncInitialState, useSync } from "../sync";
 import type { Book, Chapter, ModuleInfo } from "../types";
+import { useWorkspace, workspaceInitialState } from "../workspace/store";
 import { ContextMenu, searchFor } from "./ContextMenu";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
@@ -94,6 +95,7 @@ describe("ContextMenu", () => {
       .set({ theme: "system", look: "inset", layout: "verses", width: "medium" });
     localStorage.clear();
     localStorage.setItem("bible.location", '{"book":"JHN","chapter":1}');
+    useWorkspace.setState(workspaceInitialState());
     useReader.setState({ ...initialState, page: { kind: "text" } });
     useNotes.setState(notesInitialState);
     useSync.setState(syncInitialState);

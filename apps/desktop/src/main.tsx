@@ -5,6 +5,7 @@ import "./styles/app.css";
 import "./styles/reading.css";
 import "./styles/pages.css";
 import "./styles/window.css";
+import "./styles/workspace.css";
 // Last: a phone or narrow window overrides the rest.
 import "./styles/compact.css";
 import { StrictMode } from "react";

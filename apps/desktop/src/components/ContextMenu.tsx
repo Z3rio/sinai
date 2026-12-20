@@ -16,6 +16,7 @@ import { clearVerseSelection, verseAt, verseLabel, versesAsText } from "../selec
 import { readAloudFrom, useSpeech } from "../speech";
 import { useReader } from "../store";
 import type { Colour } from "../types";
+import { type MenuAction, menuEntries } from "../workspace/registry";
 import { COLOURS } from "./SelectionBar";
 import { APPLE } from "./Shortcut";
 
@@ -136,7 +137,9 @@ function verseMenu(range: Range, text: string | null): Pick<Menu, "label" | "ent
   const reference = `${bookName(library.books, location.book)} ${location.chapter}:${verseLabel(from, to)}`;
   const notes = useNotes.getState();
   const place = `${location.book} ${location.chapter}`;
-  const highlights = notes.chapter?.place === place ? notes.chapter.highlights : {};
+  const highlights =
+    notes.places[place]?.highlights ??
+    (notes.chapter?.place === place ? notes.chapter.highlights : {});
   const colours = new Set<Colour | undefined>();
   for (let verse = from; verse <= to; verse++) colours.add(highlights[verse]);
   const [only] = colours;
@@ -234,8 +237,13 @@ function generalMenu(
 ): Pick<Menu, "label" | "entries"> | null {
   const { library, paletteOpen, setPaletteOpen } = useReader.getState();
   const entries: Entry[] = [];
-  if (text !== null) entries.push(copyEntry(text));
   const inDialog = paletteOpen || target?.closest('[role="dialog"]') != null;
+  // A pane's tab has a menu of its own, from the features that registered one.
+  const own = target === null || inDialog ? [] : menuEntries(target).map(action);
+  if (target?.closest(".pane-tab") != null) {
+    return own.length === 0 ? null : { label: "Pane", entries: own };
+  }
+  if (text !== null) entries.push(copyEntry(text));
   if (library.status === "ready" && !inDialog) {
     if (entries.length > 0) entries.push({ kind: "line" });
     entries.push({
@@ -247,8 +255,15 @@ function generalMenu(
       run: () => setPaletteOpen(true),
     });
   }
+  if (own.length > 0) {
+    if (entries.length > 0) entries.push({ kind: "line" });
+    entries.push(...own);
+  }
   return entries.length === 0 ? null : { label: "Actions", entries };
 }
+
+/** A registered right-click row, as a row of this menu. */
+const action = (entry: MenuAction): Action => ({ kind: "action", ...entry });
 
 /** The box of the verses `range` in `page`. */
 function versesBox(page: HTMLElement, range: Range): DOMRect | null {
@@ -276,7 +291,11 @@ let opened = 0;
  * under what it is about (the selected text, the picked verses or the focused element).
  */
 function menuFor(target: Element | null, pointer: { x: number; y: number } | null): Menu | null {
-  const page = document.querySelector<HTMLElement>("article.page");
+  // The text the menu is about: the one under the pointer, or the leading pane's.
+  const page =
+    target?.closest<HTMLElement>("article.page") ??
+    document.querySelector<HTMLElement>("[data-lead] article.page, main article.page") ??
+    document.querySelector<HTMLElement>("article.page");
   const onPage = page !== null && (target === null || page.contains(target));
   const clicked = page !== null && target !== null && onPage ? verseAt(target, page) : null;
   const bySelection = page !== null && onPage ? selectedVerses(page) : null;

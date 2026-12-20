@@ -5,14 +5,19 @@ import { HomePage } from "./components/HomePage";
 import { NotesPanel } from "./components/NotesPanel";
 import { Palette } from "./components/Palette";
 import { Reader } from "./components/Reader";
-import { commandKey } from "./components/Shortcut";
 import { Sidebar } from "./components/Sidebar";
 import { SyncDialog } from "./components/SyncDialog";
+import { WindowBar } from "./components/WindowBar";
+import { Workspace } from "./components/Workspace";
 import { useSwipes } from "./gestures";
 import { useNotes } from "./notes";
 import { sectionOf } from "./sections";
 import { useReader } from "./store";
 import { keepInSync } from "./sync";
+import { registerBuiltins } from "./workspace/builtins";
+import { commandFor } from "./workspace/registry";
+
+registerBuiltins();
 
 export function App() {
   const library = useReader((state) => state.library);
@@ -60,28 +65,13 @@ export function App() {
     root.style.setProperty("--accent-c", String(section.chroma));
   }, [book]);
 
+  // The keys of every command registered (see workspace/builtins.tsx).
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (!commandKey(event) || event.altKey) return;
-      const { paletteOpen, setPaletteOpen, toggleSidebar, openSearch } = useReader.getState();
-      const key = event.key.toLowerCase();
-      if (event.shiftKey) {
-        if (key === "f") {
-          event.preventDefault();
-          setPaletteOpen(false);
-          openSearch();
-        } else if (key === "n") {
-          event.preventDefault();
-          const notes = useNotes.getState();
-          notes.setPanelOpen(!notes.panelOpen);
-        }
-      } else if (key === "k") {
-        event.preventDefault();
-        setPaletteOpen(!paletteOpen);
-      } else if (key === "b") {
-        event.preventDefault();
-        toggleSidebar();
-      }
+      const found = commandFor(event);
+      if (found === undefined) return;
+      event.preventDefault();
+      found.run();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -95,9 +85,21 @@ export function App() {
       data-tauri-drag-region
       data-sidebar={sidebarOpen ? "open" : "closed"}
       data-view={sidebarView}
-      data-notes={notesOpen ? "open" : "closed"}
+      // On a computer the notes are a pane of the workspace; on a phone, a drawer.
+      data-notes={compact ? (notesOpen ? "open" : "closed") : undefined}
+      data-workspace={compact ? undefined : ""}
     >
-      {library.status === "ready" ? (
+      {library.status === "ready" && !compact ? (
+        <>
+          <Sidebar books={library.books} />
+          <div className="desk">
+            <WindowBar />
+            <Workspace />
+          </div>
+          <Palette books={library.books} />
+          <SyncDialog />
+        </>
+      ) : library.status === "ready" ? (
         <>
           <Sidebar books={library.books} />
           {page.kind === "home" ? (

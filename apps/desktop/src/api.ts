@@ -57,12 +57,22 @@ export function chooseModule(id: string): Promise<ModuleInfo> {
   return invoke<ModuleInfo>("use_module", { id });
 }
 
-export function listBooks(): Promise<Book[]> {
-  return invoke<Book[]>("list_books");
+/** The books of a translation: `module`, or the one being read. */
+export function listBooks(module?: string): Promise<Book[]> {
+  return module === undefined
+    ? invoke<Book[]>("list_books")
+    : invoke<Book[]>("list_books", { module });
 }
 
-export function getChapter(book: string, chapter: number): Promise<Chapter> {
-  return invoke<Chapter>("get_chapter", { book, chapter });
+/**
+ * A chapter of a translation: `module`, or the one being read. Each pane of the workspace names
+ * its own, so a second translation can sit beside the first.
+ */
+export function getChapter(book: string, chapter: number, module?: string): Promise<Chapter> {
+  return invoke<Chapter>(
+    "get_chapter",
+    module === undefined ? { book, chapter } : { book, chapter, module },
+  );
 }
 
 /**

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { canAddBibles, errorMessage } from "../api";
 import { useReader } from "../store";
 import type { ModuleInfo } from "../types";
+import { usePane } from "../workspace/pane";
 
 /** Language names in their own language, for the few the app is likely to carry. */
 const LANGUAGES: Record<string, string> = { en: "English", sv: "Svenska" };
@@ -48,6 +49,8 @@ export function TranslationMenu({
   const addTranslation = useReader((state) => state.addTranslation);
   const removeTranslation = useReader((state) => state.removeTranslation);
   const canAdd = canAddBibles();
+  // In the workspace, the translation of the pane the menu is in.
+  const pane = usePane().id;
 
   useEffect(() => {
     if (!open) return;
@@ -143,7 +146,7 @@ export function TranslationMenu({
                   lang={module.language === "und" ? undefined : module.language}
                   onClick={() => {
                     setOpen(false);
-                    void chooseTranslation(module.id);
+                    void chooseTranslation(module.id, pane);
                   }}
                   className="translation-row w-full"
                 >

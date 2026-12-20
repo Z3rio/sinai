@@ -267,6 +267,19 @@ impl Library {
         Ok(info)
     }
 
+    /// The module with this id, or with none the one being read. A pane of the workspace can
+    /// show another translation than the one being read.
+    fn open_or_active(&self, id: Option<&str>) -> Result<Arc<Open>, String> {
+        match id {
+            None => self.active(),
+            Some(id) => self
+                .modules()?
+                .into_iter()
+                .find(|open| open.info.id == id)
+                .ok_or_else(|| format!("There is no module {id}.")),
+        }
+    }
+
     /// Takes a Bible the reader added off the list, and gives its file to delete. The one being
     /// read stays: switch to another first.
     #[cfg_attr(
@@ -608,23 +621,29 @@ mod commands {
         Ok(library.active()?.info.clone())
     }
 
+    /// The books of a translation: `module`, or the one being read.
     #[tauri::command]
-    pub fn list_books(library: State<'_, Library>) -> Result<Vec<Book>, String> {
+    pub fn list_books(
+        library: State<'_, Library>,
+        module: Option<&str>,
+    ) -> Result<Vec<Book>, String> {
         library
-            .active()?
+            .open_or_active(module)?
             .module()
             .books()
             .map_err(|error| error.to_string())
     }
 
+    /// A chapter of a translation: `module`, or the one being read.
     #[tauri::command]
     pub fn get_chapter(
         library: State<'_, Library>,
         book: &str,
         chapter: u16,
+        module: Option<&str>,
     ) -> Result<Chapter, String> {
         library
-            .active()?
+            .open_or_active(module)?
             .module()
             .chapter(book, chapter)
             .map_err(|error| error.to_string())
@@ -873,6 +892,20 @@ mod tests {
         library.choose("swe1917").unwrap();
         assert_eq!(library.active().unwrap().info.language, "sv");
         assert!(library.choose("nothing").is_err());
+        assert_eq!(library.active().unwrap().info.id, "swe1917");
+
+        // Another translation can be read without making it the one being read.
+        let books = library
+            .open_or_active(Some("kjv"))
+            .unwrap()
+            .module()
+            .books()
+            .unwrap();
+        assert_eq!(
+            books.first().map(|book| book.name.as_str()),
+            Some("Genesis")
+        );
+        assert!(library.open_or_active(Some("nothing")).is_err());
         assert_eq!(library.active().unwrap().info.id, "swe1917");
     }
 }

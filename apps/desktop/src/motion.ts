@@ -154,15 +154,22 @@ export function keyIsForText(target: EventTarget | null, box: HTMLElement, key: 
  * clicked), and glides as it does so. A key pressed again during a glide goes on from where the
  * glide was going, so holding a key down runs on evenly.
  */
-export function useKeyboardScroll(scroller: RefObject<HTMLElement | null>): void {
+export function useKeyboardScroll(
+  scroller: RefObject<HTMLElement | null>,
+  /** Whether this text has the keys: with panes side by side, only the one being read does. */
+  active?: RefObject<boolean>,
+): void {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const box = scroller.current;
       if (box === null || event.defaultPrevented) return;
+      if (active !== undefined && !active.current) return;
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.shiftKey && event.key !== " ") return;
       if (!keyIsForText(event.target, box, event.key)) return;
-      const bar = box.parentElement?.querySelector<HTMLElement>(":scope > .topbar");
+      const bar = box.parentElement?.querySelector<HTMLElement>(
+        ":scope > .topbar, :scope > .pane-strip",
+      );
       const top = keyScroll(event.key, event.shiftKey, {
         top: aimOf(box),
         height: box.clientHeight,
@@ -175,7 +182,7 @@ export function useKeyboardScroll(scroller: RefObject<HTMLElement | null>): void
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [scroller]);
+  }, [scroller, active]);
 }
 
 /** The vertical shift in a computed `transform`, such as an entrance still easing in. */

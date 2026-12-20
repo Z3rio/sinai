@@ -55,7 +55,7 @@ function HomeRow() {
     <button
       type="button"
       aria-current={home ? "page" : undefined}
-      onClick={showHome}
+      onClick={() => showHome()}
       className={`mt-1 flex h-[30px] w-full items-center gap-2 rounded-md px-2 text-left transition-colors ${
         home ? "bg-active font-medium text-ink" : "text-muted hover:bg-hover hover:text-ink"
       }`}

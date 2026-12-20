@@ -1,6 +1,8 @@
 import { SlidersHorizontal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { type Look, type TextLayout, type Theme, useAppearance, type Width } from "../appearance";
+import { isText, useWorkspace } from "../workspace/store";
+import { nameOf, widthOf } from "../workspace/width";
 
 const THEMES: { value: Theme; label: string }[] = [
   { value: "system", label: "System" },
@@ -13,12 +15,12 @@ const LOOKS: { value: Look; label: string }[] = [
   { value: "edge", label: "Edge" },
 ];
 
-const LAYOUTS: { value: TextLayout; label: string }[] = [
+export const LAYOUTS: { value: TextLayout; label: string }[] = [
   { value: "verses", label: "Verse by verse" },
   { value: "paragraphs", label: "Paragraphs" },
 ];
 
-const WIDTHS: { value: Width; label: string }[] = [
+export const WIDTHS: { value: Width; label: string }[] = [
   { value: "narrow", label: "Narrow" },
   { value: "medium", label: "Medium" },
   { value: "wide", label: "Wide" },
@@ -28,7 +30,23 @@ const WIDTHS: { value: Width; label: string }[] = [
 export function AppearanceMenu() {
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
-  const { theme, look, layout, width, set } = useAppearance();
+  const appearance = useAppearance();
+  const { theme, look, set } = appearance;
+  // The text's layout and width are the leading pane's; they also become the defaults.
+  const lead = useWorkspace((state) => {
+    const tab = state.tabs[state.lead];
+    return isText(tab) ? tab : null;
+  });
+  const layout = lead?.layout ?? appearance.layout;
+  const width = lead === null ? appearance.width : nameOf(lead.width);
+  const setText = (change: { layout?: TextLayout; width?: Width }) => {
+    set(change);
+    const { lead: id } = useWorkspace.getState();
+    useWorkspace.getState().setText(id, {
+      ...(change.layout === undefined ? {} : { layout: change.layout }),
+      ...(change.width === undefined ? {} : { width: widthOf(change.width) }),
+    });
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -63,13 +81,13 @@ export function AppearanceMenu() {
             label="Text"
             options={LAYOUTS}
             value={layout}
-            onChange={(value) => set({ layout: value })}
+            onChange={(value) => setText({ layout: value })}
           />
           <Choice
             label="Text width"
             options={WIDTHS}
             value={width}
-            onChange={(value) => set({ width: value })}
+            onChange={(value) => setText({ width: value })}
           />
           <Choice
             label="Theme"
@@ -89,7 +107,7 @@ export function AppearanceMenu() {
   );
 }
 
-function Choice<T extends string>({
+export function Choice<T extends string>({
   label,
   options,
   value,
@@ -97,7 +115,8 @@ function Choice<T extends string>({
 }: {
   label: string;
   options: { value: T; label: string }[];
-  value: T;
+  /** The option chosen; null when the setting lies between them. */
+  value: T | null;
   onChange: (value: T) => void;
 }) {
   return (

@@ -1,5 +1,5 @@
 import { ArrowRight, ChevronRight } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { introductionOf } from "../introductions";
 import { useKeyboardScroll } from "../motion";
 import { useNotes } from "../notes";
@@ -7,8 +7,10 @@ import { favouritePassages, firstUnread } from "../progress";
 import { sectionOf } from "../sections";
 import { useReader } from "../store";
 import type { Book, ModuleInfo } from "../types";
-import { FavouriteList, RecentNotes, sectionColour } from "./HomePage";
+import { useIsLead, usePane, useView } from "../workspace/pane";
+import { FavouriteList, RecentNotes, sectionColour, usePaneGoTo } from "./HomePage";
 import { PageBar } from "./PageBar";
+import { PaneRoot } from "./PaneRoot";
 
 const range = (from: number, to: number) => (from === to ? `${from}` : `${from}\u2013${to}`);
 
@@ -17,22 +19,29 @@ export function BookPage({
   info,
   books,
   code,
+  strip,
 }: {
   info: ModuleInfo;
   books: readonly Book[];
   code: string;
+  /** In the workspace: the pane's tab strip, in place of the page's own bar. */
+  strip?: ReactNode;
 }) {
+  const pane = usePane();
+  const lead = useIsLead();
+  const leading = useRef(lead);
+  leading.current = lead;
   const book = books.find((candidate) => candidate.code === code);
   const record = useNotes((state) => state.progress);
   const loadProgress = useNotes((state) => state.loadProgress);
   const notes = useNotes((state) => state.all);
   const loadAll = useNotes((state) => state.loadAll);
-  const reading = useReader((state) => state.reading.location);
-  const goTo = useReader((state) => state.goTo);
-  const showHome = useReader((state) => state.showHome);
+  const reading = useView("reading").location;
+  const goTo = usePaneGoTo();
+  const showHome = () => useReader.getState().showHome(pane.id);
   const [scrolled, setScrolled] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
-  useKeyboardScroll(scroller);
+  useKeyboardScroll(scroller, leading);
 
   useEffect(() => {
     void loadProgress();
@@ -81,19 +90,27 @@ export function BookPage({
   const exists = (chapter: number) => book.chapters.includes(chapter);
 
   return (
-    <main className="pane" data-scrolled={scrolled}>
-      <PageBar info={info}>
-        <button type="button" className="crumb" onClick={showHome}>
-          Home
-        </button>
-        <ChevronRight
-          size={12}
-          strokeWidth={2}
-          aria-hidden="true"
-          className="flex-none text-faint"
-        />
-        <span className="truncate font-medium text-ink">{book.name}</span>
-      </PageBar>
+    <PaneRoot
+      docked={pane.docked}
+      lead={lead}
+      label={book.name}
+      className="pane"
+      scrolled={scrolled}
+    >
+      {strip ?? (
+        <PageBar info={info}>
+          <button type="button" className="crumb" onClick={showHome}>
+            Home
+          </button>
+          <ChevronRight
+            size={12}
+            strokeWidth={2}
+            aria-hidden="true"
+            className="flex-none text-faint"
+          />
+          <span className="truncate font-medium text-ink">{book.name}</span>
+        </PageBar>
+      )}
       <div className="glow" aria-hidden="true" />
       <div
         ref={scroller}
@@ -254,6 +271,6 @@ export function BookPage({
           </div>
         </article>
       </div>
-    </main>
+    </PaneRoot>
   );
 }

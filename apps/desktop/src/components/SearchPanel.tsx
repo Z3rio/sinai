@@ -46,11 +46,22 @@ function groups(results: SearchResults, books: readonly Book[]): Group[] {
   return found;
 }
 
-/** The sidebar while searching: a search field and the verses found, book by book. */
-export function SearchPanel({ books }: { books: readonly Book[] }) {
+/**
+ * The sidebar while searching, or a search pane of the workspace: a search field and the verses
+ * found, book by book.
+ */
+export function SearchPanel({
+  books,
+  onClose,
+}: {
+  books: readonly Book[];
+  /** What closing does in a pane; in the sidebar it brings the books back. */
+  onClose?: () => void;
+}) {
   const search = useReader((state) => state.search);
   const runSearch = useReader((state) => state.runSearch);
   const closeSearch = useReader((state) => state.closeSearch);
+  const close = onClose ?? closeSearch;
   const moreResults = useReader((state) => state.moreResults);
   const [text, setText] = useState(search.query);
   const field = useRef<HTMLInputElement>(null);
@@ -80,7 +91,10 @@ export function SearchPanel({ books }: { books: readonly Book[] }) {
 
   return (
     <>
-      <div className="sidebar-head" data-tauri-drag-region>
+      <div
+        className="sidebar-head"
+        data-tauri-drag-region={onClose === undefined ? true : undefined}
+      >
         {/* biome-ignore lint/a11y/useSemanticElements: a search landmark around the field alone */}
         <div
           role="search"
@@ -111,7 +125,7 @@ export function SearchPanel({ books }: { books: readonly Book[] }) {
               } else if (event.key === "Escape") {
                 event.preventDefault();
                 if (text === "") {
-                  closeSearch();
+                  close();
                 } else {
                   setText("");
                   void runSearch("");
@@ -124,7 +138,7 @@ export function SearchPanel({ books }: { books: readonly Book[] }) {
             type="button"
             aria-label="Close search"
             title="Close search"
-            onClick={closeSearch}
+            onClick={close}
             className="flex size-6 flex-none items-center justify-center rounded-md text-faint transition-colors hover:bg-hover hover:text-ink"
           >
             <X size={14} strokeWidth={2} aria-hidden="true" />

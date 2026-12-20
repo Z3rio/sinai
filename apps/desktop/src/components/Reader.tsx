@@ -3,11 +3,21 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Headphones,
   NotebookPen,
   PanelLeft,
   Star,
 } from "lucide-react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useAppearance } from "../appearance";
 import { glide, topWithin, useKeyboardScroll } from "../motion";
 import { bookName, neighbours } from "../navigation";
@@ -16,12 +26,18 @@ import { sectionOf } from "../sections";
 import { useVerseSelection, versesAsText } from "../selection";
 import { useSpeech } from "../speech";
 import { useReader } from "../store";
-import type { Book, ChapterMarks, Colour, Location, ModuleInfo } from "../types";
+import type { Book, ChapterMarks, Colour, Location, ModuleInfo, Place } from "../types";
+import { useIsLead, usePane, useTextTab, useView } from "../workspace/pane";
+import { registerCommand } from "../workspace/registry";
+import { linkScroller } from "../workspace/scrolling";
+import { measureOf } from "../workspace/width";
 import { AppearanceMenu } from "./AppearanceMenu";
 import { ChapterText, type Markup } from "./ChapterText";
+import { PaneRoot } from "./PaneRoot";
 import { firstVerseInView, ReadAloudBar, ReadAloudButton, useReadAloud } from "./ReadAloud";
 import { SelectionBar } from "./SelectionBar";
 import { TranslationMenu } from "./TranslationMenu";
+import { WidthHandles } from "./WidthHandles";
 
 const NO_HIGHLIGHTS: Readonly<Record<number, Colour>> = {};
 const NO_MARKS: ChapterMarks = { read: false, favourite: false, favourite_verses: [] };
@@ -29,19 +45,37 @@ const NO_MARKS: ChapterMarks = { read: false, favourite: false, favourite_verses
 /** `16`, or `16–18` for a range. */
 const verseLabel = (from: number, to: number) => (from === to ? `${from}` : `${from}\u2013${to}`);
 
-export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book[] }) {
-  const reading = useReader((state) => state.reading);
-  const focus = useReader((state) => state.focus);
-  const goTo = useReader((state) => state.goTo);
+export function Reader({
+  info,
+  books,
+  strip,
+}: {
+  info: ModuleInfo;
+  books: readonly Book[];
+  /** In the workspace: the pane's tab strip, in place of the page's own bar. */
+  strip?: ReactNode;
+}) {
+  const pane = usePane();
+  const lead = useIsLead();
+  const reading = useView("reading");
+  const focus = useView("focus");
+  const tab = useTextTab();
+  const goTo = useCallback(
+    (place: Place) => useReader.getState().goTo(place, true, pane.id),
+    [pane.id],
+  );
   const scroller = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const { location } = reading;
   const name = bookName(books, location.book);
   const place = `${location.book} ${location.chapter}`;
   const { previous, next } = neighbours(books, location);
-  const layout = useAppearance((state) => state.layout);
-  const chapterNotes = useNotes((state) => state.chapter);
+  const defaultLayout = useAppearance((state) => state.layout);
+  const layout = tab?.layout ?? defaultLayout;
   const loadNotes = useNotes((state) => state.loadChapter);
+  const mine = useNotes(
+    (state) => state.places[place] ?? (state.chapter?.place === place ? state.chapter : null),
+  );
   const page = useRef<HTMLElement>(null);
   const { selection, marked, pickVerse, clear, press, measure } = useVerseSelection(page, place);
   const speaking = useSpeech((state) =>
@@ -49,6 +83,9 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
       ? state.verse
       : null,
   );
+  // With panes side by side, the keys and read aloud belong to the one being read.
+  const leading = useRef(lead);
+  leading.current = lead;
 
   // Read aloud from the verse picked, or from the first verse on screen.
   const readAloud = () => {
@@ -56,15 +93,28 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
     clear();
     useSpeech.getState().start(from);
   };
-  useReadAloud(scroller, speaking, readAloud);
+  useReadAloud(scroller, speaking, readAloud, lead);
+  const reader = useRef(readAloud);
+  reader.current = readAloud;
+  // The window's bar reads the leading pane aloud.
+  useEffect(() => {
+    if (!lead) return;
+    return registerCommand({
+      id: "read-aloud",
+      title: "Read aloud",
+      words: "listen speech voice",
+      icon: Headphones,
+      when: () => useSpeech.getState().available,
+      run: () => reader.current(),
+    });
+  }, [lead]);
 
   // The reader's own notes and highlights for the chapter come with it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: loaded again only for a new place
   useEffect(() => {
-    void loadNotes(location);
-  }, [place, loadNotes]);
+    void loadNotes(location, lead);
+  }, [place, lead, loadNotes]);
 
-  const mine = chapterNotes?.place === place ? chapterNotes : null;
   const highlights = mine?.highlights ?? NO_HIGHLIGHTS;
   const marks = mine?.marks ?? NO_MARKS;
   const favourites = useMemo(() => new Set(marks.favourite_verses), [marks.favourite_verses]);
@@ -118,10 +168,18 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
     else box.scrollTop = top;
   }, [reading.status, place, focus]);
 
-  useKeyboardScroll(scroller);
+  useKeyboardScroll(scroller, leading);
+
+  // Linked panes showing the same chapter scroll together.
+  useEffect(() => {
+    const box = scroller.current;
+    if (!pane.docked || box === null) return;
+    return linkScroller(pane.id, box);
+  }, [pane.docked, pane.id]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (!leading.current) return;
       if (!event.altKey || event.ctrlKey || event.metaKey) return;
       const target =
         event.key === "ArrowLeft" ? previous : event.key === "ArrowRight" ? next : null;
@@ -133,17 +191,33 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
     return () => window.removeEventListener("keydown", onKey);
   }, [previous, next, goTo]);
 
+  // A pane that is not being read wears the colour of its own part of the Bible.
+  const own = lead ? null : sectionOf({ code: location.book });
+  const style = {
+    ...(tab === null ? {} : { "--measure": measureOf(tab.width) }),
+    ...(own === null ? {} : { "--accent-h": own.hue, "--accent-c": own.chroma }),
+  } as CSSProperties;
+
   return (
-    <main className="pane" data-scrolled={scrolled}>
-      <TopBar
-        info={info}
-        books={books}
-        location={location}
-        previous={previous}
-        next={next}
-        onGo={goTo}
-        onReadAloud={readAloud}
-      />
+    <PaneRoot
+      docked={pane.docked}
+      lead={lead}
+      label={`${name} ${location.chapter}`}
+      className={own === null ? "pane" : "pane tint"}
+      style={style}
+      scrolled={scrolled}
+    >
+      {strip ?? (
+        <TopBar
+          info={info}
+          books={books}
+          location={location}
+          previous={previous}
+          next={next}
+          onGo={goTo}
+          onReadAloud={readAloud}
+        />
+      )}
       <div className="glow" aria-hidden="true" />
       <div
         ref={scroller}
@@ -212,7 +286,8 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
           )}
         </article>
       </div>
-      <ReadAloudBar books={books} />
+      {pane.docked && tab !== null ? <WidthHandles pane={pane.id} width={tab.width} /> : null}
+      {lead ? <ReadAloudBar books={books} /> : null}
       {selection === null || reading.status !== "ready" ? null : (
         <SelectionBar
           label={verseLabel(selection.from, selection.to)}
@@ -254,7 +329,7 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
           }}
         />
       )}
-    </main>
+    </PaneRoot>
   );
 }
 

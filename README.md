@@ -49,6 +49,7 @@ see [iPhone and Mac](docs/apple.md).
 | `Ctrl B` (`⌘ B`)          | Hide or show the list of books                                  |
 | `Ctrl Shift N`            | Hide or show your notes                                         |
 | `Ctrl Shift U`            | Read the chapter aloud; pause and go on                         |
+| `Ctrl \`                  | Open the text beside, in a pane of its own                      |
 | `Alt ←` and `Alt →`       | Previous and next chapter                                       |
 
 The app opens where you stopped reading. A number alone (`12`, `3:16`) is a place in the book
@@ -85,6 +86,23 @@ the bottom of the home screen; its reading for the day then sits beside the way 
 text, one press from the next chapter. A day is done when its chapters are marked read, so
 chapters read before you started count. Fall behind and the app offers to move the plan on, so
 the next day is today's; stopping a plan keeps everything you read.
+
+### Panes
+
+On a computer the window is a workspace of panes. Each pane has a slim strip of tabs, with the
+translation, layout and width of the text it shows. Drag a tab to the edge of a pane to open it
+beside, onto another pane's tabs to join them, and drag the borders between panes to resize them.
+**Open beside** (on a pane's strip, in its right-click menu, in the palette or `Ctrl \`) opens
+a second text where the first one is. The arrangement button in the top bar lays the panes out in
+one click: **Study** (the text, a second translation and notes), **Compare** (two translations)
+or **Just reading**.
+
+A second text follows the one you are reading, and two texts at the same chapter scroll together
+verse by verse. The link button on its tab lets it go its own way. Whichever pane you last
+clicked in is the one being read: Go to, search results, Alt ← and → and reading aloud act on
+it. Drag the small handles on the text's margins to set how wide it runs; they snap to the four
+widths and can stop anywhere between. Double-click one to go back to medium. The panes, their
+places and widths are remembered. On a phone the app stays one page at a time.
 
 ### Notes and highlights
 
@@ -194,11 +212,12 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
    Done so far: a second bundled translation, Swedish 1917, a switcher in the top bar,
    importers for CrossWire's SWORD Bible modules and for e-Sword Bibles, and adding a Bible
    from a file in the app.
-8. **Workspace** on the computer: panes in a grid you arrange and resize freely, with tabs, so
+8. **Workspace** on the computer (done): panes you arrange and resize freely, with tabs, so
    two translations, notes, search and later the study tools sit side by side, as in e-Sword. The
    text width set by dragging its margins, as on a ruler. A phone keeps one pane at a time.
    Features are built as parts that plug into the workspace (a pane, a command, a menu entry),
-   so a plugin system and themes can follow later. Decided: [docs/workspace.md](docs/workspace.md).
+   so a plugin system and themes can follow later. How it works:
+   [docs/workspace.md](docs/workspace.md). Still to come: panes in windows of their own.
 9. **Study panel**: cross-references, Strong's numbers with a lexicon, a commentary pane.
 10. **Android**, then **web**.
 
