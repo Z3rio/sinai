@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
@@ -8,6 +8,8 @@ import { notesInitialState, useNotes } from "./notes";
 import { initialState, useReader } from "./store";
 import { syncInitialState, useSync } from "./sync";
 import type { Book, Chapter, Colour, ModuleInfo, Note, NoteDraft, SearchResults } from "./types";
+import { MAIN, useWorkspace, workspaceInitialState } from "./workspace/store";
+import { tabsOf } from "./workspace/tree";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
@@ -42,6 +44,11 @@ const swedishChapters: Record<string, Chapter> = {
     book: "JHN",
     chapter: 1,
     verses: [{ number: 1, nodes: [{ break: "paragraph" }, { text: "I begynnelsen var Ordet." }] }],
+  },
+  "JHN 2": {
+    book: "JHN",
+    chapter: 2,
+    verses: [{ number: 1, nodes: [{ text: "Och på tredje dagen var ett bröllop." }] }],
   },
 };
 
@@ -282,10 +289,13 @@ function serveModule({ translations = [info] }: { translations?: ModuleInfo[] } 
       reading = found;
       return found;
     }
-    if (command === "list_books") return inSwedish ? swedishBooks : books;
+    // A pane of the workspace may name a translation other than the one being read.
+    const named = (args as { module?: string } | undefined)?.module;
+    const swedishHere = named === undefined ? inSwedish : named === swedish.id;
+    if (command === "list_books") return swedishHere ? swedishBooks : books;
     if (command === "get_chapter") {
       const { book, chapter } = args as { book: string; chapter: number };
-      const found = (inSwedish ? swedishChapters : chapters)[`${book} ${chapter}`];
+      const found = (swedishHere ? swedishChapters : chapters)[`${book} ${chapter}`];
       if (found === undefined) throw `${book} ${chapter} is not in this module`;
       return found;
     }
@@ -305,6 +315,10 @@ describe("App", () => {
     useAppearance
       .getState()
       .set({ theme: "system", look: "inset", layout: "verses", width: "medium" });
+    // Back to one pane with nothing remembered. A change of lead remembers its place, so the
+    // storage is cleared after it too.
+    localStorage.clear();
+    useWorkspace.setState(workspaceInitialState());
     localStorage.clear();
     // Most tests start in the text; those about the home screen start there themselves.
     useReader.setState({ ...initialState, page: { kind: "text" } });
@@ -900,6 +914,117 @@ describe("App", () => {
       } finally {
         selection?.removeAllRanges();
       }
+    });
+  });
+
+  describe("the workspace of panes", () => {
+    /** The text pane that is not the first. */
+    const second = () =>
+      tabsOf(useWorkspace.getState().root).find(
+        (id) => id !== MAIN && useWorkspace.getState().tabs[id]?.kind === "text",
+      ) ?? "";
+
+    it("opens the text beside, in a translation of its own that follows the text being read", async () => {
+      serveModule({ translations: [info, swedish] });
+      const user = userEvent.setup();
+      render(<App />);
+      await screen.findByRole("heading", { level: 1, name: "John 1" });
+
+      await user.keyboard("{Control>}\\{/Control}");
+      expect(await screen.findAllByRole("heading", { level: 1, name: "John 1" })).toHaveLength(2);
+      // Each pane has its own translation menu; the second is the new pane's.
+      const menus = screen.getAllByRole("button", { name: "Translation: King James Version" });
+      expect(menus).toHaveLength(2);
+      await user.click(menus[1] as HTMLElement);
+      await user.click(screen.getByRole("button", { name: /Svenska 1917/ }));
+      expect(await screen.findByText("I begynnelsen var Ordet.")).toBeInTheDocument();
+      // The pane used is the one being read; the first stays in its own translation.
+      expect(useWorkspace.getState().lead).toBe(second());
+      expect(screen.getByRole("heading", { level: 1, name: "John 1" })).toBeInTheDocument();
+
+      await user.click(
+        screen.getAllByRole("button", { name: "Next chapter: John 2" })[0] as HTMLElement,
+      );
+      expect(
+        await screen.findByText("And the third day there was a marriage."),
+      ).toBeInTheDocument();
+      expect(await screen.findByText("Och på tredje dagen var ett bröllop.")).toBeInTheDocument();
+      expect(mockedInvoke).toHaveBeenCalledWith("get_chapter", {
+        book: "JHN",
+        chapter: 2,
+        module: "swe1917",
+      });
+    });
+
+    it("lets a pane go its own way when it is unlinked, and makes the pane read in the lead", async () => {
+      serveModule({ translations: [info, swedish] });
+      const user = userEvent.setup();
+      render(<App />);
+      await screen.findByRole("heading", { level: 1, name: "John 1" });
+      act(() => {
+        useWorkspace.getState().openBeside("text");
+      });
+      await act(() => useReader.getState().chooseTranslation("swe1917", second()));
+      await screen.findByText("I begynnelsen var Ordet.");
+
+      await user.click(screen.getByRole("button", { name: "Unlink Johannes 1" }));
+      // Back in the English pane, which leads again.
+      fireEvent.pointerDown(screen.getByText("In"));
+      expect(useWorkspace.getState().lead).toBe(MAIN);
+      await act(() => useReader.getState().goTo({ book: "JHN", chapter: 2 }));
+      await screen.findByText("And the third day there was a marriage.");
+      expect(screen.queryByText("Och på tredje dagen var ett bröllop.")).not.toBeInTheDocument();
+      expect(screen.getByText("I begynnelsen var Ordet.")).toBeInTheDocument();
+
+      // Pressing in the Swedish pane makes it the one being read.
+      fireEvent.pointerDown(screen.getByText("I begynnelsen var Ordet."));
+      expect(useWorkspace.getState().lead).toBe(second());
+      expect(
+        await screen.findByRole("button", { name: "Go to another place. Now reading Johannes 1" }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("main")).toHaveTextContent("I begynnelsen var Ordet.");
+    });
+
+    it("arranges the panes for study and remembers the arrangement", async () => {
+      serveModule({ translations: [info, swedish] });
+      const user = userEvent.setup();
+      render(<App />);
+      await screen.findByRole("heading", { level: 1, name: "John 1" });
+
+      // From the palette, by name.
+      await user.keyboard("{Control>}k{/Control}");
+      await user.type(screen.getByRole("combobox", { name: "Place or words" }), "compare");
+      expect(screen.getByRole("option", { name: /Compare two translations/ })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      await user.keyboard("{Enter}");
+      expect(await screen.findByText("I begynnelsen var Ordet.")).toBeInTheDocument();
+      expect(screen.queryByRole("complementary", { name: "Notes" })).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "Arrange panes" }));
+      await user.click(screen.getByRole("button", { name: /^Study/ }));
+      expect(await screen.findByRole("complementary", { name: "Notes" })).toBeInTheDocument();
+      const saved = JSON.parse(localStorage.getItem("bible.workspace") ?? "{}");
+      expect(Object.values(saved.tabs).map((tab) => (tab as { kind: string }).kind)).toEqual([
+        "text",
+        "text",
+        "notes",
+      ]);
+    });
+
+    it("closes a pane from its tab, but never the last text", async () => {
+      serveModule();
+      const user = userEvent.setup();
+      render(<App />);
+      await screen.findByRole("heading", { level: 1, name: "John 1" });
+      await user.keyboard("{Control>}{Shift>}n{/Shift}{/Control}");
+      expect(await screen.findByRole("complementary", { name: "Notes" })).toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "Close Notes" }));
+      expect(screen.queryByRole("complementary", { name: "Notes" })).not.toBeInTheDocument();
+      expect(useNotes.getState().panelOpen).toBe(false);
+      expect(screen.queryByRole("button", { name: "Close John 1" })).not.toBeInTheDocument();
     });
   });
 

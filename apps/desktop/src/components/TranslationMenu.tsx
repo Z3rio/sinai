@@ -2,6 +2,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useReader } from "../store";
 import type { ModuleInfo } from "../types";
+import { usePane } from "../workspace/pane";
 
 /** Language names in their own language, for the few the app is likely to carry. */
 const LANGUAGES: Record<string, string> = { en: "English", sv: "Svenska" };
@@ -20,6 +21,8 @@ export function TranslationMenu({
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   const chooseTranslation = useReader((state) => state.chooseTranslation);
+  // In the workspace, the translation of the pane the menu is in.
+  const pane = usePane().id;
 
   useEffect(() => {
     if (!open) return;
@@ -71,7 +74,7 @@ export function TranslationMenu({
                 lang={module.language}
                 onClick={() => {
                   setOpen(false);
-                  void chooseTranslation(module.id);
+                  void chooseTranslation(module.id, pane);
                 }}
                 className="translation-row"
               >

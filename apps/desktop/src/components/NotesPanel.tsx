@@ -92,7 +92,14 @@ function withLinks(
 }
 
 /** The notes beside the text: those of the chapter being read, or all of them. */
-export function NotesPanel({ books }: { books: readonly Book[] }) {
+export function NotesPanel({
+  books,
+  docked = false,
+}: {
+  books: readonly Book[];
+  /** A pane of the workspace, whose tab closes it. */
+  docked?: boolean;
+}) {
   const open = useNotes((state) => state.panelOpen);
   const view = useNotes((state) => state.view);
   const problem = useNotes((state) => state.problem);
@@ -102,7 +109,7 @@ export function NotesPanel({ books }: { books: readonly Book[] }) {
 
   return (
     <aside className="notes-panel" aria-label="Notes" inert={!open}>
-      <div className="notes-head" data-tauri-drag-region>
+      <div className="notes-head" data-tauri-drag-region={docked ? undefined : true}>
         <fieldset className="m-0 flex min-w-0 flex-1 rounded-lg border-0 bg-hover p-0.5">
           <legend className="sr-only">Which notes</legend>
           {(
@@ -135,15 +142,17 @@ export function NotesPanel({ books }: { books: readonly Book[] }) {
         >
           <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
         </button>
-        <button
-          type="button"
-          className="icon-button"
-          aria-label="Close notes"
-          title="Close notes"
-          onClick={() => setPanelOpen(false)}
-        >
-          <X size={16} strokeWidth={1.75} aria-hidden="true" />
-        </button>
+        {docked ? null : (
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Close notes"
+            title="Close notes"
+            onClick={() => setPanelOpen(false)}
+          >
+            <X size={16} strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        )}
       </div>
       {problem === null ? null : (
         <p role="alert" className="mx-4 mb-2 text-[12.5px] text-muted">

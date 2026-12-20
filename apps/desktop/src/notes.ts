@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import * as api from "./api";
+import { isCompact } from "./compact";
 import { recall, remember } from "./remember";
 import type {
   ChapterMarks,
@@ -25,7 +26,7 @@ export interface Editing {
   error?: string | undefined;
 }
 
-interface ChapterData {
+export interface ChapterData {
   place: string;
   notes: Note[];
   /** Highlighted verses and their colours. */
@@ -43,7 +44,10 @@ export interface ReadingRecord {
 interface NotesState {
   panelOpen: boolean;
   view: NotesView;
+  /** The notes and marks of the chapter being read, in the leading pane. */
   chapter: ChapterData | null;
+  /** The same for every chapter open in a pane, by `BOOK chapter`. */
+  places: Record<string, ChapterData>;
   all: { filter: string; notes: Note[]; loaded: boolean };
   progress: ReadingRecord;
   editing: Editing | null;
@@ -51,7 +55,11 @@ interface NotesState {
   spotlight: { id: string; key: number } | null;
   /** The notebook could not be read or written. */
   problem: string | null;
-  loadChapter: (location: Location) => Promise<void>;
+  /**
+   * Reads a chapter's notes and marks. `lead` says it is the chapter being read, whose notes
+   * the panel lists; other panes' chapters are only kept in `places`.
+   */
+  loadChapter: (location: Location, lead?: boolean) => Promise<void>;
   loadAll: (filter?: string) => Promise<void>;
   loadProgress: () => Promise<void>;
   /** Marks a chapter as read, or as not read again. */
@@ -94,6 +102,7 @@ export const notesInitialState = {
   panelOpen: false,
   view: "chapter",
   chapter: null,
+  places: {},
   all: { filter: "", notes: [], loaded: false },
   progress: { read: [], favourites: [], loaded: false },
   editing: null,
@@ -105,6 +114,34 @@ export const notesInitialState = {
 export const SAVE_PAUSE = 500;
 
 const placeKey = (location: Location) => `${location.book} ${location.chapter}`;
+/** How many chapters' notes are kept for the panes besides the one being read. */
+const KEPT_PLACES = 8;
+
+/** `places` with `data` put in, the oldest let go once there are too many. */
+function keepPlace(
+  places: Record<string, ChapterData>,
+  data: ChapterData,
+): Record<string, ChapterData> {
+  const next = { ...places };
+  delete next[data.place];
+  next[data.place] = data;
+  const keys = Object.keys(next);
+  for (const key of keys.slice(0, Math.max(0, keys.length - KEPT_PLACES))) delete next[key];
+  return next;
+}
+
+/** Changes the data of chapter `key` wherever it is kept. */
+function changePlace(
+  state: { chapter: ChapterData | null; places: Record<string, ChapterData> },
+  key: string,
+  change: (data: ChapterData) => ChapterData,
+): { chapter?: ChapterData; places?: Record<string, ChapterData> } {
+  const out: { chapter?: ChapterData; places?: Record<string, ChapterData> } = {};
+  if (state.chapter?.place === key) out.chapter = change(state.chapter);
+  const kept = state.places[key];
+  if (kept !== undefined) out.places = { ...state.places, [key]: change(kept) };
+  return out;
+}
 const isEmpty = (draft: NoteDraft) => draft.body.trim() === "" && (draft.title ?? "").trim() === "";
 
 let latestChapter = 0;
@@ -159,13 +196,15 @@ export const useNotes = create<NotesState>()((set, get) => {
 
   /** Reads the lists again after a change. */
   const refresh = async () => {
-    const { chapter, all, panelOpen, view } = get();
-    if (chapter !== null) {
-      const [book, number] = chapter.place.split(" ");
-      if (book !== undefined && number !== undefined) {
-        await get().loadChapter({ book, chapter: Number(number) });
-      }
-    }
+    const { chapter, places, all, panelOpen, view } = get();
+    const others = Object.keys(places).filter((key) => key !== chapter?.place);
+    const reads = [chapter?.place, ...others].map((key, index) => {
+      if (key === undefined) return Promise.resolve();
+      const [book, number] = key.split(" ");
+      if (book === undefined || number === undefined) return Promise.resolve();
+      return get().loadChapter({ book, chapter: Number(number) }, index === 0);
+    });
+    await Promise.all(reads);
     if (all.loaded || (panelOpen && view === "all")) await get().loadAll(all.filter);
     if (get().progress.loaded) await get().loadProgress();
   };
@@ -173,34 +212,36 @@ export const useNotes = create<NotesState>()((set, get) => {
   /** Changes the open chapter's marks on screen at once; the notebook catches up. */
   const markChapter = (location: Location, change: (marks: ChapterMarks) => ChapterMarks) =>
     set((state) =>
-      state.chapter?.place === placeKey(location)
-        ? { chapter: { ...state.chapter, marks: change(state.chapter.marks) } }
-        : {},
+      changePlace(state, placeKey(location), (data) => ({ ...data, marks: change(data.marks) })),
     );
 
   return {
     ...notesInitialState,
-    panelOpen: recall<boolean>("notes-panel") === true,
+    // On a computer the notes open beside the text until the reader closes them; on a phone
+    // they are a drawer, closed until asked for.
+    panelOpen: recall<boolean>("notes-panel") ?? !isCompact(),
 
     reload: () => refresh(),
 
-    async loadChapter(location) {
-      const request = ++latestChapter;
+    async loadChapter(location, lead = true) {
+      const request = lead ? ++latestChapter : latestChapter;
       try {
         const found = await api.chapterNotes(location.book, location.chapter);
-        if (request !== latestChapter) return;
         const highlights: Record<number, Colour> = {};
         for (const { verse, colour } of found.highlights) highlights[verse] = colour;
-        set({
-          chapter: {
-            place: placeKey(location),
-            notes: found.notes,
-            highlights,
-            marks: found.marks,
-          },
-        });
+        const data: ChapterData = {
+          place: placeKey(location),
+          notes: found.notes,
+          highlights,
+          marks: found.marks,
+        };
+        const current = lead && request === latestChapter;
+        set((state) => ({
+          places: keepPlace(state.places, data),
+          ...(current ? { chapter: data } : {}),
+        }));
       } catch (error) {
-        if (request === latestChapter) {
+        if (lead && request === latestChapter) {
           set({ chapter: null, problem: api.errorMessage(error) });
         }
       }
@@ -272,15 +313,16 @@ export const useNotes = create<NotesState>()((set, get) => {
     async highlight(location, from, to, colour) {
       const key = placeKey(location);
       // Shown at once; the notebook catches up.
-      set((state) => {
-        if (state.chapter?.place !== key) return {};
-        const highlights = { ...state.chapter.highlights };
-        for (let verse = Math.min(from, to); verse <= Math.max(from, to); verse++) {
-          if (colour === null) delete highlights[verse];
-          else highlights[verse] = colour;
-        }
-        return { chapter: { ...state.chapter, highlights } };
-      });
+      set((state) =>
+        changePlace(state, key, (data) => {
+          const highlights = { ...data.highlights };
+          for (let verse = Math.min(from, to); verse <= Math.max(from, to); verse++) {
+            if (colour === null) delete highlights[verse];
+            else highlights[verse] = colour;
+          }
+          return { ...data, highlights };
+        }),
+      );
       try {
         await api.setHighlight(location.book, location.chapter, from, to, colour);
         wrote();

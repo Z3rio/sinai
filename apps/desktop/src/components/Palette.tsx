@@ -1,4 +1,11 @@
-import { ArrowDown, ArrowUp, CornerDownLeft, Search, TextSearch } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Command as CommandIcon,
+  CornerDownLeft,
+  Search,
+  TextSearch,
+} from "lucide-react";
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { errorMessage, search } from "../api";
 import { jump } from "../jump";
@@ -7,6 +14,8 @@ import { verseCount } from "../numbers";
 import { sectionOf } from "../sections";
 import { useReader } from "../store";
 import type { Book, Location } from "../types";
+import { type Command, findCommands, type Keys } from "../workspace/registry";
+import { APPLE } from "./Shortcut";
 
 type Row =
   | {
@@ -18,7 +27,19 @@ type Row =
       /** Why the row is offered when nothing has been typed. */
       hint?: string;
     }
+  | { kind: "command"; command: Command }
   | { kind: "search"; query: string };
+
+/** A command's keys, written the way the platform writes them. */
+function keysOf(keys: Keys): string[] {
+  const key = keys.key.length === 1 ? keys.key.toUpperCase() : keys.key;
+  return [
+    ...(keys.mod ? [APPLE ? "⌘" : "Ctrl"] : []),
+    ...(keys.shift ? [APPLE ? "⇧" : "Shift"] : []),
+    ...(keys.alt ? [APPLE ? "⌥" : "Alt"] : []),
+    key,
+  ];
+}
 
 /** How long typing must pause before the palette counts the verses a search would find. */
 const COUNT_DELAY = 120;
@@ -59,7 +80,13 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
         kind: "place",
         ...target,
       }));
-      return searchable ? [...places, { kind: "search", query: words }] : places;
+      // What the app can do, by its name: "open beside", "compare", "notes".
+      const commands: Row[] = searchable
+        ? findCommands(words, 3)
+            .filter((command) => command.id !== "palette")
+            .map((command) => ({ kind: "command", command }))
+        : [];
+      return searchable ? [...places, ...commands, { kind: "search", query: words }] : places;
     }
     // Before anything is typed, offer the places next to where the reader is.
     const { previous, next } = neighbours(books, here);
@@ -105,6 +132,7 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
     if (row === undefined) return;
     close();
     if (row.kind === "search") openSearch(row.query);
+    else if (row.kind === "command") row.command.run();
     else void goTo({ book: row.book.code, chapter: row.chapter, verse: row.verse, to: row.to });
   };
 
@@ -212,6 +240,44 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
                             ? "No verses"
                             : verseCount(total)}
                     </span>
+                  </div>
+                );
+              }
+              if (row.kind === "command") {
+                const Icon = row.command.icon ?? CommandIcon;
+                return (
+                  // biome-ignore lint/a11y/useKeyWithClickEvents: the text field handles the keys
+                  <div
+                    key={row.command.id}
+                    id={`palette-row-${index}`}
+                    role="option"
+                    aria-selected={index === active}
+                    tabIndex={-1}
+                    onPointerMove={() => setActive(index)}
+                    onClick={() => choose(row)}
+                    className={`flex h-10 items-center gap-3 rounded-lg px-2.5 text-[13.5px] ${
+                      index === active ? "bg-hover text-ink" : "text-muted"
+                    }`}
+                  >
+                    <Icon
+                      size={15}
+                      strokeWidth={1.9}
+                      aria-hidden="true"
+                      className="-mx-[3px] flex-none text-faint"
+                    />
+                    <span className="truncate text-ink">{row.command.title}</span>
+                    {row.command.keys === undefined ? null : (
+                      <span
+                        className="ml-auto flex flex-none items-center gap-0.5"
+                        aria-hidden="true"
+                      >
+                        {keysOf(row.command.keys).map((key) => (
+                          <kbd key={key} className="kbd">
+                            {key}
+                          </kbd>
+                        ))}
+                      </span>
+                    )}
                   </div>
                 );
               }

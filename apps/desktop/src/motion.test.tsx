@@ -8,6 +8,7 @@ import { notesInitialState, useNotes } from "./notes";
 import { initialState, useReader } from "./store";
 import { syncInitialState, useSync } from "./sync";
 import type { Book, Chapter, ModuleInfo } from "./types";
+import { useWorkspace, workspaceInitialState } from "./workspace/store";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
@@ -95,6 +96,7 @@ beforeEach(() => {
     .getState()
     .set({ theme: "system", look: "inset", layout: "verses", width: "medium" });
   localStorage.clear();
+  useWorkspace.setState(workspaceInitialState());
   useReader.setState({ ...initialState, page: { kind: "text" } });
   useNotes.setState(notesInitialState);
   useSync.setState(syncInitialState);

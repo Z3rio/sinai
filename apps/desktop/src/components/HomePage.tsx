@@ -1,5 +1,5 @@
 import { ArrowRight, NotebookPen, Star } from "lucide-react";
-import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { excerptKey, useExcerpts } from "../excerpts";
 import { useKeyboardScroll } from "../motion";
 import { bookName, neighbours } from "../navigation";
@@ -7,9 +7,11 @@ import { useNotes } from "../notes";
 import { type FavouritePassage, favouritePassages, localDate, progressOf } from "../progress";
 import { type Section, sectionOf } from "../sections";
 import { useReader } from "../store";
-import type { Book, Location, ModuleInfo, Note } from "../types";
+import type { Book, Location, ModuleInfo, Note, Place } from "../types";
+import { useIsLead, usePane, useView } from "../workspace/pane";
 import { passageName, when } from "./NotesPanel";
 import { PageBar } from "./PageBar";
+import { PaneRoot } from "./PaneRoot";
 
 /** How many favourites and notes the home screen shows before "show all". */
 const SHOWN = 5;
@@ -35,7 +37,20 @@ function greeting(now: number) {
 }
 
 /** Where the app opens: the way back into the text, and what the reader has done with it. */
-export function HomePage({ info, books }: { info: ModuleInfo; books: readonly Book[] }) {
+export function HomePage({
+  info,
+  books,
+  strip,
+}: {
+  info: ModuleInfo;
+  books: readonly Book[];
+  /** In the workspace: the pane's tab strip, in place of the page's own bar. */
+  strip?: ReactNode;
+}) {
+  const pane = usePane();
+  const lead = useIsLead();
+  const leading = useRef(lead);
+  leading.current = lead;
   const record = useNotes((state) => state.progress);
   const loadProgress = useNotes((state) => state.loadProgress);
   const notes = useNotes((state) => state.all);
@@ -43,7 +58,7 @@ export function HomePage({ info, books }: { info: ModuleInfo; books: readonly Bo
   const [now] = useState(() => Date.now());
   const [scrolled, setScrolled] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
-  useKeyboardScroll(scroller);
+  useKeyboardScroll(scroller, leading);
 
   useEffect(() => {
     void loadProgress();
@@ -54,10 +69,12 @@ export function HomePage({ info, books }: { info: ModuleInfo; books: readonly Bo
   const favourites = useMemo(() => favouritePassages(record.favourites), [record.favourites]);
 
   return (
-    <main className="pane" data-scrolled={scrolled}>
-      <PageBar info={info}>
-        <span className="font-medium text-ink">Home</span>
-      </PageBar>
+    <PaneRoot docked={pane.docked} lead={lead} label="Home" className="pane" scrolled={scrolled}>
+      {strip ?? (
+        <PageBar info={info}>
+          <span className="font-medium text-ink">Home</span>
+        </PageBar>
+      )}
       <div className="glow" aria-hidden="true" />
       <div
         ref={scroller}
@@ -137,7 +154,7 @@ export function HomePage({ info, books }: { info: ModuleInfo; books: readonly Bo
           </div>
         </div>
       </div>
-    </main>
+    </PaneRoot>
   );
 }
 
@@ -162,8 +179,8 @@ function ContinueCard({
   books: readonly Book[];
   read: readonly { book: string; chapter: number }[];
 }) {
-  const reading = useReader((state) => state.reading);
-  const goTo = useReader((state) => state.goTo);
+  const reading = useView("reading");
+  const goTo = usePaneGoTo();
   const stopped = reading.location;
   const done = read.some(
     (entry) => entry.book === stopped.book && entry.chapter === stopped.chapter,
@@ -237,7 +254,7 @@ export function FavouriteList({
   title?: string;
   empty?: string | null;
 }) {
-  const goTo = useReader((state) => state.goTo);
+  const goTo = usePaneGoTo();
   const [all, setAll] = useState(false);
   const shown = all ? passages : passages.slice(0, SHOWN);
   const texts = useExcerpts(shown, info.id);
@@ -303,6 +320,12 @@ export function FavouriteList({
       ) : null}
     </section>
   );
+}
+
+/** Goes to a place in the pane this is in. */
+export function usePaneGoTo(): (place: Place) => Promise<void> {
+  const { id } = usePane();
+  return (place) => useReader.getState().goTo(place, true, id);
 }
 
 /** Opens a note where it belongs: beside its verses, or in the list of all notes. */

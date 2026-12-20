@@ -48,13 +48,18 @@ export function useReadAloud(
   scroller: RefObject<HTMLElement | null>,
   verse: number | null,
   start: () => void,
+  /** Whether this text answers the shortcut: with panes side by side, only the one being read. */
+  active = true,
 ) {
   useEffect(() => watchVoices(), []);
 
   const starter = useRef(start);
   starter.current = start;
+  const answers = useRef(active);
+  answers.current = active;
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (!answers.current) return;
       if (!commandKey(event) || !event.shiftKey || event.altKey) return;
       if (event.key.toLowerCase() !== "u") return;
       const speech = useSpeech.getState();
