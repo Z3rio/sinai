@@ -131,14 +131,16 @@ export function useVerseSelection(page: RefObject<HTMLElement | null>, place: st
     let bottom = Number.NEGATIVE_INFINITY;
     let left = Number.POSITIVE_INFINITY;
     let right = Number.NEGATIVE_INFINITY;
-    for (const element of box.querySelectorAll("[data-v]")) {
-      const verse = Number(element.getAttribute("data-v"));
-      if (verse < selection.from || verse > selection.to) continue;
-      const rect = element.getBoundingClientRect();
-      top = Math.min(top, rect.top);
-      bottom = Math.max(bottom, rect.bottom);
-      left = Math.min(left, rect.left);
-      right = Math.max(right, rect.right);
+    // Only the selected verses are looked up: this runs on every scroll, and a long chapter has
+    // thousands of verse elements. A verse may be in more than one piece (paragraphs, poetry).
+    for (let verse = selection.from; verse <= selection.to; verse += 1) {
+      for (const element of box.querySelectorAll(`[data-v="${verse}"]`)) {
+        const rect = element.getBoundingClientRect();
+        top = Math.min(top, rect.top);
+        bottom = Math.max(bottom, rect.bottom);
+        left = Math.min(left, rect.left);
+        right = Math.max(right, rect.right);
+      }
     }
     return Number.isFinite(top) ? new DOMRect(left, top, right - left, bottom - top) : null;
   }, [page, selection]);

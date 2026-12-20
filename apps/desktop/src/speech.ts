@@ -80,7 +80,9 @@ function rank(voice: VoiceLike, locales: readonly string[]): number {
   if (voice.default) score += 4;
   if (locales.some((locale) => tag(locale) === tag(voice.lang))) score += 2;
   const id = `${voice.voiceURI} ${voice.name}`.toLowerCase();
-  if (/premium|enhanced/.test(id)) score += 1;
+  // Apple's Premium and Enhanced voices sound like a person reading; the default one does not.
+  if (id.includes("premium")) score += 10;
+  else if (id.includes("enhanced")) score += 8;
   if (id.includes("eloquence")) score -= 3;
   return score;
 }
