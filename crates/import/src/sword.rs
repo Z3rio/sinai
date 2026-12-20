@@ -154,7 +154,8 @@ struct Conf {
     data: std::path::PathBuf,
 }
 
-fn read_conf(root: &Path) -> Result<Conf, Error> {
+/// The text of the module's `.conf` file, and the file's name.
+fn conf_text(root: &Path) -> Result<(String, String), Error> {
     let folder = root.join("mods.d");
     let entries = std::fs::read_dir(&folder).map_err(|source| Error::Read {
         path: folder.clone(),
@@ -171,12 +172,27 @@ fn read_conf(root: &Path) -> Result<Conf, Error> {
         path: conf.clone(),
         source,
     })?;
-    let text = String::from_utf8_lossy(&text);
-    let value = |key: &str| {
-        text.lines()
-            .find_map(|line| line.strip_prefix(key)?.strip_prefix('='))
-            .map(str::trim)
-    };
+    let name = conf
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    Ok((name, String::from_utf8_lossy(&text).into_owned()))
+}
+
+/// The value of `key` in a `.conf` file's text.
+fn conf_value<'a>(text: &'a str, key: &str) -> Option<&'a str> {
+    text.lines()
+        .find_map(|line| line.strip_prefix(key)?.strip_prefix('='))
+        .map(str::trim)
+}
+
+fn read_conf(root: &Path) -> Result<Conf, Error> {
+    let (name, text) = conf_text(root)?;
+    let value = |key: &str| conf_value(&text, key);
+    // A locked module's text is enciphered; with or without the key, it cannot be read here.
+    if value("CipherKey").is_some() {
+        return Err(Error::Locked(name));
+    }
     let expect = |key: &str, wanted: &str| match value(key) {
         Some(found) if found.eq_ignore_ascii_case(wanted) => Ok(()),
         found => Err(Error::Unsupported(format!(
@@ -188,12 +204,65 @@ fn read_conf(root: &Path) -> Result<Conf, Error> {
     expect("SourceType", "OSIS")?;
     if value("CompressType").is_some_and(|found| !found.eq_ignore_ascii_case("ZIP")) {
         return Err(Error::Unsupported(
-            "only zip-compressed modules can be read".into(),
+            "only zip-compressed modules can be read so far".into(),
         ));
     }
     let data = value("DataPath").ok_or_else(|| Error::Damaged("no DataPath".into()))?;
     Ok(Conf {
         data: root.join(data.trim_start_matches("./")),
+    })
+}
+
+/// What a SWORD module's `.conf` file says about the Bible.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Details {
+    /// The module's name, such as `Swe1917`: the `[Name]` that opens the file.
+    pub module: String,
+    /// `Description`, else the module's name.
+    pub name: String,
+    /// `Abbreviation`, else the module's name.
+    pub abbreviation: String,
+    /// `Lang`, which SWORD takes to be English when it is missing.
+    pub language: String,
+    /// `DistributionLicense`, else "Unknown".
+    pub license: String,
+}
+
+impl Details {
+    /// The module's description, from what the `.conf` file says.
+    pub fn info(&self) -> bible_core::module::ModuleInfo {
+        bible_core::module::ModuleInfo {
+            id: crate::identifier(&self.abbreviation),
+            name: self.name.clone(),
+            abbreviation: self.abbreviation.clone(),
+            language: self.language.clone(),
+            license: self.license.clone(),
+            source: Some(format!("SWORD module {}", self.module)),
+        }
+    }
+}
+
+/// Reads what the `.conf` file of the module unpacked at `root` says about it.
+pub fn read_details(root: &Path) -> Result<Details, Error> {
+    let (file, text) = conf_text(root)?;
+    let module = text
+        .lines()
+        .find_map(|line| line.trim().strip_prefix('[')?.strip_suffix(']'))
+        .map_or_else(
+            || file.trim_end_matches(".conf").to_owned(),
+            |name| name.trim().to_owned(),
+        );
+    let stated = |key: &str| {
+        conf_value(&text, key)
+            .filter(|value| !value.is_empty())
+            .map(str::to_owned)
+    };
+    Ok(Details {
+        name: stated("Description").unwrap_or_else(|| module.clone()),
+        abbreviation: stated("Abbreviation").unwrap_or_else(|| module.clone()),
+        language: stated("Lang").unwrap_or_else(|| "en".to_owned()),
+        license: stated("DistributionLicense").unwrap_or_else(|| "Unknown".to_owned()),
+        module,
     })
 }
 
@@ -920,6 +989,35 @@ mod tests {
                 "\\c 3\n\\p\n\\v 1 Ormen var listigare.\n",
             ))
         );
+    }
+
+    fn module_with_conf(conf: &str) -> tempfile::TempDir {
+        let dir = tempfile::TempDir::new().unwrap();
+        std::fs::create_dir_all(dir.path().join("mods.d")).unwrap();
+        std::fs::write(dir.path().join("mods.d").join("kjva.conf"), conf).unwrap();
+        dir
+    }
+
+    #[test]
+    fn details_come_from_the_conf_file() {
+        let dir = module_with_conf(
+            "[KJVA]\nDataPath=./modules/texts/ztext/kjva/\nModDrv=zText\nDescription=King James Version with Apocrypha\nLang=en\nDistributionLicense=Public Domain\n",
+        );
+        let details = read_details(dir.path()).unwrap();
+        assert_eq!(details.module, "KJVA");
+        assert_eq!(details.name, "King James Version with Apocrypha");
+        assert_eq!(details.abbreviation, "KJVA");
+        let info = details.info();
+        assert_eq!((info.id.as_str(), info.language.as_str()), ("kjva", "en"));
+        assert_eq!(info.license, "Public Domain");
+    }
+
+    #[test]
+    fn a_locked_module_is_refused() {
+        let dir = module_with_conf(
+            "[NIV]\nDataPath=./modules/texts/ztext/niv/\nModDrv=zText\nSourceType=OSIS\nCipherKey=\n",
+        );
+        assert!(matches!(read_books(dir.path()), Err(Error::Locked(name)) if name == "kjva.conf"));
     }
 
     #[test]

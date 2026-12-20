@@ -1,11 +1,13 @@
 import { create } from "zustand";
 import {
+  addBible,
   chooseModule,
   errorMessage,
   getChapter,
   listBooks,
   listModules,
   moduleInfo,
+  removeBible,
   search,
 } from "./api";
 import { isCompact } from "./compact";
@@ -67,6 +69,13 @@ interface ReaderState {
   start: () => Promise<void>;
   /** Switches to another translation, staying at the same place where it has that place. */
   chooseTranslation: (id: string) => Promise<void>;
+  /**
+   * Adds a Bible from the file at `path` and switches to it. Rejects with a plain message when
+   * the file cannot be added; the library is left as it was.
+   */
+  addTranslation: (path: string) => Promise<void>;
+  /** Removes a Bible the reader added, switching to another first if it is being read. */
+  removeTranslation: (id: string) => Promise<void>;
   /**
    * Opens a chapter. With a verse, also brings it into view, without reloading if it is open.
    * With `show` false the chapter is made ready behind the page being shown, which stays.
@@ -169,6 +178,29 @@ export const useReader = create<ReaderState>()((set, get) => ({
     if (sidebarView === "search" && current.query.trim() !== "") {
       await get().runSearch(current.query);
     }
+  },
+
+  async addTranslation(path) {
+    const added = await addBible(path);
+    const modules = await listModules();
+    const { library } = get();
+    if (library.status !== "ready") return;
+    set({ library: { ...library, modules } });
+    await get().chooseTranslation(added.id);
+  },
+
+  async removeTranslation(id) {
+    const { library } = get();
+    if (library.status !== "ready") return;
+    if (library.info.id === id) {
+      const other = library.modules.find((module) => module.id !== id);
+      if (other === undefined) return;
+      await get().chooseTranslation(other.id);
+    }
+    await removeBible(id);
+    const modules = await listModules();
+    const now = get().library;
+    if (now.status === "ready") set({ library: { ...now, modules } });
   },
 
   async goTo(place, show = true) {

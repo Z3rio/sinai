@@ -23,6 +23,31 @@ export function listModules(): Promise<ModuleInfo[]> {
   return invoke<ModuleInfo[]>("list_modules");
 }
 
+/**
+ * Whether Bibles can be added from a file here. They can on the desktop; on a phone or tablet
+ * a file picker is awkward, and the app does not offer it (nor has the command).
+ */
+export function canAddBibles(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const agent = navigator.userAgent;
+  if (/iPhone|iPad|iPod|Android/.test(agent)) return false;
+  // An iPad presents itself as a Mac; a Mac has no touch screen.
+  return !(/Macintosh/.test(agent) && navigator.maxTouchPoints > 1);
+}
+
+/**
+ * Imports a Bible from a file (an e-Sword `.bblx` or `.bbli`, or a SWORD module's `.zip`) into
+ * the app, and returns it. It is listed from then on, but not yet chosen.
+ */
+export function addBible(path: string): Promise<ModuleInfo> {
+  return invoke<ModuleInfo>("add_bible", { path });
+}
+
+/** Removes a Bible the reader added. The one being read cannot be removed. */
+export function removeBible(id: string): Promise<void> {
+  return invoke<void>("remove_bible", { id });
+}
+
 /** Makes another translation the one being read. */
 export function chooseModule(id: string): Promise<ModuleInfo> {
   return invoke<ModuleInfo>("use_module", { id });

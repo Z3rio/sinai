@@ -104,11 +104,41 @@ network requests at all.
 The sliders button at the top right sets how the text is laid out (verse by verse or in
 paragraphs), how wide it may run, the theme and the window style.
 
+### Adding a Bible
+
+On the desktop, the translation menu in the top bar has **Add a Bible…**. It takes:
+
+- an **e-Sword** Bible: a `.bblx` file (e-Sword 9 and later) or a `.bbli` file made with e-Sword's
+  tools;
+- a **SWORD** Bible module from CrossWire, as the `.zip` it is downloaded in.
+
+The Bible is turned into a module in the `modules` folder next to `notes.sqlite` (the file you
+chose is left as it was), appears in the menu at once, and is searched like the others. A Bible
+you added can be removed again from the menu.
+
+What comes across: the text, the words the translators added (italics), the words of Jesus,
+Strong's numbers, paragraphs, and an e-Sword 11 file's footnotes and headings. Book names are
+English, as e-Sword files carry none. e-Sword's own Bibles are locked (encrypted) so that other
+programs cannot read them; such a file is refused with a message saying so. Of SWORD modules,
+those stored as `zText` in OSIS can be read so far. On the iPhone a file picker is awkward, so
+there is no **Add a Bible…** there.
+
+The `bible` command does the same, for building modules by hand:
+
+```sh
+bible build-module --esword kjv+.bblx --out kjvplus.sqlite --license "Public Domain"
+```
+
+The id, name, abbreviation and language come from the file unless given (`--id`, `--name`,
+`--abbreviation`, `--language`); `--book-names` takes a file of `CODE<tab>Name` lines.
+`--sword <folder>` takes an unpacked SWORD module and `--usfm <folder>` a folder of USFM files;
+those need every flag.
+
 ## How it is put together
 
 ```
 crates/core     Rust. Module files, the content model, the canon. Knows nothing about any UI.
-crates/import   Rust. Turns Bible texts in other formats (USFM so far) into module files.
+crates/import   Rust. Turns Bible texts in other formats (USFM, SWORD, e-Sword) into modules.
 crates/cli      Rust. The `bible` command: build, inspect and search modules.
 apps/desktop    The desktop app: Tauri 2 shell (Rust) and a React + TypeScript interface.
 apps/sync       The sync server: stores sealed notes it cannot read. Runs on Vercel.
@@ -133,8 +163,9 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
 6. **iPhone**, built from the same code with Tauri (under way; the Mac comes with it). How to
    build it: [docs/apple.md](docs/apple.md).
 7. **Parallel translations**, a **module catalogue and importers** (including e-Sword Bibles).
-   Done so far: a second bundled translation, Swedish 1917, a switcher in the top bar, and an
-   importer for CrossWire's SWORD Bible modules.
+   Done so far: a second bundled translation, Swedish 1917, a switcher in the top bar,
+   importers for CrossWire's SWORD Bible modules and for e-Sword Bibles, and adding a Bible
+   from a file in the app.
 8. **Study panel**: cross-references, Strong's numbers with a lexicon, a commentary pane.
 9. **Android**, then **web**.
 
