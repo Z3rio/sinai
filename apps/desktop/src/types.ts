@@ -266,6 +266,18 @@ export interface MapPoint {
   site?: string;
 }
 
+/** A place as the map of the Bible lands draws it (`bible_core::study::MapPlace`). */
+export interface MapPlace {
+  id: string;
+  name: string;
+  longitude: number;
+  latitude: number;
+  /** In how many verses it is named: the map writes the most named first. */
+  verses: number;
+  /** Its own site is not known; the point is a place it is near. */
+  near: boolean;
+}
+
 export interface Relative {
   relation: Relation;
   id: string;

@@ -623,6 +623,24 @@ the accent on hover or when open.
   place a dot of the accent in a ring of the surface and a soft halo. No modern borders, labels
   or tiles; strokes stay one pixel at any size. It takes the section's colour like everything
   else, and works in light and dark because it is drawn from the same tokens.
+- **Map pane** (`styles/map.css`): the card's map grown to a page of its own. Unlike notes and
+  search it is a page, as a text is: a card with the pane shadow in Inset, flat in Edge, with a
+  hairline under its tab strip. The same sea, land, lakes and rivers fill it edge to edge. Every
+  place is a 2.5px dot of ink at 45% over the land, ringed in the land's colour; a place shown
+  at a neighbour's point is an open ring. The chapter's places are the card's mark: a 4.5px
+  accent dot with a 10px halo; the place whose card is open gets a 2px accent ring, the one
+  pointed at an ink dot. Dots and strokes keep their size at any zoom. Names are in the serif,
+  12px muted, the chapter's and the pointed-at 13.5px at 560 in ink, on a 3px halo of the land's
+  colour; they are written by importance where they do not collide, so the map is never a pile
+  of names and fills in as it is zoomed. Floating over it, on `--raised` with a `--line-strong`
+  hairline, 10px radius and the pop shadow, 12px in from the edges: at the top left the list
+  "Places in John 11" (11.5px semibold muted, then 28px rows of the name in the serif at 14.5px
+  after a 7px accent dot with its halo), or "John 3 names no place on the map." in faint; a
+  pressed place's card takes its place, at most 330px wide; at the bottom right a column of
+  three icon buttons (zoom in, zoom out, a hairline, show the chapter's places). The map is a
+  grab hand, a pointer over a place, grabbing while dragged; focused, it carries a 2px accent
+  ring inside its edge. It moves by itself only to bring a new chapter's places into sight, in
+  650ms on the app's ease (drawing back on a long way); under reduced motion it jumps.
 - **Chapter list** (for a translation without Strong's numbers): the chapter's names in the
   serif, one row each, with "Person, verses 16, 18" faint on the right; a row opens its card
   in place, inset on the raised surface.

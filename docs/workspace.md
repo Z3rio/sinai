@@ -61,6 +61,23 @@ numbers whatever the translation. Swedish 1917 numbers about a hundred chapters 
 (most psalms with a title count it as verse 1; Job 38–41, Daniel 3–4 and a few others shift),
 so there the marked entry can be a verse or two out until a versification mapping exists.
 
+**The map** (`kind: "map"`, one at a time, the command "Show the map") is a map of the Bible
+lands as a pane of its own: `MapPane` in `apps/desktop/src/components/MapPane.tsx`, with its
+arithmetic in `apps/desktop/src/map.ts`. It draws the shapes of `content/bible-lands.json` (the
+same as a card's small map, 10–55°E and 20–45°N) and every place with a point, from the command
+`places_on_map` (`Study::places_on_map`: id, name, point, how many verses name it, and whether
+the point is a neighbour's). It follows the chapter being read through `chapter_names`: those
+places are marked and listed over the map, and when a new chapter's places are not all in
+sight the map moves to them, across at the same zoom if they fit, out just far enough if they
+do not, never in; on a long way it draws back halfway so both ends show. It opens on the land
+of Israel. Dragging pans, the wheel, a pinch, the buttons, `+` and `−` zoom (the closest is
+about a thousand pixels to a degree; the farthest has the whole cut filling the pane); with
+the map focused the arrow keys pan and `0` frames the chapter. Names are written by importance
+(the place picked or pointed at, the chapter's, then the most named) wherever they do not run
+into one already written, so the closer in, the more names. A place pressed opens its card
+(`PeoplePlacesCard`, without its own small map) over the map, and a verse in it goes there.
+While its tab is hidden the map draws nothing and keeps where it was.
+
 ## Built from parts
 
 Each feature registers what it adds in one place: a **kind of pane**, a **command** (for the

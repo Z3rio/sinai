@@ -115,6 +115,17 @@
   display: none;
 }
 
+/* The map is a page of its own, as a text is: a card on the ground in Inset, flat in Edge. */
+:root[data-look] .shell[data-workspace] .pane-slot > .pane-plain[data-kind="map"] {
+  background: var(--pane);
+}
+
+:root[data-look="inset"] .shell[data-workspace] .pane-slot > .pane-plain[data-kind="map"] {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow-pane);
+}
+
 .pane-body {
   display: flex;
   flex: 1;

@@ -7,6 +7,7 @@ import "./styles/pages.css";
 import "./styles/commentary.css";
 import "./styles/window.css";
 import "./styles/workspace.css";
+import "./styles/map.css";
 // Last: a phone or narrow window overrides the rest.
 import "./styles/compact.css";
 import { StrictMode } from "react";

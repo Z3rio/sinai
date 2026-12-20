@@ -3,13 +3,19 @@ import { useEffect, useState } from "react";
 import { personOrPlace } from "../api";
 import { RELATIONS } from "../people";
 import { useReader } from "../store";
-import type { PersonOrPlace, VerseRef } from "../types";
+import type { MapPoint, PersonOrPlace, VerseRef } from "../types";
 import { BibleMap } from "./BibleMap";
 
 type Loaded =
   | { status: "loading"; id: string }
   | { status: "ready"; id: string; found: PersonOrPlace }
   | { status: "error"; id: string };
+
+/** Where a place is today, or that its site is not known, when there is more to say than its name. */
+function whereToday(point: MapPoint): string | null {
+  if (point.near !== undefined) return `Its site is not known; shown at ${point.near}, nearby.`;
+  return point.site === undefined ? null : `Today: ${point.site}`;
+}
 
 /** `Genesis 30:24`, with the book's name in the translation being read where it is known. */
 function useReferenceLabel(): (at: VerseRef) => string {
@@ -31,11 +37,14 @@ export function PeoplePlacesCard({
   id,
   onGo,
   onClose,
+  map = true,
 }: {
   id: string;
   /** A verse was picked to go to. */
   onGo: (at: VerseRef) => void;
   onClose?: () => void;
+  /** Whether to draw the small map of a place: not on the map pane, which is one. */
+  map?: boolean;
 }) {
   const [trail, setTrail] = useState<string[]>([id]);
   const [loaded, setLoaded] = useState<Loaded>({ status: "loading", id });
@@ -120,17 +129,15 @@ export function PeoplePlacesCard({
         </p>
       )}
 
-      {point === null ? null : (
+      {point === null ? null : map ? (
         <figure className="name-card-figure">
           <BibleMap longitude={point.longitude} latitude={point.latitude} label={found.name} />
-          {point.near === undefined && point.site === undefined ? null : (
-            <figcaption className="name-card-caption">
-              {point.near === undefined
-                ? `Today: ${point.site}`
-                : `Its site is not known; shown at ${point.near}, nearby.`}
-            </figcaption>
+          {whereToday(point) === null ? null : (
+            <figcaption className="name-card-caption">{whereToday(point)}</figcaption>
           )}
         </figure>
+      ) : whereToday(point) === null ? null : (
+        <p className="name-card-caption">{whereToday(point)}</p>
       )}
 
       {found.description === null ? null : (

@@ -1,0 +1,236 @@
+/*
+ * The map of the Bible lands, as a pane (components/MapPane.tsx). Drawn from the same tokens as
+ * the small map in a name's card (reading.css): the sea and the rivers a wash of the section's
+ * colour, the land the raised surface with a hairline coast, no modern borders. Every place is a
+ * small dot in a quiet ink; the places the chapter being read names wear the accent. Strokes and
+ * dots keep their size on the screen at any zoom.
+ */
+
+.map-pane {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+}
+
+.map-surface {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: color-mix(in oklch, var(--accent) 13%, var(--raised));
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+
+/* The map fills its pane, so its focus ring is drawn inside the edge. */
+.map-surface:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.map-surface[data-over] {
+  cursor: pointer;
+}
+
+.map-surface[data-dragging] {
+  cursor: grabbing;
+}
+
+.map-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.map-sea {
+  fill: color-mix(in oklch, var(--accent) 13%, var(--raised));
+}
+
+.map-land {
+  fill: var(--raised);
+  stroke: color-mix(in oklch, var(--accent) 30%, var(--line-strong));
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.map-water {
+  fill: color-mix(in oklch, var(--accent) 13%, var(--raised));
+  stroke: color-mix(in oklch, var(--accent) 30%, var(--line-strong));
+  stroke-width: 0.75px;
+  vector-effect: non-scaling-stroke;
+}
+
+.map-river {
+  fill: none;
+  stroke: color-mix(in oklch, var(--accent) 40%, var(--raised));
+  stroke-width: 1.25px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Every place: a small dot of quiet ink, ringed in the land's colour so neighbours stay apart. */
+.map-dot {
+  fill: color-mix(in oklch, var(--ink) 45%, var(--raised));
+  stroke: var(--raised);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* A place shown at a neighbour's point, its own site not known: an open ring. */
+.map-dot[data-near] {
+  fill: var(--raised);
+  stroke: color-mix(in oklch, var(--ink) 45%, var(--raised));
+}
+
+.map-dot-over {
+  fill: var(--ink);
+  stroke: var(--raised);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The chapter's places, as the card's map marks its one place. */
+.map-halo {
+  fill: color-mix(in oklch, var(--accent) 22%, transparent);
+}
+
+.map-dot-marked {
+  fill: var(--accent);
+  stroke: var(--raised);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The place whose card is open. */
+.map-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Names are the text's own, so they are in the serif, on a halo of the land's colour. */
+.map-label {
+  font-family: var(--font-serif);
+  font-size: 12px;
+  font-variation-settings: "opsz" 12;
+  fill: var(--muted);
+  stroke: color-mix(in oklch, var(--raised) 85%, transparent);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  pointer-events: none;
+}
+
+.map-label[data-strong] {
+  font-size: 13.5px;
+  font-weight: 560;
+  font-variation-settings: "opsz" 14;
+  fill: var(--ink);
+  stroke-width: 3.5px;
+}
+
+/* ---------- Floating over the map: the chapter's places or a card, and the zoom ---------- */
+
+.map-panel {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  box-shadow: var(--shadow-pop);
+}
+
+.map-legend {
+  max-width: min(260px, calc(100% - 72px));
+  max-height: min(calc(100% - 24px), 360px);
+  padding: 9px 5px 5px;
+}
+
+.map-legend-title {
+  margin: 0 8px 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.map-legend-empty {
+  margin: 0;
+  padding: 0 8px 4px;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.map-legend-list {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-legend-place {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 28px;
+  padding: 3px 10px 3px 9px;
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  line-height: 1.3;
+  color: var(--ink);
+  text-align: start;
+  border-radius: 6px;
+  transition: background-color 120ms;
+}
+
+.map-legend-place:hover {
+  background: var(--hover);
+}
+
+.map-legend-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  border-radius: 9999px;
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 22%, transparent);
+}
+
+.map-card {
+  width: min(330px, calc(100% - 72px));
+}
+
+.map-controls {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 3px;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  box-shadow: var(--shadow-pop);
+}
+
+.map-controls-rule {
+  height: 1px;
+  margin: 1px 5px;
+  background: var(--line);
+}
