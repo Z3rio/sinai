@@ -42,6 +42,44 @@ impl Notes {
     }
 }
 
+/// The app's identifier before it ran on phones. Its data folder, next to the current one,
+/// held the notes of desktop installs from that time.
+#[cfg(desktop)]
+const EARLIER_IDENTIFIER: &str = "dev.sinai.desktop";
+
+/// Copies the notebook from the data folder of the app's earlier identifier into `folder`, once:
+/// only when `folder` has no notebook yet. The earlier folder is left as it was, so nothing is
+/// lost if the copy fails half-way; it is then tried again at the next start.
+#[cfg(desktop)]
+fn carry_over_notes(folder: &Path) {
+    let Some(earlier) = folder
+        .parent()
+        .map(|parent| parent.join(EARLIER_IDENTIFIER))
+    else {
+        return;
+    };
+    let notebook = folder.join(NOTEBOOK_FILE);
+    if earlier == folder || notebook.exists() || !earlier.join(NOTEBOOK_FILE).is_file() {
+        return;
+    }
+    // The write-ahead log holds the latest changes until SQLite folds them into the file.
+    let log = format!("{NOTEBOOK_FILE}-wal");
+    let copied = std::fs::create_dir_all(folder)
+        .and_then(|()| std::fs::copy(earlier.join(NOTEBOOK_FILE), &notebook))
+        .and_then(|_| {
+            let earlier_log = earlier.join(&log);
+            if earlier_log.is_file() {
+                std::fs::copy(earlier_log, folder.join(&log)).map(|_| ())
+            } else {
+                Ok(())
+            }
+        });
+    if copied.is_err() {
+        std::fs::remove_file(&notebook).ok();
+        std::fs::remove_file(folder.join(&log)).ok();
+    }
+}
+
 /// Milliseconds since the Unix epoch, as the notebook records times.
 fn now() -> i64 {
     std::time::SystemTime::now()
@@ -511,6 +549,8 @@ pub fn run() {
             app.manage(library);
             let (notes, path) = match app.path().app_data_dir() {
                 Ok(folder) => {
+                    #[cfg(desktop)]
+                    carry_over_notes(&folder);
                     let notes = Notes::open(&folder);
                     let path = Notes::path(&folder, &notes);
                     (notes, path)
@@ -582,6 +622,36 @@ mod tests {
                 .err()
                 .is_some_and(|message| message.contains("could not be opened"))
         );
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[cfg(desktop)]
+    #[test]
+    fn notes_are_carried_over_from_the_earlier_identifier_once() {
+        let dir = std::env::temp_dir().join(format!("sinai-carry-test-{}", now()));
+        let earlier = dir.join(EARLIER_IDENTIFIER);
+        let current = dir.join("dev.sinai.bible");
+        std::fs::create_dir_all(&earlier).ok();
+        {
+            let notes = Notes::open(&earlier);
+            let draft = bible_core::notes::NoteDraft {
+                id: None,
+                title: Some("A study note".to_owned()),
+                body: "Written before the app ran on phones.".to_owned(),
+                passage: None,
+            };
+            notes.notebook().unwrap().save_note(draft, now()).unwrap();
+        }
+
+        carry_over_notes(&current);
+        let carried = Notes::open(&current);
+        assert_eq!(carried.notebook().unwrap().list_notes("").unwrap().len(), 1);
+
+        // A notebook that is already there is never replaced.
+        drop(carried);
+        std::fs::write(earlier.join(NOTEBOOK_FILE), "not a database at all").ok();
+        carry_over_notes(&current);
+        assert!(Notes::open(&current).notebook().is_ok());
         std::fs::remove_dir_all(&dir).ok();
     }
 

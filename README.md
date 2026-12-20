@@ -32,6 +32,9 @@ starts the app.
 | `pnpm check`   | Everything CI checks: lint, formatting, type check and tests |
 | `pnpm format`  | Fix formatting                                               |
 
+On a Mac the same code builds for the iPhone and the Mac (`pnpm ios:run`, `pnpm mac:build`):
+see [iPhone and Mac](docs/apple.md).
+
 ### Keys
 
 | Key                       | What it does                                                    |
@@ -125,7 +128,8 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
    their own, and a list of every note.
 5. **Sync** (done on the desktop): notes and highlights between your devices, end-to-end
    encrypted, through a small server you host on Vercel.
-6. **iPhone**, built from the same code with Tauri.
+6. **iPhone**, built from the same code with Tauri (under way; the Mac comes with it). How to
+   build it: [docs/apple.md](docs/apple.md).
 7. **Parallel translations**, a **module catalogue and importers** (including e-Sword Bibles).
    Done so far: a second bundled translation, Swedish 1917, a switcher in the top bar, and an
    importer for CrossWire's SWORD Bible modules.
