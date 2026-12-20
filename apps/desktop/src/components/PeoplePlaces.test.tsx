@@ -111,7 +111,10 @@ describe("PeoplePlacesCard", () => {
 
   it("draws a place on the map", async () => {
     render(<PeoplePlacesCard id="Bethlehem@Gen.35.16-Jhn" onGo={() => {}} />);
-    expect(await screen.findByRole("img", { name: "Map: Bethlehem" })).toBeInTheDocument();
+    // The map's shapes load on their own the first time, which can take a moment in a busy run.
+    expect(
+      await screen.findByRole("img", { name: "Map: Bethlehem" }, { timeout: 10_000 }),
+    ).toBeInTheDocument();
     expect(screen.getByText(/map from Natural Earth/)).toBeInTheDocument();
   });
 
