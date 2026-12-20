@@ -315,12 +315,12 @@ function TopBar({
         <span aria-hidden="true" className="size-[7px] flex-none rounded-full bg-accent" />
         {book === undefined ? null : (
           <>
-            <span className="truncate">{sectionOf(book).label}</span>
+            <span className="topbar-section truncate">{sectionOf(book).label}</span>
             <ChevronRight
               size={12}
               strokeWidth={2}
               aria-hidden="true"
-              className="flex-none text-faint"
+              className="topbar-section flex-none text-faint"
             />
           </>
         )}

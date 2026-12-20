@@ -8,6 +8,7 @@ import {
   moduleInfo,
   search,
 } from "./api";
+import { isCompact } from "./compact";
 import { recall, remember } from "./remember";
 import { type SectionId, sectionOf } from "./sections";
 import type { Book, Chapter, Location, ModuleInfo, Place, SearchResults } from "./types";
@@ -92,7 +93,8 @@ export const initialState = {
   focus: null,
   openBook: START.book,
   collapsedSections: { apocrypha: true },
-  sidebarOpen: true,
+  // On a phone the books are a drawer over the page, closed until asked for.
+  sidebarOpen: !isCompact(),
   sidebarView: "books",
   paletteOpen: false,
   search: { query: "", status: "idle", results: null, loadingMore: false, key: 0 },
@@ -171,6 +173,8 @@ export const useReader = create<ReaderState>()((set, get) => ({
 
   async goTo(place, show = true) {
     if (show && get().page.kind !== "text") set({ page: { kind: "text" } });
+    // On a phone the drawer gets out of the way of the place it opened.
+    if (show && isCompact()) set({ sidebarOpen: false });
     const location: Location = { book: place.book, chapter: place.chapter };
     const focus: Focus | null =
       place.verse === undefined
@@ -219,7 +223,7 @@ export const useReader = create<ReaderState>()((set, get) => ({
   },
 
   showHome() {
-    set({ page: { kind: "home" } });
+    set({ page: { kind: "home" }, ...(isCompact() ? { sidebarOpen: false } : {}) });
   },
 
   showBook(code) {
@@ -232,6 +236,7 @@ export const useReader = create<ReaderState>()((set, get) => ({
       return {
         page: { kind: "book", book: code },
         openBook: code,
+        ...(isCompact() ? { sidebarOpen: false } : {}),
         collapsedSections:
           book === undefined
             ? state.collapsedSections

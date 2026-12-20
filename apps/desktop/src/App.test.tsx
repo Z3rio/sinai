@@ -741,6 +741,41 @@ describe("App", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "John 2" })).toBeInTheDocument();
   });
 
+  it("on a phone, keeps the books in a drawer that gets out of the way", async () => {
+    const matchMedia = vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({
+      matches: query === "(max-width: 720px)",
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    }));
+    try {
+      serveModule();
+      const user = userEvent.setup();
+      const { container } = render(<App />);
+      await screen.findByText("In");
+      const shell = container.querySelector(".shell");
+      // Opening the text put the drawer away.
+      expect(shell).toHaveAttribute("data-sidebar", "closed");
+
+      await user.click(screen.getByRole("button", { name: "Show the book list" }));
+      expect(shell).toHaveAttribute("data-sidebar", "open");
+      await user.click(screen.getByRole("button", { name: "Close the book list" }));
+      expect(shell).toHaveAttribute("data-sidebar", "closed");
+
+      await user.click(screen.getByRole("button", { name: "Show the book list" }));
+      const sidebar = within(screen.getByRole("navigation", { name: "Books" }));
+      await user.click(sidebar.getByRole("button", { name: "John 2" }));
+      expect(await screen.findByRole("heading", { level: 1, name: "John 2" })).toBeInTheDocument();
+      expect(shell).toHaveAttribute("data-sidebar", "closed");
+    } finally {
+      matchMedia.mockRestore();
+    }
+  });
+
   it("explains how to build the module when it is missing", async () => {
     mockedInvoke.mockRejectedValue("No Bible module was found in C:\\app\\modules.");
     render(<App />);

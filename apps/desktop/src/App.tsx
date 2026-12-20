@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useCompact } from "./compact";
 import { BookPage } from "./components/BookPage";
 import { HomePage } from "./components/HomePage";
 import { NotesPanel } from "./components/NotesPanel";
@@ -29,6 +30,17 @@ export function App() {
   }, [start]);
 
   useEffect(() => keepInSync(), []);
+
+  // On a phone the books and the notes are drawers over the page: one at a time.
+  const compact = useCompact();
+  useEffect(() => {
+    if (compact && notesOpen) useReader.setState({ sidebarOpen: false });
+  }, [compact, notesOpen]);
+  useEffect(() => {
+    if (compact && sidebarOpen && useNotes.getState().panelOpen) {
+      useNotes.getState().setPanelOpen(false);
+    }
+  }, [compact, sidebarOpen]);
 
   // The whole app wears the colour of the part of the Bible being read. The hue turns the
   // short way round the colour wheel, so going from one section to another never flashes
@@ -88,6 +100,17 @@ export function App() {
           ) : (
             <Reader info={library.info} books={library.books} />
           )}
+          {compact && (sidebarOpen || notesOpen) ? (
+            <button
+              type="button"
+              className="drawer-scrim"
+              aria-label={sidebarOpen ? "Close the book list" : "Close the notes"}
+              onClick={() => {
+                if (sidebarOpen) useReader.getState().toggleSidebar();
+                else useNotes.getState().setPanelOpen(false);
+              }}
+            />
+          ) : null}
           <NotesPanel books={library.books} />
           <Palette books={library.books} />
           <SyncDialog />
