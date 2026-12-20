@@ -841,15 +841,15 @@ button.note-place:hover {
     color 120ms;
 }
 
-.translation-item:hover .translation-remove,
+.translation-remove:hover,
 .translation-remove:focus-visible,
 .translation-remove[data-asking="true"] {
+  color: var(--ink);
   opacity: 1;
 }
 
-.translation-remove:hover,
-.translation-remove[data-asking="true"] {
-  color: var(--ink);
+.translation-item:hover .translation-remove {
+  opacity: 1;
 }
 
 .translation-rule {
@@ -873,13 +873,13 @@ button.note-place:hover {
     color 120ms;
 }
 
+.translation-add:disabled {
+  cursor: progress;
+}
+
 .translation-add:hover:not(:disabled) {
   color: var(--ink);
   background: var(--hover);
-}
-
-.translation-add:disabled {
-  cursor: progress;
 }
 
 .kbd {
