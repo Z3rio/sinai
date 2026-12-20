@@ -27,12 +27,51 @@
 
 /* As tall as the sidebar's head, so the two make one line across the window. */
 .windowbar {
+  container: windowbar / inline-size;
   display: flex;
   flex: none;
   align-items: center;
   gap: 4px;
   height: 44px;
   padding: 0 8px;
+}
+
+/* The bar's buttons in three groups: reading (search, read aloud), the study tools, and the
+   window (arrange, sync, the look), parted by hairlines. */
+.bar-rule {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  margin: 0 5px;
+  background: var(--line);
+}
+
+.study-tools,
+.study-wide {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.study-narrow {
+  display: none;
+}
+
+/* Where the bar is short of room (the narrowest window with the book list open, or the window
+   controls of our own taking their share), the commentary, people and places and the map fold
+   into one menu, and the place keeps its book and chapter without the part of the Bible. */
+@container windowbar (max-width: 660px) {
+  .study-wide {
+    display: none;
+  }
+
+  .study-narrow {
+    display: block;
+  }
+
+  .windowbar .topbar-section {
+    display: none;
+  }
 }
 
 :root[data-look="inset"] .windowbar {
@@ -164,6 +203,18 @@
   flex-direction: column;
   min-height: 0;
   overflow-y: auto;
+}
+
+/* The chapter's people and places sit in from the pane's edges; the title lines up with the
+   names under it. */
+.study-pane > .names-pane {
+  align-content: start;
+  padding: 14px 10px 24px;
+}
+
+.study-pane > .names-pane > .names-pane-title,
+.study-pane > .names-pane > .names-pane-empty {
+  padding: 0 8px;
 }
 
 /* ---------- Tab strips ---------- */
@@ -525,6 +576,15 @@
 
 .arrange-row:hover {
   background: var(--hover);
+}
+
+/* The study tools' menu: the icons of the open ones and a check, in the accent. */
+.study-row[aria-pressed="true"] svg {
+  color: var(--accent);
+}
+
+.study-row-check {
+  margin-left: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {

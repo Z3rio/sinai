@@ -28,7 +28,22 @@ decisions change.
 ## The bars
 
 - **The window's top bar** keeps what belongs to the whole window: the book list, Go to a
-  passage, search, sync, and the window controls.
+  passage, search, read aloud, a button for each study tool (notes, commentary, people and places,
+  map), the arrangements, sync, and the window controls.
+- **A study tool's button** is pressed while its pane is in the workspace. A press closes the pane
+  if it is in sight, brings it to the front if it is behind another tab of its pane (it is open,
+  only hidden: closing what cannot be seen would surprise), and opens it if it is not there,
+  as a tab beside the notes or in a pane of its own beside the text (`show`). The notes' button
+  and Ctrl+Shift+N follow the same rule. `toggleStudyPane` in `apps/desktop/src/study.ts`. Where
+  the bar is narrower than 660px (the narrowest window with the book list open), commentary,
+  people and places and map fold into one menu; the bar is a size container and the CSS chooses.
+- **On a phone** there is no room in the page's bar for four more buttons (at 375px the place
+  would be left about 30px), so the study tools share the drawer from the right edge, which the
+  notes had: four tabs at its top, and the bar's one button opens it at the tool used last, with
+  that tool's icon and name. The drawer is open while `useNotes`'s `panelOpen` is; the tool shown
+  is `useStudy`'s `tool` (`study.ts`, remembered). Starting or opening a note turns it to the notes;
+  a verse picked in the other tools goes there and closes the drawer. A finger on the map drags
+  the map, not the drawer (`gestures.ts`).
 - **Each pane has a slim tab strip** with what belongs to it: its translation, its layout
   (verses or paragraphs), and its text width.
 
@@ -44,10 +59,11 @@ First: **Bible text** in any installed translation, **notes** and **search**. Th
 and the book pages are what a text pane shows between chapters, not kinds of their own, so a
 second text can be on its book's page while the first is in a chapter. Search stays in the
 sidebar unless the reader opens **Search in a pane**; while that pane is there, searches go to it.
-Commentaries, cross-references, people and places, and the lexicon come as further kinds of pane
-when the study tools arrive.
+The **commentary**, the chapter's **people and places** and the **map** are kinds of pane too,
+each opened by its button in the window's bar or from the palette. Cross-references and the
+lexicon come later the same way.
 
-**Commentary** is built and waits to be registered:
+**Commentary** (`kind: "commentary"`):
 `CommentaryPane` in `apps/desktop/src/components/CommentaryPane.tsx`. It takes the place to
 follow (`place`: book, chapter and the verse being read, if any) and a callback to go to a
 passage (`onGo`), and optionally the translation's `books` to name places with and a
@@ -61,7 +77,8 @@ numbers whatever the translation. Swedish 1917 numbers about a hundred chapters 
 (most psalms with a title count it as verse 1; Job 38–41, Daniel 3–4 and a few others shift),
 so there the marked entry can be a verse or two out until a versification mapping exists.
 
-**The map** (`kind: "map"`, one at a time, the command "Show the map") is a map of the Bible
+**The map** (`kind: "map"`, one at a time, its button in the window's bar or the command "Show
+the map") is a map of the Bible
 lands as a pane of its own: `MapPane` in `apps/desktop/src/components/MapPane.tsx`, with its
 arithmetic in `apps/desktop/src/map.ts`. It draws the shapes of `content/bible-lands.json` (the
 same as a card's small map, 10–55°E and 20–45°N) and every place with a point, from the command
@@ -115,7 +132,9 @@ the same way, since every colour is already a token in `styles/app.css`.
   the verse at the top of the one scrolled, and how far into it, is brought to the top of the
   others; a verse one translation lacks lands at the end of the verse before.
 - **The notes pane is the notes being open**: opening the notes adds the pane, closing its tab
-  closes them (`workspace/wiring.ts`).
+  closes them (`workspace/wiring.ts`). The other study tools are panes and nothing more; their
+  buttons read the workspace (`paneState` in `study.ts`), and what each shows is in
+  `components/StudyTools.tsx`, the same in a pane and in the phone's drawer.
 - **The registry** (`workspace/registry.ts`) holds the kinds of pane, the commands (title, words
   to find it by, keys, when it can run) and the right-click entries. The app's own are in
   `workspace/builtins.tsx`: the text, notes and search panes; the palette, book list, search,

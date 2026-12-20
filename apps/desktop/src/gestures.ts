@@ -4,8 +4,9 @@ import { useNotes } from "./notes";
 import { useReader } from "./store";
 
 /*
- * Swipes on a phone. From the left edge the book list comes out, from the right edge the notes;
- * an open drawer goes back the way it came; across the text the reader turns the chapter. Only
+ * Swipes on a phone. From the left edge the book list comes out, from the right edge the study
+ * drawer (notes, commentary, people and places, map); an open drawer goes back the way it came,
+ * except over the map, which a finger drags; across the text the reader turns the chapter. Only
  * a finger does this, and only in the compact layout. Up and down stay the browser's own
  * scrolling: a press that starts that way is left alone from its first few pixels.
  *
@@ -140,8 +141,9 @@ const selecting = () => {
   return selection != null && !selection.isCollapsed && selection.toString() !== "";
 };
 
-/** Where a swipe must never start: fields, the notes editor, dialogs. */
-const UNSWIPEABLE = 'input, textarea, select, [contenteditable="true"], [role="dialog"]';
+/** Where a swipe must never start: fields, the notes editor, dialogs, the map (dragged itself). */
+const UNSWIPEABLE =
+  'input, textarea, select, [contenteditable="true"], [role="dialog"], .map-surface';
 
 interface Press {
   id: number;

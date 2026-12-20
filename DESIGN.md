@@ -288,8 +288,9 @@ over 360ms) to leave the page alone.
 **On a computer the reading pane is a workspace** (`styles/workspace.css`,
 [docs/workspace.md](docs/workspace.md)). Beside the sidebar, the window's own bar (44px, the
 line of the sidebar head) holds what belongs to the whole window: the book list toggle, the place
-being read as a button that opens Go to, then search, read aloud, notes, arrange, sync and the
-look. Below it the panes. Text panes are pages: in Inset each is its own card (12px radius, the
+being read as a button that opens Go to, then three groups of icon buttons parted by 16px
+hairlines: search and read aloud; the study tools (notes, commentary, people and places, map);
+arrange, sync and the look. Below it the panes. Text panes are pages: in Inset each is its own card (12px radius, the
 pane shadow) with 8px of ground between them, and that ground is the border that is dragged; in
 Edge they are flat and meet at 1px hairlines, with a wider grip than they show, and only the
 pane being read wears the accent line along its top. Notes and search panes rest on the ground,
@@ -373,6 +374,15 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   stroke 1.75.
 - **Segmented control** (appearance menu): options sit in a hover-tinted track; the chosen one is
   a raised chip with medium weight.
+- **Study tool button** (window bar): the tool's own icon (notebook, scroll, people, map), the
+  same as its pane's tab. Pressed while its pane is in the workspace, and then in the accent,
+  pointed at or not. A press closes a pane in sight, brings one that is behind another tab of
+  its pane to the front, and opens one that is not there; the label says Show or Hide ("Show the
+  commentary"). The notes' button keeps its dot while the chapter has notes out of sight. Where
+  the bar is under 660px wide (the narrowest window with the book list open), commentary, people
+  and places and map fold into one button (a library icon, in the accent while any of them is
+  open) with a small menu: "Study tools", then a 32px row each, the open ones with their icon and
+  a check in the accent; the place in the bar drops its section name there.
 - **End-of-chapter link:** the next chapter's name in the serif at 24px, muted, with the numeral in
   the accent and a faint arrow. Hover inks the text, colours the arrow and moves it 4px right. It
   replaces a Previous and Next pager; previous and next live in the top bar and on Alt+Left and
@@ -397,9 +407,11 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   read gets the soft accent fill and ink text.
 - **Chapter grid:** seven columns of 28px cells. The chapter being read is a solid accent cell
   with accent ink.
-- **Top bar:** sidebar toggle; a place button (section dot, section name, chevron, book and chapter
-  in ink) that opens the palette; then on the right the translation, previous, next and the appearance
-  menu.
+- **Top bar** (a phone's): sidebar toggle; a place button (section dot, section name, chevron,
+  book and chapter in ink) that opens the palette; then on the right the translation, previous,
+  next, read aloud, the study button and the appearance menu. At 375px that leaves the place about
+  80px, so the study tools share one button: it opens the study drawer at the tool used last and
+  wears that tool's icon and name ("Show the map").
 - **Translation menu:** the abbreviation in faint 12px medium with a small chevron; hover or open
   inks it on the hover tint. It opens a 248px raised list headed "Translation": each row is the
   full name in ink over the abbreviation and language in faint, 44px tall; the one being read
@@ -433,11 +445,20 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   75% opacity, opening the note in the panel.
 - **Notes panel:** 340px on the ground to the right of the page, the mirror of the sidebar; the
   inset page gives up its right margin, the edge page gains a right hairline. A 44px head holds
-  a segmented This chapter / All notes control, New study note and Close. Cards are flat until
+  a segmented This chapter / All notes control and New study note (a pane's tab, or the study
+  drawer's Close, puts them away). Cards are flat until
   hovered: the passage in the accent (11.5px semibold, tabular), the time it was last changed,
   and the text in Literata 14.5px. The card being written is raised on the pane with a
   `--line-strong` hairline, a growing text field, the save state, Delete (asks once more) and
   Done. A note opened from its marker flashes the soft accent.
+- **Study drawer** (phone): the notes' drawer from the right edge, full width, now holding all
+  four study tools. Its 52px head is a row of four even tabs, each its icon (17px) over its name
+  (11px medium), muted, the one shown in ink on a hover chip with its icon in the accent, then
+  Close. Under it the tool, as its pane is on a computer: the notes with their own This chapter /
+  All notes head, the commentary, the chapter's people and places, or the map filling the rest
+  on the pane colour. A verse picked in the commentary, a card or the map goes there and puts the
+  drawer away. Starting or opening a note turns the drawer to the notes. The tool shown is
+  remembered (`bible.study-tool`).
 
 ### Home and book pages
 
@@ -744,8 +765,9 @@ On a phone (the compact layout, a finger only) the drawers and the chapters move
 as in a native app. The logic is `apps/desktop/src/gestures.ts`.
 
 - **From the left edge** (the outer 28px) to the right pulls the book list out; **from the right
-  edge** to the left pulls the notes out. An open drawer goes back the way it came, swiped on
-  the drawer or on the scrim. The drawer follows the finger, and the scrim fades with it while
+  edge** to the left pulls the study drawer out, at the tool used last. An open drawer goes back
+  the way it came, swiped on the drawer or on the scrim, except on the map, which the finger
+  drags and pinches instead (its tabs and head still swipe). The drawer follows the finger, and the scrim fades with it while
   closing. Let go and it goes to the nearer end, or the way a flick was going.
 - **Across the text** of a chapter, to the left is the next chapter and to the right the
   previous one. The text slides a little with the finger (at most 96px, giving more slowly the

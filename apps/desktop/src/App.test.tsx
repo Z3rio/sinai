@@ -8,6 +8,7 @@ import { notesInitialState, useNotes } from "./notes";
 import { addDays, forgetPlans } from "./plans";
 import { localDate } from "./progress";
 import { initialState, useReader } from "./store";
+import { studyInitialState, useStudy } from "./study";
 import { syncInitialState, useSync } from "./sync";
 import type {
   Book,
@@ -369,6 +370,7 @@ describe("App", () => {
     // Most tests start in the text; those about the home screen start there themselves.
     useReader.setState({ ...initialState, page: { kind: "text" } });
     useNotes.setState(notesInitialState);
+    useStudy.setState(studyInitialState);
     useSync.setState(syncInitialState);
     forgetPlans();
     notebook = {
@@ -1013,7 +1015,23 @@ describe("App", () => {
       swipe(text, [window.innerWidth - 4, 300], [100, 300]);
       expect(shell).toHaveAttribute("data-notes", "open");
 
-      swipe(screen.getByRole("complementary", { name: "Notes" }), [100, 300], [900, 300]);
+      swipe(screen.getByRole("complementary", { name: "Study tools" }), [100, 300], [900, 300]);
+      expect(shell).toHaveAttribute("data-notes", "closed");
+    });
+
+    it("leaves a finger on the map to drag the map, not the drawer", async () => {
+      serveModule();
+      useStudy.setState({ tool: "map" });
+      const { container } = render(<App />);
+      await screen.findByText("In");
+      act(() => useNotes.getState().setPanelOpen(true));
+      const shell = container.querySelector(".shell");
+      const map = await screen.findByRole("group", { name: "Map of the Bible lands" });
+
+      swipe(map, [100, 300], [900, 300]);
+      expect(shell).toHaveAttribute("data-notes", "open");
+
+      swipe(screen.getByRole("tab", { name: "Map" }), [100, 30], [900, 30]);
       expect(shell).toHaveAttribute("data-notes", "closed");
     });
 
@@ -1047,6 +1065,81 @@ describe("App", () => {
       } finally {
         selection?.removeAllRanges();
       }
+    });
+  });
+
+  describe("the study drawer on a phone", () => {
+    let matchMedia: { mockRestore: () => void };
+    beforeEach(() => {
+      matchMedia = vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({
+        matches: query === "(max-width: 720px)",
+        media: query,
+        onchange: null,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        addListener: () => {},
+        removeListener: () => {},
+        dispatchEvent: () => false,
+      }));
+      useReader.setState({ sidebarOpen: false });
+    });
+    afterEach(() => matchMedia.mockRestore());
+
+    it("holds the notes, commentary, people and places and map, and opens at the one used last", async () => {
+      serveModule();
+      const user = userEvent.setup();
+      const { container } = render(<App />);
+      await screen.findByText("In");
+      const shell = container.querySelector(".shell");
+
+      await user.click(screen.getByRole("button", { name: "Show notes" }));
+      expect(shell).toHaveAttribute("data-notes", "open");
+      const drawer = within(screen.getByRole("complementary", { name: "Study tools" }));
+      expect(drawer.getByRole("tab", { name: "Notes" })).toHaveAttribute("aria-selected", "true");
+      expect(drawer.getByRole("region", { name: "Notes" })).toBeInTheDocument();
+
+      await user.click(drawer.getByRole("tab", { name: "Map" }));
+      expect(drawer.getByRole("tab", { name: "Map" })).toHaveAttribute("aria-selected", "true");
+      expect(drawer.getByRole("group", { name: "Map of the Bible lands" })).toBeInTheDocument();
+      expect(drawer.queryByRole("region", { name: "Notes" })).not.toBeInTheDocument();
+      expect(localStorage.getItem("bible.study-tool")).toBe(JSON.stringify("map"));
+
+      // The arrow keys move along the tabs.
+      await user.keyboard("{ArrowLeft}");
+      expect(drawer.getByRole("tab", { name: "People and places" })).toHaveFocus();
+      expect(drawer.getByRole("tab", { name: "People and places" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      await user.keyboard("{ArrowRight}");
+
+      await user.click(drawer.getByRole("button", { name: "Close the map" }));
+      expect(shell).toHaveAttribute("data-notes", "closed");
+
+      // The page's one button opens the drawer again at the map, and says so.
+      await user.click(screen.getByRole("button", { name: "Show the map" }));
+      expect(shell).toHaveAttribute("data-notes", "open");
+      expect(drawer.getByRole("tab", { name: "Map" })).toHaveAttribute("aria-selected", "true");
+    });
+
+    it("turns to the notes when a note is started", async () => {
+      serveModule();
+      useStudy.setState({ tool: "commentary" });
+      const user = userEvent.setup();
+      const { container } = render(<App />);
+      await screen.findByText("In");
+      const page = within(screen.getByRole("main"));
+
+      await user.click(page.getByRole("button", { name: "Select verse 2" }));
+      await user.click(
+        within(screen.getByRole("toolbar", { name: "Verses 2" })).getByRole("button", {
+          name: "Note",
+        }),
+      );
+      expect(container.querySelector(".shell")).toHaveAttribute("data-notes", "open");
+      const drawer = within(screen.getByRole("complementary", { name: "Study tools" }));
+      expect(drawer.getByRole("tab", { name: "Notes" })).toHaveAttribute("aria-selected", "true");
+      expect(drawer.getByRole("textbox", { name: "Note" })).toHaveFocus();
     });
   });
 
@@ -1144,6 +1237,68 @@ describe("App", () => {
         "text",
         "notes",
       ]);
+    });
+
+    it("opens and closes the study tools from the window's bar", async () => {
+      serveModule();
+      const user = userEvent.setup();
+      render(<App />);
+      await screen.findByRole("heading", { level: 1, name: "John 1" });
+      const tools = within(screen.getByRole("group", { name: "Study tools" }));
+
+      await user.click(tools.getByRole("button", { name: "Show the commentary" }));
+      expect(await screen.findByRole("tab", { name: /^Commentary/ })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      const commentary = tools.getByRole("button", { name: "Hide the commentary" });
+      expect(commentary).toHaveAttribute("aria-pressed", "true");
+      await user.click(commentary);
+      expect(screen.queryByRole("tab", { name: /^Commentary/ })).not.toBeInTheDocument();
+      expect(tools.getByRole("button", { name: "Show the commentary" })).toHaveAttribute(
+        "aria-pressed",
+        "false",
+      );
+
+      // With the notes open, the map joins their pane as a tab, in front of them.
+      await user.click(tools.getByRole("button", { name: "Show notes" }));
+      await user.click(tools.getByRole("button", { name: "Show the map" }));
+      expect(screen.getByRole("tab", { name: /^Map/ })).toHaveAttribute("aria-selected", "true");
+      // The notes are behind it: still open, and a press brings them to the front, not away.
+      const notes = tools.getByRole("button", { name: "Show notes" });
+      expect(notes).toHaveAttribute("aria-pressed", "true");
+      await user.click(notes);
+      expect(screen.getByRole("tab", { name: /^Notes/ })).toHaveAttribute("aria-selected", "true");
+      expect(useNotes.getState().panelOpen).toBe(true);
+      expect(tools.getByRole("button", { name: "Show the map" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+
+      await user.click(tools.getByRole("button", { name: "Hide notes" }));
+      expect(useNotes.getState().panelOpen).toBe(false);
+      expect(screen.getByRole("tab", { name: /^Map/ })).toHaveAttribute("aria-selected", "true");
+      expect(tools.getByRole("button", { name: "Hide the map" })).toBeInTheDocument();
+    });
+
+    it("offers the study tools in one menu where the bar is narrow", async () => {
+      serveModule();
+      const user = userEvent.setup();
+      render(<App />);
+      await screen.findByRole("heading", { level: 1, name: "John 1" });
+
+      await user.click(screen.getByRole("button", { name: "More study tools" }));
+      await user.click(screen.getByRole("button", { name: "People and places" }));
+      expect(await screen.findByRole("tab", { name: /^People and places/ })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "More study tools" })).toHaveAttribute("data-on");
+
+      await user.click(screen.getByRole("button", { name: "More study tools" }));
+      expect(screen.getByRole("button", { name: "People and places" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      await user.click(screen.getByRole("button", { name: "People and places" }));
+      expect(screen.queryByRole("tab", { name: /^People and places/ })).not.toBeInTheDocument();
     });
 
     it("closes a pane from its tab, but never the last text", async () => {

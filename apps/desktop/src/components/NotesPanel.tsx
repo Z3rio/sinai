@@ -1,4 +1,4 @@
-import { Cloud, CloudOff, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { Cloud, CloudOff, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import {
   type CSSProperties,
   type ReactNode,
@@ -91,25 +91,28 @@ function withLinks(
   return pieces;
 }
 
-/** The notes beside the text: those of the chapter being read, or all of them. */
+/**
+ * The notes beside the text: those of the chapter being read, or all of them. On a computer a
+ * pane of the workspace, whose tab closes it; on a phone one of the tools in the study drawer
+ * (`StudyDrawer`), which has the close button.
+ */
 export function NotesPanel({
   books,
   docked = false,
 }: {
   books: readonly Book[];
-  /** A pane of the workspace, whose tab closes it. */
+  /** A pane of the workspace; otherwise the notes are in the phone's drawer. */
   docked?: boolean;
 }) {
-  const open = useNotes((state) => state.panelOpen);
   const view = useNotes((state) => state.view);
   const problem = useNotes((state) => state.problem);
   const setView = useNotes((state) => state.setView);
-  const setPanelOpen = useNotes((state) => state.setPanelOpen);
   const startNote = useNotes((state) => state.startNote);
+  const Wrapper = docked ? "aside" : "section";
 
   return (
-    <aside className="notes-panel" aria-label="Notes" inert={!open}>
-      <div className="notes-head" data-tauri-drag-region={docked ? undefined : true}>
+    <Wrapper className={docked ? "notes-panel" : "drawer-notes"} aria-label="Notes">
+      <div className="notes-head">
         <fieldset className="m-0 flex min-w-0 flex-1 rounded-lg border-0 bg-hover p-0.5">
           <legend className="sr-only">Which notes</legend>
           {(
@@ -142,17 +145,6 @@ export function NotesPanel({
         >
           <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
         </button>
-        {docked ? null : (
-          <button
-            type="button"
-            className="icon-button"
-            aria-label="Close notes"
-            title="Close notes"
-            onClick={() => setPanelOpen(false)}
-          >
-            <X size={16} strokeWidth={1.75} aria-hidden="true" />
-          </button>
-        )}
       </div>
       {problem === null ? null : (
         <p role="alert" className="mx-4 mb-2 text-[12.5px] text-muted">
@@ -161,7 +153,7 @@ export function NotesPanel({
       )}
       {view === "chapter" ? <ChapterNotes books={books} /> : <AllNotes books={books} />}
       <SyncLine />
-    </aside>
+    </Wrapper>
   );
 }
 

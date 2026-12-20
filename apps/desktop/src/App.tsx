@@ -3,11 +3,11 @@ import { useCompact } from "./compact";
 import { AboutDialog } from "./components/AboutDialog";
 import { BookPage } from "./components/BookPage";
 import { HomePage } from "./components/HomePage";
-import { NotesPanel } from "./components/NotesPanel";
 import { Palette } from "./components/Palette";
 import { Reader } from "./components/Reader";
 import { Sidebar } from "./components/Sidebar";
 import { SinaiMark } from "./components/SinaiMark";
+import { StudyDrawer } from "./components/StudyDrawer";
 import { SyncDialog } from "./components/SyncDialog";
 import { WindowBar } from "./components/WindowBar";
 import { Workspace } from "./components/Workspace";
@@ -15,6 +15,7 @@ import { useSwipes } from "./gestures";
 import { useNotes } from "./notes";
 import { sectionOf } from "./sections";
 import { useReader } from "./store";
+import { TOOLS, useStudy } from "./study";
 import { keepInSync } from "./sync";
 import { registerBuiltins } from "./workspace/builtins";
 import { commandFor } from "./workspace/registry";
@@ -26,7 +27,9 @@ export function App() {
   const start = useReader((state) => state.start);
   const sidebarOpen = useReader((state) => state.sidebarOpen);
   const sidebarView = useReader((state) => state.sidebarView);
+  // On a phone the notes' state opens the drawer of study tools, at the tool used last.
   const notesOpen = useNotes((state) => state.panelOpen);
+  const tool = useStudy((state) => state.tool);
   const page = useReader((state) => state.page);
   // A book's page wears the book's colour; home wears the colour of the place to go back to.
   const book = useReader((state) =>
@@ -39,7 +42,7 @@ export function App() {
 
   useEffect(() => keepInSync(), []);
 
-  // On a phone the books and the notes are drawers over the page: one at a time.
+  // On a phone the books and the study tools are drawers over the page: one at a time.
   const compact = useCompact();
   useEffect(() => {
     if (compact && notesOpen) useReader.setState({ sidebarOpen: false });
@@ -87,7 +90,7 @@ export function App() {
       data-tauri-drag-region
       data-sidebar={sidebarOpen ? "open" : "closed"}
       data-view={sidebarView}
-      // On a computer the notes are a pane of the workspace; on a phone, a drawer.
+      // On a computer the notes are a pane of the workspace; on a phone, the study drawer.
       data-notes={compact ? (notesOpen ? "open" : "closed") : undefined}
       data-workspace={compact ? undefined : ""}
     >
@@ -117,14 +120,14 @@ export function App() {
             <button
               type="button"
               className="drawer-scrim"
-              aria-label={sidebarOpen ? "Close the book list" : "Close the notes"}
+              aria-label={sidebarOpen ? "Close the book list" : `Close ${TOOLS[tool].the}`}
               onClick={() => {
                 if (sidebarOpen) useReader.getState().toggleSidebar();
                 else useNotes.getState().setPanelOpen(false);
               }}
             />
           ) : null}
-          <NotesPanel books={library.books} />
+          <StudyDrawer books={library.books} />
           <Palette books={library.books} />
           <SyncDialog />
           <AboutDialog />

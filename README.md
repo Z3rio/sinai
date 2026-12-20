@@ -139,9 +139,11 @@ Swedish writes in small letters ("araméerna"). `bible check-study <bible> <peop
 measures it for any Bible module, and with `--sample 100` prints names it found to read through.
 How it works is in [`crates/core/src/study/names.rs`](crates/core/src/study/names.rs).
 
-The chapter's people and places can also be listed in a pane beside the text.
+The chapter's people and places can also be listed beside the text: press the people button in
+the window's bar.
 
-**Show the map** (in the palette) opens a map of the Bible lands as a pane of its own: every
+The map button in the window's bar (or **Show the map** in the palette) opens a map of the Bible
+lands as a pane of its own: every
 place with a known site, from Rome to Persia, with the places named in the chapter you are
 reading marked and listed. Drag to move it, zoom with the wheel, a pinch, the buttons or `+` and
 `−`, and press a place for its card. When you turn to a chapter whose places are out of sight,
@@ -169,8 +171,13 @@ Linux systems, the button is not shown.
 Two commentaries come with the app: Matthew Henry's Concise Commentary and Jamieson, Fausset
 and Brown's _Commentary Critical and Explanatory_. A commentary pane shows what one says on the
 chapter being read, with the entry on the verse you are reading marked and scrolled to, and the
-references in it as links to their verses. It is built and waits for the workspace of panes to
-take it in.
+references in it as links to their verses. The scroll button in the window's bar opens it beside
+the text, and closes it again.
+
+The notes, commentary, people and places and map each have a button in the window's bar, beside
+one another; a button is lit while its pane is open. On a phone they share the drawer that slides
+in from the right edge, one tab each, and the button in the page's bar opens it at the one you
+used last.
 
 ### About this chapter
 

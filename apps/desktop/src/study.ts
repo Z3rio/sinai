@@ -1,0 +1,105 @@
+import { type LucideIcon, MapIcon, NotebookPen, ScrollText, Users } from "lucide-react";
+import { create } from "zustand";
+import { useNotes } from "./notes";
+import { recall, remember } from "./remember";
+import { useWorkspace, type WorkspaceData } from "./workspace/store";
+import { groupOf, tabsOf } from "./workspace/tree";
+
+/*
+ * The study tools beside the text: the notes, the commentary, the people and places of the
+ * chapter, and the map. On a computer each is a pane of the workspace with a button of its own
+ * in the window's bar. On a phone they share the drawer from the right edge, one at a time, and
+ * the drawer opens at the one used last.
+ */
+
+export type StudyTool = "notes" | "commentary" | "people" | "map";
+
+/** In the order the window's bar and the drawer show them. */
+export const STUDY_TOOLS: readonly StudyTool[] = ["notes", "commentary", "people", "map"];
+
+export interface ToolInfo {
+  /** Its name, as its pane's tab says it. */
+  title: string;
+  /** Its name where room is short: the drawer's tabs. */
+  short: string;
+  /** Its name in a sentence: "Show the map". */
+  the: string;
+  icon: LucideIcon;
+}
+
+export const TOOLS: Record<StudyTool, ToolInfo> = {
+  notes: { title: "Notes", short: "Notes", the: "notes", icon: NotebookPen },
+  commentary: {
+    title: "Commentary",
+    short: "Commentary",
+    the: "the commentary",
+    icon: ScrollText,
+  },
+  people: { title: "People and places", short: "People", the: "people and places", icon: Users },
+  map: { title: "Map", short: "Map", the: "the map", icon: MapIcon },
+};
+
+const readTool = (value: unknown): StudyTool =>
+  STUDY_TOOLS.find((tool) => tool === value) ?? "notes";
+
+interface StudyState {
+  /** The tool the phone's drawer shows, and opens at next time. */
+  tool: StudyTool;
+  setTool: (tool: StudyTool) => void;
+}
+
+export const studyInitialState = { tool: "notes" } satisfies Partial<StudyState>;
+
+export const useStudy = create<StudyState>()((set) => ({
+  tool: readTool(recall("study-tool")),
+  setTool(tool) {
+    set({ tool });
+    remember("study-tool", tool);
+  },
+}));
+
+/** Opens the notes: on a phone the drawer, at the notes; on a computer the notes pane. */
+export function openNotes(): void {
+  useStudy.getState().setTool("notes");
+  useNotes.getState().setPanelOpen(true);
+}
+
+// ---------------------------------------------------------------------------------------------
+// On a computer: the panes.
+
+/** Whether a study tool is a pane of the workspace, and if so whether it is in front. */
+export type PaneState = "closed" | "behind" | "shown";
+
+export function paneState(
+  { root, tabs }: Pick<WorkspaceData, "root" | "tabs">,
+  kind: string,
+): PaneState {
+  const id = tabsOf(root).find((tab) => tabs[tab]?.kind === kind);
+  if (id === undefined) return "closed";
+  return groupOf(root, id)?.active === id ? "shown" : "behind";
+}
+
+/** How a study tool's pane stands, kept up to date. */
+export function useStudyPane(kind: StudyTool): PaneState {
+  return useWorkspace((state) => paneState(state, kind));
+}
+
+/**
+ * A press on a study tool's button in the window's bar. A pane in sight closes; one behind
+ * another tab of its pane comes to the front (closing what cannot be seen would be a surprise);
+ * one that is not there opens. The notes open and close through their own state, which the
+ * workspace follows (`workspace/wiring.ts`).
+ */
+export function toggleStudyPane(kind: StudyTool): void {
+  const workspace = useWorkspace.getState();
+  const state = paneState(workspace, kind);
+  if (kind === "notes") {
+    const notes = useNotes.getState();
+    if (state === "shown") notes.setPanelOpen(false);
+    else if (state === "behind" || notes.panelOpen) workspace.show("notes");
+    else notes.setPanelOpen(true);
+    return;
+  }
+  if (state === "shown") workspace.hide(kind);
+  else workspace.show(kind);
+}
