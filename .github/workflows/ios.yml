@@ -1,0 +1,86 @@
+name: iPhone
+
+# Builds Sinai for the iPhone on one of GitHub's Macs, without signing it. The result,
+# Sinai.ipa, is signed on the way onto a phone by a tool such as Sideloadly with the
+# owner's own Apple ID: see docs/apple.md. Signed builds for TestFlight come later.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/ios.yml
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  ipa:
+    name: Unsigned iPhone app
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      # The toolchain is pinned in rust-toolchain.toml; the target is added to that one.
+      - name: Rust for the iPhone
+        run: rustup target add aarch64-apple-ios
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+      - run: pnpm install --frozen-lockfile
+      - name: Build the Bible modules
+        run: pnpm modules
+      - name: Make the Xcode project
+        working-directory: apps/desktop
+        run: pnpm tauri ios init --ci
+      # Nothing here can sign: no certificate, no team. Xcode reads this file for every
+      # target it builds, so the archive is made unsigned.
+      - name: Turn off code signing
+        run: |
+          cat > "$RUNNER_TEMP/unsigned.xcconfig" <<'EOF'
+          CODE_SIGNING_ALLOWED = NO
+          CODE_SIGNING_REQUIRED = NO
+          CODE_SIGN_IDENTITY =
+          CODE_SIGN_ENTITLEMENTS =
+          DEVELOPMENT_TEAM =
+          EOF
+          echo "XCODE_XCCONFIG_FILE=$RUNNER_TEMP/unsigned.xcconfig" >> "$GITHUB_ENV"
+      # The archive is what is wanted. Exporting it needs signing, so that last step is
+      # allowed to fail; the next step checks that the archive is there.
+      - name: Build
+        working-directory: apps/desktop
+        run: pnpm tauri ios build --ci --target aarch64 || echo "::warning::tauri ios build did not finish; looking for the archive"
+      - name: Pack the app as an .ipa
+        run: |
+          archive=$(find apps/desktop/src-tauri/gen/apple -name '*.xcarchive' -type d | head -n 1)
+          if [ -z "$archive" ]; then
+            echo "::error::No archive was built"
+            find apps/desktop/src-tauri/gen/apple -maxdepth 3 -type d | head -n 50
+            exit 1
+          fi
+          app=$(find "$archive/Products/Applications" -name '*.app' -type d | head -n 1)
+          echo "Archive: $archive"
+          echo "App: $app"
+          ls "$app"
+          test -n "$(find "$app" -name '*.sqlite' | head -n 1)" || {
+            echo "::error::The app has no Bible module inside it"
+            exit 1
+          }
+          mkdir -p ipa/Payload
+          cp -R "$app" ipa/Payload/
+          (cd ipa && zip -qry ../Sinai.ipa Payload)
+          ls -l Sinai.ipa
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Sinai-iPhone-${{ github.sha }}
+          path: Sinai.ipa
+          if-no-files-found: error
