@@ -14,6 +14,7 @@ use crate::canon::BookGroup;
 use crate::content::Node;
 
 pub use reader::Module;
+pub(crate) use schema::APPLICATION_ID;
 pub use schema::FORMAT_VERSION;
 pub use writer::ModuleWriter;
 

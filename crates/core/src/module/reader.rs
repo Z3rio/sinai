@@ -39,6 +39,12 @@ impl Module {
             });
         }
 
+        // Other kinds of module, such as the people and places, share the header but are not
+        // translations.
+        if meta(&conn, "kind")?.is_some_and(|kind| kind != "bible") {
+            return Err(Error::NotAModule(path.to_owned()));
+        }
+
         let info = ModuleInfo {
             id: required_meta(&conn, path, "id")?,
             name: required_meta(&conn, path, "name")?,

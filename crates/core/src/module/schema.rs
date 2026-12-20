@@ -5,7 +5,7 @@ pub const FORMAT_VERSION: u32 = 1;
 
 /// Stamped into the `SQLite` header so a module can be told apart from any other database.
 /// The bytes spell "BIBL".
-pub(super) const APPLICATION_ID: i32 = 0x4249_424C;
+pub(crate) const APPLICATION_ID: i32 = 0x4249_424C;
 
 pub(super) const CREATE: &str = "
     CREATE TABLE meta (

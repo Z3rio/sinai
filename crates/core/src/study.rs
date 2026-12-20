@@ -1,0 +1,823 @@
+//! People and places: who and where the names in the text are.
+//!
+//! A study module is a module file of the kind `study` (see `docs/module-format.md`). It holds
+//! every person and place the Bible names, what is known of each, and every verse each is named
+//! in, together with the Strong's number of the word that names them there. That pair is what
+//! tells the right person from others of the same name: Joseph the son of Jacob and Joseph the
+//! husband of Mary are both `H3130` or `G2501`, but never in the same verses.
+//!
+//! [`StudyWriter`] builds the file and [`Study`] reads it.
+
+use std::collections::BTreeMap;
+use std::path::Path;
+
+use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
+use serde::{Deserialize, Serialize};
+
+use crate::module::FORMAT_VERSION;
+use crate::{Error, Result, canon};
+
+/// The `kind` a study module gives in its `meta` table.
+pub const KIND: &str = "study";
+
+/// How many places in the text a card lists to go to.
+const SAMPLES: usize = 6;
+
+const CREATE: &str = "
+    CREATE TABLE meta (
+        key   TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+    ) WITHOUT ROWID;
+
+    CREATE TABLE entries (
+        id          INTEGER PRIMARY KEY,
+        key         TEXT NOT NULL UNIQUE,
+        kind        TEXT NOT NULL,
+        name        TEXT NOT NULL,
+        summary     TEXT,
+        meaning     TEXT,
+        description TEXT,
+        longitude   REAL,
+        latitude    REAL,
+        near        TEXT,
+        site        TEXT
+    );
+
+    CREATE TABLE relations (
+        entry    INTEGER NOT NULL REFERENCES entries (id),
+        relation TEXT NOT NULL,
+        other    INTEGER NOT NULL REFERENCES entries (id),
+        PRIMARY KEY (entry, relation, other)
+    ) WITHOUT ROWID;
+
+    CREATE TABLE mentions (
+        book    TEXT NOT NULL,
+        chapter INTEGER NOT NULL,
+        verse   INTEGER NOT NULL,
+        strong  TEXT NOT NULL,
+        entry   INTEGER NOT NULL REFERENCES entries (id),
+        PRIMARY KEY (book, chapter, verse, strong, entry)
+    ) WITHOUT ROWID;
+
+    CREATE INDEX mentions_by_entry ON mentions (entry);
+";
+
+/// Whether an entry is a person or a place.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Kind {
+    /// A person, or a group of people named as one (a clan).
+    Person,
+    /// A place: a town, a land, a river, a mountain.
+    Place,
+}
+
+impl Kind {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Person => "person",
+            Self::Place => "place",
+        }
+    }
+
+    fn parse(text: &str) -> Option<Self> {
+        match text {
+            "person" => Some(Self::Person),
+            "place" => Some(Self::Place),
+            _ => None,
+        }
+    }
+}
+
+/// How one person is related to another.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Relation {
+    /// The other is this one's father.
+    Father,
+    /// The other is this one's mother.
+    Mother,
+    /// The other is a brother or sister.
+    Sibling,
+    /// The other is a husband or wife.
+    Partner,
+    /// The other is a son or daughter.
+    Child,
+}
+
+impl Relation {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Father => "father",
+            Self::Mother => "mother",
+            Self::Sibling => "sibling",
+            Self::Partner => "partner",
+            Self::Child => "child",
+        }
+    }
+
+    fn parse(text: &str) -> Option<Self> {
+        match text {
+            "father" => Some(Self::Father),
+            "mother" => Some(Self::Mother),
+            "sibling" => Some(Self::Sibling),
+            "partner" => Some(Self::Partner),
+            "child" => Some(Self::Child),
+            _ => None,
+        }
+    }
+}
+
+/// Where a place is, as a point on the map.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Point {
+    /// Degrees east.
+    pub longitude: f64,
+    /// Degrees north.
+    pub latitude: f64,
+    /// When the place itself has not been found, the name of the place it is known to be near,
+    /// whose point this is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub near: Option<String>,
+    /// The modern place it is identified with, such as "Tel Avdon", when that is not simply its
+    /// own name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub site: Option<String>,
+}
+
+/// One person or place.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Entry {
+    /// A key unique to this person or place, such as `Joseph@Gen.30.24-Rev`.
+    pub id: String,
+    /// Person or place.
+    pub kind: Kind,
+    /// The name, as most English Bibles give it.
+    pub name: String,
+    /// A line saying who or what this is: "Jacob's son living at the time of the Patriarchs",
+    /// or for a place the land it is in.
+    pub summary: Option<String>,
+    /// What the name means, as Hitchcock's dictionary (1869) gives it.
+    pub meaning: Option<String>,
+    /// A description from Easton's Bible Dictionary (1897).
+    pub description: Option<String>,
+    /// Where a place is, when that is known.
+    pub point: Option<Point>,
+}
+
+/// A person or place named in one verse of a chapter.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Mention {
+    /// The verse.
+    pub verse: u16,
+    /// The Strong's number of the word that names them, such as `H3130`.
+    pub strong: String,
+    /// The person or place.
+    pub id: String,
+    /// Their name.
+    pub name: String,
+    /// Person or place.
+    pub kind: Kind,
+}
+
+/// A relative of a person, as a card lists them.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Relative {
+    /// How they are related.
+    pub relation: Relation,
+    /// The relative.
+    pub id: String,
+    /// Their name.
+    pub name: String,
+}
+
+/// A verse, to go to.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub struct Reference {
+    /// The USFM book code.
+    pub book: String,
+    /// The chapter.
+    pub chapter: u16,
+    /// The verse.
+    pub verse: u16,
+}
+
+/// Everything a card about one person or place shows.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Card {
+    /// The person or place.
+    #[serde(flatten)]
+    pub entry: Entry,
+    /// Family, for a person: parents first, then brothers and sisters, partners and children.
+    pub relatives: Vec<Relative>,
+    /// In how many verses they are named.
+    pub verses: usize,
+    /// A few of those verses, in canonical order: the first in each book, as far as there is
+    /// room.
+    pub samples: Vec<Reference>,
+}
+
+/// What a study module says about itself.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StudyInfo {
+    /// Short identifier, such as `people-places`.
+    pub id: String,
+    /// Full name, such as "People and places".
+    pub name: String,
+    /// Licence of the data.
+    pub license: String,
+    /// Where the data came from.
+    pub source: Option<String>,
+}
+
+/// Writes a new study module.
+///
+/// Everything is written in one transaction: call [`StudyWriter::finish`] to keep the result.
+pub struct StudyWriter {
+    conn: Connection,
+}
+
+impl StudyWriter {
+    /// Starts a new study module at `path`, replacing any file already there.
+    pub fn create(path: &Path, info: &StudyInfo) -> Result<Self> {
+        if path.exists() {
+            std::fs::remove_file(path)?;
+        }
+        let conn = Connection::open(path)?;
+        conn.pragma_update(None, "application_id", crate::module::APPLICATION_ID)?;
+        conn.pragma_update(None, "user_version", FORMAT_VERSION)?;
+        conn.execute_batch("BEGIN;")?;
+        conn.execute_batch(CREATE)?;
+        let writer = Self { conn };
+        writer.put_meta("kind", KIND)?;
+        writer.put_meta("id", &info.id)?;
+        writer.put_meta("name", &info.name)?;
+        writer.put_meta("license", &info.license)?;
+        if let Some(source) = &info.source {
+            writer.put_meta("source", source)?;
+        }
+        Ok(writer)
+    }
+
+    /// Adds a person or place. Its id must be new.
+    pub fn add_entry(&mut self, entry: &Entry) -> Result<()> {
+        let point = entry.point.as_ref();
+        self.conn
+            .prepare_cached(
+                "INSERT INTO entries
+                 (key, kind, name, summary, meaning, description, longitude, latitude, near, site)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+            )?
+            .execute(params![
+                entry.id,
+                entry.kind.as_str(),
+                entry.name,
+                entry.summary,
+                entry.meaning,
+                entry.description,
+                point.map(|point| point.longitude),
+                point.map(|point| point.latitude),
+                point.and_then(|point| point.near.as_deref()),
+                point.and_then(|point| point.site.as_deref()),
+            ])?;
+        Ok(())
+    }
+
+    /// Records that `other` is `from`'s father, mother, brother and so on. Both must have been
+    /// added.
+    pub fn add_relation(&mut self, from: &str, relation: Relation, other: &str) -> Result<()> {
+        let from = self.row(from)?;
+        let other = self.row(other)?;
+        self.conn
+            .prepare_cached(
+                "INSERT OR IGNORE INTO relations (entry, relation, other) VALUES (?1, ?2, ?3)",
+            )?
+            .execute(params![from, relation.as_str(), other])?;
+        Ok(())
+    }
+
+    /// Records that the person or place `id` is named in a verse by a word with the Strong's
+    /// number `strong`.
+    pub fn add_mention(&mut self, id: &str, strong: &str, at: &Reference) -> Result<()> {
+        let entry = self.row(id)?;
+        self.conn
+            .prepare_cached(
+                "INSERT OR IGNORE INTO mentions (book, chapter, verse, strong, entry)
+                 VALUES (?1, ?2, ?3, ?4, ?5)",
+            )?
+            .execute(params![at.book, at.chapter, at.verse, strong, entry])?;
+        Ok(())
+    }
+
+    /// Completes the module and closes the file.
+    pub fn finish(self) -> Result<()> {
+        let entries: u32 = self
+            .conn
+            .query_row("SELECT COUNT(*) FROM entries", [], |row| row.get(0))?;
+        if entries == 0 {
+            return Err(Error::Incomplete(
+                "the study module has no people or places",
+            ));
+        }
+        self.conn.execute_batch("COMMIT;")?;
+        self.conn.close().map_err(|(_, error)| error)?;
+        Ok(())
+    }
+
+    fn row(&self, id: &str) -> Result<i64> {
+        self.conn
+            .prepare_cached("SELECT id FROM entries WHERE key = ?1")?
+            .query_row([id], |row| row.get(0))
+            .optional()?
+            .ok_or_else(|| Error::EntryNotFound(id.to_owned()))
+    }
+
+    fn put_meta(&self, key: &str, value: &str) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO meta (key, value) VALUES (?1, ?2)",
+            params![key, value],
+        )?;
+        Ok(())
+    }
+}
+
+/// An open study module.
+pub struct Study {
+    conn: Connection,
+    info: StudyInfo,
+}
+
+impl Study {
+    /// Opens the study module at `path` for reading.
+    pub fn open(path: &Path) -> Result<Self> {
+        let conn = Connection::open_with_flags(
+            path,
+            OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+        )?;
+        let not_one = || Error::NotAModule(path.to_owned());
+        let application_id = conn
+            .query_row("PRAGMA application_id", [], |row| row.get::<_, i32>(0))
+            .map_err(|_| not_one())?;
+        if application_id != crate::module::APPLICATION_ID {
+            return Err(not_one());
+        }
+        let found: u32 = conn.query_row("PRAGMA user_version", [], |row| row.get(0))?;
+        if found != FORMAT_VERSION {
+            return Err(Error::UnsupportedFormat {
+                found,
+                supported: FORMAT_VERSION,
+            });
+        }
+        let meta = |key: &str| -> Result<Option<String>> {
+            Ok(conn
+                .query_row("SELECT value FROM meta WHERE key = ?1", [key], |row| {
+                    row.get(0)
+                })
+                .optional()?)
+        };
+        if meta("kind")?.as_deref() != Some(KIND) {
+            return Err(not_one());
+        }
+        let info = StudyInfo {
+            id: meta("id")?.ok_or_else(not_one)?,
+            name: meta("name")?.ok_or_else(not_one)?,
+            license: meta("license")?.ok_or_else(not_one)?,
+            source: meta("source")?,
+        };
+        Ok(Self { conn, info })
+    }
+
+    /// What the module says about itself.
+    pub fn info(&self) -> &StudyInfo {
+        &self.info
+    }
+
+    /// Every person and place named in a chapter, verse by verse. Where a verse names someone
+    /// with two different words, each word is its own mention. Within a verse, as in
+    /// [`Study::named`], the one named most often in the Bible comes first.
+    pub fn chapter(&self, book: &str, chapter: u16) -> Result<Vec<Mention>> {
+        let mut statement = self.conn.prepare_cached(
+            "SELECT mentions.verse, mentions.strong, entries.key, entries.name, entries.kind
+             FROM mentions JOIN entries ON entries.id = mentions.entry
+             WHERE mentions.book = ?1 AND mentions.chapter = ?2
+             ORDER BY mentions.verse,
+               (SELECT COUNT(*) FROM mentions AS other WHERE other.entry = entries.id) DESC,
+               entries.key, mentions.strong",
+        )?;
+        let rows = statement.query_map(params![book, chapter], |row| {
+            Ok((
+                row.get::<_, u16>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, String>(3)?,
+                row.get::<_, String>(4)?,
+            ))
+        })?;
+        let mut found = Vec::new();
+        for row in rows {
+            let (verse, strong, id, name, kind) = row?;
+            found.push(Mention {
+                verse,
+                strong,
+                id,
+                name,
+                kind: Kind::parse(&kind).ok_or(Error::Incomplete("an entry of an unknown kind"))?,
+            });
+        }
+        Ok(found)
+    }
+
+    /// Who or what the word with Strong's number `strong` names in one verse: usually one
+    /// person or place, rarely more where the sources cannot tell, and none for a word that is
+    /// not a name. The one named most often in the Bible comes first.
+    pub fn named(&self, at: &Reference, strong: &str) -> Result<Vec<String>> {
+        let mut statement = self.conn.prepare_cached(
+            "SELECT entries.key FROM mentions JOIN entries ON entries.id = mentions.entry
+             WHERE mentions.book = ?1 AND mentions.chapter = ?2 AND mentions.verse = ?3
+               AND mentions.strong = ?4
+             ORDER BY (SELECT COUNT(*) FROM mentions AS other WHERE other.entry = entries.id)
+               DESC, entries.key",
+        )?;
+        let rows = statement.query_map(params![at.book, at.chapter, at.verse, strong], |row| {
+            row.get::<_, String>(0)
+        })?;
+        Ok(rows.collect::<std::result::Result<_, _>>()?)
+    }
+
+    /// Hands every mention to `visit`: the verse, and the Strong's number of the word that names
+    /// someone there. Each verse and number comes once, however many it may name.
+    pub fn each_mention(&self, mut visit: impl FnMut(&Reference, &str)) -> Result<()> {
+        let mut statement = self
+            .conn
+            .prepare("SELECT DISTINCT book, chapter, verse, strong FROM mentions")?;
+        let mut rows = statement.query([])?;
+        while let Some(row) = rows.next()? {
+            let at = Reference {
+                book: row.get(0)?,
+                chapter: row.get(1)?,
+                verse: row.get(2)?,
+            };
+            let strong: String = row.get(3)?;
+            visit(&at, &strong);
+        }
+        Ok(())
+    }
+
+    /// The card for one person or place.
+    pub fn card(&self, id: &str) -> Result<Card> {
+        let found = self
+            .conn
+            .prepare_cached(
+                "SELECT id, kind, name, summary, meaning, description, longitude, latitude, near,
+                   site
+                 FROM entries WHERE key = ?1",
+            )?
+            .query_row([id], |row| {
+                Ok((
+                    row.get::<_, i64>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, String>(2)?,
+                    row.get::<_, Option<String>>(3)?,
+                    row.get::<_, Option<String>>(4)?,
+                    row.get::<_, Option<String>>(5)?,
+                    row.get::<_, Option<f64>>(6)?,
+                    row.get::<_, Option<f64>>(7)?,
+                    row.get::<_, Option<String>>(8)?,
+                    row.get::<_, Option<String>>(9)?,
+                ))
+            })
+            .optional()?;
+        let Some((row, kind, name, summary, meaning, description, longitude, latitude, near, site)) =
+            found
+        else {
+            return Err(Error::EntryNotFound(id.to_owned()));
+        };
+        let point = longitude.zip(latitude).map(|(longitude, latitude)| Point {
+            longitude,
+            latitude,
+            near,
+            site,
+        });
+        let entry = Entry {
+            id: id.to_owned(),
+            kind: Kind::parse(&kind).ok_or(Error::Incomplete("an entry of an unknown kind"))?,
+            name,
+            summary,
+            meaning,
+            description,
+            point,
+        };
+        let (verses, samples) = self.verses_of(row)?;
+        Ok(Card {
+            entry,
+            relatives: self.relatives_of(row)?,
+            verses,
+            samples,
+        })
+    }
+
+    fn relatives_of(&self, row: i64) -> Result<Vec<Relative>> {
+        let mut statement = self.conn.prepare_cached(
+            "SELECT relations.relation, entries.key, entries.name
+             FROM relations JOIN entries ON entries.id = relations.other
+             WHERE relations.entry = ?1",
+        )?;
+        let rows = statement.query_map([row], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+            ))
+        })?;
+        let mut relatives = Vec::new();
+        for found in rows {
+            let (relation, id, name) = found?;
+            if let Some(relation) = Relation::parse(&relation) {
+                relatives.push(Relative { relation, id, name });
+            }
+        }
+        // Parents, then brothers and sisters, partners and children; each group as listed in
+        // the sources is not kept, so by name.
+        relatives.sort_by(|a, b| (a.relation, &a.name).cmp(&(b.relation, &b.name)));
+        Ok(relatives)
+    }
+
+    /// How many verses name the entry, and the first verse of each book that does, in canonical
+    /// order, as many as a card has room for.
+    fn verses_of(&self, row: i64) -> Result<(usize, Vec<Reference>)> {
+        let mut statement = self.conn.prepare_cached(
+            "SELECT DISTINCT book, chapter, verse FROM mentions WHERE entry = ?1",
+        )?;
+        let rows = statement.query_map([row], |row| {
+            Ok(Reference {
+                book: row.get(0)?,
+                chapter: row.get(1)?,
+                verse: row.get(2)?,
+            })
+        })?;
+        let mut all: Vec<Reference> = rows.collect::<std::result::Result<_, _>>()?;
+        all.sort_by_key(|at| {
+            (
+                canon::lookup(&at.book).map_or(u16::MAX, |entry| entry.position),
+                at.chapter,
+                at.verse,
+            )
+        });
+        let mut first_in_book: BTreeMap<u16, &Reference> = BTreeMap::new();
+        for at in &all {
+            let position = canon::lookup(&at.book).map_or(u16::MAX, |entry| entry.position);
+            first_in_book.entry(position).or_insert(at);
+        }
+        let mut samples: Vec<Reference> = first_in_book.values().map(|at| (*at).clone()).collect();
+        // A person named in only one or two books is shown at more of their verses instead.
+        for at in &all {
+            if samples.len() >= SAMPLES {
+                break;
+            }
+            if !samples.contains(at) {
+                samples.push(at.clone());
+            }
+        }
+        samples.sort_by_key(|at| {
+            (
+                canon::lookup(&at.book).map_or(u16::MAX, |entry| entry.position),
+                at.chapter,
+                at.verse,
+            )
+        });
+        samples.truncate(SAMPLES);
+        Ok((all.len(), samples))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use tempfile::TempDir;
+
+    use super::*;
+
+    fn at(book: &str, chapter: u16, verse: u16) -> Reference {
+        Reference {
+            book: book.into(),
+            chapter,
+            verse,
+        }
+    }
+
+    fn person(id: &str, name: &str, summary: &str) -> Entry {
+        Entry {
+            id: id.into(),
+            kind: Kind::Person,
+            name: name.into(),
+            summary: Some(summary.into()),
+            meaning: Some("increase; addition".into()),
+            description: None,
+            point: None,
+        }
+    }
+
+    /// Two men called Joseph, named by the same Strong's numbers, and a place.
+    fn two_josephs(dir: &TempDir) -> std::path::PathBuf {
+        let path = dir.path().join("study.sqlite");
+        let info = StudyInfo {
+            id: "people-places".into(),
+            name: "People and places".into(),
+            license: "CC BY 4.0".into(),
+            source: None,
+        };
+        let mut writer = StudyWriter::create(&path, &info).unwrap();
+        writer
+            .add_entry(&person(
+                "Joseph@Gen.30.24-Rev",
+                "Joseph",
+                "Jacob's son living at the time of the Patriarchs",
+            ))
+            .unwrap();
+        writer
+            .add_entry(&person(
+                "Joseph@Mat.1.16-Jhn",
+                "Joseph",
+                "Mary's husband living at the time of the New Testament",
+            ))
+            .unwrap();
+        writer
+            .add_entry(&person("Rachel@Gen.29.6-Mat", "Rachel", "Jacob's wife"))
+            .unwrap();
+        writer
+            .add_entry(&Entry {
+                id: "Bethlehem@Gen.35.19-Mat".into(),
+                kind: Kind::Place,
+                name: "Bethlehem".into(),
+                summary: Some("Judea".into()),
+                meaning: None,
+                description: None,
+                point: Some(Point {
+                    longitude: 35.2,
+                    latitude: 31.7,
+                    near: None,
+                    site: None,
+                }),
+            })
+            .unwrap();
+        writer
+            .add_relation(
+                "Joseph@Gen.30.24-Rev",
+                Relation::Mother,
+                "Rachel@Gen.29.6-Mat",
+            )
+            .unwrap();
+        writer
+            .add_relation(
+                "Rachel@Gen.29.6-Mat",
+                Relation::Child,
+                "Joseph@Gen.30.24-Rev",
+            )
+            .unwrap();
+        for (book, chapter, verse) in [("GEN", 30, 24), ("GEN", 37, 3), ("EXO", 1, 5)] {
+            writer
+                .add_mention("Joseph@Gen.30.24-Rev", "H3130", &at(book, chapter, verse))
+                .unwrap();
+        }
+        writer
+            .add_mention("Joseph@Gen.30.24-Rev", "G2501", &at("HEB", 11, 22))
+            .unwrap();
+        writer
+            .add_mention("Joseph@Mat.1.16-Jhn", "G2501", &at("MAT", 1, 16))
+            .unwrap();
+        writer
+            .add_mention("Joseph@Mat.1.16-Jhn", "G2501", &at("MAT", 2, 13))
+            .unwrap();
+        writer
+            .add_mention("Bethlehem@Gen.35.19-Mat", "G965", &at("MAT", 2, 1))
+            .unwrap();
+        writer
+            .add_mention("Rachel@Gen.29.6-Mat", "H7354", &at("GEN", 30, 22))
+            .unwrap();
+        writer.finish().unwrap();
+        path
+    }
+
+    #[test]
+    fn the_strongs_number_and_the_verse_tell_two_josephs_apart() {
+        let dir = TempDir::new().unwrap();
+        let study = Study::open(&two_josephs(&dir)).unwrap();
+
+        assert_eq!(
+            study.named(&at("MAT", 1, 16), "G2501").unwrap(),
+            ["Joseph@Mat.1.16-Jhn"]
+        );
+        assert_eq!(
+            study.named(&at("HEB", 11, 22), "G2501").unwrap(),
+            ["Joseph@Gen.30.24-Rev"]
+        );
+        assert_eq!(
+            study.named(&at("GEN", 37, 3), "H3130").unwrap(),
+            ["Joseph@Gen.30.24-Rev"]
+        );
+        // The right number in a verse that does not name him, or a word that is not a name.
+        assert!(study.named(&at("GEN", 37, 4), "H3130").unwrap().is_empty());
+        assert!(study.named(&at("MAT", 1, 16), "G1080").unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_chapter_lists_who_and_what_it_names_by_verse() {
+        let dir = TempDir::new().unwrap();
+        let study = Study::open(&two_josephs(&dir)).unwrap();
+
+        let found = study.chapter("MAT", 2).unwrap();
+        let summary: Vec<_> = found
+            .iter()
+            .map(|m| (m.verse, m.name.as_str(), m.kind))
+            .collect();
+        assert_eq!(
+            summary,
+            [(1, "Bethlehem", Kind::Place), (13, "Joseph", Kind::Person)]
+        );
+        assert!(study.chapter("REV", 22).unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_card_has_family_places_to_go_and_a_count() {
+        let dir = TempDir::new().unwrap();
+        let study = Study::open(&two_josephs(&dir)).unwrap();
+
+        let card = study.card("Joseph@Gen.30.24-Rev").unwrap();
+        assert_eq!(card.entry.name, "Joseph");
+        assert_eq!(card.verses, 4);
+        assert_eq!(
+            card.relatives,
+            [Relative {
+                relation: Relation::Mother,
+                id: "Rachel@Gen.29.6-Mat".into(),
+                name: "Rachel".into(),
+            }]
+        );
+        // The first verse in each book first, then more, all in canonical order.
+        assert_eq!(
+            card.samples,
+            [
+                at("GEN", 30, 24),
+                at("GEN", 37, 3),
+                at("EXO", 1, 5),
+                at("HEB", 11, 22)
+            ]
+        );
+
+        let place = study.card("Bethlehem@Gen.35.19-Mat").unwrap();
+        assert!(
+            place
+                .entry
+                .point
+                .is_some_and(|p| (p.latitude - 31.7).abs() < 1e-9)
+        );
+        assert!(matches!(
+            study.card("Nobody@Gen.1.1"),
+            Err(Error::EntryNotFound(_))
+        ));
+    }
+
+    #[test]
+    fn a_card_reads_back_as_the_interface_receives_it() {
+        let dir = TempDir::new().unwrap();
+        let study = Study::open(&two_josephs(&dir)).unwrap();
+        let card = study.card("Rachel@Gen.29.6-Mat").unwrap();
+        let json = serde_json::to_value(&card).unwrap();
+        assert_eq!(json["kind"], "person");
+        assert_eq!(json["relatives"][0]["relation"], "child");
+        assert!(json.get("point").is_some_and(serde_json::Value::is_null));
+        let back: Card = serde_json::from_value(json).unwrap();
+        assert_eq!(back, card);
+    }
+
+    #[test]
+    fn a_bible_module_is_not_a_study_module() {
+        let dir = TempDir::new().unwrap();
+        let path = dir.path().join("bible.sqlite");
+        let info = crate::module::ModuleInfo {
+            id: "t".into(),
+            name: "T".into(),
+            abbreviation: "T".into(),
+            language: "en".into(),
+            license: "Public Domain".into(),
+            source: None,
+        };
+        let mut writer = crate::module::ModuleWriter::create(&path, &info).unwrap();
+        writer.add_book("GEN", "Genesis").unwrap();
+        writer
+            .add_verse(
+                "GEN",
+                1,
+                1,
+                &[crate::content::Node::text("In the beginning")],
+            )
+            .unwrap();
+        writer.finish().unwrap();
+        assert!(matches!(Study::open(&path), Err(Error::NotAModule(_))));
+
+        // And the other way round.
+        assert!(matches!(
+            crate::module::Module::open(&two_josephs(&dir)),
+            Err(Error::NotAModule(_))
+        ));
+    }
+}
