@@ -73,6 +73,13 @@ filled in. The introductions are written for Sinai, in English for now.
 At the end of a chapter, **Mark as read** counts it. A star beside the chapter title makes the
 whole chapter a favourite; the star in the selection bar does the same for verses.
 
+**Reading plans** spread a part of the Bible over days: the whole Bible in a year, the New
+Testament in 90 days, the Gospels in 30 days, or Psalms and Proverbs in a month. Start one from
+the bottom of the home screen; its reading for the day then sits beside the way back into the
+text, one press from the next chapter. A day is done when its chapters are marked read, so
+chapters read before you started count. Fall behind and the app offers to move the plan on, so
+the next day is today's; stopping a plan keeps everything you read.
+
 ### Notes and highlights
 
 Click a verse number to pick that verse, Shift-click another to take in a range, or select
@@ -83,12 +90,12 @@ beside the text: the notes of the chapter you are reading, or all of them, newes
 filter. A study note stands on its own with a title; references in it such as `jn 3:16` become
 links. Everything saves as you type.
 
-Your notes, highlights, favourites and chapters read live in `notes.sqlite` in the app's data
+Your notes, highlights, favourites, chapters read and reading plan live in `notes.sqlite` in the app's data
 folder, apart from the Bible modules.
 
 ### Sync
 
-Sync keeps your notes, highlights, favourites and chapters read the same on every device, through a small server of your
+Sync keeps your notes, highlights, favourites, chapters read and reading plan the same on every device, through a small server of your
 own. Everything is encrypted on your device first: the server only ever holds what it cannot
 read. There are no accounts; a **sync key** made on your first device lets the others in.
 

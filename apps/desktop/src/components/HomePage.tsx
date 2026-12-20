@@ -3,12 +3,14 @@ import { type CSSProperties, useEffect, useMemo, useState } from "react";
 import { excerptKey, useExcerpts } from "../excerpts";
 import { bookName, neighbours } from "../navigation";
 import { useNotes } from "../notes";
+import { usePlans } from "../plans";
 import { type FavouritePassage, favouritePassages, localDate, progressOf } from "../progress";
 import { type Section, sectionOf } from "../sections";
 import { useReader } from "../store";
 import type { Book, Location, ModuleInfo, Note } from "../types";
 import { passageName, when } from "./NotesPanel";
 import { PageBar } from "./PageBar";
+import { PlanCard, PlanChooser } from "./ReadingPlan";
 
 /** How many favourites and notes the home screen shows before "show all". */
 const SHOWN = 5;
@@ -49,6 +51,11 @@ export function HomePage({ info, books }: { info: ModuleInfo; books: readonly Bo
 
   const progress = useMemo(() => progressOf(books, record.read, now), [books, record.read, now]);
   const favourites = useMemo(() => favouritePassages(record.favourites), [record.favourites]);
+  const plans = usePlans(info.id);
+  const today = localDate(now);
+  const followed = record.plan;
+  const plan =
+    followed === null ? undefined : plans?.find((candidate) => candidate.id === followed.plan);
 
   return (
     <main className="pane" data-scrolled={scrolled}>
@@ -66,7 +73,18 @@ export function HomePage({ info, books }: { info: ModuleInfo; books: readonly Bo
             <h1 className="home-greeting">{greeting(now)}</h1>
           </header>
 
-          <ContinueCard info={info} books={books} read={record.read} />
+          <div className="home-today" data-plan={plan === undefined ? undefined : ""}>
+            <ContinueCard info={info} books={books} read={record.read} />
+            {plan === undefined || record.plan === null ? null : (
+              <PlanCard
+                books={books}
+                plan={plan}
+                followed={record.plan}
+                read={record.read}
+                today={today}
+              />
+            )}
+          </div>
 
           <div className="home-grid">
             <section aria-labelledby="home-progress" className="home-panel">
@@ -131,6 +149,10 @@ export function HomePage({ info, books }: { info: ModuleInfo; books: readonly Bo
               <RecentNotes books={books} notes={notes.notes} loaded={notes.loaded} />
             </div>
           </div>
+
+          {record.loaded ? (
+            <PlanChooser plans={plans} followed={record.plan} today={today} />
+          ) : null}
         </div>
       </div>
     </main>

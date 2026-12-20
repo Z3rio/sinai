@@ -1,6 +1,6 @@
 // Mirrors of the types `bible-core` sends over the Tauri bridge. Keep in step with
 // crates/core/src/module/mod.rs, crates/core/src/content.rs, crates/core/src/canon.rs,
-// crates/core/src/search.rs and crates/core/src/notes.rs.
+// crates/core/src/search.rs, crates/core/src/notes.rs and crates/core/src/plans.rs.
 
 export interface ModuleInfo {
   id: string;
@@ -152,6 +152,26 @@ export interface Favourite {
   chapter: number;
   verse: number | null;
   added: number;
+}
+
+/** A chapter to read on some day of a reading plan. */
+export interface PlanChapter {
+  book: string;
+  chapter: number;
+}
+
+/** A reading plan made for the translation being read: the chapters of each day. */
+export interface ReadingPlan {
+  id: string;
+  days: PlanChapter[][];
+}
+
+/** The reading plan the reader follows. */
+export interface FollowedPlan {
+  plan: string;
+  /** Its first day, as a local date such as `2026-12-20`. */
+  start: string;
+  updated: number;
 }
 
 /** Whether the notebook syncs, and how it stands. */
