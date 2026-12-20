@@ -9,7 +9,13 @@
     "build": "pnpm typecheck && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "icons": "tauri icon src-tauri/icons/source/icons.json",
+    "ios:init": "pnpm -w modules && tauri ios init && pnpm icons",
+    "ios:dev": "pnpm -w modules && tauri ios dev",
+    "ios:run": "pnpm -w modules && tauri ios run --release",
+    "ios:build": "pnpm -w modules && tauri ios build",
+    "mac:build": "pnpm -w modules && tauri build --target universal-apple-darwin"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",

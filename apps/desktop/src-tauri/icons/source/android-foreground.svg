@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Sinai</title>
+  <!-- The symbol alone, inside the safe circle of an Android adaptive icon. -->
+  <g transform="translate(242 362) scale(5.4)">
+    <path fill="#FFF6E5" d="M0 53 7 44.5 18.5 39 25 28.5 42 23 51.5 12 69 0 72 21 67.5 32 80.5 53Z"/>
+    <path fill="#EFC07A" d="M69 0 82.5 22.5 91 30 100 53 88.5 53 73.5 32 75.5 22Z"/>
+  </g>
+</svg>
