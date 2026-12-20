@@ -8,6 +8,7 @@ import type {
   DownloadProgress,
   Favourite,
   FollowedPlan,
+  MapPlace,
   Mention,
   ModuleInfo,
   NaturalVoice,
@@ -121,6 +122,11 @@ export function chapterNames(book: string, chapter: number): Promise<Mention[]> 
 /** Everything a card shows about one person or place. */
 export function personOrPlace(id: string): Promise<PersonOrPlace> {
   return invoke<PersonOrPlace>("person_or_place", { id });
+}
+
+/** Every place with a point on the map, the most often named first. */
+export function placesOnMap(): Promise<MapPlace[]> {
+  return invoke<MapPlace[]>("places_on_map");
 }
 
 /** The notes on passages that reach into a chapter, and its highlighted verses. */

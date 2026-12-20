@@ -24,7 +24,7 @@ const ASPECT = 2;
 let lands: Promise<Lands> | null = null;
 
 /** The map's shapes, loaded the first time a map is drawn and kept. */
-function loadLands(): Promise<Lands> {
+export function loadLands(): Promise<Lands> {
   lands ??= import("../content/bible-lands.json").then((module) => module.default as Lands);
   return lands;
 }

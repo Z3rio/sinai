@@ -5,6 +5,7 @@ import {
   Info,
   Link2,
   Link2Off,
+  MapIcon,
   NotebookPen,
   PanelLeft,
   ScrollText,
@@ -16,6 +17,7 @@ import {
 import { isCompact } from "../compact";
 import { useAbout } from "../components/AboutDialog";
 import { CommentaryPane } from "../components/CommentaryPane";
+import { MapPane } from "../components/MapPane";
 import { NotesPanel } from "../components/NotesPanel";
 import { PeoplePlacesPane } from "../components/PeoplePlacesPane";
 import { SearchPanel } from "../components/SearchPanel";
@@ -86,6 +88,13 @@ export function registerBuiltins(): void {
     icon: Users,
     single: true,
     render: () => <PeopleStudyPane />,
+  });
+  registerPane({
+    kind: "map",
+    title: "Map",
+    icon: MapIcon,
+    single: true,
+    render: () => <MapStudyPane />,
   });
 
   registerCommand({
@@ -172,6 +181,16 @@ export function registerBuiltins(): void {
     when: desk,
     run: () => {
       useWorkspace.getState().show("people");
+    },
+  });
+  registerCommand({
+    id: "map-pane",
+    title: "Show the map",
+    words: "map places where geography lands atlas israel",
+    icon: MapIcon,
+    when: desk,
+    run: () => {
+      useWorkspace.getState().show("map");
     },
   });
   registerCommand({
@@ -335,4 +354,10 @@ function PeopleStudyPane() {
       <PeoplePlacesPane place={{ book, chapter }} onGo={go} />
     </div>
   );
+}
+
+/** The map of the Bible lands, marking the places the chapter being read names. */
+function MapStudyPane() {
+  const { book, chapter } = useReadingPlace();
+  return <MapPane place={{ book, chapter }} onGo={go} books={useBooks()} />;
 }

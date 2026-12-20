@@ -127,9 +127,15 @@ Genesis and the Joseph of Matthew each get their own card; a word that names nob
 is left alone. The map is drawn from shapes in the app, so it works offline, with no modern
 borders.
 
-The Swedish 1917 has no Strong's numbers, so its names cannot be tapped; a list of the chapter's
-people and places (`PeoplePlacesPane`) is made for it, to sit in a pane once the workspace has
-panes.
+The Swedish 1917 has no Strong's numbers, so its names cannot be tapped; **People and places in
+this chapter** (in the palette) lists them in a pane beside the text instead.
+
+**Show the map** (in the palette) opens a map of the Bible lands as a pane of its own: every
+place with a known site, from Rome to Persia, with the places named in the chapter you are
+reading marked and listed. Drag to move it, zoom with the wheel, a pinch, the buttons or `+` and
+`−`, and press a place for its card. When you turn to a chapter whose places are out of sight,
+the map moves to show them. With the map focused, the arrow keys move it and `0` shows the
+chapter's places again.
 
 Where it comes from, and the credits, are [below](#people-and-places-1).
 
