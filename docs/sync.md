@@ -97,6 +97,11 @@ with a free Neon database it costs nothing for one person's notes.
 3. Deploy, then open `https://<your-project>.vercel.app/api/v1/health`. It should answer
    `{"ok":true,"version":1}`. That address, without the path, is what the app asks for.
 
+The same from the command line, in `apps/sync`: `vercel link`, then `vercel integration add
+neon` (which creates the database, connects it and writes its address to `.env.local`, which
+stays out of git and out of uploads), then `vercel deploy --prod`. `vercel.json` sets the
+deploy up: no build, and only `public/` served as files besides the two functions.
+
 `SINAI_MAX_SPACES` (default 10) caps how many sync keys the server takes, so a stranger who
 finds the address cannot fill your database.
 
