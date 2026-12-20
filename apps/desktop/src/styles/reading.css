@@ -454,6 +454,55 @@
   background-color: color-mix(in oklch, var(--accent) 14%, transparent);
 }
 
+/*
+ * The verse being read aloud. It lies over any highlight without hiding it: verse by verse a
+ * short rule of the section's colour stands between the number and the text, in paragraphs a
+ * soft line runs under the words. Its number takes the accent.
+ */
+.verse[data-speaking] {
+  position: relative;
+  isolation: isolate;
+}
+
+.verse[data-speaking] > div {
+  position: relative;
+}
+
+.verse[data-speaking] > div::before {
+  content: "";
+  position: absolute;
+  top: 0.32em;
+  bottom: 0.32em;
+  /* In the middle of the gap between the number and the text. */
+  left: calc(-0.4rem - 1px);
+  width: 2px;
+  background: var(--accent);
+  border-radius: 1px;
+  animation: verse-speaking 240ms var(--ease-out) both;
+}
+
+.verse[data-speaking] .verse-label,
+.verse-number[data-speaking] {
+  color: var(--accent);
+}
+
+.scripture[data-layout="paragraphs"] span[data-speaking] {
+  text-decoration: underline 2px color-mix(in oklch, var(--accent) 55%, transparent);
+  text-underline-offset: 0.3em;
+  text-decoration-skip-ink: none;
+}
+
+@keyframes verse-speaking {
+  from {
+    opacity: 0;
+    transform: scaleY(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* The mark after a verse with a note of the reader's. */
 .note-marker {
   display: inline-grid;
@@ -590,6 +639,10 @@
     padding-right: 0.6rem;
   }
 
+  .verse[data-speaking] > div::before {
+    left: calc(-0.3rem - 1px);
+  }
+
   .page {
     padding: 92px 28px 96px;
   }
@@ -617,6 +670,10 @@
 
   .continue-arrow {
     transition: none;
+  }
+
+  .verse[data-speaking] > div::before {
+    animation: none;
   }
 
   .continue:hover .continue-arrow {

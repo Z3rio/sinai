@@ -1,0 +1,329 @@
+import { Check, Headphones, Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
+import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import { bookName } from "../navigation";
+import {
+  chooseVoice,
+  languageName,
+  RATES,
+  rateLabel,
+  useSpeech,
+  voiceName,
+  voiceRegion,
+  voicesFor,
+  watchVoices,
+} from "../speech";
+import { useReader } from "../store";
+import type { Book } from "../types";
+import { commandKey } from "./Shortcut";
+
+/** The top bar's height, which hides what lies under it. */
+const BAR_ROOM = 52;
+/** The reading controls at the foot of the page, which hide what lies under them. */
+const PLAYER_ROOM = 76;
+/** After the reader scrolls by hand, the page is left where they put it for a while. */
+const HANDS_OFF = 4000;
+
+const languages = (): readonly string[] =>
+  typeof navigator === "undefined" ? [] : (navigator.languages ?? [navigator.language]);
+
+/** The first verse on screen below the top bar, if the page shows any. */
+export function firstVerseInView(scroller: HTMLElement | null): number | null {
+  if (scroller === null) return null;
+  const top = scroller.getBoundingClientRect().top + BAR_ROOM;
+  for (const element of scroller.querySelectorAll<HTMLElement>("[data-v]")) {
+    const box = element.getBoundingClientRect();
+    if (box.height > 0 && box.bottom > top + 12) {
+      const verse = Number(element.dataset.v);
+      if (verse > 0) return verse;
+    }
+  }
+  return null;
+}
+
+/**
+ * Read aloud in the reader: keeps the list of voices current, answers the shortcut
+ * (Ctrl+Shift+U, as in Edge), and keeps the verse being read on screen.
+ */
+export function useReadAloud(
+  scroller: RefObject<HTMLElement | null>,
+  verse: number | null,
+  start: () => void,
+) {
+  useEffect(() => watchVoices(), []);
+
+  const starter = useRef(start);
+  starter.current = start;
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!commandKey(event) || !event.shiftKey || event.altKey) return;
+      if (event.key.toLowerCase() !== "u") return;
+      const speech = useSpeech.getState();
+      if (!speech.available) return;
+      event.preventDefault();
+      if (speech.status === "idle" || speech.status === "novoice") starter.current();
+      else speech.toggle();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Scrolling by hand means the reader wants to look elsewhere for now.
+  const touched = useRef(0);
+  useEffect(() => {
+    const box = scroller.current;
+    if (box === null) return;
+    const mark = () => {
+      touched.current = performance.now();
+    };
+    box.addEventListener("wheel", mark, { passive: true });
+    box.addEventListener("touchmove", mark, { passive: true });
+    return () => {
+      box.removeEventListener("wheel", mark);
+      box.removeEventListener("touchmove", mark);
+    };
+  }, [scroller]);
+
+  // The verse being read is brought back into view once it leaves the screen, not every verse.
+  useEffect(() => {
+    const box = scroller.current;
+    if (verse === null || box === null) return;
+    if (performance.now() - touched.current < HANDS_OFF) return;
+    let top = Number.POSITIVE_INFINITY;
+    let bottom = Number.NEGATIVE_INFINITY;
+    for (const element of box.querySelectorAll(`[data-v="${verse}"]`)) {
+      const rect = element.getBoundingClientRect();
+      if (rect.height === 0) continue;
+      top = Math.min(top, rect.top);
+      bottom = Math.max(bottom, rect.bottom);
+    }
+    if (!Number.isFinite(top)) return;
+    const view = box.getBoundingClientRect();
+    if (top >= view.top + BAR_ROOM && bottom <= view.bottom - PLAYER_ROOM) return;
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    box.scrollTo?.({
+      top: Math.max(0, box.scrollTop + top - view.top - Math.max(96, box.clientHeight * 0.22)),
+      behavior: still ? "auto" : "smooth",
+    });
+  }, [verse, scroller]);
+}
+
+/** The top bar's button: reads the chapter aloud, or stops. Hidden where there are no voices. */
+export function ReadAloudButton({ onStart }: { onStart: () => void }) {
+  const available = useSpeech((state) => state.available);
+  // Saying there is no voice is not reading: a press tries again.
+  const active = useSpeech((state) => state.status !== "idle" && state.status !== "novoice");
+  if (!available) return null;
+  const label = active ? "Stop reading aloud" : "Read aloud";
+  return (
+    <button
+      type="button"
+      className="icon-button"
+      aria-pressed={active}
+      aria-label={label}
+      title={label}
+      data-speaking={active ? "" : undefined}
+      // Straight from the click: on the iPhone speech may only start from one.
+      onClick={() => (active ? useSpeech.getState().stop() : onStart())}
+    >
+      <Headphones size={16} strokeWidth={1.75} aria-hidden="true" />
+    </button>
+  );
+}
+
+/** The controls at the foot of the page while the chapter is read aloud. */
+export function ReadAloudBar({ books }: { books: readonly Book[] }) {
+  const status = useSpeech((state) => state.status);
+  const place = useSpeech((state) => state.place);
+  const verse = useSpeech((state) => state.verse);
+  const missing = useSpeech((state) => state.missing);
+  const problem = useSpeech((state) => state.problem);
+  if (status === "idle") return null;
+  const { toggle, step, stop } = useSpeech.getState();
+
+  if (status === "novoice") {
+    return (
+      <div role="status" className="speech-bar speech-bar-note pop">
+        <p className="min-w-0 flex-1 px-2 py-1.5 text-[12.5px] text-muted leading-[1.4]">
+          <span className="font-medium text-ink">
+            There is no {languageName(missing ?? "")} voice on this device.
+          </span>{" "}
+          Voices are added in the system's speech settings.
+        </p>
+        <button
+          type="button"
+          className="bar-button size-7 flex-none justify-center"
+          aria-label="Close"
+          title="Close"
+          onClick={stop}
+        >
+          <X size={15} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      </div>
+    );
+  }
+
+  const playing = status === "playing" || status === "turning";
+  const where =
+    place === null
+      ? ""
+      : `${bookName(books, place.book)} ${place.chapter}${verse === null ? "" : `:${verse}`}`;
+  return (
+    <div role="toolbar" aria-label="Read aloud" className="speech-bar pop">
+      <button
+        type="button"
+        className="bar-button size-8 justify-center"
+        aria-label="Previous verse"
+        title="Previous verse"
+        disabled={status === "turning"}
+        onClick={() => step(-1)}
+      >
+        <SkipBack size={15} strokeWidth={1.75} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        className="speech-play"
+        aria-label={playing ? "Pause" : "Go on reading"}
+        title={playing ? "Pause" : "Go on reading"}
+        onClick={toggle}
+      >
+        {playing ? (
+          <Pause size={15} strokeWidth={2} aria-hidden="true" />
+        ) : (
+          <Play size={15} strokeWidth={2} aria-hidden="true" className="translate-x-px" />
+        )}
+      </button>
+      <button
+        type="button"
+        className="bar-button size-8 justify-center"
+        aria-label="Next verse"
+        title="Next verse"
+        disabled={status === "turning"}
+        onClick={() => step(1)}
+      >
+        <SkipForward size={15} strokeWidth={1.75} aria-hidden="true" />
+      </button>
+      <span className="speech-place" aria-live="off" title={problem ?? undefined}>
+        {problem ?? where}
+      </span>
+      <span aria-hidden="true" className="mx-0.5 h-5 w-px flex-none bg-line" />
+      <SpeechSettings />
+      <button
+        type="button"
+        className="bar-button size-8 justify-center"
+        aria-label="Stop reading aloud"
+        title="Stop"
+        onClick={stop}
+      >
+        <X size={15} strokeWidth={1.75} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+/** The speed and the voice, behind the speed shown in the controls. */
+function SpeechSettings() {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const rate = useSpeech((state) => state.rate);
+  const deviceVoices = useSpeech((state) => state.deviceVoices);
+  const saved = useSpeech((state) => state.voices);
+  const language = useReader((state) =>
+    state.library.status === "ready" ? state.library.info.language : null,
+  );
+  const voices = useMemo(
+    () => (language === null ? [] : voicesFor(deviceVoices, language, languages())),
+    [deviceVoices, language],
+  );
+  const current =
+    language === null ? null : chooseVoice(deviceVoices, language, saved[language], languages());
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (event: PointerEvent) => {
+      if (!box.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("pointerdown", onPointer);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={box} className="relative flex-none">
+      <button
+        type="button"
+        className="bar-button min-w-9 justify-center px-1.5 font-medium tabular-nums"
+        aria-label={`Speed ${rateLabel(rate)}, and voice`}
+        title="Speed and voice"
+        aria-expanded={open}
+        onClick={() => setOpen((was) => !was)}
+      >
+        {rateLabel(rate)}
+      </button>
+      {open ? (
+        <div className="pop absolute right-0 bottom-full mb-2.5 flex w-[256px] origin-bottom-right flex-col gap-3 whitespace-normal rounded-xl border border-line-strong bg-raised p-3 shadow-[var(--shadow-pop)]">
+          <fieldset>
+            <legend className="mb-1.5 font-medium text-[11.5px] text-faint">Speed</legend>
+            <div className="flex rounded-lg bg-hover p-0.5">
+              {RATES.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={option === rate}
+                  onClick={() => useSpeech.getState().setRate(option)}
+                  className={`h-7 flex-1 rounded-md text-[12.5px] tabular-nums transition-colors ${
+                    option === rate
+                      ? "bg-raised font-medium text-ink shadow-[var(--shadow-chip)]"
+                      : "text-muted hover:text-ink"
+                  }`}
+                >
+                  {rateLabel(option)}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="min-w-0">
+            <legend className="mb-1 font-medium text-[11.5px] text-faint">
+              Voice{language === null ? "" : ` for ${languageName(language)}`}
+            </legend>
+            <div className="-mx-1.5 flex max-h-[232px] flex-col gap-0.5 overflow-y-auto">
+              {voices.map((voice) => {
+                const chosen = voice.voiceURI === current?.voiceURI;
+                const region = voiceRegion(voice);
+                return (
+                  <button
+                    key={voice.voiceURI}
+                    type="button"
+                    aria-pressed={chosen}
+                    onClick={() => useSpeech.getState().setVoice(voice.voiceURI)}
+                    className="translation-row min-h-10"
+                  >
+                    <span className="flex min-w-0 flex-col items-start">
+                      <span className="truncate text-[13px] text-ink">{voiceName(voice)}</span>
+                      {region === null ? null : (
+                        <span className="text-[11.5px] text-faint">{region}</span>
+                      )}
+                    </span>
+                    {chosen ? (
+                      <Check
+                        size={14}
+                        strokeWidth={2}
+                        aria-hidden="true"
+                        className="ml-auto flex-none text-accent"
+                      />
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        </div>
+      ) : null}
+    </div>
+  );
+}
