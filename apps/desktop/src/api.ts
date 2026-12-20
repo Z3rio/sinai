@@ -8,10 +8,12 @@ import type {
   DownloadProgress,
   Favourite,
   FollowedPlan,
+  Mention,
   ModuleInfo,
   NaturalVoice,
   Note,
   NoteDraft,
+  PersonOrPlace,
   ReadChapter,
   ReadingPlan,
   SearchResults,
@@ -109,6 +111,16 @@ export function commentaryVerse(
   verse: number,
 ): Promise<CommentaryEntry[]> {
   return invoke<CommentaryEntry[]>("commentary_verse", { id, book, chapter, verse });
+}
+
+/** The people and places a chapter names, verse by verse, in the King James Version's numbering. */
+export function chapterNames(book: string, chapter: number): Promise<Mention[]> {
+  return invoke<Mention[]>("chapter_names", { book, chapter });
+}
+
+/** Everything a card shows about one person or place. */
+export function personOrPlace(id: string): Promise<PersonOrPlace> {
+  return invoke<PersonOrPlace>("person_or_place", { id });
 }
 
 /** The notes on passages that reach into a chapter, and its highlighted verses. */

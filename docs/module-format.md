@@ -4,6 +4,10 @@ A module is one Bible translation, or one commentary, in one file. The file is a
 database, so any SQLite tool can open it. The code that reads and writes it is in
 [`crates/core/src/module`](../crates/core/src/module).
 
+The same file format also holds study material that is not a translation. Its `meta` table says
+which kind a file is; so far there is one other kind, the people and places the text names
+([below](#study-modules-people-and-places)).
+
 Nothing has been released yet, so version 1 may still change without a version bump. After the
 first release, any change to the layout below raises the version.
 
@@ -15,8 +19,9 @@ first release, any change to the layout below raises the version.
 | `user_version`   | `1`                   | The format version                            |
 
 A reader refuses a file with a different `application_id`, and refuses a `user_version` it does
-not know. The `kind` in `meta` says what the module holds: `bible` or `commentary`. A reader
-opens a module only as the kind it is, so a commentary is never offered as a translation.
+not know. The `kind` in `meta` says what the module holds: `bible`, `commentary` or `study`.
+A reader opens a module only as the kind it is, so a commentary or a study module in the same
+folder as the translations is never offered as one.
 
 ## Tables
 
@@ -135,6 +140,61 @@ CREATE TABLE entries (
   record: MHCC and JFB use the KJV's.
 - A book's name is in English for the commentaries built so far. `meta` has no `source` of
   its own for each entry; the commentary's `source` covers it all.
+
+## Study modules: people and places
+
+A module of kind `study` holds the people and places the Bible names, and the verses that name
+each, by the Strong's number of the word that names them. The code is in
+[`crates/core/src/study.rs`](../crates/core/src/study.rs); the bundled one,
+`people-places.sqlite`, is built by `pnpm modules` from the files in
+[`data/derived/people-places`](../data/derived/people-places), which say where the data comes
+from and how it was changed.
+
+It has the same `application_id` and `user_version`, and a `meta` table with `kind` (`study`),
+`id`, `name`, `license` and, optionally, `source`.
+
+```sql
+CREATE TABLE entries (
+    id          INTEGER PRIMARY KEY,
+    key         TEXT NOT NULL UNIQUE,  -- STEP Bible's unique name: Joseph@Gen.30.24-Rev
+    kind        TEXT NOT NULL,         -- person or place
+    name        TEXT NOT NULL,
+    summary     TEXT,                  -- one line: "Jacob's son living at the time of the Patriarchs"
+    meaning     TEXT,                  -- what the name means
+    description TEXT,                  -- a few sentences
+    longitude   REAL,                  -- a place's point, in degrees
+    latitude    REAL,
+    near        TEXT,                  -- shown at this place nearby, its own site not being known
+    site        TEXT                   -- the site's modern name
+);
+
+CREATE TABLE relations (
+    entry    INTEGER NOT NULL REFERENCES entries (id),
+    relation TEXT NOT NULL,            -- father, mother, sibling, partner or child
+    other    INTEGER NOT NULL REFERENCES entries (id),
+    PRIMARY KEY (entry, relation, other)
+) WITHOUT ROWID;
+
+CREATE TABLE mentions (
+    book    TEXT NOT NULL,             -- USFM book code
+    chapter INTEGER NOT NULL,
+    verse   INTEGER NOT NULL,
+    strong  TEXT NOT NULL,             -- the Strong's number of the word that names them: H3130
+    entry   INTEGER NOT NULL REFERENCES entries (id),
+    PRIMARY KEY (book, chapter, verse, strong, entry)
+) WITHOUT ROWID;
+
+CREATE INDEX mentions_by_entry ON mentions (entry);
+```
+
+`relation` reads from the entry: `(Joseph, father, Jacob)` says Jacob is Joseph's father. Every
+link is stored from both sides, so `(Jacob, child, Joseph)` is there too.
+
+A word is matched to a person by its verse and Strong's number together, which is what tells two
+people of one name apart: H3130 in Genesis 30:24 is Jacob's son, G2501 in Matthew 1:16 is
+Mary's husband. Verses are in the King James Version's numbering. Strong's numbers are written as
+in a Bible's content, with no leading zeros and no letter after the number (`H6152`, not
+`H6152a`).
 
 ## Not in version 1 yet
 

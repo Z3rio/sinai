@@ -69,6 +69,8 @@ pub(super) fn start(path: &Path, info: &ModuleInfo, kind: Kind) -> Result<Connec
     conn.execute_batch(match kind {
         Kind::Bible => CREATE_BIBLE,
         Kind::Commentary => CREATE_COMMENTARY,
+        // A study module has tables of its own, made by `crate::study::StudyWriter`.
+        Kind::Study => return Err(Error::Incomplete("a study module made as a Bible")),
     })?;
 
     let put_meta = |key: &str, value: &str| {

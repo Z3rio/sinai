@@ -186,7 +186,7 @@ pub fn kind_of(path: &Path) -> Result<Kind> {
         OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
     )?;
     let found = check_header(&conn, path)?;
-    [Kind::Bible, Kind::Commentary]
+    [Kind::Bible, Kind::Commentary, Kind::Study]
         .into_iter()
         .find(|kind| kind.name() == found)
         .ok_or_else(|| Error::NotAModule(path.to_owned()))

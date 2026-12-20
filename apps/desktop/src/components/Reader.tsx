@@ -270,6 +270,7 @@ export function Reader({
                 layout={layout}
                 focus={focus !== null && `${focus.book} ${focus.chapter}` === place ? focus : null}
                 markup={markup}
+                place={location}
               />
             </div>
           )}

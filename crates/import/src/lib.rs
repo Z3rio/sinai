@@ -2,9 +2,14 @@
 
 pub mod commentary;
 pub mod esword;
+pub mod map;
+pub mod openbible;
+pub mod people_places;
 pub mod sword;
+pub mod tipnr;
 pub mod usfm;
 mod versification;
+pub mod zld;
 
 use std::path::{Path, PathBuf};
 

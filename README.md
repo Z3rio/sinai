@@ -117,6 +117,22 @@ links. Everything saves as you type.
 Your notes, highlights, favourites, chapters read and reading plan live in `notes.sqlite` in the app's data
 folder, apart from the Bible modules.
 
+### People and places
+
+In the King James Version, the name of a person or place has a faint dotted line under it. Tap
+it for a card: what the name means, a few lines about who or what it was, the family of a person,
+a small map for a place, and the verses that name them, to go to. A relative opens in the same
+card. The right person is found by the word's Strong's number in that verse, so the Joseph of
+Genesis and the Joseph of Matthew each get their own card; a word that names nobody in its verse
+is left alone. The map is drawn from shapes in the app, so it works offline, with no modern
+borders.
+
+The Swedish 1917 has no Strong's numbers, so its names cannot be tapped; a list of the chapter's
+people and places (`PeoplePlacesPane`) is made for it, to sit in a pane once the workspace has
+panes.
+
+Where it comes from, and the credits, are [below](#people-and-places-1).
+
 ### Read aloud
 
 The headphones button in the top bar reads the chapter aloud with your system's own voices,
@@ -192,11 +208,12 @@ those need every flag.
 ```
 crates/core     Rust. Module files, the content model, the canon. Knows nothing about any UI.
 crates/import   Rust. Turns Bible texts and commentaries in other formats (USFM, SWORD,
-                e-Sword) into module files.
+                e-Sword) into module files, and prepares the people and places and the map.
 crates/cli      Rust. The `bible` command: build, inspect and search modules.
 apps/desktop    The desktop app: Tauri 2 shell (Rust) and a React + TypeScript interface.
 apps/sync       The sync server: stores sealed notes it cannot read. Runs on Vercel.
 data/sources    Source texts the bundled modules are built from.
+data/derived    Study data prepared from sources that are not kept as they are.
 docs            The module format and other documentation.
 ```
 
@@ -245,8 +262,6 @@ an introduction written for Sinai.
 
 ### Ideas parked for later
 
-- **People and places you can click**: tap a name such as John or Jeremiah, or a place such as
-  Mount Sinai, and get a short explanation of who or what it was. Belongs with the study panel.
 - **Event headings in the text**, such as "The Baptism of Jesus" or "Jesus Calls the First
   Disciples", from a public-domain set of section headings (the KJV has none of its own).
   Belongs with the study panel.
@@ -296,6 +311,34 @@ verses.
 Paragraphs, bold and italic text, titles and references to scripture are kept. Each chapter
 outline (a table in Matthew Henry) becomes a paragraph a line, and a reference inside a title
 keeps its words but is not a link.
+
+## People and places
+
+The people and places are prepared once from four sources into plain files in
+[`data/derived/people-places`](data/derived/people-places), which `pnpm modules` builds the
+`people-places.sqlite` module from; the sources are only needed to prepare them again
+(`pnpm prepare:people-places`; how to fetch them is in
+[`data/sources/STUDY-DATA.md`](data/sources/STUDY-DATA.md)). The data was changed in the
+preparing: what was left out, joined and shortened is listed in
+[that folder's README](data/derived/people-places/README.md).
+
+- **Who, where, family and verses:** STEP Bible's TIPNR (_Translators Individualised Proper Names
+  with all References_), data created by [www.STEPBible.org](https://www.STEPBible.org) based on
+  work at Tyndale House Cambridge, under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: see above. STEP Bible asks
+  that TIPNR not be passed on as it is, so the file itself is not in this repository.
+- **Where a place is:** _Bible Geocoding Data_ by [OpenBible.info](https://www.openbible.info/geo/),
+  under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: one point is kept for
+  each place. The shapes it takes from OpenStreetMap are not used.
+- **Descriptions:** _Easton's Bible Dictionary_ (1897), public domain.
+- **Meanings of names:** _Hitchcock's Bible Names Dictionary_ (1869), public domain.
+- **The map:** made with [Natural Earth](https://www.naturalearthdata.com), public domain: land,
+  lakes and rivers cut to the Bible lands and simplified by `pnpm prepare:map` into
+  [`bible-lands.json`](apps/desktop/src/content/bible-lands.json).
+
+The two dictionaries come from the CrossWire Bible Society's SWORD modules, in
+[`data/sources/sword-dictionaries`](data/sources/sword-dictionaries). Each card names its
+sources as well.
 
 ## Licence
 

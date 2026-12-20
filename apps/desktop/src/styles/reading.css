@@ -700,6 +700,283 @@
   }
 }
 
+/* People and places. A name that opens a card has a quiet dotted line under it, coloured by
+   the part of the Bible being read, and firmer under the pointer. It sits in the text in either
+   layout without moving a letter. */
+.scripture [data-name] {
+  cursor: pointer;
+  text-decoration: underline dotted 1.5px color-mix(in oklch, var(--accent) 50%, transparent);
+  text-underline-offset: 0.24em;
+  text-decoration-skip-ink: auto;
+  transition: text-decoration-color 140ms var(--ease-out);
+}
+
+.scripture [data-name]:hover {
+  text-decoration-color: var(--accent);
+}
+
+.name-card {
+  position: fixed;
+  z-index: 20;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  box-shadow: var(--shadow-pop);
+}
+
+.name-card-body {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.name-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.name-card-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.name-card-status {
+  flex: 1;
+  margin: 3px 0;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.name-card-name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 560;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.name-card-kind {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.name-card-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: var(--muted);
+  border-radius: 6px;
+}
+
+.name-card-icon:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+.name-card-meaning,
+.name-card-description {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+.name-card-description {
+  color: var(--muted);
+}
+
+.name-card-credit {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+.name-card-figure {
+  margin: 0;
+}
+
+.name-card-caption {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+/* The map in the reader's colours: the sea and rivers a wash of the section's colour, the land
+   the card itself. No borders of today's countries are drawn. */
+.name-map {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2;
+  border-radius: 7px;
+  background: color-mix(in oklch, var(--accent) 13%, var(--raised));
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+
+.name-map-sea {
+  fill: color-mix(in oklch, var(--accent) 13%, var(--raised));
+}
+
+.name-map-land {
+  fill: var(--raised);
+  stroke: color-mix(in oklch, var(--accent) 30%, var(--line-strong));
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.name-map-water {
+  fill: color-mix(in oklch, var(--accent) 13%, var(--raised));
+  stroke: color-mix(in oklch, var(--accent) 30%, var(--line-strong));
+  stroke-width: 0.75px;
+  vector-effect: non-scaling-stroke;
+}
+
+.name-map-river {
+  fill: none;
+  stroke: color-mix(in oklch, var(--accent) 40%, var(--raised));
+  stroke-width: 1.25px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.name-map-halo {
+  fill: color-mix(in oklch, var(--accent) 22%, transparent);
+}
+
+.name-map-point {
+  fill: var(--accent);
+  stroke: var(--raised);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.name-card-family {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+}
+
+.name-card-row {
+  display: grid;
+  grid-template-columns: 8.5em 1fr;
+  gap: 8px;
+}
+
+.name-card-family dt {
+  color: var(--faint);
+}
+
+.name-card-family dd {
+  margin: 0;
+}
+
+.name-card-link {
+  color: var(--ink);
+  text-align: start;
+  text-decoration: underline 1px color-mix(in oklch, var(--accent) 45%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+.name-card-link:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
+.name-card-verses ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 3px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.name-card-more {
+  color: var(--faint);
+}
+
+.name-card-sources {
+  margin: 0;
+  padding-top: 8px;
+  font-size: 11.5px;
+  color: var(--faint);
+  border-top: 1px solid var(--line);
+}
+
+/* The chapter's people and places as a list, for a translation whose words cannot be tapped. */
+.names-pane {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.names-pane-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.names-pane-empty {
+  margin: 0;
+  color: var(--faint);
+}
+
+.names-pane-list {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.names-pane-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 5px 8px;
+  text-align: start;
+  color: var(--ink);
+  border-radius: 6px;
+}
+
+.names-pane-name > span:first-child {
+  font-family: var(--font-serif);
+  font-size: 15px;
+}
+
+.names-pane-name:hover,
+.names-pane-name[aria-expanded="true"] {
+  background: var(--hover);
+}
+
+.names-pane-verses {
+  flex: none;
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+.names-pane-card {
+  margin: 4px 0 8px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Without the fade, the mark stays until the reader moves on. */
   .verse[data-focus]::before {
@@ -721,5 +998,9 @@
 
   .continue:hover .continue-arrow {
     transform: none;
+  }
+
+  .scripture [data-name] {
+    transition: none;
   }
 }

@@ -17,6 +17,7 @@ use crate::content::Node;
 
 pub use commentary::{Commentary, CommentaryWriter, Entry};
 pub use reader::{Module, kind_of};
+pub(crate) use schema::APPLICATION_ID;
 pub use schema::FORMAT_VERSION;
 pub use writer::ModuleWriter;
 
@@ -28,6 +29,8 @@ pub enum Kind {
     Bible,
     /// A commentary: entries on passages, each covering one verse or several.
     Commentary,
+    /// A study module, such as the people and places the text names (`crate::study`).
+    Study,
 }
 
 impl Kind {
@@ -36,6 +39,7 @@ impl Kind {
         match self {
             Self::Bible => "bible",
             Self::Commentary => "commentary",
+            Self::Study => crate::study::KIND,
         }
     }
 }

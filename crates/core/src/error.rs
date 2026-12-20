@@ -74,6 +74,10 @@ pub enum Error {
         chapter: u16,
     },
 
+    /// The study module has no person or place with this id.
+    #[error("there is no person or place {0}")]
+    EntryNotFound(String),
+
     /// The module has no such verse.
     #[error("{book} {chapter}:{verse} is not in this module")]
     VerseNotFound {

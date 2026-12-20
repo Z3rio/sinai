@@ -240,3 +240,60 @@ export interface DownloadProgress {
   received: number;
   total: number;
 }
+
+/** Whether one of the people and places is a person or a place. */
+export type NameKind = "person" | "place";
+
+/** How a person is related to another: the other is this one's father, mother… */
+export type Relation = "father" | "mother" | "sibling" | "partner" | "child";
+
+/** A person or place named in a chapter: in which verse, and by which Strong's number. */
+export interface Mention {
+  verse: number;
+  strong: string;
+  id: string;
+  name: string;
+  kind: NameKind;
+}
+
+/** Where a place is on the map. */
+export interface MapPoint {
+  longitude: number;
+  latitude: number;
+  /** Shown at another place nearby, this one, when its own site is not known. */
+  near?: string;
+  /** The modern site, where one is known. */
+  site?: string;
+}
+
+export interface Relative {
+  relation: Relation;
+  id: string;
+  name: string;
+}
+
+/** One verse, as the people and places give it (`bible_core::study::Reference`). */
+export interface VerseRef {
+  book: string;
+  chapter: number;
+  verse: number;
+}
+
+/** Everything a card shows about one person or place. */
+export interface PersonOrPlace {
+  id: string;
+  kind: NameKind;
+  name: string;
+  /** STEP Bible's line about who or what it is. */
+  summary: string | null;
+  /** What the name means, from Hitchcock. */
+  meaning: string | null;
+  /** From Easton's Bible Dictionary. */
+  description: string | null;
+  point: MapPoint | null;
+  relatives: Relative[];
+  /** How many verses name them. */
+  verses: number;
+  /** A few of those verses, in the order of the Bible. */
+  samples: VerseRef[];
+}
