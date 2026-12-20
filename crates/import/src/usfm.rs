@@ -202,8 +202,13 @@ impl Parser {
                 self.end_heading();
                 self.sink = Sink::Heading(HeadingKind::Section, String::new());
             }
+            // A chapter description: what the chapter is about, printed at its head.
+            "cd" => {
+                self.end_heading();
+                self.sink = Sink::Heading(HeadingKind::Summary, String::new());
+            }
             "ide" | "usfm" | "sts" | "rem" | "toc" | "toca" | "mt" | "mte" | "mr" | "sr" | "r"
-            | "cl" | "cd" | "imt" | "imte" | "is" | "ip" | "ipi" | "im" | "imi" | "ipq" | "imq"
+            | "cl" | "imt" | "imte" | "is" | "ip" | "ipi" | "im" | "imi" | "ipq" | "imq"
             | "ipr" | "iq" | "ib" | "ili" | "iot" | "io" | "iex" | "ie" => {
                 self.end_heading();
                 self.sink = Sink::Discard;
@@ -652,6 +657,23 @@ mod tests {
                 }),
                 Node::line(1),
                 Node::text("LORD, how are they increased"),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_chapter_description_is_the_chapter_summary() {
+        let book =
+            parse("\\id GEN\n\\c 3\n\\cd Syndafallet.\n\\p\n\\v 1 Men ormen var listigare.\n");
+        assert_eq!(
+            book.verses[0].nodes,
+            vec![
+                Node::Heading(Heading {
+                    heading: HeadingKind::Summary,
+                    text: "Syndafallet.".into()
+                }),
+                Node::paragraph(),
+                Node::text("Men ormen var listigare."),
             ]
         );
     }

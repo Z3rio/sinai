@@ -84,7 +84,7 @@ small.
 | Reference      | `{"t": "Is 34:11", "r": "ISA 34:11"}`         | `r` is the passage the words go to, see below            |
 | Break          | `{"b": "paragraph"}`                          | `b` is `paragraph`, `line` or `blank`                    |
 | Poetry line    | `{"b": "line", "l": 2}`                       | `l` is the indent level, starting at 1                   |
-| Heading        | `{"h": "section", "t": "The Beatitudes"}`     | `h` is `section` or `title` (a psalm's title)            |
+| Heading        | `{"h": "section", "t": "The Beatitudes"}`     | `h` is `section`, `title` or `summary`, see below        |
 | Footnote       | `{"n": "Or, overcame."}`                      |                                                          |
 
 Marks: `added` (words supplied by the translators, printed in italics), `divine_name` (the
@@ -100,6 +100,23 @@ Strong's numbers are written as an upper-case letter and a number with no leadin
 
 A break or heading sits in the verse it comes before. A paragraph that starts between verse 5
 and verse 6 is the first node of verse 6.
+
+The kinds of heading:
+
+- `section`: an editorial heading over a stretch of text. Not part of the text.
+- `title`: a title that belongs to the text, such as a psalm's ("A Psalm of David.").
+- `summary`: what a chapter is about, as some editions print at the head of every chapter
+  (Svenska 1917: "Syndafallet."). Not part of the text. There is one for a chapter, whole
+  sentences in one heading however many lines it took in print, and it comes before the
+  chapter's first words and before a psalm's title. Its first verse is not always verse 1:
+  where the translation starts a chapter at another verse than the versification does, the
+  summary is in that verse (Svenska 1917's sixth chapter of Leviticus starts at the King James
+  Version's 6:8). USFM's `\cd` is imported as a summary.
+
+Like other headings, a summary is left out of a verse's plain text, of search and of reading
+aloud. `summary` was added to version 1 before anything was released, so the version stays 1; a
+reader that predates it cannot read a verse that has one, as with any heading kind it does not
+know.
 
 Example, John 1:6 (wrapped here; stored on one line):
 

@@ -135,6 +135,32 @@
   color: var(--muted);
 }
 
+/* What the chapter is about, as some editions (Svenska 1917) print at its head: a quiet lead
+   under the title, smaller than the text and in the muted ink, so it reads as said about the
+   chapter rather than as the chapter. Where a chapter of the translation starts inside the
+   versification's chapter it stands in the text, spaced like a section heading. */
+.scripture-summary {
+  margin: 0 0 1.9em;
+  font-size: 0.84em;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.scripture > * + .scripture-summary {
+  margin-top: 2.4em;
+}
+
+.scripture-section + .scripture-summary {
+  margin-top: 0;
+}
+
+/* A psalm's own title keeps its distance from the summary above it. */
+.scripture-summary + .scripture-title {
+  margin-top: 0;
+}
+
 .verse-number {
   margin-right: 0.28em;
   font-family: var(--font-sans);
@@ -226,7 +252,8 @@
 }
 
 .scripture-section + .verse,
-.scripture-title + .verse {
+.scripture-title + .verse,
+.scripture-summary + .verse {
   margin-top: 0;
 }
 

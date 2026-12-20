@@ -13,7 +13,8 @@
 //!   {"t": "Is 34:11", "r": "ISA 34:11"},
 //!   {"n": "Or, the Word."},
 //!   {"b": "line", "l": 2},
-//!   {"h": "title", "t": "A Psalm of David."}
+//!   {"h": "title", "t": "A Psalm of David."},
+//!   {"h": "summary", "t": "The fall."}
 //! ]
 //! ```
 
@@ -250,6 +251,10 @@ mod tests {
                 heading: HeadingKind::Title,
                 text: "A Psalm of David.".into(),
             }),
+            Node::Heading(Heading {
+                heading: HeadingKind::Summary,
+                text: "The fall.".into(),
+            }),
         ]
     }
 
@@ -265,7 +270,8 @@ mod tests {
                 r#"{"t":"Is 34:11","m":["bold"],"r":"ISA 34:11-14"},"#,
                 r#"{"n":"Or, the Word."},"#,
                 r#"{"b":"line","l":2},"#,
-                r#"{"h":"title","t":"A Psalm of David."}]"#,
+                r#"{"h":"title","t":"A Psalm of David."},"#,
+                r#"{"h":"summary","t":"The fall."}]"#,
             )
         );
     }

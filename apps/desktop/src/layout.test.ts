@@ -210,4 +210,22 @@ describe("layoutVerses", () => {
       null,
     ]);
   });
+
+  it("keeps a chapter's summary as a heading of its own kind, in either layout", () => {
+    const verses: Verse[] = [
+      {
+        number: 1,
+        nodes: [
+          { heading: "summary", text: "Syndafallet." },
+          { break: "paragraph" },
+          { text: "Men ormen var listigare." },
+        ],
+      },
+    ];
+    const summary = { kind: "heading", level: "summary", text: "Syndafallet." };
+
+    expect(layoutChapter(verses)[0]).toEqual(summary);
+    expect(layoutVerses(verses)[0]).toEqual(summary);
+    expect(layoutVerses(verses)[1]).toMatchObject({ kind: "verse", number: 1, opens: true });
+  });
 });
