@@ -365,7 +365,7 @@ fn push_term(terms: &mut Vec<Term>, piece: &str) {
 }
 
 /// Where the words of `text` are.
-fn words(text: &str) -> Vec<Range<usize>> {
+pub(crate) fn words(text: &str) -> Vec<Range<usize>> {
     let mut found = Vec::new();
     let mut start = None;
     for (index, character) in text.char_indices() {
@@ -387,7 +387,7 @@ fn words(text: &str) -> Vec<Range<usize>> {
 /// The text of a verse as it is searched: its runs of text in order, with a line feed wherever
 /// something else (a break, a heading, a note) stands between them, so that words on either
 /// side never run together. Also returns where each text node's run sits in that text.
-fn searchable(nodes: &[Node]) -> (String, Vec<Option<Range<usize>>>) {
+pub(crate) fn searchable(nodes: &[Node]) -> (String, Vec<Option<Range<usize>>>) {
     let mut text = String::new();
     let runs = nodes
         .iter()

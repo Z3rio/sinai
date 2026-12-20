@@ -8,6 +8,7 @@ use anyhow::{Context, Result};
 use bible_core::content::{Node, plain_text};
 use bible_core::module::{Commentary, Kind, Module, ModuleInfo, kind_of};
 use bible_core::search::SearchIndex;
+use bible_core::study::names::TextNames;
 use bible_core::study::{Reference, Study, StudyInfo};
 use bible_import::{map, people_places};
 use clap::{Parser, Subcommand};
@@ -71,21 +72,11 @@ enum Command {
     /// places (three tab-separated files), which are committed in place of the raw sources.
     PreparePeoplePlaces(Sources),
     /// Build the people and places study module from the prepared files.
-    BuildStudy {
-        /// The folder of prepared files.
-        #[arg(long)]
-        from: PathBuf,
-        /// Where to write the module.
-        #[arg(long)]
-        out: PathBuf,
-    },
-    /// Say how well a Bible module's names and a study module's people and places meet.
-    CheckStudy {
-        /// A Bible module with Strong's numbers.
-        bible: PathBuf,
-        /// The study module.
-        study: PathBuf,
-    },
+    BuildStudy(BuildStudy),
+    /// Say how well a Bible module's names and a study module's people and places meet. For a
+    /// Bible without Strong's numbers, finds the names as the app does and says how many of the
+    /// King James Version's it found.
+    CheckStudy(CheckStudy),
     /// Cut Natural Earth's land, lakes and rivers to the Bible lands, as the app's small map.
     BuildMap {
         /// The folder holding the unpacked `ne_10m_land`, `ne_10m_lakes` and
@@ -120,6 +111,34 @@ enum Command {
         #[arg(long, default_value_t = 10)]
         limit: usize,
     },
+}
+
+/// How to build the people and places study module.
+#[derive(clap::Args)]
+struct BuildStudy {
+    /// The folder of prepared files.
+    #[arg(long)]
+    from: PathBuf,
+    /// The King James Version's module, whose words for each name are kept so the names can be
+    /// found in translations without Strong's numbers.
+    #[arg(long)]
+    spelling: Option<PathBuf>,
+    /// Where to write the module.
+    #[arg(long)]
+    out: PathBuf,
+}
+
+/// What to check the people and places against.
+#[derive(clap::Args)]
+struct CheckStudy {
+    /// A Bible module.
+    bible: PathBuf,
+    /// The study module.
+    study: PathBuf,
+    /// For a Bible without Strong's numbers, also print this many of the names found, picked
+    /// at random, each with its verse, to read through.
+    #[arg(long, default_value_t = 0)]
+    sample: usize,
 }
 
 /// Where the sources of the people and places are.
@@ -261,8 +280,8 @@ fn main() -> Result<()> {
             }
         }
         Command::PreparePeoplePlaces(sources) => prepare_people_places(&sources)?,
-        Command::BuildStudy { from, out } => build_study(&from, &out)?,
-        Command::CheckStudy { bible, study } => check_study(&bible, &study)?,
+        Command::BuildStudy(study) => build_study(&study)?,
+        Command::CheckStudy(check) => check_study(&check.bible, &check.study, check.sample)?,
         Command::BuildMap { natural_earth, out } => build_map(&natural_earth, &out)?,
         Command::Info { module } => print_info(&module)?,
         Command::Show {
@@ -421,7 +440,8 @@ fn prepare_people_places(sources: &Sources) -> Result<()> {
 }
 
 /// Builds the people and places module from the prepared files.
-fn build_study(from: &std::path::Path, out: &std::path::Path) -> Result<()> {
+fn build_study(study: &BuildStudy) -> Result<()> {
+    let (from, out) = (&study.from, &study.out);
     let info = StudyInfo {
         id: "people-places".into(),
         name: "People and places".into(),
@@ -432,13 +452,15 @@ fn build_study(from: &std::path::Path, out: &std::path::Path) -> Result<()> {
                 .into(),
         ),
     };
-    let built = people_places::build_module(from, out, &info)
+    let spelling = study.spelling.as_deref().map(open).transpose()?;
+    let built = people_places::build_module(from, out, &info, spelling.as_ref())
         .with_context(|| format!("could not build a module from {}", from.display()))?;
     println!(
-        "Wrote {}: {} people and places, {} verses named.",
+        "Wrote {}: {} people and places, {} verses named, {} with the word that names them.",
         out.display(),
         built.entries,
-        built.mentions
+        built.mentions,
+        built.spelled
     );
     Ok(())
 }
@@ -486,10 +508,20 @@ fn build_map(natural_earth: &std::path::Path, out: &std::path::Path) -> Result<(
 /// Counts how the names in a Bible's text and the study module's verses meet: how many words
 /// whose Strong's number names someone somewhere can be tapped where they stand, and how many of
 /// the study module's verses find their word in the text.
-fn check_study(bible: &std::path::Path, study: &std::path::Path) -> Result<()> {
+fn check_study(bible: &std::path::Path, study: &std::path::Path, sample: usize) -> Result<()> {
     let text = open(bible)?;
     let study =
         Study::open(study).with_context(|| format!("could not open {}", study.display()))?;
+    let mut numbered = false;
+    text.each_verse(|_, _, _, nodes| {
+        numbered = numbered
+            || nodes
+                .iter()
+                .any(|node| matches!(node, Node::Text(run) if !run.strong.is_empty()));
+    })?;
+    if !numbered {
+        return check_names(&text, &study, sample);
+    }
     let mut numbers = HashSet::new();
     let mut named = HashSet::new();
     study.each_mention(|at, strong| {
@@ -569,6 +601,65 @@ fn check_study(bible: &std::path::Path, study: &std::path::Path) -> Result<()> {
         .map(|(word, count)| format!("{word} {count}"))
         .collect();
     println!("Most often not tappable: {}", top.join(", "));
+    Ok(())
+}
+
+/// Finds the names in a Bible without Strong's numbers, as the app does, and says how many of
+/// the King James Version's were found, which were missed most and how long it took.
+fn check_names(text: &Module, study: &Study, sample: usize) -> Result<()> {
+    let started = Instant::now();
+    let names = TextNames::find(study, text)?;
+    let took = started.elapsed();
+    let (tapped, found) = names.found();
+    #[allow(clippy::cast_precision_loss, reason = "counts of names")]
+    let share = found as f64 / tapped.max(1) as f64 * 100.0;
+    let words = names.each().count();
+    println!(
+        "Names the King James Version taps, each person once a verse: {tapped}. Found here: \
+         {found} ({share:.1}%), by {words} words, in {} ms.",
+        took.as_millis()
+    );
+    let mut missed: HashMap<&str, usize> = HashMap::new();
+    for (_, id) in names.missed() {
+        *missed.entry(id.as_str()).or_default() += 1;
+    }
+    let mut missed: Vec<(&str, usize)> = missed.into_iter().collect();
+    missed.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
+    let top: Vec<String> = missed
+        .iter()
+        .take(25)
+        .map(|(id, count)| format!("{id} {count}"))
+        .collect();
+    println!("Most often not found: {}", top.join(", "));
+
+    if sample > 0 {
+        let mut all: Vec<_> = names.each().collect();
+        all.sort_by(|a, b| (a.0, a.1, a.2.verse, &a.2.word).cmp(&(b.0, b.1, b.2.verse, &b.2.word)));
+        // The same picks every run: a fixed sequence of numbers, not a random one.
+        let mut seed: u64 = 0x5EED;
+        for _ in 0..sample.min(all.len()) {
+            seed = seed
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            let at = usize::try_from(seed >> 33).unwrap_or(0) % all.len();
+            let (book, chapter, word) = all.swap_remove(at);
+            let verse = text
+                .chapter(book, chapter)?
+                .verses
+                .into_iter()
+                .find(|verse| verse.number == word.verse)
+                .map(|verse| plain_text(&verse.nodes))
+                .unwrap_or_default();
+            let card = study.card(&word.id)?;
+            println!(
+                "\n{book} {chapter}:{} [{}] {} ({})\n  {verse}",
+                word.verse,
+                word.word,
+                word.name,
+                card.entry.summary.unwrap_or_default()
+            );
+        }
+    }
     Ok(())
 }
 
