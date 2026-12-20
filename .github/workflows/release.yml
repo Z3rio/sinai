@@ -60,7 +60,11 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      # A cache of its own: CI's job is also called "build" and runs on a newer Ubuntu, and its
+      # compiled crates do not fit this one.
       - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: installers-${{ matrix.os }}
       - run: pnpm install --frozen-lockfile
       - name: Build the Bible modules
         run: pnpm modules
