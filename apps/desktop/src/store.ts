@@ -1,8 +1,8 @@
 import { create } from "zustand";
-import { errorMessage, getChapter, listBooks, moduleInfo } from "./api";
+import { errorMessage, getChapter, listBooks, moduleInfo, search } from "./api";
 import { recall, remember } from "./remember";
 import { type SectionId, sectionOf } from "./sections";
-import type { Book, Chapter, Location, ModuleInfo } from "./types";
+import type { Book, Chapter, Location, ModuleInfo, Place, SearchResults } from "./types";
 
 export const START: Location = { book: "JHN", chapter: 1 };
 
@@ -16,16 +16,49 @@ type Reading =
   | { status: "ready"; location: Location; chapter: Chapter }
   | { status: "error"; location: Location; message: string };
 
+/** Verses to bring into view and mark, in the chapter being read. */
+export interface Focus extends Location {
+  from: number;
+  to: number;
+  /** Different for every jump, so jumping to the same verse twice still shows it again. */
+  key: number;
+}
+
+export interface Search {
+  query: string;
+  status: "idle" | "loading" | "ready" | "error";
+  /** The latest results. Kept while a new search runs, so the list does not blink. */
+  results: SearchResults | null;
+  message?: string;
+  /** More verses of the same search are on their way. */
+  loadingMore: boolean;
+  /** Changes when a search is started from outside the search field, which then takes it up. */
+  key: number;
+}
+
+/** How many found verses are fetched at a time. */
+export const SEARCH_PAGE = 200;
+
 interface ReaderState {
   library: Library;
   reading: Reading;
+  focus: Focus | null;
   /** The book whose chapter grid is open in the sidebar, if any. */
   openBook: string | null;
   collapsedSections: Partial<Record<SectionId, boolean>>;
   sidebarOpen: boolean;
+  /** What the sidebar shows: the list of books, or search results. */
+  sidebarView: "books" | "search";
   paletteOpen: boolean;
+  search: Search;
   start: () => Promise<void>;
-  goTo: (location: Location) => Promise<void>;
+  /** Opens a chapter. With a verse, also brings it into view, without reloading if it is open. */
+  goTo: (place: Place) => Promise<void>;
+  /** Shows the search in the sidebar, searching for `query` if one is given. */
+  openSearch: (query?: string) => void;
+  closeSearch: () => void;
+  runSearch: (query: string) => Promise<void>;
+  moreResults: () => Promise<void>;
   toggleBook: (code: string) => void;
   toggleSection: (section: SectionId) => void;
   toggleSidebar: () => void;
@@ -35,15 +68,21 @@ interface ReaderState {
 export const initialState = {
   library: { status: "loading" },
   reading: { status: "loading", location: START },
+  focus: null,
   openBook: START.book,
   collapsedSections: { apocrypha: true },
   sidebarOpen: true,
+  sidebarView: "books",
   paletteOpen: false,
+  search: { query: "", status: "idle", results: null, loadingMore: false, key: 0 },
 } satisfies Partial<ReaderState>;
 
 // Only the most recent chapter request may update the screen, so quick clicks cannot leave an
 // older chapter showing under a newer title.
 let latestRequest = 0;
+// The same for searches: a slow search must not overwrite the results of a newer one.
+let latestSearch = 0;
+let jumps = 0;
 
 /** The place the reader stopped last time, if this module still has it. */
 function lastPlace(books: readonly Book[]): Location | null {
@@ -72,7 +111,23 @@ export const useReader = create<ReaderState>()((set, get) => ({
     await get().goTo(lastPlace(books) ?? get().reading.location);
   },
 
-  async goTo(location) {
+  async goTo(place) {
+    const location: Location = { book: place.book, chapter: place.chapter };
+    const focus: Focus | null =
+      place.verse === undefined
+        ? null
+        : { ...location, from: place.verse, to: place.to ?? place.verse, key: ++jumps };
+    const { reading } = get();
+    if (
+      focus !== null &&
+      reading.status === "ready" &&
+      reading.location.book === location.book &&
+      reading.location.chapter === location.chapter
+    ) {
+      set({ focus });
+      return;
+    }
+
     const request = ++latestRequest;
     set((state) => {
       const { library } = state;
@@ -82,6 +137,7 @@ export const useReader = create<ReaderState>()((set, get) => ({
           : undefined;
       return {
         reading: { status: "loading", location },
+        focus,
         openBook: location.book,
         // The sidebar should always be able to show where the reader is.
         collapsedSections:
@@ -122,5 +178,80 @@ export const useReader = create<ReaderState>()((set, get) => ({
 
   setPaletteOpen(open) {
     set({ paletteOpen: open });
+  },
+
+  openSearch(query) {
+    set((state) => ({
+      sidebarOpen: true,
+      sidebarView: "search",
+      search: { ...state.search, key: state.search.key + 1 },
+    }));
+    if (query !== undefined) void get().runSearch(query);
+  },
+
+  closeSearch() {
+    latestSearch++;
+    set((state) => ({
+      sidebarView: "books",
+      search: { ...initialState.search, key: state.search.key },
+    }));
+  },
+
+  async runSearch(query) {
+    const request = ++latestSearch;
+    if (query.trim() === "") {
+      set((state) => ({ search: { ...initialState.search, key: state.search.key } }));
+      return;
+    }
+    set((state) => ({
+      search: { ...state.search, query, status: "loading", loadingMore: false },
+    }));
+    try {
+      const results = await search(query, 0, SEARCH_PAGE);
+      if (request === latestSearch) {
+        set((state) => ({ search: { ...state.search, status: "ready", results } }));
+      }
+    } catch (error) {
+      if (request === latestSearch) {
+        set((state) => ({
+          search: {
+            ...state.search,
+            status: "error",
+            results: null,
+            message: errorMessage(error),
+          },
+        }));
+      }
+    }
+  },
+
+  async moreResults() {
+    const { search: now } = get();
+    const shown = now.results?.verses.length ?? 0;
+    if (now.status !== "ready" || now.loadingMore || now.results === null) return;
+    if (shown >= now.results.total) return;
+    const request = latestSearch;
+    set({ search: { ...now, loadingMore: true } });
+    try {
+      const page = await search(now.query, shown, SEARCH_PAGE);
+      if (request === latestSearch) {
+        set((state) => ({
+          search: {
+            ...state.search,
+            loadingMore: false,
+            results:
+              state.search.results === null
+                ? page
+                : { ...page, verses: [...state.search.results.verses, ...page.verses] },
+          },
+        }));
+      }
+    } catch (error) {
+      if (request === latestSearch) {
+        set((state) => ({
+          search: { ...state.search, loadingMore: false, message: errorMessage(error) },
+        }));
+      }
+    }
   },
 }));

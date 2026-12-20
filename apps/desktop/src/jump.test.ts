@@ -25,7 +25,12 @@ const books: Book[] = [
 
 const here = { book: "JHN", chapter: 1 };
 const found = (query: string) =>
-  jump(books, query, here).map((target) => `${target.book.code} ${target.chapter}`);
+  jump(books, query, here).map(
+    (target) =>
+      `${target.book.code} ${target.chapter}` +
+      (target.verse === undefined ? "" : `:${target.verse}`) +
+      (target.to === undefined ? "" : `-${target.to}`),
+  );
 
 describe("jump", () => {
   it("finds a book by the start of its name and goes to the chapter given", () => {
@@ -46,9 +51,22 @@ describe("jump", () => {
     expect(found("1jn4")).toEqual(["1JN 4"]);
   });
 
-  it("accepts a verse and ignores it for now", () => {
-    expect(found("jn 3:16")[0]).toBe("JHN 3");
-    expect(found("jn 3 16")[0]).toBe("JHN 3");
+  it("goes to a verse, or a range of verses", () => {
+    expect(found("jn 3:16")[0]).toBe("JHN 3:16");
+    expect(found("jn 3 16")[0]).toBe("JHN 3:16");
+    expect(found("jn 3.16")[0]).toBe("JHN 3:16");
+    expect(found("1 john 4:8")).toEqual(["1JN 4:8"]);
+    expect(found("jn 3:16-18")[0]).toBe("JHN 3:16-18");
+    expect(found("jn 3:16 \u2013 18")[0]).toBe("JHN 3:16-18");
+    // A range that runs backwards is only its first verse.
+    expect(found("jn 3:16-2")[0]).toBe("JHN 3:16");
+    expect(found("3:16")).toEqual(["JHN 3:16"]);
+  });
+
+  it("reads a number alone in a book of one chapter as a verse", () => {
+    expect(found("jude 5")).toEqual(["JUD 1:5"]);
+    expect(found("jude 1")).toEqual(["JUD 1"]);
+    expect(found("jude 1:5")).toEqual(["JUD 1:5"]);
   });
 
   it("treats a number alone as a chapter of the book being read", () => {
@@ -57,7 +75,7 @@ describe("jump", () => {
   });
 
   it("leaves out books that do not have the chapter", () => {
-    expect(found("jude 2")).toEqual([]);
+    expect(found("jude 2:1")).toEqual([]);
     expect(found("jo 5")).toEqual(["JHN 5"]);
   });
 

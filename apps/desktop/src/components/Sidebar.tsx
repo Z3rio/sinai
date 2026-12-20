@@ -3,11 +3,23 @@ import { type CSSProperties, useEffect, useRef } from "react";
 import { SECTIONS, type Section, sectionOf } from "../sections";
 import { useReader } from "../store";
 import type { Book } from "../types";
+import { SearchPanel } from "./SearchPanel";
 import { Shortcut } from "./Shortcut";
 
 export function Sidebar({ books }: { books: readonly Book[] }) {
   const open = useReader((state) => state.sidebarOpen);
+  const view = useReader((state) => state.sidebarView);
+  const searchKey = useReader((state) => state.search.key);
   const setPaletteOpen = useReader((state) => state.setPaletteOpen);
+
+  if (view === "search") {
+    return (
+      <aside className="sidebar" inert={!open}>
+        {/* Started again from outside, such as from the palette, the panel takes up the search. */}
+        <SearchPanel key={searchKey} books={books} />
+      </aside>
+    );
+  }
 
   return (
     <aside className="sidebar" inert={!open}>
@@ -18,7 +30,7 @@ export function Sidebar({ books }: { books: readonly Book[] }) {
           className="flex h-8 w-full items-center gap-2 rounded-lg border border-line bg-pane/60 pr-1.5 pl-2.5 text-left text-faint transition-colors hover:border-line-strong hover:text-muted"
         >
           <Search size={14} strokeWidth={2} aria-hidden="true" />
-          <span className="flex-1">Go to…</span>
+          <span className="flex-1">Go to or search…</span>
           <Shortcut keys="K" />
         </button>
       </div>

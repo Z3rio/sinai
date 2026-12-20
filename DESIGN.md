@@ -341,6 +341,9 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   faint text, a search icon and the platform shortcut keys. Hover strengthens the border and
   text. It opens the palette.
 - **Palette input:** borderless 15px text on the raised dialog, faint placeholder.
+- **Search field** (sidebar, while searching): the same 32px shape on the plain pane with a
+  `--line-strong` hairline that goes to faint while focused, a search icon and a small close
+  button. The field's own clear button is hidden.
 - **Focus:** a 2px accent outline, 2px offset, on every focusable element.
 
 ### Navigation
@@ -356,7 +359,16 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   label, previous, next and the appearance menu.
 - **Palette** (Ctrl+K or Cmd+K): a 540px raised dialog at 16vh over a tinted, lightly blurred
   scrim. Rows are 40px with the section dot, the place in ink and the section name (or why it is
-  offered) on the right; the active row gets the soft accent. A footer lists the keys.
+  offered) on the right; the active row gets the soft accent. A footer lists the keys. Words with
+  letters in them add a "Search for “…”" row after the places, with a text-search icon and the
+  number of verses it would find; when no place matches, it is the first row.
+- **Search panel:** the sidebar widens from 264px to 328px and shows a count ("312 verses in 41
+  books"), then the verses found grouped under each book's section-dot heading with its count.
+  A result is the chapter and verse in the section's colour (11px semibold, right-aligned in a
+  2.6rem column) beside the verse in Literata 13.5px, cut to three lines and started shortly
+  before the first found word. A run of found words is one soft-accent highlight. The result
+  that was opened keeps the soft accent fill. Before anything is typed, the panel lists what a
+  search can say.
 
 ### Footnote card
 
@@ -378,8 +390,12 @@ radius. The command key is written the platform's way (Ctrl or the Command symbo
 - Section change recolours the window over 700ms; the sidebar slides over 360ms.
 - Small things: menus and cards pop in 180ms, lists reveal in 220ms, the scrim fades in 200ms,
   loading text waits 250ms before it appears.
+- A verse jumped to lights up in the soft accent (a rounded panel in verse-by-verse layout, a
+  highlighter behind the text in paragraphs), holds, and fades over 3.2s. Its number keeps the
+  full accent. A range reads as one panel.
 - Under reduced motion, the slide, the recolour, all entrance animations, the wash's fade and
-  the end-of-chapter arrow's nudge are switched off.
+  the end-of-chapter arrow's nudge are switched off. A verse jumped to stays marked instead of
+  fading.
 
 ## Do's and Don'ts
 

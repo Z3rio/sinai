@@ -27,6 +27,11 @@ Write commits and pull request descriptions with the human author only: leave ou
   (Greek Esther starts at 10). Step through the list; `1..n` is wrong.
 - **The reading surface is hand-written CSS** (`apps/desktop/src/styles/reading.css`). Tailwind
   is for the app chrome around it.
+- **Search is an index in memory, not in the module file.** `crates/core/src/search.rs` builds
+  it from the verses (about 300 ms for the KJV in a release build); the desktop app builds it on
+  a thread at startup. The index and the highlighter share one word splitter, so what matches and
+  what gets marked cannot drift apart: change words there, not in one place. Accents count on
+  purpose (Swedish å, ä, ö are letters of their own).
 - **Fully offline.** Fonts are bundled, the app makes no network requests, and there is no
   telemetry.
 - **The core must run everywhere.** `crates/core` and `crates/import` take no dependency on

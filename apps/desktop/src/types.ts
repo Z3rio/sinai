@@ -1,5 +1,6 @@
 // Mirrors of the types `bible-core` sends over the Tauri bridge. Keep in step with
-// crates/core/src/module/mod.rs, crates/core/src/content.rs and crates/core/src/canon.rs.
+// crates/core/src/module/mod.rs, crates/core/src/content.rs, crates/core/src/canon.rs and
+// crates/core/src/search.rs.
 
 export interface ModuleInfo {
   id: string;
@@ -56,4 +57,34 @@ export interface Chapter {
 export interface Location {
   book: string;
   chapter: number;
+}
+
+/** A place to go to: a chapter, perhaps with a verse or a range of verses to show. */
+export interface Place extends Location {
+  verse?: number | undefined;
+  /** The last verse of a range. */
+  to?: number | undefined;
+}
+
+export interface SearchSegment {
+  text: string;
+  /** These are words the search looked for. */
+  hit?: boolean;
+  marks?: Mark[];
+}
+
+export interface FoundVerse {
+  book: string;
+  chapter: number;
+  verse: number;
+  segments: SearchSegment[];
+}
+
+export interface SearchResults {
+  /** How many verses matched in all. */
+  total: number;
+  /** How many matched in each book, in canonical order, leaving out books with none. */
+  books: { book: string; count: number }[];
+  /** The page of verses asked for, in canonical order. */
+  verses: FoundVerse[];
 }

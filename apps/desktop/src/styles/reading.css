@@ -195,6 +195,81 @@
   margin: 0;
 }
 
+/* ---------- A verse jumped to ---------- */
+
+/*
+ * It lights up in the section's colour and slowly lets go, so the eye finds it on arrival
+ * without the page staying marked. Its number keeps the colour, to show where the jump went.
+ */
+.verse[data-focus] {
+  position: relative;
+  isolation: isolate;
+}
+
+.verse[data-focus]::before {
+  content: "";
+  position: absolute;
+  inset: -0.3em -0.75em -0.3em -0.2em;
+  z-index: -1;
+  background: var(--accent-soft);
+  border-radius: 8px;
+  animation: verse-focus 3.2s var(--ease-out) both;
+}
+
+/* A range of verses reads as one marked passage: neighbours close the gap between them. */
+.verse[data-focus]:has(+ .verse[data-focus])::before {
+  bottom: -0.3em;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.verse[data-focus] + .verse[data-focus]::before {
+  top: -0.2em;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.verse[data-focus] + .verse[data-focus][data-opens]::before {
+  top: -1em;
+}
+
+.scripture [data-focus]:not(.verse) {
+  border-radius: 3px;
+  box-decoration-break: clone;
+  animation: verse-focus-text 3.2s var(--ease-out) both;
+}
+
+.verse[data-focus] .verse-label,
+.verse-number[data-focus] {
+  color: var(--accent);
+}
+
+@keyframes verse-focus {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes verse-focus-text {
+  0% {
+    background-color: transparent;
+  }
+  10%,
+  55% {
+    background-color: var(--accent-soft);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
 /* ---------- The end of a chapter ---------- */
 
 .chapter-end {
@@ -258,6 +333,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Without the fade, the mark stays until the reader moves on. */
+  .verse[data-focus]::before {
+    animation: none;
+  }
+
+  .scripture [data-focus]:not(.verse) {
+    background-color: var(--accent-soft);
+    animation: none;
+  }
+
   .continue-arrow {
     transition: none;
   }

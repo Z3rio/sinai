@@ -187,12 +187,55 @@
   }
 }
 
+/* ---------- Search ---------- */
+
+/* The field's own clear button would sit beside the panel's close button. */
+.search-field::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+/* A found verse reads as scripture, cut to three lines, with the words looked for marked. */
+.result-text {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--scripture-ink);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.result-text mark {
+  padding: 0 1px;
+  color: var(--ink);
+  background: var(--accent-soft);
+  border-radius: 3px;
+  box-decoration-break: clone;
+}
+
+.result-text .mark-added,
+.result-text .mark-foreign {
+  font-style: italic;
+}
+
+.result-text .mark-divine-name {
+  font-variant-caps: small-caps;
+}
+
 /* ---------- Window ---------- */
 
 .shell {
+  --sidebar-width: 264px;
   display: flex;
   height: 100%;
   background: var(--ground);
+}
+
+/* Found verses need a little more room than book names. */
+.shell[data-view="search"] {
+  --sidebar-width: 328px;
 }
 
 :root[data-look="inset"] .shell {
@@ -203,8 +246,9 @@
   display: flex;
   flex: none;
   flex-direction: column;
-  width: 264px;
+  width: var(--sidebar-width);
   transition:
+    width var(--slide) var(--ease-out),
     margin-left var(--slide) var(--ease-out),
     opacity 240ms var(--ease-out),
     visibility 0s;
@@ -224,16 +268,18 @@
 }
 
 /* Books slip out of sight under the search field instead of being cut off by it. */
-.book-list {
+.book-list,
+.result-list {
   scroll-padding-block: 16px;
   mask-image: linear-gradient(to bottom, transparent, black 14px);
 }
 
 .shell[data-sidebar="closed"] .sidebar {
-  margin-left: -264px;
+  margin-left: calc(-1 * var(--sidebar-width));
   opacity: 0;
   visibility: hidden;
   transition:
+    width var(--slide) var(--ease-out),
     margin-left var(--slide) var(--ease-out),
     opacity 240ms var(--ease-out),
     visibility 0s var(--slide);

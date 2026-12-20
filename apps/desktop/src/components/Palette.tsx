@@ -1,19 +1,40 @@
-import { ArrowDown, ArrowUp, CornerDownLeft, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, CornerDownLeft, Search, TextSearch } from "lucide-react";
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
+import { errorMessage, search } from "../api";
 import { jump } from "../jump";
 import { neighbours } from "../navigation";
+import { verseCount } from "../numbers";
 import { sectionOf } from "../sections";
 import { useReader } from "../store";
 import type { Book, Location } from "../types";
 
-interface Row {
-  book: Book;
-  chapter: number;
-  /** Why the row is offered when nothing has been typed. */
-  hint?: string;
+type Row =
+  | {
+      kind: "place";
+      book: Book;
+      chapter: number;
+      verse?: number;
+      to?: number;
+      /** Why the row is offered when nothing has been typed. */
+      hint?: string;
+    }
+  | { kind: "search"; query: string };
+
+/** How long typing must pause before the palette counts the verses a search would find. */
+const COUNT_DELAY = 120;
+
+/** What a row is called: `John 3`, `John 3:16`, `John 3:16–18`. */
+function placeName(row: Extract<Row, { kind: "place" }>): string {
+  const verses =
+    row.verse === undefined
+      ? ""
+      : row.to === undefined
+        ? `:${row.verse}`
+        : `:${row.verse}\u2013${row.to}`;
+  return `${row.book.name} ${row.chapter}${verses}`;
 }
 
-/** The quick way to another place: type a book and chapter, press Enter. */
+/** The quick way anywhere: type a place and press Enter, or words to search the text for. */
 export function Palette({ books }: { books: readonly Book[] }) {
   const open = useReader((state) => state.paletteOpen);
   return open ? <PaletteDialog books={books} /> : null;
@@ -23,20 +44,49 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
   const here = useReader((state) => state.reading.location);
   const goTo = useReader((state) => state.goTo);
   const setPaletteOpen = useReader((state) => state.setPaletteOpen);
+  const openSearch = useReader((state) => state.openSearch);
   const [query, setQuery] = useState("");
+  const [count, setCount] = useState<{ query: string; total: number | string } | null>(null);
+  const words = query.trim();
+  // Words with letters in them may be found in the text. Numbers alone only ever mean a place.
+  const searchable = /\p{L}/u.test(words);
   const [active, setActive] = useState(0);
   const list = useRef<HTMLDivElement>(null);
 
   const rows = useMemo<Row[]>(() => {
-    if (query.trim() !== "") return jump(books, query, here);
+    if (words !== "") {
+      const places: Row[] = jump(books, words, here).map((target) => ({
+        kind: "place",
+        ...target,
+      }));
+      return searchable ? [...places, { kind: "search", query: words }] : places;
+    }
     // Before anything is typed, offer the places next to where the reader is.
     const { previous, next } = neighbours(books, here);
     const beside = (target: Location | null, hint: string): Row[] => {
       const book = books.find((candidate) => candidate.code === target?.book);
-      return target === null || book === undefined ? [] : [{ book, chapter: target.chapter, hint }];
+      return target === null || book === undefined
+        ? []
+        : [{ kind: "place", book, chapter: target.chapter, hint }];
     };
     return [...beside(next, "Next chapter"), ...beside(previous, "Previous chapter")];
-  }, [books, query, here]);
+  }, [books, words, searchable, here]);
+
+  // Count what a search would find once typing pauses, so the row can say before it is chosen.
+  useEffect(() => {
+    if (!searchable) return;
+    let current = true;
+    const timer = window.setTimeout(() => {
+      search(words, 0, 0).then(
+        (results) => current && setCount({ query: words, total: results.total }),
+        (error: unknown) => current && setCount({ query: words, total: errorMessage(error) }),
+      );
+    }, COUNT_DELAY);
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+    };
+  }, [words, searchable]);
 
   // Give the focus back to whatever had it, so the keyboard carries on where it was.
   useEffect(() => {
@@ -54,7 +104,8 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
   const choose = (row: Row | undefined) => {
     if (row === undefined) return;
     close();
-    void goTo({ book: row.book.code, chapter: row.chapter });
+    if (row.kind === "search") openSearch(row.query);
+    else void goTo({ book: row.book.code, chapter: row.chapter, verse: row.verse, to: row.to });
   };
 
   return (
@@ -69,7 +120,7 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Go to"
+        aria-label="Go to or search"
         className="pop relative w-full max-w-[540px] overflow-hidden rounded-2xl border border-line-strong bg-raised shadow-[var(--shadow-pop)]"
       >
         <div className="flex h-[52px] items-center gap-3 border-line border-b px-4">
@@ -82,8 +133,8 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
             aria-expanded={rows.length > 0}
             aria-controls="palette-results"
             aria-activedescendant={rows[active] === undefined ? undefined : `palette-row-${active}`}
-            aria-label="Book and chapter"
-            placeholder="Book and chapter, like jn 3 or psalm 23"
+            aria-label="Place or words"
+            placeholder="Go to jn 3:16, or search for words"
             spellCheck={false}
             autoComplete="off"
             value={query}
@@ -115,18 +166,55 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
         {rows.length === 0 ? (
           <p className="px-4 py-6 text-center text-muted">
             {query.trim() === ""
-              ? "Type the start of a book's name, then a chapter."
-              : `No book or chapter matches “${query.trim()}”.`}
+              ? "Type a place, like jn 3:16, or words to search for."
+              : `No book or chapter matches “${words}”.`}
           </p>
         ) : (
           <div
             ref={list}
             id="palette-results"
             role="listbox"
-            aria-label="Places"
+            aria-label="Places and searches"
             className="max-h-[320px] overflow-y-auto p-1.5"
           >
             {rows.map((row, index) => {
+              if (row.kind === "search") {
+                const total = count?.query === row.query ? count.total : null;
+                return (
+                  // biome-ignore lint/a11y/useKeyWithClickEvents: the text field handles the keys
+                  <div
+                    key="search"
+                    id={`palette-row-${index}`}
+                    role="option"
+                    aria-selected={index === active}
+                    tabIndex={-1}
+                    onPointerMove={() => setActive(index)}
+                    onClick={() => choose(row)}
+                    className={`flex h-10 items-center gap-3 rounded-lg px-2.5 text-[13.5px] ${
+                      index === active ? "bg-hover text-ink" : "text-muted"
+                    } ${index > 0 ? "mt-1" : ""}`}
+                  >
+                    <TextSearch
+                      size={15}
+                      strokeWidth={2}
+                      aria-hidden="true"
+                      className="-mx-[3px] flex-none text-faint"
+                    />
+                    <span className="truncate text-ink">
+                      Search for <span className="font-medium">“{row.query}”</span>
+                    </span>
+                    <span className="ml-auto flex-none text-[12px] text-faint tabular-nums">
+                      {total === null
+                        ? null
+                        : typeof total === "string"
+                          ? "Search is unavailable"
+                          : total === 0
+                            ? "No verses"
+                            : verseCount(total)}
+                    </span>
+                  </div>
+                );
+              }
               const section = sectionOf(row.book);
               const colour = {
                 "--accent-h": section.hue,
@@ -135,7 +223,7 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
               return (
                 // biome-ignore lint/a11y/useKeyWithClickEvents: the text field handles the keys
                 <div
-                  key={`${row.book.code} ${row.chapter}`}
+                  key={placeName(row)}
                   id={`palette-row-${index}`}
                   role="option"
                   aria-selected={index === active}
@@ -148,9 +236,7 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
                   }`}
                 >
                   <span aria-hidden="true" className="size-2 flex-none rounded-full bg-accent" />
-                  <span className="truncate font-medium text-ink">
-                    {row.book.name} {row.chapter}
-                  </span>
+                  <span className="truncate font-medium text-ink">{placeName(row)}</span>
                   <span className="ml-auto flex-none text-[12px] text-faint">
                     {row.hint ?? section.label}
                   </span>

@@ -34,13 +34,28 @@ starts the app.
 
 ### Keys
 
-| Key                       | What it does                                 |
-| ------------------------- | -------------------------------------------- |
-| `Ctrl K` (`⌘ K` on a Mac) | Go to a book and chapter: `jn 3`, `psalm 23` |
-| `Ctrl B` (`⌘ B`)          | Hide or show the list of books               |
-| `Alt ←` and `Alt →`       | Previous and next chapter                    |
+| Key                       | What it does                                                    |
+| ------------------------- | --------------------------------------------------------------- |
+| `Ctrl K` (`⌘ K` on a Mac) | Go to a place (`jn 3`, `jn 3:16`, `jn 3:16-18`) or search words |
+| `Ctrl Shift F`            | Search the text                                                 |
+| `Ctrl B` (`⌘ B`)          | Hide or show the list of books                                  |
+| `Alt ←` and `Alt →`       | Previous and next chapter                                       |
 
-The app opens where you stopped reading.
+The app opens where you stopped reading. A number alone (`12`, `3:16`) is a place in the book
+you are reading; in a book of one chapter, such as Jude, `jude 5` is verse 5.
+
+### Search
+
+Search runs as you type and lists the verses found book by book, in the order of the Bible.
+
+| You type         | It finds                                    |
+| ---------------- | ------------------------------------------- |
+| `shepherd`       | Verses with the whole word, in any case     |
+| `love*`          | Words that start with "love": loved, loveth |
+| `faith hope`     | Verses with both words, anywhere in them    |
+| `"living water"` | The words next to each other, in that order |
+
+Headings and footnotes are not searched. Accents count: `får` is not `far`.
 
 The sliders button at the top right sets how the text is laid out (verse by verse or in
 paragraphs), how wide it may run, the theme and the window style.
@@ -50,7 +65,7 @@ paragraphs), how wide it may run, the theme and the window style.
 ```
 crates/core     Rust. Module files, the content model, the canon. Knows nothing about any UI.
 crates/import   Rust. Turns Bible texts in other formats (USFM so far) into module files.
-crates/cli      Rust. The `bible` command: build and inspect modules.
+crates/cli      Rust. The `bible` command: build, inspect and search modules.
 apps/desktop    The desktop app: Tauri 2 shell (Rust) and a React + TypeScript interface.
 data/sources    Source texts the bundled modules are built from.
 docs            The module format and other documentation.
@@ -65,7 +80,7 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
 1. **First slice** (done): the app opens a KJV chapter from a real module file.
 2. **Design pass** (done): a look of its own, verse-by-verse and paragraph layouts, and a
    quick way to jump to a book and chapter.
-3. **Desktop reader**: jumping to an exact verse (`jn 3 16`), full-text search.
+3. **Desktop reader** (done): jumping to an exact verse (`jn 3:16`), full-text search.
 4. **Highlights, verse notes, parallel translations.**
 5. **Module catalogue and importers**, including an importer for e-Sword Bibles, and the Swedish
    1917 translation.

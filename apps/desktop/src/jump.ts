@@ -3,6 +3,10 @@ import type { Book, Location } from "./types";
 export interface JumpTarget {
   book: Book;
   chapter: number;
+  /** The verse asked for, if one was. */
+  verse?: number;
+  /** The last verse of a range such as `jn 3:16-18`. */
+  to?: number;
 }
 
 /** Short forms people type that are neither the start of a book's name nor of its code. */
@@ -32,10 +36,13 @@ function abbreviates(needle: string, haystack: string): boolean {
 }
 
 /**
- * Finds where a typed reference such as `jn 3`, `psalm23`, `1 john 4` or `3 16` should go.
+ * Finds where a typed reference such as `jn 3`, `psalm23`, `1 john 4:8`, `jn 3 16-18` or `3:16`
+ * should go.
  *
- * A number alone means a chapter of the book being read. A verse after the chapter is accepted
- * and ignored for now. Results are ordered best match first, then by the order of the canon.
+ * A number alone means a chapter of the book being read. In a book of one chapter, such as
+ * Jude, a number alone means a verse, as people write it. Whether the chapter has the verse is
+ * left to the reader to find out: the chapter is opened either way. Results are ordered best
+ * match first, then by the order of the canon.
  */
 export function jump(
   books: readonly Book[],
@@ -43,16 +50,39 @@ export function jump(
   here: Location,
   limit = 8,
 ): JumpTarget[] {
-  const match = /^\s*(\d?\s*[^\d\s].*?)?\s*(\d+)?(?:\s*[\s:.,]\s*\d+)?\s*$/u.exec(query);
+  const match =
+    /^\s*(\d?\s*\p{L}.*?)?\s*(\d+)?(?:\s*[\s:.,]\s*(\d+)(?:\s*[-\u2013\u2014]\s*(\d+))?)?\s*$/u.exec(
+      query,
+    );
   if (match === null) return [];
   const name = key(match[1] ?? "");
-  const chapter = match[2] === undefined ? undefined : Number(match[2]);
+  const number = (text: string | undefined) =>
+    text === undefined || Number(text) === 0 ? undefined : Number(text);
+  const chapter = number(match[2]);
+  const verse = number(match[3]);
+  const last = number(match[4]);
+  const to = verse !== undefined && last !== undefined && last > verse ? last : undefined;
+
+  /** Where a book goes, or nothing if it lacks the chapter. */
+  const target = (book: Book): JumpTarget | null => {
+    const first = book.chapters[0];
+    if (first === undefined) return null;
+    if (chapter === undefined) return { book, chapter: first };
+    if (verse === undefined && book.chapters.length === 1 && chapter !== first) {
+      return { book, chapter: first, verse: chapter };
+    }
+    if (!book.chapters.includes(chapter)) return null;
+    return verse === undefined
+      ? { book, chapter }
+      : to === undefined
+        ? { book, chapter, verse }
+        : { book, chapter, verse, to };
+  };
 
   if (name === "") {
     const book = books.find((candidate) => candidate.code === here.book);
-    return book !== undefined && chapter !== undefined && book.chapters.includes(chapter)
-      ? [{ book, chapter }]
-      : [];
+    const found = book === undefined || chapter === undefined ? null : target(book);
+    return found === null ? [] : [found];
   }
 
   const ranked: { book: Book; rank: number; order: number }[] = [];
@@ -70,10 +100,8 @@ export function jump(
 
   const targets: JumpTarget[] = [];
   for (const { book } of ranked) {
-    const first = book.chapters[0];
-    if (first === undefined) continue;
-    if (chapter === undefined) targets.push({ book, chapter: first });
-    else if (book.chapters.includes(chapter)) targets.push({ book, chapter });
+    const found = target(book);
+    if (found !== null) targets.push(found);
     if (targets.length === limit) break;
   }
   return targets;

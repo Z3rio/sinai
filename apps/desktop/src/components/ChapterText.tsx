@@ -2,15 +2,9 @@ import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import type { TextLayout } from "../appearance";
 import { type Block, type Inline, layoutChapter, layoutVerses, type VerseBlock } from "../layout";
+import { MARK_CLASS } from "../marks";
 import { smallCapitals } from "../text";
-import type { Mark, Verse } from "../types";
-
-const MARK_CLASS: Record<Mark, string> = {
-  added: "mark-added",
-  divine_name: "mark-divine-name",
-  words_of_jesus: "mark-words-of-jesus",
-  foreign: "mark-foreign",
-};
+import type { Verse } from "../types";
 
 const NOTE_LABELS = "abcdefghijklmnopqrstuvwxyz";
 const CARD_WIDTH = 300;
@@ -27,9 +21,17 @@ interface ShownNote {
   pinned: boolean;
 }
 
+/** The verses brought into view by a jump, first and last. */
+export interface VerseRange {
+  from: number;
+  to: number;
+}
+
 interface Notes {
   /** Each footnote's place in reading order through the chapter: 0 is marked a, 1 is b… */
   order: ReadonlyMap<Inline, number>;
+  /** Whether a piece of text belongs to a verse that was jumped to. */
+  focused: (inline: Inline) => boolean;
   shown: ShownNote | null;
   show: (id: number, text: string, marker: HTMLElement, pinned: boolean) => void;
   hide: (id: number, evenIfPinned: boolean) => void;
@@ -38,9 +40,11 @@ interface Notes {
 export function ChapterText({
   verses,
   layout = "paragraphs",
+  focus = null,
 }: {
   verses: readonly Verse[];
   layout?: TextLayout;
+  focus?: VerseRange | null;
 }) {
   const page = useMemo(
     () =>
@@ -74,8 +78,30 @@ export function ChapterText({
     return found;
   }, [page]);
 
+  // Which verse each piece of running text belongs to. A paragraph can start in the middle of
+  // a verse, so the count carries on from block to block.
+  const verseOf = useMemo(() => {
+    const found = new Map<Inline | VerseBlock, number>();
+    let current = 0;
+    for (const block of page.blocks) {
+      if (block.kind === "verse") {
+        current = block.number ?? current;
+        found.set(block, current);
+      } else if ("content" in block) {
+        for (const inline of block.content) {
+          if (inline.kind === "verse") current = inline.number;
+          found.set(inline, current);
+        }
+      }
+    }
+    return found;
+  }, [page]);
+  const within = (number: number | undefined) =>
+    focus !== null && number !== undefined && number >= focus.from && number <= focus.to;
+
   const notes: Notes = {
     order,
+    focused: (inline) => within(verseOf.get(inline)),
     shown,
     show(id, text, marker, pinned) {
       const box = marker.getBoundingClientRect();
@@ -99,9 +125,14 @@ export function ChapterText({
     <div className="scripture" data-layout={page.layout}>
       {page.layout === "verses"
         ? page.blocks.map((block, index) => (
-            // A chapter's blocks never change in place, so their position is a stable identity.
-            // biome-ignore lint/suspicious/noArrayIndexKey: see above
-            <VerseView key={index} block={block} notes={notes} />
+            <VerseView
+              // A chapter's blocks never change in place, so their position is a stable identity.
+              // biome-ignore lint/suspicious/noArrayIndexKey: see above
+              key={index}
+              block={block}
+              notes={notes}
+              focused={within(verseOf.get(block))}
+            />
           ))
         : page.blocks.map((block, index) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: as above
@@ -136,10 +167,22 @@ function Heading({ level, text }: { level: "section" | "title"; text: string }) 
 }
 
 /** A verse on a line of its own, with its number standing in the margin beside it. */
-function VerseView({ block, notes }: { block: VerseBlock; notes: Notes }) {
+function VerseView({
+  block,
+  notes,
+  focused,
+}: {
+  block: VerseBlock;
+  notes: Notes;
+  focused: boolean;
+}) {
   if (block.kind === "heading") return <Heading level={block.level} text={block.text} />;
   return (
-    <div className="verse" data-opens={block.opens ? "" : undefined}>
+    <div
+      className="verse"
+      data-opens={block.opens ? "" : undefined}
+      data-focus={focused ? "" : undefined}
+    >
       <span className="verse-label" data-verse={block.number ?? undefined}>
         {block.number}
       </span>
@@ -187,7 +230,11 @@ function renderInline(inline: Inline, index: number, notes: Notes): ReactNode {
       return (
         <span key={key}>
           {index > 0 ? " " : null}
-          <sup className="verse-number" data-verse={inline.number}>
+          <sup
+            className="verse-number"
+            data-verse={inline.number}
+            data-focus={notes.focused(inline) ? "" : undefined}
+          >
             {inline.number}
           </sup>
         </span>
@@ -223,6 +270,7 @@ function renderInline(inline: Inline, index: number, notes: Notes): ReactNode {
           key={key}
           className={className === "" ? undefined : className}
           data-strong={inline.strong.length > 0 ? inline.strong.join(" ") : undefined}
+          data-focus={notes.focused(inline) ? "" : undefined}
         >
           {inline.marks.includes("divine_name") ? smallCapitals(inline.text) : inline.text}
         </span>

@@ -10,6 +10,7 @@ import { ChapterText } from "./ChapterText";
 
 export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book[] }) {
   const reading = useReader((state) => state.reading);
+  const focus = useReader((state) => state.focus);
   const goTo = useReader((state) => state.goTo);
   const scroller = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -32,6 +33,25 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
     if (scroller.current) scroller.current.scrollTop = 0;
     setScrolled(false);
   }, [place]);
+
+  // A verse jumped to is brought to the upper part of the page: at once in a chapter that has
+  // just opened, smoothly in one already being read.
+  const shown = useRef<string | null>(null);
+  useEffect(() => {
+    if (reading.status !== "ready") return;
+    const wasShown = shown.current === place;
+    shown.current = place;
+    const box = scroller.current;
+    if (focus === null || `${focus.book} ${focus.chapter}` !== place || box === null) return;
+    const verse = box.querySelector(`[data-verse="${focus.from}"]`);
+    if (verse === null) return;
+    const top = verse.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    box.scrollTo?.({
+      top: Math.max(0, top - Math.max(96, box.clientHeight * 0.22)),
+      behavior: wasShown && !still ? "smooth" : "auto",
+    });
+  }, [reading.status, place, focus]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -78,7 +98,13 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
             </div>
           ) : (
             <div key={`text ${place}`} className="chapter-enter-late">
-              <ChapterText verses={reading.chapter.verses} layout={layout} />
+              <ChapterText
+                // A new jump starts the verse's mark afresh, even to the same verse.
+                key={focus?.key ?? "none"}
+                verses={reading.chapter.verses}
+                layout={layout}
+                focus={focus !== null && `${focus.book} ${focus.chapter}` === place ? focus : null}
+              />
             </div>
           )}
 

@@ -10,6 +10,7 @@ export function App() {
   const library = useReader((state) => state.library);
   const start = useReader((state) => state.start);
   const sidebarOpen = useReader((state) => state.sidebarOpen);
+  const sidebarView = useReader((state) => state.sidebarView);
   const book = useReader((state) => state.reading.location.book);
 
   useEffect(() => {
@@ -32,10 +33,16 @@ export function App() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (!commandKey(event) || event.altKey || event.shiftKey) return;
-      const { paletteOpen, setPaletteOpen, toggleSidebar } = useReader.getState();
+      if (!commandKey(event) || event.altKey) return;
+      const { paletteOpen, setPaletteOpen, toggleSidebar, openSearch } = useReader.getState();
       const key = event.key.toLowerCase();
-      if (key === "k") {
+      if (event.shiftKey) {
+        if (key === "f") {
+          event.preventDefault();
+          setPaletteOpen(false);
+          openSearch();
+        }
+      } else if (key === "k") {
         event.preventDefault();
         setPaletteOpen(!paletteOpen);
       } else if (key === "b") {
@@ -48,7 +55,7 @@ export function App() {
   }, []);
 
   return (
-    <div className="shell" data-sidebar={sidebarOpen ? "open" : "closed"}>
+    <div className="shell" data-sidebar={sidebarOpen ? "open" : "closed"} data-view={sidebarView}>
       {library.status === "ready" ? (
         <>
           <Sidebar books={library.books} />
