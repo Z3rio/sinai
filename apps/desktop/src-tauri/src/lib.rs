@@ -3,6 +3,7 @@
 #[cfg(desktop)]
 mod adding;
 mod sync;
+mod voices;
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, RwLock};
@@ -699,6 +700,9 @@ pub fn run() {
             };
             app.manage(notes);
             app.manage(sync::Syncing::new(path));
+            app.manage(voices::Voices::new(
+                app.path().app_data_dir().ok().as_deref(),
+            ));
             warm_index(app.handle());
             Ok(())
         })
@@ -727,6 +731,11 @@ pub fn run() {
             commands::start_sync,
             commands::stop_sync,
             commands::sync_now,
+            voices::commands::natural_voices,
+            voices::commands::download_voice,
+            voices::commands::cancel_voice_download,
+            voices::commands::remove_voice,
+            voices::commands::synthesize,
             #[cfg(desktop)]
             adding::add_bible,
             #[cfg(desktop)]

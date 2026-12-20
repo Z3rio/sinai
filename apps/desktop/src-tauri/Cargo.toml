@@ -21,6 +21,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 bible-core = { path = "../../../crates/core" }
 serde = { version = "1.0.230", features = ["derive"] }
+sha2 = "0.11.3"
 tauri = { version = "2", features = [] }
 ureq = { version = "3.6.0", default-features = false, features = ["json", "rustls"] }
 
@@ -32,3 +33,4 @@ zip = { version = "9", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
 rusqlite = "0.44.0"
+tempfile = "3.27.0"

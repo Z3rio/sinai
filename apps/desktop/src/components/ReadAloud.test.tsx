@@ -1,13 +1,20 @@
+import { invoke } from "@tauri-apps/api/core";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeSynth, FakeUtterance, voice } from "../fakeSpeech";
+import { resetNaturalVoices, useNaturalVoices } from "../naturalVoices";
 import { resetSpeech, useSpeech, watchVoices } from "../speech";
 import { initialState, useReader } from "../store";
-import type { Book, Chapter, ModuleInfo } from "../types";
+import type { Book, Chapter, DownloadProgress, ModuleInfo, NaturalVoice } from "../types";
 import { ChapterText } from "./ChapterText";
 import { ReadAloudBar, ReadAloudButton } from "./ReadAloud";
 
-vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
+vi.mock("@tauri-apps/api/core", () => ({
+  invoke: vi.fn(),
+  Channel: class {
+    onmessage: (message: unknown) => void = () => {};
+  },
+}));
 
 const info: ModuleInfo = {
   id: "swe1917",
@@ -38,6 +45,7 @@ beforeEach(() => {
   vi.stubGlobal("speechSynthesis", synth);
   vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance);
   resetSpeech();
+  resetNaturalVoices();
   useReader.setState({
     ...initialState,
     library: { status: "ready", info, books, modules: [info] },
@@ -124,5 +132,101 @@ describe("the verse being read", () => {
     expect(container.querySelector("span[data-speaking]")).toHaveTextContent(
       "Han var i begynnelsen hos Gud.",
     );
+  });
+});
+
+describe("the natural voice download", () => {
+  const nst: NaturalVoice = {
+    id: "piper-sv-nst",
+    language: "sv",
+    name: "NST",
+    size: 67_144_884,
+    installed: false,
+    usable: true,
+    downloading: false,
+  };
+
+  /** The app's side of a download, which the test moves along. */
+  function app(packs: NaturalVoice[]) {
+    const download: {
+      progress?: { onmessage: (step: DownloadProgress) => void };
+      finish?: (packs: NaturalVoice[]) => void;
+      fail?: (problem: string) => void;
+    } = {};
+    vi.mocked(invoke).mockImplementation(async (command, args) => {
+      if (command === "natural_voices") return packs;
+      if (command === "download_voice") {
+        download.progress = (args as { progress: NonNullable<typeof download.progress> }).progress;
+        return new Promise((resolve, reject) => {
+          download.finish = resolve;
+          download.fail = reject;
+        });
+      }
+      if (command === "remove_voice") return [nst];
+      return null;
+    });
+    return download;
+  }
+
+  async function openSettings() {
+    act(() => watchVoices()());
+    render(<ReadAloudBar books={books} />);
+    act(() => useSpeech.getState().start());
+    await act(() => useNaturalVoices.getState().load());
+    fireEvent.click(screen.getByRole("button", { name: "Speed 1×, and voice" }));
+  }
+
+  it("is downloaded only when asked, with its size said, its progress shown, and then chosen", async () => {
+    const download = app([nst]);
+    await openSettings();
+    expect(screen.getByRole("region", { name: "Natural voice" })).toHaveTextContent(
+      "Natural voice (about 67 MB)",
+    );
+    expect(invoke).not.toHaveBeenCalledWith("download_voice", expect.anything());
+
+    fireEvent.click(screen.getByRole("button", { name: "Download" }));
+    expect(invoke).toHaveBeenCalledWith("download_voice", {
+      id: "piper-sv-nst",
+      progress: expect.anything(),
+    });
+    act(() => download.progress?.onmessage({ received: 33_572_442, total: 67_144_884 }));
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "50");
+
+    await act(async () => download.finish?.([{ ...nst, installed: true }]));
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect(useSpeech.getState().voices.sv).toBe("sinai:piper-sv-nst");
+    expect(screen.getByRole("button", { name: /Natural voice/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Remove" })));
+    expect(invoke).toHaveBeenCalledWith("remove_voice", { id: "piper-sv-nst" });
+    expect(screen.getByRole("button", { name: "Download" })).toBeInTheDocument();
+  });
+
+  it("can be cancelled, and says why a download failed", async () => {
+    const download = app([nst]);
+    await openSettings();
+    fireEvent.click(screen.getByRole("button", { name: "Download" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(invoke).toHaveBeenCalledWith("cancel_voice_download", { id: "piper-sv-nst" });
+    await act(async () => download.fail?.("The download was cancelled."));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("button", { name: "Download" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Download" }));
+    await act(async () => download.fail?.("The voice could not be downloaded (offline)."));
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "The voice could not be downloaded (offline).",
+    );
+    expect(useSpeech.getState().voices.sv).toBeUndefined();
+  });
+
+  it("is not offered where this build of the app cannot speak with it", async () => {
+    app([{ ...nst, usable: false }]);
+    await openSettings();
+    expect(screen.queryByRole("region", { name: "Natural voice" })).toBeNull();
+    expect(screen.getByRole("button", { name: /Alva/ })).toHaveAttribute("aria-pressed", "true");
   });
 });

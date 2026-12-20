@@ -214,9 +214,11 @@ dependencies = [
  "bible-import",
  "rusqlite",
  "serde",
+ "sha2",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",
+ "tempfile",
  "ureq",
  "zip",
 ]

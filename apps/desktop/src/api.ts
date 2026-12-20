@@ -1,12 +1,14 @@
-import { invoke } from "@tauri-apps/api/core";
+import { Channel, invoke } from "@tauri-apps/api/core";
 import type {
   Book,
   Chapter,
   ChapterNotes,
   Colour,
+  DownloadProgress,
   Favourite,
   FollowedPlan,
   ModuleInfo,
+  NaturalVoice,
   Note,
   NoteDraft,
   ReadChapter,
@@ -167,6 +169,34 @@ export function stopSync(): Promise<SyncStatus> {
 
 export function syncNow(): Promise<Synced> {
   return invoke<Synced>("sync_now");
+}
+
+/** The natural voices on offer, and which are on this device. */
+export function naturalVoices(): Promise<NaturalVoice[]> {
+  return invoke<NaturalVoice[]>("natural_voices");
+}
+
+/** Downloads a natural voice, telling `onProgress` how far it has come. */
+export function downloadVoice(
+  id: string,
+  onProgress: (progress: DownloadProgress) => void,
+): Promise<NaturalVoice[]> {
+  const progress = new Channel<DownloadProgress>();
+  progress.onmessage = onProgress;
+  return invoke<NaturalVoice[]>("download_voice", { id, progress });
+}
+
+export function cancelVoiceDownload(id: string): Promise<void> {
+  return invoke<void>("cancel_voice_download", { id });
+}
+
+export function removeVoice(id: string): Promise<NaturalVoice[]> {
+  return invoke<NaturalVoice[]>("remove_voice", { id });
+}
+
+/** `text` read aloud by natural voice `id` at `speed`, as the bytes of a WAV file. */
+export function synthesize(id: string, text: string, speed: number): Promise<ArrayBuffer> {
+  return invoke<ArrayBuffer>("synthesize", { id, text, speed });
 }
 
 /** Commands reject with a plain string; anything else is turned into one. */

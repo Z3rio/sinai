@@ -1,17 +1,21 @@
-// Reading the chapter aloud with the system's own voices (the Web Speech API). Nothing leaves
-// the device: only voices that speak on the device are used, never the online ones some
-// systems list beside them.
+// Reading the chapter aloud, with the system's own voices (the Web Speech API) or with a natural
+// voice the reader has downloaded into Sinai (`naturalVoices.ts`, played by `audioVoice.ts`).
+// Nothing leaves the device: only voices that speak on the device are used, never the online
+// ones some systems list beside them.
 //
 // One utterance per verse: pausing, going on and skipping then never depend on a voice's own
 // pause and resume, which some systems do badly. Pausing stops the verse; going on starts it
 // again from its beginning.
 
 import { create } from "zustand";
+import { synthesize } from "./api";
+import { AudioVoice, type Context } from "./audioVoice";
+import { installedFor, NATURAL, useNaturalVoices } from "./naturalVoices";
 import { neighbours } from "./navigation";
 import { recall, remember } from "./remember";
 import { useReader } from "./store";
 import { smallCapitals } from "./text";
-import type { Location, Verse } from "./types";
+import type { Location, NaturalVoice, Verse } from "./types";
 
 /** The speeds offered, as a rate where 1 is the voice's own. */
 export const RATES = [0.8, 1, 1.25, 1.5] as const;
@@ -117,6 +121,31 @@ export function chooseVoice<V extends VoiceLike>(
   return candidates.find((voice) => voice.voiceURI === saved) ?? candidates[0] ?? null;
 }
 
+/** Who reads: a natural voice of Sinai's own, or one of the system's. */
+export type Reader<V extends VoiceLike = VoiceLike> =
+  { kind: "natural"; voice: NaturalVoice } | { kind: "system"; voice: V };
+
+/**
+ * Who reads `language`. A natural voice on the device reads unless the reader has picked one
+ * of the system's voices; with no natural voice, the system's voices read as before.
+ */
+export function pickReader<V extends VoiceLike>(
+  voices: readonly V[],
+  packs: readonly NaturalVoice[],
+  language: string,
+  saved: string | undefined,
+  locales: readonly string[] = [],
+): Reader<V> | null {
+  const natural = installedFor(packs, language);
+  const pickedNatural = saved?.startsWith(NATURAL) ?? false;
+  const system = chooseVoice(voices, language, pickedNatural ? undefined : saved, locales);
+  const systemPicked = system !== null && saved === system.voiceURI;
+  if (natural !== null && !systemPicked) {
+    return { kind: "natural", voice: natural };
+  }
+  return system === null ? null : { kind: "system", voice: system };
+}
+
 /** A language's name in English: `Swedish` for `sv`. */
 export function languageName(language: string): string {
   try {
@@ -156,6 +185,18 @@ const Utterance = () =>
 const locales = (): readonly string[] =>
   typeof navigator === "undefined" ? [] : (navigator.languages ?? [navigator.language]);
 
+const makeContext = (): Context | null => {
+  const Audio = (globalThis as { AudioContext?: new () => AudioContext }).AudioContext;
+  return Audio === undefined ? null : new Audio();
+};
+
+let natural: AudioVoice | null = null;
+/** The player for natural voices, made on first use. */
+const audio = () => {
+  natural ??= new AudioVoice(synthesize, makeContext);
+  return natural;
+};
+
 /**
  * `idle`: not reading. `playing`: a verse is being read. `paused`: stopped at a verse, ready to
  * go on. `turning`: on the way to the next chapter. `novoice`: asked to read a language the
@@ -170,7 +211,10 @@ interface Saved {
 }
 
 interface SpeechState extends Saved {
-  /** This device can read aloud: it has the Web Speech API and at least one voice of its own. */
+  /**
+   * This device can read aloud: it has the Web Speech API and at least one voice of its own,
+   * or a natural voice has been downloaded.
+   */
   available: boolean;
   /** The device's own voices, in every language. */
   deviceVoices: SpeechSynthesisVoice[];
@@ -220,6 +264,8 @@ interface Session {
   language: string;
   /** The translation, so switching to another stops the reading. */
   module: string;
+  /** The natural voice failed, so the system's voice reads the rest. */
+  systemOnly: boolean;
 }
 
 let session: Session | null = null;
@@ -229,11 +275,17 @@ let generation = 0;
 let speaking: SpeechSynthesisUtterance | null = null;
 let unwatch: (() => void) | null = null;
 
-/**
- * Silences the voice. Only when it has something to say: WebKit can lose an utterance spoken
- * straight after a needless cancel.
- */
+/** Silences every voice. */
 function hush() {
+  hushSystem();
+  natural?.hush();
+}
+
+/**
+ * Silences the system's voice. Only when it has something to say: WebKit can lose an utterance
+ * spoken straight after a needless cancel.
+ */
+function hushSystem() {
   const synth = engine();
   if (speaking !== null) {
     speaking.onend = null;
@@ -268,23 +320,62 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     remember("speech", { rate, voices });
   };
 
-  const voiceFor = (language: string) =>
-    chooseVoice(get().deviceVoices, language, get().voices[language], locales());
+  const readerFor = (language: string, systemOnly = false) =>
+    pickReader(
+      get().deviceVoices,
+      systemOnly ? [] : useNaturalVoices.getState().packs,
+      language,
+      get().voices[language],
+      locales(),
+    );
 
   /** Reads the verse the session is at. */
   const speakCurrent = () => {
-    const synth = engine();
-    const Speech = Utterance();
     const now = session;
     const entry = now?.queue[now.index];
-    if (synth === null || Speech === null || now === null || entry === undefined) return;
-    const voice = voiceFor(now.language);
+    if (now === null || entry === undefined) return;
+    const reader = readerFor(now.language, now.systemOnly);
     const mine = ++generation;
-    hush();
-    if (voice === null) {
+    if (reader === null) {
+      hush();
       set({ status: "novoice", missing: now.language, verse: null, problem: null });
       return;
     }
+    if (reader.kind === "natural") {
+      hushSystem();
+      const line = (text: string) => ({ voice: reader.voice.id, text, rate: get().rate });
+      const next = now.queue[now.index + 1];
+      set({
+        status: "playing",
+        place: now.place,
+        verse: entry.verse,
+        missing: null,
+        problem: null,
+      });
+      audio().say(line(entry.text), next === undefined ? null : line(next.text), {
+        done: () => {
+          if (mine === generation) advance();
+        },
+        failed: (problem) => {
+          if (mine !== generation) return;
+          // The system's voice takes over, if there is one; otherwise wait at the verse.
+          if (readerFor(now.language, true) !== null) {
+            now.systemOnly = true;
+            speakCurrent();
+            return;
+          }
+          generation++;
+          set({ status: "paused", problem: `${problem} Press play to try again.` });
+        },
+      });
+      return;
+    }
+    const synth = engine();
+    const Speech = Utterance();
+    if (synth === null || Speech === null) return;
+    natural?.hush();
+    hushSystem();
+    const voice = reader.voice;
     const utterance = new Speech(entry.text);
     utterance.voice = voice;
     utterance.lang = voice.lang;
@@ -358,18 +449,22 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     problem: null,
 
     start(from) {
-      const synth = engine();
-      if (synth === null || Utterance() === null) return;
       const { library, reading } = useReader.getState();
       if (library.status !== "ready" || reading.status !== "ready") return;
       readVoices();
+      const language = library.info.language;
+      const reader = readerFor(language);
+      // Woken inside the press that started reading: on the iPhone sound may only start so.
+      if (reader?.kind === "natural") audio().wake();
+      else if (engine() === null || Utterance() === null) return;
       const queue = readingQueue(reading.chapter.verses);
       session = {
         place: reading.location,
         queue,
         index: startIndex(queue, from ?? 1),
-        language: library.info.language,
+        language,
         module: library.info.id,
+        systemOnly: false,
       };
       set({ place: reading.location });
       watchReader();
@@ -389,6 +484,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
 
     resume() {
       if (get().status !== "paused" || session === null) return;
+      if (readerFor(session.language, session.systemOnly)?.kind === "natural") audio().wake();
       // Paused on the way to the next chapter: pick the chapter up where it now stands.
       if (session.queue.length === 0) {
         const { reading } = useReader.getState();
@@ -441,6 +537,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       if (language === null) return;
       set((state) => ({ voices: { ...state.voices, [language]: uri } }));
       keep();
+      if (session !== null) session.systemOnly = false;
       if (get().status === "playing") speakCurrent();
     },
   };
@@ -452,6 +549,15 @@ export function currentLanguage(): string | null {
   return library.status === "ready" ? library.info.language : null;
 }
 
+/** Whether anything can read: a voice of the system's own, or a downloaded natural voice. */
+function canRead(voices: readonly SpeechSynthesisVoice[]): boolean {
+  const system = voices.length > 0 && engine() !== null && Utterance() !== null;
+  const downloaded = useNaturalVoices
+    .getState()
+    .packs.some((pack) => pack.usable && pack.installed);
+  return system || downloaded;
+}
+
 /** Takes the device's own voices as they are now. */
 function readVoices() {
   const synth = engine();
@@ -460,12 +566,17 @@ function readVoices() {
   const same =
     before.length === voices.length &&
     before.every((voice, index) => voice.voiceURI === voices[index]?.voiceURI);
-  if (same && useSpeech.getState().available === voices.length > 0) return;
-  useSpeech.setState({
-    deviceVoices: voices,
-    available: voices.length > 0 && Utterance() !== null,
-  });
+  const available = canRead(voices);
+  if (same && useSpeech.getState().available === available) return;
+  useSpeech.setState({ deviceVoices: same ? before : voices, available });
 }
+
+// A natural voice downloaded or removed changes whether there is anything to read with.
+useNaturalVoices.subscribe((state, before) => {
+  if (state.packs === before.packs) return;
+  const available = canRead(useSpeech.getState().deviceVoices);
+  if (available !== useSpeech.getState().available) useSpeech.setState({ available });
+});
 
 /**
  * Keeps the list of voices up to date. Voices arrive after the page loads, and some systems
@@ -493,6 +604,8 @@ export function resetSpeech(): void {
   generation++;
   session = null;
   speaking = null;
+  natural?.hush();
+  natural = null;
   unwatch?.();
   unwatch = null;
   useSpeech.setState({

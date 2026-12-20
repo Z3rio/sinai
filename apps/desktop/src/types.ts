@@ -201,3 +201,25 @@ export interface Synced {
   report: SyncReport;
   status: SyncStatus;
 }
+
+/** A natural voice the reader can download, and how it stands on this device. */
+export interface NaturalVoice {
+  id: string;
+  /** The language it reads, as modules name theirs (`en`, `sv`). */
+  language: string;
+  /** The voice's own name. */
+  name: string;
+  /** What the download weighs, in bytes. */
+  size: number;
+  /** Downloaded and checked. */
+  installed: boolean;
+  /** This build of the app can speak with it. A voice that is not usable is not offered. */
+  usable: boolean;
+  downloading: boolean;
+}
+
+/** How far a download has come, in bytes. */
+export interface DownloadProgress {
+  received: number;
+  total: number;
+}
