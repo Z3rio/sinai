@@ -61,7 +61,7 @@ pub fn read_testament(dir: &Path, testament: &str) -> Result<Vec<String>, Error>
 }
 
 /// OSIS book names, as SWORD modules use them, and their USFM codes.
-const BOOKS: &[(&str, &str)] = &[
+pub(crate) const BOOKS: &[(&str, &str)] = &[
     ("Gen", "GEN"),
     ("Exod", "EXO"),
     ("Lev", "LEV"),

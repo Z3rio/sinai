@@ -1,12 +1,15 @@
 //! Command-line tool for building and inspecting module files.
 
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::time::Instant;
 
 use anyhow::{Context, Result};
-use bible_core::content::plain_text;
+use bible_core::content::{Node, plain_text};
 use bible_core::module::{Module, ModuleInfo};
 use bible_core::search::SearchIndex;
+use bible_core::study::{Reference, Study, StudyInfo};
+use bible_import::{map, people_places};
 use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
@@ -52,6 +55,35 @@ enum Command {
         #[arg(long)]
         source: Option<String>,
     },
+    /// Join STEP Bible's TIPNR, Easton, Hitchcock and OpenBible.info into the prepared people and
+    /// places (three tab-separated files), which are committed in place of the raw sources.
+    PreparePeoplePlaces(Sources),
+    /// Build the people and places study module from the prepared files.
+    BuildStudy {
+        /// The folder of prepared files.
+        #[arg(long)]
+        from: PathBuf,
+        /// Where to write the module.
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Say how well a Bible module's names and a study module's people and places meet.
+    CheckStudy {
+        /// A Bible module with Strong's numbers.
+        bible: PathBuf,
+        /// The study module.
+        study: PathBuf,
+    },
+    /// Cut Natural Earth's land, lakes and rivers to the Bible lands, as the app's small map.
+    BuildMap {
+        /// The folder holding the unpacked `ne_10m_land`, `ne_10m_lakes` and
+        /// `ne_10m_rivers_lake_centerlines`.
+        #[arg(long)]
+        natural_earth: PathBuf,
+        /// Where to write the map's JSON.
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Describe a module: what it is and which books it holds.
     Info {
         /// The module file.
@@ -76,6 +108,37 @@ enum Command {
         #[arg(long, default_value_t = 10)]
         limit: usize,
     },
+}
+
+/// Where the sources of the people and places are.
+#[derive(clap::Args)]
+struct Sources {
+    /// STEP Bible's TIPNR text file.
+    #[arg(long)]
+    tipnr: PathBuf,
+    /// Easton's Bible Dictionary, an unpacked SWORD module.
+    #[arg(long)]
+    easton: PathBuf,
+    /// Hitchcock's Bible Names Dictionary, an unpacked SWORD module.
+    #[arg(long)]
+    hitchcock: PathBuf,
+    /// OpenBible.info's `ancient.jsonl`.
+    #[arg(long)]
+    openbible: PathBuf,
+    /// The folder to write the prepared files to.
+    #[arg(long)]
+    out: PathBuf,
+}
+
+impl Sources {
+    fn paths(&self) -> people_places::Sources {
+        people_places::Sources {
+            tipnr: self.tipnr.clone(),
+            easton: self.easton.clone(),
+            hitchcock: self.hitchcock.clone(),
+            openbible: self.openbible.clone(),
+        }
+    }
 }
 
 /// Builds a module from USFM files or from a SWORD module, whichever was given.
@@ -135,26 +198,11 @@ fn main() -> Result<()> {
                 println!("Left out (not Bible books): {}", summary.skipped.join(", "));
             }
         }
-        Command::Info { module } => {
-            let opened = open(&module)?;
-            let info = opened.info();
-            println!("{} ({})", info.name, info.abbreviation);
-            println!(
-                "id: {}  language: {}  licence: {}",
-                info.id, info.language, info.license
-            );
-            if let Some(source) = &info.source {
-                println!("source: {source}");
-            }
-            for book in opened.books()? {
-                println!(
-                    "{:<4} {:<24} {:>3} chapters",
-                    book.code,
-                    book.name,
-                    book.chapters.len()
-                );
-            }
-        }
+        Command::PreparePeoplePlaces(sources) => prepare_people_places(&sources)?,
+        Command::BuildStudy { from, out } => build_study(&from, &out)?,
+        Command::CheckStudy { bible, study } => check_study(&bible, &study)?,
+        Command::BuildMap { natural_earth, out } => build_map(&natural_earth, &out)?,
+        Command::Info { module } => info(&module)?,
         Command::Show {
             module,
             book,
@@ -200,6 +248,206 @@ fn main() -> Result<()> {
             }
         }
     }
+    Ok(())
+}
+
+/// Prints what a module is and the books it has.
+fn info(module: &std::path::Path) -> Result<()> {
+    let opened = open(module)?;
+    let info = opened.info();
+    println!("{} ({})", info.name, info.abbreviation);
+    println!(
+        "id: {}  language: {}  licence: {}",
+        info.id, info.language, info.license
+    );
+    if let Some(source) = &info.source {
+        println!("source: {source}");
+    }
+    for book in opened.books()? {
+        println!(
+            "{:<4} {:<24} {:>3} chapters",
+            book.code,
+            book.name,
+            book.chapters.len()
+        );
+    }
+    Ok(())
+}
+
+/// Joins the sources of the people and places and writes the prepared files.
+fn prepare_people_places(sources: &Sources) -> Result<()> {
+    let out = &sources.out;
+    let (prepared, report) =
+        people_places::prepare(&sources.paths()).context("could not read the sources")?;
+    people_places::write_prepared(&prepared, out)
+        .with_context(|| format!("could not write to {}", out.display()))?;
+    println!(
+        "Wrote {}: {} people, {} places, {} verses named.",
+        out.display(),
+        report.people,
+        report.places,
+        report.mentions
+    );
+    println!(
+        "Meanings for {}, descriptions for {}; {} places found, {} shown at a place nearby.",
+        report.meanings, report.descriptions, report.points, report.near
+    );
+    println!(
+        "{} references left out (not in the canon).",
+        report.skipped_references
+    );
+    Ok(())
+}
+
+/// Builds the people and places module from the prepared files.
+fn build_study(from: &std::path::Path, out: &std::path::Path) -> Result<()> {
+    let info = StudyInfo {
+        id: "people-places".into(),
+        name: "People and places".into(),
+        license: "CC BY 4.0 (STEP Bible, OpenBible.info); public domain (Easton, Hitchcock)".into(),
+        source: Some(
+            "STEP Bible (www.STEPBible.org) TIPNR; OpenBible.info Bible Geocoding Data; \
+             Easton's Bible Dictionary; Hitchcock's Bible Names Dictionary"
+                .into(),
+        ),
+    };
+    let built = people_places::build_module(from, out, &info)
+        .with_context(|| format!("could not build a module from {}", from.display()))?;
+    println!(
+        "Wrote {}: {} people and places, {} verses named.",
+        out.display(),
+        built.entries,
+        built.mentions
+    );
+    Ok(())
+}
+
+/// Cuts Natural Earth's layers to the Bible lands and writes the map's JSON.
+fn build_map(natural_earth: &std::path::Path, out: &std::path::Path) -> Result<()> {
+    let read = |layer: &str, extension: &str| {
+        let path = natural_earth
+            .join(layer)
+            .join(format!("{layer}.{extension}"));
+        std::fs::read(&path).with_context(|| format!("could not read {}", path.display()))
+    };
+    let (land, lakes, rivers) = (
+        "ne_10m_land",
+        "ne_10m_lakes",
+        "ne_10m_rivers_lake_centerlines",
+    );
+    let files = [
+        read(land, "shp")?,
+        read(land, "dbf")?,
+        read(lakes, "shp")?,
+        read(lakes, "dbf")?,
+        read(rivers, "shp")?,
+        read(rivers, "dbf")?,
+    ];
+    let layers = map::Layers {
+        land: (&files[0], &files[1]),
+        lakes: (&files[2], &files[3]),
+        rivers: (&files[4], &files[5]),
+    };
+    let cut = map::cut(&layers, map::BIBLE_LANDS).context("could not cut the map")?;
+    let json = cut.to_json();
+    std::fs::write(out, &json).with_context(|| format!("could not write {}", out.display()))?;
+    println!(
+        "Wrote {}: {} KB (land {} KB, lakes {} KB, rivers {} KB).",
+        out.display(),
+        json.len() / 1024,
+        cut.land.len() / 1024,
+        cut.lakes.len() / 1024,
+        cut.rivers.len() / 1024
+    );
+    Ok(())
+}
+
+/// Counts how the names in a Bible's text and the study module's verses meet: how many words
+/// whose Strong's number names someone somewhere can be tapped where they stand, and how many of
+/// the study module's verses find their word in the text.
+fn check_study(bible: &std::path::Path, study: &std::path::Path) -> Result<()> {
+    let text = open(bible)?;
+    let study =
+        Study::open(study).with_context(|| format!("could not open {}", study.display()))?;
+    let mut numbers = HashSet::new();
+    let mut named = HashSet::new();
+    study.each_mention(|at, strong| {
+        numbers.insert(strong.to_owned());
+        named.insert((at.book.clone(), at.chapter, at.verse, strong.to_owned()));
+    })?;
+
+    let mut in_text = HashSet::new();
+    let (mut words, mut tappable, mut ambiguous) = (0usize, 0usize, 0usize);
+    let mut missed: HashMap<String, usize> = HashMap::new();
+    let mut failure = None;
+    text.each_verse(|book, chapter, verse, nodes| {
+        for node in &nodes {
+            let Node::Text(run) = node else { continue };
+            let name_numbers: Vec<&String> = run
+                .strong
+                .iter()
+                .filter(|strong| numbers.contains(*strong))
+                .collect();
+            for strong in &run.strong {
+                in_text.insert((book.to_owned(), chapter, verse, strong.clone()));
+            }
+            // Names are capitalised; common words that are part of a name somewhere ("house" in
+            // Beth-millo, "the house of Millo") are not counted, nor the LORD in capitals.
+            let word = run.text.trim();
+            let capitalised = word.chars().next().is_some_and(char::is_uppercase)
+                && word.chars().any(char::is_lowercase);
+            if name_numbers.is_empty() || !capitalised {
+                continue;
+            }
+            words += 1;
+            let at = Reference {
+                book: book.to_owned(),
+                chapter,
+                verse,
+            };
+            let mut found = Vec::new();
+            for strong in name_numbers {
+                match study.named(&at, strong) {
+                    Ok(ids) => found.extend(ids),
+                    Err(error) => failure = Some(error),
+                }
+            }
+            if found.is_empty() {
+                *missed.entry(run.text.trim().to_owned()).or_default() += 1;
+            } else {
+                tappable += 1;
+                ambiguous += usize::from(found.len() > 1);
+            }
+        }
+    })?;
+    if let Some(error) = failure {
+        return Err(error.into());
+    }
+    let unmatched = named.iter().filter(|key| !in_text.contains(*key)).count();
+    let percent = |part: usize, all: usize| {
+        #[allow(clippy::cast_precision_loss, reason = "counts of words")]
+        let ratio = part as f64 / all.max(1) as f64;
+        ratio * 100.0
+    };
+    println!(
+        "Capitalised words whose Strong's number names someone somewhere: {words}. Tappable \
+         where they stand: {tappable} ({:.1}%); with more than one candidate: {ambiguous}.",
+        percent(tappable, words)
+    );
+    println!(
+        "The study module's verses and numbers: {}. Found in the text: {} ({:.1}%).",
+        named.len(),
+        named.len() - unmatched,
+        percent(named.len() - unmatched, named.len())
+    );
+    let mut missed: Vec<(String, usize)> = missed.into_iter().collect();
+    missed.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+    let top: Vec<String> = missed
+        .iter()
+        .take(25)
+        .map(|(word, count)| format!("{word} {count}"))
+        .collect();
+    println!("Most often not tappable: {}", top.join(", "));
     Ok(())
 }
 

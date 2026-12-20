@@ -8,9 +8,12 @@
     "node": ">=22"
   },
   "scripts": {
-    "modules": "pnpm module:kjv && pnpm module:swe1917",
+    "modules": "pnpm module:kjv && pnpm module:swe1917 && pnpm module:people-places",
     "module:kjv": "cargo run --release -p bible-cli -- build-module --usfm data/sources/eng-kjv/usfm --out apps/desktop/src-tauri/resources/modules/kjv.sqlite --id kjv --name \"King James Version\" --abbreviation KJV --language en --license \"Public Domain\" --source \"eBible.org (eng-kjv), text courtesy of the CrossWire Bible Society\"",
     "module:swe1917": "cargo run --release -p bible-cli -- build-module --sword data/sources/swe-1917/sword --book-names data/sources/swe-1917/book-names.tsv --out apps/desktop/src-tauri/resources/modules/swe1917.sqlite --id swe1917 --name \"Svenska 1917\" --abbreviation SV1917 --language sv --license \"Public Domain\" --source \"CrossWire Bible Society (Swe1917), text from Projekt Runeberg\"",
+    "module:people-places": "cargo run --release -p bible-cli -- build-study --from data/derived/people-places --out apps/desktop/src-tauri/resources/modules/people-places.sqlite",
+    "prepare:people-places": "cargo run --release -p bible-cli -- prepare-people-places --tipnr data/sources/stepbible/TIPNR.txt --easton data/sources/sword-dictionaries/Easton --hitchcock data/sources/sword-dictionaries/Hitchcock --openbible data/sources/openbible-geocoding/ancient.jsonl --out data/derived/people-places",
+    "prepare:map": "cargo run --release -p bible-cli -- build-map --natural-earth data/sources/natural-earth --out apps/desktop/src/content/bible-lands.json",
     "dev": "pnpm modules && pnpm --filter desktop tauri dev",
     "build": "pnpm modules && pnpm --filter desktop tauri build",
     "ios:init": "pnpm --filter desktop ios:init",

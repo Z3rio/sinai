@@ -1,7 +1,12 @@
 //! Turns Bible texts published in other formats into module files.
 
+pub mod map;
+pub mod openbible;
+pub mod people_places;
 pub mod sword;
+pub mod tipnr;
 pub mod usfm;
+pub mod zld;
 
 use std::path::{Path, PathBuf};
 
