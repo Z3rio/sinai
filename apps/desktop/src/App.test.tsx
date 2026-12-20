@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { useAppearance } from "./appearance";
 import { notesInitialState, useNotes } from "./notes";
@@ -801,6 +801,106 @@ describe("App", () => {
     } finally {
       matchMedia.mockRestore();
     }
+  });
+
+  describe("swipes on a phone", () => {
+    let matchMedia: { mockRestore: () => void };
+    beforeEach(() => {
+      matchMedia = vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({
+        matches: query === "(max-width: 720px)",
+        media: query,
+        onchange: null,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        addListener: () => {},
+        removeListener: () => {},
+        dispatchEvent: () => false,
+      }));
+      useReader.setState({ sidebarOpen: false });
+    });
+    afterEach(() => matchMedia.mockRestore());
+
+    /** A finger (or `pointerType`) from `from` across to `to`, in a few steps, on `target`. */
+    function swipe(
+      target: Element,
+      from: [number, number],
+      to: [number, number],
+      pointerType = "touch",
+    ) {
+      const point = (step: number) => ({
+        pointerId: 7,
+        pointerType,
+        isPrimary: true,
+        clientX: from[0] + ((to[0] - from[0]) * step) / 4,
+        clientY: from[1] + ((to[1] - from[1]) * step) / 4,
+      });
+      fireEvent.pointerDown(target, point(0));
+      for (const step of [1, 2, 3, 4]) fireEvent.pointerMove(document, point(step));
+      fireEvent.pointerUp(document, point(4));
+    }
+
+    it("pulls the book list out from the left edge and pushes it back", async () => {
+      serveModule();
+      const { container } = render(<App />);
+      const text = await screen.findByText("In");
+      const shell = container.querySelector(".shell");
+      expect(shell).toHaveAttribute("data-sidebar", "closed");
+
+      // Not from the middle of the text, and not with a mouse.
+      swipe(text, [4, 300], [700, 300], "mouse");
+      expect(shell).toHaveAttribute("data-sidebar", "closed");
+
+      swipe(text, [4, 300], [700, 310]);
+      expect(shell).toHaveAttribute("data-sidebar", "open");
+
+      swipe(screen.getByRole("button", { name: "Close the book list" }), [600, 300], [40, 300]);
+      expect(shell).toHaveAttribute("data-sidebar", "closed");
+    });
+
+    it("pulls the notes out from the right edge and pushes them back", async () => {
+      serveModule();
+      const { container } = render(<App />);
+      const text = await screen.findByText("In");
+      const shell = container.querySelector(".shell");
+
+      swipe(text, [window.innerWidth - 4, 300], [100, 300]);
+      expect(shell).toHaveAttribute("data-notes", "open");
+
+      swipe(screen.getByRole("complementary", { name: "Notes" }), [100, 300], [900, 300]);
+      expect(shell).toHaveAttribute("data-notes", "closed");
+    });
+
+    it("turns the chapter across the text, but leaves scrolling alone", async () => {
+      serveModule();
+      render(<App />);
+      const text = await screen.findByText("In");
+
+      // Up and down is scrolling.
+      swipe(text, [400, 500], [380, 100]);
+      // A short twitch sideways springs back.
+      swipe(text, [400, 300], [380, 302]);
+      expect(screen.getByRole("heading", { level: 1, name: "John 1" })).toBeInTheDocument();
+
+      swipe(text, [600, 300], [200, 310]);
+      expect(await screen.findByRole("heading", { level: 1, name: "John 2" })).toBeInTheDocument();
+
+      swipe(await screen.findByText(/the third day/), [200, 300], [600, 300]);
+      expect(await screen.findByRole("heading", { level: 1, name: "John 1" })).toBeInTheDocument();
+    });
+
+    it("does not swipe while text is selected", async () => {
+      serveModule();
+      const { container } = render(<App />);
+      const text = await screen.findByText("In");
+      const selection = window.getSelection();
+      selection?.selectAllChildren(text);
+      try {
+        swipe(text, [4, 300], [700, 300]);
+        expect(container.querySelector(".shell")).toHaveAttribute("data-sidebar", "closed");
+      } finally {
+        selection?.removeAllRanges();
+      }
+    });
   });
 
   it("explains how to build the module when it is missing", async () => {

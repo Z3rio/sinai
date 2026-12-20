@@ -8,6 +8,7 @@ import { Reader } from "./components/Reader";
 import { commandKey } from "./components/Shortcut";
 import { Sidebar } from "./components/Sidebar";
 import { SyncDialog } from "./components/SyncDialog";
+import { useSwipes } from "./gestures";
 import { useNotes } from "./notes";
 import { sectionOf } from "./sections";
 import { useReader } from "./store";
@@ -41,6 +42,9 @@ export function App() {
       useNotes.getState().setPanelOpen(false);
     }
   }, [compact, sidebarOpen]);
+  // There a finger pulls the drawers out from the edges and turns the chapter across the text.
+  const shell = useRef<HTMLDivElement>(null);
+  useSwipes(shell, compact);
 
   // The whole app wears the colour of the part of the Bible being read. The hue turns the
   // short way round the colour wheel, so going from one section to another never flashes
@@ -85,6 +89,7 @@ export function App() {
 
   return (
     <div
+      ref={shell}
       className="shell"
       // The window moves by the heads and, in Inset, by the ground around the page.
       data-tauri-drag-region

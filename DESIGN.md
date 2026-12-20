@@ -523,6 +523,25 @@ the accent on hover or when open.
 `kbd` chips: 20px tall, 11px medium Inter, faint text on the hover tint with a hairline and 5px
 radius. The command key is written the platform's way (Ctrl or the Command symbol).
 
+### Swipes
+
+On a phone (the compact layout, a finger only) the drawers and the chapters move by swiping,
+as in a native app. The logic is `apps/desktop/src/gestures.ts`.
+
+- **From the left edge** (the outer 28px) to the right pulls the book list out; **from the right
+  edge** to the left pulls the notes out. An open drawer goes back the way it came, swiped on
+  the drawer or on the scrim. The drawer follows the finger, and the scrim fades with it while
+  closing. Let go and it goes to the nearer end, or the way a flick was going.
+- **Across the text** of a chapter, to the left is the next chapter and to the right the
+  previous one. The text slides a little with the finger (at most 96px, giving more slowly the
+  further it goes, and only 28px with no chapter that way), then either the chapter turns, with
+  its usual arrival, or the text springs back in 260ms.
+- Up and down is always the browser's own scrolling. The first 10px of movement decide: a move
+  that is not clearly sideways is left alone from then on. A press that sits still for 350ms is a
+  long-press to select text and never becomes a swipe; nothing swipes while text is selected,
+  from a field or the notes editor, or with the palette open.
+- Only `transform` moves. Under reduced motion everything snaps.
+
 ### Motion
 
 - One easing everywhere: `--ease-out`, `cubic-bezier(0.16, 1, 0.3, 1)`.
