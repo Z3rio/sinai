@@ -222,8 +222,9 @@ impl Library {
 mod commands {
     use bible_core::module::{Book, Chapter, ModuleInfo};
     use bible_core::notes::{
-        ChapterMarks, Colour, Favourite, Highlight, Note, NoteDraft, ReadChapter,
+        ChapterMarks, Colour, Favourite, FollowedPlan, Highlight, Note, NoteDraft, ReadChapter,
     };
+    use bible_core::plans::Plan;
     use bible_core::search::SearchResults;
     use serde::Serialize;
     use tauri::State;
@@ -457,6 +458,38 @@ mod commands {
             .map_err(|error| error.to_string())
     }
 
+    /// The reading plans, made for the translation being read.
+    #[tauri::command]
+    pub fn reading_plans(library: State<'_, Library>) -> Result<Vec<Plan>, String> {
+        let lengths = library
+            .module()?
+            .chapter_lengths()
+            .map_err(|error| error.to_string())?;
+        Ok(bible_core::plans::plans(&lengths))
+    }
+
+    #[tauri::command]
+    pub fn followed_plan(notes: State<'_, Notes>) -> Result<Option<FollowedPlan>, String> {
+        notes.notebook()?.plan().map_err(|error| error.to_string())
+    }
+
+    /// Follows a plan from `start`, a local date: a new one, or the same one moved.
+    #[tauri::command]
+    pub fn start_plan(notes: State<'_, Notes>, plan: &str, start: &str) -> Result<(), String> {
+        notes
+            .notebook()?
+            .start_plan(plan, start, now())
+            .map_err(|error| error.to_string())
+    }
+
+    #[tauri::command]
+    pub fn stop_plan(notes: State<'_, Notes>) -> Result<(), String> {
+        notes
+            .notebook()?
+            .stop_plan(now())
+            .map_err(|error| error.to_string())
+    }
+
     #[tauri::command]
     pub fn module_info(library: State<'_, Library>) -> Result<ModuleInfo, String> {
         Ok(library.active()?.info.clone())
@@ -583,6 +616,10 @@ pub fn run() {
             commands::read_chapters,
             commands::set_favourite,
             commands::favourites,
+            commands::reading_plans,
+            commands::followed_plan,
+            commands::start_plan,
+            commands::stop_plan,
             commands::sync_status,
             commands::sync_key,
             commands::start_sync,
@@ -661,6 +698,36 @@ mod tests {
         let library = Library::open_files(&[file], Path::new("."));
         let error = library.module().err();
         assert!(error.is_some_and(|message| message.contains("could not be opened")));
+    }
+
+    #[test]
+    fn the_bundled_translations_have_every_plan() {
+        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/modules");
+        for file in ["kjv.sqlite", "swe1917.sqlite"] {
+            let library = Library::open_files(&[folder.join(file)], &folder);
+            let lengths = library.module().unwrap().chapter_lengths().unwrap();
+            let plans = bible_core::plans::plans(&lengths);
+            let summary: Vec<(&str, usize, usize)> = plans
+                .iter()
+                .map(|plan| {
+                    let chapters = plan.days.iter().map(Vec::len).sum();
+                    (plan.id.as_str(), plan.days.len(), chapters)
+                })
+                .collect();
+            assert_eq!(
+                summary,
+                [
+                    ("bible-year", 365, 1189),
+                    ("new-testament-90", 90, 260),
+                    ("gospels-30", 30, 89),
+                    ("psalms-proverbs-31", 31, 181)
+                ],
+                "{file}"
+            );
+            for plan in &plans {
+                assert!(plan.days.iter().all(|day| !day.is_empty()), "{file}");
+            }
+        }
     }
 
     #[test]

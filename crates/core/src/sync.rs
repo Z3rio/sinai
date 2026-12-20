@@ -1,6 +1,6 @@
 //! Syncing a [`Notebook`] between devices through a server that cannot read it.
 //!
-//! Every note and highlighted verse travels as a sealed record, encrypted on the device with a
+//! Every note, highlighted verse, mark and the reading plan travels as a sealed record, encrypted on the device with a
 //! key derived from the reader's [`SyncKey`]. The server only stores records and hands them out
 //! in order; devices decide what wins. The protocol is written down in `docs/sync.md`.
 //!
@@ -250,7 +250,7 @@ pub struct Report {
     pub sent: usize,
 }
 
-/// A note, a highlighted verse or a mark, as it travels between devices.
+/// A note, a highlighted verse, a mark or the reading plan, as it travels between devices.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 enum Entry {
@@ -281,6 +281,14 @@ enum Entry {
         marked: bool,
         updated: i64,
     },
+    /// The reading plan the reader follows. There is one, so it has no other name; a stopped
+    /// plan has neither `plan` nor `start`. The plan is an id, so one from a newer version
+    /// passes through unharmed.
+    Plan {
+        plan: Option<String>,
+        start: Option<String>,
+        updated: i64,
+    },
 }
 
 #[derive(Serialize, Deserialize)]
@@ -307,6 +315,7 @@ impl Entry {
                 verse,
                 ..
             } => format!("mark:{mark}:{book}.{chapter}.{verse}"),
+            Self::Plan { .. } => "plan".to_owned(),
         }
     }
 
@@ -314,7 +323,8 @@ impl Entry {
         match self {
             Self::Note { updated, .. }
             | Self::Highlight { updated, .. }
-            | Self::Mark { updated, .. } => *updated,
+            | Self::Mark { updated, .. }
+            | Self::Plan { updated, .. } => *updated,
         }
     }
 
@@ -434,6 +444,10 @@ fn send(
                  WHERE kind = ?1 AND book = ?2 AND chapter = ?3 AND verse = ?4 AND updated = ?5",
                 params![mark, book, chapter, verse, updated],
             )?,
+            Entry::Plan { updated, .. } => transaction.execute(
+                "UPDATE plan SET dirty = 0 WHERE slot = 1 AND updated = ?1",
+                [updated],
+            )?,
         };
     }
     transaction.commit()?;
@@ -442,7 +456,7 @@ fn send(
     Ok(sent)
 }
 
-/// Every note, highlight and mark changed here since it was last sent.
+/// Every note, highlight, mark and plan changed here since it was last sent.
 fn outgoing(conn: &Connection) -> Result<Vec<Entry>> {
     let mut entries = Vec::new();
     let mut notes = conn.prepare(&format!("{SELECT_NOTE} WHERE dirty = 1"))?;
@@ -457,6 +471,10 @@ fn outgoing(conn: &Connection) -> Result<Vec<Entry>> {
     for mark in marks.query_map([], mark_entry)? {
         entries.push(mark?);
     }
+    let mut plan = conn.prepare(&format!("{SELECT_PLAN} WHERE dirty = 1"))?;
+    for plan in plan.query_map([], plan_entry)? {
+        entries.push(plan?);
+    }
     Ok(entries)
 }
 
@@ -465,6 +483,15 @@ const SELECT_NOTE: &str = "SELECT id, title, body, book, chapter, verse, end_cha
 const SELECT_HIGHLIGHT: &str =
     "SELECT book, chapter, verse, colour, updated, dirty FROM highlights";
 const SELECT_MARK: &str = "SELECT kind, book, chapter, verse, marked, updated, dirty FROM marks";
+const SELECT_PLAN: &str = "SELECT plan, start, updated, dirty FROM plan";
+
+fn plan_entry(row: &rusqlite::Row<'_>) -> rusqlite::Result<Entry> {
+    Ok(Entry::Plan {
+        plan: row.get(0)?,
+        start: row.get(1)?,
+        updated: row.get(2)?,
+    })
+}
 
 fn mark_entry(row: &rusqlite::Row<'_>) -> rusqlite::Result<Entry> {
     Ok(Entry::Mark {
@@ -544,6 +571,11 @@ fn merge(transaction: &Transaction<'_>, incoming: &Entry) -> Result<Merged> {
                 params![mark, book, chapter, verse],
                 |row| Ok((mark_entry(row)?, row.get::<_, bool>(6)?)),
             )
+            .optional()?,
+        Entry::Plan { .. } => transaction
+            .query_row(&format!("{SELECT_PLAN} WHERE slot = 1"), [], |row| {
+                Ok((plan_entry(row)?, row.get::<_, bool>(3)?))
+            })
             .optional()?,
     };
 
@@ -641,6 +673,18 @@ fn write(transaction: &Transaction<'_>, entry: &Entry) -> Result<()> {
                 params![mark, book, chapter, verse, marked, updated],
             )?;
         }
+        Entry::Plan {
+            plan,
+            start,
+            updated,
+        } => {
+            transaction.execute(
+                "INSERT INTO plan (slot, plan, start, updated, dirty) VALUES (1, ?1, ?2, ?3, 0)
+                 ON CONFLICT (slot) DO UPDATE SET plan = excluded.plan, start = excluded.start,
+                     updated = excluded.updated, dirty = 0",
+                params![plan, start, updated],
+            )?;
+        }
     }
     Ok(())
 }
@@ -671,6 +715,9 @@ fn mark(transaction: &Transaction<'_>, entry: &Entry, dirty: bool) -> Result<()>
              WHERE kind = ?1 AND book = ?2 AND chapter = ?3 AND verse = ?4",
             params![mark, book, chapter, verse, dirty],
         )?,
+        Entry::Plan { .. } => {
+            transaction.execute("UPDATE plan SET dirty = ?1 WHERE slot = 1", [dirty])?
+        }
     };
     Ok(())
 }
@@ -717,7 +764,7 @@ impl Notebook {
         if setup.is_some() {
             transaction.execute_batch(
                 "UPDATE notes SET dirty = 1; UPDATE highlights SET dirty = 1;
-                     UPDATE marks SET dirty = 1;",
+                     UPDATE marks SET dirty = 1; UPDATE plan SET dirty = 1;",
             )?;
         }
         transaction.commit()?;
@@ -729,12 +776,13 @@ impl Notebook {
         Ok(meta(self.conn(), "sync.last")?.and_then(|text| text.parse().ok()))
     }
 
-    /// How many notes, highlights and marks have changed since they were last sent.
+    /// How many notes, highlights, marks and plans have changed since they were last sent.
     pub fn unsent(&self) -> Result<usize> {
         let count: i64 = self.conn().query_row(
             "SELECT (SELECT count(*) FROM notes WHERE dirty = 1)
                   + (SELECT count(*) FROM highlights WHERE dirty = 1)
-                  + (SELECT count(*) FROM marks WHERE dirty = 1)",
+                  + (SELECT count(*) FROM marks WHERE dirty = 1)
+                  + (SELECT count(*) FROM plan WHERE dirty = 1)",
             [],
             |row| row.get(0),
         )?;
@@ -994,6 +1042,51 @@ mod tests {
             .map(|favourite| favourite.verse)
             .collect();
         assert_eq!(left, [Some(16)]);
+    }
+
+    #[test]
+    fn a_reading_plan_travels_between_two_devices() {
+        let key = SyncKey::generate().unwrap();
+        let link = Link::default();
+        let mut desk = device(&key);
+        let mut phone = device(&key);
+
+        desk.start_plan("new-testament-90", "2026-12-01", 10)
+            .unwrap();
+        desk.set_read("MAT", 1, true, 11).unwrap();
+        assert_eq!(run(&mut desk, &link, 100).sent, 2);
+
+        assert_eq!(run(&mut phone, &link, 101).changed, 2);
+        assert_eq!(phone.plan().unwrap(), desk.plan().unwrap());
+        assert_eq!(phone.unsent().unwrap(), 0);
+
+        // The phone moves the plan on, the desk hears of it.
+        phone
+            .start_plan("new-testament-90", "2026-12-05", 20)
+            .unwrap();
+        assert_eq!(run(&mut phone, &link, 102).sent, 1);
+        assert_eq!(run(&mut desk, &link, 103).changed, 1);
+        assert_eq!(desk.plan().unwrap().unwrap().start, "2026-12-05");
+
+        // Stopping it on the desk stops it on the phone, and the chapter read stays read.
+        desk.stop_plan(30).unwrap();
+        run(&mut desk, &link, 104);
+        assert_eq!(run(&mut phone, &link, 105).changed, 1);
+        assert_eq!(phone.plan().unwrap(), None);
+        assert_eq!(phone.read_chapters().unwrap().len(), 1);
+
+        // Two devices that start plans of their own end up with the later one.
+        desk.start_plan("gospels-30", "2026-12-20", 40).unwrap();
+        phone
+            .start_plan("psalms-proverbs-31", "2026-12-21", 41)
+            .unwrap();
+        run(&mut desk, &link, 200);
+        run(&mut phone, &link, 201);
+        run(&mut desk, &link, 202);
+        for notebook in [&desk, &phone] {
+            assert_eq!(notebook.plan().unwrap().unwrap().plan, "psalms-proverbs-31");
+            assert_eq!(notebook.unsent().unwrap(), 0);
+        }
     }
 
     #[test]

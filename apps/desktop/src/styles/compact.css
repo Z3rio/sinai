@@ -134,6 +134,20 @@
     grid-template-columns: 7rem minmax(0, 1fr) 4rem;
   }
 
+  .home-plan {
+    padding: 18px;
+  }
+
+  .home-plan-cell {
+    min-width: 42px;
+    height: 40px;
+  }
+
+  .home-plan-action {
+    height: 36px;
+    padding: 0 14px;
+  }
+
   .book {
     padding-right: 22px;
     padding-left: 22px;

@@ -449,6 +449,33 @@ John" crumb). Home wears the colour of the place to go back to; a book page wear
   a summary, two paragraphs, who wrote it, an outline by chapters and well-known passages (KJV
   numbering). Plain, friendly English for someone new to the Bible, fair to every tradition.
 
+### Reading plans
+
+A plan spreads a part of the Bible over days. Progress in it is never a score: the meter and
+the count of days read are the only figures, and the app never counts days missed.
+
+- **Plan card:** beside the continue card when a plan is followed (the continue card takes
+  1.5 parts of the row, the plan 1; one column under 760px). Raised like the continue card,
+  14px radius, the pane shadow, no glow. It wears the colour of its next chapter's section. A
+  calendar icon in the accent and the plan's name (12.5px muted); then the day in Inter 22px
+  semibold, "Day 12", followed by "· 3 chapters today" in muted 14px. A short muted line says
+  where the reader stands, only when it is worth saying: "You are 2 days ahead.", "Today's
+  reading is done. This is the next day's.", or, behind, "Pick up where you left off." with an
+  accent text button "Make today day 9", which moves the plan's first day so its next day is
+  today's. Then the day's chapters by book: the book's name in ink at 12.5px and a cell for
+  each chapter like the book page's grid (36px by 32px, read ones on the soft accent in the
+  accent at 600), each in its own section's colour and opening its chapter. A foot like the
+  continue card's: a 64px meter, "11 of 90 days read", and a solid accent "Read Matthew 26",
+  the first unread chapter of the day.
+- **Reading plans panel:** a home panel at the foot of home. Before a plan is followed, a
+  sentence says what a plan is and that chapters already read count. Rows in two columns (one
+  under 760px): the plan's name in ink 500 over what it covers and about how many chapters a
+  day in faint 12px; a 28px hairline button, Start. The plan being followed has the soft
+  accent fill, "Following since 20 December" in muted, and Stop, which asks once more and
+  keeps every chapter read.
+
+On a phone the chapter cells grow to 42px by 40px and the plan buttons to 36px.
+
 ### Read and favourites
 
 - **Mark as read:** at the foot of a chapter, right of the next-chapter link: a 34px pill with a

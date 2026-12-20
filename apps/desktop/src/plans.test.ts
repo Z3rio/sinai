@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vitest";
+import { addDays, byBook, daysBetween, standingOf, startForToday } from "./plans";
+import type { ReadingPlan } from "./types";
+
+/** Five days of John, two or three chapters a day. */
+const john: ReadingPlan = {
+  id: "john",
+  days: [
+    [1, 2],
+    [3, 4, 5],
+    [6, 7],
+    [8, 9],
+    [10, 11],
+  ].map((day) => day.map((chapter) => ({ book: "JHN", chapter }))),
+};
+
+const read = (...chapters: number[]) => chapters.map((chapter) => ({ book: "JHN", chapter }));
+
+describe("dates", () => {
+  it("counts whole days, over months, years and a change of clocks", () => {
+    expect(daysBetween("2026-12-20", "2026-12-20")).toBe(0);
+    expect(daysBetween("2026-12-30", "2027-01-02")).toBe(3);
+    expect(daysBetween("2027-03-27", "2027-03-30")).toBe(3);
+    expect(daysBetween("2026-12-20", "2026-12-18")).toBe(-2);
+    expect(addDays("2026-12-30", 3)).toBe("2027-01-02");
+    expect(addDays("2027-03-01", -1)).toBe("2027-02-28");
+  });
+});
+
+describe("standing in a plan", () => {
+  it("gives today's reading on the day the calendar has reached", () => {
+    const standing = standingOf(john, "2026-12-19", "2026-12-20", read(1, 2, 3));
+    expect(standing).toMatchObject({ next: 1, today: 1, done: 1, ahead: 0, behind: false });
+    expect(standing.todayDone).toBe(false);
+    expect(standing.reading.map((item) => [item.chapter, item.read])).toEqual([
+      [3, true],
+      [4, false],
+      [5, false],
+    ]);
+  });
+
+  it("says when today's reading is done, and how far ahead the reader is", () => {
+    const doneToday = standingOf(john, "2026-12-20", "2026-12-20", read(1, 2));
+    expect(doneToday).toMatchObject({ next: 1, today: 0, todayDone: true, ahead: 0 });
+
+    const ahead = standingOf(john, "2026-12-20", "2026-12-20", read(1, 2, 3, 4, 5, 6, 7));
+    expect(ahead).toMatchObject({ next: 3, todayDone: true, ahead: 2, behind: false });
+  });
+
+  it("counts chapters read before the plan began", () => {
+    const standing = standingOf(john, "2026-12-20", "2026-12-20", read(1, 2, 3, 4, 5));
+    expect(standing.done).toBe(2);
+    expect(standing.ahead).toBe(1);
+  });
+
+  it("is behind without counting a debt, and moving the start makes the next day today's", () => {
+    const standing = standingOf(john, "2026-12-10", "2026-12-20", read(1, 2));
+    expect(standing).toMatchObject({ next: 1, today: 10, behind: true, ahead: 0 });
+
+    const moved = startForToday(standing, "2026-12-20");
+    expect(moved).toBe("2026-12-19");
+    expect(standingOf(john, moved, "2026-12-20", read(1, 2))).toMatchObject({
+      next: 1,
+      today: 1,
+      behind: false,
+    });
+  });
+
+  it("finishes when every day is read, in any order", () => {
+    const all = read(11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1);
+    const standing = standingOf(john, "2026-12-01", "2026-12-20", all);
+    expect(standing).toMatchObject({ finished: true, behind: false, ahead: 0, done: 5 });
+    expect(standing.reading).toEqual([]);
+  });
+
+  it("treats a start still to come as the first day", () => {
+    expect(standingOf(john, "2026-12-21", "2026-12-20", [])).toMatchObject({
+      next: 0,
+      today: 0,
+      behind: false,
+    });
+  });
+});
+
+describe("a day's chapters", () => {
+  it("are grouped by book in their order", () => {
+    const day = [
+      { book: "PSA", chapter: 1 },
+      { book: "PSA", chapter: 2 },
+      { book: "PRO", chapter: 1 },
+    ];
+    expect(byBook(day).map((group) => [group.book, group.chapters.length])).toEqual([
+      ["PSA", 2],
+      ["PRO", 1],
+    ]);
+  });
+});

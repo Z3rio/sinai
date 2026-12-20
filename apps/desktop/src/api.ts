@@ -5,10 +5,12 @@ import type {
   ChapterNotes,
   Colour,
   Favourite,
+  FollowedPlan,
   ModuleInfo,
   Note,
   NoteDraft,
   ReadChapter,
+  ReadingPlan,
   SearchResults,
   Synced,
   SyncStatus,
@@ -99,7 +101,26 @@ export function favourites(): Promise<Favourite[]> {
   return invoke<Favourite[]>("favourites");
 }
 
-/** Commands reject with a plain string; anything else is turned into one. */
+/** The reading plans, made for the translation being read. */
+export function readingPlans(): Promise<ReadingPlan[]> {
+  return invoke<ReadingPlan[]>("reading_plans");
+}
+
+/** The reading plan the reader follows, if any. */
+export function followedPlan(): Promise<FollowedPlan | null> {
+  return invoke<FollowedPlan | null>("followed_plan");
+}
+
+/** Follows a plan from `start`, a local date: a new plan, or the same one moved. */
+export function startPlan(plan: string, start: string): Promise<void> {
+  return invoke<void>("start_plan", { plan, start });
+}
+
+/** Stops following the plan. The chapters read stay read. */
+export function stopPlan(): Promise<void> {
+  return invoke<void>("stop_plan");
+}
+
 /** Whether the notebook syncs, and how it stands. */
 export function syncStatus(): Promise<SyncStatus> {
   return invoke<SyncStatus>("sync_status");
@@ -123,6 +144,7 @@ export function syncNow(): Promise<Synced> {
   return invoke<Synced>("sync_now");
 }
 
+/** Commands reject with a plain string; anything else is turned into one. */
 export function errorMessage(error: unknown): string {
   if (typeof error === "string") return error;
   if (error instanceof Error) return error.message;

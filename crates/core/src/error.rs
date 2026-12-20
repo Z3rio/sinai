@@ -33,6 +33,10 @@ pub enum Error {
     #[error("there is no note {0}")]
     NoteNotFound(String),
 
+    /// Text that is not a date written as `2026-12-20`.
+    #[error("{0:?} is not a date written as 2026-12-20")]
+    NotADate(String),
+
     /// The system gave no random numbers to make an id with.
     #[error("no random numbers were available: {0}")]
     Random(String),

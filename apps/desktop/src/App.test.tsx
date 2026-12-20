@@ -5,9 +5,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { useAppearance } from "./appearance";
 import { notesInitialState, useNotes } from "./notes";
+import { addDays, forgetPlans } from "./plans";
+import { localDate } from "./progress";
 import { initialState, useReader } from "./store";
 import { syncInitialState, useSync } from "./sync";
-import type { Book, Chapter, Colour, ModuleInfo, Note, NoteDraft, SearchResults } from "./types";
+import type {
+  Book,
+  Chapter,
+  Colour,
+  FollowedPlan,
+  ModuleInfo,
+  Note,
+  NoteDraft,
+  ReadingPlan,
+  SearchResults,
+} from "./types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
@@ -114,6 +126,27 @@ function beginning(offset: number, limit: number): SearchResults {
 
 const nothing: SearchResults = { total: 0, books: [], verses: [] };
 
+/**
+ * Plans as the core would make them, but small: the Gospels are John, two chapters a day, and
+ * the Bible in a year is every chapter of the 66 books, four a day.
+ */
+function plansFor(shelf: readonly Book[]): ReadingPlan[] {
+  const inDays = (codes: string[], perDay: number) => {
+    const chapters = shelf
+      .filter((book) => codes.includes(book.code))
+      .flatMap((book) => book.chapters.map((chapter) => ({ book: book.code, chapter })));
+    const days = [];
+    for (let at = 0; at < chapters.length; at += perDay) {
+      days.push(chapters.slice(at, at + perDay));
+    }
+    return days;
+  };
+  return [
+    { id: "bible-year", days: inDays(["GEN", "LUK", "JHN"], 4) },
+    { id: "gospels-30", days: inDays(["JHN"], 2) },
+  ];
+}
+
 /** A notebook kept in memory, standing in for the one the app keeps in a file. */
 let notebook: {
   notes: Note[];
@@ -127,6 +160,8 @@ let notebook: {
   last: number | null;
   /** Notes another device wrote, waiting on the server. */
   elsewhere: Note[];
+  /** The reading plan followed. */
+  plan: FollowedPlan | null;
 };
 
 const KEY = "7K3Q-M2XD-0W3G-E1R7-0W3G-E1R7-0W3G-E1R7";
@@ -208,6 +243,16 @@ function notebookCommand(
           })
           .sort((a, b) => b.added - a.added),
       };
+    case "followed_plan":
+      return { value: notebook.plan };
+    case "start_plan": {
+      const { plan, start } = args as { plan: string; start: string };
+      notebook.plan = { plan, start, updated: ++notebook.clock };
+      return { value: null };
+    }
+    case "stop_plan":
+      notebook.plan = null;
+      return { value: null };
     case "sync_status":
       return { value: syncStatus() };
     case "sync_key":
@@ -283,6 +328,7 @@ function serveModule({ translations = [info] }: { translations?: ModuleInfo[] } 
       return found;
     }
     if (command === "list_books") return inSwedish ? swedishBooks : books;
+    if (command === "reading_plans") return plansFor(inSwedish ? swedishBooks : books);
     if (command === "get_chapter") {
       const { book, chapter } = args as { book: string; chapter: number };
       const found = (inSwedish ? swedishChapters : chapters)[`${book} ${chapter}`];
@@ -310,6 +356,7 @@ describe("App", () => {
     useReader.setState({ ...initialState, page: { kind: "text" } });
     useNotes.setState(notesInitialState);
     useSync.setState(syncInitialState);
+    forgetPlans();
     notebook = {
       notes: [],
       highlights: new Map(),
@@ -319,6 +366,7 @@ describe("App", () => {
       server: null,
       last: null,
       elsewhere: [],
+      plan: null,
     };
   });
 
@@ -686,6 +734,91 @@ describe("App", () => {
     expect(await screen.findByRole("button", { name: "Read on: John 2" })).toBeInTheDocument();
     expect(screen.getByText("of 109 chapters read").previousSibling).toHaveTextContent("1");
     expect(screen.getByText("day in a row").previousSibling).toHaveTextContent("1");
+  });
+
+  it("starts a reading plan at home and opens the next unread chapter of today's reading", async () => {
+    useReader.setState({ page: { kind: "home" } });
+    notebook.read.set("JHN 1", Date.now());
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    const plans = within(await screen.findByRole("region", { name: "Reading plans" }));
+    expect(plans.getByText("The Gospels in 30 days")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Reading plan" })).not.toBeInTheDocument();
+    await user.click(plans.getByRole("button", { name: "Start the Gospels in 30 days" }));
+    expect(mockedInvoke).toHaveBeenCalledWith("start_plan", {
+      plan: "gospels-30",
+      start: localDate(Date.now()),
+    });
+
+    const card = within(await screen.findByRole("region", { name: "Reading plan" }));
+    expect(card.getByRole("heading", { name: "Day 1 · 2 chapters today" })).toBeInTheDocument();
+    // A chapter read before the plan began counts.
+    expect(card.getByRole("button", { name: "John 1, read" })).toBeInTheDocument();
+    expect(card.getByText("0 of 11 days read")).toBeInTheDocument();
+    expect(plans.getByText(/^Following since/)).toBeInTheDocument();
+
+    await user.click(card.getByRole("button", { name: "Read John 2" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "John 2" })).toBeInTheDocument();
+  });
+
+  it("says how far ahead a reader is, and when behind offers to move the plan", async () => {
+    useReader.setState({ page: { kind: "home" } });
+    const today = localDate(Date.now());
+    notebook.plan = { plan: "gospels-30", start: today, updated: 1 };
+    for (const chapter of [1, 2, 3, 4, 5, 6]) notebook.read.set(`JHN ${chapter}`, Date.now());
+    serveModule();
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+
+    const ahead = within(await screen.findByRole("region", { name: "Reading plan" }));
+    expect(ahead.getByRole("heading", { name: "Day 4 · 2 chapters" })).toBeInTheDocument();
+    expect(ahead.getByText("You are 2 days ahead.")).toBeInTheDocument();
+    unmount();
+
+    // Ten days on, with only the first day read: no count of what was missed.
+    notebook.plan = { plan: "gospels-30", start: addDays(today, -10), updated: 1 };
+    notebook.read = new Map([
+      ["JHN 1", 1],
+      ["JHN 2", 1],
+    ]);
+    useNotes.setState(notesInitialState);
+    render(<App />);
+    const behind = within(await screen.findByRole("region", { name: "Reading plan" }));
+    expect(behind.getByRole("heading", { name: "Day 2 · 2 chapters" })).toBeInTheDocument();
+    expect(behind.getByText(/Pick up where you left off/)).toBeInTheDocument();
+    expect(behind.queryByText(/behind|missed/)).not.toBeInTheDocument();
+
+    await user.click(behind.getByRole("button", { name: "Make today day 2" }));
+    expect(mockedInvoke).toHaveBeenCalledWith("start_plan", {
+      plan: "gospels-30",
+      start: addDays(today, -1),
+    });
+    expect(
+      await behind.findByRole("heading", { name: "Day 2 · 2 chapters today" }),
+    ).toBeInTheDocument();
+  });
+
+  it("stops a plan and keeps the chapters read", async () => {
+    useReader.setState({ page: { kind: "home" } });
+    notebook.plan = { plan: "gospels-30", start: localDate(Date.now()), updated: 1 };
+    notebook.read.set("JHN 1", Date.now());
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    await screen.findByRole("region", { name: "Reading plan" });
+    const plans = within(screen.getByRole("region", { name: "Reading plans" }));
+    // Stopping takes a second, deliberate press.
+    await user.click(plans.getByRole("button", { name: "Stop" }));
+    await user.click(plans.getByRole("button", { name: "Stop this plan?" }));
+    expect(mockedInvoke).toHaveBeenCalledWith("stop_plan");
+    expect(screen.queryByRole("region", { name: "Reading plan" })).not.toBeInTheDocument();
+    expect(
+      await plans.findByRole("button", { name: "Start the Gospels in 30 days" }),
+    ).toBeVisible();
+    expect(screen.getByText("of 109 chapters read").previousSibling).toHaveTextContent("1");
   });
 
   it("stars verses and whole chapters, and gathers them at home", async () => {

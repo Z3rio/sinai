@@ -8,6 +8,7 @@ pub mod content;
 pub mod error;
 pub mod module;
 pub mod notes;
+pub mod plans;
 pub mod search;
 pub mod sync;
 

@@ -5,6 +5,7 @@ import type {
   ChapterMarks,
   Colour,
   Favourite,
+  FollowedPlan,
   Location,
   Note,
   NoteDraft,
@@ -33,10 +34,11 @@ interface ChapterData {
   marks: ChapterMarks;
 }
 
-/** Everything read and starred, for the home screen and the book pages. */
+/** Everything read and starred, and the plan followed, for the home screen and the book pages. */
 export interface ReadingRecord {
   read: ReadChapter[];
   favourites: Favourite[];
+  plan: FollowedPlan | null;
   loaded: boolean;
 }
 
@@ -56,6 +58,10 @@ interface NotesState {
   loadProgress: () => Promise<void>;
   /** Marks a chapter as read, or as not read again. */
   setRead: (location: Location, read: boolean) => Promise<void>;
+  /** Follows a reading plan from `start`, a local date; or moves the start of the one followed. */
+  startPlan: (plan: string, start: string) => Promise<void>;
+  /** Stops following the reading plan. The chapters read stay read. */
+  stopPlan: () => Promise<void>;
   /** Stars verses `from` to `to`, or with `from` null the whole chapter; or takes the star away. */
   setFavourite: (
     location: Location,
@@ -95,7 +101,7 @@ export const notesInitialState = {
   view: "chapter",
   chapter: null,
   all: { filter: "", notes: [], loaded: false },
-  progress: { read: [], favourites: [], loaded: false },
+  progress: { read: [], favourites: [], plan: null, loaded: false },
   editing: null,
   spotlight: null,
   problem: null,
@@ -220,8 +226,14 @@ export const useNotes = create<NotesState>()((set, get) => {
     async loadProgress() {
       const request = ++latestProgress;
       try {
-        const [read, favourites] = await Promise.all([api.readChapters(), api.favourites()]);
-        if (request === latestProgress) set({ progress: { read, favourites, loaded: true } });
+        const [read, favourites, plan] = await Promise.all([
+          api.readChapters(),
+          api.favourites(),
+          api.followedPlan(),
+        ]);
+        if (request === latestProgress) {
+          set({ progress: { read, favourites, plan, loaded: true } });
+        }
       } catch (error) {
         if (request === latestProgress) set({ problem: api.errorMessage(error) });
       }
@@ -236,6 +248,31 @@ export const useNotes = create<NotesState>()((set, get) => {
         set({ problem: api.errorMessage(error) });
       }
       await refresh();
+    },
+
+    async startPlan(plan, start) {
+      // Shown at once; the notebook catches up.
+      set((state) => ({
+        progress: { ...state.progress, plan: { plan, start, updated: Date.now() } },
+      }));
+      try {
+        await api.startPlan(plan, start);
+        wrote();
+      } catch (error) {
+        set({ problem: api.errorMessage(error) });
+      }
+      await get().loadProgress();
+    },
+
+    async stopPlan() {
+      set((state) => ({ progress: { ...state.progress, plan: null } }));
+      try {
+        await api.stopPlan();
+        wrote();
+      } catch (error) {
+        set({ problem: api.errorMessage(error) });
+      }
+      await get().loadProgress();
     },
 
     async setFavourite(location, from, to, favourite) {

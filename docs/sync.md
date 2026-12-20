@@ -1,6 +1,6 @@
 # Sync
 
-Sinai syncs the reader's notebook (notes, highlights, favourites and chapters read) between devices through a small
+Sinai syncs the reader's notebook (notes, highlights, favourites, chapters read and the reading plan) between devices through a small
 server that only ever holds data it cannot read. This page is the protocol: the server
 (`apps/sync`) and the client (`crates/core/src/sync.rs`, with the network calls in
 `apps/desktop/src-tauri`) both follow it.
@@ -27,10 +27,11 @@ seal or names keys.
 
 ## Records
 
-Each note, each highlighted verse and each mark is one record. Its **name** says what it is:
-`note:<id>`, `highlight:<BOOK>.<chapter>.<verse>` or `mark:<kind>:<BOOK>.<chapter>.<verse>`.
-A mark's kind is `favourite` (a verse, or a whole chapter as verse 0) or `read` (a chapter,
-always verse 0). On the wire a record goes by its **id**,
+Each note, each highlighted verse and each mark is one record, and so is the reading plan.
+Its **name** says what it is: `note:<id>`, `highlight:<BOOK>.<chapter>.<verse>`,
+`mark:<kind>:<BOOK>.<chapter>.<verse>` or `plan`. A mark's kind is `favourite` (a verse, or a
+whole chapter as verse 0) or `read` (a chapter, always verse 0). There is one plan record, as
+the reader follows one plan at a time. On the wire a record goes by its **id**,
 the first 16 bytes of `HMAC-SHA256(names key, name)` as 32 hex characters, so the server
 cannot tell which verses are highlighted.
 
@@ -44,13 +45,24 @@ The contents are JSON:
   "colour": "yellow", "updated": 1797780183285 }
 { "v": 1, "kind": "mark", "mark": "read", "book": "JHN", "chapter": 3, "verse": 0,
   "marked": true, "updated": 1797780183285 }
+{ "v": 1, "kind": "plan", "plan": "new-testament-90", "start": "2026-12-20",
+  "updated": 1797780183285 }
 ```
 
 A removed note has `deleted: true` and empty contents; a removed highlight has `colour: null`;
-a mark taken away has `marked: false`. A chapter's `updated` is also when it was read.
-A client keeps a record whose `kind`, `colour` or `mark` it does not know, without acting on
-it, and skips contents it cannot read at all. Marks came after notes and highlights: a client
-that gains them pulls everything again once, from no cursor, to pick up marks it had skipped.
+a mark taken away has `marked: false`; a stopped plan has `plan: null` and `start: null`. A
+chapter's `updated` is also when it was read.
+
+A plan's `plan` is one of `bible-year`, `new-testament-90`, `gospels-30` or
+`psalms-proverbs-31` (`crates/core/src/plans.rs`), and `start` is its first day as a date in
+the reader's own time, not a moment: day one is the same date on every device, wherever it
+is. How far the reader has come is not a record: a day of the plan is done when its chapters
+are marked read.
+
+A client keeps a record whose `kind`, `colour`, `mark` or `plan` it does not know, without
+acting on it, and skips contents it cannot read at all. Marks came after notes and
+highlights, and the plan after marks: a client that gains either pulls everything again
+once, from no cursor, to pick up records it had skipped.
 Records are never removed from the server.
 
 Sealed, a record is `base64url(0x01 ‖ nonce (24 bytes) ‖ ciphertext and tag)`, with the
