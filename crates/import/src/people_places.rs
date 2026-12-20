@@ -15,6 +15,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
+use bible_core::module::Module;
 use bible_core::study::{Entry, Kind, Point, Reference, Relation, StudyInfo, StudyWriter};
 
 use crate::{Error, openbible, tipnr, zld};
@@ -978,10 +979,19 @@ pub struct Built {
     pub entries: usize,
     /// Verses named.
     pub mentions: usize,
+    /// Mentions given the word the Bible spelled from names them by.
+    pub spelled: usize,
 }
 
-/// Builds the study module at `output` from the prepared files in `folder`.
-pub fn build_module(folder: &Path, output: &Path, info: &StudyInfo) -> Result<Built, Error> {
+/// Builds the study module at `output` from the prepared files in `folder`. With `spelling`,
+/// the King James Version, every mention also gets the word that names them there, by which
+/// the names are found in translations without Strong's numbers.
+pub fn build_module(
+    folder: &Path,
+    output: &Path,
+    info: &StudyInfo,
+    spelling: Option<&Module>,
+) -> Result<Built, Error> {
     let prepared = read_prepared(folder)?;
     if let Some(parent) = output
         .parent()
@@ -1006,10 +1016,15 @@ pub fn build_module(folder: &Path, output: &Path, info: &StudyInfo) -> Result<Bu
         }
         mentions += named.verses.len();
     }
+    let spelled = match spelling {
+        Some(bible) => writer.spell_from(bible)?,
+        None => 0,
+    };
     writer.finish()?;
     Ok(Built {
         entries: prepared.entries.len(),
         mentions,
+        spelled,
     })
 }
 
@@ -1245,7 +1260,7 @@ mod tests {
             license: "CC BY 4.0".into(),
             source: None,
         };
-        let built = build_module(dir.path(), &module, &info).unwrap();
+        let built = build_module(dir.path(), &module, &info, None).unwrap();
         assert_eq!(built.entries, 3);
         let study = bible_core::study::Study::open(&module).unwrap();
         let card = study.card("Rachel@Gen.29.6-Mat").unwrap();

@@ -4,9 +4,9 @@ import type { Location, VerseRef } from "../types";
 import { PeoplePlacesCard } from "./PeoplePlacesCard";
 
 /**
- * The people and places in the chapter being read, each once, with the verses that name them.
- * For a translation without Strong's numbers, where the names in the text cannot be tapped, and
- * for a pane beside the text. Picking one opens its card in the pane.
+ * The people and places in the chapter being read, each once, with the verses that name them in
+ * the King James Version's numbering: a pane beside the text. Picking one opens its card in the
+ * pane.
  */
 export function PeoplePlacesPane({
   place,

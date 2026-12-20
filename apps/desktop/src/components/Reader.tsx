@@ -284,6 +284,7 @@ export function Reader({
                 focus={focus !== null && `${focus.book} ${focus.chapter}` === place ? focus : null}
                 markup={markup}
                 place={location}
+                module={info.id}
               />
             </div>
           )}

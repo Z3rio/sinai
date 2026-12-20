@@ -45,3 +45,8 @@ These files are not TIPNR or the Geocoding Data as published. To make them:
 - Hitchcock's meaning is given to every person and place of that name.
 
 The tool that does this is `bible prepare-people-places` (`crates/import/src/people_places.rs`).
+
+When `pnpm modules` builds the module from these files (`bible build-study`), it also gives each
+mention the word the King James Version names them by in that verse, read from the KJV module it
+has just built. That is what lets the app find the names in translations without Strong's
+numbers; it is not kept in these files, being the KJV's text rather than anything prepared.

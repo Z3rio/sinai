@@ -4,17 +4,17 @@ import { createPortal } from "react-dom";
 import type { TextLayout } from "../appearance";
 import { type Block, type Inline, layoutChapter, layoutVerses, type VerseBlock } from "../layout";
 import { MARK_CLASS } from "../marks";
-import { nameKey, namesByWord, useChapterNames } from "../people";
+import { nameKey, namesByWord, nameWords, useChapterNames, useNamesInText } from "../people";
 import { useReader } from "../store";
 import { smallCapitals } from "../text";
-import type { Colour, HeadingKind, Location, Mention, Verse } from "../types";
+import type { Colour, HeadingKind, Location, Mention, NamedWord, Verse } from "../types";
 import { PeoplePlacesCard } from "./PeoplePlacesCard";
 
 const FOOTNOTE_LABELS = "abcdefghijklmnopqrstuvwxyz";
 const CARD_WIDTH = 300;
 const NAME_CARD_WIDTH = 340;
 const EDGE = 12;
-const NO_NAMES: ReadonlyMap<string, readonly Mention[]> = new Map();
+const NO_NAMES: ReadonlyMap<string, readonly (Mention | NamedWord)[]> = new Map();
 
 /** A person or place being shown, tapped in the text, with where its name sits in the window. */
 interface ShownName {
@@ -85,8 +85,10 @@ interface Context {
   /** Laid out in paragraphs, where each piece of text carries its verse's marks itself. */
   paragraphs: boolean;
   shown: ShownFootnote | null;
-  /** The people and places named, by verse and Strong's number. */
-  names: ReadonlyMap<string, readonly Mention[]>;
+  /** The people and places named, by verse and Strong's number, or by verse and word. */
+  names: ReadonlyMap<string, readonly (Mention | NamedWord)[]>;
+  /** The names are found by the words themselves: the translation has no Strong's numbers. */
+  byWord: boolean;
   show: (id: number, text: string, marker: HTMLElement, pinned: boolean) => void;
   hide: (id: number, evenIfPinned: boolean) => void;
 }
@@ -116,6 +118,7 @@ export function ChapterText({
   focus = null,
   markup = NO_MARKUP,
   place = null,
+  module,
 }: {
   verses: readonly Verse[];
   layout?: TextLayout;
@@ -123,6 +126,8 @@ export function ChapterText({
   markup?: Markup;
   /** The chapter shown. Given, the people and places its words name can be tapped. */
   place?: Location | null;
+  /** The translation shown, when it is not the one being read. */
+  module?: string | undefined;
 }) {
   const page = useMemo(
     () =>
@@ -142,15 +147,18 @@ export function ChapterText({
     return () => window.removeEventListener("scroll", hide, true);
   }, [showing]);
 
-  // Only a translation that numbers its words can have its names tapped.
+  // A translation that numbers its words has its names found by their numbers; in one that
+  // does not, the app has found the words that name them.
   const numbered = useMemo(
     () => verses.some((verse) => verse.nodes.some((node) => "strong" in node)),
     [verses],
   );
   const mentions = useChapterNames(numbered ? place : null);
+  const words = useNamesInText(numbered ? null : place, module);
+  const found = numbered ? mentions : words;
   const names = useMemo(
-    () => (mentions === null || mentions.length === 0 ? NO_NAMES : namesByWord(mentions)),
-    [mentions],
+    () => (found === null || found.length === 0 ? NO_NAMES : namesByWord(found)),
+    [found],
   );
   const scripture = useRef<HTMLDivElement>(null);
   const [named, setNamed] = useState<ShownName | null>(null);
@@ -206,6 +214,7 @@ export function ChapterText({
     paragraphs: page.layout === "paragraphs",
     shown,
     names,
+    byWord: !numbered,
     show(id, text, marker, pinned) {
       const box = marker.getBoundingClientRect();
       const above = box.top > 140;
@@ -517,7 +526,11 @@ function renderInline(inline: Inline, index: number, context: Context): ReactNod
           data-name={named}
           {...marks}
         >
-          {inline.marks.includes("divine_name") ? smallCapitals(inline.text) : inline.text}
+          {inline.marks.includes("divine_name")
+            ? smallCapitals(inline.text)
+            : context.byWord
+              ? namedWords(inline.text, verse, context)
+              : inline.text}
         </span>,
         marker,
       ];
@@ -542,6 +555,30 @@ function namedBy(
     if (found !== undefined) return found.map((mention) => mention.id).join(" ");
   }
   return undefined;
+}
+
+/**
+ * A run of text in a translation without Strong's numbers, with each word that names someone in
+ * its verse made tappable, as the app found them.
+ */
+function namedWords(text: string, verse: number | undefined, context: Context): ReactNode {
+  if (verse === undefined || context.names.size === 0) return text;
+  const pieces: ReactNode[] = [];
+  let from = 0;
+  for (const { start, end } of nameWords(text)) {
+    const found = context.names.get(nameKey(verse, text.slice(start, end)));
+    if (found === undefined) continue;
+    if (start > from) pieces.push(text.slice(from, start));
+    pieces.push(
+      <span key={start} data-name={found.map((mention) => mention.id).join(" ")}>
+        {text.slice(start, end)}
+      </span>,
+    );
+    from = end;
+  }
+  if (pieces.length === 0) return text;
+  if (from < text.length) pieces.push(text.slice(from));
+  return pieces;
 }
 
 /** `Joseph`, not `house`, nor `LORD` in capitals. */

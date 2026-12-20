@@ -2,7 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Mention, PersonOrPlace, Verse } from "../types";
+import { nameWords } from "../people";
+import type { Mention, NamedWord, PersonOrPlace, Verse } from "../types";
 import { ChapterText } from "./ChapterText";
 import { PeoplePlacesCard } from "./PeoplePlacesCard";
 import { PeoplePlacesPane } from "./PeoplePlacesPane";
@@ -65,11 +66,24 @@ const mentions: Mention[] = [
   { verse: 18, strong: "G2501", id: "Joseph@Mat.1.16-Jhn", name: "Joseph", kind: "person" },
 ];
 
+/** The words Svenska 1917's Matthew 1 names them by, as the app finds them. */
+const swedishNames: NamedWord[] = [
+  { verse: 16, word: "Josef", id: "Joseph@Mat.1.16-Jhn", name: "Joseph", kind: "person" },
+  { verse: 16, word: "Marias", id: "Mary@Mat.1.16-Act", name: "Mary", kind: "person" },
+  { verse: 18, word: "Maria", id: "Mary@Mat.1.16-Act", name: "Mary", kind: "person" },
+  { verse: 18, word: "Josef", id: "Joseph@Mat.1.16-Jhn", name: "Joseph", kind: "person" },
+];
+
 beforeEach(() => {
   mockedInvoke.mockImplementation(async (command, args) => {
     const given = (args ?? {}) as Record<string, unknown>;
     if (command === "chapter_names") {
       return given.book === "MAT" && given.chapter === 1 ? mentions : [];
+    }
+    if (command === "names_in_text") {
+      return given.book === "MAT" && given.chapter === 1 && given.module === "swe1917"
+        ? swedishNames
+        : [];
     }
     if (command === "person_or_place") {
       const found = cards[given.id as string];
@@ -213,20 +227,97 @@ describe("tapping a name", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
-  it("asks for nothing when the translation has no Strong's numbers", async () => {
-    render(
-      <ChapterText
-        verses={[{ number: 16, nodes: [{ text: "Jakob födde Josef, Marias man." }] }]}
-        place={{ book: "MAT", chapter: 1 }}
-      />,
+  it("asks for the names by their numbers in a translation that has them", async () => {
+    const { container } = render(
+      <ChapterText verses={matthew} place={{ book: "MAT", chapter: 1 }} module="kjv" />,
     );
-    expect(await screen.findByText(/Jakob födde Josef/)).toBeInTheDocument();
-    expect(mockedInvoke).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(container.querySelector("[data-name]")).not.toBeNull());
+    expect(mockedInvoke).toHaveBeenCalledWith("chapter_names", { book: "MAT", chapter: 1 });
+    expect(mockedInvoke).not.toHaveBeenCalledWith("names_in_text", expect.anything());
+  });
+});
+
+const svenska: Verse[] = [
+  {
+    number: 16,
+    nodes: [{ text: "Jakob födde Josef, Marias man, och av henne föddes Jesus." }],
+  },
+  // Josef in a verse where the app found no one: not marked.
+  { number: 17, nodes: [{ text: "Josef och Jakob voro där." }] },
+  {
+    number: 18,
+    nodes: [
+      // A heading is not part of the verse's words.
+      { heading: "section", text: "Josef tager Maria till sig" },
+      { text: "Hans moder Maria var trolovad med Josef;" },
+      { break: "line", level: 1 },
+      { text: "men innan de kommo tillsammans, befanns hon vara havande." },
+    ],
+  },
+];
+
+describe("tapping a name in a translation without Strong's numbers", () => {
+  it("marks the words the app found, in both layouts", async () => {
+    for (const layout of ["verses", "paragraphs"] as const) {
+      const { container, unmount } = render(
+        <ChapterText
+          verses={svenska}
+          layout={layout}
+          place={{ book: "MAT", chapter: 1 }}
+          module="swe1917"
+        />,
+      );
+      await vi.waitFor(() => expect(container.querySelectorAll("[data-name]")).toHaveLength(4));
+      const named = [...container.querySelectorAll<HTMLElement>("[data-name]")].map(
+        (element) => `${element.textContent} ${element.dataset.name}`,
+      );
+      expect(named).toEqual([
+        "Josef Joseph@Mat.1.16-Jhn",
+        "Marias Mary@Mat.1.16-Act",
+        "Maria Mary@Mat.1.16-Act",
+        "Josef Joseph@Mat.1.16-Jhn",
+      ]);
+      // The text itself is unchanged around the marked words.
+      expect(container.textContent).toContain("Jakob födde Josef, Marias man, och av henne");
+      unmount();
+    }
+    expect(mockedInvoke).not.toHaveBeenCalledWith("chapter_names", expect.anything());
+  });
+
+  it("opens the card of the person tapped", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <ChapterText verses={svenska} place={{ book: "MAT", chapter: 1 }} module="swe1917" />,
+    );
+    await vi.waitFor(() => expect(container.querySelector("[data-name]")).not.toBeNull());
+    const maria = container.querySelector<HTMLElement>('[data-name="Mary@Mat.1.16-Act"]');
+    if (maria === null) throw new Error("Maria is not marked");
+
+    await user.click(maria);
+    const card = await screen.findByRole("dialog", { name: "Person or place" });
+    expect(await within(card).findByRole("heading", { name: "Mary" })).toBeInTheDocument();
+  });
+});
+
+describe("the words a name is looked for among", () => {
+  it("are runs of letters, with capitalised words joined by a hyphen kept together", () => {
+    const text = "från Beer-Seba till Dan, ett Kristus-brev; Abed-Nego 12";
+    expect(nameWords(text).map(({ start, end }) => text.slice(start, end))).toEqual([
+      "från",
+      "Beer-Seba",
+      "till",
+      "Dan",
+      "ett",
+      "Kristus",
+      "brev",
+      "Abed-Nego",
+      "12",
+    ]);
   });
 });
 
 describe("the people and places in a chapter", () => {
-  it("lists each once with its verses, for a translation without Strong's numbers", async () => {
+  it("lists each once with its verses", async () => {
     const user = userEvent.setup();
     render(<PeoplePlacesPane place={{ book: "MAT", chapter: 1 }} onGo={() => {}} />);
 

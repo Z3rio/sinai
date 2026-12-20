@@ -51,15 +51,15 @@ CREATE TABLE verses (
 
 ### `meta` keys
 
-| Key            | Required | Example                  |
-| -------------- | -------- | ------------------------ |
+| Key            | Required | Example                                   |
+| -------------- | -------- | ----------------------------------------- |
 | `kind`         | yes      | `bible`, `commentary`, `guide` or `study` |
-| `id`           | yes      | `kjv`                    |
-| `name`         | yes      | `King James Version`     |
-| `abbreviation` | yes      | `KJV`                    |
-| `language`     | yes      | `en` (a BCP 47 tag)      |
-| `license`      | yes      | `Public Domain`          |
-| `source`       | no       | where the text came from |
+| `id`           | yes      | `kjv`                                     |
+| `name`         | yes      | `King James Version`                      |
+| `abbreviation` | yes      | `KJV`                                     |
+| `language`     | yes      | `en` (a BCP 47 tag)                       |
+| `license`      | yes      | `Public Domain`                           |
+| `source`       | no       | where the text came from                  |
 
 A text imported from a file that does not say its language, and whose words do not make it
 plain, has `und`, BCP 47's tag for an undetermined language. One that does not state its licence
@@ -201,7 +201,8 @@ for Swedish).
 ## Study modules: people and places
 
 A module of kind `study` holds the people and places the Bible names, and the verses that name
-each, by the Strong's number of the word that names them. The code is in
+each, by the Strong's number of the word that names them and, from the King James Version, the
+word itself. The code is in
 [`crates/core/src/study.rs`](../crates/core/src/study.rs); the bundled one,
 `people-places.sqlite`, is built by `pnpm modules` from the files in
 [`data/derived/people-places`](../data/derived/people-places), which say where the data comes
@@ -238,6 +239,7 @@ CREATE TABLE mentions (
     verse   INTEGER NOT NULL,
     strong  TEXT NOT NULL,             -- the Strong's number of the word that names them: H3130
     entry   INTEGER NOT NULL REFERENCES entries (id),
+    word    TEXT,                      -- the word the KJV names them by there: Joseph
     PRIMARY KEY (book, chapter, verse, strong, entry)
 ) WITHOUT ROWID;
 
@@ -252,6 +254,15 @@ people of one name apart: H3130 in Genesis 30:24 is Jacob's son, G2501 in Matthe
 Mary's husband. Verses are in the King James Version's numbering. Strong's numbers are written as
 in a Bible's content, with no leading zeros and no letter after the number (`H6152`, not
 `H6152a`).
+
+`word` is the first capitalised word of the KJV's verse that carries the number, cut at an
+apostrophe (`Joseph’s` is `Joseph`); none where the KJV prints no such word (a psalm's title,
+which it gives as a heading without numbers, or "house" in "the house of Millo"). It is how the
+names are found in a translation without Strong's numbers
+([`study/names.rs`](../crates/core/src/study/names.rs)): the reader learns, from the whole
+translation, which of its words is a form of each KJV word, and needs no other file. It is
+filled in when the module is built (`bible build-study --spelling kjv.sqlite`); without it the
+names can only be found by their numbers.
 
 ## Not in version 1 yet
 

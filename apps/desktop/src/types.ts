@@ -262,6 +262,18 @@ export interface Mention {
   kind: NameKind;
 }
 
+/**
+ * A word of a chapter that names a person or place, in a translation without Strong's numbers
+ * (`bible_core::study::names::NamedWord`): the verse, and the word as it stands there.
+ */
+export interface NamedWord {
+  verse: number;
+  word: string;
+  id: string;
+  name: string;
+  kind: NameKind;
+}
+
 /** Where a place is on the map. */
 export interface MapPoint {
   longitude: number;

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { chapterNames } from "./api";
-import type { Location, Mention, Relation } from "./types";
+import { chapterNames, namesInText } from "./api";
+import type { Location, Mention, NamedWord, Relation } from "./types";
 
 /** The people and places a chapter names, or none when they cannot be had. */
 export async function loadChapterNames(place: Location): Promise<Mention[]> {
@@ -14,43 +14,110 @@ export async function loadChapterNames(place: Location): Promise<Mention[]> {
 }
 
 /**
- * The people and places a chapter names, fetched when the chapter changes: null until they are
- * there, and with no place given.
+ * The words of a chapter that name people and places, in a translation without Strong's numbers,
+ * or none when they cannot be had.
  */
-export function useChapterNames(place: Location | null): readonly Mention[] | null {
-  const [names, setNames] = useState<{ key: string; found: readonly Mention[] }>({
+export async function loadNamesInText(place: Location, module?: string): Promise<NamedWord[]> {
+  try {
+    const found = await namesInText(place.book, place.chapter, module);
+    return Array.isArray(found) ? found : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Something fetched for a chapter: null until it is there, and with no place given. */
+function useForChapter<T>(
+  place: Location | null,
+  also: string,
+  load: (place: Location) => Promise<readonly T[]>,
+): readonly T[] | null {
+  const [loaded, setLoaded] = useState<{ key: string; found: readonly T[] }>({
     key: "",
     found: [],
   });
-  const key = place === null ? "" : `${place.book} ${place.chapter}`;
+  const key = place === null ? "" : `${place.book} ${place.chapter} ${also}`;
   // biome-ignore lint/correctness/useExhaustiveDependencies: fetched again only for a new place
   useEffect(() => {
     if (place === null) return;
     let current = true;
-    void loadChapterNames(place).then((found) => {
-      if (current) setNames({ key: `${place.book} ${place.chapter}`, found });
+    void load(place).then((found) => {
+      if (current) setLoaded({ key, found });
     });
     return () => {
       current = false;
     };
   }, [key]);
-  return place !== null && names.key === key ? names.found : null;
+  return place !== null && loaded.key === key ? loaded.found : null;
 }
 
-/** Where a word in a verse, by its Strong's number, finds who or what it names. */
-export const nameKey = (verse: number, strong: string) => `${verse} ${strong}`;
+/**
+ * The people and places a chapter names, fetched when the chapter changes: null until they are
+ * there, and with no place given.
+ */
+export function useChapterNames(place: Location | null): readonly Mention[] | null {
+  return useForChapter(place, "", loadChapterNames);
+}
 
 /**
- * The people and places by verse and Strong's number. A name a verse uses for two people (rare)
- * keeps both, the one named most often first, as the module gives them.
+ * The words of a chapter that name people and places in `module`, a translation without Strong's
+ * numbers: null until they are there, and with no place given.
  */
-export function namesByWord(mentions: readonly Mention[]): ReadonlyMap<string, readonly Mention[]> {
-  const found = new Map<string, Mention[]>();
+export function useNamesInText(
+  place: Location | null,
+  module: string | undefined,
+): readonly NamedWord[] | null {
+  return useForChapter(place, module ?? "", (at) => loadNamesInText(at, module));
+}
+
+/**
+ * Where a word in a verse finds who or what it names: by its Strong's number in a translation that
+ * has them, by the word itself in one that does not.
+ */
+export const nameKey = (verse: number, strongOrWord: string) => `${verse} ${strongOrWord}`;
+
+/**
+ * The people and places by verse and Strong's number, or by verse and word. A name a verse uses
+ * for two people (rare) keeps both, the one named most often first, as the app gives them.
+ */
+export function namesByWord(
+  mentions: readonly (Mention | NamedWord)[],
+): ReadonlyMap<string, readonly (Mention | NamedWord)[]> {
+  const found = new Map<string, (Mention | NamedWord)[]>();
   for (const mention of mentions) {
-    const key = nameKey(mention.verse, mention.strong);
+    const key = nameKey(mention.verse, "strong" in mention ? mention.strong : mention.word);
     const list = found.get(key);
     if (list === undefined) found.set(key, [mention]);
     else list.push(mention);
+  }
+  return found;
+}
+
+const RUN = /[\p{Alphabetic}\p{N}]+/gu;
+const UPPER = /^\p{Uppercase}/u;
+
+/**
+ * Where the words of a text are, as names are looked for in a translation without Strong's
+ * numbers: runs of letters and digits, except that capitalised words joined by a hyphen are one
+ * (`Beer-Seba`). The same cut as `name_words` in `crates/core/src/study/names.rs`, which found
+ * the words: change both together.
+ */
+export function nameWords(text: string): { start: number; end: number }[] {
+  const found: { start: number; end: number }[] = [];
+  for (const match of text.matchAll(RUN)) {
+    const start = match.index;
+    const end = start + match[0].length;
+    const last = found.at(-1);
+    if (
+      last !== undefined &&
+      text.slice(last.end, start) === "-" &&
+      UPPER.test(text.slice(last.start)) &&
+      UPPER.test(match[0])
+    ) {
+      last.end = end;
+    } else {
+      found.push({ start, end });
+    }
   }
   return found;
 }

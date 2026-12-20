@@ -6,7 +6,12 @@
 //! tells the right person from others of the same name: Joseph the son of Jacob and Joseph the
 //! husband of Mary are both `H3130` or `G2501`, but never in the same verses.
 //!
+//! Each mention also keeps the word the King James Version names them by there, which is how
+//! the names are found in a translation without Strong's numbers ([`names`]).
+//!
 //! [`StudyWriter`] builds the file and [`Study`] reads it.
+
+pub mod names;
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -14,7 +19,8 @@ use std::path::Path;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 
-use crate::module::FORMAT_VERSION;
+use crate::content::Node;
+use crate::module::{FORMAT_VERSION, Module};
 use crate::{Error, Result, canon};
 
 /// The `kind` a study module gives in its `meta` table.
@@ -56,6 +62,7 @@ const CREATE: &str = "
         verse   INTEGER NOT NULL,
         strong  TEXT NOT NULL,
         entry   INTEGER NOT NULL REFERENCES entries (id),
+        word    TEXT,
         PRIMARY KEY (book, chapter, verse, strong, entry)
     ) WITHOUT ROWID;
 
@@ -327,6 +334,40 @@ impl StudyWriter {
         Ok(())
     }
 
+    /// Records, for every mention, the word that names them in `bible`'s verse: the first
+    /// capitalised word there with the mention's Strong's number, as it is printed, cut at an
+    /// apostrophe (`David’s` is `David`). A mention whose number is on no capitalised word in
+    /// the verse (a psalm's title, the "house" of Beth-millo) gets none. Call it once every
+    /// mention has been added, with the King James Version. Returns how many got a word.
+    pub fn spell_from(&mut self, bible: &Module) -> Result<usize> {
+        let mut spelled = 0;
+        let mut failure = None;
+        let mut statement = self.conn.prepare(
+            "UPDATE mentions SET word = ?5
+             WHERE book = ?1 AND chapter = ?2 AND verse = ?3 AND strong = ?4 AND word IS NULL",
+        )?;
+        bible.each_verse(|book, chapter, verse, nodes| {
+            for node in &nodes {
+                let Node::Text(run) = node else { continue };
+                let word = run.text.trim();
+                if run.strong.is_empty() || !capitalised(word) {
+                    continue;
+                }
+                let word = word.split(['’', '\'']).next().unwrap_or(word).trim();
+                for strong in &run.strong {
+                    match statement.execute(params![book, chapter, verse, strong, word]) {
+                        Ok(changed) => spelled += changed,
+                        Err(error) => failure = Some(error),
+                    }
+                }
+            }
+        })?;
+        match failure {
+            Some(error) => Err(error.into()),
+            None => Ok(spelled),
+        }
+    }
+
     /// Completes the module and closes the file.
     pub fn finish(self) -> Result<()> {
         let entries: u32 = self
@@ -357,6 +398,11 @@ impl StudyWriter {
         )?;
         Ok(())
     }
+}
+
+/// Whether a word is written as a name: `Joseph`, not `house`, nor `LORD` in capitals.
+pub(crate) fn capitalised(word: &str) -> bool {
+    word.chars().next().is_some_and(char::is_uppercase) && word.chars().any(char::is_lowercase)
 }
 
 /// An open study module.
@@ -925,6 +971,79 @@ mod tests {
         let json = serde_json::to_value(&places[2]).unwrap();
         assert_eq!(json["near"], true);
         assert_eq!(json["verses"], 0);
+    }
+
+    #[test]
+    fn each_mention_keeps_the_word_the_kjv_names_them_by() {
+        let dir = TempDir::new().unwrap();
+        let info = crate::module::ModuleInfo {
+            id: "kjv".into(),
+            name: "King James Version".into(),
+            abbreviation: "KJV".into(),
+            language: "en".into(),
+            license: "Public Domain".into(),
+            source: None,
+        };
+        let kjv_path = dir.path().join("kjv.sqlite");
+        let mut writer = crate::module::ModuleWriter::create(&kjv_path, &info).unwrap();
+        writer.add_book("GEN", "Genesis").unwrap();
+        let word = |text: &str, strong: &str| {
+            Node::Text(crate::content::Text {
+                text: text.into(),
+                strong: vec![strong.into()],
+                ..crate::content::Text::default()
+            })
+        };
+        writer
+            .add_verse(
+                "GEN",
+                30,
+                24,
+                &[
+                    Node::text("And she called "),
+                    word("Joseph’s", "H3130"),
+                    Node::text(" "),
+                    word("house", "H1004"),
+                ],
+            )
+            .unwrap();
+        writer.finish().unwrap();
+        let kjv = Module::open(&kjv_path).unwrap();
+
+        let path = dir.path().join("study.sqlite");
+        let info = StudyInfo {
+            id: "people-places".into(),
+            name: "People and places".into(),
+            license: "CC BY 4.0".into(),
+            source: None,
+        };
+        let mut writer = StudyWriter::create(&path, &info).unwrap();
+        writer
+            .add_entry(&person("Joseph@Gen.30.24-Rev", "Joseph", "Jacob's son"))
+            .unwrap();
+        writer
+            .add_mention("Joseph@Gen.30.24-Rev", "H3130", &at("GEN", 30, 24))
+            .unwrap();
+        writer
+            .add_mention("Joseph@Gen.30.24-Rev", "H1004", &at("GEN", 30, 24))
+            .unwrap();
+        assert_eq!(writer.spell_from(&kjv).unwrap(), 1);
+        writer.finish().unwrap();
+
+        let study = Study::open(&path).unwrap();
+        let word_of = |strong: &str| -> Option<String> {
+            study
+                .conn
+                .query_row(
+                    "SELECT word FROM mentions WHERE strong = ?1",
+                    [strong],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        // Cut at the apostrophe; a word in small letters is not a name.
+        assert_eq!(word_of("H3130").as_deref(), Some("Joseph"));
+        assert_eq!(word_of("H1004"), None);
     }
 
     #[test]
