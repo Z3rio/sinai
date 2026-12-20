@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "add-bible",
+  "description": "Adding a Bible from a file: the file picker. Desktop only, as the command is",
+  "windows": ["main"],
+  "platforms": ["windows", "linux", "macOS"],
+  "permissions": ["dialog:allow-open"]
+}

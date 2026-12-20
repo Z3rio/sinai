@@ -52,6 +52,10 @@ CREATE TABLE verses (
 | `license`      | yes      | `Public Domain`          |
 | `source`       | no       | where the text came from |
 
+A text imported from a file that does not say its language, and whose words do not make it
+plain, has `und`, BCP 47's tag for an undetermined language. One that does not state its licence
+has `Unknown`. An e-Sword Bible says neither.
+
 ### Books and chapters
 
 A book's chapters are whatever chapter numbers its verses have. They are not stored separately,

@@ -6,7 +6,7 @@ use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
 
 use super::schema::{APPLICATION_ID, FORMAT_VERSION};
 use super::stored;
-use super::{Book, Chapter, ModuleInfo, Verse};
+use super::{Book, Chapter, ChapterLength, ModuleInfo, Verse};
 use crate::content::Node;
 use crate::{Error, Result, canon};
 
@@ -96,6 +96,26 @@ impl Module {
             }
         }
         Ok(books)
+    }
+
+    /// Every chapter of the module and how many verses it has, in canonical order.
+    pub fn chapter_lengths(&self) -> Result<Vec<ChapterLength>> {
+        let mut statement = self.conn.prepare_cached(
+            "SELECT verses.book, verses.chapter, count(*)
+             FROM verses JOIN books ON books.code = verses.book
+             GROUP BY verses.book, verses.chapter
+             ORDER BY books.position, verses.chapter",
+        )?;
+        let lengths = statement
+            .query_map([], |row| {
+                Ok(ChapterLength {
+                    book: row.get(0)?,
+                    chapter: row.get(1)?,
+                    verses: row.get(2)?,
+                })
+            })?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(lengths)
     }
 
     /// One chapter with all its verses.
@@ -269,6 +289,27 @@ mod tests {
             vec![
                 ("GEN", &[1][..], BookGroup::OldTestament),
                 ("JHN", &[1, 3][..], BookGroup::NewTestament)
+            ]
+        );
+    }
+
+    #[test]
+    fn chapters_are_measured_in_verses_in_canon_order() {
+        let dir = TempDir::new().unwrap();
+        let module = Module::open(&small_module(&dir)).unwrap();
+
+        let lengths: Vec<_> = module
+            .chapter_lengths()
+            .unwrap()
+            .into_iter()
+            .map(|length| (length.book, length.chapter, length.verses))
+            .collect();
+        assert_eq!(
+            lengths,
+            [
+                ("GEN".into(), 1, 1),
+                ("JHN".into(), 1, 2),
+                ("JHN".into(), 3, 1)
             ]
         );
     }

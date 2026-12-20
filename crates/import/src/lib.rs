@@ -1,5 +1,6 @@
 //! Turns Bible texts published in other formats into module files.
 
+pub mod esword;
 pub mod map;
 pub mod openbible;
 pub mod people_places;
@@ -37,6 +38,15 @@ pub enum Error {
     #[error("the source is damaged: {0}")]
     Damaged(String),
 
+    /// The file is locked: encrypted, or compressed in a way that cannot be undone here. e-Sword
+    /// locks the Bibles it sells, and SWORD locks some with a cipher key.
+    #[error("{0} is locked (encrypted or compressed), so its text cannot be read")]
+    Locked(String),
+
+    /// The file is not a Bible in the format it was taken for, such as an e-Sword commentary.
+    #[error("{0} is not an e-Sword Bible")]
+    NotABible(String),
+
     /// The module could not be written.
     #[error(transparent)]
     Module(#[from] bible_core::Error),
@@ -49,7 +59,8 @@ pub struct Summary {
     pub books: usize,
     /// How many verses were written.
     pub verses: usize,
-    /// Files that were left out because they are not a book of the Bible.
+    /// What was left out: files that are not a book of the Bible, or books and verses the
+    /// importer could not place or read.
     pub skipped: Vec<String>,
 }
 
@@ -86,6 +97,41 @@ pub fn import_usfm_dir(dir: &Path, output: &Path, info: &ModuleInfo) -> Result<S
         sources.push((name, source));
     }
     write_module(dir, &sources, output, info, &Names::new())
+}
+
+/// A module id made from a name or abbreviation: lower-case letters and digits, with hyphens
+/// between words. `+`, as in "KJV+", becomes "plus".
+pub fn identifier(text: &str) -> String {
+    let mut id = String::new();
+    for c in text.chars() {
+        if c.is_ascii_alphanumeric() {
+            id.push(c.to_ascii_lowercase());
+        } else if c == '+' {
+            id.push_str("plus");
+        } else if !id.is_empty() && !id.ends_with('-') {
+            id.push('-');
+        }
+    }
+    let id = id.trim_end_matches('-');
+    if id.is_empty() {
+        "bible".to_owned()
+    } else {
+        id.to_owned()
+    }
+}
+
+/// Builds a module at `output` from an e-Sword Bible (`.bblx` or `.bbli`). See [`esword`] for
+/// what is read; [`esword::read_details`] gives the name, abbreviation and language the file
+/// states.
+///
+/// Book names are English, unless `names` gives one.
+pub fn import_esword(
+    path: &Path,
+    output: &Path,
+    info: &ModuleInfo,
+    names: &Names,
+) -> Result<Summary, Error> {
+    esword::import(path, output, info, names)
 }
 
 /// Names to give books in place of those in the source, by USFM code.
@@ -177,4 +223,16 @@ fn write_module(
         verses,
         skipped,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn identifiers_are_plain() {
+        assert_eq!(identifier("KJV+"), "kjvplus");
+        assert_eq!(identifier("Svenska 1917 (Bibel)"), "svenska-1917-bibel");
+        assert_eq!(identifier("Åäö"), "bible");
+    }
 }

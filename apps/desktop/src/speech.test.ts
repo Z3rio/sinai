@@ -1,9 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FakeAudioContext, wave } from "./fakeAudio";
 import { FakeSynth, FakeUtterance, voice } from "./fakeSpeech";
+import { resetNaturalVoices } from "./naturalVoices";
 import {
   chooseVoice,
   languageName,
+  pickReader,
   readingQueue,
   resetSpeech,
   spokenText,
@@ -15,7 +18,7 @@ import {
   watchVoices,
 } from "./speech";
 import { initialState, useReader } from "./store";
-import type { Book, Chapter, ModuleInfo, Verse } from "./types";
+import type { Book, Chapter, ModuleInfo, NaturalVoice, Verse } from "./types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
@@ -142,6 +145,8 @@ const chapters: Record<string, Chapter> = {
 };
 
 let synth: FakeSynth;
+/** What the app answers when asked to read a verse with a natural voice. */
+let synthesized: (text: string) => Promise<ArrayBuffer>;
 
 function openReader(info: ModuleInfo = kjv) {
   useReader.setState({
@@ -164,11 +169,14 @@ beforeEach(() => {
       if (found === undefined) throw `No ${book} ${chapter}.`;
       return found;
     }
+    if (command === "synthesize") return synthesized((args as { text: string }).text);
     if (command === "chapter_notes") {
       return { notes: [], highlights: [], marks: { read: false, favourite: false } };
     }
     return null;
   });
+  synthesized = async () => wave(1);
+  resetNaturalVoices();
   resetSpeech();
   watchVoices()();
   openReader();
@@ -295,5 +303,136 @@ describe("voices", () => {
     vi.stubGlobal("speechSynthesis", undefined);
     watchVoices()();
     expect(useSpeech.getState().available).toBe(false);
+  });
+});
+
+// ---------- Natural voices ----------
+
+const phonon: NaturalVoice = {
+  id: "phonon-en",
+  language: "en",
+  name: "Phonon",
+  size: 65_051_089,
+  installed: true,
+  usable: true,
+  downloading: false,
+};
+
+describe("choosing who reads", () => {
+  it("reads with a downloaded natural voice unless the reader picked one of the system's", () => {
+    expect(pickReader([david], [phonon], "en", undefined)).toEqual({
+      kind: "natural",
+      voice: phonon,
+    });
+    expect(pickReader([david], [phonon], "en", "sinai:phonon-en")?.kind).toBe("natural");
+    expect(pickReader([david], [phonon], "en", david.voiceURI)).toEqual({
+      kind: "system",
+      voice: david,
+    });
+    // A system voice that has since gone from the device is no choice any more.
+    expect(pickReader([hazel], [phonon], "en", david.voiceURI)?.kind).toBe("natural");
+  });
+
+  it("falls back to the system's voices when no natural voice is ready for the language", () => {
+    expect(pickReader([david, bengt], [phonon], "sv", undefined)).toEqual({
+      kind: "system",
+      voice: bengt,
+    });
+    const removed = { ...phonon, installed: false };
+    expect(pickReader([david], [removed], "en", "sinai:phonon-en")).toEqual({
+      kind: "system",
+      voice: david,
+    });
+    const unusable = { ...phonon, usable: false };
+    expect(pickReader([david], [unusable], "en", undefined)?.kind).toBe("system");
+    expect(pickReader([], [phonon], "sv", undefined)).toBeNull();
+  });
+});
+
+describe("reading with a natural voice", () => {
+  let context: FakeAudioContext;
+
+  beforeEach(() => {
+    context = new FakeAudioContext();
+    vi.stubGlobal(
+      "AudioContext",
+      class {
+        constructor() {
+          // biome-ignore lint/correctness/noConstructorReturn: hands out the test's own context
+          return context;
+        }
+      },
+    );
+    resetNaturalVoices([phonon]);
+  });
+
+  it("reads verse after verse with no gap between them, and marks each as it starts", async () => {
+    useSpeech.getState().start(1);
+    // Woken inside the press, and the system's voice left alone.
+    expect(context.state).toBe("running");
+    expect(synth.spoken).toHaveLength(0);
+    expect(useSpeech.getState()).toMatchObject({ status: "playing", verse: 1 });
+    expect(invoke).toHaveBeenCalledWith("synthesize", {
+      id: "phonon-en",
+      text: "In the beginning was the Word.",
+      speed: 1,
+    });
+
+    await vi.waitFor(() => expect(context.scheduled).toHaveLength(2));
+    const [first, second] = context.scheduled;
+    expect(second?.startsAt).toBe(first?.endsAt);
+
+    context.advance(1);
+    expect(useSpeech.getState().verse).toBe(2);
+    await vi.waitFor(() => expect(context.scheduled).toHaveLength(2));
+    context.advance(1);
+    expect(useSpeech.getState().verse).toBe(3);
+  });
+
+  it("asks for the verse again at a new speed, and stops the sound when paused", async () => {
+    useSpeech.getState().start(2);
+    await vi.waitFor(() => expect(context.scheduled.length).toBeGreaterThan(0));
+    useSpeech.getState().setRate(1.5);
+    expect(invoke).toHaveBeenLastCalledWith("synthesize", {
+      id: "phonon-en",
+      text: "The same was in the beginning with God.",
+      speed: 1.5,
+    });
+    await vi.waitFor(() => expect(context.scheduled.length).toBeGreaterThan(0));
+    useSpeech.getState().pause();
+    expect(context.scheduled).toHaveLength(0);
+    expect(useSpeech.getState()).toMatchObject({ status: "paused", verse: 2 });
+  });
+
+  it("lets the system's voice go on when the natural voice cannot read", async () => {
+    synthesized = () => Promise.reject("The Phonon voice needs a part that is not here.");
+    useSpeech.getState().start(1);
+    await vi.waitFor(() => expect(synth.said).toEqual(["In the beginning was the Word."]));
+    expect(useSpeech.getState()).toMatchObject({ status: "playing", verse: 1, problem: null });
+  });
+
+  it("waits at the verse and says why when there is no other voice", async () => {
+    synth.voices = [];
+    watchVoices()();
+    synthesized = () => Promise.reject("The voice is broken.");
+    useSpeech.getState().start(1);
+    await vi.waitFor(() => expect(useSpeech.getState().status).toBe("paused"));
+    expect(useSpeech.getState().problem).toBe("The voice is broken. Press play to try again.");
+  });
+
+  it("is available with no voice of the system's own once one is downloaded", () => {
+    resetNaturalVoices();
+    synth.voices = [];
+    watchVoices()();
+    expect(useSpeech.getState().available).toBe(false);
+    resetNaturalVoices([phonon]);
+    expect(useSpeech.getState().available).toBe(true);
+  });
+
+  it("keeps to the system's voice the reader picked", () => {
+    useSpeech.getState().setVoice(hazel.voiceURI);
+    useSpeech.getState().start(1);
+    expect(synth.current?.voice).toBe(hazel);
+    expect(invoke).not.toHaveBeenCalledWith("synthesize", expect.anything());
   });
 });

@@ -461,7 +461,7 @@ fn squeeze(text: &str) -> String {
 }
 
 /// Cleans up the spacing of a verse and joins neighbouring runs that are alike.
-fn tidy(nodes: Vec<Node>) -> Vec<Node> {
+pub(crate) fn tidy(nodes: Vec<Node>) -> Vec<Node> {
     let mut tidied: Vec<Node> = Vec::with_capacity(nodes.len());
     for node in nodes {
         match node {

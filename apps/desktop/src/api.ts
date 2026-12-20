@@ -1,16 +1,20 @@
-import { invoke } from "@tauri-apps/api/core";
+import { Channel, invoke } from "@tauri-apps/api/core";
 import type {
   Book,
   Chapter,
   ChapterNotes,
   Colour,
+  DownloadProgress,
   Favourite,
+  FollowedPlan,
   Mention,
   ModuleInfo,
+  NaturalVoice,
   Note,
   NoteDraft,
   PersonOrPlace,
   ReadChapter,
+  ReadingPlan,
   SearchResults,
   Synced,
   SyncStatus,
@@ -23,6 +27,31 @@ export function moduleInfo(): Promise<ModuleInfo> {
 /** Every translation the app has, in the order to offer them. */
 export function listModules(): Promise<ModuleInfo[]> {
   return invoke<ModuleInfo[]>("list_modules");
+}
+
+/**
+ * Whether Bibles can be added from a file here. They can on the desktop; on a phone or tablet
+ * a file picker is awkward, and the app does not offer it (nor has the command).
+ */
+export function canAddBibles(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const agent = navigator.userAgent;
+  if (/iPhone|iPad|iPod|Android/.test(agent)) return false;
+  // An iPad presents itself as a Mac; a Mac has no touch screen.
+  return !(/Macintosh/.test(agent) && navigator.maxTouchPoints > 1);
+}
+
+/**
+ * Imports a Bible from a file (an e-Sword `.bblx` or `.bbli`, or a SWORD module's `.zip`) into
+ * the app, and returns it. It is listed from then on, but not yet chosen.
+ */
+export function addBible(path: string): Promise<ModuleInfo> {
+  return invoke<ModuleInfo>("add_bible", { path });
+}
+
+/** Removes a Bible the reader added. The one being read cannot be removed. */
+export function removeBible(id: string): Promise<void> {
+  return invoke<void>("remove_bible", { id });
 }
 
 /** Makes another translation the one being read. */
@@ -111,7 +140,26 @@ export function favourites(): Promise<Favourite[]> {
   return invoke<Favourite[]>("favourites");
 }
 
-/** Commands reject with a plain string; anything else is turned into one. */
+/** The reading plans, made for the translation being read. */
+export function readingPlans(): Promise<ReadingPlan[]> {
+  return invoke<ReadingPlan[]>("reading_plans");
+}
+
+/** The reading plan the reader follows, if any. */
+export function followedPlan(): Promise<FollowedPlan | null> {
+  return invoke<FollowedPlan | null>("followed_plan");
+}
+
+/** Follows a plan from `start`, a local date: a new plan, or the same one moved. */
+export function startPlan(plan: string, start: string): Promise<void> {
+  return invoke<void>("start_plan", { plan, start });
+}
+
+/** Stops following the plan. The chapters read stay read. */
+export function stopPlan(): Promise<void> {
+  return invoke<void>("stop_plan");
+}
+
 /** Whether the notebook syncs, and how it stands. */
 export function syncStatus(): Promise<SyncStatus> {
   return invoke<SyncStatus>("sync_status");
@@ -135,6 +183,35 @@ export function syncNow(): Promise<Synced> {
   return invoke<Synced>("sync_now");
 }
 
+/** The natural voices on offer, and which are on this device. */
+export function naturalVoices(): Promise<NaturalVoice[]> {
+  return invoke<NaturalVoice[]>("natural_voices");
+}
+
+/** Downloads a natural voice, telling `onProgress` how far it has come. */
+export function downloadVoice(
+  id: string,
+  onProgress: (progress: DownloadProgress) => void,
+): Promise<NaturalVoice[]> {
+  const progress = new Channel<DownloadProgress>();
+  progress.onmessage = onProgress;
+  return invoke<NaturalVoice[]>("download_voice", { id, progress });
+}
+
+export function cancelVoiceDownload(id: string): Promise<void> {
+  return invoke<void>("cancel_voice_download", { id });
+}
+
+export function removeVoice(id: string): Promise<NaturalVoice[]> {
+  return invoke<NaturalVoice[]>("remove_voice", { id });
+}
+
+/** `text` read aloud by natural voice `id` at `speed`, as the bytes of a WAV file. */
+export function synthesize(id: string, text: string, speed: number): Promise<ArrayBuffer> {
+  return invoke<ArrayBuffer>("synthesize", { id, text, speed });
+}
+
+/** Commands reject with a plain string; anything else is turned into one. */
 export function errorMessage(error: unknown): string {
   if (typeof error === "string") return error;
   if (error instanceof Error) return error.message;

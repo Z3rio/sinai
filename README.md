@@ -79,6 +79,13 @@ filled in. The introductions are written for Sinai, in English for now.
 At the end of a chapter, **Mark as read** counts it. A star beside the chapter title makes the
 whole chapter a favourite; the star in the selection bar does the same for verses.
 
+**Reading plans** spread a part of the Bible over days: the whole Bible in a year, the New
+Testament in 90 days, the Gospels in 30 days, or Psalms and Proverbs in a month. Start one from
+the bottom of the home screen; its reading for the day then sits beside the way back into the
+text, one press from the next chapter. A day is done when its chapters are marked read, so
+chapters read before you started count. Fall behind and the app offers to move the plan on, so
+the next day is today's; stopping a plan keeps everything you read.
+
 ### Notes and highlights
 
 Click a verse number to pick that verse, Shift-click another to take in a range, or select
@@ -89,7 +96,7 @@ beside the text: the notes of the chapter you are reading, or all of them, newes
 filter. A study note stands on its own with a title; references in it such as `jn 3:16` become
 links. Everything saves as you type.
 
-Your notes, highlights, favourites and chapters read live in `notes.sqlite` in the app's data
+Your notes, highlights, favourites, chapters read and reading plan live in `notes.sqlite` in the app's data
 folder, apart from the Bible modules.
 
 ### Read aloud
@@ -108,7 +115,7 @@ Linux systems, the button is not shown.
 
 ### Sync
 
-Sync keeps your notes, highlights, favourites and chapters read the same on every device, through a small server of your
+Sync keeps your notes, highlights, favourites, chapters read and reading plan the same on every device, through a small server of your
 own. Everything is encrypted on your device first: the server only ever holds what it cannot
 read. There are no accounts; a **sync key** made on your first device lets the others in.
 
@@ -124,11 +131,41 @@ network requests at all.
 The sliders button at the top right sets how the text is laid out (verse by verse or in
 paragraphs), how wide it may run, the theme and the window style.
 
+### Adding a Bible
+
+On the desktop, the translation menu in the top bar has **Add a Bible…**. It takes:
+
+- an **e-Sword** Bible: a `.bblx` file (e-Sword 9 and later) or a `.bbli` file made with e-Sword's
+  tools;
+- a **SWORD** Bible module from CrossWire, as the `.zip` it is downloaded in.
+
+The Bible is turned into a module in the `modules` folder next to `notes.sqlite` (the file you
+chose is left as it was), appears in the menu at once, and is searched like the others. A Bible
+you added can be removed again from the menu.
+
+What comes across: the text, the words the translators added (italics), the words of Jesus,
+Strong's numbers, paragraphs, and an e-Sword 11 file's footnotes and headings. Book names are
+English, as e-Sword files carry none. e-Sword's own Bibles are locked (encrypted) so that other
+programs cannot read them; such a file is refused with a message saying so. Of SWORD modules,
+those stored as `zText` in OSIS can be read so far. On the iPhone a file picker is awkward, so
+there is no **Add a Bible…** there.
+
+The `bible` command does the same, for building modules by hand:
+
+```sh
+bible build-module --esword kjv+.bblx --out kjvplus.sqlite --license "Public Domain"
+```
+
+The id, name, abbreviation and language come from the file unless given (`--id`, `--name`,
+`--abbreviation`, `--language`); `--book-names` takes a file of `CODE<tab>Name` lines.
+`--sword <folder>` takes an unpacked SWORD module and `--usfm <folder>` a folder of USFM files;
+those need every flag.
+
 ## How it is put together
 
 ```
 crates/core     Rust. Module files, the content model, the canon. Knows nothing about any UI.
-crates/import   Rust. Turns Bible texts in other formats (USFM so far) into module files.
+crates/import   Rust. Turns Bible texts in other formats (USFM, SWORD, e-Sword) into modules.
 crates/cli      Rust. The `bible` command: build, inspect and search modules.
 apps/desktop    The desktop app: Tauri 2 shell (Rust) and a React + TypeScript interface.
 apps/sync       The sync server: stores sealed notes it cannot read. Runs on Vercel.
@@ -154,8 +191,9 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
    put on the phone from Windows; the App Store and the Mac come later). How:
    [docs/apple.md](docs/apple.md).
 7. **Parallel translations**, a **module catalogue and importers** (including e-Sword Bibles).
-   Done so far: a second bundled translation, Swedish 1917, a switcher in the top bar, and an
-   importer for CrossWire's SWORD Bible modules.
+   Done so far: a second bundled translation, Swedish 1917, a switcher in the top bar,
+   importers for CrossWire's SWORD Bible modules and for e-Sword Bibles, and adding a Bible
+   from a file in the app.
 8. **Workspace** on the computer: panes in a grid you arrange and resize freely, with tabs, so
    two translations, notes, search and later the study tools sit side by side, as in e-Sword. The
    text width set by dragging its margins, as on a ruler. A phone keeps one pane at a time.

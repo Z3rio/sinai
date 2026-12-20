@@ -925,6 +925,73 @@ button.note-place:hover {
   background: var(--accent-soft);
 }
 
+/* A Bible the reader added has a remove button at the right end of its row, shown on hover. It
+   asks once more ("Remove?") before it removes. */
+.translation-item {
+  position: relative;
+}
+
+.translation-remove {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  height: 24px;
+  padding: 0 6px;
+  font-size: 12px;
+  color: var(--faint);
+  background: var(--raised);
+  border-radius: 6px;
+  opacity: 0;
+  translate: 0 -50%;
+  transition:
+    opacity 120ms,
+    color 120ms;
+}
+
+.translation-remove:hover,
+.translation-remove:focus-visible,
+.translation-remove[data-asking="true"] {
+  color: var(--ink);
+  opacity: 1;
+}
+
+.translation-item:hover .translation-remove {
+  opacity: 1;
+}
+
+.translation-rule {
+  height: 1px;
+  margin: 4px -6px;
+  background: var(--line);
+}
+
+.translation-add {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 34px;
+  padding: 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: left;
+  border-radius: 8px;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+
+.translation-add:disabled {
+  cursor: progress;
+}
+
+.translation-add:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--hover);
+}
+
 .kbd {
   display: inline-grid;
   place-items: center;

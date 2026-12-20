@@ -1,6 +1,6 @@
 // Mirrors of the types `bible-core` sends over the Tauri bridge. Keep in step with
 // crates/core/src/module/mod.rs, crates/core/src/content.rs, crates/core/src/canon.rs,
-// crates/core/src/search.rs and crates/core/src/notes.rs.
+// crates/core/src/search.rs, crates/core/src/notes.rs and crates/core/src/plans.rs.
 
 export interface ModuleInfo {
   id: string;
@@ -9,6 +9,11 @@ export interface ModuleInfo {
   language: string;
   license: string;
   source: string | null;
+  /**
+   * The reader added it from a file, so it can be removed. Set by `list_modules` only
+   * (apps/desktop/src-tauri/src/lib.rs).
+   */
+  added?: boolean;
 }
 
 export type BookGroup = "old_testament" | "new_testament" | "deuterocanon";
@@ -154,6 +159,26 @@ export interface Favourite {
   added: number;
 }
 
+/** A chapter to read on some day of a reading plan. */
+export interface PlanChapter {
+  book: string;
+  chapter: number;
+}
+
+/** A reading plan made for the translation being read: the chapters of each day. */
+export interface ReadingPlan {
+  id: string;
+  days: PlanChapter[][];
+}
+
+/** The reading plan the reader follows. */
+export interface FollowedPlan {
+  plan: string;
+  /** Its first day, as a local date such as `2026-12-20`. */
+  start: string;
+  updated: number;
+}
+
 /** Whether the notebook syncs, and how it stands. */
 export interface SyncStatus {
   /** The sync server's address, or null when sync is off. */
@@ -175,6 +200,28 @@ export interface SyncReport {
 export interface Synced {
   report: SyncReport;
   status: SyncStatus;
+}
+
+/** A natural voice the reader can download, and how it stands on this device. */
+export interface NaturalVoice {
+  id: string;
+  /** The language it reads, as modules name theirs (`en`, `sv`). */
+  language: string;
+  /** The voice's own name. */
+  name: string;
+  /** What the download weighs, in bytes. */
+  size: number;
+  /** Downloaded and checked. */
+  installed: boolean;
+  /** This build of the app can speak with it. A voice that is not usable is not offered. */
+  usable: boolean;
+  downloading: boolean;
+}
+
+/** How far a download has come, in bytes. */
+export interface DownloadProgress {
+  received: number;
+  total: number;
 }
 
 /** Whether one of the people and places is a person or a place. */

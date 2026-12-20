@@ -1,13 +1,14 @@
-//! The reader's own writing and marks: notes, highlights, favourites and chapters read.
+//! The reader's own writing and marks: notes, highlights, favourites, chapters read and the
+//! reading plan they follow.
 //!
 //! They live in a file of their own, a [`Notebook`], kept apart from the modules: a module is a
 //! translation anyone can have, a notebook belongs to one person. A notebook is an `SQLite` file
-//! with `application_id` `0x5349_4E4E` (`SINN`) and `user_version` 2. A notebook of version 1
-//! (without marks) is brought up to date when it is opened.
+//! with `application_id` `0x5349_4E4E` (`SINN`) and `user_version` 3. A notebook of version 1
+//! (without marks) or 2 (without a plan) is brought up to date when it is opened.
 //!
 //! # Ready for sync
 //!
-//! Nothing is ever deleted outright. A removed note, highlight or mark stays behind as a marker with
+//! Nothing is ever deleted outright. A removed note, highlight, mark or plan stays behind as a marker with
 //! its content cleared, so another device can learn that it is gone. Every change also marks
 //! the row as not yet sent (`dirty`) and records when it was made, and each notebook has a
 //! random device id. [`crate::sync`] builds on all of that.
@@ -23,7 +24,7 @@ use serde::{Deserialize, Serialize};
 use crate::{Error, Result};
 
 const APPLICATION_ID: i32 = 0x5349_4E4E;
-const VERSION: i32 = 2;
+const VERSION: i32 = 3;
 
 const SCHEMA: &str = "
 CREATE TABLE meta (
@@ -72,6 +73,18 @@ CREATE TABLE marks (
     dirty   INTEGER NOT NULL DEFAULT 1,
     PRIMARY KEY (kind, book, chapter, verse)
 ) WITHOUT ROWID;
+";
+
+/// The reading plan the reader follows: one row, kept with `plan` and `start` cleared once the
+/// plan is stopped. `start` is the plan's first day as a local date, `2026-12-20`.
+const PLAN: &str = "
+CREATE TABLE plan (
+    slot    INTEGER PRIMARY KEY CHECK (slot = 1),
+    plan    TEXT,
+    start   TEXT,
+    updated INTEGER NOT NULL,
+    dirty   INTEGER NOT NULL DEFAULT 1
+);
 ";
 
 const FAVOURITE: &str = "favourite";
@@ -206,6 +219,17 @@ pub struct ChapterMarks {
     pub favourite_verses: Vec<u16>,
 }
 
+/// The reading plan the reader follows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FollowedPlan {
+    /// The plan's id, from [`crate::plans::PLANS`], or from a newer version of the app.
+    pub plan: String,
+    /// Its first day, as a local date such as `2026-12-20`.
+    pub start: String,
+    /// When it was started or last moved, in milliseconds since the Unix epoch.
+    pub updated: i64,
+}
+
 /// The reader's notes, highlights and marks, in one file.
 pub struct Notebook {
     conn: Connection,
@@ -240,6 +264,7 @@ impl Notebook {
                 "BEGIN;
                  {SCHEMA}
                  {MARKS}
+                 {PLAN}
                  PRAGMA application_id = {APPLICATION_ID};
                  PRAGMA user_version = {VERSION};
                  COMMIT;"
@@ -250,12 +275,15 @@ impl Notebook {
             )?;
         } else if application_id != APPLICATION_ID {
             return Err(Error::NotANotebook);
-        } else if version == 1 {
-            // Marks came with version 2. Another device may already have synced some, which
-            // this one skipped as a kind of record it did not know: so pull everything again.
+        } else if version == 1 || version == 2 {
+            // Marks came with version 2 and the plan with version 3. Another device may already
+            // have synced some, which this one skipped as a kind of record it did not know: so
+            // pull everything again.
+            let marks = if version == 1 { MARKS } else { "" };
             conn.execute_batch(&format!(
                 "BEGIN;
-                 {MARKS}
+                 {marks}
+                 {PLAN}
                  DELETE FROM meta WHERE key = 'sync.cursor';
                  PRAGMA user_version = {VERSION};
                  COMMIT;"
@@ -529,6 +557,50 @@ impl Notebook {
         Ok(marks)
     }
 
+    /// The reading plan the reader follows, if any.
+    pub fn plan(&self) -> Result<Option<FollowedPlan>> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT plan, start, updated FROM plan
+                 WHERE slot = 1 AND plan IS NOT NULL AND start IS NOT NULL",
+                [],
+                |row| {
+                    Ok(FollowedPlan {
+                        plan: row.get(0)?,
+                        start: row.get(1)?,
+                        updated: row.get(2)?,
+                    })
+                },
+            )
+            .optional()?)
+    }
+
+    /// Follows a reading plan from its first day, `start`, a local date such as `2026-12-20`.
+    /// Following another plan takes the place of the one before; starting the same plan again
+    /// moves its first day.
+    pub fn start_plan(&mut self, plan: &str, start: &str, now: i64) -> Result<()> {
+        if !is_date(start) {
+            return Err(Error::NotADate(start.to_owned()));
+        }
+        self.write_plan(Some(plan), Some(start), now)
+    }
+
+    /// Stops following the reading plan. The chapters read stay read.
+    pub fn stop_plan(&mut self, now: i64) -> Result<()> {
+        self.write_plan(None, None, now)
+    }
+
+    fn write_plan(&mut self, plan: Option<&str>, start: Option<&str>, now: i64) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO plan (slot, plan, start, updated, dirty) VALUES (1, ?1, ?2, ?3, 1)
+             ON CONFLICT (slot) DO UPDATE SET plan = excluded.plan, start = excluded.start,
+                 updated = excluded.updated, dirty = 1",
+            params![plan, start, now],
+        )?;
+        Ok(())
+    }
+
     fn set_marks(
         &mut self,
         kind: &str,
@@ -578,6 +650,18 @@ fn note_from_row(row: &Row<'_>) -> rusqlite::Result<Note> {
         created: row.get(8)?,
         updated: row.get(9)?,
     })
+}
+
+/// Whether `text` is a date written as `2026-12-20`.
+fn is_date(text: &str) -> bool {
+    let parts: Vec<&str> = text.split('-').collect();
+    let number = |part: &str, digits: usize, low: u32, high: u32| {
+        part.len() == digits
+            && part.bytes().all(|byte| byte.is_ascii_digit())
+            && part.parse::<u32>().is_ok_and(|n| (low..=high).contains(&n))
+    };
+    matches!(parts.as_slice(), [year, month, day]
+        if number(year, 4, 1, 9999) && number(month, 2, 1, 12) && number(day, 2, 1, 31))
 }
 
 /// 128 random bits, written as 32 hexadecimal digits.
@@ -670,6 +754,93 @@ mod tests {
         drop(notebook);
         // Opening it again finds it up to date.
         assert!(Notebook::open(&path).is_ok());
+    }
+
+    #[test]
+    fn a_notebook_of_version_two_gains_a_plan_and_keeps_its_marks() {
+        let dir = TempDir::new().unwrap();
+        let path = dir.path().join("notes.sqlite");
+        {
+            let conn = Connection::open(&path).unwrap();
+            conn.execute_batch(&format!(
+                "{SCHEMA}
+                 {MARKS}
+                 PRAGMA application_id = {APPLICATION_ID};
+                 PRAGMA user_version = 2;
+                 INSERT INTO meta (key, value) VALUES ('device', 'old'), ('sync.cursor', '9.x');
+                 INSERT INTO marks (kind, book, chapter, verse, marked, updated)
+                     VALUES ('read', 'JHN', 3, 0, 1, 4);"
+            ))
+            .unwrap();
+        }
+        let mut notebook = Notebook::open(&path).unwrap();
+        assert!(notebook.chapter_marks("JHN", 3).unwrap().read);
+        assert_eq!(notebook.plan().unwrap(), None);
+        notebook.start_plan("gospels-30", "2026-12-20", 5).unwrap();
+        assert_eq!(notebook.plan().unwrap().unwrap().plan, "gospels-30");
+        let version: i32 = notebook
+            .conn
+            .pragma_query_value(None, "user_version", |row| row.get(0))
+            .unwrap();
+        assert_eq!(version, VERSION);
+        // Plan records another device sent may have been skipped: everything is pulled again.
+        let cursor: Option<String> = notebook
+            .conn
+            .query_row(
+                "SELECT value FROM meta WHERE key = 'sync.cursor'",
+                [],
+                |row| row.get(0),
+            )
+            .optional()
+            .unwrap();
+        assert_eq!(cursor, None);
+        drop(notebook);
+        assert!(Notebook::open(&path).is_ok());
+    }
+
+    #[test]
+    fn a_plan_is_started_moved_changed_and_stopped() {
+        let mut notebook = Notebook::in_memory().unwrap();
+        assert_eq!(notebook.plan().unwrap(), None);
+
+        notebook
+            .start_plan("new-testament-90", "2026-12-01", 1)
+            .unwrap();
+        notebook
+            .start_plan("new-testament-90", "2026-12-04", 2)
+            .unwrap();
+        assert_eq!(
+            notebook.plan().unwrap(),
+            Some(FollowedPlan {
+                plan: "new-testament-90".into(),
+                start: "2026-12-04".into(),
+                updated: 2,
+            })
+        );
+        notebook.start_plan("gospels-30", "2026-12-20", 3).unwrap();
+        assert_eq!(notebook.plan().unwrap().unwrap().plan, "gospels-30");
+
+        notebook.set_read("MAT", 1, true, 4).unwrap();
+        notebook.stop_plan(5).unwrap();
+        assert_eq!(notebook.plan().unwrap(), None);
+        // The chapters read stay read.
+        assert_eq!(notebook.read_chapters().unwrap().len(), 1);
+        // The row stays, without its plan, to tell other devices it was stopped.
+        let (plan, updated, dirty): (Option<String>, i64, bool) = notebook
+            .conn
+            .query_row("SELECT plan, updated, dirty FROM plan", [], |row| {
+                Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+            })
+            .unwrap();
+        assert_eq!((plan, updated, dirty), (None, 5, true));
+
+        for wrong in ["20 December", "2026-13-01", "2026-12-1", "26-12-01", ""] {
+            assert!(matches!(
+                notebook.start_plan("gospels-30", wrong, 6),
+                Err(Error::NotADate(_))
+            ));
+        }
+        assert_eq!(notebook.plan().unwrap(), None);
     }
 
     #[test]

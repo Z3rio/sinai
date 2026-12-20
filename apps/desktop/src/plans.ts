@@ -1,0 +1,154 @@
+import { useEffect, useState } from "react";
+import * as api from "./api";
+import type { PlanChapter, ReadChapter, ReadingPlan } from "./types";
+
+/**
+ * The plans the app offers, as the reader sees them. Which chapters each day holds comes from
+ * the core (crates/core/src/plans.rs), made for the translation being read; the ids match.
+ */
+export interface PlanInfo {
+  id: string;
+  name: string;
+  /** What it reads, in a few words. */
+  covers: string;
+}
+
+export const PLAN_INFO: readonly PlanInfo[] = [
+  { id: "bible-year", name: "The Bible in a year", covers: "All 66 books, Genesis to Revelation" },
+  {
+    id: "new-testament-90",
+    name: "The New Testament in 90 days",
+    covers: "Matthew to Revelation",
+  },
+  { id: "gospels-30", name: "The Gospels in 30 days", covers: "Matthew, Mark, Luke and John" },
+  {
+    id: "psalms-proverbs-31",
+    name: "Psalms and Proverbs in a month",
+    covers: "A few psalms and a chapter of Proverbs a day",
+  },
+];
+
+export function planInfo(id: string): PlanInfo | undefined {
+  return PLAN_INFO.find((info) => info.id === id);
+}
+
+const DAY = 86_400_000;
+
+/** Whole days from one local date to another, both written as `2026-12-20`. */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00Z`) - Date.parse(`${from}T00:00Z`)) / DAY);
+}
+
+/** The local date `days` days after `date` (before it, when negative). */
+export function addDays(date: string, days: number): string {
+  const moment = new Date(`${date}T00:00Z`);
+  moment.setUTCDate(moment.getUTCDate() + days);
+  return moment.toISOString().slice(0, 10);
+}
+
+/** A chapter of the day to read, and whether it is read. */
+export interface PlanItem extends PlanChapter {
+  read: boolean;
+}
+
+/**
+ * Where the reader stands in a plan. Nothing of it is stored: a day is done when every one of
+ * its chapters is marked read, whenever that was, so chapters read before the plan began count.
+ */
+export interface Standing {
+  /** The first day not yet read, from 0; the plan's length once every day is read. */
+  next: number;
+  /** The day the calendar has reached, from 0: today's reading if the reader keeps to it. */
+  today: number;
+  /** The chapters of the next day. */
+  reading: PlanItem[];
+  /** Days whose chapters are all read. */
+  done: number;
+  /** Today's reading is read, and the next day is still to come. */
+  todayDone: boolean;
+  /** Days read beyond today's. */
+  ahead: number;
+  /**
+   * The next day is one the calendar has passed. The app never counts how far: it offers to
+   * move the plan instead, so the next day becomes today's.
+   */
+  behind: boolean;
+  finished: boolean;
+}
+
+export function standingOf(
+  plan: ReadingPlan,
+  start: string,
+  today: string,
+  read: readonly Pick<ReadChapter, "book" | "chapter">[],
+): Standing {
+  const readHere = new Set(read.map((entry) => `${entry.book} ${entry.chapter}`));
+  const isRead = (chapter: PlanChapter) => readHere.has(`${chapter.book} ${chapter.chapter}`);
+  const dayDone = plan.days.map((day) => day.every(isRead));
+  const found = dayDone.indexOf(false);
+  const next = found === -1 ? plan.days.length : found;
+  const calendar = Math.max(0, daysBetween(start, today));
+  const finished = next === plan.days.length;
+  return {
+    next,
+    today: calendar,
+    reading: (plan.days[next] ?? []).map((chapter) => ({ ...chapter, read: isRead(chapter) })),
+    done: dayDone.filter(Boolean).length,
+    todayDone: !finished && next > calendar,
+    ahead: finished ? 0 : Math.max(0, next - calendar - 1),
+    behind: !finished && next < calendar,
+    finished,
+  };
+}
+
+/** The start that makes the next day of a plan today's reading. */
+export function startForToday(standing: Pick<Standing, "next">, today: string): string {
+  return addDays(today, -standing.next);
+}
+
+/** A day's chapters grouped by book, in order, for showing as "Psalms 1–5, Proverbs 1". */
+export function byBook<T extends PlanChapter>(
+  chapters: readonly T[],
+): { book: string; chapters: T[] }[] {
+  const groups: { book: string; chapters: T[] }[] = [];
+  for (const chapter of chapters) {
+    const last = groups.at(-1);
+    if (last?.book === chapter.book) last.chapters.push(chapter);
+    else groups.push({ book: chapter.book, chapters: [chapter] });
+  }
+  return groups;
+}
+
+const made = new Map<string, Promise<ReadingPlan[]>>();
+
+/** Forgets the plans made so far, as when the translations change. For tests. */
+export function forgetPlans() {
+  made.clear();
+}
+
+/**
+ * The plans made for a translation, once it is the one being read. Made once per translation
+ * and kept: they only change with the text.
+ */
+export function usePlans(translation: string): ReadingPlan[] | null {
+  const [plans, setPlans] = useState<{ translation: string; plans: ReadingPlan[] } | null>(null);
+  useEffect(() => {
+    let live = true;
+    let making = made.get(translation);
+    if (making === undefined) {
+      making = api.readingPlans();
+      made.set(translation, making);
+      making.catch(() => made.delete(translation));
+    }
+    making.then(
+      (found) => {
+        if (live) setPlans({ translation, plans: found });
+      },
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [translation]);
+  return plans?.translation === translation ? plans.plans : null;
+}
