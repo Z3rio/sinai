@@ -86,6 +86,8 @@ export function App() {
   return (
     <div
       className="shell"
+      // The window moves by the heads and, in Inset, by the ground around the page.
+      data-tauri-drag-region
       data-sidebar={sidebarOpen ? "open" : "closed"}
       data-view={sidebarView}
       data-notes={notesOpen ? "open" : "closed"}

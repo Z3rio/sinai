@@ -12,12 +12,24 @@ export interface Selection {
 }
 
 /** The verse a piece of the page belongs to, if it is a verse of the text in `page`. */
-function verseAt(node: Node | null, page: HTMLElement): number | null {
+export function verseAt(node: Node | null, page: HTMLElement): number | null {
   const element = node instanceof Element ? node : (node?.parentElement ?? null);
   const holder = element?.closest("[data-v]");
   if (holder == null || !page.contains(holder)) return null;
   const verse = Number(holder.getAttribute("data-v"));
   return verse > 0 ? verse : null;
+}
+
+/** Every verse selection being kept, so one can be let go of from elsewhere. */
+const letGo = new Set<() => void>();
+
+/**
+ * Lets go of the verses selected, by number or by text, from outside the reader: the right-click
+ * menu does this once it has acted on them, as the selection bar does.
+ */
+export function clearVerseSelection(): void {
+  window.getSelection()?.removeAllRanges();
+  for (const clear of letGo) clear();
 }
 
 /**
@@ -31,6 +43,14 @@ export function useVerseSelection(page: RefObject<HTMLElement | null>, place: st
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new chapter starts unselected
   useEffect(() => setSelection(null), [place]);
+
+  useEffect(() => {
+    const clear = () => setSelection(null);
+    letGo.add(clear);
+    return () => {
+      letGo.delete(clear);
+    };
+  }, []);
 
   useEffect(() => {
     const onChange = () => {
@@ -129,6 +149,10 @@ export function useVerseSelection(page: RefObject<HTMLElement | null>, place: st
     measure,
   };
 }
+
+/** `16`, or `16–18` for a range. */
+export const verseLabel = (from: number, to: number) =>
+  from === to ? `${from}` : `${from}\u2013${to}`;
 
 /** Verses as text to paste elsewhere: the reference, then each verse with its number. */
 export function versesAsText(

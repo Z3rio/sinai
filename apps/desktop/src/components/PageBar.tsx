@@ -16,7 +16,7 @@ export function PageBar({ info, children }: { info: ModuleInfo; children: ReactN
     state.library.status === "ready" ? state.library.modules : NO_MODULES,
   );
   return (
-    <header className="topbar">
+    <header className="topbar" data-tauri-drag-region>
       <button
         type="button"
         className="icon-button"

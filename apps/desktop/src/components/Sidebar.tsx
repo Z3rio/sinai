@@ -23,7 +23,7 @@ export function Sidebar({ books }: { books: readonly Book[] }) {
 
   return (
     <aside className="sidebar" inert={!open}>
-      <div className="sidebar-head">
+      <div className="sidebar-head" data-tauri-drag-region>
         <button
           type="button"
           onClick={() => setPaletteOpen(true)}

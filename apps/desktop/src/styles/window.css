@@ -1,0 +1,248 @@
+/*
+ * The window's own title bar and right-click menu. Plain CSS on the app's tokens (app.css),
+ * loaded after it.
+ */
+
+/* ---------- Title bar of our own (Windows and Linux) ---------- */
+
+/*
+ * On Windows and Linux the window has no system frame (`data-frame="own"`, set in main.tsx):
+ * minimise, maximise and close sit in the top right corner, on the line of the top bar. In Edge
+ * that is the window's corner; in Inset it is the page's corner, 9px in. The heads of the
+ * sidebar, the top bar and the notes are what the window is dragged by.
+ */
+:root[data-frame="own"] {
+  --caption-width: 138px;
+  --caption-top: 0px;
+  --caption-right: 0px;
+}
+
+:root[data-frame="own"][data-look="inset"] {
+  --caption-top: 9px;
+  --caption-right: 9px;
+}
+
+.window-controls {
+  position: fixed;
+  top: var(--caption-top);
+  right: var(--caption-right);
+  z-index: 40;
+  display: flex;
+  height: 44px;
+}
+
+.caption-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 100%;
+  color: var(--muted);
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+
+.caption-button svg {
+  width: 10px;
+  height: 10px;
+  overflow: visible;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1;
+}
+
+.caption-button:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+.caption-button:active {
+  background: var(--active);
+}
+
+/* Windows' own close red: the one colour here that is the system's, not the section's. */
+.caption-close:hover {
+  color: white;
+  background: #c42b1c;
+}
+
+.caption-close:active {
+  color: white;
+  background: #c94f41;
+}
+
+/* In the background the controls step back, as the system's do. */
+.window-controls[data-focused="false"] .caption-button:not(:hover) {
+  color: color-mix(in oklch, var(--faint) 70%, transparent);
+}
+
+/* In Inset the close button follows the page's rounded corner... */
+:root[data-look="inset"] .caption-close {
+  border-top-right-radius: 11px;
+}
+
+/* ...and the buttons reach up to the window's edge, so a flick to the corner still closes. */
+:root[data-look="inset"] .caption-button::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--caption-top)) 0 auto;
+  height: var(--caption-top);
+}
+
+:root[data-look="inset"] .caption-close::after {
+  inset: calc(-1 * var(--caption-top)) calc(-1 * var(--caption-right)) 0 0;
+  height: auto;
+}
+
+/* The top bar's own buttons stay clear of the controls while it reaches the window's edge. */
+:root[data-frame="own"] .topbar {
+  transition:
+    border-color 200ms,
+    padding-right var(--slide) var(--ease-out);
+}
+
+:root[data-frame="own"] .shell[data-notes="closed"] .topbar {
+  padding-right: calc(var(--caption-width) + 6px);
+}
+
+/*
+ * With the notes open the controls sit over the notes instead, which have no room for them
+ * beside their own head: the head steps down a line, and the line above it is title bar.
+ */
+:root[data-frame="own"] .notes-head {
+  height: 88px;
+  padding-top: 44px;
+}
+
+/* Inset's gap above the heads is part of them, so it drags the window too. */
+:root[data-frame="own"][data-look="inset"] .notes-head {
+  height: 97px;
+  margin-top: 0;
+  padding-top: 53px;
+}
+
+:root[data-frame="own"][data-look="inset"] .sidebar-head {
+  height: 53px;
+  margin-top: 0;
+  padding-top: 9px;
+}
+
+/* ---------- Right-click menu ---------- */
+
+.context-menu {
+  position: fixed;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  min-width: 212px;
+  max-width: 320px;
+  padding: 5px;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  box-shadow: var(--shadow-pop);
+  outline: none;
+  animation: menu-in 140ms var(--ease-out) both;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.menu-item {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  align-items: center;
+  height: 30px;
+  padding: 0 10px 0 9px;
+  text-align: left;
+  white-space: nowrap;
+  border-radius: 7px;
+  outline: none;
+}
+
+.menu-item svg {
+  flex: none;
+  color: var(--muted);
+}
+
+/* One row is active at a time, whether the pointer or the arrow keys put it there. */
+.menu-item[data-active] {
+  background: var(--accent-soft);
+}
+
+.menu-item[data-active] svg {
+  color: var(--accent);
+}
+
+.menu-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menu-hint {
+  margin-left: auto;
+  padding-left: 24px;
+  font-size: 12px;
+  color: var(--faint);
+  font-feature-settings: "tnum";
+}
+
+.menu-line {
+  flex: none;
+  height: 1px;
+  margin: 5px -5px;
+  background: var(--line);
+  border: 0;
+}
+
+.menu-colours {
+  display: flex;
+  flex: none;
+  gap: 9px;
+  align-items: center;
+  height: 34px;
+  padding: 0 9px;
+}
+
+.menu-colours .swatch {
+  outline: none;
+}
+
+.menu-colours .swatch[aria-checked="true"] {
+  box-shadow:
+    0 0 0 2px var(--raised),
+    0 0 0 3.5px var(--swatch);
+}
+
+.menu-colours .swatch[data-active] {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.menu-colours .swatch[aria-checked="true"][data-active] {
+  outline-offset: 5px;
+}
+
+/* While the menu is open it speaks for the selection; the bar over it waits. */
+:root[data-menu] .selection-bar {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .context-menu {
+    animation: none;
+  }
+}

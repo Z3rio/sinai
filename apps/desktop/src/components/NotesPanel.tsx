@@ -101,7 +101,7 @@ export function NotesPanel({ books }: { books: readonly Book[] }) {
 
   return (
     <aside className="notes-panel" aria-label="Notes" inert={!open}>
-      <div className="notes-head">
+      <div className="notes-head" data-tauri-drag-region>
         <fieldset className="m-0 flex min-w-0 flex-1 rounded-lg border-0 bg-hover p-0.5">
           <legend className="sr-only">Which notes</legend>
           {(
