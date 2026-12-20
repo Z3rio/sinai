@@ -190,9 +190,23 @@ impl Library {
     }
 
     fn module(&self) -> Result<MutexGuard<'_, Module>, String> {
+        self.module_or_active(None)
+    }
+
+    /// The module with this id, or with none the one being read. A pane of the workspace can
+    /// show another translation than the one being read.
+    fn module_or_active(&self, id: Option<&str>) -> Result<MutexGuard<'_, Module>, String> {
+        let open = match id {
+            None => self.active()?,
+            Some(id) => self
+                .shelf()?
+                .modules
+                .iter()
+                .find(|open| open.info.id == id)
+                .ok_or_else(|| format!("There is no module {id}."))?,
+        };
         // A poisoned lock only means an earlier command panicked; the connection is still usable.
-        Ok(self
-            .active()?
+        Ok(open
             .module
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner))
@@ -485,19 +499,28 @@ mod commands {
         Ok(library.active()?.info.clone())
     }
 
+    /// The books of a translation: `module`, or the one being read.
     #[tauri::command]
-    pub fn list_books(library: State<'_, Library>) -> Result<Vec<Book>, String> {
-        library.module()?.books().map_err(|error| error.to_string())
+    pub fn list_books(
+        library: State<'_, Library>,
+        module: Option<&str>,
+    ) -> Result<Vec<Book>, String> {
+        library
+            .module_or_active(module)?
+            .books()
+            .map_err(|error| error.to_string())
     }
 
+    /// A chapter of a translation: `module`, or the one being read.
     #[tauri::command]
     pub fn get_chapter(
         library: State<'_, Library>,
         book: &str,
         chapter: u16,
+        module: Option<&str>,
     ) -> Result<Chapter, String> {
         library
-            .module()?
+            .module_or_active(module)?
             .chapter(book, chapter)
             .map_err(|error| error.to_string())
     }
@@ -681,6 +704,19 @@ mod tests {
         library.choose("swe1917").unwrap();
         assert_eq!(library.active().unwrap().info.language, "sv");
         assert!(library.choose("nothing").is_err());
+        assert_eq!(library.active().unwrap().info.id, "swe1917");
+
+        // Another translation can be read without making it the one being read.
+        let books = library
+            .module_or_active(Some("kjv"))
+            .unwrap()
+            .books()
+            .unwrap();
+        assert_eq!(
+            books.first().map(|book| book.name.as_str()),
+            Some("Genesis")
+        );
+        assert!(library.module_or_active(Some("nothing")).is_err());
         assert_eq!(library.active().unwrap().info.id, "swe1917");
     }
 }
