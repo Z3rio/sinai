@@ -1,10 +1,12 @@
 //! Command-line tool for building and inspecting module files.
 
 use std::path::PathBuf;
+use std::time::Instant;
 
 use anyhow::{Context, Result};
 use bible_core::content::plain_text;
 use bible_core::module::{Module, ModuleInfo};
+use bible_core::search::SearchIndex;
 use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
@@ -56,6 +58,16 @@ enum Command {
         book: String,
         /// Chapter number.
         chapter: u16,
+    },
+    /// Search a module's text, and say how long it took.
+    Search {
+        /// The module file.
+        module: PathBuf,
+        /// What to look for: words, `word*` for the start of a word, "a phrase" in quotes.
+        query: String,
+        /// How many of the verses found to print.
+        #[arg(long, default_value_t = 10)]
+        limit: usize,
     },
 }
 
@@ -119,6 +131,40 @@ fn main() -> Result<()> {
             let opened = open(&module)?;
             for verse in opened.chapter(&book.to_ascii_uppercase(), chapter)?.verses {
                 println!("{:>3} {}", verse.number, plain_text(&verse.nodes));
+            }
+        }
+        Command::Search {
+            module,
+            query,
+            limit,
+        } => {
+            let opened = open(&module)?;
+            let started = Instant::now();
+            let index = SearchIndex::build(&opened)?;
+            let built = started.elapsed();
+            let started = Instant::now();
+            let results = index.search(&opened, &query, 0, limit)?;
+            let searched = started.elapsed();
+            println!(
+                "{} verses in {} books. Indexed in {} ms, searched in {:.2} ms.",
+                results.total,
+                results.books.len(),
+                built.as_millis(),
+                searched.as_secs_f64() * 1000.0
+            );
+            for found in results.verses {
+                let text: String = found
+                    .segments
+                    .iter()
+                    .map(|segment| {
+                        if segment.hit {
+                            format!("[{}]", segment.text)
+                        } else {
+                            segment.text.clone()
+                        }
+                    })
+                    .collect();
+                println!("{} {}:{}  {text}", found.book, found.chapter, found.verse);
             }
         }
     }

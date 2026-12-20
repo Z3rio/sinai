@@ -16,16 +16,20 @@
 //! ]
 //! ```
 
-use serde::{Deserialize, Serialize};
+use std::fmt;
+
+use serde::de::{self, MapAccess, Visitor};
+use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::Result;
 use crate::content::{Break, BreakKind, Heading, HeadingKind, Mark, Node, Note, Text};
 
 /// One node as it is written to disk.
 ///
-/// The order matters when reading: a heading and an annotated run both have a `t`, so the
-/// heading, which also needs an `h`, has to be tried first.
-#[derive(Serialize, Deserialize)]
+/// Reading is written by hand: a module holds hundreds of thousands of nodes, and trying each
+/// kind of node in turn, as serde's untagged enums do, made reading the whole Bible several
+/// times slower than looking at the keys once.
+#[derive(Serialize)]
 #[serde(untagged)]
 enum Stored {
     Plain(String),
@@ -48,6 +52,80 @@ enum Stored {
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         m: Vec<Mark>,
     },
+}
+
+/// The keys a stored node may have.
+#[derive(Deserialize)]
+#[serde(field_identifier, rename_all = "lowercase")]
+enum Key {
+    B,
+    L,
+    H,
+    T,
+    N,
+    S,
+    M,
+}
+
+impl<'de> Deserialize<'de> for Stored {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> std::result::Result<Self, D::Error> {
+        deserializer.deserialize_any(StoredVisitor)
+    }
+}
+
+struct StoredVisitor;
+
+impl<'de> Visitor<'de> for StoredVisitor {
+    type Value = Stored;
+
+    fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("a string, or an object with one of the keys b, h, n or t")
+    }
+
+    fn visit_str<E: de::Error>(self, text: &str) -> std::result::Result<Stored, E> {
+        Ok(Stored::Plain(text.to_owned()))
+    }
+
+    fn visit_string<E: de::Error>(self, text: String) -> std::result::Result<Stored, E> {
+        Ok(Stored::Plain(text))
+    }
+
+    fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> std::result::Result<Stored, A::Error> {
+        let mut kind = None;
+        let mut level = None;
+        let mut heading = None;
+        let mut text = None;
+        let mut note = None;
+        let mut strong: Option<Vec<String>> = None;
+        let mut marks: Option<Vec<Mark>> = None;
+        while let Some(key) = map.next_key()? {
+            match key {
+                Key::B => kind = Some(map.next_value()?),
+                Key::L => level = Some(map.next_value()?),
+                Key::H => heading = Some(map.next_value()?),
+                Key::T => text = Some(map.next_value()?),
+                Key::N => note = Some(map.next_value()?),
+                Key::S => strong = Some(map.next_value()?),
+                Key::M => marks = Some(map.next_value()?),
+            }
+        }
+        let annotated = strong.is_some() || marks.is_some();
+        match (kind, heading, note, text) {
+            (Some(b), None, None, None) if !annotated => Ok(Stored::Break { b, l: level }),
+            (None, Some(h), None, Some(t)) if !annotated && level.is_none() => {
+                Ok(Stored::Heading { h, t })
+            }
+            (None, None, Some(n), None) if !annotated && level.is_none() => Ok(Stored::Note { n }),
+            (None, None, None, Some(t)) if level.is_none() => Ok(Stored::Run {
+                t,
+                s: strong.unwrap_or_default(),
+                m: marks.unwrap_or_default(),
+            }),
+            _ => Err(de::Error::custom(
+                "a stored node has a mixture of keys that belong to different kinds of node",
+            )),
+        }
+    }
 }
 
 impl From<&Node> for Stored {
@@ -161,6 +239,9 @@ mod tests {
     #[test]
     fn damaged_content_is_an_error() {
         assert!(decode(r#"[{"b":"sideways"}]"#).is_err());
+        assert!(decode(r#"[{"b":"line","t":"two kinds at once"}]"#).is_err());
+        assert!(decode(r#"[{"x":"unknown"}]"#).is_err());
+        assert!(decode("[{}]").is_err());
         assert!(decode("not json").is_err());
     }
 }

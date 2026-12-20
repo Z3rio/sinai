@@ -43,6 +43,17 @@ pub enum Error {
         chapter: u16,
     },
 
+    /// The module has no such verse.
+    #[error("{book} {chapter}:{verse} is not in this module")]
+    VerseNotFound {
+        /// Book code that was asked for.
+        book: String,
+        /// Chapter number that was asked for.
+        chapter: u16,
+        /// Verse number that was asked for.
+        verse: u16,
+    },
+
     /// A module was closed without the data it needs to be usable.
     #[error("module is incomplete: {0}")]
     Incomplete(&'static str),

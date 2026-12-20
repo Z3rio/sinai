@@ -12,6 +12,7 @@ use std::sync::OnceLock;
 use bible_core::canon::BookGroup;
 use bible_core::content::{BreakKind, Mark, Node, plain_text};
 use bible_core::module::{Module, ModuleInfo};
+use bible_core::search::SearchIndex;
 use bible_import::{Summary, import_usfm_dir};
 use tempfile::TempDir;
 
@@ -167,4 +168,29 @@ fn no_markup_leaks_into_the_text() {
             }
         }
     }
+}
+
+#[test]
+fn search_finds_verses_everyone_knows() {
+    let module = Module::open(&imported().path).unwrap();
+    let index = SearchIndex::build(&module).unwrap();
+    let places = |query: &str| -> Vec<String> {
+        index
+            .search(&module, query, 0, 1000)
+            .unwrap()
+            .verses
+            .iter()
+            .map(|found| format!("{} {}:{}", found.book, found.chapter, found.verse))
+            .collect()
+    };
+
+    assert_eq!(places(r#""the LORD is my shepherd""#), ["PSA 23:1"]);
+    assert!(places(r#""only begotten Son""#).contains(&"JHN 3:16".to_owned()));
+    assert_eq!(places(r#""Jesus wept""#), ["JHN 11:35"]);
+    // The divine name is written LORD in the text and found however it is typed.
+    assert_eq!(places("lord").len(), places("LORD").len());
+    // A word's beginning finds more than the word alone.
+    assert!(places("shepherd*").len() > places("shepherd").len());
+    // The Apocrypha is searched too, after the New Testament.
+    assert_eq!(places("Tobit").first().map(String::as_str), Some("TOB 1:1"));
 }

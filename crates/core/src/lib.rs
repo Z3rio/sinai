@@ -7,5 +7,6 @@ pub mod canon;
 pub mod content;
 pub mod error;
 pub mod module;
+pub mod search;
 
 pub use error::{Error, Result};

@@ -7,6 +7,7 @@ use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
 use super::schema::{APPLICATION_ID, FORMAT_VERSION};
 use super::stored;
 use super::{Book, Chapter, ModuleInfo, Verse};
+use crate::content::Node;
 use crate::{Error, Result, canon};
 
 /// An open module file.
@@ -119,6 +120,42 @@ impl Module {
             chapter,
             verses,
         })
+    }
+}
+
+impl Module {
+    /// One verse's content.
+    pub fn verse(&self, book: &str, chapter: u16, verse: u16) -> Result<Vec<Node>> {
+        let content: Option<String> = self
+            .conn
+            .prepare_cached(
+                "SELECT content FROM verses WHERE book = ?1 AND chapter = ?2 AND verse = ?3",
+            )?
+            .query_row(params![book, chapter, verse], |row| row.get(0))
+            .optional()?;
+        let content = content.ok_or_else(|| Error::VerseNotFound {
+            book: book.to_owned(),
+            chapter,
+            verse,
+        })?;
+        stored::decode(&content)
+    }
+
+    /// Hands every verse of the module to `visit`, in canonical order: book code, chapter, verse
+    /// and content.
+    pub fn each_verse(&self, mut visit: impl FnMut(&str, u16, u16, Vec<Node>)) -> Result<()> {
+        let mut statement = self.conn.prepare(
+            "SELECT verses.book, verses.chapter, verses.verse, verses.content
+             FROM verses JOIN books ON books.code = verses.book
+             ORDER BY books.position, verses.chapter, verses.verse",
+        )?;
+        let mut rows = statement.query([])?;
+        while let Some(row) = rows.next()? {
+            let book: String = row.get(0)?;
+            let content: String = row.get(3)?;
+            visit(&book, row.get(1)?, row.get(2)?, stored::decode(&content)?);
+        }
+        Ok(())
     }
 }
 
