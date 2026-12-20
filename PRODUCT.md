@@ -54,8 +54,8 @@ file format for texts. Runs on every desktop system, with phone and web planned.
 
 ## Brand Commitments
 
-- No name and no logo yet. The window title is "Bible". New interface work stays free of a
-  product name until one is chosen.
+- The app is called Sinai, after Mount Sinai. There is no logo yet. The name appears in the
+  window title only; the interface carries no wordmark until a logo exists.
 - Scripture text is set in a serif face; the interface around it in a sans face. The specific
   fonts are open.
 - The window keeps a sidebar beside a reading column.
@@ -69,7 +69,7 @@ file format for texts. Runs on every desktop system, with phone and web planned.
   new colours, and movement and feel.
 - Keep it calm and uncluttered, and keep the dark mode.
 - Colour follows the part of the Bible being read (Law, History, Poetry, Prophets, Gospels and
-  Acts, Letters, Revelation, Apocrypha). This is the app's identity until a name and logo exist.
+  Acts, Letters, Revelation, Apocrypha). This is the visual identity until a logo exists.
 - The reader decides how the text is laid out. The owner disliked long chapters as one flowing
   block ("they don't really display/wrap that nicely") and a column locked narrow on an
   ultra-wide screen ("it shouldn't be forced"). Verse by verse is the default, paragraphs the

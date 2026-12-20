@@ -1,14 +1,14 @@
-# Bible app
+# Sinai
 
 A fast, modern, open-source Bible reader and study app for the desktop, with phone and web to
-follow. The working title is just "Bible app": the real name is not chosen yet.
+follow. It is named after Mount Sinai.
 
 The aim is an app that is pleasant to simply read in, and that grows to match e-Sword for study:
 parallel translations, cross-references, Strong's numbers and lexicons, commentaries, highlights
 and notes. It works fully offline, needs no account, and collects no data about you.
 
-**Status: early.** The app opens and shows a chapter of the King James Version, read from a real
-module file through the Rust core. Everything else is on the roadmap below.
+**Status: early.** You can read the King James Version, verse by verse or in paragraphs, and
+jump to any book and chapter. Search and the study tools are on the roadmap below.
 
 ## Run it
 

@@ -1,4 +1,4 @@
-# Bible app
+# Sinai
 
 Commands, layout and roadmap: [README.md](README.md). Checks and contribution rules:
 [CONTRIBUTING.md](CONTRIBUTING.md). Read [docs/module-format.md](docs/module-format.md) before
@@ -11,8 +11,10 @@ Write commits and pull request descriptions with the human author only: leave ou
 
 ## Things the code will not tell you
 
-- **The app has no name or logo yet.** The window title is "Bible" and the repository is
-  `bible-app`. Keep new UI free of a product name until one is chosen.
+- **The app is called Sinai, after Mount Sinai, and has no logo yet.** The name is in the
+  window title and nowhere else in the interface; keep it that way until there is a logo. The
+  crates and the command-line tool keep their plain names (`bible-core`, `bible`), and the
+  local folder may still be called `bible-app`.
 - **`pnpm modules` must have run before the desktop crate compiles.** `apps/desktop/src-tauri`
   bundles `resources/modules/kjv.sqlite` (generated, gitignored) and the built frontend in
   `apps/desktop/dist`. Without them `cargo clippy --workspace` and `cargo test --workspace` fail
