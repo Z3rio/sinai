@@ -43,15 +43,18 @@ jobs:
         working-directory: apps/desktop
         run: pnpm tauri ios init --ci
       # Nothing here can sign: no certificate, no team. Xcode reads this file for every
-      # target it builds, so the archive is made unsigned.
+      # target it builds, so the archive is made unsigned. Automatic signing insists on a
+      # team even then, so signing is manual, with a placeholder team that signs nothing.
       - name: Turn off code signing
         run: |
           cat > "$RUNNER_TEMP/unsigned.xcconfig" <<'EOF'
           CODE_SIGNING_ALLOWED = NO
           CODE_SIGNING_REQUIRED = NO
+          CODE_SIGN_STYLE = Manual
           CODE_SIGN_IDENTITY =
           CODE_SIGN_ENTITLEMENTS =
-          DEVELOPMENT_TEAM =
+          PROVISIONING_PROFILE_SPECIFIER =
+          DEVELOPMENT_TEAM = AAAAAAAAAA
           EOF
           echo "XCODE_XCCONFIG_FILE=$RUNNER_TEMP/unsigned.xcconfig" >> "$GITHUB_ENV"
       # The archive is what is wanted. Exporting it needs signing, so that last step is
