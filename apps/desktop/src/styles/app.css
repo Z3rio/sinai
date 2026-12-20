@@ -582,6 +582,77 @@ button.note-place:hover {
   height: 36px;
 }
 
+/* ---------- Read aloud ---------- */
+
+/* The top bar's button, while the chapter is being read. */
+.icon-button[data-speaking] {
+  color: var(--accent);
+}
+
+/* The controls at the foot of the page while reading aloud: a pill like the selection bar. */
+.speech-bar {
+  position: absolute;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100% - 24px);
+  height: 44px;
+  padding: 0 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  box-shadow: var(--shadow-pop);
+  translate: -50% 0;
+}
+
+/* Saying there is no voice takes a sentence, so it may wrap. */
+.speech-bar-note {
+  width: min(400px, calc(100% - 24px));
+  height: auto;
+  min-height: 44px;
+  padding: 4px 6px;
+  white-space: normal;
+}
+
+.speech-bar .bar-button:disabled {
+  opacity: 0.35;
+}
+
+.speech-play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0 2px;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-radius: 999px;
+  transition: transform 140ms var(--ease-out);
+}
+
+.speech-play:active {
+  transform: scale(0.94);
+}
+
+/* The verse being read, in figures that keep their width as the numbers change. */
+.speech-place {
+  min-width: 7.5rem;
+  max-width: 14rem;
+  padding: 0 8px 0 6px;
+  overflow: hidden;
+  font-weight: 500;
+  font-feature-settings: "tnum";
+  color: var(--ink);
+  text-overflow: ellipsis;
+}
+
 /* ---------- Search ---------- */
 
 /* The field's own clear button would sit beside the panel's close button. */

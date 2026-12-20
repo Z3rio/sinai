@@ -37,6 +37,8 @@ export interface Markup {
   noted: ReadonlyMap<number, string>;
   /** Verses the reader has made favourites. */
   favourites?: ReadonlySet<number>;
+  /** The verse being read aloud. */
+  speaking?: number | null;
   /** A verse number was clicked; with Shift held the selection runs on to it. */
   onVerse: (verse: number, extend: boolean) => void;
   onNote: (id: string) => void;
@@ -86,6 +88,7 @@ function verseAttributes(context: Context, verse: number | undefined) {
     "data-highlight": colour,
     "data-favourite":
       verse !== undefined && context.markup.favourites?.has(verse) === true ? "" : undefined,
+    "data-speaking": verse !== undefined && context.markup.speaking === verse ? "" : undefined,
   };
 }
 

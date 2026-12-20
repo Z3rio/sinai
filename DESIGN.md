@@ -512,6 +512,35 @@ leaving the window.
 
 While the menu is open the selection bar steps aside.
 
+### Read aloud
+
+The system's own voices read the chapter (the Web Speech API), one verse at a time; voices that
+send the text to a server are never used. The logic is in `apps/desktop/src/speech.ts`.
+
+- **Button:** headphones in the top bar, before the notes. It is in the accent while reading,
+  and a second press stops. Where the system has no voices it is not drawn at all. It also
+  answers Ctrl+Shift+U (pause and go on while reading), and the right-click menu on a verse
+  offers Read aloud from here.
+- **Where it starts:** at the verse picked, or the first verse on screen below the top bar.
+- **Controls:** a 44px raised pill centred 16px above the foot of the page (above the home
+  indicator on a phone), edged in `--line-strong` with the pop shadow, like the selection bar:
+  previous verse, a 32px round play or pause in solid accent with accent ink, next verse, the
+  place being read in ink 500 tabular figures ("John 3:16"), a hairline, the speed ("1×") and
+  close. The speed opens a 256px raised card above it: a segmented Speed (0.8×, 1×, 1.25×,
+  1.5×) and the voices for the language as rows like the translation menu's (name in ink,
+  region in faint, an accent check). Speed and voice (per language) are remembered.
+- **No voice:** when the device has none for the translation's language, the pill says so in a
+  sentence ("There is no Swedish voice on this device.") instead of reading in another
+  language.
+- **The verse being read:** verse by verse, a 2px rule in the accent stands in the gap between
+  the number and the text, drawn in over 240ms, and the number takes the accent. In paragraphs
+  the words carry a 2px underline at 55% of the accent, 0.3em below. Both lie over highlights
+  and picked verses without hiding them. The page scrolls (smoothly, the verse at about a fifth
+  of the way down) only when the verse leaves the screen, and not for a few seconds after the
+  reader has scrolled by hand.
+- **Going on:** at the end of a chapter reading turns to the next as the continue link does.
+  Going anywhere else, or to another translation, stops it.
+
 ### Footnote card
 
 A 300px raised card in the serif, edged in `--line-strong` with the pop shadow, placed above or

@@ -48,6 +48,7 @@ see [iPhone and Mac](docs/apple.md).
 | `Ctrl Shift F`            | Search the text                                                 |
 | `Ctrl B` (`⌘ B`)          | Hide or show the list of books                                  |
 | `Ctrl Shift N`            | Hide or show your notes                                         |
+| `Ctrl Shift U`            | Read the chapter aloud; pause and go on                         |
 | `Alt ←` and `Alt →`       | Previous and next chapter                                       |
 
 The app opens where you stopped reading. A number alone (`12`, `3:16`) is a place in the book
@@ -90,6 +91,20 @@ links. Everything saves as you type.
 
 Your notes, highlights, favourites and chapters read live in `notes.sqlite` in the app's data
 folder, apart from the Bible modules.
+
+### Read aloud
+
+The headphones button in the top bar reads the chapter aloud with your system's own voices,
+verse by verse: from the verse you picked, or from the first verse on screen. Right-clicking a
+verse offers **Read aloud from here**. The verse being read is marked, and the page follows it
+when it runs off the screen. Controls at the foot of the page pause and go on, step a verse back
+or on, and set the speed and the voice; at the end of a chapter reading goes on into the next.
+
+The voice speaks the translation's language: English for the King James, Swedish for Svenska
+1917. Only voices that work on the device are used, never the online ones some systems offer,
+so nothing you read leaves it. If there is no voice for the language, the app says so (voices
+are added in the system's speech settings); where the system has no voices at all, as on many
+Linux systems, the button is not shown.
 
 ### Sync
 

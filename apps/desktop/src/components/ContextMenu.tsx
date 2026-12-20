@@ -2,6 +2,7 @@ import {
   BookOpen,
   Copy,
   Eraser,
+  Headphones,
   type LucideIcon,
   NotebookPen,
   TextQuote,
@@ -12,6 +13,7 @@ import { createPortal } from "react-dom";
 import { bookName } from "../navigation";
 import { useNotes } from "../notes";
 import { clearVerseSelection, verseAt, verseLabel, versesAsText } from "../selection";
+import { readAloudFrom, useSpeech } from "../speech";
 import { useReader } from "../store";
 import type { Colour } from "../types";
 import { COLOURS } from "./SelectionBar";
@@ -195,6 +197,18 @@ function verseMenu(range: Range, text: string | null): Pick<Menu, "label" | "ent
       },
     },
   );
+  if (useSpeech.getState().available) {
+    entries.push({
+      kind: "action",
+      key: "read-aloud",
+      label: "Read aloud from here",
+      icon: Headphones,
+      run: () => {
+        clearVerseSelection();
+        readAloudFrom(from);
+      },
+    });
+  }
   if (query !== null) {
     entries.push(
       { kind: "line" },

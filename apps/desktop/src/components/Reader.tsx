@@ -14,10 +14,12 @@ import { bookName, neighbours } from "../navigation";
 import { useNotes } from "../notes";
 import { sectionOf } from "../sections";
 import { useVerseSelection, versesAsText } from "../selection";
+import { useSpeech } from "../speech";
 import { useReader } from "../store";
 import type { Book, ChapterMarks, Colour, Location, ModuleInfo } from "../types";
 import { AppearanceMenu } from "./AppearanceMenu";
 import { ChapterText, type Markup } from "./ChapterText";
+import { firstVerseInView, ReadAloudBar, ReadAloudButton, useReadAloud } from "./ReadAloud";
 import { SelectionBar } from "./SelectionBar";
 import { TranslationMenu } from "./TranslationMenu";
 
@@ -42,6 +44,19 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
   const loadNotes = useNotes((state) => state.loadChapter);
   const page = useRef<HTMLElement>(null);
   const { selection, marked, pickVerse, clear, press, measure } = useVerseSelection(page, place);
+  const speaking = useSpeech((state) =>
+    state.place?.book === location.book && state.place.chapter === location.chapter
+      ? state.verse
+      : null,
+  );
+
+  // Read aloud from the verse picked, or from the first verse on screen.
+  const readAloud = () => {
+    const from = marked?.from ?? firstVerseInView(scroller.current) ?? undefined;
+    clear();
+    useSpeech.getState().start(from);
+  };
+  useReadAloud(scroller, speaking, readAloud);
 
   // The reader's own notes and highlights for the chapter come with it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: loaded again only for a new place
@@ -66,10 +81,11 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
       selected: marked !== null && !marked.byText ? marked : null,
       noted,
       favourites,
+      speaking,
       onVerse: pickVerse,
       onNote: (id) => useNotes.getState().show(id),
     };
-  }, [mine, highlights, favourites, marked, pickVerse, location.chapter]);
+  }, [mine, highlights, favourites, marked, pickVerse, speaking, location.chapter]);
 
   // A chapter arrives from the side it lies on: later ones from the right, earlier ones from
   // the left. Where the reader came from is kept until the place changes again.
@@ -126,6 +142,7 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
         previous={previous}
         next={next}
         onGo={goTo}
+        onReadAloud={readAloud}
       />
       <div className="glow" aria-hidden="true" />
       <div
@@ -195,6 +212,7 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
           )}
         </article>
       </div>
+      <ReadAloudBar books={books} />
       {selection === null || reading.status !== "ready" ? null : (
         <SelectionBar
           label={verseLabel(selection.from, selection.to)}
@@ -277,6 +295,7 @@ function TopBar({
   previous,
   next,
   onGo,
+  onReadAloud,
 }: {
   info: ModuleInfo;
   books: readonly Book[];
@@ -284,6 +303,8 @@ function TopBar({
   previous: Location | null;
   next: Location | null;
   onGo: (location: Location) => Promise<void>;
+  /** Starts reading the chapter aloud. */
+  onReadAloud: () => void;
 }) {
   const sidebarOpen = useReader((state) => state.sidebarOpen);
   const modules = useReader((state) =>
@@ -353,6 +374,7 @@ function TopBar({
         >
           <ChevronRight size={17} strokeWidth={1.75} aria-hidden="true" />
         </button>
+        <ReadAloudButton onStart={onReadAloud} />
         <NotesButton />
         <AppearanceMenu />
       </div>
