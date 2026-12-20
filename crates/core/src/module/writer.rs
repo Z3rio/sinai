@@ -5,7 +5,7 @@ use std::path::Path;
 use rusqlite::{Connection, params};
 
 use super::schema::{
-    APPLICATION_ID, CREATE_BIBLE, CREATE_COMMENTARY, CREATE_COMMON, FORMAT_VERSION,
+    APPLICATION_ID, CREATE_BIBLE, CREATE_COMMENTARY, CREATE_COMMON, CREATE_GUIDE, FORMAT_VERSION,
 };
 use super::stored;
 use super::{Kind, ModuleInfo};
@@ -69,6 +69,7 @@ pub(super) fn start(path: &Path, info: &ModuleInfo, kind: Kind) -> Result<Connec
     conn.execute_batch(match kind {
         Kind::Bible => CREATE_BIBLE,
         Kind::Commentary => CREATE_COMMENTARY,
+        Kind::Guide => CREATE_GUIDE,
         // A study module has tables of its own, made by `crate::study::StudyWriter`.
         Kind::Study => return Err(Error::Incomplete("a study module made as a Bible")),
     })?;

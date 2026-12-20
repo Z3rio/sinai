@@ -6,7 +6,7 @@ use std::time::Instant;
 
 use anyhow::{Context, Result};
 use bible_core::content::{Node, plain_text};
-use bible_core::module::{Commentary, Kind, Module, ModuleInfo, kind_of};
+use bible_core::module::{Commentary, Guides, Kind, Module, ModuleInfo, kind_of};
 use bible_core::search::SearchIndex;
 use bible_core::study::{Reference, Study, StudyInfo};
 use bible_import::{map, people_places};
@@ -67,6 +67,10 @@ enum Command {
         #[arg(long)]
         source: Option<String>,
     },
+    /// Build a guide module from chapter guides written by hand: a folder of Markdown files, one
+    /// a book, named by the book's code (`MRK.md`). The format is described in
+    /// `crates/import/src/guide.rs`.
+    BuildGuide(GuideSource),
     /// Join STEP Bible's TIPNR, Easton, Hitchcock and OpenBible.info into the prepared people and
     /// places (three tab-separated files), which are committed in place of the raw sources.
     PreparePeoplePlaces(Sources),
@@ -120,6 +124,39 @@ enum Command {
         #[arg(long, default_value_t = 10)]
         limit: usize,
     },
+}
+
+/// Where a guide module's Markdown files are, and what the module says about itself.
+#[derive(clap::Args)]
+struct GuideSource {
+    /// The folder of Markdown files, all in one language.
+    #[arg(long)]
+    from: PathBuf,
+    /// Where to write the module.
+    #[arg(long)]
+    out: PathBuf,
+    /// Short identifier, such as "guide-en".
+    #[arg(long)]
+    id: String,
+    /// Full name, in the guides' language.
+    #[arg(long)]
+    name: String,
+    /// Abbreviation.
+    #[arg(long)]
+    abbreviation: String,
+    /// The language the guides are written in, as a BCP 47 tag, such as "en".
+    #[arg(long)]
+    language: String,
+    /// Licence the guides are distributed under.
+    #[arg(long)]
+    license: String,
+    /// Where the guides come from.
+    #[arg(long)]
+    source: Option<String>,
+    /// A Bible module to check the guides against: every chapter and verse they refer to
+    /// must be in it.
+    #[arg(long)]
+    check: Option<PathBuf>,
 }
 
 /// Where the sources of the people and places are.
@@ -260,6 +297,7 @@ fn main() -> Result<()> {
                 println!("Left out: {}", summary.skipped.join(", "));
             }
         }
+        Command::BuildGuide(guide) => build_guide(guide)?,
         Command::PreparePeoplePlaces(sources) => prepare_people_places(&sources)?,
         Command::BuildStudy { from, out } => build_study(&from, &out)?,
         Command::CheckStudy { bible, study } => check_study(&bible, &study)?,
@@ -269,17 +307,7 @@ fn main() -> Result<()> {
             module,
             book,
             chapter,
-        } if is_commentary(&module) => show_commentary(&module, &book, chapter)?,
-        Command::Show {
-            module,
-            book,
-            chapter,
-        } => {
-            let opened = open(&module)?;
-            for verse in opened.chapter(&book.to_ascii_uppercase(), chapter)?.verses {
-                println!("{:>3} {}", verse.number, plain_text(&verse.nodes));
-            }
-        }
+        } => show(&module, &book, chapter)?,
         Command::Search {
             module,
             query,
@@ -385,6 +413,31 @@ fn show_commentary(path: &std::path::Path, book: &str, chapter: u16) -> Result<(
     Ok(())
 }
 
+/// Prints one chapter of a Bible as plain text, a commentary's entries on it or its guide.
+fn show(path: &std::path::Path, book: &str, chapter: u16) -> Result<()> {
+    match kind_of(path) {
+        Ok(Kind::Commentary) => return show_commentary(path, book, chapter),
+        Ok(Kind::Guide) => return show_guide(path, book, chapter),
+        _ => {}
+    }
+    let opened = open(path)?;
+    for verse in opened.chapter(&book.to_ascii_uppercase(), chapter)?.verses {
+        println!("{:>3} {}", verse.number, plain_text(&verse.nodes));
+    }
+    Ok(())
+}
+
+/// Prints a guide's words on a chapter.
+fn show_guide(path: &std::path::Path, book: &str, chapter: u16) -> Result<()> {
+    let guides =
+        Guides::open(path).with_context(|| format!("could not open {}", path.display()))?;
+    match guides.chapter(&book.to_ascii_uppercase(), chapter)? {
+        Some(guide) => println!("{}", plain_text(&guide.nodes)),
+        None => println!("No guide to {book} {chapter}."),
+    }
+    Ok(())
+}
+
 fn open_commentary(path: &std::path::Path) -> Result<Commentary> {
     Commentary::open(path).with_context(|| format!("could not open {}", path.display()))
 }
@@ -393,6 +446,51 @@ fn open_commentary(path: &std::path::Path) -> Result<Commentary> {
 /// what is wrong with it.
 fn is_commentary(path: &std::path::Path) -> bool {
     matches!(kind_of(path), Ok(Kind::Commentary))
+}
+
+/// Builds a guide module from Markdown files, checked against a Bible when one is given.
+fn build_guide(guide: GuideSource) -> Result<()> {
+    let GuideSource {
+        from,
+        out,
+        id,
+        name,
+        abbreviation,
+        language,
+        license,
+        source,
+        check,
+    } = guide;
+    let info = ModuleInfo {
+        id,
+        name,
+        abbreviation,
+        language,
+        license,
+        source,
+    };
+    let (from, out) = (from.as_path(), out.as_path());
+    let books = bible_import::guide::import_guides(from, out, &info)
+        .with_context(|| format!("could not build a guide from {}", from.display()))?;
+    if let Some(bible) = &check {
+        let problems = bible_import::guide::check_against(&books, &open(bible)?)?;
+        if !problems.is_empty() {
+            std::fs::remove_file(out).ok();
+            anyhow::bail!(
+                "the guides do not fit {}:\n{}",
+                bible.display(),
+                problems.join("\n")
+            );
+        }
+    }
+    let summary = bible_import::guide::summary(&books);
+    println!(
+        "Wrote {}: {} books, {} chapters.",
+        out.display(),
+        summary.books,
+        summary.chapters
+    );
+    Ok(())
 }
 
 /// Joins the sources of the people and places and writes the prepared files.
