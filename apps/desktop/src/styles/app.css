@@ -549,6 +549,32 @@ button.note-place:hover {
   --swatch: oklch(0.7 0.13 300);
 }
 
+/* On a touch screen: across the foot of the screen, above the home indicator, with room for
+   fingers. The label goes first, the colours fill the middle, the actions keep to the right. */
+.selection-bar[data-docked] {
+  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 6px;
+  border-radius: 16px;
+}
+
+.selection-bar[data-docked] .swatch {
+  width: 26px;
+  height: 26px;
+}
+
+.selection-bar[data-docked] > span:nth-of-type(2) {
+  gap: 8px;
+}
+
+.selection-bar[data-docked] .bar-button {
+  min-width: 36px;
+  height: 36px;
+}
+
 /* ---------- Search ---------- */
 
 /* The field's own clear button would sit beside the panel's close button. */
@@ -913,6 +939,22 @@ button.note-place:hover {
   }
 }
 
+/* The docked bar comes up from the foot of the screen. */
+.rise {
+  animation: rise 200ms var(--ease-out) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .scrim {
   animation: scrim 200ms ease-out both;
 }
@@ -941,6 +983,7 @@ button.note-place:hover {
   .chapter-enter-late,
   .reveal,
   .pop,
+  .rise,
   .scrim,
   .note[data-spotlight] {
     animation: none;

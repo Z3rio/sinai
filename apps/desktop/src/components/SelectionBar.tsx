@@ -1,5 +1,5 @@
 import { Copy, Eraser, NotebookPen, Star } from "lucide-react";
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { Colour } from "../types";
 
@@ -17,6 +17,26 @@ const EDGE = 12;
 /** Below this, the bar would run under the top bar, so it goes below the selection instead. */
 const TOP_ROOM = 104;
 
+/** A finger, not a mouse: a phone or a tablet. */
+const TOUCH = "(pointer: coarse)";
+
+function subscribe(onChange: () => void) {
+  const query = typeof window === "undefined" ? undefined : window.matchMedia?.(TOUCH);
+  query?.addEventListener("change", onChange);
+  return () => query?.removeEventListener("change", onChange);
+}
+
+const isTouch = () =>
+  typeof window !== "undefined" && (window.matchMedia?.(TOUCH).matches ?? false);
+
+/**
+ * On a touch screen the bar sits at the foot of the screen. The system draws its own menu (Copy,
+ * Look Up) beside selected text there, and a bar beside the text would be under it.
+ */
+function useDocked(): boolean {
+  return useSyncExternalStore(subscribe, isTouch, () => false);
+}
+
 interface Position {
   left: number;
   top: number;
@@ -27,7 +47,7 @@ interface Position {
  * The small bar over selected verses: colour them, write a note on them, or copy them.
  *
  * `measure` says where the selection is on screen now. The bar follows it as the text scrolls,
- * and steps aside while it is out of view.
+ * and steps aside while it is out of view. On a touch screen it is docked at the foot instead.
  */
 export function SelectionBar({
   label,
@@ -54,9 +74,11 @@ export function SelectionBar({
   favourite: boolean;
   onFavourite: () => void;
 }) {
+  const docked = useDocked();
   const [position, setPosition] = useState<Position | null>(null);
 
   useLayoutEffect(() => {
+    if (docked) return;
     const place = () => {
       const box = measure();
       if (box === null || box.bottom < 0 || box.top > window.innerHeight) {
@@ -77,20 +99,25 @@ export function SelectionBar({
       window.removeEventListener("scroll", place, true);
       window.removeEventListener("resize", place);
     };
-  }, [measure]);
+  }, [measure, docked]);
 
-  if (position === null) return null;
+  if (!docked && position === null) return null;
 
   return createPortal(
     <div
       role="toolbar"
       aria-label={`Verses ${label}`}
-      className="selection-bar pop"
-      style={{
-        left: position.left,
-        top: position.top,
-        translate: position.below ? "-50% 0" : "-50% -100%",
-      }}
+      className={docked ? "selection-bar rise" : "selection-bar pop"}
+      data-docked={docked ? "" : undefined}
+      style={
+        docked || position === null
+          ? undefined
+          : {
+              left: position.left,
+              top: position.top,
+              translate: position.below ? "-50% 0" : "-50% -100%",
+            }
+      }
       // Pressing the bar must not clear the text selection it acts on.
       onPointerDown={(event) => event.preventDefault()}
     >

@@ -77,10 +77,13 @@ export function useVerseSelection(page: RefObject<HTMLElement | null>, place: st
     };
     document.addEventListener("selectionchange", onChange);
     window.addEventListener("pointerup", onUp);
+    // A long press that starts a selection on a touch screen ends in a cancel, not an up.
+    window.addEventListener("pointercancel", onUp);
     window.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("selectionchange", onChange);
       window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
       window.removeEventListener("keydown", onKey);
     };
   }, [page]);

@@ -776,6 +776,33 @@ describe("App", () => {
     }
   });
 
+  it("on a touch screen, keeps the selection bar at the foot, clear of the system's menu", async () => {
+    const matchMedia = vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({
+      matches: query === "(pointer: coarse)",
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    }));
+    try {
+      serveModule();
+      const user = userEvent.setup();
+      render(<App />);
+      await screen.findByText("In");
+      const page = within(screen.getByRole("main"));
+
+      await user.click(page.getByRole("button", { name: "Select verse 1" }));
+      const bar = screen.getByRole("toolbar", { name: "Verses 1" });
+      expect(bar).toHaveAttribute("data-docked");
+      expect(bar.style.top).toBe("");
+    } finally {
+      matchMedia.mockRestore();
+    }
+  });
+
   it("explains how to build the module when it is missing", async () => {
     mockedInvoke.mockRejectedValue("No Bible module was found in C:\\app\\modules.");
     render(<App />);
