@@ -9,6 +9,7 @@ import {
   search,
 } from "./api";
 import { isCompact } from "./compact";
+import { changePage } from "./motion";
 import { recall, remember } from "./remember";
 import { type SectionId, sectionOf } from "./sections";
 import type { Book, Chapter, Location, ModuleInfo, Place, SearchResults } from "./types";
@@ -107,6 +108,16 @@ let latestRequest = 0;
 let latestSearch = 0;
 let jumps = 0;
 
+/**
+ * Runs `update`, which changes what the pane shows. When it shows another page or chapter
+ * (`leaving`), the old one fades into the new; see `changePage`.
+ */
+function turn(leaving: boolean, update: () => void): Promise<void> | undefined {
+  if (leaving) return changePage(update);
+  update();
+  return undefined;
+}
+
 /** The place the reader stopped last time, if this module still has it. */
 function lastPlace(books: readonly Book[]): Location | null {
   const saved = recall<Location>("location");
@@ -172,43 +183,49 @@ export const useReader = create<ReaderState>()((set, get) => ({
   },
 
   async goTo(place, show = true) {
-    if (show && get().page.kind !== "text") set({ page: { kind: "text" } });
-    // On a phone the drawer gets out of the way of the place it opened.
-    if (show && isCompact()) set({ sidebarOpen: false });
     const location: Location = { book: place.book, chapter: place.chapter };
     const focus: Focus | null =
       place.verse === undefined
         ? null
         : { ...location, from: place.verse, to: place.to ?? place.verse, key: ++jumps };
-    const { reading } = get();
-    if (
-      focus !== null &&
-      reading.status === "ready" &&
-      reading.location.book === location.book &&
-      reading.location.chapter === location.chapter
-    ) {
-      set({ focus });
-      return;
-    }
+    const { reading, page } = get();
+    const here =
+      reading.location.book === location.book && reading.location.chapter === location.chapter;
+    // A verse in the chapter already open is only brought into view.
+    const open = focus !== null && reading.status === "ready" && here;
+    const request = open ? latestRequest : ++latestRequest;
 
-    const request = ++latestRequest;
-    set((state) => {
-      const { library } = state;
-      const book =
-        library.status === "ready"
-          ? library.books.find((candidate) => candidate.code === location.book)
-          : undefined;
-      return {
-        reading: { status: "loading", location },
-        focus,
-        openBook: location.book,
-        // The sidebar should always be able to show where the reader is.
-        collapsedSections:
-          book === undefined
-            ? state.collapsedSections
-            : { ...state.collapsedSections, [sectionOf(book).id]: false },
-      };
-    });
+    const update = () => {
+      if (show && get().page.kind !== "text") set({ page: { kind: "text" } });
+      // On a phone the drawer gets out of the way of the place it opened.
+      if (show && isCompact()) set({ sidebarOpen: false });
+      if (open) {
+        set({ focus });
+        return;
+      }
+      set((state) => {
+        const { library } = state;
+        const book =
+          library.status === "ready"
+            ? library.books.find((candidate) => candidate.code === location.book)
+            : undefined;
+        return {
+          reading: { status: "loading", location },
+          focus,
+          openBook: location.book,
+          // The sidebar should always be able to show where the reader is.
+          collapsedSections:
+            book === undefined
+              ? state.collapsedSections
+              : { ...state.collapsedSections, [sectionOf(book).id]: false },
+        };
+      });
+    };
+    // Another page, or another chapter, fades in; a verse in the same chapter is glided to.
+    const pending = turn(show && (page.kind !== "text" || !here), update);
+    if (pending !== undefined) await pending;
+    if (open) return;
+
     try {
       const chapter = await getChapter(location.book, location.chapter);
       if (request === latestRequest) {
@@ -223,26 +240,31 @@ export const useReader = create<ReaderState>()((set, get) => ({
   },
 
   showHome() {
-    set({ page: { kind: "home" }, ...(isCompact() ? { sidebarOpen: false } : {}) });
+    void turn(get().page.kind !== "home", () =>
+      set({ page: { kind: "home" }, ...(isCompact() ? { sidebarOpen: false } : {}) }),
+    );
   },
 
   showBook(code) {
-    set((state) => {
-      const { library } = state;
-      const book =
-        library.status === "ready"
-          ? library.books.find((candidate) => candidate.code === code)
-          : undefined;
-      return {
-        page: { kind: "book", book: code },
-        openBook: code,
-        ...(isCompact() ? { sidebarOpen: false } : {}),
-        collapsedSections:
-          book === undefined
-            ? state.collapsedSections
-            : { ...state.collapsedSections, [sectionOf(book).id]: false },
-      };
-    });
+    const { page } = get();
+    void turn(page.kind !== "book" || page.book !== code, () =>
+      set((state) => {
+        const { library } = state;
+        const book =
+          library.status === "ready"
+            ? library.books.find((candidate) => candidate.code === code)
+            : undefined;
+        return {
+          page: { kind: "book", book: code },
+          openBook: code,
+          ...(isCompact() ? { sidebarOpen: false } : {}),
+          collapsedSections:
+            book === undefined
+              ? state.collapsedSections
+              : { ...state.collapsedSections, [sectionOf(book).id]: false },
+        };
+      }),
+    );
   },
 
   toggleBook(code) {

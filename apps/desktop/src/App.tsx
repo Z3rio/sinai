@@ -103,7 +103,8 @@ export function App() {
           {page.kind === "home" ? (
             <HomePage info={library.info} books={library.books} />
           ) : page.kind === "book" ? (
-            <BookPage info={library.info} books={library.books} code={page.book} />
+            // Each book's page opens at its top, not where the last one was left.
+            <BookPage key={page.book} info={library.info} books={library.books} code={page.book} />
           ) : (
             <Reader info={library.info} books={library.books} />
           )}

@@ -337,6 +337,18 @@
   animation: verse-focus-text 3.2s var(--ease-out) both;
 }
 
+/*
+ * Every other jump is marked "again", under a copy of the animation: a new name starts the mark
+ * afresh on a verse that already has it, without drawing the chapter again.
+ */
+.verse[data-focus="again"]::before {
+  animation-name: verse-focus-again;
+}
+
+.scripture [data-focus="again"]:not(.verse) {
+  animation-name: verse-focus-text-again;
+}
+
 .verse[data-focus] .verse-label,
 .verse-number[data-focus] {
   color: var(--accent);
@@ -355,7 +367,33 @@
   }
 }
 
+@keyframes verse-focus-again {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 @keyframes verse-focus-text {
+  0% {
+    box-shadow: inset 0 0 0 100em transparent;
+  }
+  10%,
+  55% {
+    box-shadow: inset 0 0 0 100em var(--accent-soft);
+  }
+  100% {
+    box-shadow: inset 0 0 0 100em transparent;
+  }
+}
+
+@keyframes verse-focus-text-again {
   0% {
     box-shadow: inset 0 0 0 100em transparent;
   }

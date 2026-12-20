@@ -1,6 +1,7 @@
 import { ArrowRight, ChevronRight } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { introductionOf } from "../introductions";
+import { useKeyboardScroll } from "../motion";
 import { useNotes } from "../notes";
 import { favouritePassages, firstUnread } from "../progress";
 import { sectionOf } from "../sections";
@@ -30,6 +31,8 @@ export function BookPage({
   const goTo = useReader((state) => state.goTo);
   const showHome = useReader((state) => state.showHome);
   const [scrolled, setScrolled] = useState(false);
+  const scroller = useRef<HTMLDivElement>(null);
+  useKeyboardScroll(scroller);
 
   useEffect(() => {
     void loadProgress();
@@ -93,6 +96,7 @@ export function BookPage({
       </PageBar>
       <div className="glow" aria-hidden="true" />
       <div
+        ref={scroller}
         className="scroller"
         onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 8)}
       >

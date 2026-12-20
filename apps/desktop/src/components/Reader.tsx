@@ -7,8 +7,9 @@ import {
   PanelLeft,
   Star,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useAppearance } from "../appearance";
+import { glide, topWithin, useKeyboardScroll } from "../motion";
 import { bookName, neighbours } from "../navigation";
 import { useNotes } from "../notes";
 import { sectionOf } from "../sections";
@@ -78,16 +79,17 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
     setArrival({ place, order, from: order > arrival.order ? "forward" : "back" });
   }
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new chapter starts at the top
-  useEffect(() => {
+  // A new chapter starts at the top. Before it is drawn, so it never shows at the old place.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only for a new place
+  useLayoutEffect(() => {
     if (scroller.current) scroller.current.scrollTop = 0;
     setScrolled(false);
   }, [place]);
 
   // A verse jumped to is brought to the upper part of the page: at once in a chapter that has
-  // just opened, smoothly in one already being read.
+  // just opened, so it is drawn already in place, and with a glide in one already being read.
   const shown = useRef<string | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (reading.status !== "ready") return;
     const wasShown = shown.current === place;
     shown.current = place;
@@ -95,13 +97,12 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
     if (focus === null || `${focus.book} ${focus.chapter}` !== place || box === null) return;
     const verse = box.querySelector(`[data-verse="${focus.from}"]`);
     if (verse === null) return;
-    const top = verse.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
-    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    box.scrollTo?.({
-      top: Math.max(0, top - Math.max(96, box.clientHeight * 0.22)),
-      behavior: wasShown && !still ? "smooth" : "auto",
-    });
+    const top = Math.max(0, topWithin(verse, box) - Math.max(96, box.clientHeight * 0.22));
+    if (wasShown) glide(box, top);
+    else box.scrollTop = top;
   }, [reading.status, place, focus]);
+
+  useKeyboardScroll(scroller);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -174,8 +175,6 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
           ) : (
             <div key={`text ${place}`} className="chapter-enter-late">
               <ChapterText
-                // A new jump starts the verse's mark afresh, even to the same verse.
-                key={focus?.key ?? "none"}
                 verses={reading.chapter.verses}
                 layout={layout}
                 focus={focus !== null && `${focus.book} ${focus.chapter}` === place ? focus : null}
