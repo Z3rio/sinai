@@ -1,0 +1,23 @@
+[package]
+name = "bible-desktop"
+version = "0.1.0"
+description = "Desktop shell for the Bible app."
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+# A distinct library name avoids a clash with the binary's output files on Windows
+# (https://github.com/rust-lang/cargo/issues/8519).
+name = "bible_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+bible-core = { path = "../../../crates/core" }
+tauri = { version = "2", features = [] }

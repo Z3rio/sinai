@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.usfm text eol=lf linguist-vendored
+*.sqlite binary
+*.png binary
+*.ico binary
+*.icns binary

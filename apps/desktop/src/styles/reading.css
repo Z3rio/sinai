@@ -1,0 +1,100 @@
+.scripture {
+  font-family: "Source Serif 4 Variable", Charter, "Sitka Text", Georgia, serif;
+  font-size: 18.5px;
+  line-height: 1.7;
+  color: var(--app-ink);
+  user-select: text;
+  cursor: text;
+}
+
+.scripture-paragraph {
+  margin: 0 0 1.05em;
+}
+
+.scripture-line {
+  margin: 0;
+  padding-left: 1.5em;
+  /* A wrapped line of poetry hangs further in than the line's start, as in print. */
+  text-indent: -1.5em;
+}
+
+.scripture-line[data-level="2"] {
+  padding-left: 3em;
+}
+
+.scripture-line[data-level="3"] {
+  padding-left: 4.5em;
+}
+
+.scripture-line[data-level="4"] {
+  padding-left: 6em;
+}
+
+.scripture-blank {
+  height: 0.85em;
+}
+
+.scripture-section {
+  margin: 1.9em 0 0.6em;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--app-muted);
+}
+
+.scripture > .scripture-section:first-child {
+  margin-top: 0;
+}
+
+.scripture-title {
+  margin: 0 0 0.6em;
+  font-style: italic;
+  color: var(--app-muted);
+}
+
+.verse-number {
+  margin-right: 0.25em;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 0;
+  color: var(--app-faint);
+  vertical-align: super;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.footnote {
+  margin-left: 0.1em;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 0;
+  color: var(--app-faint);
+  vertical-align: super;
+  cursor: help;
+  user-select: none;
+}
+
+.footnote:hover {
+  color: var(--app-muted);
+}
+
+.mark-added,
+.mark-foreign {
+  font-style: italic;
+}
+
+.mark-divine-name {
+  font-variant-caps: small-caps;
+}
+
+.mark-words-of-jesus {
+  color: var(--app-jesus);
+}
+
+/* Poetry has no paragraph spacing of its own, so give the block after it some room. */
+.scripture-line + .scripture-paragraph {
+  margin-top: 1.05em;
+}

@@ -1,0 +1,26 @@
+{
+  "name": "bible-app",
+  "private": true,
+  "version": "0.1.0",
+  "license": "GPL-3.0-or-later",
+  "packageManager": "pnpm@9.9.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "modules": "cargo run --release -p bible-cli -- build-module --usfm data/sources/eng-kjv/usfm --out apps/desktop/src-tauri/resources/modules/kjv.sqlite --id kjv --name \"King James Version\" --abbreviation KJV --language en --license \"Public Domain\" --source \"eBible.org (eng-kjv), text courtesy of the CrossWire Bible Society\"",
+    "dev": "pnpm modules && pnpm --filter desktop tauri dev",
+    "build": "pnpm modules && pnpm --filter desktop tauri build",
+    "lint": "biome check . && cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings",
+    "format": "biome check --write . && cargo fmt --all",
+    "typecheck": "pnpm -r typecheck",
+    "test": "cargo test --workspace && pnpm -r test",
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "lefthook": "^2.3.3",
+    "typescript": "^7.1.2"
+  }
+}

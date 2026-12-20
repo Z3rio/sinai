@@ -1,0 +1,33 @@
+# Bible app
+
+Commands, layout and roadmap: [README.md](README.md). Checks and contribution rules:
+[CONTRIBUTING.md](CONTRIBUTING.md). Read [docs/module-format.md](docs/module-format.md) before
+touching `crates/core/src/module` or anything that reads `verses.content`.
+
+## Commits and pull requests
+
+Write commits and pull request descriptions with the human author only: leave out
+`Co-Authored-By: Claude`, "Generated with Claude Code" and any other AI attribution.
+
+## Things the code will not tell you
+
+- **The app has no name or logo yet.** The window title is "Bible" and the repository is
+  `bible-app`. Keep new UI free of a product name until one is chosen.
+- **`pnpm modules` must have run before the desktop crate compiles.** `apps/desktop/src-tauri`
+  bundles `resources/modules/kjv.sqlite` (generated, gitignored) and the built frontend in
+  `apps/desktop/dist`. Without them `cargo clippy --workspace` and `cargo test --workspace` fail
+  in `bible-desktop`. `pnpm dev` and `pnpm build` run it for you.
+- **Two wire forms for verse content.** On disk a module stores the short form
+  (`crates/core/src/module/stored.rs`); the interface receives the long, self-describing `Node`
+  JSON (`crates/core/src/content.rs`). TypeScript types in `apps/desktop/src/types.ts` mirror the
+  long form by hand: change them together.
+- **A book's `chapters` is a list of numbers**, because some books start late or have gaps
+  (Greek Esther starts at 10). Step through the list; `1..n` is wrong.
+- **The reading surface is hand-written CSS** (`apps/desktop/src/styles/reading.css`). Tailwind
+  is for the app chrome around it.
+- **Fully offline.** Fonts are bundled, the app makes no network requests, and there is no
+  telemetry.
+- **The core must run everywhere.** `crates/core` and `crates/import` take no dependency on
+  Tauri or on anything desktop-only: they will be compiled for phones and WebAssembly.
+- **A design pass is the next milestone**, so the current look is a placeholder. Structure and
+  behaviour are worth getting right now; visual polish waits for that pass.

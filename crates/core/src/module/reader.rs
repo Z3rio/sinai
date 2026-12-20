@@ -1,0 +1,289 @@
+//! Reading a module file.
+
+use std::path::Path;
+
+use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
+
+use super::schema::{APPLICATION_ID, FORMAT_VERSION};
+use super::stored;
+use super::{Book, Chapter, ModuleInfo, Verse};
+use crate::{Error, Result, canon};
+
+/// An open module file.
+pub struct Module {
+    conn: Connection,
+    info: ModuleInfo,
+}
+
+impl Module {
+    /// Opens the module at `path` for reading.
+    pub fn open(path: &Path) -> Result<Self> {
+        let conn = Connection::open_with_flags(
+            path,
+            OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+        )?;
+
+        // Reading the header is the first point at which a file that is not a database fails.
+        let application_id = conn
+            .query_row("PRAGMA application_id", [], |row| row.get::<_, i32>(0))
+            .map_err(|_| Error::NotAModule(path.to_owned()))?;
+        if application_id != APPLICATION_ID {
+            return Err(Error::NotAModule(path.to_owned()));
+        }
+        let found: u32 = conn.query_row("PRAGMA user_version", [], |row| row.get(0))?;
+        if found != FORMAT_VERSION {
+            return Err(Error::UnsupportedFormat {
+                found,
+                supported: FORMAT_VERSION,
+            });
+        }
+
+        let info = ModuleInfo {
+            id: required_meta(&conn, path, "id")?,
+            name: required_meta(&conn, path, "name")?,
+            abbreviation: required_meta(&conn, path, "abbreviation")?,
+            language: required_meta(&conn, path, "language")?,
+            license: required_meta(&conn, path, "license")?,
+            source: meta(&conn, "source")?,
+        };
+        Ok(Self { conn, info })
+    }
+
+    /// What the module says about itself.
+    pub fn info(&self) -> &ModuleInfo {
+        &self.info
+    }
+
+    /// The books in this module, in canonical order.
+    pub fn books(&self) -> Result<Vec<Book>> {
+        // Chapters are listed, not counted: a book need not start at chapter 1 or be gapless.
+        let mut statement = self.conn.prepare_cached(
+            "SELECT books.code, books.name, verses.chapter
+             FROM books JOIN verses ON verses.book = books.code
+             GROUP BY books.code, verses.chapter
+             ORDER BY books.position, verses.chapter",
+        )?;
+        let rows = statement.query_map([], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, u16>(2)?,
+            ))
+        })?;
+
+        let mut books: Vec<Book> = Vec::new();
+        for row in rows {
+            let (code, name, chapter) = row?;
+            match books.last_mut() {
+                Some(book) if book.code == code => book.chapters.push(chapter),
+                _ => {
+                    let entry =
+                        canon::lookup(&code).ok_or_else(|| Error::UnknownBook(code.clone()))?;
+                    books.push(Book {
+                        code,
+                        name,
+                        group: entry.group,
+                        chapters: vec![chapter],
+                    });
+                }
+            }
+        }
+        Ok(books)
+    }
+
+    /// One chapter with all its verses.
+    pub fn chapter(&self, book: &str, chapter: u16) -> Result<Chapter> {
+        let mut statement = self.conn.prepare_cached(
+            "SELECT verse, content FROM verses WHERE book = ?1 AND chapter = ?2 ORDER BY verse",
+        )?;
+        let rows = statement.query_map(params![book, chapter], |row| {
+            Ok((row.get::<_, u16>(0)?, row.get::<_, String>(1)?))
+        })?;
+
+        let mut verses = Vec::new();
+        for row in rows {
+            let (number, content) = row?;
+            verses.push(Verse {
+                number,
+                nodes: stored::decode(&content)?,
+            });
+        }
+        if verses.is_empty() {
+            return Err(Error::ChapterNotFound {
+                book: book.to_owned(),
+                chapter,
+            });
+        }
+        Ok(Chapter {
+            book: book.to_owned(),
+            chapter,
+            verses,
+        })
+    }
+}
+
+fn meta(conn: &Connection, key: &str) -> Result<Option<String>> {
+    Ok(conn
+        .query_row("SELECT value FROM meta WHERE key = ?1", [key], |row| {
+            row.get(0)
+        })
+        .optional()?)
+}
+
+fn required_meta(conn: &Connection, path: &Path, key: &str) -> Result<String> {
+    meta(conn, key)?.ok_or_else(|| Error::NotAModule(path.to_owned()))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+
+    use tempfile::TempDir;
+
+    use super::*;
+    use crate::canon::BookGroup;
+    use crate::content::Node;
+    use crate::module::ModuleWriter;
+
+    fn info() -> ModuleInfo {
+        ModuleInfo {
+            id: "test".into(),
+            name: "Test Version".into(),
+            abbreviation: "TV".into(),
+            language: "en".into(),
+            license: "Public Domain".into(),
+            source: None,
+        }
+    }
+
+    /// Writes a small module with John before Genesis, to prove reading restores canon order.
+    fn small_module(dir: &TempDir) -> PathBuf {
+        let path = dir.path().join("test.sqlite");
+        let mut writer = ModuleWriter::create(&path, &info()).unwrap();
+        writer.add_book("JHN", "John").unwrap();
+        writer.add_book("GEN", "Genesis").unwrap();
+        writer
+            .add_verse(
+                "JHN",
+                1,
+                1,
+                &[
+                    Node::paragraph(),
+                    Node::text("In the beginning was the Word."),
+                ],
+            )
+            .unwrap();
+        writer
+            .add_verse("JHN", 1, 2, &[Node::text("The same was in the beginning.")])
+            .unwrap();
+        writer
+            .add_verse(
+                "JHN",
+                3,
+                1,
+                &[Node::text("There was a man of the Pharisees.")],
+            )
+            .unwrap();
+        writer
+            .add_verse("GEN", 1, 1, &[Node::text("In the beginning God created.")])
+            .unwrap();
+        writer.finish().unwrap();
+        path
+    }
+
+    #[test]
+    fn what_is_written_reads_back() {
+        let dir = TempDir::new().unwrap();
+        let module = Module::open(&small_module(&dir)).unwrap();
+
+        assert_eq!(module.info(), &info());
+
+        let chapter = module.chapter("JHN", 1).unwrap();
+        assert_eq!(chapter.verses.len(), 2);
+        assert_eq!(chapter.verses[0].number, 1);
+        assert_eq!(
+            chapter.verses[0].nodes,
+            vec![
+                Node::paragraph(),
+                Node::text("In the beginning was the Word.")
+            ]
+        );
+    }
+
+    #[test]
+    fn books_come_back_in_canon_order_with_their_chapters() {
+        let dir = TempDir::new().unwrap();
+        let module = Module::open(&small_module(&dir)).unwrap();
+
+        let books = module.books().unwrap();
+        let summary: Vec<_> = books
+            .iter()
+            .map(|b| (b.code.as_str(), b.chapters.as_slice(), b.group))
+            .collect();
+        // John has no chapter 2 here, so its chapters must be listed and not counted.
+        assert_eq!(
+            summary,
+            vec![
+                ("GEN", &[1][..], BookGroup::OldTestament),
+                ("JHN", &[1, 3][..], BookGroup::NewTestament)
+            ]
+        );
+    }
+
+    #[test]
+    fn a_missing_chapter_is_reported() {
+        let dir = TempDir::new().unwrap();
+        let module = Module::open(&small_module(&dir)).unwrap();
+
+        let error = module.chapter("JHN", 99).unwrap_err();
+        assert!(matches!(error, Error::ChapterNotFound { chapter: 99, .. }));
+    }
+
+    #[test]
+    fn an_unknown_book_cannot_be_written() {
+        let dir = TempDir::new().unwrap();
+        let mut writer = ModuleWriter::create(&dir.path().join("x.sqlite"), &info()).unwrap();
+        assert!(matches!(
+            writer.add_book("XYZ", "Nope"),
+            Err(Error::UnknownBook(_))
+        ));
+    }
+
+    #[test]
+    fn a_book_without_verses_cannot_be_finished() {
+        let dir = TempDir::new().unwrap();
+        let mut writer = ModuleWriter::create(&dir.path().join("x.sqlite"), &info()).unwrap();
+        writer.add_book("GEN", "Genesis").unwrap();
+        assert!(matches!(writer.finish(), Err(Error::Incomplete(_))));
+    }
+
+    #[test]
+    fn other_files_are_not_modules() {
+        let dir = TempDir::new().unwrap();
+
+        let text = dir.path().join("notes.txt");
+        std::fs::write(&text, "this is not a database").unwrap();
+        assert!(matches!(Module::open(&text), Err(Error::NotAModule(_))));
+
+        let database = dir.path().join("other.sqlite");
+        Connection::open(&database)
+            .unwrap()
+            .execute_batch("CREATE TABLE t (x);")
+            .unwrap();
+        assert!(matches!(Module::open(&database), Err(Error::NotAModule(_))));
+    }
+
+    #[test]
+    fn a_newer_format_is_refused() {
+        let dir = TempDir::new().unwrap();
+        let path = small_module(&dir);
+        Connection::open(&path)
+            .unwrap()
+            .pragma_update(None, "user_version", FORMAT_VERSION + 1)
+            .unwrap();
+        assert!(matches!(
+            Module::open(&path),
+            Err(Error::UnsupportedFormat { .. })
+        ));
+    }
+}

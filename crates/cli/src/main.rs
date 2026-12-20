@@ -1,0 +1,130 @@
+//! Command-line tool for building and inspecting module files.
+
+use std::path::PathBuf;
+
+use anyhow::{Context, Result};
+use bible_core::content::plain_text;
+use bible_core::module::{Module, ModuleInfo};
+use clap::{Parser, Subcommand};
+
+#[derive(Parser)]
+#[command(name = "bible", version, about)]
+struct Cli {
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Build a module from a folder of USFM files, one book per file.
+    BuildModule {
+        /// Folder holding the USFM files.
+        #[arg(long)]
+        usfm: PathBuf,
+        /// Where to write the module.
+        #[arg(long)]
+        out: PathBuf,
+        /// Short identifier, such as "kjv".
+        #[arg(long)]
+        id: String,
+        /// Full name, such as "King James Version".
+        #[arg(long)]
+        name: String,
+        /// Abbreviation, such as "KJV".
+        #[arg(long)]
+        abbreviation: String,
+        /// Language of the text as a BCP 47 tag, such as "en".
+        #[arg(long)]
+        language: String,
+        /// Licence the text is distributed under.
+        #[arg(long)]
+        license: String,
+        /// Where the text came from.
+        #[arg(long)]
+        source: Option<String>,
+    },
+    /// Describe a module: what it is and which books it holds.
+    Info {
+        /// The module file.
+        module: PathBuf,
+    },
+    /// Print one chapter of a module as plain text.
+    Show {
+        /// The module file.
+        module: PathBuf,
+        /// Book code, such as JHN.
+        book: String,
+        /// Chapter number.
+        chapter: u16,
+    },
+}
+
+fn main() -> Result<()> {
+    match Cli::parse().command {
+        Command::BuildModule {
+            usfm,
+            out,
+            id,
+            name,
+            abbreviation,
+            language,
+            license,
+            source,
+        } => {
+            let info = ModuleInfo {
+                id,
+                name,
+                abbreviation,
+                language,
+                license,
+                source,
+            };
+            let summary = bible_import::import_usfm_dir(&usfm, &out, &info)
+                .with_context(|| format!("could not build a module from {}", usfm.display()))?;
+            println!(
+                "Wrote {}: {} books, {} verses.",
+                out.display(),
+                summary.books,
+                summary.verses
+            );
+            if !summary.skipped.is_empty() {
+                println!("Left out (not Bible books): {}", summary.skipped.join(", "));
+            }
+        }
+        Command::Info { module } => {
+            let opened = open(&module)?;
+            let info = opened.info();
+            println!("{} ({})", info.name, info.abbreviation);
+            println!(
+                "id: {}  language: {}  licence: {}",
+                info.id, info.language, info.license
+            );
+            if let Some(source) = &info.source {
+                println!("source: {source}");
+            }
+            for book in opened.books()? {
+                println!(
+                    "{:<4} {:<24} {:>3} chapters",
+                    book.code,
+                    book.name,
+                    book.chapters.len()
+                );
+            }
+        }
+        Command::Show {
+            module,
+            book,
+            chapter,
+        } => {
+            let opened = open(&module)?;
+            for verse in opened.chapter(&book.to_ascii_uppercase(), chapter)?.verses {
+                println!("{:>3} {}", verse.number, plain_text(&verse.nodes));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn open(path: &std::path::Path) -> Result<Module> {
+    Module::open(path).with_context(|| format!("could not open {}", path.display()))
+}

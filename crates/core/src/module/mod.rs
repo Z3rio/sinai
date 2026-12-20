@@ -1,0 +1,69 @@
+//! Module files: one `SQLite` database per Bible translation.
+//!
+//! [`ModuleWriter`] builds a file and [`Module`] reads one. The layout of the file is described
+//! in `docs/module-format.md`.
+
+mod reader;
+mod schema;
+mod stored;
+mod writer;
+
+use serde::{Deserialize, Serialize};
+
+use crate::canon::BookGroup;
+use crate::content::Node;
+
+pub use reader::Module;
+pub use schema::FORMAT_VERSION;
+pub use writer::ModuleWriter;
+
+/// What a module says about itself.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ModuleInfo {
+    /// Short identifier, unique among installed modules, such as `kjv`.
+    pub id: String,
+    /// Full name, such as "King James Version".
+    pub name: String,
+    /// Abbreviation shown in tight spaces, such as "KJV".
+    pub abbreviation: String,
+    /// Language of the text as a BCP 47 tag, such as `en` or `sv`.
+    pub language: String,
+    /// Licence the text is distributed under, such as "Public Domain".
+    pub license: String,
+    /// Where the text came from, if known.
+    pub source: Option<String>,
+}
+
+/// A book as it appears in one module.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Book {
+    /// The USFM book code, such as `JHN`.
+    pub code: String,
+    /// The book's name in the module's own language.
+    pub name: String,
+    /// The part of the canon the book belongs to.
+    pub group: BookGroup,
+    /// The chapter numbers the module has for this book, in ascending order and never empty.
+    /// Not every book starts at chapter 1: the Greek additions to Esther begin at chapter 10.
+    pub chapters: Vec<u16>,
+}
+
+/// One verse of a chapter.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Verse {
+    /// The verse number.
+    pub number: u16,
+    /// What the verse is made of.
+    pub nodes: Vec<Node>,
+}
+
+/// A whole chapter, ready to display.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Chapter {
+    /// The USFM book code.
+    pub book: String,
+    /// The chapter number.
+    pub chapter: u16,
+    /// The verses in order.
+    pub verses: Vec<Verse>,
+}

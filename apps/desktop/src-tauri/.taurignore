@@ -1,0 +1,2 @@
+# Rebuilding the module must not restart `tauri dev`.
+resources/

@@ -1,0 +1,17 @@
+[package]
+name = "bible-import"
+version = "0.1.0"
+description = "Turns Bible texts in other formats into module files."
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bible-core = { path = "../core" }
+thiserror = "2.0.21"
+
+[dev-dependencies]
+tempfile = "3.27.0"

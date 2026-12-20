@@ -1,0 +1,24 @@
+# Rust
+target/
+target-*/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Built modules (generated from data/sources by `pnpm modules`)
+apps/desktop/src-tauri/resources/modules/*.sqlite
+
+# Source archives (the extracted text is what we keep)
+data/sources/**/*.zip
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+.env
+.env.*

@@ -1,0 +1,39 @@
+# Contributing
+
+Thank you for wanting to help. The project is young, so the most useful thing right now is to
+open an issue before starting anything large: the design is still moving.
+
+## Before you send a pull request
+
+```sh
+pnpm install   # also installs the git hooks
+pnpm check     # lint, formatting, type check, tests: the same as CI
+```
+
+The checks are strict on purpose:
+
+- **Rust**: `rustfmt`, Clippy with warnings as errors (including `pedantic`), no `unsafe`, no
+  `unwrap` outside tests. New logic in `crates/` comes with unit tests.
+- **TypeScript**: strict mode with `noUncheckedIndexedAccess`, Biome for lint and formatting,
+  Vitest for tests.
+
+`crates/core` must stay free of interface code and of anything that only works on the desktop.
+A change to the module file layout must update [docs/module-format.md](docs/module-format.md).
+
+The app makes no network requests and collects nothing about its users. A change that adds
+either needs an issue and agreement first.
+
+## Bible texts
+
+Only add texts that are in the public domain or whose licence clearly allows redistribution, and
+record where the text came from next to it in `data/sources`.
+
+## Licence of contributions
+
+The project is licensed GPL-3.0-or-later. So that the project can also offer paid extras such as
+hosted sync or an app-store build, contributors will be asked to agree to a contributor
+agreement that gives the maintainer the right to distribute their contribution under other terms
+as well. The public code stays under the GPL, and what you contributed stays yours.
+
+The agreement text is not written yet. Until it is, please say in your pull request that you
+accept this.

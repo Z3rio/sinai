@@ -1,0 +1,21 @@
+# Git hooks. Installed by `pnpm install` (the `prepare` script runs `lefthook install`).
+# Quick checks run on every commit; the slower ones run before a push. CI runs all of them.
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: biome
+      glob: "*.{js,jsx,ts,tsx,json,jsonc,css}"
+      run: pnpm exec biome check --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+    - name: rustfmt
+      glob: "*.rs"
+      run: cargo fmt --all --check
+
+pre-push:
+  jobs:
+    - name: typecheck
+      run: pnpm typecheck
+    - name: clippy
+      run: cargo clippy --workspace --all-targets -- -D warnings
+    - name: test
+      run: pnpm test

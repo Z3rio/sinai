@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+:root {
+  --app-bg: #ffffff;
+  --app-sidebar: #f8f8f6;
+  --app-line: #ececea;
+  --app-ink: #1d1d1b;
+  --app-muted: #6f6e69;
+  --app-faint: #a5a49f;
+  --app-hover: rgba(55, 53, 47, 0.06);
+  --app-active: rgba(55, 53, 47, 0.11);
+  --app-jesus: #a2403a;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --app-bg: #191919;
+    --app-sidebar: #1f1f1f;
+    --app-line: #2c2c2c;
+    --app-ink: #ecebe8;
+    --app-muted: #9c9b97;
+    --app-faint: #686763;
+    --app-hover: rgba(255, 255, 255, 0.055);
+    --app-active: rgba(255, 255, 255, 0.1);
+    --app-jesus: #d98a80;
+  }
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --font-serif: "Source Serif 4 Variable", Charter, Georgia, serif;
+  --color-canvas: var(--app-bg);
+  --color-sidebar: var(--app-sidebar);
+  --color-line: var(--app-line);
+  --color-ink: var(--app-ink);
+  --color-muted: var(--app-muted);
+  --color-faint: var(--app-faint);
+  --color-hover: var(--app-hover);
+  --color-active: var(--app-active);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  body {
+    background: var(--app-bg);
+    color: var(--app-ink);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    cursor: default;
+  }
+
+  button {
+    cursor: default;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--app-active);
+    outline-offset: 1px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--app-active);
+    border: 3px solid transparent;
+    border-radius: 10px;
+    background-clip: content-box;
+  }
+}
+
+/* Waiting briefly before showing the loading text keeps fast loads from flickering. */
+.quiet-loading {
+  animation: quiet-appear 0.2s ease 0.25s both;
+}
+
+@keyframes quiet-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
