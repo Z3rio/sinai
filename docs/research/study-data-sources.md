@@ -10,16 +10,16 @@ Sinai's code is GPL-3.0-or-later (`Cargo.toml`, `LICENSE`).
 
 ## Recommendation in short
 
-| Feature | Use | Licence |
-| --- | --- | --- |
-| Commentary | CrossWire **MHCC** (Matthew Henry's Concise) first, then **JFB** (Jamieson-Fausset-Brown) | Public domain |
-| Cross-references (later) | OpenBible.info cross-references (TSK plus votes) | CC BY 4.0 |
-| Who is this person, which place is this | STEPBible **TIPNR** | CC BY 4.0 |
-| Where is it (coordinates) | OpenBible.info **Bible Geocoding Data** (`ancient.jsonl`, `modern.jsonl`) | CC BY 4.0 |
-| Description of a person or place | CrossWire **Easton** dictionary | Public domain |
-| Meaning of the name | CrossWire **Hitchcock** dictionary | Public domain |
-| Offline map | **Natural Earth** 10m land, lakes, rivers, cut to the Bible lands | Public domain |
-| Linking a word in the text to a person | Strong's numbers already in the bundled KJV, matched with TIPNR's verse lists | (no new data) |
+| Feature                                 | Use                                                                                       | Licence       |
+| --------------------------------------- | ----------------------------------------------------------------------------------------- | ------------- |
+| Commentary                              | CrossWire **MHCC** (Matthew Henry's Concise) first, then **JFB** (Jamieson-Fausset-Brown) | Public domain |
+| Cross-references (later)                | OpenBible.info cross-references (TSK plus votes)                                          | CC BY 4.0     |
+| Who is this person, which place is this | STEPBible **TIPNR**                                                                       | CC BY 4.0     |
+| Where is it (coordinates)               | OpenBible.info **Bible Geocoding Data** (`ancient.jsonl`, `modern.jsonl`)                 | CC BY 4.0     |
+| Description of a person or place        | CrossWire **Easton** dictionary                                                           | Public domain |
+| Meaning of the name                     | CrossWire **Hitchcock** dictionary                                                        | Public domain |
+| Offline map                             | **Natural Earth** 10m land, lakes, rivers, cut to the Bible lands                         | Public domain |
+| Linking a word in the text to a person  | Strong's numbers already in the bundled KJV, matched with TIPNR's verse lists             | (no new data) |
 
 Leave out for now: Theographic (CC BY-SA, overlaps TIPNR and OpenBible), John Gill (no open
 structured edition), any Swedish commentary (none exists in an open structured form).
@@ -35,15 +35,15 @@ module facts below are from each module's configuration file at
 `https://www.crosswire.org/ftpmirror/pub/sword/raw/mods.d/<module>.conf` and its
 [ModInfo page](https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=MHCC).
 
-| Module | Work | Zip | Installed | Driver | Markup | Versification | Licence (`DistributionLicense`) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `MHCC` | Matthew Henry's Concise Commentary, whole Bible | 1.7 MB | 2.03 MB¹ | zCom | OSIS | KJV | Public Domain ("Public Domain--Copy Freely." in `About`) |
-| `JFB` | Jamieson, Fausset, Brown, *Commentary Critical and Explanatory* (1871) | 5.4 MB | 5.74 MB¹ | zCom4 | OSIS | KJV | Public Domain |
-| `Clarke` | Adam Clarke, *Commentary and critical notes* | 8.2 MB | 8.9 MB | zCom | OSIS | KJV | Public Domain (source: Wikisource, rebuilt 2021) |
-| `Barnes` | Barnes' Notes, **New Testament only** | 5.5 MB | 6.1 MB | zCom, chapter blocks | ThML | not stated (KJV by default) | Public Domain |
-| `Wesley` | John Wesley's Notes on the Bible | 2.7 MB | 3.2 MB | zCom4 | OSIS | KJV | Public Domain |
-| `MHC` | Matthew Henry's Complete Commentary | 14 MB | 15.6 MB | zCom4 | OSIS | KJV | Public Domain |
-| `TSK` | Treasury of Scripture Knowledge (cross-references) | 2.5 MB | 2.9 MB | zCom | ThML | not stated | Public Domain |
+| Module   | Work                                                                   | Zip    | Installed | Driver               | Markup | Versification               | Licence (`DistributionLicense`)                          |
+| -------- | ---------------------------------------------------------------------- | ------ | --------- | -------------------- | ------ | --------------------------- | -------------------------------------------------------- |
+| `MHCC`   | Matthew Henry's Concise Commentary, whole Bible                        | 1.7 MB | 2.03 MB¹  | zCom                 | OSIS   | KJV                         | Public Domain ("Public Domain--Copy Freely." in `About`) |
+| `JFB`    | Jamieson, Fausset, Brown, _Commentary Critical and Explanatory_ (1871) | 5.4 MB | 5.74 MB¹  | zCom4                | OSIS   | KJV                         | Public Domain                                            |
+| `Clarke` | Adam Clarke, _Commentary and critical notes_                           | 8.2 MB | 8.9 MB    | zCom                 | OSIS   | KJV                         | Public Domain (source: Wikisource, rebuilt 2021)         |
+| `Barnes` | Barnes' Notes, **New Testament only**                                  | 5.5 MB | 6.1 MB    | zCom, chapter blocks | ThML   | not stated (KJV by default) | Public Domain                                            |
+| `Wesley` | John Wesley's Notes on the Bible                                       | 2.7 MB | 3.2 MB    | zCom4                | OSIS   | KJV                         | Public Domain                                            |
+| `MHC`    | Matthew Henry's Complete Commentary                                    | 14 MB  | 15.6 MB   | zCom4                | OSIS   | KJV                         | Public Domain                                            |
+| `TSK`    | Treasury of Scripture Knowledge (cross-references)                     | 2.5 MB | 2.9 MB    | zCom                 | ThML   | not stated                  | Public Domain                                            |
 
 ¹ The `.conf` files of MHCC and JFB both say `InstallSize=440861`, evidently stale; the sizes
 shown are from the ModInfo pages.
@@ -177,7 +177,7 @@ but was not found digitised as text.
 - **CrossWire `Easton`:** `https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Easton.zip`,
   1.4 MB, installed 1.6 MB. zLD driver (compressed dictionary), TEI markup, version 2.0.1, entries
   keyed by headword (Theographic counts 6,519 entries). `DistributionLicense=Public Domain`, `TextSource=CCEL`. The
-  work is Easton's 1897 *Illustrated Bible Dictionary*, 3rd edition.
+  work is Easton's 1897 _Illustrated Bible Dictionary_, 3rd edition.
 - **Alternative:** Theographic's `json/easton.json` (6.2 MB), already linked to people and
   places, but under CC BY-SA 4.0 (see below).
 - **Fit:** good, human-written, public domain; it is 1897 scholarship, so show it as "Easton's
@@ -258,11 +258,11 @@ Optional credit: "Made with Natural Earth."
 From the [10m physical vectors](https://www.naturalearthdata.com/downloads/10m-physical-vectors/)
 page (shapefiles in zip; unpacked sizes are not stated):
 
-| File | URL | Zip | Version |
-| --- | --- | --- | --- |
-| Land | `https://www.naturalearthdata.com/http//www.naturalearthdata.com/download/10m/physical/ne_10m_land.zip` | 3.12 MB | 5.1.1 |
-| Lakes | `https://www.naturalearthdata.com/http//www.naturalearthdata.com/download/10m/physical/ne_10m_lakes.zip` | 2.24 MB | 5.0.0 |
-| Rivers and lake centre lines | `https://www.naturalearthdata.com/http//www.naturalearthdata.com/download/10m/physical/ne_10m_rivers_lake_centerlines.zip` | 1.98 MB | 5.0.0 |
+| File                         | URL                                                                                                                        | Zip     | Version |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------- | ------- |
+| Land                         | `https://www.naturalearthdata.com/http//www.naturalearthdata.com/download/10m/physical/ne_10m_land.zip`                    | 3.12 MB | 5.1.1   |
+| Lakes                        | `https://www.naturalearthdata.com/http//www.naturalearthdata.com/download/10m/physical/ne_10m_lakes.zip`                   | 2.24 MB | 5.0.0   |
+| Rivers and lake centre lines | `https://www.naturalearthdata.com/http//www.naturalearthdata.com/download/10m/physical/ne_10m_rivers_lake_centerlines.zip` | 1.98 MB | 5.0.0   |
 
 Cut once, at build time, to a box around the Bible lands (roughly 10°E to 55°E, 20°N to 45°N:
 Rome to Persia, Egypt to Asia Minor), simplify, and ship the result as small GeoJSON or SVG
@@ -309,19 +309,19 @@ for a locator map.
 
 Needed for the first version:
 
-| File | From | Size |
-| --- | --- | --- |
-| `MHCC.zip` | `https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/MHCC.zip` | 1.7 MB |
-| `JFB.zip` | `https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/JFB.zip` | 5.4 MB |
-| `Easton.zip` | `https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Easton.zip` | 1.4 MB |
-| `Hitchcock.zip` | `https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Hitchcock.zip` | 90 KB |
-| TIPNR `.txt` | STEPBible-Data at commit `be4191f`, URL above | 8.2 MB |
-| `ancient.jsonl` | Bible-Geocoding-Data at commit `7eb18a5`, `data/` | 11.6 MB |
-| `modern.jsonl` | same | 3.2 MB |
-| `source.jsonl` | same | 0.2 MB |
-| `ne_10m_land.zip` | Natural Earth, URL above | 3.1 MB |
-| `ne_10m_lakes.zip` | Natural Earth | 2.2 MB |
-| `ne_10m_rivers_lake_centerlines.zip` | Natural Earth | 2.0 MB |
+| File                                 | From                                                                          | Size    |
+| ------------------------------------ | ----------------------------------------------------------------------------- | ------- |
+| `MHCC.zip`                           | `https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/MHCC.zip`      | 1.7 MB  |
+| `JFB.zip`                            | `https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/JFB.zip`       | 5.4 MB  |
+| `Easton.zip`                         | `https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Easton.zip`    | 1.4 MB  |
+| `Hitchcock.zip`                      | `https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Hitchcock.zip` | 90 KB   |
+| TIPNR `.txt`                         | STEPBible-Data at commit `be4191f`, URL above                                 | 8.2 MB  |
+| `ancient.jsonl`                      | Bible-Geocoding-Data at commit `7eb18a5`, `data/`                             | 11.6 MB |
+| `modern.jsonl`                       | same                                                                          | 3.2 MB  |
+| `source.jsonl`                       | same                                                                          | 0.2 MB  |
+| `ne_10m_land.zip`                    | Natural Earth, URL above                                                      | 3.1 MB  |
+| `ne_10m_lakes.zip`                   | Natural Earth                                                                 | 2.2 MB  |
+| `ne_10m_rivers_lake_centerlines.zip` | Natural Earth                                                                 | 2.0 MB  |
 
 About 39 MB in all. Later, if wanted: `Clarke.zip` 8.2 MB, `Wesley.zip` 2.7 MB, `Barnes.zip`
 5.5 MB, OpenBible `cross-references.zip` 2 MB, `Smith.zip` 1.2 MB, `Swe1917Of.zip` 60 KB.
