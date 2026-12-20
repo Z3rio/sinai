@@ -278,6 +278,24 @@ A sidebar (264px) beside a reading pane. The sidebar head and the top bar are bo
 the "Go to" field and the bar's controls sit on one line. The sidebar slides out (margin and fade
 over 360ms) to leave the page alone.
 
+**On a computer the reading pane is a workspace** (`styles/workspace.css`,
+[docs/workspace.md](docs/workspace.md)). Beside the sidebar, the window's own bar (44px, the
+line of the sidebar head) holds what belongs to the whole window: the book list toggle, the place
+being read as a button that opens Go to, then search, read aloud, notes, arrange, sync and the
+look. Below it the panes. Text panes are pages: in Inset each is its own card (12px radius, the
+pane shadow) with 8px of ground between them, and that ground is the border that is dragged; in
+Edge they are flat and meet at 1px hairlines, with a wider grip than they show, and only the
+pane being read wears the accent line along its top. Notes and search panes rest on the ground,
+as the notes always have. Each pane has a 38px strip of tabs; over text it floats like the top bar
+(pane at 72%, 16px blur, hairline once scrolled). A tab is 12.5px Inter with a dot of its
+section's colour; with several tabs the one shown sits on a hover chip, and with several texts the
+one being read has a 1.5px line of its colour beneath it. A text pane that is not being read keeps
+its own section's colour. A tab being dragged is a small raised chip by the pointer; where it
+would land is a soft accent wash with a 1.5px accent border (12px radius in Inset, 2px in Edge).
+The text width handles are a 2px grip, 44px tall, at the middle of each margin: hairline grey
+while the pane is pointed at, the accent when held, with the width in a small raised label at the
+top. On a phone none of this is drawn.
+
 In Inset the pane sits 8px in from the window edges with a 12px radius; in Edge it meets the
 sidebar with a 1px hairline and runs to the window edges.
 
@@ -303,8 +321,8 @@ them, and the top bar's sidebar toggle does the same when the sidebar is closed)
 as on Windows, and no controls of our own are drawn. On iOS there is no title bar.
 
 The page column is centred, capped at `--measure` and padded 108px top, 56px sides, 120px bottom.
-The reader sets the width: narrow 44rem, medium 52rem (default), wide 68rem, full (no cap). Do not
-add another cap inside it.
+The reader sets the width: narrow 44rem, medium 52rem (default), wide 68rem, full (no cap), or in
+the workspace any width from narrow up, per pane. Do not add another cap inside it.
 
 In verse-by-verse layout each verse is a two-column grid: a 2.25rem margin column for the number,
 pulled out into the page's left padding, and the text. Verses are 0.5em apart; one that opens a

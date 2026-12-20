@@ -2,8 +2,9 @@
 
 On a computer, Sinai is a workspace of panes: the text, a second translation, notes, search,
 and later the study tools, side by side and arranged the way the reader likes. On a phone it
-stays one pane at a time, with the drawers and swipes. This page records what was decided on
-2026-12-20, before building. Change it when the decisions change.
+stays one pane at a time, with the drawers and swipes (below 720px wide, `compact.ts`). This
+page records what was decided on 2026-12-20, and how it was then built. Change it when the
+decisions change.
 
 ## Panes and tabs
 
@@ -39,7 +40,10 @@ stays one pane at a time, with the drawers and swipes. This page records what wa
 
 ## Kinds of pane
 
-First: **Bible text** in any installed translation, **notes**, **search**, and the **book page**.
+First: **Bible text** in any installed translation, **notes** and **search**. The home screen
+and the book pages are what a text pane shows between chapters, not kinds of their own, so a
+second text can be on its book's page while the first is in a chapter. Search stays in the
+sidebar unless the reader opens **Search in a pane**; while that pane is there, searches go to it.
 Commentaries, cross-references, people and places, and the lexicon come as further kinds of pane
 when the study tools arrive.
 
@@ -49,3 +53,44 @@ Each feature registers what it adds in one place: a **kind of pane**, a **comman
 palette and a key), an entry in the **right-click menu**. The app's own features are built that
 way, so that a plugin system later is mostly opening that door to others. A theme system fits
 the same way, since every colour is already a token in `styles/app.css`.
+
+## How it is built
+
+- **Our own split tree, not a docking library.** dockview was the candidate. Its tabs are
+  dragged with the browser's drag and drop, which Tauri takes over on Windows for dropping files
+  on the window (`dragDropEnabled`, on by default); turning that off would cost file drops, which
+  importing Bibles may want. Ours drags with pointer events, which work with no setting, look the
+  way the rest of the window looks, run in the tests, and add no dependency. It is about 400 lines
+  (`workspace/tree.ts`, `components/Workspace.tsx`).
+- **The tree** (`workspace/tree.ts`) is splits (a row or a column of children, with each child's
+  share of the room) and groups (a pane: its tabs and the one shown). Plain functions change it
+  and tidy it: an empty pane goes, a split of one becomes its child, a split inside one of the
+  same direction joins it. The panes are drawn flat, each by its id at the place the tree gives
+  it (`layout`), so rearranging never draws a pane afresh and it keeps its place in the text.
+- **The workspace store** (`workspace/store.ts`, saved as `bible.workspace`) holds the tree, the
+  tabs and the **lead**, the text pane last used. A text tab has its translation, layout, width
+  (in rem, or full), whether it is linked, and its place. The first launch takes the layout,
+  width and translation the reader had before.
+- **The reader's store** (`store.ts`) keeps the lead's view where it always was (`page`,
+  `reading`, `focus` and the library's translation and books), so everything that knew one page
+  still works on the pane being read; the other panes' views are in `views`, by tab. When the lead
+  changes, the two swap and the app's own translation follows the lead (search, the book list).
+  The other panes ask for chapters in their own translation (`get_chapter` and `list_books` take a
+  `module`).
+- **Pressing or focusing anywhere in a pane** makes it the one in use, and a text pane the lead:
+  Go to, the palette, search results, the keys and read aloud then act on it.
+- **Following**: going somewhere in the lead takes the linked text panes there too, if their
+  translation has it. Linked panes at the same chapter scroll by verse (`workspace/scrolling.ts`):
+  the verse at the top of the one scrolled, and how far into it, is brought to the top of the
+  others; a verse one translation lacks lands at the end of the verse before.
+- **The notes pane is the notes being open**: opening the notes adds the pane, closing its tab
+  closes them (`workspace/wiring.ts`).
+- **The registry** (`workspace/registry.ts`) holds the kinds of pane, the commands (title, words
+  to find it by, keys, when it can run) and the right-click entries. The app's own are in
+  `workspace/builtins.tsx`: the text, notes and search panes; the palette, book list, search,
+  notes, open beside, search in a pane and the three arrangements as commands with their keys;
+  open beside, link and close on a tab's right-click menu. The keys of every command are handled
+  in one place (`App.tsx`), and the palette finds commands by name.
+- **Text width by dragging** (`workspace/width.ts`, `components/WidthHandles.tsx`): within 1.5rem
+  of narrow, medium or wide it snaps; within 1.5rem of the pane's edge it is full; it never goes
+  below narrow. The arrow keys step between the four, and a double-click goes back to medium.
