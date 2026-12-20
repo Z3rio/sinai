@@ -582,6 +582,33 @@ A 300px raised card in the serif, edged in `--line-strong` with the pop shadow, 
 below its marker and kept 12px inside the window. The marker is a raised faint letter that takes
 the accent on hover or when open.
 
+### People and places
+
+- **A name in the text:** a dotted underline, 1.5px, in the accent at half strength, set well
+  below the letters (0.24em) and firming to the full accent on hover. Nothing else changes: no
+  colour, weight or background, so a chapter full of names still reads as plain text, and a
+  highlight, a selection, the words of Jesus or the verse being read aloud sit over it unchanged
+  (the read-aloud underline takes its place while that verse is read). Only a capitalised word
+  whose Strong's number names someone in that verse gets it; "house" in "the house of Millo" does
+  not, nor the LORD.
+- **Card:** the footnote card's family, grown for reading: 340px (less on a narrow window),
+  raised, edged in `--line-strong`, 10px radius, the pop shadow and the pop motion. It opens above
+  or below the name, whichever has more room, kept 12px inside the window and scrolling inside
+  itself rather than past the edge. It closes on Escape, a press elsewhere or a scroll of the
+  text. The name is 21px Literata at 560; the kind and STEP Bible's one-line summary sit under
+  it, 12px faint Inter. The meaning and Easton's description are scripture-adjacent, so they
+  are in the serif (14.5px, the description muted), each with its source in small faint Inter.
+  Family is a two-column list, faint labels and linked names; verses to go to are links in a
+  wrapping row, with "and n more". A hairline above the sources ends the card.
+- **Map:** 2:1, 7px radius, about 7 degrees across. The sea and the rivers are a wash of the
+  accent over the raised surface, the land the raised surface itself with a hairline coast, the
+  place a dot of the accent in a ring of the surface and a soft halo. No modern borders, labels
+  or tiles; strokes stay one pixel at any size. It takes the section's colour like everything
+  else, and works in light and dark because it is drawn from the same tokens.
+- **Chapter list** (for a translation without Strong's numbers): the chapter's names in the
+  serif, one row each, with "Person, verses 16, 18" faint on the right; a row opens its card
+  in place, inset on the raised surface.
+
 ### Keys
 
 `kbd` chips: 20px tall, 11px medium Inter, faint text on the hover tint with a hairline and 5px
