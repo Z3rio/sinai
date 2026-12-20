@@ -1,5 +1,6 @@
-import { ChevronRight, House, Search } from "lucide-react";
-import { type CSSProperties, useEffect, useRef } from "react";
+import { Check, ChevronRight, House, Search } from "lucide-react";
+import { type CSSProperties, useEffect, useMemo, useRef } from "react";
+import { useNotes } from "../notes";
 import { SECTIONS, type Section, sectionOf } from "../sections";
 import { useReader } from "../store";
 import type { Book } from "../types";
@@ -13,6 +14,12 @@ export function Sidebar({ books }: { books: readonly Book[] }) {
   const view = useReader((state) => state.sidebarView);
   const searchKey = useReader((state) => state.search.key);
   const setPaletteOpen = useReader((state) => state.setPaletteOpen);
+  const loadProgress = useNotes((state) => state.loadProgress);
+
+  // The chapters read are marked in the list; marking one read afterwards updates them.
+  useEffect(() => {
+    void loadProgress();
+  }, [loadProgress]);
 
   if (view === "search") {
     return (
@@ -124,6 +131,12 @@ function BookRow({ book }: { book: Book }) {
   const toggleBook = useReader((state) => state.toggleBook);
   const showBook = useReader((state) => state.showBook);
   const goTo = useReader((state) => state.goTo);
+  const record = useNotes((state) => state.progress.read);
+  const read = useMemo(
+    () => new Set(record.filter((entry) => entry.book === book.code).map((entry) => entry.chapter)),
+    [record, book.code],
+  );
+  const finished = book.chapters.every((chapter) => read.has(chapter));
   const onPage = page.kind === "book" && page.book === book.code;
   // The book being read is marked while its text or its own page is showing.
   const current = onPage || (page.kind === "text" && reading.book === book.code);
@@ -157,9 +170,22 @@ function BookRow({ book }: { book: Book }) {
         }`}
       >
         <span className="truncate">{book.name}</span>
-        <span className="ml-auto text-[11.5px] text-faint tabular-nums">
-          {book.chapters.length}
-        </span>
+        {finished ? (
+          <span className="ml-auto flex items-center gap-1 text-[11.5px] text-accent tabular-nums">
+            <Check size={12} strokeWidth={2.25} aria-label="read" />
+            {book.chapters.length}
+          </span>
+        ) : (
+          <span className="ml-auto text-[11.5px] text-faint tabular-nums">
+            {read.size > 0 ? (
+              <span className="text-accent">
+                {read.size}
+                <span className="text-faint">/</span>
+              </span>
+            ) : null}
+            {book.chapters.length}
+          </span>
+        )}
       </button>
       {open ? (
         <div className="reveal grid grid-cols-7 gap-0.5 py-1.5 pr-1 pl-[17px]">
@@ -170,13 +196,16 @@ function BookRow({ book }: { book: Book }) {
               <button
                 key={chapter}
                 type="button"
-                aria-label={`${book.name} ${chapter}`}
+                aria-label={`${book.name} ${chapter}${read.has(chapter) ? ", read" : ""}`}
                 aria-current={selected ? "page" : undefined}
+                data-read={read.has(chapter) ? "" : undefined}
                 onClick={() => void goTo({ book: book.code, chapter })}
                 className={`h-7 rounded-md text-center text-[12px] tabular-nums transition-colors ${
                   selected
                     ? "bg-accent font-semibold text-accent-ink"
-                    : "text-muted hover:bg-hover hover:text-ink"
+                    : read.has(chapter)
+                      ? "bg-accent-soft font-semibold text-accent hover:bg-hover"
+                      : "text-muted hover:bg-hover hover:text-ink"
                 }`}
               >
                 {chapter}

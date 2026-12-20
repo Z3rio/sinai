@@ -63,6 +63,8 @@ function serve() {
           marks: { read: false, favourite: false, favourite_verses: [] },
         };
       case "list_notes":
+      case "read_chapters":
+      case "favourites":
         return [];
       case "sync_status":
         return { server: null, last: null, unsent: 0 };
