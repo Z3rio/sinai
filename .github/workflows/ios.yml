@@ -41,7 +41,12 @@ jobs:
         run: pnpm modules
       - name: Make the Xcode project
         working-directory: apps/desktop
-        run: pnpm tauri ios init --ci
+        # init draws Tauri's own icon; pnpm icons puts Sinai's mountain in its place, as
+        # pnpm ios:init does on a Mac.
+        run: |
+          pnpm tauri ios init --ci
+          pnpm icons
+          ls src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset
       # Nothing here can sign: no certificate, no team. The project Tauri made is told so
       # in every one of its build settings. Automatic signing insists on a team even then,
       # so signing becomes manual, with a placeholder team that signs nothing.
