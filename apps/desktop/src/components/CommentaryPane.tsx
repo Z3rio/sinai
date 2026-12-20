@@ -92,25 +92,33 @@ export function CommentaryPane({
   // What was read last stays in view until the next chapter's entries are in, so nothing
   // flashes empty between chapters.
   const entries = loaded?.status === "ready" ? loaded.entries : [];
-  const following = entries.find((entry) => covers(entry, chapter, verse));
-  const followingKey = following === undefined ? null : entryKey(following);
   const fresh = loaded?.key === key;
+  const following = fresh ? entries.find((entry) => covers(entry, chapter, verse)) : undefined;
+  const followingKey = following === undefined ? null : entryKey(following);
+  const placed = useRef<string | null>(null);
 
-  // Brings the entry on the verse being read to the top of the pane, or a new chapter's first.
+  // Brings the entry on the verse being read to the top of the pane, or a new chapter's start.
+  // Within a chapter it glides there; a new chapter is placed at once, never scrolled from the
+  // top, as the text is.
   useLayoutEffect(() => {
     const box = body.current;
     if (box === null || !fresh) return;
+    const sameChapter = placed.current === key;
+    placed.current = key;
     const target =
       followingKey === null
         ? null
         : box.querySelector<HTMLElement>(`[data-entry="${followingKey}"]`);
+    // A verse the commentary is silent on leaves the pane where the reader has it.
+    if (target === null && sameChapter) return;
     const top = target === null ? 0 : Math.max(0, target.offsetTop - 12);
+    const behavior = sameChapter ? scrollBehaviour() : "auto";
     if (typeof box.scrollTo === "function") {
-      box.scrollTo({ top, behavior: target === null ? "auto" : scrollBehaviour() });
+      box.scrollTo({ top, behavior });
     } else {
       box.scrollTop = top;
     }
-  }, [fresh, followingKey]);
+  }, [fresh, followingKey, key]);
 
   const choose = (id: string) => {
     setChosen(id);

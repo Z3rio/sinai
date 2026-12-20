@@ -113,6 +113,24 @@ describe("CommentaryPane", () => {
     expect(screen.queryByText(/satisfying account/)).toBeNull();
   });
 
+  it("places a new chapter at once and glides within one", async () => {
+    const scrollTo = vi.fn();
+    HTMLElement.prototype.scrollTo = scrollTo;
+    const { rerender } = render(
+      <CommentaryPane place={{ book: "GEN", chapter: 1, verse: 4 }} onGo={() => {}} />,
+    );
+    await screen.findByText(/satisfying account/);
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: "auto" });
+
+    rerender(<CommentaryPane place={{ book: "GEN", chapter: 1, verse: 1 }} onGo={() => {}} />);
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: "smooth" });
+
+    // A verse the commentary is silent on leaves the pane where it is.
+    const calls = scrollTo.mock.calls.length;
+    rerender(<CommentaryPane place={{ book: "GEN", chapter: 1, verse: 9 }} onGo={() => {}} />);
+    expect(scrollTo).toHaveBeenCalledTimes(calls);
+  });
+
   it("switches to Jamieson-Fausset-Brown and remembers the choice", async () => {
     const user = userEvent.setup();
     const chosen = vi.fn();
