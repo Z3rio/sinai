@@ -595,6 +595,31 @@ send the text to a server are never used. The logic is in `apps/desktop/src/spee
   system voice afterwards is kept. Verses play through Web Audio with the next one made while
   the current plays, so there is no gap between them (`audioVoice.ts`).
 
+### About this chapter
+
+- **Where:** above a chapter's first verse, under its title, in both layouts. It is set between
+  two hairlines, like the summary a printed Bible puts at a chapter's head, and in Inter rather
+  than the serif, because it is about the text and not the text. It has no fill and no card.
+- **Folded:** one line, 40px tall (44px at phone width): "About this chapter" at 13px semibold,
+  muted, then the chapter's point in faint ink cut off with an ellipsis, and a chevron at the
+  end. Hover inks the label and the chevron. The reader's choice to fold or open it is kept
+  (`chapter-about` in local storage); a new reader finds it open.
+- **Open:** the point at 16px medium ink, then 13px semibold muted headings ("What happens",
+  "Why it matters", "Words to know"), body at 14.5px, 1.62, in a 44rem measure. Steps through
+  the chapter are rows: the verses in the accent, semibold and tabular, in a 3.4rem column, and
+  what happens in them beside. Verses and references are buttons that go to the verse. The
+  source closes it at 11.5px in faint ink: "Written for Sinai", or "From Matthew Henry's Concise
+  Commentary" where the outline stands in.
+- **What it shows:** the guide written for Sinai in the translation's language (Mark so far, in
+  English and Swedish), or English when there is none in it. Where there is no guide, an English
+  translation shows Matthew Henry's chapter outline; Swedish shows nothing, as Svenska 1917
+  prints its own summary at the head of each chapter. Chapter 1 of a book shows nothing from
+  Henry, whose first introduction is to the book.
+- **Motion:** it opens and folds by its own height (grid rows, 300ms, the ease-out curve) with
+  the chevron turning; with reduced motion it changes at once. The text waits up to 400ms for it,
+  so a verse jumped to is placed with the block already above it.
+- It carries no verse numbers, so reading aloud, picking verses and the verse in view pass it by.
+
 ### Footnote card
 
 A 300px raised card in the serif, edged in `--line-strong` with the pop shadow, placed above or

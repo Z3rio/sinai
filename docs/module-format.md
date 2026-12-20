@@ -5,8 +5,8 @@ database, so any SQLite tool can open it. The code that reads and writes it is i
 [`crates/core/src/module`](../crates/core/src/module).
 
 The same file format also holds study material that is not a translation. Its `meta` table says
-which kind a file is; so far there is one other kind, the people and places the text names
-([below](#study-modules-people-and-places)).
+which kind a file is; so far there are two other kinds, the people and places the text names
+([below](#study-modules-people-and-places)) and guides to the chapters ([below](#guides)).
 
 Nothing has been released yet, so version 1 may still change without a version bump. After the
 first release, any change to the layout below raises the version.
@@ -19,14 +19,14 @@ first release, any change to the layout below raises the version.
 | `user_version`   | `1`                   | The format version                            |
 
 A reader refuses a file with a different `application_id`, and refuses a `user_version` it does
-not know. The `kind` in `meta` says what the module holds: `bible`, `commentary` or `study`.
-A reader opens a module only as the kind it is, so a commentary or a study module in the same
-folder as the translations is never offered as one.
+not know. The `kind` in `meta` says what the module holds: `bible`, `commentary`, `guide` or
+`study`. A reader opens a module only as the kind it is, so a commentary, a guide or a study
+module in the same folder as the translations is never offered as one.
 
 ## Tables
 
 Every module has `meta` and `books`. A Bible has `verses`; a commentary has
-[`entries`](#commentaries) instead.
+[`entries`](#commentaries) instead, and a guide [`guides`](#guides).
 
 ```sql
 CREATE TABLE meta (
@@ -53,7 +53,7 @@ CREATE TABLE verses (
 
 | Key            | Required | Example                  |
 | -------------- | -------- | ------------------------ |
-| `kind`         | yes      | `bible` or `commentary`  |
+| `kind`         | yes      | `bible`, `commentary`, `guide` or `study` |
 | `id`           | yes      | `kjv`                    |
 | `name`         | yes      | `King James Version`     |
 | `abbreviation` | yes      | `KJV`                    |
@@ -140,6 +140,46 @@ CREATE TABLE entries (
   record: MHCC and JFB use the KJV's.
 - A book's name is in English for the commentaries built so far. `meta` has no `source` of
   its own for each entry; the commentary's `source` covers it all.
+
+### A chapter's outline
+
+Most of Matthew Henry's chapter introductions (verse 0) are a short outline: a section heading
+"Chapter Outline", then one paragraph a part, each ending in its verses, as
+`The demoniac healed. (1-20)`. `Commentary::outline` reads those into parts with their verses,
+for the head of a chapter when no guide has been written to it. An introduction headed with
+anything else (chapter 1 holds the book's introduction, under the book's name) or long prose
+with no verses is not an outline, and gives none.
+
+## Guides
+
+A guide module (`kind` is `guide`) holds a short explanation of each chapter, written for Sinai
+in one language: what the chapter is about, what happens in it, why it matters, and words a
+reader today may not know. The reader sees it above a chapter's first verse. It has `meta` and
+`books` like a Bible, with `language` the guide's own, and its text in `guides`:
+
+```sql
+CREATE TABLE guides (
+    book    TEXT NOT NULL REFERENCES books (code),
+    chapter INTEGER NOT NULL,
+    content TEXT NOT NULL,     -- JSON, the same nodes as verse content
+    PRIMARY KEY (book, chapter)
+) WITHOUT ROWID;
+```
+
+- `content` is paragraphs, section headings, `italic` and `bold`, and references. The first
+  paragraph, before any heading, is the chapter's point. A paragraph that opens with a
+  reference is a step through the chapter: `1–8` and then what happens in those verses.
+- A chapter with no guide has no row. Verses are numbered as the KJV numbers them.
+- The app takes the guide in the language of the translation being read (its primary subtag:
+  `sv-FI` reads `sv`), and the English one when there is none in that language.
+
+The guides are written as Markdown in [`data/guides`](../data/guides), one folder a language
+and one file a book (`data/guides/en/MRK.md`), in the strict form `crates/import/src/guide.rs`
+documents: `# Book`, `## 1` for a chapter, `### Heading`, `- ` for a step, `[1–8]` for verses
+of the chapter and `[2:1–5]` or `[words](JHN 3:16)` for others. `pnpm module:guides` builds
+`guide-en.sqlite` and `guide-sv.sqlite` from them with `bible build-guide`, and `--check`
+refuses a guide whose references are not in the Bible named (the KJV for English, Svenska 1917
+for Swedish).
 
 ## Study modules: people and places
 
