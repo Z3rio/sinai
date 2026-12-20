@@ -42,26 +42,24 @@ jobs:
       - name: Make the Xcode project
         working-directory: apps/desktop
         run: pnpm tauri ios init --ci
-      # Nothing here can sign: no certificate, no team. Xcode reads this file for every
-      # target it builds, so the archive is made unsigned. Automatic signing insists on a
-      # team even then, so signing is manual, with a placeholder team that signs nothing.
+      # Nothing here can sign: no certificate, no team. The project Tauri made is told so
+      # in every one of its build settings. Automatic signing insists on a team even then,
+      # so signing becomes manual, with a placeholder team that signs nothing.
       - name: Turn off code signing
+        working-directory: apps/desktop/src-tauri/gen/apple
         run: |
-          cat > "$RUNNER_TEMP/unsigned.xcconfig" <<'EOF'
-          CODE_SIGNING_ALLOWED = NO
-          CODE_SIGNING_REQUIRED = NO
-          CODE_SIGN_STYLE = Manual
-          CODE_SIGN_IDENTITY =
-          CODE_SIGN_ENTITLEMENTS =
-          PROVISIONING_PROFILE_SPECIFIER =
-          DEVELOPMENT_TEAM = AAAAAAAAAA
-          EOF
-          echo "XCODE_XCCONFIG_FILE=$RUNNER_TEMP/unsigned.xcconfig" >> "$GITHUB_ENV"
+          project=$(find . -name project.pbxproj -path '*.xcodeproj/*' | head -n 1)
+          perl -pi -e 's/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual;/g;
+            s/^(\s*)buildSettings = \{\n/$1buildSettings = {\n$1\tCODE_SIGNING_ALLOWED = NO;\n$1\tCODE_SIGNING_REQUIRED = NO;\n$1\tCODE_SIGN_IDENTITY = "";\n$1\tDEVELOPMENT_TEAM = AAAAAAAAAA;\n$1\tPROVISIONING_PROFILE_SPECIFIER = "";\n/' "$project"
+          grep -c "CODE_SIGNING_ALLOWED = NO" "$project"
       # The archive is what is wanted. Exporting it needs signing, so that last step is
       # allowed to fail; the next step checks that the archive is there.
       - name: Build
         working-directory: apps/desktop
-        run: pnpm tauri ios build --ci --target aarch64 || echo "::warning::tauri ios build did not finish; looking for the archive"
+        run: |
+          pnpm tauri ios build --ci --target aarch64 || echo "::warning::tauri ios build did not finish; looking for the archive"
+          # If the build still wanted signing, this shows whether the settings above held.
+          grep -h -E "CODE_SIGN|DEVELOPMENT_TEAM" src-tauri/gen/apple/*.xcodeproj/project.pbxproj | sort | uniq -c
       - name: Pack the app as an .ipa
         run: |
           archive=$(find apps/desktop/src-tauri/gen/apple -name '*.xcarchive' -type d | head -n 1)
