@@ -169,6 +169,11 @@ pub enum HeadingKind {
     Section,
     /// A title that belongs to the text, such as the superscription of a psalm.
     Title,
+    /// What a chapter is about, as some editions print it at the head of every chapter
+    /// ("Johannes predikar och döper. Jesus döpes, frestas av djävulen …"). Not part of the text
+    /// itself. It sits in the first verse of the chapter it describes, which is not always
+    /// verse 1 when the translation divides its chapters differently from the versification.
+    Summary,
 }
 
 /// A translator's footnote.
@@ -320,6 +325,18 @@ mod tests {
         ] {
             assert!(wrong.parse::<Reference>().is_err(), "{wrong}");
         }
+    }
+
+    #[test]
+    fn a_chapter_summary_is_a_heading_of_its_own_kind() {
+        let summary = Node::Heading(Heading {
+            heading: HeadingKind::Summary,
+            text: "Syndafallet.".into(),
+        });
+        let json = serde_json::to_string(&summary).unwrap();
+        assert_eq!(json, r#"{"heading":"summary","text":"Syndafallet."}"#);
+        assert_eq!(serde_json::from_str::<Node>(&json).unwrap(), summary);
+        assert_eq!(plain_text(&[summary, Node::text("Men ormen")]), "Men ormen");
     }
 
     #[test]

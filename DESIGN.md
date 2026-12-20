@@ -260,6 +260,12 @@ The serif belongs to the Bible text; the sans belongs to the tool.
   the top bar.
 - **Headline** (600, 13px, muted): section headings inside scripture, in the sans so they read as
   editorial apparatus, not as the text. Psalm titles are serif italic in muted.
+- **Lead** (serif italic, 0.84em of the text, 1.6, muted): a chapter's summary, where the
+  translation prints one (Svenska 1917), as a quiet paragraph under the title and 1.9em above
+  the text. Smaller than scripture so it reads as said about the chapter, not as the chapter;
+  a psalm's title below it keeps its own size. Where the summary starts a chapter of the
+  translation partway through the versification's chapter, it stands in the text 2.4em below
+  the verse before. It is never read aloud, searched or numbered.
 - **Label** (600, 11.5px, tabular figures): verse numbers in the margin, sidebar group names
   (500), chapter counts. Inline verse numbers in paragraph layout and footnote markers are
   10.5px, raised.

@@ -7,7 +7,7 @@ import { MARK_CLASS } from "../marks";
 import { nameKey, namesByWord, useChapterNames } from "../people";
 import { useReader } from "../store";
 import { smallCapitals } from "../text";
-import type { Colour, Location, Mention, Verse } from "../types";
+import type { Colour, HeadingKind, Location, Mention, Verse } from "../types";
 import { PeoplePlacesCard } from "./PeoplePlacesCard";
 
 const FOOTNOTE_LABELS = "abcdefghijklmnopqrstuvwxyz";
@@ -363,12 +363,16 @@ function NameCard({
   );
 }
 
-function Heading({ level, text }: { level: "section" | "title"; text: string }) {
-  return level === "section" ? (
-    <h2 className="scripture-section">{text}</h2>
-  ) : (
-    <p className="scripture-title">{text}</p>
-  );
+function Heading({ level, text }: { level: HeadingKind; text: string }) {
+  switch (level) {
+    case "section":
+      return <h2 className="scripture-section">{text}</h2>;
+    case "title":
+      return <p className="scripture-title">{text}</p>;
+    // What the chapter is about: a lead under the title, set apart from the text.
+    case "summary":
+      return <p className="scripture-summary">{text}</p>;
+  }
 }
 
 /** A verse on a line of its own, with its number standing in the margin beside it. */

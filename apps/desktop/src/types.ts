@@ -40,8 +40,14 @@ export interface TextNode {
 export type BreakNode =
   { break: "paragraph" } | { break: "line"; level: number } | { break: "blank" };
 
+/**
+ * A section heading (editorial), a title that belongs to the text (a psalm's), or the summary
+ * of what a chapter is about that some editions print at its head (not part of the text).
+ */
+export type HeadingKind = "section" | "title" | "summary";
+
 export interface HeadingNode {
-  heading: "section" | "title";
+  heading: HeadingKind;
   text: string;
 }
 

@@ -48,6 +48,15 @@ describe("what is read", () => {
     expect(spokenText(psalm)).toBe("The Lord is my shepherd; I shall not want.");
   });
 
+  it("does not read a chapter's summary as part of its first verse", () => {
+    const first = verse(1, [
+      { heading: "summary", text: "Syndafallet." },
+      { break: "paragraph" },
+      { text: "Men ormen var listigare." },
+    ]);
+    expect(spokenText(first)).toBe("Men ormen var listigare.");
+  });
+
   it("joins words split by a footnote without a space", () => {
     expect(spokenText(verse(1, [{ text: "beginning" }, { note: "a" }, { text: ", and" }]))).toBe(
       "beginning, and",

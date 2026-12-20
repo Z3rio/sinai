@@ -1,4 +1,4 @@
-import type { ContentNode, Mark, Verse } from "./types";
+import type { ContentNode, HeadingKind, Mark, Verse } from "./types";
 
 /** A piece of running text inside a block. */
 export type Inline =
@@ -8,7 +8,7 @@ export type Inline =
 
 /** One unit of the laid-out chapter, rendered as its own element. */
 export type Block =
-  | { kind: "heading"; level: "section" | "title"; text: string }
+  | { kind: "heading"; level: HeadingKind; text: string }
   | { kind: "paragraph"; content: Inline[] }
   | { kind: "line"; level: number; content: Inline[] }
   | { kind: "blank" };
@@ -89,7 +89,7 @@ export interface VerseLine {
 
 /** One unit of a chapter laid out verse by verse. */
 export type VerseBlock =
-  | { kind: "heading"; level: "section" | "title"; text: string }
+  | { kind: "heading"; level: HeadingKind; text: string }
   | {
       kind: "verse";
       /** Null for the rest of a verse that a heading interrupted. */

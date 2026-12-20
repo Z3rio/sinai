@@ -543,6 +543,10 @@ mod tests {
                 1,
                 &[
                     Node::Heading(crate::content::Heading {
+                        heading: crate::content::HeadingKind::Summary,
+                        text: "The good shepherd's care.".into(),
+                    }),
+                    Node::Heading(crate::content::Heading {
                         heading: crate::content::HeadingKind::Title,
                         text: "A Psalm of David.".into(),
                     }),
@@ -665,6 +669,8 @@ mod tests {
     fn headings_and_notes_are_not_searched() {
         assert_eq!(search("david").total, 0);
         assert_eq!(search("lack").total, 0);
+        // Nor is a chapter's summary.
+        assert_eq!(search("care").total, 0);
     }
 
     #[test]

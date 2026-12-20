@@ -28,6 +28,27 @@ describe("ChapterText", () => {
     expect(screen.getByText("Follow me.").closest("p")).toHaveAttribute("data-level", "2");
   });
 
+  it("sets a chapter's summary apart from the text, in either layout", () => {
+    const verses = [
+      {
+        number: 1,
+        nodes: [
+          { heading: "summary" as const, text: "Syndafallet." },
+          { break: "paragraph" as const },
+          { text: "Men ormen var listigare." },
+        ],
+      },
+    ];
+    for (const layout of ["verses", "paragraphs"] as const) {
+      const { unmount } = render(<ChapterText verses={verses} layout={layout} />);
+      const summary = screen.getByText("Syndafallet.");
+      expect(summary).toHaveClass("scripture-summary");
+      expect(summary.tagName).toBe("P");
+      expect(summary.closest("[data-v]")).toBeNull();
+      unmount();
+    }
+  });
+
   it("lowers all but the first letter of each word", () => {
     expect(smallCapitals("LORD GOD's")).toBe("Lord God's");
   });
