@@ -8,9 +8,11 @@
     "node": ">=22"
   },
   "scripts": {
-    "modules": "pnpm module:kjv && pnpm module:swe1917",
+    "modules": "pnpm module:kjv && pnpm module:swe1917 && pnpm module:mhcc && pnpm module:jfb",
     "module:kjv": "cargo run --release -p bible-cli -- build-module --usfm data/sources/eng-kjv/usfm --out apps/desktop/src-tauri/resources/modules/kjv.sqlite --id kjv --name \"King James Version\" --abbreviation KJV --language en --license \"Public Domain\" --source \"eBible.org (eng-kjv), text courtesy of the CrossWire Bible Society\"",
     "module:swe1917": "cargo run --release -p bible-cli -- build-module --sword data/sources/swe-1917/sword --book-names data/sources/swe-1917/book-names.tsv --out apps/desktop/src-tauri/resources/modules/swe1917.sqlite --id swe1917 --name \"Svenska 1917\" --abbreviation SV1917 --language sv --license \"Public Domain\" --source \"CrossWire Bible Society (Swe1917), text from Projekt Runeberg\"",
+    "module:mhcc": "cargo run --release -p bible-cli -- build-module --sword-commentary data/sources/sword-commentaries/MHCC --out apps/desktop/src-tauri/resources/modules/mhcc.sqlite --id mhcc --name \"Matthew Henry's Concise Commentary\" --abbreviation MHCC --language en --license \"Public Domain\" --source \"CrossWire Bible Society (MHCC), text from the Christian Classics Ethereal Library\"",
+    "module:jfb": "cargo run --release -p bible-cli -- build-module --sword-commentary data/sources/sword-commentaries/JFB --out apps/desktop/src-tauri/resources/modules/jfb.sqlite --id jfb --name \"Jamieson, Fausset and Brown\" --abbreviation JFB --language en --license \"Public Domain\" --source \"CrossWire Bible Society (JFB), text from the Christian Classics Ethereal Library\"",
     "dev": "pnpm modules && pnpm --filter desktop tauri dev",
     "build": "pnpm modules && pnpm --filter desktop tauri build",
     "ios:init": "pnpm --filter desktop ios:init",

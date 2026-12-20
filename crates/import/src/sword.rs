@@ -1,49 +1,76 @@
-//! Reads Bible modules in `CrossWire`'s SWORD format (the `zText` driver), as published at
-//! <https://www.crosswire.org/sword/modules/>.
+//! Reads modules in `CrossWire`'s SWORD format, as published at
+//! <https://www.crosswire.org/sword/modules/>: Bibles (the `zText` driver) here, commentaries
+//! (`zCom` and `zCom4`) in [`crate::commentary`].
 //!
-//! A zText module keeps each testament in three files: `*.bzz` holds zlib-compressed blocks of
+//! Such a module keeps each testament in three files: `*.bzz` holds zlib-compressed blocks of
 //! text, `*.bzs` says where each block is, and `*.bzv` has one slot per place in the
 //! versification (an introduction to the testament, then for each book an introduction slot and
-//! for each chapter a heading slot followed by its verses) pointing into a block.
+//! for each chapter a heading slot followed by its verses) pointing into a block. A slot's
+//! record is 10 bytes (block, offset, a 2-byte size), or 12 in `zCom4` (a 4-byte size). Slots
+//! that share a text, as a commentary's entry on several verses does, have equal records.
 
 use std::path::Path;
 
 use crate::Error;
 
-/// Every slot of one testament, in order, as text. An empty slot is an empty string.
-pub fn read_testament(dir: &Path, testament: &str) -> Result<Vec<String>, Error> {
-    let read = |extension: &str| {
-        let path = dir.join(format!("{testament}.{extension}"));
-        std::fs::read(&path).map_err(|source| Error::Read { path, source })
-    };
-    let blocks_index = read("bzs")?;
-    let verses_index = read("bzv")?;
-    let compressed = read("bzz")?;
+/// Where a slot's text is: its block, where it starts in the block, and how long it is. Slots
+/// linked to one text have the same location.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Location {
+    /// The block the text is in.
+    pub(crate) block: usize,
+    /// Where the text starts in the unpacked block.
+    pub(crate) offset: usize,
+    /// The length of the text in bytes. An empty slot has none.
+    pub(crate) size: usize,
+}
 
-    let damaged = |what: &str| Error::Damaged(format!("{testament}: {what}"));
-    let u32_at = |bytes: &[u8], at: usize| -> Option<usize> {
-        let word: [u8; 4] = bytes.get(at..at + 4)?.try_into().ok()?;
-        usize::try_from(u32::from_le_bytes(word)).ok()
-    };
+/// One testament of a module: the location of every slot, and the blocks, unpacked when first
+/// needed.
+pub(crate) struct Testament {
+    name: String,
+    blocks_index: Vec<u8>,
+    compressed: Vec<u8>,
+    blocks: Vec<Option<Vec<u8>>>,
+    /// Every slot of the testament, in order.
+    pub(crate) slots: Vec<Location>,
+}
 
-    let mut blocks: Vec<Option<Vec<u8>>> = vec![None; blocks_index.len() / 12];
-    let mut slots = Vec::with_capacity(verses_index.len() / 10);
-    for entry in verses_index.chunks_exact(10) {
-        let block = u32_at(entry, 0).ok_or_else(|| damaged("verse index"))?;
-        let offset = u32_at(entry, 4).ok_or_else(|| damaged("verse index"))?;
-        let size = usize::from(u16::from_le_bytes([entry[8], entry[9]]));
-        if size == 0 {
-            slots.push(String::new());
-            continue;
+impl Testament {
+    /// Reads the files of `testament` (`ot` or `nt`) in `dir`, with index records of `record`
+    /// bytes: 10, or 12 for `zCom4`.
+    pub(crate) fn open(dir: &Path, testament: &str, record: usize) -> Result<Self, Error> {
+        let read = |extension: &str| {
+            let path = dir.join(format!("{testament}.{extension}"));
+            std::fs::read(&path).map_err(|source| Error::Read { path, source })
+        };
+        let blocks_index = read("bzs")?;
+        let slots = read_index(&read("bzv")?, record)
+            .ok_or_else(|| Error::Damaged(format!("{testament}: verse index")))?;
+        Ok(Self {
+            name: testament.to_owned(),
+            blocks: vec![None; blocks_index.len() / 12],
+            blocks_index,
+            compressed: read("bzz")?,
+            slots,
+        })
+    }
+
+    /// The text at a location, unpacking its block if this is the first text read from it.
+    pub(crate) fn text(&mut self, at: Location) -> Result<String, Error> {
+        if at.size == 0 {
+            return Ok(String::new());
         }
-        let text = match blocks.get_mut(block) {
-            Some(Some(text)) => text,
+        let damaged = |what: &str| Error::Damaged(format!("{}: {what}", self.name));
+        let block = match self.blocks.get_mut(at.block) {
+            Some(Some(block)) => block,
             Some(slot) => {
-                let start =
-                    u32_at(&blocks_index, block * 12).ok_or_else(|| damaged("block index"))?;
-                let length =
-                    u32_at(&blocks_index, block * 12 + 4).ok_or_else(|| damaged("block index"))?;
-                let packed = compressed
+                let start = u32_at(&self.blocks_index, at.block * 12)
+                    .ok_or_else(|| damaged("block index"))?;
+                let length = u32_at(&self.blocks_index, at.block * 12 + 4)
+                    .ok_or_else(|| damaged("block index"))?;
+                let packed = self
+                    .compressed
                     .get(start..start + length)
                     .ok_or_else(|| damaged("a block runs past the end"))?;
                 let unpacked = miniz_oxide::inflate::decompress_to_vec_zlib(packed)
@@ -52,16 +79,51 @@ pub fn read_testament(dir: &Path, testament: &str) -> Result<Vec<String>, Error>
             }
             None => return Err(damaged("a verse points to a missing block")),
         };
-        let bytes = text
-            .get(offset..offset + size)
+        let bytes = block
+            .get(at.offset..at.offset + at.size)
             .ok_or_else(|| damaged("a verse runs past its block"))?;
-        slots.push(String::from_utf8_lossy(bytes).into_owned());
+        Ok(String::from_utf8_lossy(bytes).into_owned())
     }
-    Ok(slots)
+}
+
+fn u32_at(bytes: &[u8], at: usize) -> Option<usize> {
+    let word: [u8; 4] = bytes.get(at..at + 4)?.try_into().ok()?;
+    usize::try_from(u32::from_le_bytes(word)).ok()
+}
+
+/// The slots of an index file with records of `record` bytes: a 4-byte block number, a 4-byte
+/// offset, and a size in the rest (2 bytes, or 4 in `zCom4`). Nothing if the file does not
+/// divide into records.
+pub(crate) fn read_index(index: &[u8], record: usize) -> Option<Vec<Location>> {
+    if !matches!(record, 10 | 12) || !index.len().is_multiple_of(record) {
+        return None;
+    }
+    index
+        .chunks_exact(record)
+        .map(|entry| {
+            let size = match entry.get(8..)? {
+                &[low, high] => usize::from(u16::from_le_bytes([low, high])),
+                _ => u32_at(entry, 8)?,
+            };
+            Some(Location {
+                block: u32_at(entry, 0)?,
+                offset: u32_at(entry, 4)?,
+                size,
+            })
+        })
+        .collect()
+}
+
+/// Every slot of one testament of a `zText` module, in order, as text. An empty slot is an
+/// empty string.
+pub fn read_testament(dir: &Path, testament: &str) -> Result<Vec<String>, Error> {
+    let mut read = Testament::open(dir, testament, 10)?;
+    let slots = read.slots.clone();
+    slots.into_iter().map(|at| read.text(at)).collect()
 }
 
 /// OSIS book names, as SWORD modules use them, and their USFM codes.
-const BOOKS: &[(&str, &str)] = &[
+pub(crate) const BOOKS: &[(&str, &str)] = &[
     ("Gen", "GEN"),
     ("Exod", "EXO"),
     ("Lev", "LEV"),
@@ -149,12 +211,27 @@ const BOOKS: &[(&str, &str)] = &[
     ("Rev", "REV"),
 ];
 
-/// What the module's `.conf` file says about it, as far as importing needs.
-struct Conf {
-    data: std::path::PathBuf,
+/// How a module is stored, from its `.conf` file's `ModDrv`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Driver {
+    /// A compressed Bible.
+    ZText,
+    /// A compressed commentary with 10-byte index records.
+    ZCom,
+    /// A compressed commentary with 12-byte index records, for entries over 64 KB.
+    ZCom4,
 }
 
-fn read_conf(root: &Path) -> Result<Conf, Error> {
+/// What the module's `.conf` file says about it, as far as importing needs.
+pub(crate) struct Conf {
+    /// The folder of the module's data files.
+    pub(crate) data: std::path::PathBuf,
+    /// How the module is stored.
+    pub(crate) driver: Driver,
+}
+
+/// Reads the `.conf` file in `root/mods.d`. Only OSIS markup, compressed with zip, can be read.
+pub(crate) fn read_conf(root: &Path) -> Result<Conf, Error> {
     let folder = root.join("mods.d");
     let entries = std::fs::read_dir(&folder).map_err(|source| Error::Read {
         path: folder.clone(),
@@ -177,15 +254,26 @@ fn read_conf(root: &Path) -> Result<Conf, Error> {
             .find_map(|line| line.strip_prefix(key)?.strip_prefix('='))
             .map(str::trim)
     };
-    let expect = |key: &str, wanted: &str| match value(key) {
-        Some(found) if found.eq_ignore_ascii_case(wanted) => Ok(()),
-        found => Err(Error::Unsupported(format!(
-            "{key}={}; only {wanted} can be read so far",
-            found.unwrap_or("(none)")
-        ))),
+    let driver = match value("ModDrv") {
+        Some(found) if found.eq_ignore_ascii_case("zText") => Driver::ZText,
+        Some(found) if found.eq_ignore_ascii_case("zCom") => Driver::ZCom,
+        Some(found) if found.eq_ignore_ascii_case("zCom4") => Driver::ZCom4,
+        found => {
+            return Err(Error::Unsupported(format!(
+                "ModDrv={}; only zText, zCom and zCom4 can be read so far",
+                found.unwrap_or("(none)")
+            )));
+        }
     };
-    expect("ModDrv", "zText")?;
-    expect("SourceType", "OSIS")?;
+    match value("SourceType") {
+        Some(found) if found.eq_ignore_ascii_case("OSIS") => {}
+        found => {
+            return Err(Error::Unsupported(format!(
+                "SourceType={}; only OSIS can be read so far",
+                found.unwrap_or("(none)")
+            )));
+        }
+    }
     if value("CompressType").is_some_and(|found| !found.eq_ignore_ascii_case("ZIP")) {
         return Err(Error::Unsupported(
             "only zip-compressed modules can be read".into(),
@@ -194,6 +282,7 @@ fn read_conf(root: &Path) -> Result<Conf, Error> {
     let data = value("DataPath").ok_or_else(|| Error::Damaged("no DataPath".into()))?;
     Ok(Conf {
         data: root.join(data.trim_start_matches("./")),
+        driver,
     })
 }
 
@@ -206,6 +295,11 @@ fn read_conf(root: &Path) -> Result<Conf, Error> {
 /// importer leaves them out too.
 pub fn read_books(root: &Path) -> Result<Vec<String>, Error> {
     let conf = read_conf(root)?;
+    if conf.driver != Driver::ZText {
+        return Err(Error::Unsupported(
+            "this is a commentary, not a Bible: build it with --sword-commentary".into(),
+        ));
+    }
     let mut books = Vec::new();
     for testament in ["ot", "nt"] {
         if !conf.data.join(format!("{testament}.bzv")).exists() {
@@ -751,7 +845,7 @@ fn push_text(
     }
 }
 
-fn attribute<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
+pub(crate) fn attribute<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
     let needle = format!(" {name}=\"");
     let start = tag.find(&needle)? + needle.len();
     let end = tag[start..].find('"')?;
@@ -779,7 +873,7 @@ fn milestone(slot: &str, kind: &str) -> Option<String> {
     })
 }
 
-fn unescape(text: &str) -> String {
+pub(crate) fn unescape(text: &str) -> String {
     text.replace("&lt;", "<")
         .replace("&gt;", ">")
         .replace("&quot;", "\"")
@@ -788,7 +882,7 @@ fn unescape(text: &str) -> String {
 }
 
 /// Runs of white space as one space, as USFM and the text expect.
-fn tidy(text: &str) -> String {
+pub(crate) fn tidy(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut space = false;
     for character in text.chars() {
@@ -920,6 +1014,51 @@ mod tests {
                 "\\c 3\n\\p\n\\v 1 Ormen var listigare.\n",
             ))
         );
+    }
+
+    #[test]
+    fn index_records_of_ten_and_twelve_bytes_are_read() {
+        let mut ten = Vec::new();
+        let mut twelve = Vec::new();
+        for (block, offset, size) in [
+            (0u32, 0u32, 0u32),
+            (1, 222, 3735),
+            (1, 222, 3735),
+            (2, 7, 70_000),
+        ] {
+            ten.extend(block.to_le_bytes());
+            ten.extend(offset.to_le_bytes());
+            ten.extend(u16::try_from(size % 65_536).unwrap().to_le_bytes());
+            twelve.extend(block.to_le_bytes());
+            twelve.extend(offset.to_le_bytes());
+            twelve.extend(size.to_le_bytes());
+        }
+        let at = |block, offset, size| Location {
+            block,
+            offset,
+            size,
+        };
+        assert_eq!(
+            read_index(&ten, 10).unwrap(),
+            [
+                at(0, 0, 0),
+                at(1, 222, 3735),
+                at(1, 222, 3735),
+                at(2, 7, 4464)
+            ]
+        );
+        // Only 12-byte records hold an entry over 64 KB.
+        assert_eq!(
+            read_index(&twelve, 12).unwrap(),
+            [
+                at(0, 0, 0),
+                at(1, 222, 3735),
+                at(1, 222, 3735),
+                at(2, 7, 70_000)
+            ]
+        );
+        assert!(read_index(&twelve[..13], 12).is_none());
+        assert!(read_index(&ten, 11).is_none());
     }
 
     #[test]

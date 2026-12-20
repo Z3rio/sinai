@@ -1,12 +1,14 @@
-//! Turns Bible texts published in other formats into module files.
+//! Turns Bible texts and commentaries published in other formats into module files.
 
+pub mod commentary;
 pub mod sword;
 pub mod usfm;
+mod versification;
 
 use std::path::{Path, PathBuf};
 
 use bible_core::canon;
-use bible_core::module::{ModuleInfo, ModuleWriter};
+use bible_core::module::{CommentaryWriter, ModuleInfo, ModuleWriter};
 
 /// Anything that can go wrong while importing.
 #[derive(Debug, thiserror::Error)]
@@ -119,6 +121,60 @@ pub fn import_sword(
         })
         .collect();
     write_module(root, &sources, output, info, names)
+}
+
+/// What a commentary import produced.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CommentarySummary {
+    /// How many books have entries.
+    pub books: usize,
+    /// How many entries were written.
+    pub entries: usize,
+    /// Markup the module's content form cannot hold, and how often it was met.
+    pub dropped: Vec<(String, usize)>,
+}
+
+/// Builds a commentary module at `output` from a SWORD commentary unpacked at `root`, the
+/// folder that holds `mods.d` and `modules`. See [`commentary`] for what is read.
+pub fn import_sword_commentary(
+    root: &Path,
+    output: &Path,
+    info: &ModuleInfo,
+) -> Result<CommentarySummary, Error> {
+    let read = commentary::read_commentary(root)?;
+    if read.books.is_empty() {
+        return Err(Error::NoBooks(root.to_owned()));
+    }
+    create_parent(output)?;
+    let mut writer = CommentaryWriter::create(output, info)?;
+    let mut entries = 0;
+    for (code, name, list) in &read.books {
+        writer.add_book(code, name)?;
+        for entry in list {
+            writer.add_entry(entry)?;
+        }
+        entries += list.len();
+    }
+    writer.finish()?;
+    Ok(CommentarySummary {
+        books: read.books.len(),
+        entries,
+        dropped: read.dropped.into_iter().collect(),
+    })
+}
+
+/// Makes the folder a module is to be written in, if it is not there yet.
+fn create_parent(output: &Path) -> Result<(), Error> {
+    match output
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+    {
+        Some(parent) => std::fs::create_dir_all(parent).map_err(|source| Error::Read {
+            path: parent.to_owned(),
+            source,
+        }),
+        None => Ok(()),
+    }
 }
 
 /// Writes the books of USFM `sources`, each with a name to report it by, as a module.
