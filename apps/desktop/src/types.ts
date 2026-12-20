@@ -1,5 +1,5 @@
 // Mirrors of the types `bible-core` sends over the Tauri bridge. Keep in step with
-// crates/core/src/module/mod.rs, crates/core/src/content.rs, crates/core/src/canon.rs,
+// crates/core/src/module/mod.rs, crates/core/src/module/commentary.rs, crates/core/src/content.rs, crates/core/src/canon.rs,
 // crates/core/src/search.rs and crates/core/src/notes.rs.
 
 export interface ModuleInfo {
@@ -21,12 +21,14 @@ export interface Book {
   chapters: number[];
 }
 
-export type Mark = "added" | "divine_name" | "words_of_jesus" | "foreign";
+export type Mark = "added" | "divine_name" | "words_of_jesus" | "foreign" | "italic" | "bold";
 
 export interface TextNode {
   text: string;
   strong?: string[];
   marks?: Mark[];
+  /** The passage the words refer to, for a reference that goes there, as in a commentary. */
+  reference?: Reference;
 }
 
 export type BreakNode =
@@ -89,6 +91,17 @@ export interface SearchResults {
   verses: FoundVerse[];
 }
 
+/** A commentary's entry on verses `verse` to `end_verse`. Verse 0 is a chapter's introduction,
+ * chapter 0 the book's. Numbered as the KJV numbers its verses. */
+export interface CommentaryEntry {
+  book: string;
+  chapter: number;
+  verse: number;
+  end_chapter: number;
+  end_verse: number;
+  nodes: ContentNode[];
+}
+
 /** The verses a note is about, from one verse to another in one book. */
 export interface Passage {
   book: string;
@@ -97,6 +110,9 @@ export interface Passage {
   end_chapter: number;
   end_verse: number;
 }
+
+/** A passage referred to in a text: the same shape as a note's. */
+export type Reference = Passage;
 
 export interface Note {
   id: string;

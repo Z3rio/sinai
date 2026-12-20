@@ -1,0 +1,177 @@
+/*
+ * A commentary beside the text (components/CommentaryPane.tsx). Hand-written like the reading
+ * surface: it is prose to read, set a step quieter than scripture. The entries are in the serif,
+ * as notes are, a size smaller than the text and in the muted ink; the one on the verse being
+ * read takes the full ink and a rule in the accent, as the verse read aloud does.
+ */
+
+.commentary {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.commentary-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 8px 0 12px;
+}
+
+.commentary-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 4px 20px 32px 22px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  mask-image: linear-gradient(to bottom, transparent, black 10px);
+}
+
+.commentary-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 10px 0 14px;
+}
+
+.commentary-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--faint);
+}
+
+/* The chapter followed, named the way a chapter title is. */
+.commentary-place {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 500;
+  font-variation-settings: "opsz" 22;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+}
+
+.commentary-entry {
+  position: relative;
+  padding: 10px 0 12px;
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  overflow-wrap: break-word;
+  transition: color 240ms var(--ease-out);
+}
+
+.commentary-entry p + p {
+  margin-top: 0.55em;
+}
+
+/* The entry on the verse being read: full ink, and a rule in the accent drawn in beside it. */
+.commentary-entry::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 14px;
+  left: -12px;
+  width: 2px;
+  background: var(--accent);
+  border-radius: 1px;
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 240ms var(--ease-out);
+}
+
+.commentary-entry[data-current] {
+  color: var(--scripture-ink);
+}
+
+.commentary-entry[data-current]::before {
+  transform: scaleY(1);
+}
+
+.commentary-range {
+  margin-bottom: 3px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-feature-settings: "tnum";
+  line-height: 1.45;
+  color: var(--faint);
+  transition: color 240ms var(--ease-out);
+}
+
+.commentary-entry[data-current] .commentary-range {
+  color: var(--accent);
+}
+
+/* Titles inside an entry are editorial, like the section headings in scripture. */
+.commentary-heading {
+  margin: 0.9em 0 0.35em;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.commentary-range + .commentary-heading {
+  margin-top: 0;
+}
+
+/* The words an entry explains, printed in bold by the commentary. */
+.commentary-entry .mark-bold {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.commentary-entry[data-current] .mark-bold {
+  color: var(--scripture-ink);
+}
+
+.commentary-link {
+  display: inline;
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  text-align: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--accent) 40%, transparent);
+  text-underline-offset: 2px;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.commentary-link:hover {
+  text-decoration-color: currentcolor;
+}
+
+.commentary-note {
+  font-size: 0.9em;
+  color: var(--faint);
+}
+
+.commentary-quiet {
+  margin: 6px 0;
+  font-size: 13px;
+  color: var(--faint);
+}
+
+.commentary-credit {
+  margin-top: 28px;
+  padding-top: 12px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--faint);
+  border-top: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .commentary-entry,
+  .commentary-entry::before,
+  .commentary-range {
+    transition: none;
+  }
+}

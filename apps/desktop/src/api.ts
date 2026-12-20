@@ -4,6 +4,7 @@ import type {
   Chapter,
   ChapterNotes,
   Colour,
+  CommentaryEntry,
   Favourite,
   ModuleInfo,
   Note,
@@ -42,6 +43,33 @@ export function getChapter(book: string, chapter: number): Promise<Chapter> {
  */
 export function search(query: string, offset: number, limit: number): Promise<SearchResults> {
   return invoke<SearchResults>("search", { query, offset, limit });
+}
+
+/** Every commentary the app has, in the order to offer them. */
+export function listCommentaries(): Promise<ModuleInfo[]> {
+  return invoke<ModuleInfo[]>("list_commentaries");
+}
+
+/**
+ * A commentary's entries on a chapter, in order: the introductions, then every entry that
+ * reaches into it. Verses are numbered as in the KJV.
+ */
+export function commentaryChapter(
+  id: string,
+  book: string,
+  chapter: number,
+): Promise<CommentaryEntry[]> {
+  return invoke<CommentaryEntry[]>("commentary_chapter", { id, book, chapter });
+}
+
+/** A commentary's entries that cover one verse. */
+export function commentaryVerse(
+  id: string,
+  book: string,
+  chapter: number,
+  verse: number,
+): Promise<CommentaryEntry[]> {
+  return invoke<CommentaryEntry[]>("commentary_verse", { id, book, chapter, verse });
 }
 
 /** The notes on passages that reach into a chapter, and its highlighted verses. */

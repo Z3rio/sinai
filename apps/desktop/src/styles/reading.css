@@ -187,8 +187,13 @@
 }
 
 .mark-added,
-.mark-foreign {
+.mark-foreign,
+.mark-italic {
   font-style: italic;
+}
+
+.mark-bold {
+  font-weight: 600;
 }
 
 .mark-divine-name {
