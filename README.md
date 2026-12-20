@@ -61,7 +61,9 @@ Headings and footnotes are not searched. Accents count: `får` is not `far`.
 ### Notes and highlights
 
 Click a verse number to pick that verse, Shift-click another to take in a range, or select
-some text. A small bar offers five highlight colours, a note, and copying the verses. Notes sit
+some text. A small bar offers five highlight colours, a note, and copying the verses; so does
+right-clicking a verse (or the context-menu key, or Shift F10), which also searches for the
+words you selected. Notes sit
 beside the text: the notes of the chapter you are reading, or all of them, newest first, with a
 filter. A study note stands on its own with a title; references in it such as `jn 3:16` become
 links. Everything saves as you type.
@@ -121,9 +123,11 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
 
 ### Smaller things to do
 
-- **A right-click menu of our own** in place of the web view's (Refresh, Save as, Print, dev
-  tools). On a verse: copy with the reference, highlight, write a note, search for the selected
-  words. Elsewhere: go to a passage. Dev tools stay reachable in development builds only.
+- **Snap layouts** on hovering the maximise button (Windows 11). The title bar is our own now,
+  and the web view cannot tell Windows that the button is a maximise button without native
+  work; Win+Z gives the same layouts meanwhile.
+- **The title bar on macOS**: the system's traffic lights over our own sidebar head
+  (`titleBarStyle: "Overlay"`), as [DESIGN.md](DESIGN.md#layout) describes.
 
 ### Ideas parked for later
 

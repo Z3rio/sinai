@@ -3,13 +3,18 @@ import "@fontsource-variable/literata/opsz.css";
 import "@fontsource-variable/literata/opsz-italic.css";
 import "./styles/app.css";
 import "./styles/reading.css";
+import "./styles/window.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { applyAppearance, useAppearance } from "./appearance";
+import { ContextMenu } from "./components/ContextMenu";
+import { drawsOwnTitleBar, WindowControls } from "./components/WindowControls";
 
 // Before the first paint, so the window never flashes in the wrong theme.
 applyAppearance(useAppearance.getState());
+const ownTitleBar = drawsOwnTitleBar();
+document.documentElement.dataset.frame = ownTitleBar ? "own" : "system";
 
 const root = document.getElementById("root");
 if (root === null) {
@@ -19,5 +24,7 @@ if (root === null) {
 createRoot(root).render(
   <StrictMode>
     <App />
+    {ownTitleBar ? <WindowControls /> : null}
+    <ContextMenu />
   </StrictMode>,
 );

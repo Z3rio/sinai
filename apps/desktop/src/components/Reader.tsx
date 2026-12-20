@@ -125,7 +125,8 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
           className="page"
           lang={info.language}
           data-from={arrival.from}
-          onPointerDown={(event) => press(event.target)}
+          // A right-click keeps the verses picked: the menu it opens acts on them.
+          onPointerDown={(event) => event.button === 0 && press(event.target)}
         >
           <h1 key={`title ${place}`} className="chapter-title chapter-enter">
             {name} <span className="chapter-number">{location.chapter}</span>
@@ -243,7 +244,7 @@ function TopBar({
   const label = (target: Location) => `${bookName(books, target.book)} ${target.chapter}`;
 
   return (
-    <header className="topbar">
+    <header className="topbar" data-tauri-drag-region>
       <button
         type="button"
         className="icon-button"

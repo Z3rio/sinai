@@ -80,7 +80,7 @@ export function SearchPanel({ books }: { books: readonly Book[] }) {
 
   return (
     <>
-      <div className="sidebar-head">
+      <div className="sidebar-head" data-tauri-drag-region>
         {/* biome-ignore lint/a11y/useSemanticElements: a search landmark around the field alone */}
         <div
           role="search"

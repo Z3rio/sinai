@@ -284,6 +284,24 @@ sidebar with a 1px hairline and runs to the window edges.
 The top bar floats over the text (pane at 72% with a 16px blur); its bottom hairline appears only
 once the text has scrolled more than 8px.
 
+**The title bar is the heads.** On Windows and Linux the window has no system frame
+(`decorations: false`, with `shadow: true` for Windows 11's rounded corners and shadow). The
+sidebar head, the top bar and the notes head together are the title bar: their empty parts
+drag the window (`data-tauri-drag-region`), a double-click maximises and restores, and nothing
+interactive drags. In Inset the ground around the page drags too, and the 9px above the heads
+belongs to them. Minimise, maximise and close sit in the top right on the line of the bar: in
+the window's corner in Edge, in the page's corner (9px in) in Inset. The top bar keeps 144px
+clear for them while it reaches the right edge; with the notes open they sit over the notes, whose
+head steps down a line (44px) so the line above it is title bar. `main.tsx` sets
+`data-frame="own"` on the root for this; the styles are in `styles/window.css`.
+
+On macOS the system's traffic lights stay (`tauri.macos.conf.json` turns decorations back on,
+and repeats the window, since Tauri replaces the list: keep the two in step). The intended next
+step there is `titleBarStyle: "Overlay"` with `hiddenTitle: true`: the traffic lights then sit
+in the sidebar head, which gives them about 72px on the left (the Go to field starts after
+them, and the top bar's sidebar toggle does the same when the sidebar is closed), the heads drag
+as on Windows, and no controls of our own are drawn. On iOS there is no title bar.
+
 The page column is centred, capped at `--measure` and padded 108px top, 56px sides, 120px bottom.
 The reader sets the width: narrow 44rem, medium 52rem (default), wide 68rem, full (no cap). Do not
 add another cap inside it.
@@ -307,7 +325,7 @@ and from two shadows.
 - **Pane** (`--shadow-pane`): a 1px contact shadow plus a long soft fall, tinted with the section
   hue in light and black in dark. Only on the Inset page.
 - **Pop** (`--shadow-pop`): three stacked layers for anything floating over the page: the palette,
-  the appearance menu, the footnote card.
+  the appearance menu, the right-click menu, the footnote card.
 
 ### Named Rules
 
@@ -408,6 +426,44 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   Syncing: the server and its state in a hairline box with Sync now, the key in a monospace
   field (dots until shown, shown at once when just made), Show and Copy, and Turn off sync,
   which asks once more.
+
+### Window controls
+
+Windows and Linux only. Three 46px buttons the full 44px height of the bar, in the Windows 11
+manner: 10px glyphs drawn as 1px strokes (a line, a square with 1.5px corners, two overlapping
+squares once maximised, a cross) in `--muted`. Hover fills with `--hover` and inks the glyph,
+pressing with `--active`; close turns Windows' own red (`#c42b1c`, the one fixed colour in the
+app, because it is the system's) with a white cross. While the window is in the background the
+glyphs fade to `--faint` at 70%. In Inset the close button takes the page's 11px inner corner,
+and all three reach up and right to the window's edge so a flick to the corner still closes.
+They are out of the tab order, as the system's are, and pressing them keeps the focus where it
+was. Snap layouts on hovering maximise are not offered: the web view cannot answer Windows'
+hit test as a maximise button without native hacks (Win+Z still works).
+
+### Right-click menu
+
+The app's own, in place of the web view's, from a right-click, the context-menu key or
+Shift+F10. A raised surface like the translation menu: `--raised`, a `--line-strong` hairline,
+12px radius, 5px padding, `--shadow-pop`, at least 212px wide. Rows are 30px, Inter 13px in
+sentence case with a Lucide icon at 15px in `--muted`, a 7px radius and the shortcut (Ctrl+C,
+Ctrl+K) right-aligned in faint 12px. Groups are split by hairlines that run the full width. One
+row is active at a time, from the pointer or the arrow keys alike: the soft accent fill with
+the icon in the accent. It opens in 140ms from the corner nearest the pointer, never outside
+the window (8px in), and closes on Escape, a choice, a click elsewhere, scrolling, resizing and
+leaving the window.
+
+- **On a verse, or on selected verses:** Copy (when text is selected: the text as it is), Copy
+  with the reference ("Copy John 3:16–18", as the selection bar copies), a row of the five
+  highlight swatches (Left and Right move along it, the current colour has its ring, the active
+  one an accent outline), Remove highlight when there is one, Write a note, and Search for the
+  selected words (a phrase when there are several, verse numbers left out). A right-click on
+  picked verses keeps them picked; on another verse, the menu is about that verse alone.
+- **Anywhere else:** Copy when text is selected, and Go to a passage… (the palette).
+- **Text fields keep the web view's menu:** cut, copy, paste, select all and spelling, which a
+  menu of our own could only paste with a clipboard permission. In development builds
+  Shift+right-click gives the web view's menu, for Inspect.
+
+While the menu is open the selection bar steps aside.
 
 ### Footnote card
 

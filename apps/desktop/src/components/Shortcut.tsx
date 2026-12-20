@@ -1,4 +1,5 @@
-const APPLE = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent);
+export const APPLE =
+  typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent);
 
 /** True when the platform's command key is held: Command on Apple systems, Control elsewhere. */
 export function commandKey(event: KeyboardEvent): boolean {
