@@ -1,0 +1,106 @@
+# Sync
+
+Sinai syncs the reader's notebook (notes and highlights) between devices through a small
+server that only ever holds data it cannot read. This page is the protocol: the server
+(`apps/sync`) and the client (`crates/core/src/sync.rs`, with the network calls in
+`apps/desktop/src-tauri`) both follow it.
+
+## The sync key
+
+Sync has no accounts. Turning it on makes a **sync key**: 20 random bytes, written as 32
+characters of Crockford base32 in groups of four (`7K3Q-M2XD-…`). A second device joins by
+entering the same key and the server's address. Losing every device and the key loses the
+notes: the server cannot help, by design.
+
+Everything else is derived from the key with HKDF-SHA256 (no salt, the key is already
+uniformly random), each with its own `info` string:
+
+| `info`             | Length | Use                                                         |
+| ------------------ | ------ | ----------------------------------------------------------- |
+| `sinai sync space` | 16     | The space id, sent as 32 hex characters                     |
+| `sinai sync auth`  | 32     | The password for the space, sent as base64url               |
+| `sinai sync seal`  | 32     | XChaCha20-Poly1305 key for record contents                  |
+| `sinai sync names` | 32     | HMAC-SHA256 key that turns a record's name into its wire id |
+
+The server stores the SHA-256 of the password, never the password itself, and never sees the
+seal or names keys.
+
+## Records
+
+Each note and each highlighted verse is one record. Its **name** says what it is:
+`note:<id>` or `highlight:<BOOK>.<chapter>.<verse>`. On the wire a record goes by its **id**,
+the first 16 bytes of `HMAC-SHA256(names key, name)` as 32 hex characters, so the server
+cannot tell which verses are highlighted.
+
+The contents are JSON:
+
+```json
+{ "v": 1, "kind": "note", "id": "…", "title": null, "body": "…",
+  "passage": { "book": "JHN", "chapter": 3, "verse": 16, "end_chapter": 3, "end_verse": 16 },
+  "created": 1797780183285, "updated": 1797780183285, "deleted": false }
+{ "v": 1, "kind": "highlight", "book": "JHN", "chapter": 3, "verse": 16,
+  "colour": "yellow", "updated": 1797780183285 }
+```
+
+A removed note has `deleted: true` and empty contents; a removed highlight has `colour: null`.
+Records are never removed from the server.
+
+Sealed, a record is `base64url(0x01 ‖ nonce (24 bytes) ‖ ciphertext and tag)`, with the
+record's id as associated data, so a record cannot be moved to another id unnoticed.
+
+## Merging
+
+The server keeps whatever was sent last; devices decide what wins. Each record carries
+`updated`, the time of its last change in milliseconds. When a device receives a record:
+
+- newer than its own copy, or unknown: take it;
+- older than its own copy: keep its own, and send it again (another device sent the older
+  one later, and the server must end up with the newer one);
+- the same time but different contents: the larger JSON text wins, the same way on every
+  device;
+- the same: nothing to do.
+
+A sync is: pull every change since the cursor, merge, then push every record changed here.
+A pushed record is only marked sent if it has not changed again while the sync was running.
+
+## The server
+
+Two endpoints under `/api/v1`. Both take the space id in a `Sinai-Space` header and the
+password as `Authorization: Bearer <password>`. The first request with a new space id
+creates the space; after that the password must match.
+
+`GET /api/v1/records?after=<cursor>` answers
+`{ "records": [{ "id", "data" }], "cursor": "…", "more": false }`, in the order they were
+written, at most 500 at a time. Without `after` it starts at the beginning. The cursor is
+opaque to the device.
+
+`POST /api/v1/records` takes `{ "records": [{ "id", "data" }] }`, at most 500 records and
+64 KiB a record, and answers `{ "ok": true }`. Every record in one push gets the same place in
+the order, after everything already stored.
+
+`GET /api/v1/health` answers `{ "ok": true, "version": 1 }` and needs no headers.
+
+Errors answer `{ "error": "…" }` with 400 (bad request), 401 (wrong password), 403 (the server
+takes no new spaces), 413 (too large) or 500.
+
+## Running a sync server
+
+The server is `apps/sync`: two small functions over a Postgres database. On Vercel's free plan
+with a free Neon database it costs nothing for one person's notes.
+
+1. On [vercel.com](https://vercel.com), choose **Add New → Project** and import this
+   repository. Set **Root Directory** to `apps/sync` and the framework preset to **Other**;
+   there is nothing to build.
+2. Under the project's **Storage**, create a **Neon** (Postgres) database and connect it to the
+   project. That sets `DATABASE_URL`, which is all the server needs. It creates its tables on
+   first use.
+3. Deploy, then open `https://<your-project>.vercel.app/api/v1/health`. It should answer
+   `{"ok":true,"version":1}`. That address, without the path, is what the app asks for.
+
+`SINAI_MAX_SPACES` (default 10) caps how many sync keys the server takes, so a stranger who
+finds the address cannot fill your database.
+
+To try sync without a hosted server, run `pnpm --filter sync dev`. It serves on
+`http://localhost:8787` from an embedded Postgres held in memory, or in the folder named by
+`SINAI_SYNC_DATA`. With it running, `SINAI_SYNC_TEST_SERVER=http://localhost:8787 cargo test -p
+bible-desktop -- --ignored` syncs two notebooks through it.

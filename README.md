@@ -68,6 +68,21 @@ links. Everything saves as you type.
 
 Your notes live in `notes.sqlite` in the app's data folder, apart from the Bible modules.
 
+### Sync
+
+Sync keeps your notes and highlights the same on every device, through a small server of your
+own. Everything is encrypted on your device first: the server only ever holds what it cannot
+read. There are no accounts; a **sync key** made on your first device lets the others in.
+
+1. Put the server online (once): see [Running a sync server](docs/sync.md#running-a-sync-server).
+2. In the app, open the notes (`Ctrl Shift N`), choose **Set up sync** at the bottom, enter the
+   server's address and choose **New sync key**. Write the key down.
+3. On each other device, enter the same address and choose **Use a key I have**.
+
+The app then syncs by itself: when it opens, a few seconds after you write something, every
+few minutes, and when you come back to the window. Until sync is turned on, the app makes no
+network requests at all.
+
 The sliders button at the top right sets how the text is laid out (verse by verse or in
 paragraphs), how wide it may run, the theme and the window style.
 
@@ -78,6 +93,7 @@ crates/core     Rust. Module files, the content model, the canon. Knows nothing 
 crates/import   Rust. Turns Bible texts in other formats (USFM so far) into module files.
 crates/cli      Rust. The `bible` command: build, inspect and search modules.
 apps/desktop    The desktop app: Tauri 2 shell (Rust) and a React + TypeScript interface.
+apps/sync       The sync server: stores sealed notes it cannot read. Runs on Vercel.
 data/sources    Source texts the bundled modules are built from.
 docs            The module format and other documentation.
 ```
@@ -94,7 +110,8 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
 3. **Desktop reader** (done): jumping to an exact verse (`jn 3:16`), full-text search.
 4. **Notes** (done): highlights in five colours, notes on a verse or a range, study notes of
    their own, and a list of every note.
-5. **Sync** between your devices, end-to-end encrypted, on a small hosted service.
+5. **Sync** (done on the desktop): notes and highlights between your devices, end-to-end
+   encrypted, through a small server you host on Vercel.
 6. **iPhone**, built from the same code with Tauri.
 7. **Parallel translations**, a **module catalogue and importers** (including e-Sword Bibles),
    and the Swedish 1917 translation.
@@ -105,6 +122,11 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
 
 - **People and places you can click**: tap a name such as John or Jeremiah, or a place such as
   Mount Sinai, and get a short explanation of who or what it was. Belongs with the study panel.
+- **Event headings in the text**, such as "The Baptism of Jesus" or "Jesus Calls the First
+  Disciples", from a public-domain set of section headings (the KJV has none of its own).
+  Belongs with the study panel.
+- **Themes**: a list of topics such as temptation or forgiveness, each leading to its verses,
+  from a public-domain topical index (Nave's or Torrey's). Belongs with the study panel.
 - **Guided reading plans** for people new to the Bible: suggestions for where to start, and
   gentle habit-building in the spirit of Duolingo.
 - **Quizzes and recall exercises** to deepen knowledge and memory.

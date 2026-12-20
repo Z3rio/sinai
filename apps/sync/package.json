@@ -1,0 +1,25 @@
+{
+  "name": "sync",
+  "private": true,
+  "version": "0.1.0",
+  "description": "The Sinai sync server: stores sealed records it cannot read.",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx src/dev.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "vitest": "^5.1.2"
+  }
+}

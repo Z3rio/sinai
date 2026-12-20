@@ -70,6 +70,14 @@ pub enum Error {
         verse: u16,
     },
 
+    /// Text that is not a sync key.
+    #[error("that is not a sync key: it has 32 letters and digits, in groups of four")]
+    NotASyncKey,
+
+    /// Syncing failed: the server could not be reached, or sent something unexpected.
+    #[error("sync failed: {0}")]
+    Sync(String),
+
     /// A module was closed without the data it needs to be usable.
     #[error("module is incomplete: {0}")]
     Incomplete(&'static str),

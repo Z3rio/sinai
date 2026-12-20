@@ -129,3 +129,26 @@ export interface ChapterNotes {
   notes: Note[];
   highlights: Highlight[];
 }
+
+/** Whether the notebook syncs, and how it stands. */
+export interface SyncStatus {
+  /** The sync server's address, or null when sync is off. */
+  server: string | null;
+  /** When the last sync finished, in milliseconds since the Unix epoch. */
+  last: number | null;
+  /** Notes and highlights not sent yet. */
+  unsent: number;
+}
+
+/** What a sync did. */
+export interface SyncReport {
+  received: number;
+  /** Records from other devices that changed this notebook. */
+  changed: number;
+  sent: number;
+}
+
+export interface Synced {
+  report: SyncReport;
+  status: SyncStatus;
+}

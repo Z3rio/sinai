@@ -1,0 +1,961 @@
+//! Syncing a [`Notebook`] between devices through a server that cannot read it.
+//!
+//! Every note and highlighted verse travels as a sealed record, encrypted on the device with a
+//! key derived from the reader's [`SyncKey`]. The server only stores records and hands them out
+//! in order; devices decide what wins. The protocol is written down in `docs/sync.md`.
+//!
+//! This module does no networking itself. A [`Transport`] does, so each platform can talk to
+//! the server its own way.
+
+use std::cmp::Ordering;
+
+use base64::Engine as _;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use chacha20poly1305::aead::{Aead, KeyInit, Payload};
+use chacha20poly1305::{XChaCha20Poly1305, XNonce};
+use hkdf::Hkdf;
+use hmac::{Hmac, Mac};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
+use serde::{Deserialize, Serialize};
+use sha2::Sha256;
+
+use crate::notes::{Notebook, Passage};
+use crate::{Error, Result};
+
+/// The version of the sealed format and of the records inside.
+const SEALED: u8 = 1;
+const RECORD: u8 = 1;
+/// Records in one push, as the server takes them.
+const BATCH: usize = 500;
+/// Bytes of sealed data in one push, well under what a hosted function accepts.
+const BATCH_BYTES: usize = 2_000_000;
+
+/// The digits of Crockford's base32.
+const DIGITS: &[u8; 32] = b"0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+
+/// The one secret behind sync: 160 random bits that every device of the reader shares.
+#[derive(Clone, PartialEq, Eq)]
+pub struct SyncKey([u8; 20]);
+
+impl std::fmt::Debug for SyncKey {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("SyncKey(…)")
+    }
+}
+
+impl SyncKey {
+    /// A new random key.
+    pub fn generate() -> Result<Self> {
+        let mut bytes = [0u8; 20];
+        getrandom::fill(&mut bytes).map_err(|error| Error::Random(error.to_string()))?;
+        Ok(Self(bytes))
+    }
+
+    /// Reads a key as a person typed it: case, spaces and dashes do not matter, and the
+    /// letters people mistake for digits (O, I, L) count as those digits.
+    pub fn parse(text: &str) -> Result<Self> {
+        let mut bits: u64 = 0;
+        let mut held = 0;
+        let mut bytes = Vec::with_capacity(20);
+        let mut digits = 0;
+        for character in text.chars() {
+            let value = match character.to_ascii_uppercase() {
+                ' ' | '-' => continue,
+                'O' => 0,
+                'I' | 'L' => 1,
+                c => DIGITS
+                    .iter()
+                    .position(|&digit| char::from(digit) == c)
+                    .ok_or(Error::NotASyncKey)?,
+            };
+            digits += 1;
+            bits = (bits << 5) | value as u64;
+            held += 5;
+            if held >= 8 {
+                held -= 8;
+                bytes.push(u8::try_from((bits >> held) & 0xFF).unwrap_or_default());
+            }
+        }
+        <[u8; 20]>::try_from(bytes)
+            .ok()
+            .filter(|_| digits == 32)
+            .map(Self)
+            .ok_or(Error::NotASyncKey)
+    }
+
+    /// The key as it is shown and typed: 32 digits in groups of four.
+    pub fn text(&self) -> String {
+        let mut text = String::with_capacity(39);
+        let mut bits: u64 = 0;
+        let mut held = 0;
+        let mut digits = 0;
+        for &byte in &self.0 {
+            bits = (bits << 8) | u64::from(byte);
+            held += 8;
+            while held >= 5 {
+                held -= 5;
+                if digits > 0 && digits % 4 == 0 {
+                    text.push('-');
+                }
+                text.push(char::from(
+                    DIGITS[usize::try_from((bits >> held) & 31).unwrap_or(0)],
+                ));
+                digits += 1;
+            }
+        }
+        text
+    }
+
+    /// The keys derived from this one.
+    pub fn keys(&self) -> Keys {
+        let derive = |info: &str, out: &mut [u8]| {
+            // An output of 16 or 32 bytes is always within what HKDF can give.
+            let _ = Hkdf::<Sha256>::new(None, &self.0).expand(info.as_bytes(), out);
+        };
+        let mut space = [0u8; 16];
+        let mut password = [0u8; 32];
+        let mut seal = [0u8; 32];
+        let mut names = [0u8; 32];
+        derive("sinai sync space", &mut space);
+        derive("sinai sync auth", &mut password);
+        derive("sinai sync seal", &mut seal);
+        derive("sinai sync names", &mut names);
+        Keys {
+            space: hex(&space),
+            password: URL_SAFE_NO_PAD.encode(password),
+            seal,
+            names,
+        }
+    }
+}
+
+/// What a device needs to sync: where its records go on the server, the password for them,
+/// and the keys that seal them, which never leave the device.
+#[derive(Clone)]
+pub struct Keys {
+    space: String,
+    password: String,
+    seal: [u8; 32],
+    names: [u8; 32],
+}
+
+impl std::fmt::Debug for Keys {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Keys")
+            .field("space", &self.space)
+            .finish_non_exhaustive()
+    }
+}
+
+impl Keys {
+    /// The space id, for the `Sinai-Space` header.
+    pub fn space(&self) -> &str {
+        &self.space
+    }
+
+    /// The password of the space, for the `Authorization` header.
+    pub fn password(&self) -> &str {
+        &self.password
+    }
+
+    /// The id a record goes by on the server: a keyed hash of its name.
+    fn id(&self, name: &str) -> String {
+        let mut mac = <Hmac<Sha256> as KeyInit>::new_from_slice(&self.names)
+            .unwrap_or_else(|_| unreachable!("HMAC takes a key of any length"));
+        mac.update(name.as_bytes());
+        hex(&mac.finalize().into_bytes()[..16])
+    }
+
+    fn cipher(&self) -> XChaCha20Poly1305 {
+        XChaCha20Poly1305::new(&self.seal.into())
+    }
+
+    fn seal(&self, id: &str, plain: &[u8]) -> Result<String> {
+        let mut nonce = [0u8; 24];
+        getrandom::fill(&mut nonce).map_err(|error| Error::Random(error.to_string()))?;
+        let sealed = self
+            .cipher()
+            .encrypt(
+                &XNonce::from(nonce),
+                Payload {
+                    msg: plain,
+                    aad: id.as_bytes(),
+                },
+            )
+            .map_err(|_| Error::Sync("a record could not be sealed".into()))?;
+        let mut data = Vec::with_capacity(1 + 24 + sealed.len());
+        data.push(SEALED);
+        data.extend_from_slice(&nonce);
+        data.extend_from_slice(&sealed);
+        Ok(URL_SAFE_NO_PAD.encode(data))
+    }
+
+    fn open(&self, id: &str, data: &str) -> Result<Vec<u8>> {
+        let unreadable = || Error::Sync(format!("record {id} could not be opened with this key"));
+        let data = URL_SAFE_NO_PAD.decode(data).map_err(|_| unreadable())?;
+        let (&version, rest) = data.split_first().ok_or_else(unreadable)?;
+        if version != SEALED || rest.len() < 24 {
+            return Err(unreadable());
+        }
+        let (nonce, sealed) = rest.split_at(24);
+        let nonce = <[u8; 24]>::try_from(nonce).map_err(|_| unreadable())?;
+        self.cipher()
+            .decrypt(
+                &XNonce::from(nonce),
+                Payload {
+                    msg: sealed,
+                    aad: id.as_bytes(),
+                },
+            )
+            .map_err(|_| unreadable())
+    }
+}
+
+/// A record as the server keeps it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Sealed {
+    /// The record's id on the server.
+    pub id: String,
+    /// Its contents, sealed.
+    pub data: String,
+}
+
+/// One page of the records written since a cursor.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Page {
+    /// The records, in the order they were written.
+    pub records: Vec<Sealed>,
+    /// Where the next pull starts.
+    pub cursor: String,
+    /// Whether there are more records after these.
+    pub more: bool,
+}
+
+/// How a device reaches its sync server.
+pub trait Transport {
+    /// The records written after `after`, or from the beginning.
+    fn pull(&mut self, after: Option<&str>) -> Result<Page>;
+    /// Stores records on the server.
+    fn push(&mut self, records: &[Sealed]) -> Result<()>;
+}
+
+/// What a sync did.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
+pub struct Report {
+    /// Records that came from the server.
+    pub received: usize,
+    /// Of those, the ones that changed this notebook.
+    pub changed: usize,
+    /// Records sent to the server.
+    pub sent: usize,
+}
+
+/// A note or a highlighted verse, as it travels between devices.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+enum Entry {
+    Note {
+        id: String,
+        title: Option<String>,
+        body: String,
+        passage: Option<Passage>,
+        created: i64,
+        updated: i64,
+        deleted: bool,
+    },
+    Highlight {
+        book: String,
+        chapter: u16,
+        verse: u16,
+        // A name, not a `Colour`, so a colour from a newer version passes through unharmed.
+        colour: Option<String>,
+        updated: i64,
+    },
+}
+
+#[derive(Serialize, Deserialize)]
+struct Versioned {
+    v: u8,
+    #[serde(flatten)]
+    entry: Entry,
+}
+
+impl Entry {
+    fn name(&self) -> String {
+        match self {
+            Self::Note { id, .. } => format!("note:{id}"),
+            Self::Highlight {
+                book,
+                chapter,
+                verse,
+                ..
+            } => format!("highlight:{book}.{chapter}.{verse}"),
+        }
+    }
+
+    fn updated(&self) -> i64 {
+        match self {
+            Self::Note { updated, .. } | Self::Highlight { updated, .. } => *updated,
+        }
+    }
+
+    fn to_json(&self) -> Result<String> {
+        Ok(serde_json::to_string(&Versioned {
+            v: RECORD,
+            entry: self.clone(),
+        })?)
+    }
+}
+
+/// What became of a record from the server.
+#[derive(Debug, PartialEq, Eq)]
+enum Merged {
+    /// It replaced this device's copy, or was new here.
+    Taken,
+    /// This device's copy is newer; it goes to the server again.
+    Kept,
+    /// Both were the same.
+    Same,
+}
+
+/// Syncs a notebook: pulls what other devices wrote, merges it, and pushes what changed here.
+/// `now` is the time of the sync, kept as the last time it worked.
+pub fn sync(
+    notebook: &mut Notebook,
+    keys: &Keys,
+    transport: &mut impl Transport,
+    now: i64,
+) -> Result<Report> {
+    let mut report = Report::default();
+    let conn = notebook.conn_mut();
+
+    let mut cursor = meta(conn, "sync.cursor")?;
+    loop {
+        let page = transport.pull(cursor.as_deref())?;
+        let transaction = conn.transaction()?;
+        for record in &page.records {
+            report.received += 1;
+            let plain = keys.open(&record.id, &record.data)?;
+            let Ok(versioned) = serde_json::from_slice::<Versioned>(&plain) else {
+                // Perhaps a kind of record from a newer version: leave it to that version.
+                continue;
+            };
+            if versioned.v != RECORD || keys.id(&versioned.entry.name()) != record.id {
+                continue;
+            }
+            if merge(&transaction, &versioned.entry)? == Merged::Taken {
+                report.changed += 1;
+            }
+        }
+        set_meta(&transaction, "sync.cursor", Some(&page.cursor))?;
+        transaction.commit()?;
+        cursor = Some(page.cursor);
+        if !page.more {
+            break;
+        }
+    }
+
+    let outgoing = outgoing(conn)?;
+    let mut batch: Vec<(Entry, Sealed)> = Vec::new();
+    let mut bytes = 0;
+    for entry in outgoing {
+        let id = keys.id(&entry.name());
+        let data = keys.seal(&id, entry.to_json()?.as_bytes())?;
+        if batch.len() == BATCH || bytes + data.len() > BATCH_BYTES {
+            report.sent += send(conn, transport, &mut batch)?;
+            bytes = 0;
+        }
+        bytes += data.len();
+        batch.push((entry, Sealed { id, data }));
+    }
+    report.sent += send(conn, transport, &mut batch)?;
+
+    set_meta(conn, "sync.last", Some(&now.to_string()))?;
+    Ok(report)
+}
+
+/// Pushes a batch and marks its records sent, unless they changed again in the meantime.
+fn send(
+    conn: &mut Connection,
+    transport: &mut impl Transport,
+    batch: &mut Vec<(Entry, Sealed)>,
+) -> Result<usize> {
+    if batch.is_empty() {
+        return Ok(0);
+    }
+    let sealed: Vec<Sealed> = batch.iter().map(|(_, sealed)| sealed.clone()).collect();
+    transport.push(&sealed)?;
+    let transaction = conn.transaction()?;
+    for (entry, _) in batch.iter() {
+        match entry {
+            Entry::Note { id, updated, .. } => transaction.execute(
+                "UPDATE notes SET dirty = 0 WHERE id = ?1 AND updated = ?2",
+                params![id, updated],
+            )?,
+            Entry::Highlight {
+                book,
+                chapter,
+                verse,
+                updated,
+                ..
+            } => transaction.execute(
+                "UPDATE highlights SET dirty = 0
+                 WHERE book = ?1 AND chapter = ?2 AND verse = ?3 AND updated = ?4",
+                params![book, chapter, verse, updated],
+            )?,
+        };
+    }
+    transaction.commit()?;
+    let sent = batch.len();
+    batch.clear();
+    Ok(sent)
+}
+
+/// Every note and highlight changed here since it was last sent.
+fn outgoing(conn: &Connection) -> Result<Vec<Entry>> {
+    let mut entries = Vec::new();
+    let mut notes = conn.prepare(&format!("{SELECT_NOTE} WHERE dirty = 1"))?;
+    for note in notes.query_map([], note_entry)? {
+        entries.push(note?);
+    }
+    let mut highlights = conn.prepare(&format!("{SELECT_HIGHLIGHT} WHERE dirty = 1"))?;
+    for highlight in highlights.query_map([], highlight_entry)? {
+        entries.push(highlight?);
+    }
+    Ok(entries)
+}
+
+const SELECT_NOTE: &str = "SELECT id, title, body, book, chapter, verse, end_chapter, end_verse,
+    created, updated, deleted, dirty FROM notes";
+const SELECT_HIGHLIGHT: &str =
+    "SELECT book, chapter, verse, colour, updated, dirty FROM highlights";
+
+fn note_entry(row: &rusqlite::Row<'_>) -> rusqlite::Result<Entry> {
+    let book: Option<String> = row.get(3)?;
+    let passage = match book {
+        Some(book) => Some(Passage {
+            book,
+            chapter: row.get(4)?,
+            verse: row.get(5)?,
+            end_chapter: row.get(6)?,
+            end_verse: row.get(7)?,
+        }),
+        None => None,
+    };
+    Ok(Entry::Note {
+        id: row.get(0)?,
+        title: row.get(1)?,
+        body: row.get(2)?,
+        passage,
+        created: row.get(8)?,
+        updated: row.get(9)?,
+        deleted: row.get(10)?,
+    })
+}
+
+fn highlight_entry(row: &rusqlite::Row<'_>) -> rusqlite::Result<Entry> {
+    Ok(Entry::Highlight {
+        book: row.get(0)?,
+        chapter: row.get(1)?,
+        verse: row.get(2)?,
+        colour: row.get(3)?,
+        updated: row.get(4)?,
+    })
+}
+
+/// Merges one record from the server into the notebook: the later change wins.
+fn merge(transaction: &Transaction<'_>, incoming: &Entry) -> Result<Merged> {
+    let local = match incoming {
+        Entry::Note { id, .. } => transaction
+            .query_row(&format!("{SELECT_NOTE} WHERE id = ?1"), [id], |row| {
+                Ok((note_entry(row)?, row.get::<_, bool>(11)?))
+            })
+            .optional()?,
+        Entry::Highlight {
+            book,
+            chapter,
+            verse,
+            ..
+        } => transaction
+            .query_row(
+                &format!("{SELECT_HIGHLIGHT} WHERE book = ?1 AND chapter = ?2 AND verse = ?3"),
+                params![book, chapter, verse],
+                |row| Ok((highlight_entry(row)?, row.get::<_, bool>(5)?)),
+            )
+            .optional()?,
+    };
+
+    let winner = match &local {
+        None => Ordering::Greater,
+        Some((local, _)) => incoming
+            .updated()
+            .cmp(&local.updated())
+            .then_with(|| incoming.to_json().ok().cmp(&local.to_json().ok())),
+    };
+    match (winner, local) {
+        (Ordering::Greater, _) => {
+            write(transaction, incoming)?;
+            Ok(Merged::Taken)
+        }
+        (Ordering::Less, Some((local, _))) => {
+            mark(transaction, &local, true)?;
+            Ok(Merged::Kept)
+        }
+        (_, Some((local, dirty))) => {
+            // The server already has exactly this; nothing is left to send.
+            if dirty {
+                mark(transaction, &local, false)?;
+            }
+            Ok(Merged::Same)
+        }
+        (_, None) => Ok(Merged::Same),
+    }
+}
+
+fn write(transaction: &Transaction<'_>, entry: &Entry) -> Result<()> {
+    match entry {
+        Entry::Note {
+            id,
+            title,
+            body,
+            passage,
+            created,
+            updated,
+            deleted,
+        } => {
+            let passage = passage.as_ref();
+            transaction.execute(
+                "INSERT INTO notes (id, title, body, book, chapter, verse, end_chapter, end_verse,
+                     created, updated, deleted, dirty)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 0)
+                 ON CONFLICT (id) DO UPDATE SET title = excluded.title, body = excluded.body,
+                     book = excluded.book, chapter = excluded.chapter, verse = excluded.verse,
+                     end_chapter = excluded.end_chapter, end_verse = excluded.end_verse,
+                     created = excluded.created, updated = excluded.updated,
+                     deleted = excluded.deleted, dirty = 0",
+                params![
+                    id,
+                    title,
+                    body,
+                    passage.map(|p| p.book.as_str()),
+                    passage.map(|p| p.chapter),
+                    passage.map(|p| p.verse),
+                    passage.map(|p| p.end_chapter),
+                    passage.map(|p| p.end_verse),
+                    created,
+                    updated,
+                    deleted
+                ],
+            )?;
+        }
+        Entry::Highlight {
+            book,
+            chapter,
+            verse,
+            colour,
+            updated,
+        } => {
+            transaction.execute(
+                "INSERT INTO highlights (book, chapter, verse, colour, updated, dirty)
+                 VALUES (?1, ?2, ?3, ?4, ?5, 0)
+                 ON CONFLICT (book, chapter, verse) DO UPDATE SET colour = excluded.colour,
+                     updated = excluded.updated, dirty = 0",
+                params![book, chapter, verse, colour, updated],
+            )?;
+        }
+    }
+    Ok(())
+}
+
+fn mark(transaction: &Transaction<'_>, entry: &Entry, dirty: bool) -> Result<()> {
+    match entry {
+        Entry::Note { id, .. } => transaction.execute(
+            "UPDATE notes SET dirty = ?2 WHERE id = ?1",
+            params![id, dirty],
+        )?,
+        Entry::Highlight {
+            book,
+            chapter,
+            verse,
+            ..
+        } => transaction.execute(
+            "UPDATE highlights SET dirty = ?4 WHERE book = ?1 AND chapter = ?2 AND verse = ?3",
+            params![book, chapter, verse, dirty],
+        )?,
+    };
+    Ok(())
+}
+
+/// Where a notebook syncs to.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Setup {
+    /// The server's address, such as `https://sinai-sync.vercel.app`.
+    pub server: String,
+    /// The reader's sync key.
+    pub key: SyncKey,
+}
+
+impl Notebook {
+    /// Where this notebook syncs to, if it does.
+    pub fn sync_setup(&self) -> Result<Option<Setup>> {
+        let conn = self.conn();
+        let (Some(server), Some(key)) = (meta(conn, "sync.server")?, meta(conn, "sync.key")?)
+        else {
+            return Ok(None);
+        };
+        Ok(Some(Setup {
+            server,
+            key: SyncKey::parse(&key)?,
+        }))
+    }
+
+    /// Starts syncing to a server, or with none, stops. Starting over sends everything again,
+    /// since the server may never have seen it.
+    pub fn set_sync_setup(&mut self, setup: Option<&Setup>) -> Result<()> {
+        let transaction = self.conn_mut().transaction()?;
+        set_meta(
+            &transaction,
+            "sync.server",
+            setup.map(|s| s.server.as_str()),
+        )?;
+        set_meta(
+            &transaction,
+            "sync.key",
+            setup.map(|s| s.key.text()).as_deref(),
+        )?;
+        set_meta(&transaction, "sync.cursor", None)?;
+        set_meta(&transaction, "sync.last", None)?;
+        if setup.is_some() {
+            transaction
+                .execute_batch("UPDATE notes SET dirty = 1; UPDATE highlights SET dirty = 1;")?;
+        }
+        transaction.commit()?;
+        Ok(())
+    }
+
+    /// When the last sync finished, in milliseconds since the Unix epoch.
+    pub fn last_synced(&self) -> Result<Option<i64>> {
+        Ok(meta(self.conn(), "sync.last")?.and_then(|text| text.parse().ok()))
+    }
+
+    /// How many notes and highlights have changed since they were last sent.
+    pub fn unsent(&self) -> Result<usize> {
+        let count: i64 = self.conn().query_row(
+            "SELECT (SELECT count(*) FROM notes WHERE dirty = 1)
+                  + (SELECT count(*) FROM highlights WHERE dirty = 1)",
+            [],
+            |row| row.get(0),
+        )?;
+        Ok(usize::try_from(count).unwrap_or(0))
+    }
+}
+
+fn meta(conn: &Connection, key: &str) -> Result<Option<String>> {
+    Ok(conn
+        .query_row("SELECT value FROM meta WHERE key = ?1", [key], |row| {
+            row.get(0)
+        })
+        .optional()?)
+}
+
+fn set_meta(conn: &Connection, key: &str, value: Option<&str>) -> Result<()> {
+    match value {
+        Some(value) => conn.execute(
+            "INSERT INTO meta (key, value) VALUES (?1, ?2)
+             ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+            params![key, value],
+        )?,
+        None => conn.execute("DELETE FROM meta WHERE key = ?1", [key])?,
+    };
+    Ok(())
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes
+        .iter()
+        .fold(String::with_capacity(bytes.len() * 2), |mut hex, byte| {
+            use std::fmt::Write as _;
+            let _ = write!(hex, "{byte:02x}");
+            hex
+        })
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(
+        clippy::unwrap_used,
+        reason = "a test should stop at the first thing that is not as expected"
+    )]
+
+    use std::cell::RefCell;
+    use std::rc::Rc;
+
+    use super::*;
+    use crate::notes::{Colour, NoteDraft};
+
+    /// A sync server in memory that hands out pages of two, to exercise paging. Like the real
+    /// one, a record written again moves to the end of the order.
+    #[derive(Default)]
+    struct Server {
+        written: u64,
+        records: Vec<(u64, Sealed)>,
+    }
+
+    #[derive(Clone, Default)]
+    struct Link(Rc<RefCell<Server>>);
+
+    impl Transport for Link {
+        fn pull(&mut self, after: Option<&str>) -> Result<Page> {
+            let server = self.0.borrow();
+            let after = after.map_or(0, |after| after.parse::<u64>().unwrap());
+            let mut newer = server.records.iter().filter(|(seq, _)| *seq > after);
+            let page: Vec<&(u64, Sealed)> = newer.by_ref().take(2).collect();
+            Ok(Page {
+                records: page.iter().map(|(_, record)| record.clone()).collect(),
+                cursor: page.last().map_or(after, |(seq, _)| *seq).to_string(),
+                more: newer.next().is_some(),
+            })
+        }
+
+        fn push(&mut self, records: &[Sealed]) -> Result<()> {
+            let mut server = self.0.borrow_mut();
+            for record in records {
+                server.written += 1;
+                let seq = server.written;
+                server.records.retain(|(_, kept)| kept.id != record.id);
+                server.records.push((seq, record.clone()));
+            }
+            Ok(())
+        }
+    }
+
+    fn note(body: &str) -> NoteDraft {
+        NoteDraft {
+            id: None,
+            title: None,
+            body: body.into(),
+            passage: Some(Passage {
+                book: "JHN".into(),
+                chapter: 3,
+                verse: 16,
+                end_chapter: 3,
+                end_verse: 16,
+            }),
+        }
+    }
+
+    fn device(key: &SyncKey) -> Notebook {
+        let mut notebook = Notebook::in_memory().unwrap();
+        notebook
+            .set_sync_setup(Some(&Setup {
+                server: "https://sync.example".into(),
+                key: key.clone(),
+            }))
+            .unwrap();
+        notebook
+    }
+
+    fn run(notebook: &mut Notebook, link: &Link, now: i64) -> Report {
+        let keys = notebook.sync_setup().unwrap().unwrap().key.keys();
+        sync(notebook, &keys, &mut link.clone(), now).unwrap()
+    }
+
+    #[test]
+    fn a_key_is_written_in_groups_and_read_back_forgivingly() {
+        let key = SyncKey::generate().unwrap();
+        let text = key.text();
+        assert_eq!(text.len(), 39);
+        assert_eq!(text.split('-').count(), 8);
+        assert_eq!(SyncKey::parse(&text).unwrap(), key);
+
+        let typed = text
+            .to_lowercase()
+            .replace('-', " ")
+            .replace('0', "o")
+            .replace('1', "l");
+        assert_eq!(SyncKey::parse(&typed).unwrap(), key);
+        assert!(matches!(
+            SyncKey::parse(&text[..30]),
+            Err(Error::NotASyncKey)
+        ));
+        assert!(matches!(
+            SyncKey::parse(&format!("{text}A")),
+            Err(Error::NotASyncKey)
+        ));
+        assert!(matches!(SyncKey::parse("hello"), Err(Error::NotASyncKey)));
+    }
+
+    #[test]
+    fn the_derived_keys_are_fixed_by_the_sync_key() {
+        let key = SyncKey([7; 20]);
+        let keys = key.keys();
+        assert_eq!(key.text(), "0W3G-E1R7-0W3G-E1R7-0W3G-E1R7-0W3G-E1R7");
+        assert_eq!(keys.space().len(), 32);
+        assert_eq!(keys.space(), key.keys().space());
+        assert_ne!(keys.space(), SyncKey([8; 20]).keys().space());
+        assert_eq!(keys.id("note:x"), keys.id("note:x"));
+        assert_ne!(keys.id("note:x"), keys.id("note:y"));
+    }
+
+    #[test]
+    fn a_sealed_record_opens_only_with_its_key_and_its_id() {
+        let keys = SyncKey::generate().unwrap().keys();
+        let id = keys.id("note:x");
+        let data = keys.seal(&id, b"In the beginning").unwrap();
+        assert_eq!(keys.open(&id, &data).unwrap(), b"In the beginning");
+        assert!(keys.open(&keys.id("note:y"), &data).is_err());
+        assert!(
+            SyncKey::generate()
+                .unwrap()
+                .keys()
+                .open(&id, &data)
+                .is_err()
+        );
+
+        let mut bytes = URL_SAFE_NO_PAD.decode(&data).unwrap();
+        let last = bytes.len() - 1;
+        bytes[last] ^= 1;
+        assert!(keys.open(&id, &URL_SAFE_NO_PAD.encode(bytes)).is_err());
+    }
+
+    #[test]
+    fn notes_and_highlights_travel_between_two_devices() {
+        let key = SyncKey::generate().unwrap();
+        let link = Link::default();
+        let mut desk = device(&key);
+        let mut phone = device(&key);
+
+        let written = desk.save_note(note("God so loved"), 10).unwrap();
+        desk.save_note(note("A second"), 11).unwrap();
+        desk.set_highlight("JHN", 3, 16..=18, Some(Colour::Yellow), 12)
+            .unwrap();
+        assert_eq!(desk.unsent().unwrap(), 5);
+        let report = run(&mut desk, &link, 100);
+        assert_eq!(report.sent, 5);
+        assert_eq!(desk.unsent().unwrap(), 0);
+        assert_eq!(desk.last_synced().unwrap(), Some(100));
+
+        let report = run(&mut phone, &link, 101);
+        assert_eq!((report.received, report.changed, report.sent), (5, 5, 0));
+        assert_eq!(phone.note(&written.id).unwrap(), Some(written.clone()));
+        assert_eq!(phone.highlights("JHN", 3).unwrap().len(), 3);
+
+        // The phone changes one, removes one, and takes a highlight away.
+        phone
+            .save_note(
+                NoteDraft {
+                    id: Some(written.id.clone()),
+                    ..note("God so loved the world")
+                },
+                20,
+            )
+            .unwrap();
+        let second = phone.list_notes("second").unwrap().remove(0);
+        phone.delete_note(&second.id, 21).unwrap();
+        phone.set_highlight("JHN", 3, 17..=17, None, 22).unwrap();
+        assert_eq!(run(&mut phone, &link, 102).sent, 3);
+
+        let report = run(&mut desk, &link, 103);
+        assert_eq!(report.changed, 3);
+        assert_eq!(
+            desk.note(&written.id).unwrap().unwrap().body,
+            "God so loved the world"
+        );
+        assert_eq!(desk.note(&second.id).unwrap(), None);
+        let verses: Vec<u16> = desk
+            .highlights("JHN", 3)
+            .unwrap()
+            .iter()
+            .map(|h| h.verse)
+            .collect();
+        assert_eq!(verses, [16, 18]);
+        // Nothing went back: what came in was already on the server.
+        assert_eq!(report.sent, 0);
+    }
+
+    #[test]
+    fn the_later_change_wins_whichever_device_syncs_first() {
+        for later_syncs_first in [true, false] {
+            let key = SyncKey::generate().unwrap();
+            let link = Link::default();
+            let mut desk = device(&key);
+            let mut phone = device(&key);
+            let id = desk.save_note(note("First"), 10).unwrap().id;
+            run(&mut desk, &link, 100);
+            run(&mut phone, &link, 100);
+
+            let edit = |body: &str| NoteDraft {
+                id: Some(id.clone()),
+                ..note(body)
+            };
+            desk.save_note(edit("From the desk, later"), 50).unwrap();
+            phone
+                .save_note(edit("From the phone, earlier"), 40)
+                .unwrap();
+
+            if later_syncs_first {
+                run(&mut desk, &link, 200);
+                run(&mut phone, &link, 201);
+            } else {
+                run(&mut phone, &link, 200);
+                run(&mut desk, &link, 201);
+                run(&mut phone, &link, 202);
+            }
+            for notebook in [&desk, &phone] {
+                assert_eq!(
+                    notebook.note(&id).unwrap().unwrap().body,
+                    "From the desk, later"
+                );
+            }
+            // And it settles: another round changes nothing anywhere.
+            assert_eq!(run(&mut desk, &link, 300).changed, 0);
+            assert_eq!(run(&mut phone, &link, 301).changed, 0);
+            assert_eq!(desk.unsent().unwrap() + phone.unsent().unwrap(), 0);
+        }
+    }
+
+    #[test]
+    fn the_server_learns_nothing_it_could_read() {
+        let key = SyncKey::generate().unwrap();
+        let link = Link::default();
+        let mut desk = device(&key);
+        desk.save_note(note("God so loved"), 10).unwrap();
+        desk.set_highlight("PSA", 23, 1..=1, Some(Colour::Green), 11)
+            .unwrap();
+        run(&mut desk, &link, 100);
+
+        let server = link.0.borrow();
+        assert_eq!(server.records.len(), 2);
+        for (_, record) in &server.records {
+            assert!(record.id.chars().all(|c| c.is_ascii_hexdigit()));
+            let bytes = URL_SAFE_NO_PAD.decode(&record.data).unwrap();
+            let text = String::from_utf8_lossy(&bytes);
+            for secret in ["God", "JHN", "PSA", "green", "note", "highlight"] {
+                assert!(!text.contains(secret), "{secret} is readable on the server");
+            }
+        }
+    }
+
+    #[test]
+    fn joining_with_notes_of_its_own_merges_both_ways() {
+        let key = SyncKey::generate().unwrap();
+        let link = Link::default();
+        let mut desk = device(&key);
+        desk.save_note(note("Desk"), 10).unwrap();
+        run(&mut desk, &link, 100);
+
+        // A phone that had notes before it joined.
+        let mut phone = Notebook::in_memory().unwrap();
+        phone.save_note(note("Phone"), 20).unwrap();
+        phone
+            .set_sync_setup(Some(&Setup {
+                server: "https://sync.example".into(),
+                key,
+            }))
+            .unwrap();
+        run(&mut phone, &link, 101);
+        run(&mut desk, &link, 102);
+        assert_eq!(desk.list_notes("").unwrap().len(), 2);
+        assert_eq!(phone.list_notes("").unwrap().len(), 2);
+    }
+}

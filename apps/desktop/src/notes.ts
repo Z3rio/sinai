@@ -46,7 +46,21 @@ interface NotesState {
   finish: () => Promise<void>;
   remove: (id: string) => Promise<void>;
   show: (id: string) => void;
+  /** Reads the notes again, after another device changed them. */
+  reload: () => Promise<void>;
 }
+
+const writeListeners = new Set<() => void>();
+
+/** Calls `listener` after every change written to the notebook. Returns how to stop. */
+export function onNotebookWrite(listener: () => void): () => void {
+  writeListeners.add(listener);
+  return () => writeListeners.delete(listener);
+}
+
+const wrote = () => {
+  for (const listener of writeListeners) listener();
+};
 
 export const notesInitialState = {
   panelOpen: false,
@@ -82,6 +96,7 @@ export const useNotes = create<NotesState>()((set, get) => {
       const sent = editing.draft;
       try {
         const note = await api.saveNote(sent);
+        wrote();
         set((state) => {
           if (state.editing === null) return {};
           const draft = state.editing.draft;
@@ -127,6 +142,8 @@ export const useNotes = create<NotesState>()((set, get) => {
   return {
     ...notesInitialState,
     panelOpen: recall<boolean>("notes-panel") === true,
+
+    reload: () => refresh(),
 
     async loadChapter(location) {
       const request = ++latestChapter;
@@ -179,6 +196,7 @@ export const useNotes = create<NotesState>()((set, get) => {
       });
       try {
         await api.setHighlight(location.book, location.chapter, from, to, colour);
+        wrote();
       } catch (error) {
         set({ problem: api.errorMessage(error) });
         await get().loadChapter(location);
@@ -244,6 +262,7 @@ export const useNotes = create<NotesState>()((set, get) => {
       await saving;
       try {
         await api.deleteNote(id);
+        wrote();
       } catch (error) {
         set({ problem: api.errorMessage(error) });
       }

@@ -9,7 +9,7 @@
 //! Nothing is ever deleted outright. A removed note or highlight stays behind as a marker with
 //! its content cleared, so another device can learn that it is gone. Every change also marks
 //! the row as not yet sent (`dirty`) and records when it was made, and each notebook has a
-//! random device id. That is what syncing between devices will need.
+//! random device id. [`crate::sync`] builds on all of that.
 //!
 //! Times are milliseconds since the Unix epoch and are passed in by the caller, because not
 //! every platform the core runs on has a system clock it can read.
@@ -159,9 +159,14 @@ pub struct Notebook {
 
 impl Notebook {
     /// Opens the notebook at `path`, creating it if there is no file there yet.
+    ///
+    /// The file is kept in write-ahead mode, so one connection can sync while another writes.
     pub fn open(path: &Path) -> Result<Self> {
-        let conn = Connection::open(path)?;
-        Self::prepare(conn)
+        let notebook = Self::prepare(Connection::open(path)?)?;
+        notebook
+            .conn
+            .pragma_update_and_check(None, "journal_mode", "WAL", |_| Ok(()))?;
+        Ok(notebook)
     }
 
     /// A notebook that lives in memory only, for tests and previews.
@@ -194,6 +199,14 @@ impl Notebook {
             return Err(Error::UnsupportedNotebook(version));
         }
         Ok(Self { conn })
+    }
+
+    pub(crate) fn conn(&self) -> &Connection {
+        &self.conn
+    }
+
+    pub(crate) fn conn_mut(&mut self) -> &mut Connection {
+        &mut self.conn
     }
 
     /// The random id of this device's copy of the notebook.

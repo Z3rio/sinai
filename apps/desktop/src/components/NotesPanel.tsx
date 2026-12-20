@@ -1,4 +1,4 @@
-import { Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { Cloud, CloudOff, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import {
   type CSSProperties,
   type ReactNode,
@@ -12,6 +12,7 @@ import { bookName } from "../navigation";
 import { type Editing, useNotes } from "../notes";
 import { sectionOf } from "../sections";
 import { useReader } from "../store";
+import { useSync } from "../sync";
 import type { Book, Location, Note, Passage } from "../types";
 
 /** `John 3:16`, `John 3:16–18`, `John 2:23–3:2`; without the book when `short`. */
@@ -149,7 +150,43 @@ export function NotesPanel({ books }: { books: readonly Book[] }) {
         </p>
       )}
       {view === "chapter" ? <ChapterNotes books={books} /> : <AllNotes books={books} />}
+      <SyncLine />
     </aside>
+  );
+}
+
+/** How sync stands, at the foot of the notes; it opens the sync settings. */
+function SyncLine() {
+  const status = useSync((state) => state.status);
+  const running = useSync((state) => state.running);
+  const problem = useSync((state) => state.problem);
+  const setDialogOpen = useSync((state) => state.setDialogOpen);
+  if (status === null) return null;
+
+  const on = status.server !== null;
+  const text = !on
+    ? "Only on this device"
+    : running
+      ? "Syncing…"
+      : problem !== null
+        ? "Not synced"
+        : status.last === null
+          ? "Not synced yet"
+          : `Synced ${when(status.last)}`;
+  const Icon = on && problem === null ? Cloud : CloudOff;
+
+  return (
+    <button
+      type="button"
+      className="notes-sync"
+      data-problem={on && problem !== null ? "" : undefined}
+      title={problem ?? undefined}
+      onClick={() => setDialogOpen(true)}
+    >
+      <Icon size={13} strokeWidth={1.9} aria-hidden="true" />
+      <span aria-live="polite">{text}</span>
+      <span className="ml-auto">{on ? "Sync" : "Set up sync"}</span>
+    </button>
   );
 }
 

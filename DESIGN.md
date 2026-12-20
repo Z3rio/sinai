@@ -392,6 +392,19 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   `--line-strong` hairline, a growing text field, the save state, Delete (asks once more) and
   Done. A note opened from its marker flashes the soft accent.
 
+### Sync
+
+- **Sync line:** the foot of the notes panel, 36px under a hairline, 12px faint: a cloud and
+  "Synced 14:05" (or "Only on this device", "Syncing…", "Not synced"), with "Sync" or "Set up
+  sync" at the right in `--muted`. The whole line opens the sync dialog; a failed sync lifts it
+  to `--muted` and puts the reason in its tooltip.
+- **Sync dialog:** a 460px raised card over the scrim, like the palette. Setting up: a
+  sentence on what sync does and that the server cannot read it, the server address, a
+  segmented New sync key / Use a key I have, and Start syncing as the one accent-filled button.
+  Syncing: the server and its state in a hairline box with Sync now, the key in a monospace
+  field (dots until shown, shown at once when just made), Show and Copy, and Turn off sync,
+  which asks once more.
+
 ### Footnote card
 
 A 300px raised card in the serif, edged in `--line-strong` with the pop shadow, placed above or

@@ -1,5 +1,7 @@
 //! The desktop shell: opens the bundled module and serves it to the web view.
 
+mod sync;
+
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, OnceLock};
 
@@ -24,6 +26,11 @@ impl Notes {
             .map(Mutex::new)
             .map_err(|error| format!("Your notes could not be opened: {error}."));
         Self(opened)
+    }
+
+    /// The notebook file, if it opened.
+    fn path(folder: &Path, opened: &Self) -> Option<PathBuf> {
+        opened.0.is_ok().then(|| folder.join(NOTEBOOK_FILE))
     }
 
     fn notebook(&self) -> Result<MutexGuard<'_, Notebook>, String> {
@@ -112,7 +119,123 @@ mod commands {
     use serde::Serialize;
     use tauri::State;
 
+    use bible_core::sync::{Report, Setup, SyncKey};
+
+    use super::sync::{Http, Syncing, address, check};
     use super::{Library, Notes, now};
+
+    /// Whether the notebook syncs, and how it stands.
+    #[derive(Serialize)]
+    pub struct SyncStatus {
+        /// The server's address, when sync is on.
+        server: Option<String>,
+        /// When the last sync finished.
+        last: Option<i64>,
+        /// Notes and highlights not sent yet.
+        unsent: usize,
+    }
+
+    fn status(notes: &Notes) -> Result<SyncStatus, String> {
+        let notebook = notes.notebook()?;
+        let text = |error: bible_core::Error| error.to_string();
+        Ok(SyncStatus {
+            server: notebook
+                .sync_setup()
+                .map_err(text)?
+                .map(|setup| setup.server),
+            last: notebook.last_synced().map_err(text)?,
+            unsent: notebook.unsent().map_err(text)?,
+        })
+    }
+
+    #[tauri::command]
+    pub fn sync_status(notes: State<'_, Notes>) -> Result<SyncStatus, String> {
+        status(&notes)
+    }
+
+    /// The sync key, to show the reader so they can set up another device.
+    #[tauri::command]
+    pub fn sync_key(notes: State<'_, Notes>) -> Result<Option<String>, String> {
+        Ok(notes
+            .notebook()?
+            .sync_setup()
+            .map_err(|error| error.to_string())?
+            .map(|setup| setup.key.text()))
+    }
+
+    /// Starts syncing with a server: with a new key, or with the key of another device.
+    #[tauri::command(async)]
+    pub fn start_sync(
+        notes: State<'_, Notes>,
+        server: &str,
+        key: Option<&str>,
+    ) -> Result<SyncStatus, String> {
+        let server = address(server)?;
+        let key = match key {
+            Some(key) => SyncKey::parse(key).map_err(|_| {
+                "That is not a sync key. It has 32 letters and digits, in groups of four."
+                    .to_owned()
+            })?,
+            None => SyncKey::generate().map_err(|error| error.to_string())?,
+        };
+        check(&server)?;
+        notes
+            .notebook()?
+            .set_sync_setup(Some(&Setup { server, key }))
+            .map_err(|error| error.to_string())?;
+        status(&notes)
+    }
+
+    /// Stops syncing. The notes stay on this device and on the server.
+    #[tauri::command]
+    pub fn stop_sync(notes: State<'_, Notes>) -> Result<SyncStatus, String> {
+        notes
+            .notebook()?
+            .set_sync_setup(None)
+            .map_err(|error| error.to_string())?;
+        status(&notes)
+    }
+
+    /// What a sync did, and how things stand after it.
+    #[derive(Serialize)]
+    pub struct Synced {
+        report: Report,
+        status: SyncStatus,
+    }
+
+    /// Syncs now. Runs away from the main thread, on a connection of its own.
+    #[tauri::command(async)]
+    pub fn sync_now(
+        notes: State<'_, Notes>,
+        syncing: State<'_, Syncing>,
+    ) -> Result<Synced, String> {
+        let report = {
+            let mut guard = syncing.notebook()?;
+            let notebook = guard.as_mut().ok_or("Your notes could not be opened.")?;
+            let setup = notebook
+                .sync_setup()
+                .map_err(|error| error.to_string())?
+                .ok_or("Sync is off.")?;
+            let keys = setup.key.keys();
+            let mut http = Http::new(&setup.server, &keys);
+            bible_core::sync::sync(notebook, &keys, &mut http, now()).map_err(|error| {
+                let text = error.to_string();
+                let text = text.strip_prefix("sync failed: ").unwrap_or(&text);
+                let mut chars = text.chars();
+                chars.next().map_or_else(String::new, |first| {
+                    format!(
+                        "{}{}.",
+                        first.to_uppercase(),
+                        chars.as_str().trim_end_matches('.')
+                    )
+                })
+            })?
+        };
+        Ok(Synced {
+            report,
+            status: status(&notes)?,
+        })
+    }
 
     /// What the reader has written in and on a chapter.
     #[derive(Serialize)]
@@ -232,13 +355,21 @@ pub fn run() {
                 ))),
             };
             app.manage(library);
-            let notes = match app.path().app_data_dir() {
-                Ok(folder) => Notes::open(&folder),
-                Err(error) => Notes(Err(format!(
-                    "The folder for your notes could not be found: {error}."
-                ))),
+            let (notes, path) = match app.path().app_data_dir() {
+                Ok(folder) => {
+                    let notes = Notes::open(&folder);
+                    let path = Notes::path(&folder, &notes);
+                    (notes, path)
+                }
+                Err(error) => (
+                    Notes(Err(format!(
+                        "The folder for your notes could not be found: {error}."
+                    ))),
+                    None,
+                ),
             };
             app.manage(notes);
+            app.manage(sync::Syncing::new(path));
             // Build the search index straight away, so it is ready by the first search.
             let handle = app.handle().clone();
             std::thread::spawn(move || {
@@ -255,7 +386,12 @@ pub fn run() {
             commands::list_notes,
             commands::save_note,
             commands::delete_note,
-            commands::set_highlight
+            commands::set_highlight,
+            commands::sync_status,
+            commands::sync_key,
+            commands::start_sync,
+            commands::stop_sync,
+            commands::sync_now
         ])
         .run(tauri::generate_context!())
         .expect("error while running the app");

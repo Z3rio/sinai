@@ -4,9 +4,11 @@ import { Palette } from "./components/Palette";
 import { Reader } from "./components/Reader";
 import { commandKey } from "./components/Shortcut";
 import { Sidebar } from "./components/Sidebar";
+import { SyncDialog } from "./components/SyncDialog";
 import { useNotes } from "./notes";
 import { sectionOf } from "./sections";
 import { useReader } from "./store";
+import { keepInSync } from "./sync";
 
 export function App() {
   const library = useReader((state) => state.library);
@@ -19,6 +21,8 @@ export function App() {
   useEffect(() => {
     void start();
   }, [start]);
+
+  useEffect(() => keepInSync(), []);
 
   // The whole app wears the colour of the part of the Bible being read. The hue turns the
   // short way round the colour wheel, so going from one section to another never flashes
@@ -74,6 +78,7 @@ export function App() {
           <Reader info={library.info} books={library.books} />
           <NotesPanel books={library.books} />
           <Palette books={library.books} />
+          <SyncDialog />
         </>
       ) : (
         <>

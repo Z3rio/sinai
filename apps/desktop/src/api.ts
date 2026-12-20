@@ -8,6 +8,8 @@ import type {
   Note,
   NoteDraft,
   SearchResults,
+  Synced,
+  SyncStatus,
 } from "./types";
 
 export function moduleInfo(): Promise<ModuleInfo> {
@@ -60,6 +62,29 @@ export function setHighlight(
 }
 
 /** Commands reject with a plain string; anything else is turned into one. */
+/** Whether the notebook syncs, and how it stands. */
+export function syncStatus(): Promise<SyncStatus> {
+  return invoke<SyncStatus>("sync_status");
+}
+
+/** The sync key, to set up another device with. */
+export function syncKey(): Promise<string | null> {
+  return invoke<string | null>("sync_key");
+}
+
+/** Starts syncing with a server, with a new key or with one from another device. */
+export function startSync(server: string, key: string | null): Promise<SyncStatus> {
+  return invoke<SyncStatus>("start_sync", { server, key });
+}
+
+export function stopSync(): Promise<SyncStatus> {
+  return invoke<SyncStatus>("stop_sync");
+}
+
+export function syncNow(): Promise<Synced> {
+  return invoke<Synced>("sync_now");
+}
+
 export function errorMessage(error: unknown): string {
   if (typeof error === "string") return error;
   if (error instanceof Error) return error.message;

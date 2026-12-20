@@ -6,6 +6,7 @@ import { App } from "./App";
 import { useAppearance } from "./appearance";
 import { notesInitialState, useNotes } from "./notes";
 import { initialState, useReader } from "./store";
+import { syncInitialState, useSync } from "./sync";
 import type { Book, Chapter, Colour, ModuleInfo, Note, NoteDraft, SearchResults } from "./types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
@@ -92,7 +93,18 @@ function beginning(offset: number, limit: number): SearchResults {
 const nothing: SearchResults = { total: 0, books: [], verses: [] };
 
 /** A notebook kept in memory, standing in for the one the app keeps in a file. */
-let notebook: { notes: Note[]; highlights: Map<string, Colour>; clock: number };
+let notebook: {
+  notes: Note[];
+  highlights: Map<string, Colour>;
+  clock: number;
+  server: string | null;
+  last: number | null;
+  /** Notes another device wrote, waiting on the server. */
+  elsewhere: Note[];
+};
+
+const KEY = "7K3Q-M2XD-0W3G-E1R7-0W3G-E1R7-0W3G-E1R7";
+const syncStatus = () => ({ server: notebook.server, last: notebook.last, unsent: 0 });
 
 function notebookCommand(
   command: string,
@@ -111,6 +123,26 @@ function notebookCommand(
         .filter(([key]) => key.startsWith(`${book} ${chapter}:`))
         .map(([key, colour]) => ({ verse: Number(key.split(":")[1]), colour }));
       return { value: { notes, highlights } };
+    }
+    case "sync_status":
+      return { value: syncStatus() };
+    case "sync_key":
+      return { value: notebook.server === null ? null : KEY };
+    case "start_sync": {
+      const { server } = args as { server: string };
+      if (!server.includes(".")) throw "No Sinai sync server answered at that address.";
+      notebook.server = `https://${server}`;
+      return { value: syncStatus() };
+    }
+    case "stop_sync":
+      notebook.server = null;
+      return { value: syncStatus() };
+    case "sync_now": {
+      const changed = notebook.elsewhere.length;
+      notebook.notes.push(...notebook.elsewhere);
+      notebook.elsewhere = [];
+      notebook.last = Date.now();
+      return { value: { report: { received: changed, changed, sent: 0 }, status: syncStatus() } };
     }
     case "list_notes":
       return { value: [...notebook.notes].sort((a, b) => b.updated - a.updated) };
@@ -182,7 +214,15 @@ describe("App", () => {
     localStorage.clear();
     useReader.setState(initialState);
     useNotes.setState(notesInitialState);
-    notebook = { notes: [], highlights: new Map(), clock: 1000 };
+    useSync.setState(syncInitialState);
+    notebook = {
+      notes: [],
+      highlights: new Map(),
+      clock: 1000,
+      server: null,
+      last: null,
+      elsewhere: [],
+    };
   });
 
   it("opens on John 1 with the text, its marks and the book list", async () => {
@@ -402,6 +442,53 @@ describe("App", () => {
     await user.click(within(card).getByRole("button", { name: "jn 1:2" }));
     const page = within(screen.getByRole("main"));
     expect(page.getByText("The same").closest(".verse")).toHaveAttribute("data-focus");
+  });
+
+  it("sets up sync with a new key and shows the key to write down", async () => {
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("In");
+    await user.keyboard("{Control>}{Shift>}n{/Shift}{/Control}");
+    const panel = within(screen.getByRole("complementary", { name: "Notes" }));
+    expect(await panel.findByText("Only on this device")).toBeInTheDocument();
+
+    await user.click(panel.getByRole("button", { name: /Set up sync/ }));
+    const dialog = within(screen.getByRole("dialog", { name: "Sync your notes" }));
+    await user.type(dialog.getByRole("textbox", { name: "Server address" }), "nowhere");
+    await user.click(dialog.getByRole("button", { name: "Start syncing" }));
+    expect(dialog.getByRole("alert")).toHaveTextContent("No Sinai sync server answered");
+
+    await user.clear(dialog.getByRole("textbox", { name: "Server address" }));
+    await user.type(dialog.getByRole("textbox", { name: "Server address" }), "sync.example");
+    await user.click(dialog.getByRole("button", { name: "Start syncing" }));
+    const syncing = within(await screen.findByRole("dialog", { name: "Sync" }));
+    expect(await syncing.findByText(KEY)).toBeInTheDocument();
+    expect(syncing.getByText(/Write this key down/)).toBeInTheDocument();
+    expect(await syncing.findByText(/^Synced /)).toBeInTheDocument();
+
+    await user.click(syncing.getByRole("button", { name: "Done" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(panel.getByText(/^Synced /)).toBeInTheDocument();
+  });
+
+  it("shows notes that arrive from another device", async () => {
+    serveModule();
+    notebook.server = "https://sync.example";
+    notebook.elsewhere = [
+      {
+        id: "from-phone",
+        title: null,
+        body: "Written on the phone",
+        passage: { book: "JHN", chapter: 1, verse: 1, end_chapter: 1, end_verse: 1 },
+        created: 5,
+        updated: 5,
+      },
+    ];
+    render(<App />);
+    await screen.findByText("In");
+    const page = within(screen.getByRole("main"));
+    expect(await page.findByRole("button", { name: "Your note on verse 1" })).toBeInTheDocument();
   });
 
   it("opens where the reader stopped last time", async () => {
