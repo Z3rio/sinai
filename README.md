@@ -130,13 +130,19 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
    their own, and a list of every note.
 5. **Sync** (done on the desktop): notes and highlights between your devices, end-to-end
    encrypted, through a small server you host on Vercel.
-6. **iPhone**, built from the same code with Tauri (under way; the Mac comes with it). How to
-   build it: [docs/apple.md](docs/apple.md).
+6. **iPhone**, built from the same code with Tauri (on the phone: GitHub builds it, and it is
+   put on the phone from Windows; the App Store and the Mac come later). How:
+   [docs/apple.md](docs/apple.md).
 7. **Parallel translations**, a **module catalogue and importers** (including e-Sword Bibles).
    Done so far: a second bundled translation, Swedish 1917, a switcher in the top bar, and an
    importer for CrossWire's SWORD Bible modules.
-8. **Study panel**: cross-references, Strong's numbers with a lexicon, a commentary pane.
-9. **Android**, then **web**.
+8. **Workspace** on the computer: panes in a grid you arrange and resize freely, with tabs, so
+   two translations, notes, search and later the study tools sit side by side, as in e-Sword. The
+   text width set by dragging its margins, as on a ruler. A phone keeps one pane at a time.
+   Features are built as parts that plug into the workspace (a pane, a command, a menu entry),
+   so a plugin system and themes can follow later.
+9. **Study panel**: cross-references, Strong's numbers with a lexicon, a commentary pane.
+10. **Android**, then **web**.
 
 Also done: a home screen with reading progress and favourites, and a page for every book with
 an introduction written for Sinai.
