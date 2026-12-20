@@ -1,7 +1,7 @@
 # Module format (version 1)
 
-A module is one Bible translation in one file. The file is an ordinary SQLite database, so any
-SQLite tool can open it. The code that reads and writes it is in
+A module is one Bible translation, or one commentary, in one file. The file is an ordinary SQLite
+database, so any SQLite tool can open it. The code that reads and writes it is in
 [`crates/core/src/module`](../crates/core/src/module).
 
 Nothing has been released yet, so version 1 may still change without a version bump. After the
@@ -15,9 +15,13 @@ first release, any change to the layout below raises the version.
 | `user_version`   | `1`                   | The format version                            |
 
 A reader refuses a file with a different `application_id`, and refuses a `user_version` it does
-not know.
+not know. The `kind` in `meta` says what the module holds: `bible` or `commentary`. A reader
+opens a module only as the kind it is, so a commentary is never offered as a translation.
 
 ## Tables
+
+Every module has `meta` and `books`. A Bible has `verses`; a commentary has
+[`entries`](#commentaries) instead.
 
 ```sql
 CREATE TABLE meta (
@@ -44,7 +48,7 @@ CREATE TABLE verses (
 
 | Key            | Required | Example                  |
 | -------------- | -------- | ------------------------ |
-| `kind`         | yes      | `bible`                  |
+| `kind`         | yes      | `bible` or `commentary`  |
 | `id`           | yes      | `kjv`                    |
 | `name`         | yes      | `King James Version`     |
 | `abbreviation` | yes      | `KJV`                    |
@@ -67,14 +71,20 @@ small.
 | Node           | Form                                          | Notes                                                    |
 | -------------- | --------------------------------------------- | -------------------------------------------------------- |
 | Plain text     | `"In the beginning "`                         |                                                          |
-| Annotated text | `{"t": "God", "s": ["H430"], "m": ["added"]}` | `s` (Strong's numbers) and `m` (marks) are each optional |
+| Annotated text | `{"t": "God", "s": ["H430"], "m": ["added"]}` | `s` (Strong's numbers), `m` (marks) and `r` are optional |
+| Reference      | `{"t": "Is 34:11", "r": "ISA 34:11"}`         | `r` is the passage the words go to, see below            |
 | Break          | `{"b": "paragraph"}`                          | `b` is `paragraph`, `line` or `blank`                    |
 | Poetry line    | `{"b": "line", "l": 2}`                       | `l` is the indent level, starting at 1                   |
 | Heading        | `{"h": "section", "t": "The Beatitudes"}`     | `h` is `section` or `title` (a psalm's title)            |
 | Footnote       | `{"n": "Or, overcame."}`                      |                                                          |
 
 Marks: `added` (words supplied by the translators, printed in italics), `divine_name` (the
-LORD), `words_of_jesus`, `foreign`.
+LORD), `words_of_jesus`, `foreign`, and for commentaries `italic` and `bold`.
+
+A reference is written as a USFM book code and a place: `ISA 34:11`, `GEN 1:3-5` (a range in one
+chapter) or `GEN 1:31-2:3` (a range over two chapters), always in one book. The interface
+receives it in the long form as `"reference": {"book": "ISA", "chapter": 34, "verse": 11,
+"end_chapter": 34, "end_verse": 11}`, the same shape as a note's passage.
 
 Strong's numbers are written as an upper-case letter and a number with no leading zeros: `G746`,
 `H1254`.
@@ -91,7 +101,38 @@ Example, John 1:6 (wrapped here; stored on one line):
  {"t":"was","m":["added"]}," ",{"t":"John","s":["G2491"]},"."]
 ```
 
+## Commentaries
+
+A commentary (`kind` is `commentary`) has `meta` and `books` like a Bible, and its text in
+`entries`: one row for each entry, on one verse or on several.
+
+```sql
+CREATE TABLE entries (
+    book        TEXT NOT NULL REFERENCES books (code),
+    chapter     INTEGER NOT NULL,  -- the first verse's chapter; 0 for the book's introduction
+    verse       INTEGER NOT NULL,  -- the first verse; 0 for the chapter's introduction
+    end_chapter INTEGER NOT NULL,  -- the last verse's chapter
+    end_verse   INTEGER NOT NULL,  -- the last verse; the same as verse for one verse
+    content     TEXT NOT NULL,     -- JSON, the same nodes as verse content
+    PRIMARY KEY (book, chapter, verse)
+);
+```
+
+- An entry is stored once, however many verses it covers. Two entries never start at the same
+  verse; they do not overlap in the commentaries bundled so far, but nothing forbids it.
+- Verse 0 is a chapter's introduction (an outline, a summary), and chapter 0 with verse 0 the
+  book's. Both have `end_chapter` and `end_verse` equal to `chapter` and `verse`.
+- `content` uses the nodes above. Commentaries use plain and annotated text, paragraph breaks,
+  section headings, `italic` and `bold`, and references; never Strong's numbers or poetry lines.
+- The entries covering a verse are those with `(chapter, verse) <= (c, v)` and
+  `(end_chapter, end_verse) >= (c, v)`. A chapter's entries are those that reach into it, with
+  the book's introduction before the first chapter's.
+- Verses are numbered as in the commentary's own versification, which the module does not yet
+  record: MHCC and JFB use the KJV's.
+- A book's name is in English for the commentaries built so far. `meta` has no `source` of
+  its own for each entry; the commentary's `source` covers it all.
+
 ## Not in version 1 yet
 
-Full-text search index, cross-references, a versification mapping between translations, and
-module kinds other than `bible` (commentaries, lexicons).
+Full-text search index, cross-references, a versification mapping between translations (and
+a `versification` setting to go with it), and lexicons.
