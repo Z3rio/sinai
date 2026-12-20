@@ -1,0 +1,708 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T15:30:00+01:00",
+  "title": "Design System: Sinai",
+  "extensions": {
+    "colorMeta": {
+      "accent-law": {
+        "role": "primary",
+        "displayName": "Law accent",
+        "canonical": "light-dark(oklch(0.5 calc(0.12 * 1.2) 155), oklch(0.8 0.12 155))",
+        "tonalRamp": [
+          "oklch(0.15 0.05 155)",
+          "oklch(0.27 0.071 155)",
+          "oklch(0.39 0.092 155)",
+          "oklch(0.5 0.111 155)",
+          "oklch(0.62 0.108 155)",
+          "oklch(0.74 0.087 155)",
+          "oklch(0.86 0.066 155)",
+          "oklch(0.95 0.05 155)"
+        ]
+      },
+      "accent-history": {
+        "role": "primary",
+        "displayName": "History accent",
+        "canonical": "light-dark(oklch(0.5 calc(0.12 * 1.2) 80), oklch(0.8 0.12 80))",
+        "tonalRamp": [
+          "oklch(0.15 0.05 80)",
+          "oklch(0.27 0.071 80)",
+          "oklch(0.39 0.092 80)",
+          "oklch(0.5 0.111 80)",
+          "oklch(0.62 0.108 80)",
+          "oklch(0.74 0.087 80)",
+          "oklch(0.86 0.066 80)",
+          "oklch(0.95 0.05 80)"
+        ]
+      },
+      "accent-poetry": {
+        "role": "primary",
+        "displayName": "Poetry accent",
+        "canonical": "light-dark(oklch(0.5 calc(0.12 * 1.2) 305), oklch(0.8 0.12 305))",
+        "tonalRamp": [
+          "oklch(0.15 0.05 305)",
+          "oklch(0.27 0.071 305)",
+          "oklch(0.39 0.092 305)",
+          "oklch(0.5 0.111 305)",
+          "oklch(0.62 0.108 305)",
+          "oklch(0.74 0.087 305)",
+          "oklch(0.86 0.066 305)",
+          "oklch(0.95 0.05 305)"
+        ]
+      },
+      "accent-prophets": {
+        "role": "primary",
+        "displayName": "Prophets accent",
+        "canonical": "light-dark(oklch(0.5 calc(0.13 * 1.2) 38), oklch(0.8 0.13 38))",
+        "tonalRamp": [
+          "oklch(0.15 0.054 38)",
+          "oklch(0.27 0.077 38)",
+          "oklch(0.39 0.1 38)",
+          "oklch(0.5 0.121 38)",
+          "oklch(0.62 0.117 38)",
+          "oklch(0.74 0.094 38)",
+          "oklch(0.86 0.071 38)",
+          "oklch(0.95 0.054 38)"
+        ]
+      },
+      "accent-gospels": {
+        "role": "primary",
+        "displayName": "Gospels & Acts accent",
+        "canonical": "light-dark(oklch(0.5 calc(0.13 * 1.2) 258), oklch(0.8 0.13 258))",
+        "tonalRamp": [
+          "oklch(0.15 0.054 258)",
+          "oklch(0.27 0.077 258)",
+          "oklch(0.39 0.1 258)",
+          "oklch(0.5 0.121 258)",
+          "oklch(0.62 0.117 258)",
+          "oklch(0.74 0.094 258)",
+          "oklch(0.86 0.071 258)",
+          "oklch(0.95 0.054 258)"
+        ]
+      },
+      "accent-letters": {
+        "role": "primary",
+        "displayName": "Letters accent",
+        "canonical": "light-dark(oklch(0.5 calc(0.1 * 1.2) 200), oklch(0.8 0.1 200))",
+        "tonalRamp": [
+          "oklch(0.15 0.042 200)",
+          "oklch(0.27 0.059 200)",
+          "oklch(0.39 0.077 200)",
+          "oklch(0.5 0.093 200)",
+          "oklch(0.62 0.09 200)",
+          "oklch(0.74 0.072 200)",
+          "oklch(0.86 0.055 200)",
+          "oklch(0.95 0.042 200)"
+        ]
+      },
+      "accent-revelation": {
+        "role": "primary",
+        "displayName": "Revelation accent",
+        "canonical": "light-dark(oklch(0.5 calc(0.13 * 1.2) 352), oklch(0.8 0.13 352))",
+        "tonalRamp": [
+          "oklch(0.15 0.054 352)",
+          "oklch(0.27 0.077 352)",
+          "oklch(0.39 0.1 352)",
+          "oklch(0.5 0.121 352)",
+          "oklch(0.62 0.117 352)",
+          "oklch(0.74 0.094 352)",
+          "oklch(0.86 0.071 352)",
+          "oklch(0.95 0.054 352)"
+        ]
+      },
+      "accent-apocrypha": {
+        "role": "primary",
+        "displayName": "Apocrypha accent",
+        "canonical": "light-dark(oklch(0.5 calc(0.065 * 1.2) 270), oklch(0.8 0.065 270))",
+        "tonalRamp": [
+          "oklch(0.15 0.027 270)",
+          "oklch(0.27 0.039 270)",
+          "oklch(0.39 0.05 270)",
+          "oklch(0.5 0.06 270)",
+          "oklch(0.62 0.058 270)",
+          "oklch(0.74 0.047 270)",
+          "oklch(0.86 0.036 270)",
+          "oklch(0.95 0.027 270)"
+        ]
+      },
+      "accent-gospels-dark": {
+        "role": "primary",
+        "displayName": "Gospels accent, dark",
+        "canonical": "oklch(0.8 var(--accent-c) var(--accent-h))",
+        "tonalRamp": [
+          "oklch(0.15 0.054 258)",
+          "oklch(0.27 0.077 258)",
+          "oklch(0.39 0.1 258)",
+          "oklch(0.5 0.121 258)",
+          "oklch(0.62 0.117 258)",
+          "oklch(0.74 0.094 258)",
+          "oklch(0.86 0.071 258)",
+          "oklch(0.95 0.054 258)"
+        ]
+      },
+      "ground-inset": {
+        "role": "neutral",
+        "displayName": "Inset ground",
+        "canonical": "light-dark(oklch(0.955 0.016 var(--accent-h)), oklch(0.158 0.02 var(--accent-h)))",
+        "tonalRamp": [
+          "oklch(0.15 0.005 258)",
+          "oklch(0.27 0.007 258)",
+          "oklch(0.39 0.009 258)",
+          "oklch(0.5 0.011 258)",
+          "oklch(0.62 0.011 258)",
+          "oklch(0.74 0.009 258)",
+          "oklch(0.86 0.007 258)",
+          "oklch(0.95 0.005 258)"
+        ]
+      },
+      "ground-inset-dark": {
+        "role": "neutral",
+        "displayName": "Inset ground, dark",
+        "canonical": "light-dark(oklch(0.955 0.016 var(--accent-h)), oklch(0.158 0.02 var(--accent-h)))",
+        "tonalRamp": [
+          "oklch(0.15 0.005 258)",
+          "oklch(0.27 0.007 258)",
+          "oklch(0.39 0.009 258)",
+          "oklch(0.5 0.011 258)",
+          "oklch(0.62 0.011 258)",
+          "oklch(0.74 0.009 258)",
+          "oklch(0.86 0.007 258)",
+          "oklch(0.95 0.005 258)"
+        ]
+      },
+      "ground-edge": {
+        "role": "neutral",
+        "displayName": "Edge ground",
+        "canonical": "light-dark(oklch(0.968 0.005 var(--accent-h)), oklch(0.172 0.006 var(--accent-h)))",
+        "tonalRamp": [
+          "oklch(0.15 0.005 258)",
+          "oklch(0.27 0.007 258)",
+          "oklch(0.39 0.009 258)",
+          "oklch(0.5 0.011 258)",
+          "oklch(0.62 0.011 258)",
+          "oklch(0.74 0.009 258)",
+          "oklch(0.86 0.007 258)",
+          "oklch(0.95 0.005 258)"
+        ]
+      },
+      "ground-edge-dark": {
+        "role": "neutral",
+        "displayName": "Edge ground, dark",
+        "canonical": "light-dark(oklch(0.968 0.005 var(--accent-h)), oklch(0.172 0.006 var(--accent-h)))",
+        "tonalRamp": [
+          "oklch(0.15 0.005 258)",
+          "oklch(0.27 0.007 258)",
+          "oklch(0.39 0.009 258)",
+          "oklch(0.5 0.011 258)",
+          "oklch(0.62 0.011 258)",
+          "oklch(0.74 0.009 258)",
+          "oklch(0.86 0.007 258)",
+          "oklch(0.95 0.005 258)"
+        ]
+      },
+      "pane": {
+        "role": "neutral",
+        "displayName": "Pane",
+        "canonical": "light-dark(oklch(0.997 0.001 var(--accent-h)), oklch(0.208 0.005 var(--accent-h)))",
+        "tonalRamp": [
+          "oklch(0.15 0.005 258)",
+          "oklch(0.27 0.007 258)",
+          "oklch(0.39 0.009 258)",
+          "oklch(0.5 0.011 258)",
+          "oklch(0.62 0.011 258)",
+          "oklch(0.74 0.009 258)",
+          "oklch(0.86 0.007 258)",
+          "oklch(0.95 0.005 258)"
+        ]
+      },
+      "pane-dark": {
+        "role": "neutral",
+        "displayName": "Pane, dark",
+        "canonical": "light-dark(oklch(0.997 0.001 var(--accent-h)), oklch(0.208 0.005 var(--accent-h)))",
+        "tonalRamp": [
+          "oklch(0.15 0.005 258)",
+          "oklch(0.27 0.007 258)",
+          "oklch(0.39 0.009 258)",
+          "oklch(0.5 0.011 258)",
+          "oklch(0.62 0.011 258)",
+          "oklch(0.74 0.009 258)",
+          "oklch(0.86 0.007 258)",
+          "oklch(0.95 0.005 258)"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised",
+        "canonical": "light-dark(oklch(1 0 0), oklch(0.248 0.007 var(--accent-h)))",
+        "tonalRamp": [
+          "oklch(0.15 0.005 258)",
+          "oklch(0.27 0.007 258)",
+          "oklch(0.39 0.009 258)",
+          "oklch(0.5 0.011 258)",
+          "oklch(0.62 0.011 258)",
+          "oklch(0.74 0.009 258)",
+          "oklch(0.86 0.007 258)",
+          "oklch(0.95 0.005 258)"
+        ]
+      },
+      "raised-dark": {
+        "role": "neutral",
+        "displayName": "Raised, dark",
+        "canonical": "light-dark(oklch(1 0 0), oklch(0.248 0.007 var(--accent-h)))",
+        "tonalRamp": [
+          "oklch(0.15 0.005 258)",
+          "oklch(0.27 0.007 258)",
+          "oklch(0.39 0.009 258)",
+          "oklch(0.5 0.011 258)",
+          "oklch(0.62 0.011 258)",
+          "oklch(0.74 0.009 258)",
+          "oklch(0.86 0.007 258)",
+          "oklch(0.95 0.005 258)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "light-dark(oklch(0.912 0.006 var(--accent-h)), oklch(0.285 0.007 var(--accent-h)))",
+        "tonalRamp": [
+          "oklch(0.15 0.005 258)",
+          "oklch(0.27 0.007 258)",
+          "oklch(0.39 0.009 258)",
+          "oklch(0.5 0.011 258)",
+          "oklch(0.62 0.011 258)",
+          "oklch(0.74 0.009 258)",
+          "oklch(0.86 0.007 258)",
+          "oklch(0.95 0.005 258)"
+        ]
+      },
+      "line-dark": {
+        "role": "neutral",
+        "displayName": "Line, dark",
+        "canonical": "light-dark(oklch(0.912 0.006 var(--accent-h)), oklch(0.285 0.007 var(--accent-h)))",
+        "tonalRamp": [
+          "oklch(0.15 0.005 258)",
+          "oklch(0.27 0.007 258)",
+          "oklch(0.39 0.009 258)",
+          "oklch(0.5 0.011 258)",
+          "oklch(0.62 0.011 258)",
+          "oklch(0.74 0.009 258)",
+          "oklch(0.86 0.007 258)",
+          "oklch(0.95 0.005 258)"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Line strong",
+        "canonical": "light-dark(oklch(0.86 0.008 var(--accent-h)), oklch(0.36 0.009 var(--accent-h)))",
+        "tonalRamp": [
+          "oklch(0.15 0.005 258)",
+          "oklch(0.27 0.007 258)",
+          "oklch(0.39 0.009 258)",
+          "oklch(0.5 0.011 258)",
+          "oklch(0.62 0.011 258)",
+          "oklch(0.74 0.009 258)",
+          "oklch(0.86 0.007 258)",
+          "oklch(0.95 0.005 258)"
+        ]
+      },
+      "line-strong-dark": {
+        "role": "neutral",
+        "displayName": "Line strong, dark",
+        "canonical": "light-dark(oklch(0.86 0.008 var(--accent-h)), oklch(0.36 0.009 var(--accent-h)))",
+        "tonalRamp": [
+          "oklch(0.15 0.005 258)",
+          "oklch(0.27 0.007 258)",
+          "oklch(0.39 0.009 258)",
+          "oklch(0.5 0.011 258)",
+          "oklch(0.62 0.011 258)",
+          "oklch(0.74 0.009 258)",
+          "oklch(0.86 0.007 258)",
+          "oklch(0.95 0.005 258)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "light-dark(oklch(0.21 0.012 var(--accent-h)), oklch(0.94 0.004 var(--accent-h)))",
+        "tonalRamp": [
+          "oklch(0.15 0.005 258)",
+          "oklch(0.27 0.007 258)",
+          "oklch(0.39 0.009 258)",
+          "oklch(0.5 0.011 258)",
+          "oklch(0.62 0.011 258)",
+          "oklch(0.74 0.009 258)",
+          "oklch(0.86 0.007 258)",
+          "oklch(0.95 0.005 258)"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink, dark",
+        "canonical": "light-dark(oklch(0.21 0.012 var(--accent-h)), oklch(0.94 0.004 var(--accent-h)))",
+        "tonalRamp": [
+          "oklch(0.15 0.005 258)",
+          "oklch(0.27 0.007 258)",
+          "oklch(0.39 0.009 258)",
+          "oklch(0.5 0.011 258)",
+          "oklch(0.62 0.011 258)",
+          "oklch(0.74 0.009 258)",
+          "oklch(0.86 0.007 258)",
+          "oklch(0.95 0.005 258)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "light-dark(oklch(0.44 0.014 var(--accent-h)), oklch(0.75 0.009 var(--accent-h)))",
+        "tonalRamp": [
+          "oklch(0.15 0.005 258)",
+          "oklch(0.27 0.007 258)",
+          "oklch(0.39 0.009 258)",
+          "oklch(0.5 0.011 258)",
+          "oklch(0.62 0.011 258)",
+          "oklch(0.74 0.009 258)",
+          "oklch(0.86 0.007 258)",
+          "oklch(0.95 0.005 258)"
+        ]
+      },
+      "muted-dark": {
+        "role": "neutral",
+        "displayName": "Muted, dark",
+        "canonical": "light-dark(oklch(0.44 0.014 var(--accent-h)), oklch(0.75 0.009 var(--accent-h)))",
+        "tonalRamp": [
+          "oklch(0.15 0.005 258)",
+          "oklch(0.27 0.007 258)",
+          "oklch(0.39 0.009 258)",
+          "oklch(0.5 0.011 258)",
+          "oklch(0.62 0.011 258)",
+          "oklch(0.74 0.009 258)",
+          "oklch(0.86 0.007 258)",
+          "oklch(0.95 0.005 258)"
+        ]
+      },
+      "faint": {
+        "role": "neutral",
+        "displayName": "Faint",
+        "canonical": "light-dark(oklch(0.54 0.014 var(--accent-h)), oklch(0.62 0.01 var(--accent-h)))",
+        "tonalRamp": [
+          "oklch(0.15 0.005 258)",
+          "oklch(0.27 0.007 258)",
+          "oklch(0.39 0.009 258)",
+          "oklch(0.5 0.011 258)",
+          "oklch(0.62 0.011 258)",
+          "oklch(0.74 0.009 258)",
+          "oklch(0.86 0.007 258)",
+          "oklch(0.95 0.005 258)"
+        ]
+      },
+      "faint-dark": {
+        "role": "neutral",
+        "displayName": "Faint, dark",
+        "canonical": "light-dark(oklch(0.54 0.014 var(--accent-h)), oklch(0.62 0.01 var(--accent-h)))",
+        "tonalRamp": [
+          "oklch(0.15 0.005 258)",
+          "oklch(0.27 0.007 258)",
+          "oklch(0.39 0.009 258)",
+          "oklch(0.5 0.011 258)",
+          "oklch(0.62 0.011 258)",
+          "oklch(0.74 0.009 258)",
+          "oklch(0.86 0.007 258)",
+          "oklch(0.95 0.005 258)"
+        ]
+      },
+      "scripture-ink-dark": {
+        "role": "neutral",
+        "displayName": "Scripture ink, dark",
+        "canonical": "light-dark(var(--ink), oklch(0.885 0.006 var(--accent-h)))",
+        "tonalRamp": [
+          "oklch(0.15 0.005 258)",
+          "oklch(0.27 0.007 258)",
+          "oklch(0.39 0.009 258)",
+          "oklch(0.5 0.011 258)",
+          "oklch(0.62 0.011 258)",
+          "oklch(0.74 0.009 258)",
+          "oklch(0.86 0.007 258)",
+          "oklch(0.95 0.005 258)"
+        ]
+      },
+      "words-of-jesus": {
+        "role": "secondary",
+        "displayName": "Words of Jesus red",
+        "canonical": "light-dark(oklch(0.47 0.15 27), oklch(0.8 0.075 27))",
+        "tonalRamp": [
+          "oklch(0.15 0.063 27)",
+          "oklch(0.27 0.089 27)",
+          "oklch(0.39 0.115 27)",
+          "oklch(0.5 0.139 27)",
+          "oklch(0.62 0.135 27)",
+          "oklch(0.74 0.109 27)",
+          "oklch(0.86 0.082 27)",
+          "oklch(0.95 0.063 27)"
+        ]
+      },
+      "words-of-jesus-dark": {
+        "role": "secondary",
+        "displayName": "Words of Jesus red, dark",
+        "canonical": "light-dark(oklch(0.47 0.15 27), oklch(0.8 0.075 27))",
+        "tonalRamp": [
+          "oklch(0.15 0.063 27)",
+          "oklch(0.27 0.089 27)",
+          "oklch(0.39 0.115 27)",
+          "oklch(0.5 0.139 27)",
+          "oklch(0.62 0.135 27)",
+          "oklch(0.74 0.109 27)",
+          "oklch(0.86 0.082 27)",
+          "oklch(0.95 0.063 27)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Chapter title",
+        "purpose": "The chapter title only; numeral in the accent at weight 400. 38px under 600px."
+      },
+      "title": {
+        "displayName": "Continue link",
+        "purpose": "The end-of-chapter link naming the next chapter."
+      },
+      "body": {
+        "displayName": "Scripture",
+        "purpose": "The Bible text. Weight 370 and softer ink in dark. 17.5px under 600px."
+      },
+      "note": {
+        "displayName": "Footnote",
+        "purpose": "Footnote text in the footnote card."
+      },
+      "interface": {
+        "displayName": "Interface",
+        "purpose": "All app chrome."
+      },
+      "headline": {
+        "displayName": "Section heading",
+        "purpose": "Section headings inside scripture, muted."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Margin verse numbers, sidebar group names, counts."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-pane",
+        "value": "0 1px 2px var(--shadow-pane-tone), 0 18px 44px -22px var(--shadow-pane-tone)",
+        "purpose": "The Inset page only. Tone is tinted with the section hue in light (alpha 0.16 in Inset), black at 0.55 in dark."
+      },
+      {
+        "name": "shadow-pop",
+        "value": "0 1px 1px oklch(0 0 0 / 0.06), 0 8px 24px -6px oklch(0 0 0 / 0.22), 0 24px 60px -20px oklch(0 0 0 / 0.3)",
+        "purpose": "Everything floating over the page: palette, appearance menu, footnote card."
+      },
+      {
+        "name": "topbar-glass",
+        "value": "background: color-mix(in oklch, var(--pane) 72%, transparent); backdrop-filter: blur(16px) saturate(1.5)",
+        "purpose": "The floating top bar; its bottom hairline appears once the text scrolls past 8px."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The one easing for everything."
+      },
+      {
+        "name": "recolour",
+        "value": "700ms",
+        "purpose": "Section change: --accent-h and --accent-c glide. 0ms under reduced motion."
+      },
+      {
+        "name": "slide",
+        "value": "360ms",
+        "purpose": "Sidebar open and close. 0ms under reduced motion."
+      },
+      {
+        "name": "chapter-in",
+        "value": "520ms; opacity 0, translate by arrival side, blur 6px",
+        "purpose": "Chapter title arrival."
+      },
+      {
+        "name": "text-in",
+        "value": "620ms, 60ms delay; opacity and translate, no blur",
+        "purpose": "Chapter text arrival; from the right going forward, the left going back, 10px up on first open."
+      },
+      {
+        "name": "pop",
+        "value": "180ms; translateY(-6px) scale(0.98)",
+        "purpose": "Menus, palette, footnote card."
+      },
+      {
+        "name": "reveal",
+        "value": "220ms; translateY(-4px)",
+        "purpose": "Sidebar lists opening."
+      },
+      {
+        "name": "scrim",
+        "value": "200ms fade",
+        "purpose": "Palette scrim; loading text uses it after a 250ms wait."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "reading-narrow",
+        "value": "600px (container query on the reading pane)"
+      }
+    ],
+    "measures": [
+      {
+        "name": "narrow",
+        "value": "44rem"
+      },
+      {
+        "name": "medium",
+        "value": "52rem"
+      },
+      {
+        "name": "wide",
+        "value": "68rem"
+      },
+      {
+        "name": "full",
+        "value": "none"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Icon Button",
+      "kind": "button",
+      "refersTo": "icon-button",
+      "description": "Top bar controls: sidebar toggle, previous, next, appearance.",
+      "html": "<button class=\"ds-icon-button\" aria-label=\"Next chapter\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></button>",
+      "css": ":host{--accent-h:258;--accent-c:0.13;--accent:oklch(0.5 0.156 258);--accent-ink:oklch(0.99 0.005 258);--accent-soft:color-mix(in oklch,var(--accent) 15%,transparent);--pane:oklch(0.997 0.001 258);--raised:oklch(1 0 0);--line:oklch(0.912 0.006 258);--line-strong:oklch(0.86 0.008 258);--ink:oklch(0.21 0.012 258);--muted:oklch(0.44 0.014 258);--faint:oklch(0.54 0.014 258);--hover:color-mix(in oklch,var(--ink) 6%,transparent);--active:color-mix(in oklch,var(--ink) 10%,transparent);--ease-out:cubic-bezier(0.16,1,0.3,1);--shadow-pop:0 1px 1px oklch(0 0 0 / 0.06),0 8px 24px -6px oklch(0 0 0 / 0.22),0 24px 60px -20px oklch(0 0 0 / 0.3);font-family:'Inter Variable','Segoe UI',system-ui,sans-serif;font-size:13px} .ds-icon-button{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;background:transparent;color:var(--muted);border-radius:7px;transition:background-color 120ms,color 120ms} .ds-icon-button:hover{color:var(--ink);background:var(--hover)} .ds-icon-button:active{background:var(--active)} .ds-icon-button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+    },
+    {
+      "name": "Go To Field",
+      "kind": "input",
+      "refersTo": "go-to-field",
+      "description": "The sidebar's field-like button that opens the palette.",
+      "html": "<button class=\"ds-goto\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><span class=\"ds-goto-text\">Go to…</span><kbd class=\"ds-kbd\">Ctrl</kbd><kbd class=\"ds-kbd\">K</kbd></button>",
+      "css": ":host{--accent-h:258;--accent-c:0.13;--accent:oklch(0.5 0.156 258);--accent-ink:oklch(0.99 0.005 258);--accent-soft:color-mix(in oklch,var(--accent) 15%,transparent);--pane:oklch(0.997 0.001 258);--raised:oklch(1 0 0);--line:oklch(0.912 0.006 258);--line-strong:oklch(0.86 0.008 258);--ink:oklch(0.21 0.012 258);--muted:oklch(0.44 0.014 258);--faint:oklch(0.54 0.014 258);--hover:color-mix(in oklch,var(--ink) 6%,transparent);--active:color-mix(in oklch,var(--ink) 10%,transparent);--ease-out:cubic-bezier(0.16,1,0.3,1);--shadow-pop:0 1px 1px oklch(0 0 0 / 0.06),0 8px 24px -6px oklch(0 0 0 / 0.22),0 24px 60px -20px oklch(0 0 0 / 0.3);font-family:'Inter Variable','Segoe UI',system-ui,sans-serif;font-size:13px} .ds-goto{display:flex;align-items:center;gap:8px;width:240px;height:32px;padding:0 6px 0 10px;border:1px solid var(--line);border-radius:8px;background:color-mix(in oklch,var(--pane) 60%,transparent);color:var(--faint);font:inherit;transition:color 150ms,border-color 150ms} .ds-goto:hover{border-color:var(--line-strong);color:var(--muted)} .ds-goto:focus-visible{outline:2px solid var(--accent);outline-offset:2px} .ds-goto-text{flex:1;text-align:left} .ds-kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;font:500 11px/1 inherit;font-family:inherit;color:var(--faint);background:var(--hover);border:1px solid var(--line);border-radius:5px}"
+    },
+    {
+      "name": "Book Row",
+      "kind": "nav",
+      "refersTo": "book-row",
+      "description": "A book in the sidebar; the current one takes the soft accent.",
+      "html": "<ul class=\"ds-books\"><li><button class=\"ds-book\">Luke<span class=\"ds-count\">24</span></button></li><li><button class=\"ds-book ds-book-current\">John<span class=\"ds-count\">21</span></button></li></ul>",
+      "css": ":host{--accent-h:258;--accent-c:0.13;--accent:oklch(0.5 0.156 258);--accent-ink:oklch(0.99 0.005 258);--accent-soft:color-mix(in oklch,var(--accent) 15%,transparent);--pane:oklch(0.997 0.001 258);--raised:oklch(1 0 0);--line:oklch(0.912 0.006 258);--line-strong:oklch(0.86 0.008 258);--ink:oklch(0.21 0.012 258);--muted:oklch(0.44 0.014 258);--faint:oklch(0.54 0.014 258);--hover:color-mix(in oklch,var(--ink) 6%,transparent);--active:color-mix(in oklch,var(--ink) 10%,transparent);--ease-out:cubic-bezier(0.16,1,0.3,1);--shadow-pop:0 1px 1px oklch(0 0 0 / 0.06),0 8px 24px -6px oklch(0 0 0 / 0.22),0 24px 60px -20px oklch(0 0 0 / 0.3);font-family:'Inter Variable','Segoe UI',system-ui,sans-serif;font-size:13px} .ds-books{list-style:none;margin:0;padding:0;width:248px} .ds-book{display:flex;align-items:center;width:100%;height:30px;padding:0 8px 0 23px;border:0;border-radius:6px;background:transparent;color:var(--muted);font:inherit;text-align:left;transition:background-color 150ms,color 150ms} .ds-book:hover{background:var(--hover);color:var(--ink)} .ds-book:focus-visible{outline:2px solid var(--accent);outline-offset:2px} .ds-book-current{background:var(--accent-soft);color:var(--ink);font-weight:500} .ds-book-current:hover{background:var(--accent-soft)} .ds-count{margin-left:auto;font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Chapter Grid",
+      "kind": "nav",
+      "refersTo": "chapter-cell-selected",
+      "description": "Seven-column chapter picker under an open book; the chapter being read is solid accent.",
+      "html": "<div class=\"ds-chapters\"><button class=\"ds-chapter ds-chapter-selected\">1</button><button class=\"ds-chapter\">2</button><button class=\"ds-chapter\">3</button><button class=\"ds-chapter\">4</button><button class=\"ds-chapter\">5</button><button class=\"ds-chapter\">6</button><button class=\"ds-chapter\">7</button><button class=\"ds-chapter\">8</button><button class=\"ds-chapter\">9</button><button class=\"ds-chapter\">10</button><button class=\"ds-chapter\">11</button><button class=\"ds-chapter\">12</button><button class=\"ds-chapter\">13</button><button class=\"ds-chapter\">14</button></div>",
+      "css": ":host{--accent-h:258;--accent-c:0.13;--accent:oklch(0.5 0.156 258);--accent-ink:oklch(0.99 0.005 258);--accent-soft:color-mix(in oklch,var(--accent) 15%,transparent);--pane:oklch(0.997 0.001 258);--raised:oklch(1 0 0);--line:oklch(0.912 0.006 258);--line-strong:oklch(0.86 0.008 258);--ink:oklch(0.21 0.012 258);--muted:oklch(0.44 0.014 258);--faint:oklch(0.54 0.014 258);--hover:color-mix(in oklch,var(--ink) 6%,transparent);--active:color-mix(in oklch,var(--ink) 10%,transparent);--ease-out:cubic-bezier(0.16,1,0.3,1);--shadow-pop:0 1px 1px oklch(0 0 0 / 0.06),0 8px 24px -6px oklch(0 0 0 / 0.22),0 24px 60px -20px oklch(0 0 0 / 0.3);font-family:'Inter Variable','Segoe UI',system-ui,sans-serif;font-size:13px} .ds-chapters{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;width:228px} .ds-chapter{height:28px;border:0;border-radius:6px;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-variant-numeric:tabular-nums;transition:background-color 150ms,color 150ms} .ds-chapter:hover{background:var(--hover);color:var(--ink)} .ds-chapter:focus-visible{outline:2px solid var(--accent);outline-offset:2px} .ds-chapter-selected,.ds-chapter-selected:hover{background:var(--accent);color:var(--accent-ink);font-weight:600}"
+    },
+    {
+      "name": "Segmented Choice",
+      "kind": "chip",
+      
+      "description": "One appearance choice in the appearance menu.",
+      "html": "<fieldset class=\"ds-choice\"><legend>Text</legend><div class=\"ds-track\"><button class=\"ds-opt ds-opt-on\" aria-pressed=\"true\">Verse by verse</button><button class=\"ds-opt\" aria-pressed=\"false\">Paragraphs</button></div></fieldset>",
+      "css": ":host{--accent-h:258;--accent-c:0.13;--accent:oklch(0.5 0.156 258);--accent-ink:oklch(0.99 0.005 258);--accent-soft:color-mix(in oklch,var(--accent) 15%,transparent);--pane:oklch(0.997 0.001 258);--raised:oklch(1 0 0);--line:oklch(0.912 0.006 258);--line-strong:oklch(0.86 0.008 258);--ink:oklch(0.21 0.012 258);--muted:oklch(0.44 0.014 258);--faint:oklch(0.54 0.014 258);--hover:color-mix(in oklch,var(--ink) 6%,transparent);--active:color-mix(in oklch,var(--ink) 10%,transparent);--ease-out:cubic-bezier(0.16,1,0.3,1);--shadow-pop:0 1px 1px oklch(0 0 0 / 0.06),0 8px 24px -6px oklch(0 0 0 / 0.22),0 24px 60px -20px oklch(0 0 0 / 0.3);font-family:'Inter Variable','Segoe UI',system-ui,sans-serif;font-size:13px} .ds-choice{border:0;margin:0;padding:0;width:248px} .ds-choice legend{margin-bottom:6px;font-size:11.5px;font-weight:500;color:var(--faint)} .ds-track{display:flex;padding:2px;border-radius:8px;background:var(--hover)} .ds-opt{flex:1;height:28px;border:0;border-radius:6px;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;transition:color 150ms} .ds-opt:hover{color:var(--ink)} .ds-opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px} .ds-opt-on{background:var(--raised);color:var(--ink);font-weight:500;box-shadow:0 1px 2px oklch(0 0 0 / 0.18)}"
+    },
+    {
+      "name": "Chapter Title and Verse",
+      "kind": "custom",
+      "refersTo": "display",
+      "description": "The opening of a chapter in verse-by-verse layout: serif title with the numeral in the accent, verse numbers in the margin.",
+      "html": "<article class=\"ds-page\"><h1 class=\"ds-title\">John <span class=\"ds-num\">1</span></h1><div class=\"ds-verse\"><span class=\"ds-vlabel\">1</span><p>In the beginning was the Word, and the Word was with God, and the Word was God.</p></div><div class=\"ds-verse\"><span class=\"ds-vlabel\">2</span><p>The same was in the beginning with God.</p></div></article>",
+      "css": ":host{--accent-h:258;--accent-c:0.13;--accent:oklch(0.5 0.156 258);--accent-ink:oklch(0.99 0.005 258);--accent-soft:color-mix(in oklch,var(--accent) 15%,transparent);--pane:oklch(0.997 0.001 258);--raised:oklch(1 0 0);--line:oklch(0.912 0.006 258);--line-strong:oklch(0.86 0.008 258);--ink:oklch(0.21 0.012 258);--muted:oklch(0.44 0.014 258);--faint:oklch(0.54 0.014 258);--hover:color-mix(in oklch,var(--ink) 6%,transparent);--active:color-mix(in oklch,var(--ink) 10%,transparent);--ease-out:cubic-bezier(0.16,1,0.3,1);--shadow-pop:0 1px 1px oklch(0 0 0 / 0.06),0 8px 24px -6px oklch(0 0 0 / 0.22),0 24px 60px -20px oklch(0 0 0 / 0.3);font-family:'Inter Variable','Segoe UI',system-ui,sans-serif;font-size:13px} .ds-page{max-width:36rem;padding:8px 8px 8px 44px;color:var(--ink)} .ds-title{margin:0 0 28px;font-family:'Literata Variable',Charter,Georgia,serif;font-size:46px;font-weight:560;font-variation-settings:'opsz' 46;line-height:1.08;letter-spacing:-0.022em} .ds-num{font-weight:400;color:var(--accent)} .ds-verse{display:grid;grid-template-columns:2.25rem minmax(0,1fr);align-items:baseline;margin:0.5em 0 0 -2.25rem;font-family:'Literata Variable',Charter,Georgia,serif;font-size:19px;font-variation-settings:'opsz' 15;line-height:1.72} .ds-verse p{margin:0} .ds-vlabel{padding-right:0.8rem;text-align:right;font-family:'Inter Variable',system-ui,sans-serif;font-size:11.5px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;color:color-mix(in oklch,var(--accent) 70%,var(--faint))}"
+    },
+    {
+      "name": "Footnote Card",
+      "kind": "card",
+      "refersTo": "note-card",
+      "description": "A footnote opened from its raised letter marker.",
+      "html": "<p class=\"ds-fn-line\">the light of men<button class=\"ds-fn\" aria-expanded=\"true\">a</button></p><div class=\"ds-note\" role=\"tooltip\">Or, comprehended it not: or, overcame it not.</div>",
+      "css": ":host{--accent-h:258;--accent-c:0.13;--accent:oklch(0.5 0.156 258);--accent-ink:oklch(0.99 0.005 258);--accent-soft:color-mix(in oklch,var(--accent) 15%,transparent);--pane:oklch(0.997 0.001 258);--raised:oklch(1 0 0);--line:oklch(0.912 0.006 258);--line-strong:oklch(0.86 0.008 258);--ink:oklch(0.21 0.012 258);--muted:oklch(0.44 0.014 258);--faint:oklch(0.54 0.014 258);--hover:color-mix(in oklch,var(--ink) 6%,transparent);--active:color-mix(in oklch,var(--ink) 10%,transparent);--ease-out:cubic-bezier(0.16,1,0.3,1);--shadow-pop:0 1px 1px oklch(0 0 0 / 0.06),0 8px 24px -6px oklch(0 0 0 / 0.22),0 24px 60px -20px oklch(0 0 0 / 0.3);font-family:'Inter Variable','Segoe UI',system-ui,sans-serif;font-size:13px} .ds-fn-line{margin:0 0 8px;font-family:'Literata Variable',Georgia,serif;font-size:19px;color:var(--ink)} .ds-fn{margin:0 0.05em 0 0.12em;padding:0 3px;border:0;border-radius:4px;background:transparent;font-family:'Inter Variable',system-ui,sans-serif;font-size:10.5px;font-weight:600;line-height:1.5;vertical-align:0.58em;color:var(--faint);transition:color 120ms,background-color 120ms} .ds-fn:hover,.ds-fn[aria-expanded=true]{color:var(--accent);background:var(--accent-soft)} .ds-fn:focus-visible{outline:2px solid var(--accent);outline-offset:2px} .ds-note{width:300px;padding:11px 13px;font-family:'Literata Variable',Georgia,serif;font-size:14.5px;line-height:1.5;color:var(--ink);background:var(--raised);border:1px solid var(--line-strong);border-radius:10px;box-shadow:var(--shadow-pop)}"
+    },
+    {
+      "name": "End-of-Chapter Link",
+      "kind": "custom",
+      "refersTo": "continue-link",
+      "description": "The single serif way on at the foot of a chapter.",
+      "html": "<nav class=\"ds-end\"><button class=\"ds-continue\"><span>John <span class=\"ds-num\">2</span></span><svg class=\"ds-continue-arrow\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button></nav>",
+      "css": ":host{--accent-h:258;--accent-c:0.13;--accent:oklch(0.5 0.156 258);--accent-ink:oklch(0.99 0.005 258);--accent-soft:color-mix(in oklch,var(--accent) 15%,transparent);--pane:oklch(0.997 0.001 258);--raised:oklch(1 0 0);--line:oklch(0.912 0.006 258);--line-strong:oklch(0.86 0.008 258);--ink:oklch(0.21 0.012 258);--muted:oklch(0.44 0.014 258);--faint:oklch(0.54 0.014 258);--hover:color-mix(in oklch,var(--ink) 6%,transparent);--active:color-mix(in oklch,var(--ink) 10%,transparent);--ease-out:cubic-bezier(0.16,1,0.3,1);--shadow-pop:0 1px 1px oklch(0 0 0 / 0.06),0 8px 24px -6px oklch(0 0 0 / 0.22),0 24px 60px -20px oklch(0 0 0 / 0.3);font-family:'Inter Variable','Segoe UI',system-ui,sans-serif;font-size:13px} .ds-end{width:420px;padding-top:28px;border-top:1px solid var(--line)} .ds-continue{display:inline-flex;align-items:center;gap:14px;padding:0;border:0;background:transparent;font-family:'Literata Variable',Georgia,serif;font-size:24px;font-weight:500;letter-spacing:-0.012em;color:var(--muted);border-radius:8px;transition:color 160ms} .ds-continue:hover{color:var(--ink)} .ds-continue:focus-visible{outline:2px solid var(--accent);outline-offset:2px} .ds-num{font-weight:400;color:var(--accent)} .ds-continue-arrow{color:var(--faint);transition:transform 300ms var(--ease-out),color 160ms} .ds-continue:hover .ds-continue-arrow{color:var(--accent);transform:translateX(4px)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Page Takes the Colour of the Book",
+    "overview": "A quiet desktop reader finished to the standard of Linear, Raycast, Arc and Craft (the owner's craft bar). The window is the category-standard sidebar beside a reading column; its one act of identity is colour. Each of the eight parts of the canon owns a hue, every surface carries a trace of it, and moving to another part turns the whole window to the new colour. Until the app has a name and logo, that colour is the identity.\n\nThe page is the product. Scripture and anything named as scripture is set in Literata; everything that operates the app is set small in Inter, so the chrome stays out of the way. Density is low, motion is brief, and the only choreographed moment is a chapter settling into view. Light and dark are equal citizens. Nothing is churchy, ornamental, heavy or moody.",
+    "keyCharacteristics": [
+      "Colour comes from the canon section being read, never from a fixed brand colour.",
+      "Neutrals are tinted with the section hue; there is no plain grey.",
+      "Serif for the text, sans for the tools.",
+      "Two window styles: Inset (default, the page as a raised card on a tinted ground) and Edge (flat panes, hairlines, a thin accent line along the top of the page).",
+      "The reader chooses the text layout (verse by verse by default, or paragraphs) and the text width (narrow, medium by default, wide, full)."
+    ],
+    "rules": [
+      {
+        "name": "The Section Colour Rule",
+        "body": "Hue and chroma come only from `sections.ts`, through `--accent-h` and `--accent-c`. Never write a hue into a component. New UI picks up the section colour by using the tokens.",
+        "section": "colors"
+      },
+      {
+        "name": "The Wear Your Own Colour Rule",
+        "body": "Anything that stands for one particular section, whatever is being read (a sidebar group, a palette row, later a search result or a highlight list entry), sets `--accent-h` and `--accent-c` inline to that section's values and carries the `tint` class, which re-derives the accent tokens for that subtree.",
+        "section": "colors"
+      },
+      {
+        "name": "The Short Way Round Rule",
+        "body": "The root hue is set only by `App.tsx`, which turns it the short way round the wheel (so it may run past 360 or below 0). The registered properties animate the change over 700ms. Do not set the root `--accent-h` to a section's hue directly.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Plain Grey Rule",
+        "body": "Every neutral carries the section hue at low chroma. A new surface colour is defined in `app.css` the same way, not borrowed from Tailwind's palette.",
+        "section": "colors"
+      },
+      {
+        "name": "The Serif Is Scripture Rule",
+        "body": "Literata is used for the Bible text and for things that name a place in it as a title would (chapter title, end-of-chapter link, footnote card). Buttons, labels, menus and fields are Inter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Labels and group names are sentence case at their natural size. There are no uppercase tracked labels anywhere in the app.",
+        "section": "typography"
+      },
+      {
+        "name": "The Two Shadows Rule",
+        "body": "A surface either rests in the window (no shadow, or the pane shadow in Inset) or floats over it (pop). There is no third level.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use the token names (`--ink`, `--muted`, `--faint`, `--line`, `--accent`, `--accent-soft`, or `text-ink`, `bg-accent-soft` in Tailwind) for every new colour.",
+      "Do give anything that stands for a particular section its own `--accent-h` and `--accent-c` plus the `tint` class.",
+      "Do set the Bible text, and titles that name a place in it, in Literata; set everything else in Inter at 11.5–13px.",
+      "Do respect `--measure` and the reader's layout choice in anything that shows scripture (search results, parallel columns, notes beside the text).",
+      "Do put floating surfaces on `--raised` with a `--line-strong` hairline and `--shadow-pop`.",
+      "Do check every new surface in light and dark, and in both Inset and Edge.",
+      "Do write reading-surface styles by hand in `reading.css`; use Tailwind for the chrome.",
+      "Do use Lucide icons at 15–17px with a 1.75 stroke in the chrome."
+    ],
+    "donts": [
+      "Don't put the name Sinai or a logo anywhere in the interface. The name lives in the window title only until there is a logo.",
+      "Don't add crosses, parchment, gold, stained glass or old-book decoration.",
+      "Don't introduce a fixed brand colour or a plain grey; colour comes from the section.",
+      "Don't set the root `--accent-h` directly; let `App.tsx` turn it the short way round.",
+      "Don't use the accent for body text or large fills; the selected chapter cell is the largest solid accent in the app.",
+      "Don't add a Previous and Next pager at the foot of a chapter; the single serif link is the way on.",
+      "Don't wrap the translation, counts or section names in pills or badges; they are plain labels.",
+      "Don't add uppercase tracked labels or eyebrow text above titles.",
+      "Don't blur or animate whole chapters of text, and don't add motion the reader did not cause.",
+      "Don't load fonts, icons or anything else from the network."
+    ]
+  }
+}

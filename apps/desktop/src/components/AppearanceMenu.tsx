@@ -112,7 +112,7 @@ function Choice<T extends string>({
             onClick={() => onChange(option.value)}
             className={`h-7 flex-1 rounded-md text-[12.5px] transition-colors ${
               option.value === value
-                ? "bg-raised font-medium text-ink shadow-[0_1px_2px_oklch(0_0_0/0.18)]"
+                ? "bg-raised font-medium text-ink shadow-[var(--shadow-chip)]"
                 : "text-muted hover:text-ink"
             }`}
           >

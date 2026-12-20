@@ -1,0 +1,416 @@
+---
+
+name: Sinai
+description: A calm desktop Bible reader whose colour follows the part of the Bible being read.
+colors:
+
+    accent-law: "oklch(0.5 0.144 155)"
+    accent-history: "oklch(0.5 0.144 80)"
+    accent-poetry: "oklch(0.5 0.144 305)"
+    accent-prophets: "oklch(0.5 0.156 38)"
+    accent-gospels: "oklch(0.5 0.156 258)"
+    accent-letters: "oklch(0.5 0.12 200)"
+    accent-revelation: "oklch(0.5 0.156 352)"
+    accent-apocrypha: "oklch(0.5 0.078 270)"
+    accent-gospels-dark: "oklch(0.8 0.13 258)"
+    ground-inset: "oklch(0.955 0.016 258)"
+    ground-inset-dark: "oklch(0.158 0.02 258)"
+    ground-edge: "oklch(0.968 0.005 258)"
+    ground-edge-dark: "oklch(0.172 0.006 258)"
+    pane: "oklch(0.997 0.001 258)"
+    pane-dark: "oklch(0.208 0.005 258)"
+    raised: "oklch(1 0 0)"
+    raised-dark: "oklch(0.248 0.007 258)"
+    line: "oklch(0.912 0.006 258)"
+    line-dark: "oklch(0.285 0.007 258)"
+    line-strong: "oklch(0.86 0.008 258)"
+    line-strong-dark: "oklch(0.36 0.009 258)"
+    ink: "oklch(0.21 0.012 258)"
+    ink-dark: "oklch(0.94 0.004 258)"
+    muted: "oklch(0.44 0.014 258)"
+    muted-dark: "oklch(0.75 0.009 258)"
+    faint: "oklch(0.54 0.014 258)"
+    faint-dark: "oklch(0.62 0.01 258)"
+    scripture-ink-dark: "oklch(0.885 0.006 258)"
+    words-of-jesus: "oklch(0.47 0.15 27)"
+    words-of-jesus-dark: "oklch(0.8 0.075 27)"
+
+typography:
+
+    display:
+      fontFamily: "Literata Variable, Charter, Sitka Text, Georgia, serif"
+      fontSize: "46px"
+      fontWeight: 560
+      lineHeight: 1.08
+      letterSpacing: "-0.022em"
+      fontVariation: "'opsz' 46"
+    title:
+      fontFamily: "Literata Variable, Charter, Sitka Text, Georgia, serif"
+      fontSize: "24px"
+      fontWeight: 500
+      letterSpacing: "-0.012em"
+    body:
+      fontFamily: "Literata Variable, Charter, Sitka Text, Georgia, serif"
+      fontSize: "19px"
+      fontWeight: 400
+      lineHeight: 1.72
+      fontFeature: "'onum'"
+      fontVariation: "'opsz' 15"
+    note:
+      fontFamily: "Literata Variable, Charter, Sitka Text, Georgia, serif"
+      fontSize: "14.5px"
+      lineHeight: 1.5
+    interface:
+      fontFamily: "Inter Variable, Segoe UI, system-ui, sans-serif"
+      fontSize: "13px"
+      lineHeight: 1.45
+      fontFeature: "'cv11', 'ss03'"
+    headline:
+      fontFamily: "Inter Variable, Segoe UI, system-ui, sans-serif"
+      fontSize: "13px"
+      fontWeight: 600
+      lineHeight: 1.4
+    label:
+      fontFamily: "Inter Variable, Segoe UI, system-ui, sans-serif"
+      fontSize: "11.5px"
+      fontWeight: 600
+      fontFeature: "'tnum'"
+
+rounded:
+
+    note-marker: "4px"
+    key: "5px"
+    row: "6px"
+    icon: "7px"
+    field: "8px"
+    card: "10px"
+    pane: "12px"
+    dialog: "16px"
+    dot: "9999px"
+
+spacing:
+
+    inset-gap: "8px"
+    bar-height: "44px"
+    sidebar-width: "264px"
+    page-top: "108px"
+    page-side: "56px"
+    page-bottom: "120px"
+    title-gap: "40px"
+    measure-narrow: "44rem"
+    measure-medium: "52rem"
+    measure-wide: "68rem"
+
+components:
+
+    icon-button:
+      textColor: "{colors.muted}"
+      rounded: "{rounded.icon}"
+      size: "28px"
+    go-to-field:
+      textColor: "{colors.faint}"
+      rounded: "{rounded.field}"
+      height: "32px"
+    book-row:
+      textColor: "{colors.muted}"
+      rounded: "{rounded.row}"
+      height: "30px"
+    book-row-current:
+      textColor: "{colors.ink}"
+      rounded: "{rounded.row}"
+      height: "30px"
+    chapter-cell-selected:
+      backgroundColor: "{colors.accent-gospels}"
+      textColor: "{colors.pane}"
+      rounded: "{rounded.row}"
+      height: "28px"
+    note-card:
+      backgroundColor: "{colors.raised}"
+      textColor: "{colors.ink}"
+      typography: "{typography.note}"
+      rounded: "{rounded.card}"
+      padding: "11px 13px"
+      width: "300px"
+    palette:
+      backgroundColor: "{colors.raised}"
+      rounded: "{rounded.dialog}"
+      width: "540px"
+    continue-link:
+      textColor: "{colors.muted}"
+      typography: "{typography.title}"
+      rounded: "{rounded.field}"
+
+---
+
+# Design System: Sinai
+
+The tokens above are resolved for the Gospels hue (258) so they can be read and checked. In the
+app every neutral and accent is computed in `apps/desktop/src/styles/app.css` from two live
+numbers, `--accent-h` and `--accent-c`, and from `light-dark()`. Use the CSS custom properties
+(`--ink`, `--accent` and so on) or their Tailwind names (`text-ink`, `bg-accent-soft`), never the
+literal values.
+
+## Overview
+
+**Creative North Star: "The Page Takes the Colour of the Book"**
+
+A quiet desktop reader finished to the standard of Linear, Raycast, Arc and Craft (the owner's
+craft bar). The window is the category-standard sidebar beside a reading column; its one act of
+identity is colour. Each of the eight parts of the canon owns a hue, every surface carries a trace
+of it, and moving to another part turns the whole window to the new colour. Until the app has a
+name and logo, that colour is the identity.
+
+The page is the product. Scripture and anything named as scripture is set in Literata; everything
+that operates the app is set small in Inter, so the chrome stays out of the way. Density is low,
+motion is brief, and the only choreographed moment is a chapter settling into view. Light and
+dark are equal citizens. Nothing is churchy, ornamental, heavy or moody.
+
+**Key Characteristics:**
+
+- Colour comes from the canon section being read, never from a fixed brand colour.
+- Neutrals are tinted with the section hue; there is no plain grey.
+- Serif for the text, sans for the tools.
+- Two window styles: Inset (default, the page as a raised card on a tinted ground) and Edge (flat
+  panes, hairlines, a thin accent line along the top of the page).
+- The reader chooses the text layout (verse by verse by default, or paragraphs) and the text
+  width (narrow, medium by default, wide, full).
+
+## Colors
+
+One live accent per screen, drawn from the section, laid over neutrals that lean towards it.
+
+### Primary
+
+- **Section accent** (`--accent`): the hue of the section being read. Lightness is fixed by the
+  theme (0.5 in light with chroma raised by 1.2, 0.8 in dark); hue and chroma come from
+  `apps/desktop/src/sections.ts`. The eight are Law (155), History (80), Poetry (305), Prophets
+  (38), Gospels and Acts (258), Letters (200), Revelation (352) and Apocrypha (270, half the
+  chroma of the others). Used for the chapter numeral in titles, section dots, the selected
+  chapter cell, verse numbers (mixed 70% with `--faint`), the focus ring, text selection (32%),
+  the caret, an open footnote marker and the hovered end-of-chapter arrow.
+- **Accent ink** (`--accent-ink`): text on a solid accent fill (the selected chapter cell).
+- **Accent soft** (`--accent-soft`, 15% of the accent): the current book row, the active palette
+  row, an open footnote marker.
+- **Glow and wash** (`--glow`, `--wash`): pastel tints of the section hue in light mode, a thin
+  mix of the accent in dark. The glow fades down behind the chapter opening and dims to 40% once
+  the reader scrolls; the wash is the soft radial in the top-left of the Inset ground.
+
+### Secondary
+
+- **Words of Jesus** (`--jesus`): a red at a fixed hue (27), deeper in light and quieter in dark.
+  It does not follow the section. It is a property of the text, used only by `.mark-words-of-jesus`.
+
+### Neutral
+
+- **Ground** (`--ground`): the window behind everything. In Inset it is visibly tinted (chroma
+  0.016); in Edge it is nearly neutral (0.005).
+- **Pane** (`--pane`): the reading page and the base for the translucent top bar.
+- **Raised** (`--raised`): anything floating above the page: palette, menu, footnote card, the
+  selected option of a segmented control.
+- **Line / Line strong** (`--line`, `--line-strong`): hairlines; the strong one edges floating
+  surfaces and hovered fields.
+- **Ink / Muted / Faint** (`--ink`, `--muted`, `--faint`): primary text, secondary text and
+  labels, and the quietest text (counts, placeholders, keys).
+- **Scripture ink** (`--scripture-ink`): equal to `--ink` in light; in dark a step softer (0.885)
+  so light-on-dark text does not glare.
+- **Hover / Active** (`--hover`, `--active`): 6% and 10% of `--ink` over transparent, so they
+  work on any surface.
+
+### Named Rules
+
+**The Section Colour Rule.** Hue and chroma come only from `sections.ts`, through `--accent-h` and
+`--accent-c`. Never write a hue into a component. New UI picks up the section colour by using the
+tokens.
+
+**The Wear Your Own Colour Rule.** Anything that stands for one particular section, whatever is
+being read (a sidebar group, a palette row, later a search result or a highlight list entry),
+sets `--accent-h` and `--accent-c` inline to that section's values and carries the `tint` class,
+which re-derives the accent tokens for that subtree.
+
+**The Short Way Round Rule.** The root hue is set only by `App.tsx`, which turns it the short way
+round the wheel (so it may run past 360 or below 0). The registered properties animate the change
+over 700ms. Do not set the root `--accent-h` to a section's hue directly.
+
+**The No Plain Grey Rule.** Every neutral carries the section hue at low chroma. A new surface
+colour is defined in `app.css` the same way, not borrowed from Tailwind's palette.
+
+## Typography
+
+**Display Font:** Literata Variable (with Charter, Sitka Text, Georgia), optical size axis loaded
+
+**Body Font:** Literata Variable for scripture; Inter Variable (with Segoe UI, system-ui) for the
+interface
+
+**Character:** a bookish, slightly warm text serif carried by a neutral, compact interface sans.
+The serif belongs to the Bible text; the sans belongs to the tool.
+
+### Hierarchy
+
+- **Display** (560, 46px, 1.08, optical size 46): the chapter title, book name in ink and the
+  numeral in the accent at weight 400. 38px in a narrow window.
+- **Title** (500, 24px): the end-of-chapter link, which names the next chapter the way a title
+  does.
+- **Body** (400 in light, 370 in dark, 19px, 1.72, optical size 15, old-style figures): scripture.
+  17.5px in a narrow window. Paragraphs space by 1.05em; poetry hangs its wrapped lines 1.5em
+  further in per level (up to four levels).
+- **Note** (14.5px, 1.5): footnote text in the footnote card, in the serif because it is part of
+  the text.
+- **Interface** (13px, 1.45, Inter with `cv11` and `ss03`): all app chrome. Sidebar books, menus,
+  the top bar.
+- **Headline** (600, 13px, muted): section headings inside scripture, in the sans so they read as
+  editorial apparatus, not as the text. Psalm titles are serif italic in muted.
+- **Label** (600, 11.5px, tabular figures): verse numbers in the margin, sidebar group names
+  (500), chapter counts. Inline verse numbers in paragraph layout and footnote markers are
+  10.5px, raised.
+
+### Named Rules
+
+**The Serif Is Scripture Rule.** Literata is used for the Bible text and for things that name a
+place in it as a title would (chapter title, end-of-chapter link, footnote card). Buttons,
+labels, menus and fields are Inter.
+
+**The Sentence Case Rule.** Labels and group names are sentence case at their natural size. There
+are no uppercase tracked labels anywhere in the app.
+
+## Layout
+
+A sidebar (264px) beside a reading pane. The sidebar head and the top bar are both 44px tall so
+the "Go to" field and the bar's controls sit on one line. The sidebar slides out (margin and fade
+over 360ms) to leave the page alone.
+
+In Inset the pane sits 8px in from the window edges with a 12px radius; in Edge it meets the
+sidebar with a 1px hairline and runs to the window edges.
+
+The top bar floats over the text (pane at 72% with a 16px blur); its bottom hairline appears only
+once the text has scrolled more than 8px.
+
+The page column is centred, capped at `--measure` and padded 108px top, 56px sides, 120px bottom.
+The reader sets the width: narrow 44rem, medium 52rem (default), wide 68rem, full (no cap). Do not
+add another cap inside it.
+
+In verse-by-verse layout each verse is a two-column grid: a 2.25rem margin column for the number,
+pulled out into the page's left padding, and the text. Verses are 0.5em apart; one that opens a
+paragraph or stanza is 1.3em apart. The reading pane is a size container named `reading`: below
+600px the margins give way first (padding 92px 28px 96px, verse numbers back inside the column),
+then the type (title 38px, scripture 17.5px).
+
+The end of a chapter is a hairline 72px below the text, then the next chapter as a single serif
+link.
+
+## Elevation & Depth
+
+Mostly flat. Depth comes from the Inset ground versus the pane, from translucency in the top bar,
+and from two shadows.
+
+### Shadow Vocabulary
+
+- **Pane** (`--shadow-pane`): a 1px contact shadow plus a long soft fall, tinted with the section
+  hue in light and black in dark. Only on the Inset page.
+- **Pop** (`--shadow-pop`): three stacked layers for anything floating over the page: the palette,
+  the appearance menu, the footnote card.
+
+### Named Rules
+
+**The Two Shadows Rule.** A surface either rests in the window (no shadow, or the pane shadow in
+Inset) or floats over it (pop). There is no third level.
+
+## Shapes
+
+Gently rounded and small: 4px for footnote markers, 5px for keys, 6px for rows and chapter cells,
+7px for icon buttons, 8px for fields, 10px for the footnote card, 12px for the Inset pane and the
+menu, 16px for the palette. Section markers are 7px dots (8px in the palette). Borders are 1px
+hairlines. In Edge the top of the page carries a 1px accent line that fades out at both ends.
+
+## Components
+
+### Buttons
+
+- **Icon button:** 28px square, 7px radius, muted icon. Hover or open turns the icon to ink on the
+  hover tint; pressed uses the active tint; disabled sits at 35% opacity. Lucide icons at 15–17px,
+  stroke 1.75.
+- **Segmented control** (appearance menu): options sit in a hover-tinted track; the chosen one is
+  a raised chip with medium weight.
+- **End-of-chapter link:** the next chapter's name in the serif at 24px, muted, with the numeral in
+  the accent and a faint arrow. Hover inks the text, colours the arrow and moves it 4px right. It
+  replaces a Previous and Next pager; previous and next live in the top bar and on Alt+Left and
+  Alt+Right.
+
+### Inputs / Fields
+
+- **Go to field** (sidebar): a 32px button that looks like a field, pane at 60% with a hairline,
+  faint text, a search icon and the platform shortcut keys. Hover strengthens the border and
+  text. It opens the palette.
+- **Palette input:** borderless 15px text on the raised dialog, faint placeholder.
+- **Focus:** a 2px accent outline, 2px offset, on every focusable element.
+
+### Navigation
+
+- **Sidebar group:** dot in the section's own colour, sentence-case name at 11.5px medium, a
+  chevron that appears on hover or focus and turns when open.
+- **Book row:** 30px, muted, chapter count right-aligned in faint tabular figures. The book being
+  read gets the soft accent fill and ink text.
+- **Chapter grid:** seven columns of 28px cells. The chapter being read is a solid accent cell
+  with accent ink.
+- **Top bar:** sidebar toggle; a place button (section dot, section name, chevron, book and chapter
+  in ink) that opens the palette; then on the right the translation abbreviation as a plain faint
+  label, previous, next and the appearance menu.
+- **Palette** (Ctrl+K or Cmd+K): a 540px raised dialog at 16vh over a tinted, lightly blurred
+  scrim. Rows are 40px with the section dot, the place in ink and the section name (or why it is
+  offered) on the right; the active row gets the soft accent. A footer lists the keys.
+
+### Footnote card
+
+A 300px raised card in the serif, edged in `--line-strong` with the pop shadow, placed above or
+below its marker and kept 12px inside the window. The marker is a raised faint letter that takes
+the accent on hover or when open.
+
+### Keys
+
+`kbd` chips: 20px tall, 11px medium Inter, faint text on the hover tint with a hairline and 5px
+radius. The command key is written the platform's way (Ctrl or the Command symbol).
+
+### Motion
+
+- One easing everywhere: `--ease-out`, `cubic-bezier(0.16, 1, 0.3, 1)`.
+- Chapter arrival is the one authored moment: the title fades in from a 6px blur (520ms), the text
+  fades and moves in (620ms, 60ms later). A later chapter comes from the right, an earlier one
+  from the left, the first one rises 10px. The text is never blurred.
+- Section change recolours the window over 700ms; the sidebar slides over 360ms.
+- Small things: menus and cards pop in 180ms, lists reveal in 220ms, the scrim fades in 200ms,
+  loading text waits 250ms before it appears.
+- Under reduced motion, the slide, the recolour, all entrance animations, the wash's fade and
+  the end-of-chapter arrow's nudge are switched off.
+
+## Do's and Don'ts
+
+### Do:
+
+- **Do** use the token names (`--ink`, `--muted`, `--faint`, `--line`, `--accent`, `--accent-soft`,
+  or `text-ink`, `bg-accent-soft` in Tailwind) for every new colour.
+- **Do** give anything that stands for a particular section its own `--accent-h` and `--accent-c`
+  plus the `tint` class.
+- **Do** set the Bible text, and titles that name a place in it, in Literata; set everything else
+  in Inter at 11.5–13px.
+- **Do** respect `--measure` and the reader's layout choice in anything that shows scripture
+  (search results, parallel columns, notes beside the text).
+- **Do** put floating surfaces on `--raised` with a `--line-strong` hairline and `--shadow-pop`.
+- **Do** check every new surface in light and dark, and in both Inset and Edge.
+- **Do** write reading-surface styles by hand in `reading.css`; use Tailwind for the chrome.
+- **Do** use Lucide icons at 15–17px with a 1.75 stroke in the chrome.
+
+### Don't:
+
+- **Don't** put the name Sinai or a logo anywhere in the interface. The name lives in the
+  window title only until there is a logo.
+- **Don't** add crosses, parchment, gold, stained glass or old-book decoration.
+- **Don't** introduce a fixed brand colour or a plain grey; colour comes from the section.
+- **Don't** set the root `--accent-h` directly; let `App.tsx` turn it the short way round.
+- **Don't** use the accent for body text or large fills; the selected chapter cell is the largest
+  solid accent in the app.
+- **Don't** add a Previous and Next pager at the foot of a chapter; the single serif link is the
+  way on.
+- **Don't** wrap the translation, counts or section names in pills or badges; they are plain
+  labels.
+- **Don't** add uppercase tracked labels or eyebrow text above titles.
+- **Don't** blur or animate whole chapters of text, and don't add motion the reader did not cause.
+- **Don't** load fonts, icons or anything else from the network.

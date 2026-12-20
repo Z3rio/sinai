@@ -47,6 +47,8 @@
 
   --shadow-pane-tone: light-dark(oklch(0.4 0.03 var(--accent-h) / 0.1), oklch(0 0 0 / 0.45));
   --shadow-pane: 0 1px 2px var(--shadow-pane-tone), 0 18px 44px -22px var(--shadow-pane-tone);
+  --shadow-chip: 0 1px 2px oklch(0 0 0 / 0.18);
+  --scrim: oklch(0.15 0.02 var(--accent-h) / 0.45);
   --shadow-pop:
     0 1px 1px oklch(0 0 0 / 0.06), 0 8px 24px -6px oklch(0 0 0 / 0.22),
     0 24px 60px -20px oklch(0 0 0 / 0.3);
@@ -66,11 +68,6 @@
   --shadow-pane-tone: light-dark(oklch(0.4 0.06 var(--accent-h) / 0.16), oklch(0 0 0 / 0.55));
 }
 
-/*
- * Colours derived from the accent. They are a class and not on :root because the sidebar
- * shows every section in its own colour: each section re-declares the hue and wears this
- * class again.
- */
 :root[data-width="narrow"] {
   --measure: 44rem;
 }
@@ -93,6 +90,11 @@
   }
 }
 
+/*
+ * Colours derived from the accent. They are a class and not on :root because the sidebar
+ * shows every section in its own colour: each section re-declares the hue and wears this
+ * class again.
+ */
 .tint {
   --accent: light-dark(
     oklch(0.5 calc(var(--accent-c) * 1.2) var(--accent-h)),
@@ -482,5 +484,9 @@
   .pop,
   .scrim {
     animation: none;
+  }
+
+  .glow {
+    transition: none;
   }
 }

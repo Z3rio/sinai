@@ -256,3 +256,13 @@
     font-size: 17.5px;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .continue-arrow {
+    transition: none;
+  }
+
+  .continue:hover .continue-arrow {
+    transform: none;
+  }
+}

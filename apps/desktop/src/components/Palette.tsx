@@ -64,7 +64,7 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
         tabIndex={-1}
         aria-label="Close"
         onClick={close}
-        className="scrim absolute inset-0 bg-[oklch(0.15_0.02_var(--accent-h)/0.45)] backdrop-blur-[3px]"
+        className="scrim absolute inset-0 bg-[var(--scrim)] backdrop-blur-[3px]"
       />
       <div
         role="dialog"
