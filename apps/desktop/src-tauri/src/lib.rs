@@ -12,6 +12,7 @@ use bible_core::module::{Commentary, Kind, Module, ModuleInfo, kind_of};
 use bible_core::notes::Notebook;
 use bible_core::search::SearchIndex;
 use bible_core::study::Study;
+use bible_core::study::names::TextNames;
 use tauri::Manager;
 use tauri::path::BaseDirectory;
 
@@ -131,7 +132,8 @@ struct Shelf {
     active: Mutex<Arc<Open>>,
 }
 
-/// A module that opened, and its search index once that has been built.
+/// A module that opened, and its search index and the names in its text once those have been
+/// built.
 struct Open {
     path: PathBuf,
     info: ModuleInfo,
@@ -139,6 +141,7 @@ struct Open {
     added: bool,
     module: Mutex<Module>,
     index: OnceLock<Result<SearchIndex, String>>,
+    names: OnceLock<Result<TextNames, String>>,
 }
 
 impl Open {
@@ -150,6 +153,7 @@ impl Open {
             added,
             module: Mutex::new(module),
             index: OnceLock::new(),
+            names: OnceLock::new(),
         })
     }
 
@@ -170,6 +174,23 @@ impl Open {
                 Module::open(&self.path)
                     .and_then(|module| SearchIndex::build(&module))
                     .map_err(|error| format!("The search index could not be built: {error}."))
+            })
+            .as_ref()
+            .map_err(Clone::clone)
+    }
+
+    /// The people and places its words name, for a translation without Strong's numbers:
+    /// found for the whole text on first use (a fifth of a second for Svenska 1917), through a
+    /// connection of its own, as the index is.
+    fn names(&self, people: &PeoplePlaces) -> Result<&TextNames, String> {
+        self.names
+            .get_or_init(|| {
+                let study = people.study()?;
+                Module::open(&self.path)
+                    .and_then(|module| TextNames::find(&study, &module))
+                    .map_err(|error| {
+                        format!("The people and places in the text could not be found: {error}.")
+                    })
             })
             .as_ref()
             .map_err(Clone::clone)
@@ -384,6 +405,7 @@ mod commands {
     };
     use bible_core::plans::Plan;
     use bible_core::search::SearchResults;
+    use bible_core::study::names::NamedWord;
     use bible_core::study::{Card, Mention};
     use serde::Serialize;
     use tauri::State;
@@ -756,6 +778,24 @@ mod commands {
             .map_err(|error| error.to_string())
     }
 
+    /// The words of a chapter that name people and places, in a translation without Strong's
+    /// numbers: `module`, or the one being read. The first time, the names are found in the
+    /// whole translation, which takes a moment, so it runs away from the main thread.
+    #[tauri::command(async)]
+    pub fn names_in_text(
+        library: State<'_, Library>,
+        people: State<'_, PeoplePlaces>,
+        book: String,
+        chapter: u16,
+        module: Option<String>,
+    ) -> Result<Vec<NamedWord>, String> {
+        Ok(library
+            .open_or_active(module.as_deref())?
+            .names(&people)?
+            .chapter(&book, chapter)
+            .to_vec())
+    }
+
     /// A commentary's entries that cover one verse.
     #[tauri::command]
     pub fn commentary_verse(
@@ -873,6 +913,7 @@ pub fn run() {
             commands::commentary_chapter,
             commands::commentary_verse,
             commands::chapter_names,
+            commands::names_in_text,
             commands::person_or_place,
             commands::chapter_notes,
             commands::list_notes,
@@ -993,6 +1034,29 @@ mod tests {
 
         let missing = PeoplePlaces::open(Path::new("does/not/exist.sqlite"));
         assert!(missing.study().is_err());
+    }
+
+    #[test]
+    fn the_names_in_svenska_1917_are_found_by_its_own_words() {
+        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/modules");
+        let people = PeoplePlaces::open(&folder.join(PEOPLE_PLACES_FILE));
+        let open = Open::read(&folder.join("swe1917.sqlite"), false).unwrap();
+        let names = open.names(&people).unwrap();
+        let john = names.chapter("JHN", 11);
+        let at = |verse: u16, word: &str| {
+            john.iter()
+                .find(|named| named.verse == verse && named.word == word)
+                .map(|named| named.id.as_str())
+        };
+        assert_eq!(at(1, "Lasarus"), Some("Lazarus@Jhn.11.1-"));
+        assert_eq!(at(1, "Betania"), Some("Bethany@Mat.21.17-Jhn"));
+        assert_eq!(at(5, "Jesus"), Some("Jesus@Isa.7.14-Rev"));
+        let (all, found) = names.found();
+        assert!(found * 10 > all * 9, "found {found} of {all}");
+
+        let missing = PeoplePlaces::open(Path::new("does/not/exist.sqlite"));
+        let open = Open::read(&folder.join("swe1917.sqlite"), false).unwrap();
+        assert!(open.names(&missing).is_err());
     }
 
     #[test]

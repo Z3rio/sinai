@@ -119,17 +119,27 @@ folder, apart from the Bible modules.
 
 ### People and places
 
-In the King James Version, the name of a person or place has a faint dotted line under it. Tap
-it for a card: what the name means, a few lines about who or what it was, the family of a person,
-a small map for a place, and the verses that name them, to go to. A relative opens in the same
-card. The right person is found by the word's Strong's number in that verse, so the Joseph of
+The name of a person or place has a faint dotted line under it. Tap it for a card: what the name
+means, a few lines about who or what it was, the family of a person, a small map for a place, and
+the verses that name them, to go to. A relative opens in the same card. In the King James
+Version the right person is found by the word's Strong's number in that verse, so the Joseph of
 Genesis and the Joseph of Matthew each get their own card; a word that names nobody in its verse
 is left alone. The map is drawn from shapes in the app, so it works offline, with no modern
 borders.
 
-The Swedish 1917 has no Strong's numbers, so its names cannot be tapped; a list of the chapter's
-people and places (`PeoplePlacesPane`) is made for it, to sit in a pane once the workspace has
-panes.
+A translation without Strong's numbers, such as Svenska 1917 or a Bible you added, has its names
+found by their words instead: the KJV says, verse by verse, who is named and by which word, and
+the app learns from the whole translation which of its words names them (`Mose` for Moses,
+`Davids` for David's, `Kristus` for Christ), then marks that word in the same verse, or in one
+either side where the translation counts verses differently. It is done once for each
+translation, the first time a chapter of it is opened (about a fifth of a second), and only in
+the app's memory. It would rather leave a name unmarked than mark the wrong one: in Svenska 1917
+it finds 95 % of the names the KJV marks, and the ones it misses are mostly peoples, which
+Swedish writes in small letters ("araméerna"). `bible check-study <bible> <people-places>`
+measures it for any Bible module, and with `--sample 100` prints names it found to read through.
+How it works is in [`crates/core/src/study/names.rs`](crates/core/src/study/names.rs).
+
+The chapter's people and places can also be listed in a pane beside the text.
 
 Where it comes from, and the credits, are [below](#people-and-places-1).
 

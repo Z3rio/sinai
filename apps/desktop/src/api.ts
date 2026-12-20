@@ -10,6 +10,7 @@ import type {
   FollowedPlan,
   Mention,
   ModuleInfo,
+  NamedWord,
   NaturalVoice,
   Note,
   NoteDraft,
@@ -116,6 +117,17 @@ export function commentaryVerse(
 /** The people and places a chapter names, verse by verse, in the King James Version's numbering. */
 export function chapterNames(book: string, chapter: number): Promise<Mention[]> {
   return invoke<Mention[]>("chapter_names", { book, chapter });
+}
+
+/**
+ * The words of a chapter that name people and places, in a translation without Strong's numbers:
+ * `module`, or the one being read. Its verses as the translation numbers them.
+ */
+export function namesInText(book: string, chapter: number, module?: string): Promise<NamedWord[]> {
+  return invoke<NamedWord[]>(
+    "names_in_text",
+    module === undefined ? { book, chapter } : { book, chapter, module },
+  );
 }
 
 /** Everything a card shows about one person or place. */
