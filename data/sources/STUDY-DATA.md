@@ -1,0 +1,21 @@
+# Study data sources
+
+Downloaded on 2026-12-20, as chosen in [docs/research/study-data-sources.md](../../docs/research/study-data-sources.md).
+Archives (`*.zip`) are not committed; what they unpack to is, except where noted.
+
+| Folder | What | From | Licence |
+| --- | --- | --- | --- |
+| `sword-commentaries/MHCC` | Matthew Henry's Concise Commentary (zCom) | crosswire.org, rawzip/MHCC.zip | Public domain |
+| `sword-commentaries/JFB` | Jamieson-Fausset-Brown (zCom4) | crosswire.org, rawzip/JFB.zip | Public domain |
+| `sword-dictionaries/Easton` | Easton's Bible Dictionary (zLD) | crosswire.org, rawzip/Easton.zip | Public domain |
+| `sword-dictionaries/Hitchcock` | Hitchcock's Bible Names Dictionary (zLD) | crosswire.org, rawzip/Hitchcock.zip | Public domain |
+| `stepbible/TIPNR.txt` | Proper names with all references (not committed) | STEPBible-Data at be4191f0082aeedddb0eff0c02c966292b2bd641 | CC BY 4.0, STEP Bible (www.STEPBible.org) |
+| `openbible-geocoding` | Places with coordinates (`ancient`, `modern`, `source`) | openbibleinfo/Bible-Geocoding-Data at 7eb18a5ee62f27b9b93bd6689ea272d76dd23b8f | CC BY 4.0, OpenBible.info |
+| `natural-earth` | 10m land, lakes, rivers (shapefiles not committed) | naciscdn.org/naturalearth/10m/physical | Public domain |
+
+To get the files that are not committed again:
+
+```sh
+curl -fsSL -o data/sources/stepbible/TIPNR.txt "https://raw.githubusercontent.com/STEPBible/STEPBible-Data/be4191f0082aeedddb0eff0c02c966292b2bd641/Proper%20Nouns/TIPNR%20-%20Translators%20Individualised%20Proper%20Names%20with%20all%20References%20-%20STEPBible.org%20CC%20BY.txt"
+for f in ne_10m_land ne_10m_lakes ne_10m_rivers_lake_centerlines; do curl -fsSL -o data/sources/natural-earth/$f.zip https://naciscdn.org/naturalearth/10m/physical/$f.zip && unzip -o -d data/sources/natural-earth/$f data/sources/natural-earth/$f.zip; done
+```

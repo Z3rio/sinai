@@ -28,3 +28,8 @@ Thumbs.db
 
 # Worktrees of parallel agents and sessions
 .claude/worktrees/
+
+# Study data kept out of the repository: STEPBible asks that TIPNR not be posted elsewhere as
+# it is, and Natural Earth's shapefiles are only cut into the map that is committed.
+data/sources/stepbible/TIPNR.txt
+data/sources/natural-earth/*/
