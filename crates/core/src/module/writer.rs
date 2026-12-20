@@ -4,9 +4,11 @@ use std::path::Path;
 
 use rusqlite::{Connection, params};
 
-use super::ModuleInfo;
-use super::schema::{APPLICATION_ID, CREATE, FORMAT_VERSION};
+use super::schema::{
+    APPLICATION_ID, CREATE_BIBLE, CREATE_COMMENTARY, CREATE_COMMON, FORMAT_VERSION,
+};
 use super::stored;
+use super::{Kind, ModuleInfo};
 use crate::content::Node;
 use crate::{Error, Result, canon};
 
@@ -21,36 +23,14 @@ pub struct ModuleWriter {
 impl ModuleWriter {
     /// Starts a new module at `path`, replacing any file already there.
     pub fn create(path: &Path, info: &ModuleInfo) -> Result<Self> {
-        if path.exists() {
-            std::fs::remove_file(path)?;
-        }
-        let conn = Connection::open(path)?;
-        conn.pragma_update(None, "application_id", APPLICATION_ID)?;
-        conn.pragma_update(None, "user_version", FORMAT_VERSION)?;
-        conn.execute_batch("BEGIN;")?;
-        conn.execute_batch(CREATE)?;
-
-        let writer = Self { conn };
-        writer.put_meta("kind", "bible")?;
-        writer.put_meta("id", &info.id)?;
-        writer.put_meta("name", &info.name)?;
-        writer.put_meta("abbreviation", &info.abbreviation)?;
-        writer.put_meta("language", &info.language)?;
-        writer.put_meta("license", &info.license)?;
-        if let Some(source) = &info.source {
-            writer.put_meta("source", source)?;
-        }
-        Ok(writer)
+        Ok(Self {
+            conn: start(path, info, Kind::Bible)?,
+        })
     }
 
     /// Declares a book. Must be called before any of the book's verses are added.
     pub fn add_book(&mut self, code: &str, name: &str) -> Result<()> {
-        let entry = canon::lookup(code).ok_or_else(|| Error::UnknownBook(code.to_owned()))?;
-        self.conn.execute(
-            "INSERT INTO books (code, position, name) VALUES (?1, ?2, ?3)",
-            params![entry.code, entry.position, name],
-        )?;
-        Ok(())
+        add_book(&self.conn, code, name)
     }
 
     /// Adds one verse to a book that has been declared with [`ModuleWriter::add_book`].
@@ -71,31 +51,73 @@ impl ModuleWriter {
 
     /// Completes the module and closes the file.
     pub fn finish(self) -> Result<()> {
-        let books: u32 = self
-            .conn
-            .query_row("SELECT COUNT(*) FROM books", [], |row| row.get(0))?;
-        if books == 0 {
-            return Err(Error::Incomplete("the module has no books"));
-        }
-        let empty: u32 = self.conn.query_row(
-            "SELECT COUNT(*) FROM books
-             WHERE NOT EXISTS (SELECT 1 FROM verses WHERE verses.book = books.code)",
-            [],
-            |row| row.get(0),
-        )?;
-        if empty > 0 {
-            return Err(Error::Incomplete("a book was declared but has no verses"));
-        }
-        self.conn.execute_batch("COMMIT;")?;
-        self.conn.close().map_err(|(_, error)| error)?;
-        Ok(())
+        finish(self.conn, "verses", "a book was declared but has no verses")
     }
+}
 
-    fn put_meta(&self, key: &str, value: &str) -> Result<()> {
-        self.conn.execute(
+/// Creates the file of a new module of the given kind, with its tables and settings, inside a
+/// transaction that [`finish`] commits.
+pub(super) fn start(path: &Path, info: &ModuleInfo, kind: Kind) -> Result<Connection> {
+    if path.exists() {
+        std::fs::remove_file(path)?;
+    }
+    let conn = Connection::open(path)?;
+    conn.pragma_update(None, "application_id", APPLICATION_ID)?;
+    conn.pragma_update(None, "user_version", FORMAT_VERSION)?;
+    conn.execute_batch("BEGIN;")?;
+    conn.execute_batch(CREATE_COMMON)?;
+    conn.execute_batch(match kind {
+        Kind::Bible => CREATE_BIBLE,
+        Kind::Commentary => CREATE_COMMENTARY,
+    })?;
+
+    let put_meta = |key: &str, value: &str| {
+        conn.execute(
             "INSERT INTO meta (key, value) VALUES (?1, ?2)",
             params![key, value],
-        )?;
-        Ok(())
+        )
+    };
+    put_meta("kind", kind.name())?;
+    put_meta("id", &info.id)?;
+    put_meta("name", &info.name)?;
+    put_meta("abbreviation", &info.abbreviation)?;
+    put_meta("language", &info.language)?;
+    put_meta("license", &info.license)?;
+    if let Some(source) = &info.source {
+        put_meta("source", source)?;
     }
+    Ok(conn)
+}
+
+/// Declares a book of the canon in a module being written.
+pub(super) fn add_book(conn: &Connection, code: &str, name: &str) -> Result<()> {
+    let entry = canon::lookup(code).ok_or_else(|| Error::UnknownBook(code.to_owned()))?;
+    conn.execute(
+        "INSERT INTO books (code, position, name) VALUES (?1, ?2, ?3)",
+        params![entry.code, entry.position, name],
+    )?;
+    Ok(())
+}
+
+/// Checks that the module has books and that each has something in `table`, then commits and
+/// closes it.
+pub(super) fn finish(conn: Connection, table: &str, empty_book: &'static str) -> Result<()> {
+    let books: u32 = conn.query_row("SELECT COUNT(*) FROM books", [], |row| row.get(0))?;
+    if books == 0 {
+        return Err(Error::Incomplete("the module has no books"));
+    }
+    let empty: u32 = conn.query_row(
+        &format!(
+            "SELECT COUNT(*) FROM books
+             WHERE NOT EXISTS (SELECT 1 FROM {table} WHERE {table}.book = books.code)"
+        ),
+        [],
+        |row| row.get(0),
+    )?;
+    if empty > 0 {
+        return Err(Error::Incomplete(empty_book));
+    }
+    conn.execute_batch("COMMIT;")?;
+    conn.close().map_err(|(_, error)| error)?;
+    Ok(())
 }

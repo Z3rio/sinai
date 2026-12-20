@@ -503,6 +503,7 @@ mod tests {
             text: words.into(),
             strong: Vec::new(),
             marks: vec![mark],
+            reference: None,
         })
     }
 

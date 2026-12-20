@@ -6,7 +6,7 @@ use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
 
 use super::schema::{APPLICATION_ID, FORMAT_VERSION};
 use super::stored;
-use super::{Book, Chapter, ModuleInfo, Verse};
+use super::{Book, Chapter, Kind, ModuleInfo, Verse};
 use crate::content::Node;
 use crate::{Error, Result, canon};
 
@@ -17,36 +17,9 @@ pub struct Module {
 }
 
 impl Module {
-    /// Opens the module at `path` for reading.
+    /// Opens the Bible module at `path` for reading. A module of another kind is refused.
     pub fn open(path: &Path) -> Result<Self> {
-        let conn = Connection::open_with_flags(
-            path,
-            OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
-        )?;
-
-        // Reading the header is the first point at which a file that is not a database fails.
-        let application_id = conn
-            .query_row("PRAGMA application_id", [], |row| row.get::<_, i32>(0))
-            .map_err(|_| Error::NotAModule(path.to_owned()))?;
-        if application_id != APPLICATION_ID {
-            return Err(Error::NotAModule(path.to_owned()));
-        }
-        let found: u32 = conn.query_row("PRAGMA user_version", [], |row| row.get(0))?;
-        if found != FORMAT_VERSION {
-            return Err(Error::UnsupportedFormat {
-                found,
-                supported: FORMAT_VERSION,
-            });
-        }
-
-        let info = ModuleInfo {
-            id: required_meta(&conn, path, "id")?,
-            name: required_meta(&conn, path, "name")?,
-            abbreviation: required_meta(&conn, path, "abbreviation")?,
-            language: required_meta(&conn, path, "language")?,
-            license: required_meta(&conn, path, "license")?,
-            source: meta(&conn, "source")?,
-        };
+        let (conn, info) = open_file(path, Kind::Bible)?;
         Ok(Self { conn, info })
     }
 
@@ -157,6 +130,65 @@ impl Module {
         }
         Ok(())
     }
+}
+
+/// Opens a module file read-only and checks that it is a module of the expected kind, in a
+/// format this build reads.
+pub(super) fn open_file(path: &Path, expected: Kind) -> Result<(Connection, ModuleInfo)> {
+    let conn = Connection::open_with_flags(
+        path,
+        OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+    )?;
+    let found = check_header(&conn, path)?;
+    if found != expected.name() {
+        return Err(Error::WrongKind {
+            path: path.to_owned(),
+            expected: expected.name(),
+            found,
+        });
+    }
+    let info = ModuleInfo {
+        id: required_meta(&conn, path, "id")?,
+        name: required_meta(&conn, path, "name")?,
+        abbreviation: required_meta(&conn, path, "abbreviation")?,
+        language: required_meta(&conn, path, "language")?,
+        license: required_meta(&conn, path, "license")?,
+        source: meta(&conn, "source")?,
+    };
+    Ok((conn, info))
+}
+
+/// What kind of module the file at `path` is, so it can be opened as one. A file that is no
+/// module, or a module of a kind this build does not know, is an error.
+pub fn kind_of(path: &Path) -> Result<Kind> {
+    let conn = Connection::open_with_flags(
+        path,
+        OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+    )?;
+    let found = check_header(&conn, path)?;
+    [Kind::Bible, Kind::Commentary]
+        .into_iter()
+        .find(|kind| kind.name() == found)
+        .ok_or_else(|| Error::NotAModule(path.to_owned()))
+}
+
+/// Checks the file's identity and format version, and gives the kind it says it is.
+fn check_header(conn: &Connection, path: &Path) -> Result<String> {
+    // Reading the header is the first point at which a file that is not a database fails.
+    let application_id = conn
+        .query_row("PRAGMA application_id", [], |row| row.get::<_, i32>(0))
+        .map_err(|_| Error::NotAModule(path.to_owned()))?;
+    if application_id != APPLICATION_ID {
+        return Err(Error::NotAModule(path.to_owned()));
+    }
+    let found: u32 = conn.query_row("PRAGMA user_version", [], |row| row.get(0))?;
+    if found != FORMAT_VERSION {
+        return Err(Error::UnsupportedFormat {
+            found,
+            supported: FORMAT_VERSION,
+        });
+    }
+    required_meta(conn, path, "kind")
 }
 
 fn meta(conn: &Connection, key: &str) -> Result<Option<String>> {
