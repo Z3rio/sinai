@@ -1,15 +1,31 @@
 import { StickyNote } from "lucide-react";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { TextLayout } from "../appearance";
 import { type Block, type Inline, layoutChapter, layoutVerses, type VerseBlock } from "../layout";
 import { MARK_CLASS } from "../marks";
+import { nameKey, namesByWord, useChapterNames } from "../people";
+import { useReader } from "../store";
 import { smallCapitals } from "../text";
-import type { Colour, Verse } from "../types";
+import type { Colour, Location, Mention, Verse } from "../types";
+import { PeoplePlacesCard } from "./PeoplePlacesCard";
 
 const FOOTNOTE_LABELS = "abcdefghijklmnopqrstuvwxyz";
 const CARD_WIDTH = 300;
+const NAME_CARD_WIDTH = 340;
 const EDGE = 12;
+const NO_NAMES: ReadonlyMap<string, readonly Mention[]> = new Map();
+
+/** A person or place being shown, tapped in the text, with where its name sits in the window. */
+interface ShownName {
+  id: string;
+  left: number;
+  width: number;
+  top: number;
+  above: boolean;
+  /** The most the card can grow before it leaves the window. */
+  room: number;
+}
 
 /** A footnote being shown, with where its marker sits in the window. */
 interface ShownFootnote {
@@ -69,6 +85,8 @@ interface Context {
   /** Laid out in paragraphs, where each piece of text carries its verse's marks itself. */
   paragraphs: boolean;
   shown: ShownFootnote | null;
+  /** The people and places named, by verse and Strong's number. */
+  names: ReadonlyMap<string, readonly Mention[]>;
   show: (id: number, text: string, marker: HTMLElement, pinned: boolean) => void;
   hide: (id: number, evenIfPinned: boolean) => void;
 }
@@ -97,11 +115,14 @@ export function ChapterText({
   layout = "paragraphs",
   focus = null,
   markup = NO_MARKUP,
+  place = null,
 }: {
   verses: readonly Verse[];
   layout?: TextLayout;
   focus?: Focus | null;
   markup?: Markup;
+  /** The chapter shown. Given, the people and places its words name can be tapped. */
+  place?: Location | null;
 }) {
   const page = useMemo(
     () =>
@@ -120,6 +141,20 @@ export function ChapterText({
     window.addEventListener("scroll", hide, true);
     return () => window.removeEventListener("scroll", hide, true);
   }, [showing]);
+
+  // Only a translation that numbers its words can have its names tapped.
+  const numbered = useMemo(
+    () => verses.some((verse) => verse.nodes.some((node) => "strong" in node)),
+    [verses],
+  );
+  const mentions = useChapterNames(numbered ? place : null);
+  const names = useMemo(
+    () => (mentions === null || mentions.length === 0 ? NO_NAMES : namesByWord(mentions)),
+    [mentions],
+  );
+  const scripture = useRef<HTMLDivElement>(null);
+  const [named, setNamed] = useState<ShownName | null>(null);
+  useTappedNames(scripture, names.size > 0, setNamed);
 
   const order = useMemo(() => {
     const found = new Map<Inline, number>();
@@ -170,6 +205,7 @@ export function ChapterText({
     markup,
     paragraphs: page.layout === "paragraphs",
     shown,
+    names,
     show(id, text, marker, pinned) {
       const box = marker.getBoundingClientRect();
       const above = box.top > 140;
@@ -189,7 +225,7 @@ export function ChapterText({
   };
 
   return (
-    <div className="scripture" data-layout={page.layout}>
+    <div ref={scripture} className="scripture" data-layout={page.layout}>
       {page.layout === "verses"
         ? page.blocks.map((block, index) => (
             // A chapter's blocks never change in place, so their position is a stable identity.
@@ -216,6 +252,113 @@ export function ChapterText({
             </div>,
             document.body,
           )}
+      {named === null
+        ? null
+        : createPortal(
+            <NameCard
+              named={named}
+              onClose={() => setNamed(null)}
+              onGo={(at) => {
+                setNamed(null);
+                void useReader.getState().goTo(at);
+              }}
+            />,
+            document.body,
+          )}
+    </div>
+  );
+}
+
+/**
+ * Opens the card of a person or place when their name in the text is tapped: not when the tap
+ * ends a selection of words, which is for notes and highlights.
+ */
+function useTappedNames(
+  scripture: RefObject<HTMLDivElement | null>,
+  active: boolean,
+  open: (named: ShownName | null) => void,
+) {
+  useEffect(() => {
+    const element = scripture.current;
+    if (!active || element === null) return;
+    const tapped = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return;
+      const name = event.target.closest<HTMLElement>("[data-name]");
+      const id = name?.dataset.name?.split(" ")[0];
+      if (name === null || name === undefined || id === undefined) return;
+      const selection = window.getSelection();
+      if (selection !== null && selection.rangeCount > 0 && !selection.isCollapsed) return;
+      const box = name.getBoundingClientRect();
+      const width = Math.min(NAME_CARD_WIDTH, window.innerWidth - EDGE * 2);
+      const centred = box.left + box.width / 2 - width / 2;
+      const below = window.innerHeight - box.bottom - EDGE - 8;
+      const above = box.top - EDGE - 8;
+      const upwards = above > below;
+      open({
+        id,
+        width,
+        left: Math.max(EDGE, Math.min(centred, window.innerWidth - width - EDGE)),
+        top: upwards ? box.top - 8 : box.bottom + 8,
+        above: upwards,
+        room: Math.max(upwards ? above : below, 160),
+      });
+    };
+    element.addEventListener("click", tapped);
+    return () => element.removeEventListener("click", tapped);
+  }, [scripture, active, open]);
+}
+
+/** The card of a tapped name, held against the window until it is closed, scrolled or left. */
+function NameCard({
+  named,
+  onClose,
+  onGo,
+}: {
+  named: ShownName;
+  onClose: () => void;
+  onGo: (at: { book: string; chapter: number; verse: number }) => void;
+}) {
+  const card = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const inside = (target: EventTarget | null) =>
+      target instanceof Node && card.current?.contains(target) === true;
+    const away = (event: Event) => {
+      if (!inside(event.target)) onClose();
+    };
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    // A tap elsewhere closes it, though not the tap on a name that opens another.
+    const pressed = (event: PointerEvent) => {
+      if (inside(event.target)) return;
+      if (event.target instanceof Element && event.target.closest("[data-name]")) return;
+      onClose();
+    };
+    window.addEventListener("scroll", away, true);
+    window.addEventListener("keydown", key);
+    window.addEventListener("pointerdown", pressed, true);
+    return () => {
+      window.removeEventListener("scroll", away, true);
+      window.removeEventListener("keydown", key);
+      window.removeEventListener("pointerdown", pressed, true);
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      ref={card}
+      role="dialog"
+      aria-label="Person or place"
+      className="name-card pop"
+      style={{
+        left: named.left,
+        top: named.top,
+        width: named.width,
+        maxHeight: named.room,
+        translate: named.above ? "0 -100%" : undefined,
+      }}
+    >
+      <PeoplePlacesCard id={named.id} onGo={onGo} onClose={onClose} />
     </div>
   );
 }
@@ -361,11 +504,13 @@ function renderInline(inline: Inline, index: number, context: Context): ReactNod
     }
     case "text": {
       const className = inline.marks.map((mark) => MARK_CLASS[mark]).join(" ");
+      const named = namedBy(inline.text, inline.strong, verse, context);
       return [
         <span
           key={key}
           className={className === "" ? undefined : className}
           data-strong={inline.strong.length > 0 ? inline.strong.join(" ") : undefined}
+          data-name={named}
           {...marks}
         >
           {inline.marks.includes("divine_name") ? smallCapitals(inline.text) : inline.text}
@@ -375,3 +520,28 @@ function renderInline(inline: Inline, index: number, context: Context): ReactNod
     }
   }
 }
+
+/**
+ * Who or what a word names, by its Strong's numbers in its verse: the ids, the one named most
+ * often first. Only a capitalised word is a name; "house" in "the house of Millo" shares its
+ * number with Beth-millo but is not tapped.
+ */
+function namedBy(
+  text: string,
+  strong: readonly string[],
+  verse: number | undefined,
+  context: Context,
+) {
+  if (verse === undefined || context.names.size === 0 || !capitalised(text)) return undefined;
+  for (const number of strong) {
+    const found = context.names.get(nameKey(verse, number));
+    if (found !== undefined) return found.map((mention) => mention.id).join(" ");
+  }
+  return undefined;
+}
+
+/** `Joseph`, not `house`, nor `LORD` in capitals. */
+const capitalised = (text: string) => {
+  const word = text.trim();
+  return /^\p{Lu}/u.test(word) && /\p{Ll}/u.test(word);
+};

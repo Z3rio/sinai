@@ -196,6 +196,7 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
                 layout={layout}
                 focus={focus !== null && `${focus.book} ${focus.chapter}` === place ? focus : null}
                 markup={markup}
+                place={location}
               />
             </div>
           )}

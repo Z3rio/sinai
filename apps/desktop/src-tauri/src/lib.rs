@@ -8,6 +8,7 @@ use std::sync::{Mutex, MutexGuard, OnceLock};
 use bible_core::module::{Module, ModuleInfo};
 use bible_core::notes::Notebook;
 use bible_core::search::SearchIndex;
+use bible_core::study::Study;
 use tauri::Manager;
 use tauri::path::BaseDirectory;
 
@@ -15,6 +16,28 @@ use tauri::path::BaseDirectory;
 const MODULES_PATH: &str = "resources/modules";
 /// The reader's notes and highlights, in the app's own data folder.
 const NOTEBOOK_FILE: &str = "notes.sqlite";
+/// The people and places the text names, among the bundled modules.
+const PEOPLE_PLACES_FILE: &str = "people-places.sqlite";
+
+/// The people and places, or the reason they could not be opened. Reading goes on without them.
+struct PeoplePlaces(Result<Mutex<Study>, String>);
+
+impl PeoplePlaces {
+    fn open(path: &Path) -> Self {
+        Self(
+            Study::open(path)
+                .map(Mutex::new)
+                .map_err(|error| format!("The people and places could not be opened: {error}.")),
+        )
+    }
+
+    fn study(&self) -> Result<MutexGuard<'_, Study>, String> {
+        let study = self.0.as_ref().map_err(Clone::clone)?;
+        Ok(study
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner))
+    }
+}
 
 /// The reader's notebook, or the reason it could not be opened. Reading goes on without it.
 struct Notes(Result<Mutex<Notebook>, String>);
@@ -225,13 +248,14 @@ mod commands {
         ChapterMarks, Colour, Favourite, Highlight, Note, NoteDraft, ReadChapter,
     };
     use bible_core::search::SearchResults;
+    use bible_core::study::{Card, Mention};
     use serde::Serialize;
     use tauri::State;
 
     use bible_core::sync::{Report, Setup, SyncKey};
 
     use super::sync::{Http, Syncing, address, check};
-    use super::{Library, Notes, now, warm_index};
+    use super::{Library, Notes, PeoplePlaces, now, warm_index};
 
     /// Whether the notebook syncs, and how it stands.
     #[derive(Serialize)]
@@ -502,6 +526,26 @@ mod commands {
             .map_err(|error| error.to_string())
     }
 
+    /// The people and places a chapter names, verse by verse, in the King James Version's
+    /// numbering.
+    #[tauri::command]
+    pub fn chapter_names(
+        people: State<'_, PeoplePlaces>,
+        book: &str,
+        chapter: u16,
+    ) -> Result<Vec<Mention>, String> {
+        people
+            .study()?
+            .chapter(book, chapter)
+            .map_err(|error| error.to_string())
+    }
+
+    /// Everything a card shows about one person or place.
+    #[tauri::command]
+    pub fn person_or_place(people: State<'_, PeoplePlaces>, id: &str) -> Result<Card, String> {
+        people.study()?.card(id).map_err(|error| error.to_string())
+    }
+
     /// The most verses one search hands over at a time.
     const PAGE_LIMIT: usize = 500;
 
@@ -540,13 +584,18 @@ fn warm_index(app: &tauri::AppHandle) {
 pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
-            let library = match app.path().resolve(MODULES_PATH, BaseDirectory::Resource) {
-                Ok(folder) => Library::open(&folder),
+            let modules = app.path().resolve(MODULES_PATH, BaseDirectory::Resource);
+            let library = match &modules {
+                Ok(folder) => Library::open(folder),
                 Err(error) => Library(Err(format!(
                     "The Bible module location could not be found: {error}."
                 ))),
             };
             app.manage(library);
+            app.manage(match &modules {
+                Ok(folder) => PeoplePlaces::open(&folder.join(PEOPLE_PLACES_FILE)),
+                Err(error) => PeoplePlaces(Err(error.to_string())),
+            });
             let (notes, path) = match app.path().app_data_dir() {
                 Ok(folder) => {
                     #[cfg(desktop)]
@@ -574,6 +623,8 @@ pub fn run() {
             commands::list_books,
             commands::get_chapter,
             commands::search,
+            commands::chapter_names,
+            commands::person_or_place,
             commands::chapter_notes,
             commands::list_notes,
             commands::save_note,
@@ -653,6 +704,34 @@ mod tests {
         carry_over_notes(&current);
         assert!(Notes::open(&current).notebook().is_ok());
         std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn the_people_and_places_open_beside_the_translations_and_are_not_one() {
+        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/modules");
+        let people = PeoplePlaces::open(&folder.join(PEOPLE_PLACES_FILE));
+        let study = people.study().unwrap();
+        let named = study.chapter("MAT", 1).unwrap();
+        assert!(
+            named
+                .iter()
+                .any(|m| m.verse == 16 && m.id == "Joseph@Mat.1.16-Jhn")
+        );
+        drop(study);
+
+        // Opened as translations, the folder leaves them out.
+        let library = Library::open(&folder);
+        let ids: Vec<String> = library
+            .shelf()
+            .unwrap()
+            .modules
+            .iter()
+            .map(|open| open.info.id.clone())
+            .collect();
+        assert!(!ids.iter().any(|id| id == "people-places"));
+
+        let missing = PeoplePlaces::open(Path::new("does/not/exist.sqlite"));
+        assert!(missing.study().is_err());
     }
 
     #[test]

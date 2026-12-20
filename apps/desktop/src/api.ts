@@ -5,9 +5,11 @@ import type {
   ChapterNotes,
   Colour,
   Favourite,
+  Mention,
   ModuleInfo,
   Note,
   NoteDraft,
+  PersonOrPlace,
   ReadChapter,
   SearchResults,
   Synced,
@@ -42,6 +44,16 @@ export function getChapter(book: string, chapter: number): Promise<Chapter> {
  */
 export function search(query: string, offset: number, limit: number): Promise<SearchResults> {
   return invoke<SearchResults>("search", { query, offset, limit });
+}
+
+/** The people and places a chapter names, verse by verse, in the King James Version's numbering. */
+export function chapterNames(book: string, chapter: number): Promise<Mention[]> {
+  return invoke<Mention[]>("chapter_names", { book, chapter });
+}
+
+/** Everything a card shows about one person or place. */
+export function personOrPlace(id: string): Promise<PersonOrPlace> {
+  return invoke<PersonOrPlace>("person_or_place", { id });
 }
 
 /** The notes on passages that reach into a chapter, and its highlighted verses. */
