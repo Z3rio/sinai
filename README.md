@@ -32,6 +32,11 @@ starts the app.
 | `pnpm check`   | Everything CI checks: lint, formatting, type check and tests |
 | `pnpm format`  | Fix formatting                                               |
 
+Installers for Windows, the Mac and Linux are built on GitHub by the **Installers** workflow
+(`gh workflow run release.yml`); a `v…` tag puts them on a draft release. They are not signed
+yet, so Windows warns once about an unknown publisher, and on a Mac the app is opened the first
+time with right-click, Open.
+
 On a Mac the same code builds for the iPhone and the Mac (`pnpm ios:run`, `pnpm mac:build`):
 see [iPhone and Mac](docs/apple.md).
 
