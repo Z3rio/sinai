@@ -1,8 +1,9 @@
 # iPhone and Mac
 
 Sinai runs on the iPhone and the Mac from the same code as on Windows: Tauri 2 wraps the same
-Rust core and the same interface. Apple only lets you build for its systems on a Mac, so this
-page is done on a Mac, from a clone of the repository.
+Rust core and the same interface. Apple only lets you build for its systems on a Mac, so most
+of this page is done on a Mac, from a clone of the repository. Without one, see
+[No Mac at hand](#no-mac-at-hand): GitHub builds the app, and Windows puts it on the phone.
 
 In short, once the tools are in place:
 
@@ -271,3 +272,31 @@ cd apps/desktop
 pnpm tauri icon src-tauri/icons/source/app-icon-macos.png -o /tmp/sinai-macos
 cp /tmp/sinai-macos/icon.icns src-tauri/icons/macos/icon.icns
 ```
+
+## No Mac at hand
+
+GitHub builds Sinai for the iPhone on one of its own Macs: the **iPhone** workflow
+(`.github/workflows/ios.yml`). It runs when started by hand (Actions, iPhone, Run workflow, or
+`gh workflow run ios.yml`) and when the workflow itself changes. It makes **Sinai.ipa**, an
+unsigned app, kept for 90 days as the run's artifact.
+
+An iPhone only opens signed apps, so the app is signed on its way onto the phone, from Windows,
+with your own Apple ID. [Sideloadly](https://sideloadly.io) does that:
+
+1. Install Apple's **iTunes** for Windows (it brings the driver Windows needs to talk to an
+   iPhone), then Sideloadly.
+2. Download the artifact from the latest successful iPhone run (`gh run download -n
+   Sinai-iPhone-<commit>`, or the run's page on GitHub) and unzip it to get `Sinai.ipa`.
+3. Plug the phone in with a cable, unlock it, and tap **Trust**.
+4. In Sideloadly, choose the phone, drop `Sinai.ipa` in, enter your Apple ID, and Start. It
+   signs the app with a free development certificate made for that Apple ID. You can use a
+   second Apple ID made for this, if you would rather not use your own.
+5. On the phone, turn on **Developer Mode** (Settings, Privacy & Security; the phone restarts),
+   then trust your Apple ID under Settings, General, VPN & Device Management. Open Sinai.
+
+As with any free Apple ID, the app stops opening after **7 days**: run Sideloadly again with the
+same file to renew it. Your notes stay; they live in the app's data, not in the app.
+
+This is a stopgap. With a Mac, `pnpm ios:run` does the same in one step; with the paid Apple
+Developer Program, the workflow can sign the app itself and send it to TestFlight, and no
+cable or Windows tool is needed at all.
