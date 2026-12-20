@@ -1032,3 +1032,200 @@
     transition: none;
   }
 }
+
+/* ---------- About this chapter ---------- */
+
+/* What the chapter is about, above its first verse: set between two hairlines like the
+   summary a printed Bible puts at a chapter's head, in the interface's sans because it is
+   about the text and not the text. Folded, it is one quiet line. */
+.chapter-about {
+  margin: -8px 0 36px;
+  font-family: var(--font-sans);
+  border-block: 1px solid var(--line);
+}
+
+.chapter-about-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 0;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  color: var(--muted);
+  border-radius: 6px;
+}
+
+.chapter-about-label {
+  flex: none;
+  font-weight: 600;
+  transition: color 140ms;
+}
+
+.chapter-about-toggle:hover .chapter-about-label {
+  color: var(--ink);
+}
+
+/* The point, in a line beside the folded block's name. */
+.chapter-about-preview {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--faint);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: opacity 200ms var(--ease-out);
+}
+
+.chapter-about[data-open] .chapter-about-preview {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.chapter-about-chevron {
+  flex: none;
+  margin-left: auto;
+  color: var(--faint);
+  transition:
+    transform 280ms var(--ease-out),
+    color 140ms;
+}
+
+.chapter-about-toggle:hover .chapter-about-chevron {
+  color: var(--ink);
+}
+
+.chapter-about[data-open] .chapter-about-chevron {
+  transform: rotate(180deg);
+}
+
+/* Opens and folds by its own height. */
+.chapter-about-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 300ms var(--ease-out),
+    opacity 220ms var(--ease-out);
+}
+
+.chapter-about[data-open] .chapter-about-body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.chapter-about-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.chapter-about-content {
+  max-width: 44rem;
+  padding: 2px 0 18px;
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.chapter-about-inner p {
+  margin: 0 0 0.55em;
+}
+
+.chapter-about-inner .chapter-about-point {
+  margin-bottom: 0.2em;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.55;
+  letter-spacing: -0.006em;
+}
+
+.chapter-about-heading {
+  margin: 18px 0 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.chapter-about-steps {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 0.55em;
+  padding: 0;
+  list-style: none;
+}
+
+/* A step: the verses in the section's colour, then what happens in them. */
+.chapter-about-step {
+  display: grid;
+  grid-template-columns: 3.4rem minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+}
+
+.chapter-about-verses {
+  justify-self: start;
+  padding: 0 4px;
+  margin-left: -4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: inherit;
+  color: var(--accent);
+  border-radius: 5px;
+  transition: background-color 120ms;
+}
+
+.chapter-about-link {
+  padding: 0 2px;
+  margin: 0 -2px;
+  font: inherit;
+  color: var(--accent);
+  border-radius: 4px;
+  transition: background-color 120ms;
+}
+
+button.chapter-about-verses:hover,
+.chapter-about-link:hover {
+  background: var(--accent-soft);
+}
+
+.chapter-about-inner .chapter-about-credit {
+  margin: 14px 0 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--faint);
+}
+
+@container reading (max-width: 600px) {
+  .chapter-about {
+    margin-top: -4px;
+  }
+
+  .chapter-about-toggle {
+    min-height: 44px;
+  }
+
+  .chapter-about-content {
+    font-size: 14px;
+  }
+
+  .chapter-about-inner .chapter-about-point {
+    font-size: 15px;
+  }
+
+  .chapter-about-step {
+    grid-template-columns: 2.9rem minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter-about-body,
+  .chapter-about-chevron,
+  .chapter-about-preview {
+    transition: none;
+  }
+}

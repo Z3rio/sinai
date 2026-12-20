@@ -44,3 +44,13 @@ pub(super) const CREATE_COMMENTARY: &str = "
         PRIMARY KEY (book, chapter, verse)
     );
 ";
+
+/// The chapter guides of a guide module: one for each chapter written about.
+pub(super) const CREATE_GUIDE: &str = "
+    CREATE TABLE guides (
+        book    TEXT NOT NULL REFERENCES books (code),
+        chapter INTEGER NOT NULL,
+        content TEXT NOT NULL,
+        PRIMARY KEY (book, chapter)
+    ) WITHOUT ROWID;
+";

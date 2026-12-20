@@ -315,3 +315,29 @@ export interface PersonOrPlace {
   /** A few of those verses, in the order of the Bible. */
   samples: VerseRef[];
 }
+
+/** The guide to a chapter, written for Sinai (`chapter_guide` in src-tauri/src/lib.rs). */
+export interface ChapterGuide {
+  /** The language it is written in: the translation's, or English when there is none in it. */
+  language: string;
+  /** The guide module's name. */
+  name: string;
+  /** Where it comes from, such as "Written for Sinai". */
+  source: string | null;
+  /** Paragraphs, headings and references; a paragraph opening with a reference is a step. */
+  nodes: ContentNode[];
+}
+
+/** One part of a commentary's outline of a chapter (`bible_core::module::OutlinePart`). */
+export interface OutlinePart {
+  text: string;
+  /** The first verse, numbered as the KJV numbers them, when the outline gives it. */
+  verse: number | null;
+  end_verse: number | null;
+}
+
+/** A commentary's outline of a chapter, with the commentary's name. */
+export interface ChapterOutline {
+  name: string;
+  parts: OutlinePart[];
+}

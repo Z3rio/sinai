@@ -2,6 +2,7 @@
 
 pub mod commentary;
 pub mod esword;
+pub mod guide;
 pub mod map;
 pub mod openbible;
 pub mod people_places;

@@ -31,6 +31,25 @@ pub struct Entry {
     pub nodes: Vec<Node>,
 }
 
+/// One part of a chapter's outline, as a commentary's introduction to the chapter gives it:
+/// "The demoniac healed", verses 1 to 20.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct OutlinePart {
+    /// What the part is about.
+    pub text: String,
+    /// The first verse of the part, when the outline gives it.
+    pub verse: Option<u16>,
+    /// The last verse of the part, the same as `verse` for a part of one verse.
+    pub end_verse: Option<u16>,
+}
+
+/// The heading a commentary puts over a chapter's outline.
+const OUTLINE_HEADING: &str = "Chapter Outline";
+
+/// The most a chapter's introduction may say, without verses to go with it, and still be taken
+/// as a short summary rather than a passage of commentary.
+const SHORT_SUMMARY: usize = 320;
+
 /// Writes a new commentary module.
 ///
 /// Like [`super::ModuleWriter`], everything is written in one transaction: call
@@ -171,6 +190,25 @@ impl Commentary {
         )
     }
 
+    /// The commentary's short outline of a chapter, from its introduction to the chapter: the
+    /// parts of the chapter, each with its verses where the outline gives them. None when the
+    /// commentary has no introduction to the chapter, or when what it has is not an outline,
+    /// such as the introduction to the whole book that some put before its first chapter.
+    pub fn outline(&self, book: &str, chapter: u16) -> Result<Option<Vec<OutlinePart>>> {
+        if chapter == 0 {
+            return Ok(None);
+        }
+        let introduction = self.read(
+            &format!(
+                "SELECT {COLUMNS} FROM entries WHERE book = ?1 AND chapter = ?2 AND verse = 0"
+            ),
+            params![book, chapter],
+        )?;
+        Ok(introduction
+            .first()
+            .and_then(|entry| outline_of(&entry.nodes)))
+    }
+
     fn read(&self, sql: &str, values: impl rusqlite::Params) -> Result<Vec<Entry>> {
         let mut statement = self.conn.prepare_cached(sql)?;
         let mut rows = statement.query(values)?;
@@ -187,6 +225,72 @@ impl Commentary {
             });
         }
         Ok(entries)
+    }
+}
+
+/// Reads an outline out of a chapter's introduction: its paragraphs, each ending in the verses
+/// it covers, "(1-20)", or followed by them in a paragraph of their own.
+fn outline_of(nodes: &[Node]) -> Option<Vec<OutlinePart>> {
+    let mut paragraphs: Vec<String> = vec![String::new()];
+    for node in nodes {
+        match node {
+            Node::Heading(heading) if heading.text.trim() != OUTLINE_HEADING => {
+                // An introduction under a heading of its own is about the book, not an outline.
+                return None;
+            }
+            Node::Heading(_) | Node::Break(_) => paragraphs.push(String::new()),
+            Node::Text(run) => {
+                if let Some(last) = paragraphs.last_mut() {
+                    last.push_str(&run.text);
+                }
+            }
+            Node::Note(_) => {}
+        }
+    }
+
+    let mut parts: Vec<OutlinePart> = Vec::new();
+    for paragraph in paragraphs {
+        let text = paragraph.split_whitespace().collect::<Vec<_>>().join(" ");
+        if text.is_empty() || text.eq_ignore_ascii_case(OUTLINE_HEADING) {
+            continue;
+        }
+        let (words, verses) = split_verses(&text);
+        match (words.is_empty(), verses, parts.last_mut()) {
+            // Verses on their own belong to the part before them.
+            (true, Some((first, last)), Some(previous)) if previous.verse.is_none() => {
+                previous.verse = Some(first);
+                previous.end_verse = Some(last);
+            }
+            (true, _, _) => {}
+            (false, verses, _) => parts.push(OutlinePart {
+                text: words.to_owned(),
+                verse: verses.map(|(first, _)| first),
+                end_verse: verses.map(|(_, last)| last),
+            }),
+        }
+    }
+
+    let with_verses = parts.iter().any(|part| part.verse.is_some());
+    let length: usize = parts.iter().map(|part| part.text.len()).sum();
+    if parts.is_empty() || (!with_verses && length > SHORT_SUMMARY) {
+        return None;
+    }
+    Some(parts)
+}
+
+/// Takes the verses off the end of an outline's line: "The demoniac healed. (1-20)" is the
+/// words and verses 1 to 20.
+fn split_verses(text: &str) -> (&str, Option<(u16, u16)>) {
+    let Some(open) = text.strip_suffix(')').and_then(|rest| rest.rfind('(')) else {
+        return (text, None);
+    };
+    let inside = &text[open + 1..text.len() - 1];
+    let (first, last) = inside.split_once('-').unwrap_or((inside, inside));
+    match (first.trim().parse::<u16>(), last.trim().parse::<u16>()) {
+        (Ok(first), Ok(last)) if first > 0 && last >= first => {
+            (text[..open].trim_end(), Some((first, last)))
+        }
+        _ => (text, None),
     }
 }
 
@@ -284,6 +388,108 @@ mod tests {
         let books = commentary.books().unwrap();
         assert_eq!(books.len(), 1);
         assert_eq!(books[0].chapters, [1, 2]);
+    }
+
+    fn heading(text: &str) -> Node {
+        Node::Heading(crate::content::Heading {
+            heading: crate::content::HeadingKind::Section,
+            text: text.into(),
+        })
+    }
+
+    fn part(text: &str, verses: Option<(u16, u16)>) -> OutlinePart {
+        OutlinePart {
+            text: text.into(),
+            verse: verses.map(|(first, _)| first),
+            end_verse: verses.map(|(_, last)| last),
+        }
+    }
+
+    #[test]
+    fn a_chapter_outline_is_read_in_each_of_the_forms_it_comes_in() {
+        // Each line with its verses after it.
+        assert_eq!(
+            outline_of(&[
+                heading("Chapter Outline"),
+                Node::text("The demoniac healed. (1-20)"),
+                Node::paragraph(),
+                Node::text("A woman healed. (21-34)"),
+            ]),
+            Some(vec![
+                part("The demoniac healed.", Some((1, 20))),
+                part("A woman healed.", Some((21, 34)))
+            ])
+        );
+        // The heading as text, and the verses in a paragraph of their own.
+        assert_eq!(
+            outline_of(&[
+                Node::text("Chapter Outline"),
+                Node::paragraph(),
+                Node::text("Birth of Isaac, Sarah's joy."),
+                Node::paragraph(),
+                Node::text("(1-8)"),
+                Node::paragraph(),
+                Node::text("David begins with a prayer for Solomon. (1)"),
+            ]),
+            Some(vec![
+                part("Birth of Isaac, Sarah's joy.", Some((1, 8))),
+                part("David begins with a prayer for Solomon.", Some((1, 1)))
+            ])
+        );
+        // A one-line summary without verses.
+        assert_eq!(
+            outline_of(&[Node::text("The conflict in the soul of a believer.")]),
+            Some(vec![part("The conflict in the soul of a believer.", None)])
+        );
+    }
+
+    #[test]
+    fn a_book_introduction_or_a_passage_of_commentary_is_no_outline() {
+        assert_eq!(
+            outline_of(&[
+                heading("Mark"),
+                Node::text("Mark was a sister's son to Barnabas.")
+            ]),
+            None
+        );
+        let long = "Most of these precepts are binding on us. ".repeat(12);
+        assert_eq!(outline_of(&[Node::text(long)]), None);
+        assert_eq!(outline_of(&[heading("Chapter Outline")]), None);
+        assert_eq!(
+            split_verses("Words (see above)"),
+            ("Words (see above)", None)
+        );
+        assert_eq!(split_verses("Backwards (9-3)"), ("Backwards (9-3)", None));
+    }
+
+    #[test]
+    fn a_chapter_outline_comes_from_the_chapter_introduction() {
+        let dir = TempDir::new().unwrap();
+        let path = dir.path().join("commentary.sqlite");
+        let mut writer = CommentaryWriter::create(&path, &info()).unwrap();
+        writer.add_book("GEN", "Genesis").unwrap();
+        let mut introduction = entry(1, 0, 1, 0, "");
+        introduction.nodes = vec![heading("Genesis"), Node::text("On the book.")];
+        writer.add_entry(&introduction).unwrap();
+        let mut outline = entry(2, 0, 2, 0, "");
+        outline.nodes = vec![heading("Chapter Outline"), Node::text("The sabbath. (1-3)")];
+        writer.add_entry(&outline).unwrap();
+        writer
+            .add_entry(&entry(2, 1, 2, 3, "On the sabbath."))
+            .unwrap();
+        writer
+            .add_entry(&entry(3, 1, 3, 5, "On the serpent."))
+            .unwrap();
+        writer.finish().unwrap();
+
+        let commentary = Commentary::open(&path).unwrap();
+        assert_eq!(commentary.outline("GEN", 1).unwrap(), None);
+        assert_eq!(
+            commentary.outline("GEN", 2).unwrap(),
+            Some(vec![part("The sabbath.", Some((1, 3)))])
+        );
+        assert_eq!(commentary.outline("GEN", 3).unwrap(), None);
+        assert_eq!(commentary.outline("GEN", 0).unwrap(), None);
     }
 
     #[test]

@@ -161,6 +161,16 @@ chapter being read, with the entry on the verse you are reading marked and scrol
 references in it as links to their verses. It is built and waits for the workspace of panes to
 take it in.
 
+### About this chapter
+
+At the head of each chapter, above the first verse, a short block says what the chapter is
+about: its point in a sentence or two, what happens in it verse by verse, why it matters, and
+words a reader today may not know. It folds away to one line and stays as you leave it. Guides
+written for Sinai cover the Gospel of Mark so far, in English and Swedish, and follow the
+translation's language. Elsewhere an English translation shows Matthew Henry's outline of the
+chapter instead. The guides are Markdown in [`data/guides`](data/guides), built into modules
+of their own ([docs/module-format.md](docs/module-format.md#guides)).
+
 ### Sync
 
 Sync keeps your notes, highlights, favourites, chapters read and reading plan the same on every device, through a small server of your
@@ -220,6 +230,7 @@ apps/desktop    The desktop app: Tauri 2 shell (Rust) and a React + TypeScript i
 apps/sync       The sync server: stores sealed notes it cannot read. Runs on Vercel.
 data/sources    Source texts the bundled modules are built from.
 data/derived    Study data prepared from sources that are not kept as they are.
+data/guides     The chapter guides written for Sinai, as Markdown, one folder a language.
 docs            The module format and other documentation.
 ```
 
@@ -255,8 +266,9 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
    SWORD commentary modules, and a pane that follows the verse being read.
 10. **Android**, then **web**.
 
-Also done: a home screen with reading progress and favourites, and a page for every book with
-an introduction written for Sinai.
+Also done: a home screen with reading progress and favourites, a page for every book with
+an introduction written for Sinai, and a guide at the head of each chapter (written for Sinai
+for Mark, in English and Swedish, so far; the rest of the Bible is to follow, a book at a time).
 
 ### Smaller things to do
 
