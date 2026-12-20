@@ -31,6 +31,7 @@
 //!   `[words](1-8)` or `[words](2:1-5)` to one in the same chapter or book.
 //! - `<!-- ... -->` is a comment for whoever edits the file, left out of the module.
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use bible_core::canon;
@@ -324,24 +325,27 @@ pub fn import_guides(
 }
 
 /// Checks guides against a Bible: every chapter guided and every verse referred to must be in
-/// it. Returns what is wrong, one line each, or nothing.
+/// it, and the steps under a guide's first heading ("What happens"), each a paragraph that
+/// starts with a reference to verses of the chapter, must cover the chapter's verses once each,
+/// in order. Verses are the numbers the Bible has, not a count: a translation may leave a
+/// verse out or join two. Returns what is wrong, one line each, or nothing.
 pub fn check_against(books: &[BookGuides], bible: &Module) -> Result<Vec<String>, Error> {
-    let lengths = bible.chapter_lengths()?;
-    let verses = |book: &str, chapter: u16| {
-        lengths
-            .iter()
-            .find(|length| length.book == book && length.chapter == chapter)
-            .map(|length| length.verses)
-    };
+    let mut numbers: HashMap<(String, u16), Vec<u16>> = HashMap::new();
+    bible.each_verse(|book, chapter, verse, _| {
+        numbers
+            .entry((book.to_owned(), chapter))
+            .or_default()
+            .push(verse);
+    })?;
+    let verses = |book: &str, chapter: u16| numbers.get(&(book.to_owned(), chapter));
     let mut problems = Vec::new();
     for guides in books {
         for guide in &guides.guides {
-            if verses(&guide.book, guide.chapter).is_none() {
-                problems.push(format!(
-                    "{} {} is not in the Bible",
-                    guide.book, guide.chapter
-                ));
-            }
+            let here = format!("{} {}", guide.book, guide.chapter);
+            let Some(chapter_verses) = verses(&guide.book, guide.chapter) else {
+                problems.push(format!("{here} is not in the Bible"));
+                continue;
+            };
             for node in &guide.nodes {
                 let Node::Text(Text {
                     reference: Some(reference),
@@ -352,21 +356,83 @@ pub fn check_against(books: &[BookGuides], bible: &Module) -> Result<Vec<String>
                     continue;
                 };
                 let fits = |chapter: u16, verse: u16| {
-                    verses(&reference.book, chapter)
-                        .is_some_and(|count| verse >= 1 && verse <= count)
+                    verses(&reference.book, chapter).is_some_and(|known| known.contains(&verse))
                 };
                 if !fits(reference.chapter, reference.verse)
                     || !fits(reference.end_chapter, reference.end_verse)
                 {
                     problems.push(format!(
-                        "{} {}: [{text}] refers to {reference}, which is not in the Bible",
-                        guide.book, guide.chapter
+                        "{here}: [{text}] refers to {reference}, which is not in the Bible"
                     ));
                 }
+            }
+            if let Some(problem) = coverage(guide, chapter_verses) {
+                problems.push(format!("{here}: {problem}"));
             }
         }
     }
     Ok(problems)
+}
+
+/// The verses of the chapter each step names, in the order of the steps: the paragraphs under
+/// the guide's first heading that start with a reference to verses of the chapter itself.
+fn steps(guide: &Guide) -> Vec<(u16, u16)> {
+    let mut headings = 0;
+    let mut starting = false;
+    let mut steps = Vec::new();
+    for node in &guide.nodes {
+        match node {
+            Node::Heading(_) => {
+                headings += 1;
+                starting = true;
+            }
+            Node::Break(_) => starting = true,
+            Node::Text(Text {
+                reference: Some(reference),
+                ..
+            }) if starting
+                && headings == 1
+                && reference.book == guide.book
+                && reference.chapter == guide.chapter
+                && reference.end_chapter == guide.chapter =>
+            {
+                steps.push((reference.verse, reference.end_verse));
+                starting = false;
+            }
+            _ => starting = false,
+        }
+    }
+    steps
+}
+
+/// What is wrong with how the steps cover the chapter's verses, if anything.
+fn coverage(guide: &Guide, verses: &[u16]) -> Option<String> {
+    let steps = steps(guide);
+    if steps.is_empty() {
+        return Some("has no steps through the chapter".to_owned());
+    }
+    let mut next = 0;
+    for (first, last) in steps {
+        let Some(start) = verses.iter().position(|verse| *verse == first) else {
+            continue; // Reported above as not in the Bible.
+        };
+        if start != next {
+            return Some(if start < next {
+                format!("the step from verse {first} goes back over verses already covered")
+            } else {
+                let skipped: Vec<String> = verses[next..start].iter().map(u16::to_string).collect();
+                format!("the steps leave out verse {}", skipped.join(", "))
+            });
+        }
+        next = verses
+            .iter()
+            .position(|verse| *verse == last)
+            .map_or(start + 1, |end| end + 1);
+    }
+    (next < verses.len()).then(|| {
+        let skipped: Vec<String> = verses[next..].iter().map(u16::to_string).collect();
+        format!("the steps leave out verse {}", skipped.join(", "))
+    })
 }
 
 /// How many books and chapters the guides cover.
@@ -538,8 +604,68 @@ Forgiveness.
                 "MRK 1: [2:1–5] refers to MRK 2:1-5, which is not in the Bible",
                 "MRK 1: [the Word] refers to JHN 1:1, which is not in the Bible",
                 "MRK 1: [these] refers to MRK 1:9-11, which is not in the Bible",
+                "MRK 1: the steps leave out verse 9, 10",
                 "MRK 2 is not in the Bible",
             ]
+        );
+    }
+
+    /// A Bible with one chapter of Job 40, its verses numbered as given.
+    fn job_40(dir: &TempDir, numbers: &[u16]) -> Module {
+        let info = ModuleInfo {
+            id: "bible".into(),
+            name: "Bible".into(),
+            abbreviation: "B".into(),
+            language: "sv".into(),
+            license: "Public Domain".into(),
+            source: None,
+        };
+        let path = dir.path().join("job.sqlite");
+        let mut writer = ModuleWriter::create(&path, &info).unwrap();
+        writer.add_book("JOB", "Job").unwrap();
+        for verse in numbers {
+            writer
+                .add_verse("JOB", 40, *verse, &[Node::text("Ord.")])
+                .unwrap();
+        }
+        writer.finish().unwrap();
+        Module::open(&path).unwrap()
+    }
+
+    fn check(guide: &str, bible: &Module) -> Vec<String> {
+        let text = format!(
+            "# Job\n\n## 40\n\nThe point.\n\n### What happens\n\n{guide}\n\n### Why it matters\n\n- [3] Not a step, after the second heading.\n"
+        );
+        check_against(&[parse_book("JOB", &text).unwrap()], bible).unwrap()
+    }
+
+    #[test]
+    fn the_steps_go_by_the_verses_the_bible_has_once_each_in_order() {
+        let dir = TempDir::new().unwrap();
+        // Verse 2 joined to verse 1, as it is in one translation.
+        let bible = job_40(&dir, &[1, 3, 4, 5, 6]);
+
+        assert!(check("- [1–4] One.\n- [5–6] Two.", &bible).is_empty());
+        assert!(check("- [1] One.\n- [3–6] Two.", &bible).is_empty());
+        assert_eq!(
+            check("- [1–3] One.\n- [6] Two.", &bible),
+            ["JOB 40: the steps leave out verse 4, 5"]
+        );
+        assert_eq!(
+            check("- [1–4] One.\n- [4–6] Two.", &bible),
+            ["JOB 40: the step from verse 4 goes back over verses already covered"]
+        );
+        assert_eq!(
+            check("- [1–5] One.", &bible),
+            ["JOB 40: the steps leave out verse 6"]
+        );
+        assert_eq!(
+            check("- [1–2] One.\n- [3–6] Two.", &bible),
+            ["JOB 40: [1–2] refers to JOB 40:1-2, which is not in the Bible"]
+        );
+        assert_eq!(
+            check("Just words.", &bible),
+            ["JOB 40: has no steps through the chapter"]
         );
     }
 }
