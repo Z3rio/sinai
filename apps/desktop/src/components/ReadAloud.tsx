@@ -1,9 +1,16 @@
-import { Check, Headphones, Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
-import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import { Check, Download, Headphones, Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
+import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import {
+  downloadSize,
+  installedFor,
+  naturalUri,
+  offeredFor,
+  useNaturalVoices,
+} from "../naturalVoices";
 import { bookName } from "../navigation";
 import {
-  chooseVoice,
   languageName,
+  pickReader,
   RATES,
   rateLabel,
   useSpeech,
@@ -50,6 +57,9 @@ export function useReadAloud(
   start: () => void,
 ) {
   useEffect(() => watchVoices(), []);
+  useEffect(() => {
+    void useNaturalVoices.getState().load();
+  }, []);
 
   const starter = useRef(start);
   starter.current = start;
@@ -227,6 +237,7 @@ function SpeechSettings() {
   const rate = useSpeech((state) => state.rate);
   const deviceVoices = useSpeech((state) => state.deviceVoices);
   const saved = useSpeech((state) => state.voices);
+  const packs = useNaturalVoices((state) => state.packs);
   const language = useReader((state) =>
     state.library.status === "ready" ? state.library.info.language : null,
   );
@@ -234,8 +245,11 @@ function SpeechSettings() {
     () => (language === null ? [] : voicesFor(deviceVoices, language, languages())),
     [deviceVoices, language],
   );
-  const current =
-    language === null ? null : chooseVoice(deviceVoices, language, saved[language], languages());
+  const reader =
+    language === null
+      ? null
+      : pickReader(deviceVoices, packs, language, saved[language], languages());
+  const natural = language === null ? null : installedFor(packs, language);
 
   useEffect(() => {
     if (!open) return;
@@ -292,8 +306,30 @@ function SpeechSettings() {
               Voice{language === null ? "" : ` for ${languageName(language)}`}
             </legend>
             <div className="-mx-1.5 flex max-h-[232px] flex-col gap-0.5 overflow-y-auto">
+              {natural === null ? null : (
+                <button
+                  type="button"
+                  aria-pressed={reader?.kind === "natural"}
+                  onClick={() => useSpeech.getState().setVoice(naturalUri(natural.id))}
+                  className="translation-row min-h-10"
+                >
+                  <span className="flex min-w-0 flex-col items-start">
+                    <span className="truncate text-[13px] text-ink">Natural voice</span>
+                    <span className="text-[11.5px] text-faint">{natural.name}, in Sinai</span>
+                  </span>
+                  {reader?.kind === "natural" ? (
+                    <Check
+                      size={14}
+                      strokeWidth={2}
+                      aria-hidden="true"
+                      className="ml-auto flex-none text-accent"
+                    />
+                  ) : null}
+                </button>
+              )}
               {voices.map((voice) => {
-                const chosen = voice.voiceURI === current?.voiceURI;
+                const chosen =
+                  reader?.kind === "system" && voice.voiceURI === reader.voice.voiceURI;
                 const region = voiceRegion(voice);
                 return (
                   <button
@@ -322,8 +358,112 @@ function SpeechSettings() {
               })}
             </div>
           </fieldset>
+          {language === null ? null : <NaturalVoiceDownload language={language} />}
         </div>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * Downloading the natural voice for the language being read: only when the reader asks, with
+ * its size said first, progress while it comes, and a way to remove it again.
+ */
+export function NaturalVoiceDownload({ language }: { language: string }) {
+  const pack = useNaturalVoices((state) => offeredFor(state.packs, language));
+  const progress = useNaturalVoices((state) =>
+    pack === null ? undefined : state.progress[pack.id],
+  );
+  const problem = useNaturalVoices((state) =>
+    pack === null ? undefined : state.problems[pack.id],
+  );
+  if (pack === null) return null;
+  const { download, cancel, remove } = useNaturalVoices.getState();
+  const size = downloadSize(pack.size);
+
+  const get = async () => {
+    // Downloading is the reader's choice of this voice.
+    if (await download(pack.id)) useSpeech.getState().setVoice(naturalUri(pack.id));
+  };
+
+  let body: ReactNode;
+  if (progress !== undefined) {
+    const percent = Math.round(progress * 100);
+    body = (
+      <>
+        <div className="flex items-center gap-2">
+          <span className="min-w-0 flex-1 text-[12.5px] text-muted">
+            Downloading the natural voice
+          </span>
+          <button
+            type="button"
+            className="bar-button h-6 px-1.5 text-[12px]"
+            onClick={() => cancel(pack.id)}
+          >
+            Cancel
+          </button>
+        </div>
+        <div
+          role="progressbar"
+          aria-label="Natural voice download"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+          className="mt-1.5 h-1 overflow-hidden rounded-full bg-hover"
+        >
+          <div
+            className="h-full rounded-full bg-accent transition-[width] duration-200"
+            style={{ width: `${percent}%` }}
+          />
+        </div>
+      </>
+    );
+  } else if (pack.installed) {
+    body = (
+      <div className="flex items-center gap-2">
+        <span className="min-w-0 flex-1 text-[12.5px] text-muted">
+          Natural voice on this device
+        </span>
+        <button
+          type="button"
+          className="bar-button h-6 px-1.5 text-[12px]"
+          onClick={() => void remove(pack.id)}
+        >
+          Remove
+        </button>
+      </div>
+    );
+  } else {
+    body = (
+      <div className="flex items-center gap-2">
+        <span className="min-w-0 flex-1 text-[12.5px] text-muted leading-[1.35]">
+          Natural voice ({size})
+        </span>
+        <button
+          type="button"
+          className="bar-button h-6 gap-1 px-1.5 font-medium text-[12px] text-ink"
+          onClick={() => void get()}
+        >
+          <Download size={13} strokeWidth={1.75} aria-hidden="true" />
+          Download
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <section aria-label="Natural voice" className="border-line border-t pt-2.5">
+      {body}
+      {problem === undefined || progress !== undefined ? null : (
+        <p role="alert" className="mt-1 text-[11.5px] text-faint leading-[1.35]">
+          {problem}
+        </p>
+      )}
+      {pack.installed || progress !== undefined ? null : (
+        <p className="mt-1 text-[11.5px] text-faint leading-[1.35]">
+          Downloaded once, then it reads without the internet.
+        </p>
+      )}
+    </section>
   );
 }

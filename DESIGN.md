@@ -540,6 +540,14 @@ send the text to a server are never used. The logic is in `apps/desktop/src/spee
   reader has scrolled by hand.
 - **Going on:** at the end of a chapter reading turns to the next as the continue link does.
   Going anywhere else, or to another translation, stops it.
+- **Natural voices:** where Sinai has a voice of its own for the language, the speed card ends
+  with a section under a hairline: "Natural voice (about 65 MB)" in muted with a Download
+  button, and one faint line saying it is downloaded once and then reads offline. Nothing is
+  fetched until Download is pressed. While it comes, a 4px bar in the accent on the hover tint
+  with Cancel; once there, "Natural voice on this device" with Remove, and the voice heads the
+  list as "Natural voice" (its name, "in Sinai", in faint). Downloading it chooses it; picking a
+  system voice afterwards is kept. Verses play through Web Audio with the next one made while
+  the current plays, so there is no gap between them (`audioVoice.ts`).
 
 ### Footnote card
 

@@ -1,6 +1,7 @@
 //! The desktop shell: opens the bundled modules and serves the one being read to the web view.
 
 mod sync;
+mod voices;
 
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, OnceLock};
@@ -564,6 +565,9 @@ pub fn run() {
             };
             app.manage(notes);
             app.manage(sync::Syncing::new(path));
+            app.manage(voices::Voices::new(
+                app.path().app_data_dir().ok().as_deref(),
+            ));
             warm_index(app.handle());
             Ok(())
         })
@@ -587,7 +591,12 @@ pub fn run() {
             commands::sync_key,
             commands::start_sync,
             commands::stop_sync,
-            commands::sync_now
+            commands::sync_now,
+            voices::commands::natural_voices,
+            voices::commands::download_voice,
+            voices::commands::cancel_voice_download,
+            voices::commands::remove_voice,
+            voices::commands::synthesize
         ])
         .run(tauri::generate_context!())
         .expect("error while running the app");
