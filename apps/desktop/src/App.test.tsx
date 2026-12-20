@@ -4,8 +4,9 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { useAppearance } from "./appearance";
+import { notesInitialState, useNotes } from "./notes";
 import { initialState, useReader } from "./store";
-import type { Book, Chapter, ModuleInfo, SearchResults } from "./types";
+import type { Book, Chapter, Colour, ModuleInfo, Note, NoteDraft, SearchResults } from "./types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
@@ -90,6 +91,66 @@ function beginning(offset: number, limit: number): SearchResults {
 
 const nothing: SearchResults = { total: 0, books: [], verses: [] };
 
+/** A notebook kept in memory, standing in for the one the app keeps in a file. */
+let notebook: { notes: Note[]; highlights: Map<string, Colour>; clock: number };
+
+function notebookCommand(
+  command: string,
+  args: Record<string, unknown>,
+): { value: unknown } | undefined {
+  switch (command) {
+    case "chapter_notes": {
+      const { book, chapter } = args as { book: string; chapter: number };
+      const notes = notebook.notes.filter(
+        (note) =>
+          note.passage?.book === book &&
+          note.passage.chapter <= chapter &&
+          note.passage.end_chapter >= chapter,
+      );
+      const highlights = [...notebook.highlights]
+        .filter(([key]) => key.startsWith(`${book} ${chapter}:`))
+        .map(([key, colour]) => ({ verse: Number(key.split(":")[1]), colour }));
+      return { value: { notes, highlights } };
+    }
+    case "list_notes":
+      return { value: [...notebook.notes].sort((a, b) => b.updated - a.updated) };
+    case "save_note": {
+      const { draft } = args as { draft: NoteDraft };
+      const now = ++notebook.clock;
+      const old = notebook.notes.find((note) => note.id === draft.id);
+      const note: Note = {
+        id: draft.id ?? `note-${now}`,
+        title: draft.title,
+        body: draft.body,
+        passage: draft.passage,
+        created: old?.created ?? now,
+        updated: now,
+      };
+      notebook.notes = [...notebook.notes.filter((other) => other.id !== note.id), note];
+      return { value: note };
+    }
+    case "delete_note":
+      notebook.notes = notebook.notes.filter((note) => note.id !== args.id);
+      return { value: null };
+    case "set_highlight": {
+      const { book, chapter, from, to, colour } = args as {
+        book: string;
+        chapter: number;
+        from: number;
+        to: number;
+        colour: Colour | null;
+      };
+      for (let verse = from; verse <= to; verse++) {
+        if (colour === null) notebook.highlights.delete(`${book} ${chapter}:${verse}`);
+        else notebook.highlights.set(`${book} ${chapter}:${verse}`, colour);
+      }
+      return { value: null };
+    }
+    default:
+      return undefined;
+  }
+}
+
 const mockedInvoke = vi.mocked(invoke);
 
 function serveModule() {
@@ -106,6 +167,8 @@ function serveModule() {
       const { query, offset, limit } = args as { query: string; offset: number; limit: number };
       return query.toLowerCase().includes("beginning") ? beginning(offset, limit) : nothing;
     }
+    const answer = notebookCommand(command, args as Record<string, unknown>);
+    if (answer !== undefined) return answer.value;
     throw `unknown command ${command}`;
   });
 }
@@ -118,6 +181,8 @@ describe("App", () => {
       .set({ theme: "system", look: "inset", layout: "verses", width: "medium" });
     localStorage.clear();
     useReader.setState(initialState);
+    useNotes.setState(notesInitialState);
+    notebook = { notes: [], highlights: new Map(), clock: 1000 };
   });
 
   it("opens on John 1 with the text, its marks and the book list", async () => {
@@ -242,6 +307,101 @@ describe("App", () => {
     expect(field).toHaveFocus();
     await user.type(field, "nowhere");
     expect(await screen.findByText("No verses have “nowhere”.")).toBeInTheDocument();
+  });
+
+  it("highlights the verses picked by their numbers, and takes the highlight away", async () => {
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("In");
+    const page = within(screen.getByRole("main"));
+
+    await user.click(page.getByRole("button", { name: "Select verse 1" }));
+    await user.keyboard("{Shift>}");
+    await user.click(page.getByRole("button", { name: "Select verse 2" }));
+    await user.keyboard("{/Shift}");
+    const bar = screen.getByRole("toolbar", { name: "Verses 1\u20132" });
+    await user.click(within(bar).getByRole("button", { name: "Highlight yellow" }));
+
+    expect(screen.queryByRole("toolbar")).not.toBeInTheDocument();
+    expect(page.getByText("In").closest(".verse")).toHaveAttribute("data-highlight", "yellow");
+    expect(page.getByText("The same").closest(".verse")).toHaveAttribute(
+      "data-highlight",
+      "yellow",
+    );
+    expect(mockedInvoke).toHaveBeenCalledWith("set_highlight", {
+      book: "JHN",
+      chapter: 1,
+      from: 1,
+      to: 2,
+      colour: "yellow",
+    });
+
+    await user.click(page.getByRole("button", { name: "Select verse 2" }));
+    const again = screen.getByRole("toolbar", { name: "Verses 2" });
+    expect(within(again).getByRole("button", { name: "Highlight yellow" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await user.click(within(again).getByRole("button", { name: "Remove highlight" }));
+    expect(page.getByText("The same").closest(".verse")).not.toHaveAttribute("data-highlight");
+    expect(page.getByText("In").closest(".verse")).toHaveAttribute("data-highlight", "yellow");
+  });
+
+  it("writes a note on a verse, marks the verse and lists the note", async () => {
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("In");
+    const page = within(screen.getByRole("main"));
+
+    await user.click(page.getByRole("button", { name: "Select verse 2" }));
+    await user.click(
+      within(screen.getByRole("toolbar", { name: "Verses 2" })).getByRole("button", {
+        name: "Note",
+      }),
+    );
+    const panel = within(screen.getByRole("complementary", { name: "Notes" }));
+    const field = panel.getByRole("textbox", { name: "Note" });
+    expect(field).toHaveFocus();
+    expect(panel.getByText("John 1:2")).toBeInTheDocument();
+    await user.type(field, "With God from the start.");
+    expect(await panel.findByText("Saved", {}, { timeout: 2000 })).toBeInTheDocument();
+    await user.click(panel.getByRole("button", { name: "Done" }));
+
+    expect(panel.getByRole("article", { name: "Note on John 1:2" })).toHaveTextContent(
+      "With God from the start.",
+    );
+    expect(await page.findByRole("button", { name: "Your note on verse 2" })).toBeInTheDocument();
+
+    await user.click(panel.getByRole("button", { name: "All notes" }));
+    expect(await panel.findByRole("article", { name: "Note on John 1:2" })).toBeInTheDocument();
+
+    // Removing it takes a second, deliberate press.
+    await user.click(panel.getByRole("button", { name: "Edit note" }));
+    await user.click(panel.getByRole("button", { name: "Delete" }));
+    await user.click(panel.getByRole("button", { name: "Delete this note?" }));
+    expect(panel.queryByRole("article", { name: "Note on John 1:2" })).not.toBeInTheDocument();
+    expect(page.queryByRole("button", { name: "Your note on verse 2" })).not.toBeInTheDocument();
+  });
+
+  it("keeps a study note whose references lead to their verses", async () => {
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("In");
+
+    await user.keyboard("{Control>}{Shift>}n{/Shift}{/Control}");
+    const panel = within(screen.getByRole("complementary", { name: "Notes" }));
+    await user.click(panel.getByRole("button", { name: "New study note" }));
+    await user.type(panel.getByRole("textbox", { name: "Title" }), "The Word");
+    await user.type(panel.getByRole("textbox", { name: "Note" }), "Compare jn 1:2 with Genesis.");
+    await user.click(panel.getByRole("button", { name: "Done" }));
+
+    const card = await panel.findByRole("article", { name: "The Word" });
+    await user.click(within(card).getByRole("button", { name: "jn 1:2" }));
+    const page = within(screen.getByRole("main"));
+    expect(page.getByText("The same").closest(".verse")).toHaveAttribute("data-focus");
   });
 
   it("opens where the reader stopped last time", async () => {

@@ -1,12 +1,20 @@
-import { ArrowRight, ChevronLeft, ChevronRight, PanelLeft } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ArrowRight, ChevronLeft, ChevronRight, NotebookPen, PanelLeft } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useAppearance } from "../appearance";
 import { bookName, neighbours } from "../navigation";
+import { useNotes } from "../notes";
 import { sectionOf } from "../sections";
+import { useVerseSelection, versesAsText } from "../selection";
 import { useReader } from "../store";
-import type { Book, Location, ModuleInfo } from "../types";
+import type { Book, Colour, Location, ModuleInfo } from "../types";
 import { AppearanceMenu } from "./AppearanceMenu";
-import { ChapterText } from "./ChapterText";
+import { ChapterText, type Markup } from "./ChapterText";
+import { SelectionBar } from "./SelectionBar";
+
+const NO_HIGHLIGHTS: Readonly<Record<number, Colour>> = {};
+
+/** `16`, or `16–18` for a range. */
+const verseLabel = (from: number, to: number) => (from === to ? `${from}` : `${from}\u2013${to}`);
 
 export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book[] }) {
   const reading = useReader((state) => state.reading);
@@ -19,6 +27,35 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
   const place = `${location.book} ${location.chapter}`;
   const { previous, next } = neighbours(books, location);
   const layout = useAppearance((state) => state.layout);
+  const chapterNotes = useNotes((state) => state.chapter);
+  const loadNotes = useNotes((state) => state.loadChapter);
+  const page = useRef<HTMLElement>(null);
+  const { selection, marked, pickVerse, clear, press, measure } = useVerseSelection(page, place);
+
+  // The reader's own notes and highlights for the chapter come with it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: loaded again only for a new place
+  useEffect(() => {
+    void loadNotes(location);
+  }, [place, loadNotes]);
+
+  const mine = chapterNotes?.place === place ? chapterNotes : null;
+  const highlights = mine?.highlights ?? NO_HIGHLIGHTS;
+  const markup = useMemo<Markup>(() => {
+    const noted = new Map<number, string>();
+    for (const note of mine?.notes ?? []) {
+      const passage = note.passage;
+      if (passage === null) continue;
+      const verse = passage.chapter === location.chapter ? passage.verse : 1;
+      if (!noted.has(verse)) noted.set(verse, note.id);
+    }
+    return {
+      highlights,
+      selected: marked !== null && !marked.byText ? marked : null,
+      noted,
+      onVerse: pickVerse,
+      onNote: (id) => useNotes.getState().show(id),
+    };
+  }, [mine, highlights, marked, pickVerse, location.chapter]);
 
   // A chapter arrives from the side it lies on: later ones from the right, earlier ones from
   // the left. Where the reader came from is kept until the place changes again.
@@ -82,7 +119,12 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
         className="scroller"
         onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 8)}
       >
-        <article className="page" data-from={arrival.from}>
+        <article
+          ref={page}
+          className="page"
+          data-from={arrival.from}
+          onPointerDown={(event) => press(event.target)}
+        >
           <h1 key={`title ${place}`} className="chapter-title chapter-enter">
             {name} <span className="chapter-number">{location.chapter}</span>
           </h1>
@@ -104,6 +146,7 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
                 verses={reading.chapter.verses}
                 layout={layout}
                 focus={focus !== null && `${focus.book} ${focus.chapter}` === place ? focus : null}
+                markup={markup}
               />
             </div>
           )}
@@ -113,8 +156,62 @@ export function Reader({ info, books }: { info: ModuleInfo; books: readonly Book
           )}
         </article>
       </div>
+      {selection === null || reading.status !== "ready" ? null : (
+        <SelectionBar
+          label={verseLabel(selection.from, selection.to)}
+          current={sharedColour(highlights, selection.from, selection.to)}
+          highlighted={anyHighlighted(highlights, selection.from, selection.to)}
+          measure={measure}
+          onHighlight={(colour) => {
+            void useNotes.getState().highlight(location, selection.from, selection.to, colour);
+            clear();
+          }}
+          onNote={() => {
+            void useNotes.getState().startNote({
+              book: location.book,
+              chapter: location.chapter,
+              verse: selection.from,
+              end_chapter: location.chapter,
+              end_verse: selection.to,
+            });
+            clear();
+          }}
+          onCopy={() => {
+            const reference = `${name} ${location.chapter}:${verseLabel(selection.from, selection.to)}`;
+            const text = versesAsText(
+              reading.chapter.verses,
+              selection.from,
+              selection.to,
+              reference,
+            );
+            void navigator.clipboard?.writeText(text);
+            clear();
+          }}
+        />
+      )}
     </main>
   );
+}
+
+/** The colour all of verses `from` to `to` are highlighted in, if they share one. */
+function sharedColour(
+  highlights: Readonly<Record<number, Colour>>,
+  from: number,
+  to: number,
+): Colour | null {
+  const first = highlights[from];
+  if (first === undefined) return null;
+  for (let verse = from + 1; verse <= to; verse++) {
+    if (highlights[verse] !== first) return null;
+  }
+  return first;
+}
+
+function anyHighlighted(highlights: Readonly<Record<number, Colour>>, from: number, to: number) {
+  for (let verse = from; verse <= to; verse++) {
+    if (highlights[verse] !== undefined) return true;
+  }
+  return false;
 }
 
 function TopBar({
@@ -199,9 +296,40 @@ function TopBar({
         >
           <ChevronRight size={17} strokeWidth={1.75} aria-hidden="true" />
         </button>
+        <NotesButton />
         <AppearanceMenu />
       </div>
     </header>
+  );
+}
+
+/** Shows or hides the notes beside the text, with a dot when this chapter has some. */
+function NotesButton() {
+  const open = useNotes((state) => state.panelOpen);
+  const setPanelOpen = useNotes((state) => state.setPanelOpen);
+  const place = useReader(
+    (state) => `${state.reading.location.book} ${state.reading.location.chapter}`,
+  );
+  const some = useNotes(
+    (state) => state.chapter?.place === place && state.chapter.notes.length > 0,
+  );
+  return (
+    <button
+      type="button"
+      className="icon-button relative"
+      aria-label={open ? "Hide notes" : "Show notes"}
+      aria-pressed={open}
+      title={open ? "Hide notes" : "Show notes"}
+      onClick={() => setPanelOpen(!open)}
+    >
+      <NotebookPen size={16} strokeWidth={1.75} aria-hidden="true" />
+      {some && !open ? (
+        <span
+          aria-hidden="true"
+          className="absolute top-[5px] right-[5px] size-[5px] rounded-full bg-accent"
+        />
+      ) : null}
+    </button>
   );
 }
 

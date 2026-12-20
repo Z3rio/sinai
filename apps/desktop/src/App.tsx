@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
+import { NotesPanel } from "./components/NotesPanel";
 import { Palette } from "./components/Palette";
 import { Reader } from "./components/Reader";
 import { commandKey } from "./components/Shortcut";
 import { Sidebar } from "./components/Sidebar";
+import { useNotes } from "./notes";
 import { sectionOf } from "./sections";
 import { useReader } from "./store";
 
@@ -11,6 +13,7 @@ export function App() {
   const start = useReader((state) => state.start);
   const sidebarOpen = useReader((state) => state.sidebarOpen);
   const sidebarView = useReader((state) => state.sidebarView);
+  const notesOpen = useNotes((state) => state.panelOpen);
   const book = useReader((state) => state.reading.location.book);
 
   useEffect(() => {
@@ -41,6 +44,10 @@ export function App() {
           event.preventDefault();
           setPaletteOpen(false);
           openSearch();
+        } else if (key === "n") {
+          event.preventDefault();
+          const notes = useNotes.getState();
+          notes.setPanelOpen(!notes.panelOpen);
         }
       } else if (key === "k") {
         event.preventDefault();
@@ -55,11 +62,17 @@ export function App() {
   }, []);
 
   return (
-    <div className="shell" data-sidebar={sidebarOpen ? "open" : "closed"} data-view={sidebarView}>
+    <div
+      className="shell"
+      data-sidebar={sidebarOpen ? "open" : "closed"}
+      data-view={sidebarView}
+      data-notes={notesOpen ? "open" : "closed"}
+    >
       {library.status === "ready" ? (
         <>
           <Sidebar books={library.books} />
           <Reader info={library.info} books={library.books} />
+          <NotesPanel books={library.books} />
           <Palette books={library.books} />
         </>
       ) : (

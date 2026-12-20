@@ -36,8 +36,8 @@ file format for texts. Runs on every desktop system, with phone and web planned.
 ## Operating Context
 
 - Daily reading and study at a desk, in a resizable desktop window.
-- Navigation by sidebar now; a command bar (`jn 3 16`) and full-text search are the next
-  milestone.
+- Navigation by sidebar, a command bar (`jn 3:16`) and full-text search. The reader highlights
+  verses and writes notes beside the text; sync between devices and an iPhone app come next.
 - Three working states are planned: Workspace (sidebar, reading column, side peek), Focus
   (sidebar hidden), Study (translations side by side with an inspector).
 
@@ -50,7 +50,8 @@ file format for texts. Runs on every desktop system, with phone and web planned.
 - Light and dark appearance, following the system.
 - The interface language is English and will be translatable; Bible texts come in many
   languages (Swedish 1917 is next), so type must hold up beyond English.
-- Undecided: the app's name and logo, automatic updates, a public sync service.
+- Sync runs on a small hosted service and is end-to-end encrypted: the service only ever holds
+  data it cannot read. Undecided: the logo, automatic updates.
 
 ## Brand Commitments
 

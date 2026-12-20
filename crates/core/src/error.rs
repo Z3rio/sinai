@@ -21,6 +21,22 @@ pub enum Error {
     #[error("{} is not a module file", .0.display())]
     NotAModule(PathBuf),
 
+    /// The file exists but is not a notebook of notes and highlights.
+    #[error("the file is not a notebook")]
+    NotANotebook,
+
+    /// The notebook was written by a newer or older, incompatible version of its format.
+    #[error("the notebook uses format version {0}, which this build cannot read")]
+    UnsupportedNotebook(i32),
+
+    /// There is no note with this id, or it was removed.
+    #[error("there is no note {0}")]
+    NoteNotFound(String),
+
+    /// The system gave no random numbers to make an id with.
+    #[error("no random numbers were available: {0}")]
+    Random(String),
+
     /// The module was written by a newer or older, incompatible version of the format.
     #[error("module uses format version {found}, but this build reads version {supported}")]
     UnsupportedFormat {

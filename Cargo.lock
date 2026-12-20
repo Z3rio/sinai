@@ -161,6 +161,7 @@ dependencies = [
 name = "bible-core"
 version = "0.1.0"
 dependencies = [
+ "getrandom 0.3.4",
  "rusqlite",
  "serde",
  "serde_json",
@@ -173,6 +174,7 @@ name = "bible-desktop"
 version = "0.1.0"
 dependencies = [
  "bible-core",
+ "serde",
  "tauri",
  "tauri-build",
 ]

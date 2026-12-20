@@ -1,0 +1,135 @@
+import { Copy, Eraser, NotebookPen } from "lucide-react";
+import { useLayoutEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import type { Colour } from "../types";
+
+/** The highlight colours, in the order they are offered. */
+export const COLOURS: { colour: Colour; label: string }[] = [
+  { colour: "yellow", label: "Yellow" },
+  { colour: "green", label: "Green" },
+  { colour: "blue", label: "Blue" },
+  { colour: "pink", label: "Pink" },
+  { colour: "purple", label: "Purple" },
+];
+
+const BAR_GAP = 10;
+const EDGE = 12;
+/** Below this, the bar would run under the top bar, so it goes below the selection instead. */
+const TOP_ROOM = 104;
+
+interface Position {
+  left: number;
+  top: number;
+  below: boolean;
+}
+
+/**
+ * The small bar over selected verses: colour them, write a note on them, or copy them.
+ *
+ * `measure` says where the selection is on screen now. The bar follows it as the text scrolls,
+ * and steps aside while it is out of view.
+ */
+export function SelectionBar({
+  label,
+  current,
+  highlighted,
+  measure,
+  onHighlight,
+  onNote,
+  onCopy,
+}: {
+  /** The verses selected, as a reference: `16–18`. */
+  label: string;
+  /** The colour every selected verse already has, if they share one. */
+  current: Colour | null;
+  /** Some selected verse is highlighted, so the highlight can be taken away. */
+  highlighted: boolean;
+  measure: () => DOMRect | null;
+  onHighlight: (colour: Colour | null) => void;
+  onNote: () => void;
+  onCopy: () => void;
+}) {
+  const [position, setPosition] = useState<Position | null>(null);
+
+  useLayoutEffect(() => {
+    const place = () => {
+      const box = measure();
+      if (box === null || box.bottom < 0 || box.top > window.innerHeight) {
+        setPosition(null);
+        return;
+      }
+      const below = box.top < TOP_ROOM;
+      setPosition({
+        left: Math.max(EDGE, Math.min(box.left + box.width / 2, window.innerWidth - EDGE)),
+        top: below ? box.bottom + BAR_GAP : box.top - BAR_GAP,
+        below,
+      });
+    };
+    place();
+    window.addEventListener("scroll", place, true);
+    window.addEventListener("resize", place);
+    return () => {
+      window.removeEventListener("scroll", place, true);
+      window.removeEventListener("resize", place);
+    };
+  }, [measure]);
+
+  if (position === null) return null;
+
+  return createPortal(
+    <div
+      role="toolbar"
+      aria-label={`Verses ${label}`}
+      className="selection-bar pop"
+      style={{
+        left: position.left,
+        top: position.top,
+        translate: position.below ? "-50% 0" : "-50% -100%",
+      }}
+      // Pressing the bar must not clear the text selection it acts on.
+      onPointerDown={(event) => event.preventDefault()}
+    >
+      <span className="px-1.5 font-semibold text-[11.5px] text-faint tabular-nums">{label}</span>
+      <span className="flex items-center gap-1 px-0.5">
+        {COLOURS.map(({ colour, label: name }) => (
+          <button
+            key={colour}
+            type="button"
+            className="swatch"
+            data-colour={colour}
+            aria-label={`Highlight ${name.toLowerCase()}`}
+            aria-pressed={current === colour}
+            title={name}
+            onClick={() => onHighlight(colour)}
+          />
+        ))}
+        {highlighted ? (
+          <button
+            type="button"
+            className="bar-button size-7 justify-center"
+            aria-label="Remove highlight"
+            title="Remove highlight"
+            onClick={() => onHighlight(null)}
+          >
+            <Eraser size={15} strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        ) : null}
+      </span>
+      <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-line" />
+      <button type="button" className="bar-button gap-1.5 px-2" onClick={onNote}>
+        <NotebookPen size={15} strokeWidth={1.75} aria-hidden="true" />
+        Note
+      </button>
+      <button
+        type="button"
+        className="bar-button size-7 justify-center"
+        aria-label="Copy verses"
+        title="Copy verses"
+        onClick={onCopy}
+      >
+        <Copy size={15} strokeWidth={1.75} aria-hidden="true" />
+      </button>
+    </div>,
+    document.body,
+  );
+}

@@ -370,6 +370,28 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   that was opened keeps the soft accent fill. Before anything is typed, the panel lists what a
   search can say.
 
+### Notes and highlights
+
+- **Highlights:** five colours (yellow, green, blue, pink, purple), tokens `--hl-*`: pale and
+  nearly opaque in light, thin glazes in dark so the text stays light. Verse by verse they are a
+  rounded panel behind the verse; neighbouring highlighted verses join into one. In paragraphs
+  they sit behind the words like a highlighter pen, square-cornered so the mark runs unbroken.
+- **Picking verses:** a verse number is a button (pointer only, out of the tab order). Picked
+  verses wait in an 11% wash of the section's colour and their numbers take the accent.
+- **Selection bar:** a 40px raised pill above the selection (below it near the top bar): the
+  verse numbers in faint tabular figures, five 20px swatches (the current colour gets a ring),
+  an eraser when something is highlighted, a hairline, then Note and Copy. It follows the text
+  as it scrolls and keeps the text selection when pressed.
+- **Note marker:** a 13px sticky-note icon in the accent after the verse a note starts at, at
+  75% opacity, opening the note in the panel.
+- **Notes panel:** 340px on the ground to the right of the page, the mirror of the sidebar; the
+  inset page gives up its right margin, the edge page gains a right hairline. A 44px head holds
+  a segmented This chapter / All notes control, New study note and Close. Cards are flat until
+  hovered: the passage in the accent (11.5px semibold, tabular), the time it was last changed,
+  and the text in Literata 14.5px. The card being written is raised on the pane with a
+  `--line-strong` hairline, a growing text field, the save state, Delete (asks once more) and
+  Done. A note opened from its marker flashes the soft accent.
+
 ### Footnote card
 
 A 300px raised card in the serif, edged in `--line-strong` with the pop shadow, placed above or

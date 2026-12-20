@@ -1,17 +1,18 @@
+import { StickyNote } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import type { TextLayout } from "../appearance";
 import { type Block, type Inline, layoutChapter, layoutVerses, type VerseBlock } from "../layout";
 import { MARK_CLASS } from "../marks";
 import { smallCapitals } from "../text";
-import type { Verse } from "../types";
+import type { Colour, Verse } from "../types";
 
-const NOTE_LABELS = "abcdefghijklmnopqrstuvwxyz";
+const FOOTNOTE_LABELS = "abcdefghijklmnopqrstuvwxyz";
 const CARD_WIDTH = 300;
 const EDGE = 12;
 
 /** A footnote being shown, with where its marker sits in the window. */
-interface ShownNote {
+interface ShownFootnote {
   id: number;
   text: string;
   left: number;
@@ -21,30 +22,72 @@ interface ShownNote {
   pinned: boolean;
 }
 
-/** The verses brought into view by a jump, first and last. */
+/** A run of verses in the chapter, first and last. */
 export interface VerseRange {
   from: number;
   to: number;
 }
 
-interface Notes {
+/** What the reader has put on the text: highlights, a selection and notes. */
+export interface Markup {
+  highlights: Readonly<Record<number, Colour>>;
+  /** Verses selected by their numbers, waiting for something to be done with them. */
+  selected: VerseRange | null;
+  /** The verse each note starts at in this chapter, with the note's id. */
+  noted: ReadonlyMap<number, string>;
+  /** A verse number was clicked; with Shift held the selection runs on to it. */
+  onVerse: (verse: number, extend: boolean) => void;
+  onNote: (id: string) => void;
+}
+
+const NO_MARKUP: Markup = {
+  highlights: {},
+  selected: null,
+  noted: new Map(),
+  onVerse: () => {},
+  onNote: () => {},
+};
+
+/** Everything the parts of a chapter need to know to draw themselves. */
+interface Context {
   /** Each footnote's place in reading order through the chapter: 0 is marked a, 1 is b… */
   order: ReadonlyMap<Inline, number>;
-  /** Whether a piece of text belongs to a verse that was jumped to. */
-  focused: (inline: Inline) => boolean;
-  shown: ShownNote | null;
+  verseOf: ReadonlyMap<Inline | VerseBlock, number>;
+  /** The last piece of each verse's text, after which a note marker goes. */
+  lastOf: ReadonlyMap<number, Inline>;
+  focus: VerseRange | null;
+  markup: Markup;
+  /** Laid out in paragraphs, where each piece of text carries its verse's marks itself. */
+  paragraphs: boolean;
+  shown: ShownFootnote | null;
   show: (id: number, text: string, marker: HTMLElement, pinned: boolean) => void;
   hide: (id: number, evenIfPinned: boolean) => void;
+}
+
+const inRange = (range: VerseRange | null, verse: number | undefined) =>
+  range !== null && verse !== undefined && verse >= range.from && verse <= range.to;
+
+/** The data attributes that mark a verse, or a piece of one, for the stylesheet. */
+function verseAttributes(context: Context, verse: number | undefined) {
+  const colour = verse === undefined ? undefined : context.markup.highlights[verse];
+  return {
+    "data-v": verse,
+    "data-focus": inRange(context.focus, verse) ? "" : undefined,
+    "data-selected": inRange(context.markup.selected, verse) ? "" : undefined,
+    "data-highlight": colour,
+  };
 }
 
 export function ChapterText({
   verses,
   layout = "paragraphs",
   focus = null,
+  markup = NO_MARKUP,
 }: {
   verses: readonly Verse[];
   layout?: TextLayout;
   focus?: VerseRange | null;
+  markup?: Markup;
 }) {
   const page = useMemo(
     () =>
@@ -53,7 +96,7 @@ export function ChapterText({
         : ({ layout, blocks: layoutChapter(verses) } as const),
     [verses, layout],
   );
-  const [shown, setShown] = useState<ShownNote | null>(null);
+  const [shown, setShown] = useState<ShownFootnote | null>(null);
   const showing = shown !== null;
 
   // The card is placed against the window, so it must not outlive a scroll of the text.
@@ -80,28 +123,38 @@ export function ChapterText({
 
   // Which verse each piece of running text belongs to. A paragraph can start in the middle of
   // a verse, so the count carries on from block to block.
-  const verseOf = useMemo(() => {
-    const found = new Map<Inline | VerseBlock, number>();
+  const { verseOf, lastOf } = useMemo(() => {
+    const verseOf = new Map<Inline | VerseBlock, number>();
+    const lastOf = new Map<number, Inline>();
     let current = 0;
     for (const block of page.blocks) {
       if (block.kind === "verse") {
         current = block.number ?? current;
-        found.set(block, current);
+        verseOf.set(block, current);
+        for (const line of block.lines) {
+          for (const inline of line.content) {
+            verseOf.set(inline, current);
+            lastOf.set(current, inline);
+          }
+        }
       } else if ("content" in block) {
         for (const inline of block.content) {
           if (inline.kind === "verse") current = inline.number;
-          found.set(inline, current);
+          verseOf.set(inline, current);
+          lastOf.set(current, inline);
         }
       }
     }
-    return found;
+    return { verseOf, lastOf };
   }, [page]);
-  const within = (number: number | undefined) =>
-    focus !== null && number !== undefined && number >= focus.from && number <= focus.to;
 
-  const notes: Notes = {
+  const context: Context = {
     order,
-    focused: (inline) => within(verseOf.get(inline)),
+    verseOf,
+    lastOf,
+    focus,
+    markup,
+    paragraphs: page.layout === "paragraphs",
     shown,
     show(id, text, marker, pinned) {
       const box = marker.getBoundingClientRect();
@@ -125,18 +178,13 @@ export function ChapterText({
     <div className="scripture" data-layout={page.layout}>
       {page.layout === "verses"
         ? page.blocks.map((block, index) => (
-            <VerseView
-              // A chapter's blocks never change in place, so their position is a stable identity.
-              // biome-ignore lint/suspicious/noArrayIndexKey: see above
-              key={index}
-              block={block}
-              notes={notes}
-              focused={within(verseOf.get(block))}
-            />
+            // A chapter's blocks never change in place, so their position is a stable identity.
+            // biome-ignore lint/suspicious/noArrayIndexKey: see above
+            <VerseView key={index} block={block} context={context} />
           ))
         : page.blocks.map((block, index) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: as above
-            <BlockView key={index} block={block} notes={notes} />
+            <BlockView key={index} block={block} context={context} />
           ))}
       {shown === null
         ? null
@@ -167,25 +215,30 @@ function Heading({ level, text }: { level: "section" | "title"; text: string }) 
 }
 
 /** A verse on a line of its own, with its number standing in the margin beside it. */
-function VerseView({
-  block,
-  notes,
-  focused,
-}: {
-  block: VerseBlock;
-  notes: Notes;
-  focused: boolean;
-}) {
+function VerseView({ block, context }: { block: VerseBlock; context: Context }) {
   if (block.kind === "heading") return <Heading level={block.level} text={block.text} />;
+  const verse = context.verseOf.get(block);
+  const { number } = block;
   return (
     <div
       className="verse"
       data-opens={block.opens ? "" : undefined}
-      data-focus={focused ? "" : undefined}
+      {...verseAttributes(context, verse)}
     >
-      <span className="verse-label" data-verse={block.number ?? undefined}>
-        {block.number}
-      </span>
+      {number === null ? (
+        <span className="verse-label" />
+      ) : (
+        <button
+          type="button"
+          tabIndex={-1}
+          className="verse-label"
+          data-verse={number}
+          aria-label={`Select verse ${number}`}
+          onClick={(event) => context.markup.onVerse(number, event.shiftKey)}
+        >
+          {number}
+        </button>
+      )}
       <div>
         {block.lines.map((line, index) => (
           <p
@@ -194,7 +247,7 @@ function VerseView({
             className={line.level > 0 ? "scripture-line" : "verse-prose"}
             data-level={line.level > 0 ? Math.min(line.level, 4) : undefined}
           >
-            {line.content.map((inline, at) => renderInline(inline, at, notes))}
+            {line.content.map((inline, at) => renderInline(inline, at, context))}
           </p>
         ))}
       </div>
@@ -202,7 +255,7 @@ function VerseView({
   );
 }
 
-function BlockView({ block, notes }: { block: Block; notes: Notes }) {
+function BlockView({ block, context }: { block: Block; context: Context }) {
   switch (block.kind) {
     case "heading":
       return <Heading level={block.level} text={block.text} />;
@@ -211,70 +264,100 @@ function BlockView({ block, notes }: { block: Block; notes: Notes }) {
     case "paragraph":
       return (
         <p className="scripture-paragraph">
-          {block.content.map((inline, index) => renderInline(inline, index, notes))}
+          {block.content.map((inline, index) => renderInline(inline, index, context))}
         </p>
       );
     case "line":
       return (
         <p className="scripture-line" data-level={Math.min(block.level, 4)}>
-          {block.content.map((inline, index) => renderInline(inline, index, notes))}
+          {block.content.map((inline, index) => renderInline(inline, index, context))}
         </p>
       );
   }
 }
 
-function renderInline(inline: Inline, index: number, notes: Notes): ReactNode {
+/** The mark after a verse that has a note of the reader's: it opens the note. */
+function NoteMarker({ verse, context }: { verse: number; context: Context }) {
+  const id = context.markup.noted.get(verse);
+  if (id === undefined || context.lastOf.get(verse) === undefined) return null;
+  return (
+    <button
+      type="button"
+      className="note-marker"
+      aria-label={`Your note on verse ${verse}`}
+      onClick={() => context.markup.onNote(id)}
+    >
+      <StickyNote size={13} strokeWidth={2} aria-hidden="true" />
+    </button>
+  );
+}
+
+function renderInline(inline: Inline, index: number, context: Context): ReactNode {
   const key = `${inline.kind}-${index}`;
+  const verse = context.verseOf.get(inline);
+  // In paragraphs each piece carries its verse's marks; verse by verse the verse carries them.
+  const marks = context.paragraphs ? verseAttributes(context, verse) : {};
+  const marker =
+    verse !== undefined && context.lastOf.get(verse) === inline ? (
+      <NoteMarker key={`${key}-marker`} verse={verse} context={context} />
+    ) : null;
+
   switch (inline.kind) {
     case "verse":
       return (
-        <span key={key}>
+        <span key={key} data-v={inline.number}>
           {index > 0 ? " " : null}
-          <sup
-            className="verse-number"
-            data-verse={inline.number}
-            data-focus={notes.focused(inline) ? "" : undefined}
-          >
-            {inline.number}
+          <sup className="verse-number" data-verse={inline.number} {...marks}>
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-label={`Select verse ${inline.number}`}
+              onClick={(event) => context.markup.onVerse(inline.number, event.shiftKey)}
+            >
+              {inline.number}
+            </button>
           </sup>
         </span>
       );
     case "note": {
-      const id = notes.order.get(inline) ?? 0;
-      const open = notes.shown?.id === id;
-      return (
+      const id = context.order.get(inline) ?? 0;
+      const open = context.shown?.id === id;
+      return [
         <button
           key={key}
           type="button"
           className="footnote"
+          data-v={verse}
           aria-label={`Note: ${inline.text}`}
           aria-expanded={open}
-          onPointerEnter={(event) => notes.show(id, inline.text, event.currentTarget, false)}
-          onPointerLeave={() => notes.hide(id, false)}
-          onFocus={(event) => notes.show(id, inline.text, event.currentTarget, false)}
-          onBlur={() => notes.hide(id, true)}
+          onPointerEnter={(event) => context.show(id, inline.text, event.currentTarget, false)}
+          onPointerLeave={() => context.hide(id, false)}
+          onFocus={(event) => context.show(id, inline.text, event.currentTarget, false)}
+          onBlur={() => context.hide(id, true)}
           onClick={(event) =>
-            open && notes.shown?.pinned
-              ? notes.hide(id, true)
-              : notes.show(id, inline.text, event.currentTarget, true)
+            open && context.shown?.pinned
+              ? context.hide(id, true)
+              : context.show(id, inline.text, event.currentTarget, true)
           }
         >
-          {NOTE_LABELS[id % NOTE_LABELS.length]}
-        </button>
-      );
+          {FOOTNOTE_LABELS[id % FOOTNOTE_LABELS.length]}
+        </button>,
+        marker,
+      ];
     }
     case "text": {
       const className = inline.marks.map((mark) => MARK_CLASS[mark]).join(" ");
-      return (
+      return [
         <span
           key={key}
           className={className === "" ? undefined : className}
           data-strong={inline.strong.length > 0 ? inline.strong.join(" ") : undefined}
-          data-focus={notes.focused(inline) ? "" : undefined}
+          {...marks}
         >
           {inline.marks.includes("divine_name") ? smallCapitals(inline.text) : inline.text}
-        </span>
-      );
+        </span>,
+        marker,
+      ];
     }
   }
 }

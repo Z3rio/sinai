@@ -39,6 +39,7 @@ starts the app.
 | `Ctrl K` (`⌘ K` on a Mac) | Go to a place (`jn 3`, `jn 3:16`, `jn 3:16-18`) or search words |
 | `Ctrl Shift F`            | Search the text                                                 |
 | `Ctrl B` (`⌘ B`)          | Hide or show the list of books                                  |
+| `Ctrl Shift N`            | Hide or show your notes                                         |
 | `Alt ←` and `Alt →`       | Previous and next chapter                                       |
 
 The app opens where you stopped reading. A number alone (`12`, `3:16`) is a place in the book
@@ -56,6 +57,16 @@ Search runs as you type and lists the verses found book by book, in the order of
 | `"living water"` | The words next to each other, in that order |
 
 Headings and footnotes are not searched. Accents count: `får` is not `far`.
+
+### Notes and highlights
+
+Click a verse number to pick that verse, Shift-click another to take in a range, or select
+some text. A small bar offers five highlight colours, a note, and copying the verses. Notes sit
+beside the text: the notes of the chapter you are reading, or all of them, newest first, with a
+filter. A study note stands on its own with a title; references in it such as `jn 3:16` become
+links. Everything saves as you type.
+
+Your notes live in `notes.sqlite` in the app's data folder, apart from the Bible modules.
 
 The sliders button at the top right sets how the text is laid out (verse by verse or in
 paragraphs), how wide it may run, the theme and the window style.
@@ -81,13 +92,14 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
 2. **Design pass** (done): a look of its own, verse-by-verse and paragraph layouts, and a
    quick way to jump to a book and chapter.
 3. **Desktop reader** (done): jumping to an exact verse (`jn 3:16`), full-text search.
-4. **Highlights, verse notes, parallel translations.**
-5. **Module catalogue and importers**, including an importer for e-Sword Bibles, and the Swedish
-   1917 translation.
-6. **Study panel**: cross-references, Strong's numbers with a lexicon, a commentary pane,
-   Markdown study notes.
-7. **iPhone**, then **sync** between your devices (end-to-end encrypted, self-hostable), then
-   **Android**, then **web**.
+4. **Notes** (done): highlights in five colours, notes on a verse or a range, study notes of
+   their own, and a list of every note.
+5. **Sync** between your devices, end-to-end encrypted, on a small hosted service.
+6. **iPhone**, built from the same code with Tauri.
+7. **Parallel translations**, a **module catalogue and importers** (including e-Sword Bibles),
+   and the Swedish 1917 translation.
+8. **Study panel**: cross-references, Strong's numbers with a lexicon, a commentary pane.
+9. **Android**, then **web**.
 
 ### Ideas parked for later
 
@@ -100,8 +112,7 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
   the texts you have installed. Optional.
 - **iPhone widgets** with a verse of the day.
 
-Not decided yet: the name, automatic updates, code signing on Windows, whether there will be a
-public sync service.
+Not decided yet: automatic updates, code signing on Windows.
 
 ## The bundled text
 

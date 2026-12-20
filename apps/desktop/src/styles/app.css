@@ -49,6 +49,16 @@
   --shadow-pane: 0 1px 2px var(--shadow-pane-tone), 0 18px 44px -22px var(--shadow-pane-tone);
   --shadow-chip: 0 1px 2px oklch(0 0 0 / 0.18);
   --scrim: oklch(0.15 0.02 var(--accent-h) / 0.45);
+
+  /*
+   * Highlighter colours. In light they are pale and nearly opaque, like ink on paper; in dark
+   * they are thin glazes, so light text stays readable on them.
+   */
+  --hl-yellow: light-dark(oklch(0.93 0.11 96 / 0.8), oklch(0.78 0.14 92 / 0.2));
+  --hl-green: light-dark(oklch(0.92 0.08 150 / 0.8), oklch(0.74 0.13 150 / 0.19));
+  --hl-blue: light-dark(oklch(0.91 0.06 240 / 0.85), oklch(0.72 0.11 245 / 0.22));
+  --hl-pink: light-dark(oklch(0.91 0.065 355 / 0.85), oklch(0.74 0.12 355 / 0.2));
+  --hl-purple: light-dark(oklch(0.9 0.065 300 / 0.85), oklch(0.72 0.12 300 / 0.22));
   --shadow-pop:
     0 1px 1px oklch(0 0 0 / 0.06), 0 8px 24px -6px oklch(0 0 0 / 0.22),
     0 24px 60px -20px oklch(0 0 0 / 0.3);
@@ -187,6 +197,253 @@
   }
 }
 
+/* ---------- Notes ---------- */
+
+.shell {
+  --notes-width: 340px;
+}
+
+/* The notes sit beside the page as the books do on the other side, and slide out the same way. */
+.notes-panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: var(--notes-width);
+  transition:
+    margin-right var(--slide) var(--ease-out),
+    opacity 240ms var(--ease-out),
+    visibility 0s;
+}
+
+.shell[data-notes="closed"] .notes-panel {
+  margin-right: calc(-1 * var(--notes-width));
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    margin-right var(--slide) var(--ease-out),
+    opacity 240ms var(--ease-out),
+    visibility 0s var(--slide);
+}
+
+.notes-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 8px 0 12px;
+}
+
+:root[data-look="inset"] .notes-head {
+  margin-top: 9px;
+}
+
+.notes-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  padding: 4px 8px 24px;
+  overflow-y: auto;
+  mask-image: linear-gradient(to bottom, transparent, black 10px);
+}
+
+.note {
+  flex: none;
+  padding: 9px 12px 11px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  transition: background-color 120ms;
+}
+
+.note:hover {
+  background: var(--hover);
+}
+
+.note-editing,
+.note-editing:hover {
+  background: var(--pane);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-chip);
+}
+
+/* A note opened from its mark in the text lights up where it sits in the list. */
+.note[data-spotlight] {
+  animation: note-spotlight 1.8s var(--ease-out);
+}
+
+@keyframes note-spotlight {
+  from {
+    background: var(--accent-soft);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+.note-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-feature-settings: "tnum";
+  color: var(--accent);
+  border-radius: 4px;
+}
+
+button.note-place:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.note-title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.note-edit {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: var(--faint);
+  border-radius: 6px;
+  opacity: 0;
+  transition:
+    opacity 120ms,
+    color 120ms;
+}
+
+:where(.note:hover) .note-edit,
+.note-edit:focus-visible {
+  opacity: 1;
+}
+
+.note-edit:hover {
+  color: var(--ink);
+}
+
+/* A note is the reader's own writing next to scripture: the same serif, a size smaller. */
+.note-body,
+.note-input {
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--scripture-ink);
+  overflow-wrap: anywhere;
+}
+
+.note-body {
+  margin-top: 3px;
+  white-space: pre-wrap;
+  cursor: text;
+}
+
+.note-input {
+  display: block;
+  width: 100%;
+  min-height: 4.6em;
+  margin-top: 4px;
+  resize: none;
+  field-sizing: content;
+  background: transparent;
+  outline: none;
+}
+
+.note-input::placeholder {
+  color: var(--faint);
+}
+
+.note-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--accent) 40%, transparent);
+  text-underline-offset: 2px;
+}
+
+.note-link:hover {
+  text-decoration-color: currentcolor;
+}
+
+/* ---------- The bar over selected verses ---------- */
+
+.selection-bar {
+  position: fixed;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 0 5px;
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  box-shadow: var(--shadow-pop);
+}
+
+.bar-button {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  color: var(--muted);
+  border-radius: 7px;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+
+.bar-button:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+.swatch {
+  width: 20px;
+  height: 20px;
+  background: var(--swatch);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ink) 14%, transparent);
+  transition: transform 140ms var(--ease-out);
+}
+
+.swatch:hover {
+  transform: scale(1.14);
+}
+
+.swatch[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--raised),
+    0 0 0 3.5px var(--swatch);
+}
+
+.swatch[data-colour="yellow"] {
+  --swatch: oklch(0.87 0.16 95);
+}
+
+.swatch[data-colour="green"] {
+  --swatch: oklch(0.8 0.15 150);
+}
+
+.swatch[data-colour="blue"] {
+  --swatch: oklch(0.74 0.12 245);
+}
+
+.swatch[data-colour="pink"] {
+  --swatch: oklch(0.78 0.13 355);
+}
+
+.swatch[data-colour="purple"] {
+  --swatch: oklch(0.7 0.13 300);
+}
+
 /* ---------- Search ---------- */
 
 /* The field's own clear button would sit beside the panel's close button. */
@@ -312,6 +569,15 @@
 
 :root[data-look="inset"] .shell[data-sidebar="closed"] .pane {
   margin-left: 8px;
+}
+
+/* The page gives up its right-hand margin to the notes, as it does its left to the books. */
+:root[data-look="inset"] .shell[data-notes="open"] .pane {
+  margin-right: 0;
+}
+
+:root[data-look="edge"] .shell[data-notes="open"] .pane {
+  border-right: 1px solid var(--line);
 }
 
 /* The edge look marks the top of the page with a hairline of the section's colour. */
@@ -528,7 +794,8 @@
   .chapter-enter-late,
   .reveal,
   .pop,
-  .scrim {
+  .scrim,
+  .note[data-spotlight] {
     animation: none;
   }
 

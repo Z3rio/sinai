@@ -195,13 +195,29 @@
   margin: 0;
 }
 
+/* A verse number picks its verse. */
+.verse-label,
+.verse-number button {
+  cursor: pointer;
+  transition: color 120ms;
+}
+
+.verse-label:hover,
+.verse-number button:hover,
+.verse[data-selected] .verse-label,
+.verse-number[data-selected] {
+  color: var(--accent);
+}
+
 /* ---------- A verse jumped to ---------- */
 
 /*
  * It lights up in the section's colour and slowly lets go, so the eye finds it on arrival
  * without the page staying marked. Its number keeps the colour, to show where the jump went.
  */
-.verse[data-focus] {
+.verse[data-focus],
+.verse[data-selected],
+.verse[data-highlight] {
   position: relative;
   isolation: isolate;
 }
@@ -233,6 +249,7 @@
   top: -1em;
 }
 
+/* Drawn as an inner shadow, so it lies over a highlight instead of replacing it. */
 .scripture [data-focus]:not(.verse) {
   border-radius: 3px;
   box-decoration-break: clone;
@@ -259,15 +276,122 @@
 
 @keyframes verse-focus-text {
   0% {
-    background-color: transparent;
+    box-shadow: inset 0 0 0 100em transparent;
   }
   10%,
   55% {
-    background-color: var(--accent-soft);
+    box-shadow: inset 0 0 0 100em var(--accent-soft);
   }
   100% {
-    background-color: transparent;
+    box-shadow: inset 0 0 0 100em transparent;
   }
+}
+
+/* ---------- The reader's marks ---------- */
+
+[data-highlight="yellow"] {
+  --highlight: var(--hl-yellow);
+}
+
+[data-highlight="green"] {
+  --highlight: var(--hl-green);
+}
+
+[data-highlight="blue"] {
+  --highlight: var(--hl-blue);
+}
+
+[data-highlight="pink"] {
+  --highlight: var(--hl-pink);
+}
+
+[data-highlight="purple"] {
+  --highlight: var(--hl-purple);
+}
+
+/* Verse by verse, a highlight is a soft panel behind the verse, under any other mark. */
+.verse[data-highlight]::after {
+  content: "";
+  position: absolute;
+  inset: -0.3em -0.75em -0.3em -0.2em;
+  z-index: -2;
+  background: var(--highlight);
+  border-radius: 8px;
+}
+
+.verse[data-highlight]:has(+ .verse[data-highlight])::after {
+  bottom: -0.3em;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.verse[data-highlight] + .verse[data-highlight]::after {
+  top: -0.2em;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.verse[data-highlight] + .verse[data-highlight][data-opens]::after {
+  top: -1em;
+}
+
+/* Verses picked by their numbers wait in a faint wash of the section's colour. */
+.verse[data-selected]::before {
+  content: "";
+  position: absolute;
+  inset: -0.3em -0.75em -0.3em -0.2em;
+  z-index: -1;
+  background: color-mix(in oklch, var(--accent) 11%, transparent);
+  border-radius: 8px;
+}
+
+.verse[data-selected]:has(+ .verse[data-selected])::before {
+  bottom: -0.3em;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.verse[data-selected] + .verse[data-selected]::before {
+  top: -0.2em;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.verse[data-selected] + .verse[data-selected][data-opens]::before {
+  top: -1em;
+}
+
+/*
+ * In paragraphs, the marks lie behind the words themselves, like a highlighter pen. A verse is
+ * many pieces of text side by side, so the corners stay square and the mark runs unbroken.
+ */
+.scripture[data-layout="paragraphs"] [data-highlight] {
+  background-color: var(--highlight);
+}
+
+.scripture[data-layout="paragraphs"] [data-selected] {
+  background-color: color-mix(in oklch, var(--accent) 14%, transparent);
+}
+
+/* The mark after a verse with a note of the reader's. */
+.note-marker {
+  display: inline-grid;
+  place-items: center;
+  width: 1.35em;
+  height: 1.35em;
+  margin-left: 0.25em;
+  color: var(--accent);
+  vertical-align: -0.2em;
+  border-radius: 5px;
+  opacity: 0.75;
+  transition:
+    opacity 120ms,
+    background-color 120ms;
+}
+
+.note-marker:hover {
+  background: var(--accent-soft);
+  opacity: 1;
 }
 
 /* ---------- The end of a chapter ---------- */
@@ -339,7 +463,7 @@
   }
 
   .scripture [data-focus]:not(.verse) {
-    background-color: var(--accent-soft);
+    box-shadow: inset 0 0 0 100em var(--accent-soft);
     animation: none;
   }
 

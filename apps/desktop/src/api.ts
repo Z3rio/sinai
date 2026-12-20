@@ -1,5 +1,14 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { Book, Chapter, ModuleInfo, SearchResults } from "./types";
+import type {
+  Book,
+  Chapter,
+  ChapterNotes,
+  Colour,
+  ModuleInfo,
+  Note,
+  NoteDraft,
+  SearchResults,
+} from "./types";
 
 export function moduleInfo(): Promise<ModuleInfo> {
   return invoke<ModuleInfo>("module_info");
@@ -19,6 +28,35 @@ export function getChapter(book: string, chapter: number): Promise<Chapter> {
  */
 export function search(query: string, offset: number, limit: number): Promise<SearchResults> {
   return invoke<SearchResults>("search", { query, offset, limit });
+}
+
+/** The notes on passages that reach into a chapter, and its highlighted verses. */
+export function chapterNotes(book: string, chapter: number): Promise<ChapterNotes> {
+  return invoke<ChapterNotes>("chapter_notes", { book, chapter });
+}
+
+/** Every note, most recently changed first, or those whose title or text contains `filter`. */
+export function listNotes(filter: string): Promise<Note[]> {
+  return invoke<Note[]>("list_notes", { filter });
+}
+
+export function saveNote(draft: NoteDraft): Promise<Note> {
+  return invoke<Note>("save_note", { draft });
+}
+
+export function deleteNote(id: string): Promise<void> {
+  return invoke<void>("delete_note", { id });
+}
+
+/** Highlights verses `from` to `to` of a chapter, or with no colour takes the highlight away. */
+export function setHighlight(
+  book: string,
+  chapter: number,
+  from: number,
+  to: number,
+  colour: Colour | null,
+): Promise<void> {
+  return invoke<void>("set_highlight", { book, chapter, from, to, colour });
 }
 
 /** Commands reject with a plain string; anything else is turned into one. */

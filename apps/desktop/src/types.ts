@@ -1,6 +1,6 @@
 // Mirrors of the types `bible-core` sends over the Tauri bridge. Keep in step with
-// crates/core/src/module/mod.rs, crates/core/src/content.rs, crates/core/src/canon.rs and
-// crates/core/src/search.rs.
+// crates/core/src/module/mod.rs, crates/core/src/content.rs, crates/core/src/canon.rs,
+// crates/core/src/search.rs and crates/core/src/notes.rs.
 
 export interface ModuleInfo {
   id: string;
@@ -87,4 +87,45 @@ export interface SearchResults {
   books: { book: string; count: number }[];
   /** The page of verses asked for, in canonical order. */
   verses: FoundVerse[];
+}
+
+/** The verses a note is about, from one verse to another in one book. */
+export interface Passage {
+  book: string;
+  chapter: number;
+  verse: number;
+  end_chapter: number;
+  end_verse: number;
+}
+
+export interface Note {
+  id: string;
+  /** The title of a study note. Notes on a passage usually have none. */
+  title: string | null;
+  body: string;
+  /** None for a study note. */
+  passage: Passage | null;
+  /** Milliseconds since the Unix epoch. */
+  created: number;
+  updated: number;
+}
+
+/** A note about to be saved: new without an id, a change with one. */
+export interface NoteDraft {
+  id: string | null;
+  title: string | null;
+  body: string;
+  passage: Passage | null;
+}
+
+export type Colour = "yellow" | "green" | "blue" | "pink" | "purple";
+
+export interface Highlight {
+  verse: number;
+  colour: Colour;
+}
+
+export interface ChapterNotes {
+  notes: Note[];
+  highlights: Highlight[];
 }
