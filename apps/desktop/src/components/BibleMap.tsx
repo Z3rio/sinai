@@ -14,6 +14,10 @@ export interface Lands {
   land: string;
   lakes: string;
   rivers: string;
+  /** Today's borders on land, drawn only as a guide. */
+  borders: string;
+  /** Today's countries, where Natural Earth writes their names, in map units. */
+  countries: { name: string; x: number; y: number; rank: number }[];
 }
 
 /** How many degrees of longitude the small map shows across. */
@@ -45,7 +49,7 @@ export function around(map: Lands, x: number, y: number): [number, number, numbe
 
 /**
  * A small map of the lands around a place, with the place marked. Drawn from shapes in the app,
- * so it needs no network, and with no modern borders.
+ * so it needs no network. It leaves out today's borders: at this size they would only clutter.
  */
 export function BibleMap({
   longitude,

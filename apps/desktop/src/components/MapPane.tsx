@@ -1,4 +1,4 @@
-import { LocateFixed, Minus, Plus } from "lucide-react";
+import { Globe, LocateFixed, Minus, Plus } from "lucide-react";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
@@ -16,20 +16,22 @@ import {
   framePlaces,
   inSight,
   LAND_OF_ISRAEL,
+  mapNames,
   nearest,
   PAN_STEP,
   panBy,
-  placeLabels,
   reframe,
   type Size,
   type Spot,
   spotsOn,
+  todayNames,
   type View,
   ZOOM_STEP,
   zoomAt,
 } from "../map";
 import { reducedMotion } from "../motion";
 import { useChapterNames } from "../people";
+import { recall, remember } from "../remember";
 import type { Book, Location, MapPlace, VerseRef } from "../types";
 import { type Lands, loadLands } from "./BibleMap";
 import { PeoplePlacesCard } from "./PeoplePlacesCard";
@@ -88,6 +90,13 @@ export function MapPane({
   const [picked, setPicked] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  // Today's borders and countries, as a guide to where the places are now: on unless turned off.
+  const [today, setToday] = useState(() => recall<boolean>("map-today") !== false);
+  const toggleToday = () =>
+    setToday((now) => {
+      remember("map-today", !now);
+      return !now;
+    });
 
   useEffect(() => {
     let live = true;
@@ -398,10 +407,11 @@ export function MapPane({
     () => new Set([picked, hovered].filter((id): id is string => id !== null)),
     [picked, hovered],
   );
-  const labels =
-    spots === null || view === null || size.width === 0
-      ? []
-      : placeLabels(spots, view, size, marked, pinned);
+  const modern = useMemo(() => (lands === null ? [] : todayNames(lands)), [lands]);
+  const { places: labels, today: todays } =
+    spots === null || lands === null || view === null || size.width === 0
+      ? { places: [], today: [] }
+      : mapNames(spots, modern, lands, view, size, marked, pinned, today);
 
   const spotOf = (id: string | null) =>
     id === null ? undefined : spots?.find((spot) => spot.id === id);
@@ -413,6 +423,10 @@ export function MapPane({
       ? `Show the places in ${shown.name}`
       : "Show the land of Israel";
   const ready = lands !== null && view !== null && size.width > 0;
+  const placed =
+    view === null
+      ? undefined
+      : `translate(${size.width / 2 - view.x * zoom} ${size.height / 2 - view.y * zoom}) scale(${zoom})`;
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: Escape closes a card from anywhere in the pane
     <div className="map-pane" onKeyDown={onKeyDown}>
@@ -449,15 +463,30 @@ export function MapPane({
               if (now !== null) show(zoomAt(now, size, 2, local(event)), STEP_TIME);
             }}
           >
-            <g
-              transform={`translate(${size.width / 2 - view.x * zoom} ${
-                size.height / 2 - view.y * zoom
-              }) scale(${zoom})`}
-            >
+            <g transform={placed}>
               <rect className="map-sea" x={0} y={0} width={lands.width} height={lands.height} />
               <path className="map-land" d={lands.land} />
               <path className="map-water" d={lands.lakes} />
               <path className="map-river" d={lands.rivers} />
+              {today ? <path className="map-border" d={lands.borders} /> : null}
+            </g>
+            <g className="map-today">
+              {todays.map((label) => (
+                <text
+                  key={label.name}
+                  className="map-today-label"
+                  data-kind={label.kind}
+                  x={label.x}
+                  y={label.y}
+                  opacity={label.opacity}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                >
+                  {label.kind === "country" ? label.name.toLocaleUpperCase("en") : label.name}
+                </text>
+              ))}
+            </g>
+            <g transform={placed}>
               <g>{dots}</g>
               {shown?.spots.map((spot) => (
                 <g key={spot.id}>
@@ -570,6 +599,17 @@ export function MapPane({
           onClick={frameChapter}
         >
           <LocateFixed size={16} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+        <span className="map-controls-rule" aria-hidden="true" />
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="Today's countries"
+          aria-pressed={today}
+          title={today ? "Hide today's countries" : "Show today's countries"}
+          onClick={toggleToday}
+        >
+          <Globe size={16} strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
     </div>

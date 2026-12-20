@@ -1,10 +1,28 @@
 /*
- * The map of the Bible lands, as a pane (components/MapPane.tsx). Drawn from the same tokens as
- * the small map in a name's card (reading.css): the sea and the rivers a wash of the section's
- * colour, the land the raised surface with a hairline coast, no modern borders. Every place is a
- * small dot in a quiet ink; the places the chapter being read names wear the accent. Strokes and
- * dots keep their size on the screen at any zoom.
+ * The map of the Bible lands, as a pane (components/MapPane.tsx), and the colours it shares with
+ * the small map in a name's card (reading.css). Water is a cool, recessive blue-grey touched by
+ * the section's colour, a step darker than the land in light and in dark; the land is the
+ * raised surface the dots and names stand on, with a quiet coast. Every place is a small dot in
+ * a quiet ink; the places the chapter being read names wear the accent. Today's borders and
+ * names are a faint guide behind them. Strokes and dots keep their size on the screen at any
+ * zoom.
  */
+
+.map-surface,
+.name-map {
+  --map-sea: light-dark(
+    color-mix(in oklch, oklch(0.915 0.026 232) 92%, var(--accent)),
+    color-mix(in oklch, oklch(0.18 0.026 240) 94%, var(--accent))
+  );
+  --map-land: light-dark(var(--raised), color-mix(in oklch, var(--raised) 90%, var(--ink)));
+  --map-coast: color-mix(in oklch, var(--map-sea) 76%, var(--ink));
+  --map-river: light-dark(
+    color-mix(in oklch, oklch(0.8 0.05 232) 90%, var(--accent)),
+    color-mix(in oklch, oklch(0.42 0.045 238) 94%, var(--accent))
+  );
+  --map-border: color-mix(in oklch, var(--map-land) 66%, var(--ink));
+  --map-sea-ink: light-dark(oklch(0.5 0.055 236), oklch(0.7 0.04 236));
+}
 
 .map-pane {
   position: relative;
@@ -21,7 +39,8 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  background: color-mix(in oklch, var(--accent) 13%, var(--raised));
+  /* Beyond the edge of the map, seen only when it is zoomed all the way out. */
+  background: var(--ground);
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -48,49 +67,84 @@
 }
 
 .map-sea {
-  fill: color-mix(in oklch, var(--accent) 13%, var(--raised));
-}
-
-.map-land {
-  fill: var(--raised);
-  stroke: color-mix(in oklch, var(--accent) 30%, var(--line-strong));
+  fill: var(--map-sea);
+  stroke: var(--line-strong);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }
 
+.map-land {
+  fill: var(--map-land);
+  stroke: var(--map-coast);
+  stroke-width: 0.75px;
+  vector-effect: non-scaling-stroke;
+}
+
 .map-water {
-  fill: color-mix(in oklch, var(--accent) 13%, var(--raised));
-  stroke: color-mix(in oklch, var(--accent) 30%, var(--line-strong));
+  fill: var(--map-sea);
+  stroke: var(--map-coast);
   stroke-width: 0.75px;
   vector-effect: non-scaling-stroke;
 }
 
 .map-river {
   fill: none;
-  stroke: color-mix(in oklch, var(--accent) 40%, var(--raised));
+  stroke: var(--map-river);
   stroke-width: 1.25px;
   stroke-linejoin: round;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
 
+/* Today's borders: a fine broken line, only a guide. */
+.map-border {
+  fill: none;
+  stroke: var(--map-border);
+  stroke-width: 0.75px;
+  stroke-dasharray: 3 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Today's names, behind the places: countries in small spaced capitals of the faint ink, seas in
+   the water's own ink. The sans keeps them apart from the places, whose names are the text's. */
+.map-today-label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 450;
+  letter-spacing: 0.06em;
+  fill: var(--map-sea-ink);
+  pointer-events: none;
+}
+
+.map-today-label[data-kind="country"] {
+  font-size: 10px;
+  font-weight: 550;
+  letter-spacing: 0.16em;
+  fill: var(--faint);
+  stroke: color-mix(in oklch, var(--map-land) 80%, transparent);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
 /* Every place: a small dot of quiet ink, ringed in the land's colour so neighbours stay apart. */
 .map-dot {
-  fill: color-mix(in oklch, var(--ink) 45%, var(--raised));
-  stroke: var(--raised);
+  fill: color-mix(in oklch, var(--ink) 45%, var(--map-land));
+  stroke: var(--map-land);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }
 
 /* A place shown at a neighbour's point, its own site not known: an open ring. */
 .map-dot[data-near] {
-  fill: var(--raised);
-  stroke: color-mix(in oklch, var(--ink) 45%, var(--raised));
+  fill: var(--map-land);
+  stroke: color-mix(in oklch, var(--ink) 45%, var(--map-land));
 }
 
 .map-dot-over {
   fill: var(--ink);
-  stroke: var(--raised);
+  stroke: var(--map-land);
   stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
 }
@@ -102,7 +156,7 @@
 
 .map-dot-marked {
   fill: var(--accent);
-  stroke: var(--raised);
+  stroke: var(--map-land);
   stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
 }
@@ -121,7 +175,7 @@
   font-size: 12px;
   font-variation-settings: "opsz" 12;
   fill: var(--muted);
-  stroke: color-mix(in oklch, var(--raised) 85%, transparent);
+  stroke: color-mix(in oklch, var(--map-land) 85%, transparent);
   stroke-width: 3px;
   stroke-linejoin: round;
   paint-order: stroke;
@@ -227,6 +281,11 @@
   border: 1px solid var(--line-strong);
   border-radius: 10px;
   box-shadow: var(--shadow-pop);
+}
+
+/* A layer that is shown: its button in the accent. */
+.map-controls .icon-button[aria-pressed="true"] {
+  color: var(--accent);
 }
 
 .map-controls-rule {

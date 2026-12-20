@@ -78,9 +78,18 @@ export function spotsOn(map: Lands, places: readonly MapPlace[]): Spot[] {
     .map((place) => ({ ...place, at: project(map, place.longitude, place.latitude) }));
 }
 
-/** The farthest out the map goes: the whole cut, filling the pane. */
+/** Room left around the whole map at the farthest out, in pixels. */
+const SHEET_MARGIN = 20;
+
+/** The farthest out the map goes: the whole cut in sight, a little room around it. */
 export function minZoom(map: Lands, size: Size): number {
-  return Math.max(size.width / map.width, size.height / map.height);
+  const room = (length: number) => Math.max(1, length - SHEET_MARGIN * 2);
+  return Math.min(room(size.width) / map.width, room(size.height) / map.height);
+}
+
+/** How many degrees of longitude the pane shows across. */
+export function degreesAcross(map: Lands, view: View, size: Size): number {
+  return size.width / (view.zoom * map.xScale);
 }
 
 /** `view` brought within bounds: not too far out or in, and never past the edge of the map. */
@@ -271,10 +280,82 @@ function labelWidth(name: string, size: number): number {
   return name.length * size * 0.56 + 2;
 }
 
+/** A box on the screen: left, top, right, bottom. */
+type Box = [number, number, number, number];
+
+/** The room names take on the screen, so that no name is written over another. */
+class Room {
+  private readonly taken: Box[] = [];
+
+  free(box: Box): boolean {
+    return this.taken.every(
+      ([left, top, right, bottom]) =>
+        box[2] <= left || box[0] >= right || box[3] <= top || box[1] >= bottom,
+    );
+  }
+
+  take(box: Box): void {
+    this.taken.push(box);
+  }
+}
+
+/** Writes the names of some places where there is room, in the order given. */
+function writePlaces(
+  order: readonly Spot[],
+  strong: (spot: Spot) => boolean,
+  view: View,
+  size: Size,
+  room: Room,
+): Label[] {
+  const labels: Label[] = [];
+  for (const spot of order) {
+    const isStrong = strong(spot);
+    const textSize = isStrong ? STRONG_LABEL_SIZE : LABEL_SIZE;
+    const width = labelWidth(spot.name, textSize);
+    const gap = isStrong ? 9 : 6;
+    const [x, y] = toScreen(view, size, spot.at);
+    const top = y - textSize * 0.62;
+    const bottom = y + textSize * 0.62;
+    const right: Box = [x + gap - 2, top, x + gap + width + 2, bottom];
+    const left: Box = [x - gap - width - 2, top, x - gap + 2, bottom];
+    // A name that would leave the pane on the right goes on the left first.
+    const prefer = right[2] > size.width ? [left, right] : [right, left];
+    const box = prefer.find((candidate) => room.free(candidate));
+    if (box === undefined) continue;
+    room.take(box);
+    const onLeft = box === left;
+    labels.push({
+      id: spot.id,
+      name: spot.name,
+      x: onLeft ? x - gap : x + gap,
+      y,
+      left: onLeft,
+      strong: isStrong,
+    });
+  }
+  return labels;
+}
+
+/** The places in sight, by importance: pinned, then in the chapter, then the most named. */
+function placeOrder(
+  spots: readonly Spot[],
+  view: View,
+  size: Size,
+  marked: ReadonlySet<string>,
+  pinned: ReadonlySet<string>,
+): { order: Spot[]; strong: (spot: Spot) => boolean } {
+  const rank = (spot: Spot) => (pinned.has(spot.id) ? 2 : marked.has(spot.id) ? 1 : 0);
+  const order = spots
+    .filter((spot) => inSight(view, size, spot.at))
+    .sort((a, b) => rank(b) - rank(a) || b.verses - a.verses);
+  return { order, strong: (spot) => rank(spot) > 0 };
+}
+
 /**
  * The names to write, by importance: the places pinned (picked, or pointed at), then those in
- * the chapter, then the most named. Each goes to the right of its dot, or else to the left, and only where it does not
- * run into a name already written, so the map writes more names the closer it is.
+ * the chapter, then the most named. Each goes to the right of its dot, or else to the left, and
+ * only where it does not run into a name already written, so the map writes more names the
+ * closer it is.
  */
 export function placeLabels(
   spots: readonly Spot[],
@@ -283,41 +364,215 @@ export function placeLabels(
   marked: ReadonlySet<string>,
   pinned: ReadonlySet<string> = new Set(),
 ): Label[] {
-  const rank = (spot: Spot) => (pinned.has(spot.id) ? 2 : marked.has(spot.id) ? 1 : 0);
-  const order = spots
-    .filter((spot) => inSight(view, size, spot.at))
-    .sort((a, b) => rank(b) - rank(a) || b.verses - a.verses);
-  const taken: [number, number, number, number][] = [];
-  const free = (box: [number, number, number, number]) =>
-    taken.every(
-      ([left, top, right, bottom]) =>
-        box[2] <= left || box[0] >= right || box[3] <= top || box[1] >= bottom,
-    );
-  const labels: Label[] = [];
-  for (const spot of order) {
-    const strong = rank(spot) > 0;
-    const textSize = strong ? STRONG_LABEL_SIZE : LABEL_SIZE;
-    const width = labelWidth(spot.name, textSize);
-    const gap = strong ? 9 : 6;
-    const [x, y] = toScreen(view, size, spot.at);
-    const top = y - textSize * 0.62;
-    const bottom = y + textSize * 0.62;
-    const right: [number, number, number, number] = [x + gap - 2, top, x + gap + width + 2, bottom];
-    const left: [number, number, number, number] = [x - gap - width - 2, top, x - gap + 2, bottom];
-    // A name that would leave the pane on the right goes on the left first.
-    const prefer = right[2] > size.width ? [left, right] : [right, left];
-    const box = prefer.find((candidate) => free(candidate));
-    if (box === undefined) continue;
-    taken.push(box);
-    const onLeft = box === left;
-    labels.push({
-      id: spot.id,
-      name: spot.name,
-      x: onLeft ? x - gap : x + gap,
-      y,
-      left: onLeft,
-      strong,
-    });
+  const { order, strong } = placeOrder(spots, view, size, marked, pinned);
+  return writePlaces(order, strong, view, size, new Room());
+}
+
+/*
+ * Today's world, for orientation: the names of today's countries and seas, written quietly
+ * behind the places. Countries and seas are named while the map shows a wide stretch, and fade
+ * as it comes close, where the places take over; the two small lakes of the land of Israel are
+ * named the other way round.
+ */
+
+/** A name of today's world, to write on the map. */
+export interface Today {
+  name: string;
+  /** Where the name is centred, in map units. */
+  at: [number, number];
+  kind: "country" | "sea" | "lake";
+  /** The order to write them in where they would collide: lower first. */
+  rank: number;
+}
+
+/** A name of today's world as written, in screen units, centred on `x` and `y`. */
+export interface TodayLabel {
+  name: string;
+  kind: Today["kind"];
+  x: number;
+  y: number;
+  /** How strongly it is written, 0 to 1, by how close the map is. */
+  opacity: number;
+}
+
+/** Today's seas and the lakes of the land of Israel, where their names are written. */
+export const SEAS: readonly {
+  name: string;
+  longitude: number;
+  latitude: number;
+  kind: "sea" | "lake";
+}[] = [
+  { name: "Mediterranean Sea", longitude: 18.6, latitude: 34.1, kind: "sea" },
+  { name: "Black Sea", longitude: 34.6, latitude: 43.2, kind: "sea" },
+  { name: "Aegean Sea", longitude: 25.1, latitude: 39.1, kind: "sea" },
+  { name: "Red Sea", longitude: 38.6, latitude: 20.9, kind: "sea" },
+  { name: "Persian Gulf", longitude: 50.9, latitude: 27.3, kind: "sea" },
+  { name: "Caspian Sea", longitude: 50.9, latitude: 41.6, kind: "sea" },
+  { name: "Dead Sea", longitude: 35.48, latitude: 31.27, kind: "lake" },
+  { name: "Sea of Galilee", longitude: 35.59, latitude: 32.735, kind: "lake" },
+];
+
+/** Every name of today's world the map has, countries first, by rank. */
+export function todayNames(map: Lands): Today[] {
+  const countries: Today[] = map.countries.map((country) => ({
+    name: country.name,
+    at: [country.x, country.y],
+    kind: "country",
+    rank: country.rank,
+  }));
+  const seas: Today[] = SEAS.map((sea) => ({
+    name: sea.name,
+    at: project(map, sea.longitude, sea.latitude),
+    kind: sea.kind,
+    // Seas are written after the largest countries and before the small ones.
+    rank: sea.kind === "sea" ? 2.6 : 1,
+  }));
+  return [...countries, ...seas].sort((a, b) => a.rank - b.rank);
+}
+
+/** 0 at `from` and below, 1 at `to` and above (or the other way round), smoothly between. */
+export function fade(value: number, from: number, to: number): number {
+  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+}
+
+/** The degrees across over which countries and seas fade out as the map comes closer. */
+export const TODAY_FADE: readonly [number, number] = [4, 8];
+
+/** How strongly a kind of name is written when the pane shows `across` degrees. */
+export function todayOpacity(kind: Today["kind"], across: number): number {
+  const [near, far] = TODAY_FADE;
+  return kind === "lake" ? 1 - fade(across, 5, 9) : fade(across, near, far);
+}
+
+/** The sizes today's names are written at, in pixels. */
+export const COUNTRY_SIZE = 10;
+export const SEA_SIZE = 11;
+
+/** About how wide a name of today is written: countries in spaced capitals, seas lightly spaced. */
+function todayWidth(today: Pick<Today, "name" | "kind">): number {
+  return today.kind === "country"
+    ? today.name.length * COUNTRY_SIZE * 0.84
+    : today.name.length * SEA_SIZE * 0.6;
+}
+
+/** Where else a name of today may go when its own place is taken: a little to a side, or a line
+ * or two up or down, in pixels. */
+const TODAY_SHIFTS: readonly (readonly [number, number])[] = [
+  [0, 0],
+  [0, -14],
+  [0, 14],
+  [-28, 0],
+  [28, 0],
+  [0, -28],
+  [0, 28],
+];
+
+/** The largest countries (by Natural Earth's rank) are named before all but the strong places. */
+const MAJOR_COUNTRY = 3;
+
+/** How many places' dots a name of today may lie over: more, and it gives way to them. */
+const TODAY_OVER_DOTS = 2;
+
+/**
+ * Writes names of today's world where there is room, in the order given: within the map and
+ * the pane, clear of every name already written, and over no more than a couple of dots.
+ */
+function writeToday(
+  names: readonly Today[],
+  across: number,
+  view: View,
+  size: Size,
+  room: Room,
+  sheet: Box,
+  dots: readonly (readonly [number, number])[],
+): TodayLabel[] {
+  const within: Box = [
+    Math.max(0, sheet[0]),
+    Math.max(0, sheet[1]),
+    Math.min(size.width, sheet[2]),
+    Math.min(size.height, sheet[3]),
+  ];
+  const over = (box: Box) =>
+    dots.filter(([x, y]) => x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3]).length;
+  const labels: TodayLabel[] = [];
+  for (const today of names) {
+    const opacity = todayOpacity(today.kind, across);
+    if (opacity < 0.02) continue;
+    const [x, y] = toScreen(view, size, today.at);
+    const half = todayWidth(today) / 2 + 4;
+    const height = (today.kind === "country" ? COUNTRY_SIZE : SEA_SIZE) * 0.75 + 3;
+    // A country's name may move a line or two to find room; a sea's stays on its water.
+    const shifts = today.kind === "country" ? TODAY_SHIFTS : TODAY_SHIFTS.slice(0, 1);
+    for (const [dx, dy] of shifts) {
+      const box: Box = [x + dx - half, y + dy - height, x + dx + half, y + dy + height];
+      // Written whole within the map and the pane, or not at all.
+      if (box[0] < within[0] || box[2] > within[2] || box[1] < within[1] || box[3] > within[3]) {
+        continue;
+      }
+      // A lake's shores are lined with places; its name is written over them, in the water.
+      if (!room.free(box) || (today.kind !== "lake" && over(box) > TODAY_OVER_DOTS)) continue;
+      room.take(box);
+      labels.push({ name: today.name, kind: today.kind, x: x + dx, y: y + dy, opacity });
+      break;
+    }
   }
   return labels;
+}
+
+/** The names written on the map: the places', and today's world's. */
+export interface Names {
+  places: Label[];
+  today: TodayLabel[];
+}
+
+/**
+ * Every name to write on the map, none over another. The chapter's places and the one pinned
+ * come first; then, while the map shows a wide stretch, the largest of today's countries, and
+ * close in the Dead Sea and the Sea of Galilee, so the reader can tell where the lands are now;
+ * then the other places by how often they are named; then the seas and the smaller countries
+ * where there is room. A name of today also
+ * gives way where the places' dots crowd. Countries are left out unless `countries` is set.
+ */
+export function mapNames(
+  spots: readonly Spot[],
+  names: readonly Today[],
+  map: Lands,
+  view: View,
+  size: Size,
+  marked: ReadonlySet<string>,
+  pinned: ReadonlySet<string> = new Set(),
+  countries = true,
+): Names {
+  const room = new Room();
+  const across = degreesAcross(map, view, size);
+  const { order, strong } = placeOrder(spots, view, size, marked, pinned);
+  const sheet: Box = [
+    ...toScreen(view, size, [0, 0]),
+    ...toScreen(view, size, [map.width, map.height]),
+  ];
+  const dots = order.map((spot) => toScreen(view, size, spot.at));
+  const shown = names.filter((today) => countries || today.kind !== "country");
+  const major = (today: Today) =>
+    (today.kind === "lake" || (today.kind === "country" && today.rank <= MAJOR_COUNTRY)) &&
+    todayOpacity(today.kind, across) >= 0.5;
+  const strongPlaces = writePlaces(order.filter(strong), strong, view, size, room);
+  const majorToday = writeToday(shown.filter(major), across, view, size, room, sheet, dots);
+  const otherPlaces = writePlaces(
+    order.filter((spot) => !strong(spot)),
+    strong,
+    view,
+    size,
+    room,
+  );
+  const otherToday = writeToday(
+    shown.filter((today) => !major(today)),
+    across,
+    view,
+    size,
+    room,
+    sheet,
+    dots,
+  );
+  return { places: [...strongPlaces, ...otherPlaces], today: [...majorToday, ...otherToday] };
 }

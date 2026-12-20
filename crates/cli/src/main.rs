@@ -86,10 +86,12 @@ enum Command {
         /// The study module.
         study: PathBuf,
     },
-    /// Cut Natural Earth's land, lakes and rivers to the Bible lands, as the app's small map.
+    /// Cut Natural Earth's land, lakes, rivers and today's borders to the Bible lands, as the
+    /// app's map.
     BuildMap {
-        /// The folder holding the unpacked `ne_10m_land`, `ne_10m_lakes` and
-        /// `ne_10m_rivers_lake_centerlines`.
+        /// The folder holding the unpacked `ne_10m_land`, `ne_10m_lakes`,
+        /// `ne_10m_rivers_lake_centerlines`, `ne_50m_admin_0_boundary_lines_land` and
+        /// `ne_50m_admin_0_countries`.
         #[arg(long)]
         natural_earth: PathBuf,
         /// Where to write the map's JSON.
@@ -451,10 +453,12 @@ fn build_map(natural_earth: &std::path::Path, out: &std::path::Path) -> Result<(
             .join(format!("{layer}.{extension}"));
         std::fs::read(&path).with_context(|| format!("could not read {}", path.display()))
     };
-    let (land, lakes, rivers) = (
+    let (land, lakes, rivers, borders, countries) = (
         "ne_10m_land",
         "ne_10m_lakes",
         "ne_10m_rivers_lake_centerlines",
+        "ne_50m_admin_0_boundary_lines_land",
+        "ne_50m_admin_0_countries",
     );
     let files = [
         read(land, "shp")?,
@@ -463,22 +467,28 @@ fn build_map(natural_earth: &std::path::Path, out: &std::path::Path) -> Result<(
         read(lakes, "dbf")?,
         read(rivers, "shp")?,
         read(rivers, "dbf")?,
+        read(borders, "shp")?,
+        read(countries, "dbf")?,
     ];
     let layers = map::Layers {
         land: (&files[0], &files[1]),
         lakes: (&files[2], &files[3]),
         rivers: (&files[4], &files[5]),
+        borders: &files[6],
+        countries: &files[7],
     };
     let cut = map::cut(&layers, map::BIBLE_LANDS).context("could not cut the map")?;
     let json = cut.to_json();
     std::fs::write(out, &json).with_context(|| format!("could not write {}", out.display()))?;
     println!(
-        "Wrote {}: {} KB (land {} KB, lakes {} KB, rivers {} KB).",
+        "Wrote {}: {} KB (land {} KB, lakes {} KB, rivers {} KB, borders {} KB, {} countries).",
         out.display(),
         json.len() / 1024,
         cut.land.len() / 1024,
         cut.lakes.len() / 1024,
-        cut.rivers.len() / 1024
+        cut.rivers.len() / 1024,
+        cut.borders.len() / 1024,
+        cut.countries.len()
     );
     Ok(())
 }

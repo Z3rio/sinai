@@ -1,11 +1,12 @@
-//! Cuts the small map of the Bible lands out of Natural Earth's land, lakes and rivers.
+//! Cuts the map of the Bible lands out of Natural Earth's land, lakes, rivers and countries.
 //!
 //! The map is drawn once, at build time: the shapes are read from Natural Earth's shapefiles,
-//! cut to a box around the lands of the Bible (Rome to Persia, Egypt to Asia Minor), projected,
-//! simplified and written as SVG path data. The app draws them itself, in its own colours, with
-//! no tiles and no network. Only physical layers are used: modern borders are needless here and
-//! disputed. The coastlines and lakes are today's, which is fine for a map that shows where a
-//! place was.
+//! cut to a box around the lands of the Bible (Spain to Persia, Sheba to the Black Sea),
+//! projected, simplified and written as SVG path data. The app draws them itself, in its own
+//! colours, with no tiles and no network. The coastlines and lakes are today's, which is fine for
+//! a map that shows where a place was. Today's borders and the names of today's countries come
+//! along too, only to help the reader see where a place lies now: Natural Earth's own default
+//! lines, taken as they are.
 //!
 //! Made with Natural Earth (public domain).
 
@@ -27,19 +28,39 @@ pub struct Bounds {
     pub north: f64,
 }
 
-/// The Bible lands: Rome to Persia, Egypt to Asia Minor.
+impl Bounds {
+    /// Whether a point in degrees lies in the box, its edges included.
+    pub fn contains(&self, (longitude, latitude): Degrees) -> bool {
+        (self.west..=self.east).contains(&longitude)
+            && (self.south..=self.north).contains(&latitude)
+    }
+}
+
+/// The Bible lands: Spain (Rom 15:24) to Persia, Sheba to the Black Sea.
 pub const BIBLE_LANDS: Bounds = Bounds {
-    west: 10.0,
-    east: 55.0,
-    south: 20.0,
-    north: 45.0,
+    west: -10.0,
+    east: 60.0,
+    south: 14.0,
+    north: 47.0,
+};
+
+/// Where nearly every place is, from Rome to Persia and Egypt to Asia Minor: drawn finest.
+/// Beyond it the lines are simplified more the farther out they are, to keep the map small.
+pub const HEART: Bounds = Bounds {
+    west: 12.0,
+    east: 50.0,
+    south: 26.0,
+    north: 42.5,
 };
 
 /// Map units for one degree of latitude.
 pub const SCALE: f64 = 20.0;
 
-/// How far, in map units, a simplified line may stray from the coast it follows.
+/// How far, in map units, a simplified line may stray from the coast it follows in the heart of
+/// the map; how much farther for each map unit beyond it; and the most it may stray anywhere.
 const TOLERANCE: f64 = 0.25;
+const TOLERANCE_GROWTH: f64 = 0.004;
+const TOLERANCE_MOST: f64 = 0.9;
 
 /// A point in degrees: longitude, latitude.
 pub type Degrees = (f64, f64);
@@ -276,6 +297,15 @@ fn clip_segment(a: Degrees, b: Degrees, bounds: Bounds) -> Option<(Degrees, Degr
 /// Drops points that a line can do without and stay within `tolerance` of where it was
 /// (Ramer, Douglas and Peucker's way). The first and last points are always kept.
 pub fn simplify(points: &[(f64, f64)], tolerance: f64) -> Vec<(f64, f64)> {
+    simplify_by(points, &|_| tolerance)
+}
+
+/// Simplifies as [`simplify`] does, with a tolerance that may differ from place to place: a
+/// point is dropped when it lies within the tolerance where it is.
+pub fn simplify_by(
+    points: &[(f64, f64)],
+    tolerance: &dyn Fn((f64, f64)) -> f64,
+) -> Vec<(f64, f64)> {
     if points.len() < 3 {
         return points.to_vec();
     }
@@ -292,7 +322,7 @@ pub fn simplify(points: &[(f64, f64)], tolerance: f64) -> Vec<(f64, f64)> {
                 farthest = (distance, index);
             }
         }
-        if farthest.0 > tolerance {
+        if farthest.0 > tolerance(points[farthest.1]) {
             keep[farthest.1] = true;
             stack.push((first, farthest.1));
             stack.push((farthest.1, last));
@@ -346,6 +376,18 @@ impl Projection {
     pub fn size(&self) -> (f64, f64) {
         self.project((self.bounds.east, self.bounds.south))
     }
+
+    /// How far a simplified line may stray from a map point: [`TOLERANCE`] within `heart`, more
+    /// the farther beyond it.
+    pub fn tolerance(&self, heart: Bounds, (x, y): (f64, f64)) -> f64 {
+        let (left, top) = self.project((heart.west, heart.north));
+        let (right, bottom) = self.project((heart.east, heart.south));
+        let outside = (left - x)
+            .max(x - right)
+            .max(0.0)
+            .hypot((top - y).max(y - bottom).max(0.0));
+        (TOLERANCE + outside * TOLERANCE_GROWTH).min(TOLERANCE_MOST)
+    }
 }
 
 /// Writes runs of map points as SVG path data, each point to a tenth of a unit, every point after
@@ -395,6 +437,47 @@ pub fn path_data(runs: &[Vec<(f64, f64)>], closed: bool) -> String {
     data
 }
 
+/// A country of today, to write its name on the map.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Country {
+    /// Its short name, as Natural Earth writes it on a map ("Saudi Arabia", "Palestine").
+    pub name: String,
+    /// Where its name goes, in degrees: Natural Earth's own label point.
+    pub at: Degrees,
+    /// From how far in its name is written, as Natural Earth ranks it (`MIN_LABEL`, the zoom of
+    /// a web map): 1.7 for the largest, 5 for the smallest written at all.
+    pub rank: f64,
+}
+
+/// The countries whose names to write: those whose label point is in the box, leaving out the
+/// city states and others too small to write a name in.
+pub fn countries<S: std::hash::BuildHasher>(
+    records: &[HashMap<String, String, S>],
+    bounds: Bounds,
+) -> Vec<Country> {
+    let number = |record: &HashMap<String, String, S>, field: &str| -> Option<f64> {
+        record.get(field)?.parse().ok()
+    };
+    let mut found: Vec<Country> = records
+        .iter()
+        .filter_map(|record| {
+            let name = record.get("NAME").filter(|name| !name.is_empty())?;
+            let at = (number(record, "LABEL_X")?, number(record, "LABEL_Y")?);
+            let rank = number(record, "MIN_LABEL")?;
+            let label_rank = number(record, "LABELRANK").unwrap_or(f64::MAX);
+            // Natural Earth marks the smallest countries `TINY` (and -99 for the rest).
+            let tiny = number(record, "TINY").is_some_and(|tiny| tiny > 0.0);
+            (bounds.contains(at) && rank <= 5.0 && (label_rank <= 5.0 || !tiny)).then(|| Country {
+                name: name.clone(),
+                at,
+                rank,
+            })
+        })
+        .collect();
+    found.sort_by(|a, b| a.rank.total_cmp(&b.rank).then_with(|| a.name.cmp(&b.name)));
+    found
+}
+
 /// The map, ready to write: its box and size, and path data for each layer.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Map {
@@ -406,6 +489,10 @@ pub struct Map {
     pub lakes: String,
     /// Rivers, to stroke.
     pub rivers: String,
+    /// Today's borders on land, to stroke.
+    pub borders: String,
+    /// Today's countries, to name.
+    pub countries: Vec<Country>,
 }
 
 impl Map {
@@ -414,10 +501,23 @@ impl Map {
         let (width, height) = self.projection.size();
         let bounds = self.projection.bounds;
         let quoted = |text: &str| serde_json::Value::from(text).to_string();
+        let countries = self
+            .countries
+            .iter()
+            .map(|country| {
+                let (x, y) = self.projection.project(country.at);
+                format!(
+                    "    {{ \"name\": {}, \"x\": {x:.1}, \"y\": {y:.1}, \"rank\": {} }}",
+                    quoted(&country.name),
+                    country.rank
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(",\n");
         format!(
             concat!(
                 "{{\n",
-                "  \"source\": \"Made with Natural Earth (public domain), cut to the Bible lands by `bible build-map`.\",\n",
+                "  \"source\": \"Made with Natural Earth (public domain), cut to the Bible lands by `bible build-map`. Today's borders are Natural Earth's default lines, only a guide.\",\n",
                 "  \"west\": {},\n",
                 "  \"east\": {},\n",
                 "  \"south\": {},\n",
@@ -428,7 +528,9 @@ impl Map {
                 "  \"height\": {:.1},\n",
                 "  \"land\": {},\n",
                 "  \"lakes\": {},\n",
-                "  \"rivers\": {}\n",
+                "  \"rivers\": {},\n",
+                "  \"borders\": {},\n",
+                "  \"countries\": [\n{}\n  ]\n",
                 "}}\n"
             ),
             bounds.west,
@@ -442,11 +544,13 @@ impl Map {
             quoted(&self.land),
             quoted(&self.lakes),
             quoted(&self.rivers),
+            quoted(&self.borders),
+            countries,
         )
     }
 }
 
-/// Natural Earth's three layers, each a shapefile's `.shp` and `.dbf`.
+/// Natural Earth's layers, each a shapefile's `.shp` and `.dbf`, or the one the map needs.
 pub struct Layers<'a> {
     /// `ne_10m_land`.
     pub land: (&'a [u8], &'a [u8]),
@@ -454,10 +558,16 @@ pub struct Layers<'a> {
     pub lakes: (&'a [u8], &'a [u8]),
     /// `ne_10m_rivers_lake_centerlines`.
     pub rivers: (&'a [u8], &'a [u8]),
+    /// `ne_50m_admin_0_boundary_lines_land`, its `.shp`.
+    pub borders: &'a [u8],
+    /// `ne_50m_admin_0_countries`, its `.dbf`.
+    pub countries: &'a [u8],
 }
 
-/// Rivers smaller than this rank (Natural Earth's `scalerank`, 0 for the greatest) are left out.
+/// Rivers smaller than this rank (Natural Earth's `scalerank`, 0 for the greatest) are left out;
+/// beyond the heart of the map, rivers smaller than the second.
 const SMALLEST_RIVER: f64 = 9.0;
+const SMALLEST_FAR_RIVER: f64 = 5.0;
 
 /// Cuts, projects and simplifies the layers.
 pub fn cut(layers: &Layers<'_>, bounds: Bounds) -> Result<Map, Error> {
@@ -465,6 +575,8 @@ pub fn cut(layers: &Layers<'_>, bounds: Bounds) -> Result<Map, Error> {
         bounds,
         scale: SCALE,
     };
+    let tolerance = |point: (f64, f64)| projection.tolerance(HEART, point);
+    let in_heart = |&point: &Degrees| HEART.contains(point);
     let areas = |shapes: Vec<Shape>, keep: &dyn Fn(usize) -> bool| -> Vec<Vec<(f64, f64)>> {
         let mut runs = Vec::new();
         for (index, shape) in shapes.into_iter().enumerate() {
@@ -480,9 +592,10 @@ pub fn cut(layers: &Layers<'_>, bounds: Bounds) -> Result<Map, Error> {
                     clipped.iter().map(|&p| projection.project(p)).collect();
                 let mut closed = projected.clone();
                 closed.push(projected[0]);
-                let simplified = simplify(&closed, TOLERANCE);
-                // Islands and lakes too small to see in a card are left out.
-                if simplified.len() >= 4 && extent(&simplified) >= 0.8 {
+                let simplified = simplify_by(&closed, &tolerance);
+                // Islands and lakes too small to see in a card are left out, and beyond the
+                // heart of the map larger ones too.
+                if simplified.len() >= 4 && extent(&simplified) >= 3.2 * tolerance(projected[0]) {
                     runs.push(simplified);
                 }
             }
@@ -518,13 +631,30 @@ pub fn cut(layers: &Layers<'_>, bounds: Bounds) -> Result<Map, Error> {
         if rank > SMALLEST_RIVER || class != "River" || name.contains("Canal") {
             continue;
         }
+        if rank > SMALLEST_FAR_RIVER && !shape.parts.iter().flatten().any(in_heart) {
+            continue;
+        }
         for part in shape.parts {
             for line in clip_line(&part, bounds) {
                 let projected: Vec<(f64, f64)> =
                     line.iter().map(|&p| projection.project(p)).collect();
-                let simplified = simplify(&projected, TOLERANCE);
+                let simplified = simplify_by(&projected, &tolerance);
                 if extent(&simplified) >= 1.0 {
                     rivers.push(simplified);
+                }
+            }
+        }
+    }
+
+    let mut borders = Vec::new();
+    for shape in read_shapes(layers.borders)? {
+        for part in shape.parts {
+            for line in clip_line(&part, bounds) {
+                let projected: Vec<(f64, f64)> =
+                    line.iter().map(|&p| projection.project(p)).collect();
+                let simplified = simplify_by(&projected, &tolerance);
+                if extent(&simplified) >= 0.5 {
+                    borders.push(simplified);
                 }
             }
         }
@@ -535,6 +665,8 @@ pub fn cut(layers: &Layers<'_>, bounds: Bounds) -> Result<Map, Error> {
         land: path_data(&land, true),
         lakes: path_data(&lakes, true),
         rivers: path_data(&rivers, false),
+        borders: path_data(&borders, false),
+        countries: countries(&read_records(layers.countries)?, bounds),
     })
 }
 
@@ -605,12 +737,80 @@ mod tests {
             bounds: BIBLE_LANDS,
             scale: SCALE,
         };
-        assert_eq!(projection.project((10.0, 45.0)), (0.0, 0.0));
+        assert_eq!(projection.project((-10.0, 47.0)), (0.0, 0.0));
         let (x, y) = projection.project((35.2, 31.8));
-        assert!((x - 25.2 * projection.x_scale()).abs() < 1e-9);
-        assert!((y - 13.2 * SCALE).abs() < 1e-9);
+        assert!((x - 45.2 * projection.x_scale()).abs() < 1e-9);
+        assert!((y - 15.2 * SCALE).abs() < 1e-9);
         let (width, height) = projection.size();
-        assert!((height - 500.0).abs() < 1e-9 && width > 700.0 && width < 800.0);
+        assert!((height - 660.0).abs() < 1e-9 && width > 1150.0 && width < 1250.0);
+    }
+
+    #[test]
+    fn the_cut_reaches_spain_and_sheba() {
+        // Tarshish, Rome, Sheba, Susa and the north shore of the Black Sea.
+        for place in [
+            (-6.9, 37.3),
+            (12.5, 41.9),
+            (44.2, 15.3),
+            (48.3, 32.2),
+            (31.0, 46.5),
+        ] {
+            assert!(BIBLE_LANDS.contains(place), "{place:?}");
+        }
+    }
+
+    #[test]
+    fn lines_are_drawn_finest_in_the_heart_of_the_map() {
+        let projection = Projection {
+            bounds: BIBLE_LANDS,
+            scale: SCALE,
+        };
+        let at = |point: Degrees| projection.tolerance(HEART, projection.project(point));
+        // Jerusalem, Athens and Rome are in the heart; Sardinia a little beyond, Spain far beyond.
+        for place in [(35.2, 31.8), (23.7, 38.0), (12.5, 41.9)] {
+            assert!((at(place) - TOLERANCE).abs() < 1e-9, "{place:?}");
+        }
+        let (sardinia, spain) = (at((9.0, 40.0)), at((-4.0, 40.0)));
+        assert!(sardinia > TOLERANCE && sardinia < spain);
+        assert!(spain <= TOLERANCE_MOST);
+        // A point off the line by more than the tolerance in the heart, but less than out west,
+        // is kept in one place and dropped in the other.
+        let line = [(0.0, 0.0), (1.0, 0.5), (2.0, 0.0)];
+        assert_eq!(simplify_by(&line, &|_| 0.25).len(), 3);
+        assert_eq!(simplify_by(&line, &|_| 0.8).len(), 2);
+    }
+
+    #[test]
+    fn countries_are_named_where_natural_earth_puts_their_names() {
+        let record = |name: &str, x: f64, y: f64, rank: f64, label_rank: f64, tiny: f64| {
+            HashMap::from([
+                ("NAME".to_owned(), name.to_owned()),
+                ("LABEL_X".to_owned(), x.to_string()),
+                ("LABEL_Y".to_owned(), y.to_string()),
+                ("MIN_LABEL".to_owned(), rank.to_string()),
+                ("LABELRANK".to_owned(), label_rank.to_string()),
+                ("TINY".to_owned(), tiny.to_string()),
+            ])
+        };
+        let records = [
+            record("Jordan", 36.4, 30.8, 4.0, 4.0, -99.0),
+            record("Egypt", 29.4, 26.2, 1.7, 2.0, -99.0),
+            // Small, but not tiny: named.
+            record("Kuwait", 47.3, 29.4, 5.0, 6.0, -99.0),
+            // Small and marked tiny, but ranked to be named: named.
+            record("Lebanon", 36.0, 34.1, 4.0, 5.0, 4.0),
+            // A city state: not named.
+            record("Vatican", 12.45, 41.9, 5.0, 6.0, 4.0),
+            // Named only from close in: not named.
+            record("N. Cyprus", 33.7, 35.2, 6.0, 6.0, -99.0),
+            // Its name falls outside the map.
+            record("Ukraine", 32.1, 49.7, 2.7, 3.0, -99.0),
+        ];
+        let names: Vec<String> = countries(&records, BIBLE_LANDS)
+            .into_iter()
+            .map(|country| country.name)
+            .collect();
+        assert_eq!(names, ["Egypt", "Jordan", "Lebanon", "Kuwait"]);
     }
 
     #[test]

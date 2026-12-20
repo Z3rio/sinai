@@ -339,7 +339,8 @@ preparing: what was left out, joined and shortened is listed in
 - **Descriptions:** _Easton's Bible Dictionary_ (1897), public domain.
 - **Meanings of names:** _Hitchcock's Bible Names Dictionary_ (1869), public domain.
 - **The map:** made with [Natural Earth](https://www.naturalearthdata.com), public domain: land,
-  lakes and rivers cut to the Bible lands and simplified by `pnpm prepare:map` into
+  lakes and rivers (1:10m), and today's countries and land borders (admin 0, 1:50m, Natural
+  Earth's default lines), cut to the Bible lands and simplified by `pnpm prepare:map` into
   [`bible-lands.json`](apps/desktop/src/content/bible-lands.json).
 
 The two dictionaries come from the CrossWire Bible Society's SWORD modules, in

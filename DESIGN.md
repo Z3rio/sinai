@@ -619,26 +619,51 @@ the accent on hover or when open.
   are in the serif (14.5px, the description muted), each with its source in small faint Inter.
   Family is a two-column list, faint labels and linked names; verses to go to are links in a
   wrapping row, with "and n more". A hairline above the sources ends the card.
-- **Map:** 2:1, 7px radius, about 7 degrees across. The sea and the rivers are a wash of the
-  accent over the raised surface, the land the raised surface itself with a hairline coast, the
-  place a dot of the accent in a ring of the surface and a soft halo. No modern borders, labels
-  or tiles; strokes stay one pixel at any size. It takes the section's colour like everything
-  else, and works in light and dark because it is drawn from the same tokens.
+- **Map:** 2:1, 7px radius, about 7 degrees across, in the map pane's colours (below): cool
+  water a step below the land, a quiet coast, the place a dot of the accent in a ring of the land
+  and a soft halo. No modern borders, labels or tiles at this size; strokes stay one pixel at
+  any size.
+- **Map colours** (`styles/map.css`, shared by the card's map): land and water must read at a
+  glance, in light and dark and in every section's colour. Water (the sea and the lakes) is a
+  calm blue-grey, the one fixed hue on the map (232 to 240), with 8% of the accent in light and
+  6% in dark so it still belongs to the window, and always a step darker than the land: about
+  L 0.88 under white land in light, L 0.21 under land at L 0.32 in dark. The land is the raised
+  surface (lifted 10% toward the ink in dark), the ground the dots and names stand on. The coast
+  is the water mixed a quarter toward the ink, 0.75px; rivers are a deeper stroke of the water's
+  blue. Today's borders are a 0.75px broken line (3 on, 2 off) of the land a third toward the
+  ink.
 - **Map pane** (`styles/map.css`): the card's map grown to a page of its own. Unlike notes and
   search it is a page, as a text is: a card with the pane shadow in Inset, flat in Edge, with a
-  hairline under its tab strip. The same sea, land, lakes and rivers fill it edge to edge. Every
+  hairline under its tab strip. The same sea, land, lakes and rivers fill it, from Spain (which
+  Paul hoped to reach) to Persia and from Sheba to the Black Sea. It zooms out until the whole
+  of that is in sight with 20px around it: there the map is a sheet edged in `--line-strong` on
+  the ground colour. Every
   place is a 2.5px dot of ink at 45% over the land, ringed in the land's colour; a place shown
   at a neighbour's point is an open ring. The chapter's places are the card's mark: a 4.5px
   accent dot with a 10px halo; the place whose card is open gets a 2px accent ring, the one
   pointed at an ink dot. Dots and strokes keep their size at any zoom. Names are in the serif,
   12px muted, the chapter's and the pointed-at 13.5px at 560 in ink, on a 3px halo of the land's
   colour; they are written by importance where they do not collide, so the map is never a pile
-  of names and fills in as it is zoomed. Floating over it, on `--raised` with a `--line-strong`
-  hairline, 10px radius and the pop shadow, 12px in from the edges: at the top left the list
+  of names and fills in as it is zoomed.
+- **Today's world on the map:** for the reader who knows Greece and Cyprus but not where Moab
+  was, today's borders (Natural Earth's default lines, taken as they are) and the names of
+  today's countries and seas lie behind the places. They are in Inter, never the serif, so then
+  and now never mix: countries 10px semibold capitals spaced 0.16em in faint on a halo of the
+  land (the map's one use of spaced capitals: a cartographer's convention, not a label), seas
+  11px spaced 0.06em in the water's own ink. Countries and seas are written while the pane shows
+  more than about 8 degrees across and fade out by 4, where the places take over; the Dead Sea
+  and the Sea of Galilee fade in the other way. Names give way: the chapter's places come first,
+  then the largest countries (Natural Earth's rank 3 or less) and the two lakes, then the other
+  places, then the rest; a country's name may move a line or 28px aside to find room, and gives
+  way where it would cover more than two dots. A globe button under the zoom (pressed, in the
+  accent) turns the borders and countries off; the seas stay. It is remembered, on by default.
+- **Floating over the map:** on `--raised` with a `--line-strong` hairline, 10px radius and the
+  pop shadow, 12px in from the edges: at the top left the list
   "Places in John 11" (11.5px semibold muted, then 28px rows of the name in the serif at 14.5px
   after a 7px accent dot with its halo), or "John 3 names no place on the map." in faint; a
   pressed place's card takes its place, at most 330px wide; at the bottom right a column of
-  three icon buttons (zoom in, zoom out, a hairline, show the chapter's places). The map is a
+  icon buttons (zoom in, zoom out, a hairline, show the chapter's places, a hairline, today's
+  countries). The map is a
   grab hand, a pointer over a place, grabbing while dragged; focused, it carries a 2px accent
   ring inside its edge. It moves by itself only to bring a new chapter's places into sight, in
   650ms on the app's ease (drawing back on a long way); under reduced motion it jumps.

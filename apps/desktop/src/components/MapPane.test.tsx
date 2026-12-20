@@ -58,11 +58,11 @@ const places: MapPlace[] = [
     near: true,
   },
   {
-    id: "Tarshish@Gen.10.4-Jon",
-    name: "Tarshish",
-    longitude: -6,
-    latitude: 37.2,
-    verses: 25,
+    id: "India@Est.1.1-8.9",
+    name: "India",
+    longitude: 67.43,
+    latitude: 23.99,
+    verses: 2,
     near: false,
   },
 ];
@@ -171,6 +171,26 @@ afterEach(() => {
 });
 
 describe("MapPane", () => {
+  it("draws today's borders until they are turned off, and remembers that", async () => {
+    localStorage.clear();
+    const user = userEvent.setup();
+    const { container, unmount } = await drawn("JHN", 11);
+    const toggle = screen.getByRole("button", { name: "Today's countries" });
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(container.querySelector(".map-border")).not.toBeNull();
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    expect(container.querySelector(".map-border")).toBeNull();
+    unmount();
+    const again = await drawn("JHN", 11);
+    expect(screen.getByRole("button", { name: "Today's countries" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    expect(again.container.querySelector(".map-border")).toBeNull();
+    localStorage.clear();
+  });
+
   it("draws every place on the map and marks and lists the chapter's", async () => {
     const { container } = await drawn("JHN", 11);
     const legend = screen.getByRole("region", { name: "Places in John 11" });
@@ -180,7 +200,7 @@ describe("MapPane", () => {
         .getAllByRole("button")
         .map((button) => button.textContent),
     ).toEqual(["Bethany", "Jerusalem", "Ephraim"]);
-    // Tarshish lies beyond the map's cut; the chapter's three are marked, the rest small dots.
+    // India lies beyond the map's cut; the chapter's three are marked, the rest small dots.
     expect(container.querySelectorAll(".map-dot-marked")).toHaveLength(3);
     expect(container.querySelectorAll(".map-dot")).toHaveLength(3);
     // A place whose site is not known is an open ring at the place it is near.

@@ -811,39 +811,40 @@
   color: var(--faint);
 }
 
-/* The map in the reader's colours: the sea and rivers a wash of the section's colour, the land
-   the card itself. No borders of today's countries are drawn. */
+/* The map in the reader's colours, the same as the map pane's (map.css, where the colours are
+   set): cool water a step below the land, the place in the accent. No borders of today's
+   countries are drawn at this size. */
 .name-map {
   display: block;
   width: 100%;
   aspect-ratio: 2;
   border-radius: 7px;
-  background: color-mix(in oklch, var(--accent) 13%, var(--raised));
+  background: var(--map-sea);
   outline: 1px solid var(--line);
   outline-offset: -1px;
 }
 
 .name-map-sea {
-  fill: color-mix(in oklch, var(--accent) 13%, var(--raised));
+  fill: var(--map-sea);
 }
 
 .name-map-land {
-  fill: var(--raised);
-  stroke: color-mix(in oklch, var(--accent) 30%, var(--line-strong));
-  stroke-width: 1px;
+  fill: var(--map-land);
+  stroke: var(--map-coast);
+  stroke-width: 0.75px;
   vector-effect: non-scaling-stroke;
 }
 
 .name-map-water {
-  fill: color-mix(in oklch, var(--accent) 13%, var(--raised));
-  stroke: color-mix(in oklch, var(--accent) 30%, var(--line-strong));
+  fill: var(--map-sea);
+  stroke: var(--map-coast);
   stroke-width: 0.75px;
   vector-effect: non-scaling-stroke;
 }
 
 .name-map-river {
   fill: none;
-  stroke: color-mix(in oklch, var(--accent) 40%, var(--raised));
+  stroke: var(--map-river);
   stroke-width: 1.25px;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -856,7 +857,7 @@
 
 .name-map-point {
   fill: var(--accent);
-  stroke: var(--raised);
+  stroke: var(--map-land);
   stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
 }

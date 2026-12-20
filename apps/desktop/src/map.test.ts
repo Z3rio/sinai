@@ -1,15 +1,18 @@
 import { describe, expect, it } from "vitest";
-import type { Lands } from "./components/BibleMap";
+import { type Lands, project } from "./components/BibleMap";
 import lands from "./content/bible-lands.json";
 import {
   between,
   clampView,
+  degreesAcross,
+  fade,
   frameBounds,
   framePlaces,
   inSight,
   LAND_OF_ISRAEL,
   type Label,
   MAX_ZOOM,
+  mapNames,
   minZoom,
   nearest,
   panBy,
@@ -17,6 +20,8 @@ import {
   reframe,
   type Spot,
   spotsOn,
+  todayNames,
+  todayOpacity,
   toMap,
   toScreen,
   type View,
@@ -41,7 +46,9 @@ const bethany = place("Bethany", 35.26, 31.77, 11);
 const capernaum = place("Capernaum", 35.57, 32.88, 16);
 const rome = place("Rome", 12.48, 41.89, 9);
 const malta = place("Malta", 14.4, 35.9, 1);
-const tarshish = place("Tarshish", -6.0, 37.2, 25);
+const tarshish = place("Tarshish", -6.9, 37.3, 25);
+const sheba = place("Sheba", 44.2, 15.3, 8);
+const india = place("India", 67.4, 24.0, 2);
 
 const [jerusalemSpot, bethlehemSpot, bethanySpot, capernaumSpot, romeSpot, maltaSpot] = spotsOn(
   map,
@@ -60,8 +67,9 @@ function overlap(a: Label, b: Label, size: number): boolean {
 
 describe("the map's view", () => {
   it("draws only the places inside the map's cut, where they fall on it", () => {
-    const spots = spotsOn(map, [jerusalem, tarshish]);
-    expect(spots.map((spot) => spot.id)).toEqual(["Jerusalem"]);
+    // The cut reaches Spain, which Paul hoped to see (Rom 15:24), and Sheba; not India.
+    const spots = spotsOn(map, [jerusalem, tarshish, sheba, india]);
+    expect(spots.map((spot) => spot.id)).toEqual(["Jerusalem", "Tarshish", "Sheba"]);
     const [x, y] = spots[0]?.at ?? [0, 0];
     expect(x).toBeCloseTo((35.23 - map.west) * map.xScale);
     expect(y).toBeCloseTo((map.north - 31.78) * map.scale);
@@ -70,9 +78,16 @@ describe("the map's view", () => {
   it("keeps within the map: never past its edge, never farther out than the whole of it", () => {
     const out = clampView(map, size, { x: -500, y: -500, zoom: 0.01 });
     expect(out.zoom).toBeCloseTo(minZoom(map, size));
-    // At the farthest out the map fills the pane, so its corner is the pane's corner.
-    expect(toScreen(out, size, [0, 0])[0]).toBeCloseTo(0);
-    expect(toScreen(out, size, [0, 0])[1]).toBeLessThanOrEqual(0.001);
+    // At the farthest out the whole map is in sight, in the middle, with room around it.
+    const [left, top] = toScreen(out, size, [0, 0]);
+    const [right, bottom] = toScreen(out, size, [map.width, map.height]);
+    expect(left).toBeGreaterThanOrEqual(19.9);
+    expect(right).toBeLessThanOrEqual(size.width - 19.9);
+    expect(top).toBeGreaterThan(0);
+    expect(bottom).toBeLessThan(size.height);
+    expect(left + right).toBeCloseTo(size.width);
+    expect(top + bottom).toBeCloseTo(size.height);
+    expect(degreesAcross(map, out, size)).toBeGreaterThan(70);
     expect(clampView(map, size, { x: 300, y: 300, zoom: 10_000 }).zoom).toBe(MAX_ZOOM);
 
     const close = clampView(map, size, { x: map.width + 100, y: 250, zoom: 10 });
@@ -209,5 +224,81 @@ describe("names on the map", () => {
     const [x, y] = toScreen(israel, size, capernaumSpot.at);
     expect(nearest(crowd, israel, size, [x + 3, y - 2], 10)?.id).toBe("Capernaum");
     expect(nearest(crowd, israel, size, [x + 40, y], 10)).toBeNull();
+  });
+});
+
+describe("today's world", () => {
+  const names = todayNames(map);
+  const israel = frameBounds(map, size, LAND_OF_ISRAEL);
+  const far = clampView(map, size, { x: map.width / 2, y: map.height / 2, zoom: 0 });
+  // Paul's journeys, from Rome to Antioch: about eighteen degrees across.
+  const [actsX, actsY] = project(map, 25, 37);
+  const acts: View = { x: actsX, y: actsY, zoom: size.width / (18 * map.xScale) };
+  const today = (view: View) => mapNames([], names, map, view, size, new Set()).today;
+
+  it("knows today's countries and seas, the largest first", () => {
+    const named = names.map((today) => today.name);
+    for (const name of ["Israel", "Palestine", "Jordan", "Egypt", "Turkey", "Greece", "Italy"]) {
+      expect(named).toContain(name);
+    }
+    expect(named).toContain("Mediterranean Sea");
+    expect(named).not.toContain("Vatican");
+    expect(named.indexOf("Egypt")).toBeLessThan(named.indexOf("Lebanon"));
+  });
+
+  it("fades countries and seas out as the map comes close, and the lakes in", () => {
+    expect(fade(2, 4, 8)).toBe(0);
+    expect(fade(10, 4, 8)).toBe(1);
+    expect(fade(6, 4, 8)).toBeCloseTo(0.5);
+    expect(todayOpacity("country", 20)).toBe(1);
+    expect(todayOpacity("country", 2.5)).toBe(0);
+    expect(todayOpacity("lake", 2.5)).toBe(1);
+    expect(todayOpacity("lake", 20)).toBe(0);
+
+    const wide = today(acts);
+    expect(wide.some((label) => label.name === "Greece")).toBe(true);
+    expect(wide.some((label) => label.name === "Dead Sea")).toBe(false);
+    const close = today(israel);
+    expect(close.some((label) => label.kind === "country")).toBe(false);
+    expect(close.some((label) => label.name === "Dead Sea")).toBe(true);
+  });
+
+  it("leaves out the countries when they are turned off", () => {
+    const off = mapNames([], names, map, acts, size, new Set(), new Set(), false).today;
+    expect(off.some((label) => label.kind === "country")).toBe(false);
+    expect(off.some((label) => label.kind === "sea")).toBe(true);
+  });
+
+  it("gives way to the chapter's places, and makes the most named give way to a large country", () => {
+    const greece = today(acts).find((label) => label.name === "Greece");
+    expect(greece).toBeDefined();
+    if (greece === undefined) return;
+    // A place whose name is written across where Greece's goes, and two more above and below it.
+    const at = (dy: number) => toMap(acts, size, [greece.x - 30, greece.y + dy]);
+    const crowd = [-28, -14, 0, 14, 28].map(
+      (dy, index): Spot => ({ ...place(`Place ${index}`, 0, 0, 500), at: at(dy) }),
+    );
+    const marked = new Set(crowd.map((spot) => spot.id));
+    const strong = mapNames(crowd, names, map, acts, size, marked);
+    expect(strong.today.some((label) => label.name === "Greece")).toBe(false);
+    expect(strong.places).toHaveLength(5);
+    // Named often but not in the chapter, they give way: Greece is written, and some of them not.
+    const plain = mapNames(crowd, names, map, acts, size, new Set());
+    expect(plain.today.some((label) => label.name === "Greece")).toBe(true);
+    expect(plain.places.length).toBeLessThan(5);
+  });
+
+  it("writes no two of today's names over each other, and none past the pane's edge", () => {
+    const labels = today(far);
+    expect(labels.length).toBeGreaterThan(5);
+    for (const label of labels) {
+      expect(label.x).toBeGreaterThan(0);
+      expect(label.x).toBeLessThan(size.width);
+    }
+    for (const [index, a] of labels.entries()) {
+      for (const b of labels.slice(index + 1)) {
+        expect(Math.abs(a.x - b.x) > 20 || Math.abs(a.y - b.y) > 8).toBe(true);
+      }
+    }
   });
 });
