@@ -1290,7 +1290,9 @@ mod tests {
         assert_eq!(language("MRK", 1, "sv-FI").as_deref(), Some("sv"));
         assert_eq!(language("MRK", 1, "de").as_deref(), Some("en"));
         assert_eq!(language("MRK", 17, "en"), None);
-        assert_eq!(language("JHN", 3, "sv"), None);
+        assert_eq!(language("JHN", 3, "sv").as_deref(), Some("sv"));
+        // The Apocrypha has no guides yet.
+        assert_eq!(language("TOB", 1, "sv"), None);
 
         // Guides are not offered as translations or commentaries.
         let library = Library::open(&folder, None);

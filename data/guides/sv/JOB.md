@@ -955,8 +955,9 @@ Behemot, en väldig varelse som bara Gud kan rå på, och börjar tala om Leviat
 - [10–19] Se på Behemot, som jag har skapat liksom dig. Han lever av gräs som en oxe, hans kraft
   sitter i länderna, hans ben är som rör av koppar. Han är det främsta av Guds verk och ligger lugn
   även när floden svämmar över.
-- [20–27] Kan du dra upp Leviatan med krok, få honom att be om nåd, ha honom som leksak? Lägg din
-  hand på honom, så ska du minnas den striden och aldrig göra om det.
+- [20–28] Kan du dra upp Leviatan med krok, få honom att be om nåd, ha honom som leksak? Lägg din
+  hand på honom, så ska du minnas den striden och aldrig göra om det. Den som vågar blir sviken i
+  sitt hopp och fälls redan vid åsynen av honom.
 
 ### Varför det är viktigt
 
@@ -964,7 +965,7 @@ Guds andra tal sätter fingret på problemet: Job har försvarat sin egen rättf
 han nästan har anklagat Gud (3). Gud förnekar inte Jobs oskuld; han utmanar tanken att Job skulle
 kunna avgöra hur världen ska styras. Behemot kan vara flodhästen, beskriven i poetisk och
 överdimensionerad form, eller en symbol för otämjd kraft som bara Gud behärskar. Svenska 1917
-följer här den hebreiska indelningen: vers 1–28 motsvarar 40:6–41:8 i King James.
+följer här den hebreiska indelningen: vers 1–28 motsvarar 40:6–41:9 i King James.
 
 ## 41
 
@@ -988,7 +989,7 @@ kunna stå inför hans skapare?
 På andra ställen i Bibeln är Leviatan en bild av det kaos och den ondska som Gud besegrar (Psaltaren
 74:14, Jesaja 27:1). Här talar Gud om honom nästan med stolthet: till och med de mest skräckinjagande
 krafterna i skapelsen är hans skapade varelser och under hans styre. Budskapet till Job är inte
-»bli krossad», utan »lita på honom som håller även detta i sin hand». Kapitlet motsvarar 41:9–34 i
+»bli krossad», utan »lita på honom som håller även detta i sin hand». Kapitlet motsvarar 41:10–34 i
 King James.
 
 ### Ord att känna till
