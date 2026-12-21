@@ -32,6 +32,21 @@ jobs:
       - name: Frontend tests
         run: pnpm -r test
 
+  # The core is to run in a browser too (Sinai on the web), so it must keep compiling to
+  # WebAssembly. SQLite is compiled for it by clang, which the runner has.
+  web:
+    name: The core in WebAssembly
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Rust for the web
+        run: rustup target add wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: wasm
+      - name: Clippy for WebAssembly
+        run: cargo clippy -p bible-core -p bible-import --target wasm32-unknown-unknown -- -D warnings
+
   build:
     name: Build and test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}

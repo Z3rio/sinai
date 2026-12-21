@@ -22,7 +22,10 @@ The checks are strict on purpose:
 - **TypeScript**: strict mode with `noUncheckedIndexedAccess`, Biome for lint and formatting,
   Vitest for tests.
 
-`crates/core` must stay free of interface code and of anything that only works on the desktop.
+`crates/core` must stay free of interface code and of anything that only works on the desktop. CI
+checks that it and `crates/import` still compile to WebAssembly (`wasm32-unknown-unknown`), for
+Sinai on the web; that needs clang, which compiles SQLite for it, so it is not part of
+`pnpm check`.
 A change to the module file layout must update [docs/module-format.md](docs/module-format.md).
 
 The app collects nothing about its users, and its only network requests are to the reader's

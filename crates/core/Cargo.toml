@@ -21,5 +21,10 @@ serde_json = "1.0.157"
 sha2 = "0.11.3"
 thiserror = "2.0.21"
 
+# In a browser the core takes its randomness from the browser's crypto API (with the cfg in
+# .cargo/config.toml), for Sinai on the web.
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
+getrandom = { version = "0.3.4", features = ["wasm_js"] }
+
 [dev-dependencies]
 tempfile = "3.27.0"
