@@ -9,7 +9,10 @@
 //! 1. **Words that can be names.** A word written with a capital and seldom without one: in
 //!    Swedish only names are capitalised, and a word at the start of a sentence ("Tala", "Och")
 //!    is also found in small letters elsewhere. Capitalised words joined by a hyphen are one
-//!    (`Beer-Seba`).
+//!    (`Beer-Seba`). Some languages write peoples, and what belongs to a place, in small
+//!    letters: a word in small letters that begins as such a word does may be one too
+//!    (`araméerna` after `Aram`), but it names only whom that word names, or, if it is long, a
+//!    name it is spelled like and begins as (`daniterna`, the Danites).
 //! 2. **Which KJV word each is.** For every KJV name word and every word of the translation,
 //!    in how many verses they stand together. A word is taken as a form of a KJV name when it
 //!    is spelled alike (`Mose` and `Moses`, `Davids` and `David`, `Jesaja` and `Isaiah`, after
@@ -24,9 +27,8 @@
 //!    verses differently (a psalm's title as its first verse).
 //!
 //! It favours finding too few over finding wrongly: a word is only ever linked to someone the
-//! KJV names in that verse or the next two. On Svenska 1917 it finds about 95 % of the names
-//! the KJV can tap, in a fifth of a second; the rest are mostly peoples, which Swedish writes
-//! in small letters ("araméerna").
+//! KJV names in that verse or the next two. On Svenska 1917 it finds about 97 % of the names
+//! the KJV can tap, in a quarter of a second.
 
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
@@ -257,6 +259,8 @@ struct Text {
     words: Vec<String>,
     /// Each verse's words that can be names, in the order they first stand, each once.
     verses: HashMap<Key, Vec<u32>>,
+    /// The words in small letters among them, each with the capitalised words that begin alike.
+    stems: HashMap<u32, Vec<u32>>,
 }
 
 impl Text {
@@ -264,8 +268,21 @@ impl Text {
     fn read(bible: &Module, books: &mut Interner) -> Result<Self> {
         let mut capitals = Interner::default();
         let mut written: Vec<u32> = Vec::new();
-        let mut small: HashMap<String, u32> = HashMap::new();
-        let mut verses: HashMap<Key, Vec<u32>> = HashMap::new();
+        let mut small = Interner::default();
+        let mut small_written: Vec<u32> = Vec::new();
+        // Each verse's capitalised words, and its words in small letters.
+        let mut verses: HashMap<Key, (Vec<u32>, Vec<u32>)> = HashMap::new();
+        let tally =
+            |words: &mut Interner, written: &mut Vec<u32>, found: &mut Vec<u32>, word: &str| {
+                let id = words.id(word);
+                if written.len() <= id as usize {
+                    written.resize(id as usize + 1, 0);
+                }
+                written[id as usize] += 1;
+                if !found.contains(&id) {
+                    found.push(id);
+                }
+            };
         bible.each_verse(|book, chapter, verse, nodes| {
             let key = (
                 u16::try_from(books.id(book)).unwrap_or(u16::MAX),
@@ -273,47 +290,84 @@ impl Text {
                 verse,
             );
             let (text, _) = searchable(&nodes);
-            let mut found = Vec::new();
+            let (mut found, mut lower) = (Vec::new(), Vec::new());
             for range in name_words(&text) {
                 let word = &text[range];
                 if capitalised(word) {
-                    let id = capitals.id(word);
-                    if written.len() <= id as usize {
-                        written.resize(id as usize + 1, 0);
-                    }
-                    written[id as usize] += 1;
-                    if !found.contains(&id) {
-                        found.push(id);
-                    }
+                    tally(&mut capitals, &mut written, &mut found, word);
                 } else if !word.chars().next().is_some_and(char::is_uppercase) {
-                    if let Some(count) = small.get_mut(word) {
-                        *count += 1;
-                    } else {
-                        small.insert(word.to_owned(), 1);
-                    }
+                    tally(&mut small, &mut small_written, &mut lower, word);
                 }
             }
-            verses.insert(key, found);
+            verses.insert(key, (found, lower));
         })?;
         // A word written in small letters as often as with a capital is a common word that
         // starts sentences, not a name.
+        let small_count = |word: &str| {
+            small
+                .ids
+                .get(word)
+                .map_or(0, |&id| small_written[id as usize])
+        };
         let common: HashSet<u32> = capitals
             .words
             .iter()
             .enumerate()
-            .filter(|(id, word)| {
-                small.get(&word.to_lowercase()).copied().unwrap_or(0) >= written[*id]
-            })
+            .filter(|(id, word)| small_count(&word.to_lowercase()) >= written[*id])
             .map(|(id, _)| index(id))
             .collect();
-        for found in verses.values_mut() {
-            found.retain(|id| !common.contains(id));
+        // Some languages write peoples, and what belongs to a place, in small letters
+        // (`araméerna` after `Aram`, `moabitiska` after `Moab`): a word in small letters that
+        // begins as a name does may be one too, if the evidence says so.
+        let mut begun: HashMap<String, Vec<u32>> = HashMap::new();
+        for (id, word) in capitals.words.iter().enumerate() {
+            if let Some(stem) = stem(word)
+                && !common.contains(&index(id))
+            {
+                begun.entry(stem).or_default().push(index(id));
+            }
         }
+        let mut derived: HashMap<u32, u32> = HashMap::new();
+        let mut stems: HashMap<u32, Vec<u32>> = HashMap::new();
+        for (id, word) in small.words.iter().enumerate() {
+            if word.chars().count() > STEM
+                && let Some(alike) = stem(word).and_then(|stem| begun.get(&stem))
+            {
+                let as_name = capitals.id(word);
+                derived.insert(index(id), as_name);
+                stems.insert(as_name, alike.clone());
+            }
+        }
+        let verses = verses
+            .into_iter()
+            .map(|(key, (mut found, lower))| {
+                found.retain(|id| !common.contains(id));
+                found.extend(lower.iter().filter_map(|id| derived.get(id)));
+                (key, found)
+            })
+            .collect();
         Ok(Self {
             words: capitals.words,
             verses,
+            stems,
         })
     }
+}
+
+/// The letters a word in small letters shares with a name it is made from.
+const STEM: usize = 4;
+
+/// A word in small letters at least this long may be a name it is spelled like.
+const LONG: usize = 7;
+
+/// A word's first [`STEM`] letters, in small letters; nothing for a shorter word.
+fn stem(word: &str) -> Option<String> {
+    let stem: String = word
+        .chars()
+        .flat_map(char::to_lowercase)
+        .take(STEM)
+        .collect();
+    (stem.chars().count() == STEM && stem.chars().all(char::is_alphabetic)).then_some(stem)
 }
 
 /// How a KJV name and a word of the translation go together.
@@ -631,6 +685,37 @@ fn forms(spelled: &Spelled, text: &Text) -> Forms {
     for claims in by_word.values_mut() {
         settle(claims, &counts.whom);
     }
+    // A word in small letters names only whom a name it begins like names (`araméerna` what
+    // `Aram` does), or a name it is spelled like if it is long and starts as the name does
+    // (`daniterna`, the Danites). Other words spelled like a name are mostly common words:
+    // neither `feber` (fever) nor `shelters` is Peter.
+    let named_by = |words: &[u32]| -> HashSet<u32> {
+        words
+            .iter()
+            .filter_map(|word| by_word.get(word))
+            .flatten()
+            .flat_map(|claim| counts.whom[claim.name as usize].iter().copied())
+            .collect()
+    };
+    let allowed: Vec<(u32, HashSet<u32>)> = text
+        .stems
+        .iter()
+        .filter(|(word, _)| by_word.contains_key(word))
+        .map(|(word, stems)| (*word, named_by(stems)))
+        .collect();
+    for (word, heads) in allowed {
+        let long = text.words[word as usize].chars().count() >= LONG;
+        let heard = &word_sounds[&word];
+        if let Some(claims) = by_word.get_mut(&word) {
+            claims.retain(|claim| {
+                (claim.alike && long && begins_alike(heard, &name_sounds[claim.name as usize]))
+                    || counts.whom[claim.name as usize]
+                        .iter()
+                        .any(|head| heads.contains(head))
+            });
+        }
+    }
+    by_word.retain(|_, claims| !claims.is_empty());
     let pairs = by_word
         .iter()
         .flat_map(|(word, claims)| claims.iter().map(|claim| (claim.name, *word)))
@@ -750,6 +835,16 @@ fn likeness(name: &[char], word: &[char]) -> f64 {
         best = best.max(alike(name, &word[..word.len() - 1]));
     }
     best
+}
+
+/// Whether two names sound alike in their first three letters, a first `h` left aside
+/// (`Hararite` and `arariten`).
+fn begins_alike(a: &[char], b: &[char]) -> bool {
+    let start = |sound: &[char]| -> Option<[char; 3]> {
+        let sound = sound.strip_prefix(&['h']).unwrap_or(sound);
+        sound.get(..3)?.try_into().ok()
+    };
+    start(a).is_some_and(|a| start(b) == Some(a))
 }
 
 fn alike(a: &[char], b: &[char]) -> f64 {
@@ -1147,6 +1242,62 @@ mod tests {
         assert_eq!(
             found(&names, "GEN", 32),
             [row(28, "Jakob", "Israel@Gen.25.26-Rev")]
+        );
+    }
+
+    #[test]
+    fn a_people_written_in_small_letters_is_found_by_the_name_it_comes_from() {
+        let dir = TempDir::new().unwrap();
+        let people = [
+            ("Moab@Gen.19.37b-Zep", "Moab", "H4124"),
+            ("Peter@Mat.4.18-2Pe", "Peter", "G4074"),
+            ("Phoebe@Rom.16.1", "Phoebe", "G5402"),
+        ];
+        let kjv = bible(
+            &dir,
+            "kjv.sqlite",
+            &[
+                ("NUM", 22, 3, "And Moab/H4124 was sore afraid of the people"),
+                (
+                    "DEU",
+                    2,
+                    9,
+                    "Distress not the Moabites/H4124 neither contend",
+                ),
+                (
+                    "MAT",
+                    8,
+                    14,
+                    "And Jesus saw Peter's/G4074 wife's mother sick of a fever",
+                ),
+                ("ROM", 16, 1, "I commend unto you Phebe/G5402 our sister"),
+            ],
+        );
+        let study = study(&dir, &people, &kjv);
+        let swedish = bible(
+            &dir,
+            "swe.sqlite",
+            &[
+                ("NUM", 22, 3, "Och Moab blev mycket förskräckt för folket"),
+                ("DEU", 2, 9, "Ansätt icke moabiterna och strid icke med dem"),
+                (
+                    "MAT",
+                    8,
+                    14,
+                    "Och Jesus såg att Petrus svärmoder låg sjuk i feber",
+                ),
+                ("ROM", 16, 1, "Jag anbefaller åt eder Febe vår syster"),
+            ],
+        );
+        let names = TextNames::find(&study, &swedish).unwrap();
+        assert_eq!(
+            found(&names, "DEU", 2),
+            [row(9, "moabiterna", "Moab@Gen.19.37b-Zep")]
+        );
+        // "feber" (fever) begins as Febe does and is spelled like Peter, but is neither.
+        assert_eq!(
+            found(&names, "MAT", 8),
+            [row(14, "Petrus", "Peter@Mat.4.18-2Pe")]
         );
     }
 

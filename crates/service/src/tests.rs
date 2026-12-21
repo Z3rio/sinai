@@ -106,7 +106,8 @@ fn the_names_in_svenska_1917_are_found_by_its_own_words() {
     assert_eq!(at(1, "Betania"), Some("Bethany@Mat.21.17-Jhn"));
     assert_eq!(at(5, "Jesus"), Some("Jesus@Isa.7.14-Rev"));
     let (all, found) = names.found();
-    assert!(found * 10 > all * 9, "found {found} of {all}");
+    // About 97 %: peoples, which Swedish writes in small letters, included.
+    assert!(found * 25 > all * 24, "found {found} of {all}");
 
     let missing = PeoplePlaces::open(Path::new("does/not/exist.sqlite"));
     let open = Open::read(&folder.join("swe1917.sqlite"), false).unwrap();
