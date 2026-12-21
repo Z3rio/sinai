@@ -1,7 +1,7 @@
 // Sinai on the web: the interface's commands go to the engine (crates/web) in a worker instead
 // of to Tauri. The web build puts this module in place of `@tauri-apps/api/core`.
 
-import type { Answer, Question } from "./engine.worker";
+import type { Answer, Fetching, Question } from "./engine.worker";
 
 /** Commands only a computer or phone answers, as the browser answers them. */
 const HERE: Record<string, unknown> = {
@@ -17,9 +17,14 @@ const waiting = new Map<
   { resolve: (value: unknown) => void; reject: (error: string) => void }
 >();
 let next = 0;
+let keeping = false;
 
 engine.onmessage = ({ data }: MessageEvent<Answer>) => {
   // Every module is in: the service worker keeps them, from what the browser has just fetched.
+  if ("fetched" in data) {
+    window.dispatchEvent(new CustomEvent<Fetching>("sinai-fetching", { detail: data }));
+    return;
+  }
   if ("ready" in data) {
     if (import.meta.env.PROD) {
       void navigator.serviceWorker
@@ -32,6 +37,12 @@ engine.onmessage = ({ data }: MessageEvent<Answer>) => {
   waiting.delete(data.id);
   if (data.ok) asked?.resolve(data.value);
   else asked?.reject(data.error);
+  // The reader has written something: ask that the browser not clear it to make room. Only then,
+  // so someone only reading is never asked.
+  if (data.ok && data.wrote && !keeping) {
+    keeping = true;
+    void navigator.storage?.persist().catch(() => {});
+  }
 };
 
 export function invoke<T>(command: string, args: Record<string, unknown> = {}): Promise<T> {

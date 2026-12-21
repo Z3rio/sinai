@@ -34,6 +34,8 @@ const webHead: Plugin = {
   name: "sinai-web-head",
   transformIndexHtml: () => [
     { tag: "link", attrs: { rel: "icon", href: "icon.png" }, injectTo: "head" },
+    { tag: "link", attrs: { rel: "apple-touch-icon", href: "icon-512.png" }, injectTo: "head" },
+    { tag: "link", attrs: { rel: "manifest", href: "manifest.webmanifest" }, injectTo: "head" },
     {
       tag: "meta",
       attrs: {

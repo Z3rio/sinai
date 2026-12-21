@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCompact } from "./compact";
 import { AboutDialog } from "./components/AboutDialog";
 import { BookPage } from "./components/BookPage";
@@ -147,6 +147,7 @@ export function App() {
               <div className="startup quiet-loading" role="status">
                 <SinaiMark width={56} className="text-muted" />
                 Loading…
+                {import.meta.env.MODE === "web" && <Fetching />}
               </div>
             ) : (
               <div className="mx-auto w-full max-w-[44rem] px-14 pt-[108px]">
@@ -177,4 +178,19 @@ export function App() {
       )}
     </div>
   );
+}
+
+/** On the web, how much of the Bible text has come in, while the reader waits for it. */
+function Fetching() {
+  const [shown, setShown] = useState("");
+  useEffect(() => {
+    const megabytes = (bytes: number) => (bytes / 1e6).toFixed(1);
+    const show = (event: Event) => {
+      const { fetched, total } = (event as CustomEvent<{ fetched: number; total: number }>).detail;
+      setShown(`${megabytes(fetched)} of ${megabytes(total)} MB`);
+    };
+    window.addEventListener("sinai-fetching", show);
+    return () => window.removeEventListener("sinai-fetching", show);
+  }, []);
+  return shown && <span className="tabular-nums">{shown}</span>;
 }

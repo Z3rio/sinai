@@ -67,8 +67,27 @@ for (const name of readdirSync(modules)
   const packed = gzipSync(readFileSync(`${modules}${name}`), { level: 9 });
   const file = `modules/${name.replace(/\.sqlite$/, "")}.${hash(packed)}.sqlite.gz`;
   writeFileSync(`${out}${file}`, packed);
-  (kind === "bible" ? files.bibles : files.study).push({ name, file });
+  (kind === "bible" ? files.bibles : files.study).push({ name, file, size: packed.length });
 }
 writeFileSync(`${out}files.json`, JSON.stringify(files));
-copyFileSync(`${root}apps/desktop/src-tauri/icons/128x128.png`, `${out}icon.png`);
+const icons = `${root}apps/desktop/src-tauri/icons/`;
+copyFileSync(`${icons}128x128.png`, `${out}icon.png`);
+copyFileSync(`${icons}icon.png`, `${out}icon-512.png`);
+// What a browser needs to put Sinai on the home screen or in the dock, as an app of its own.
+writeFileSync(
+  `${out}manifest.webmanifest`,
+  JSON.stringify({
+    name: "Sinai",
+    description: "A quiet place to read the Bible.",
+    start_url: ".",
+    scope: ".",
+    display: "standalone",
+    background_color: "#171614",
+    theme_color: "#171614",
+    icons: [
+      { src: "icon.png", sizes: "128x128", type: "image/png" },
+      { src: "icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+  }),
+);
 console.log(`Web files: ${files.bibles.length} translations, ${files.study.length} study modules.`);

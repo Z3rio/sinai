@@ -1,7 +1,7 @@
 // Opens the built web version (dist-web, from `pnpm web:build`) in headless Chrome and waits for
-// the first chapter to show: the engine, the modules and the worker, working in a browser. Then,
-// once the service worker has kept everything, the server goes away and the page must open
-// again. CI runs it; CHROME names the browser when it is not where this looks.
+// the first chapter to show: the engine, the modules and the worker, working in a browser. The
+// app manifest must read. Then, once the service worker has kept everything, the server goes
+// away and the page must open again. CI runs it; CHROME names the browser when it is not where this looks.
 import { spawn } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -20,6 +20,8 @@ const TYPES = {
   ".css": "text/css",
   ".wasm": "application/wasm",
   ".json": "application/json",
+  ".webmanifest": "application/manifest+json",
+  ".png": "image/png",
   ".woff2": "font/woff2",
 };
 
@@ -101,6 +103,10 @@ async function check() {
 
   const online = await until(showsJohn, `No "${EXPECTED}" after two minutes.`);
   console.log(`The web version shows John 1 after ${online} ms.`);
+  const manifest = await send("Page.getAppManifest");
+  if (!manifest?.url || manifest.errors?.length) {
+    throw new Error(`The manifest does not read: ${JSON.stringify(manifest?.errors ?? manifest)}`);
+  }
   await until(
     () => evaluate("navigator.serviceWorker.controller !== null"),
     "The service worker did not take over.",

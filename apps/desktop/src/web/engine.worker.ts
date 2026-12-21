@@ -10,11 +10,21 @@ export interface Question {
   args: Record<string, unknown>;
 }
 
-/** Its answer; or, once, that every module is in, so the page may keep them for offline use. */
+/**
+ * Its answer, and whether the command wrote the notebook; or, once, that every module is in, so
+ * the page may keep them for offline use.
+ */
 export type Answer =
-  | { id: number; ok: true; value: unknown }
+  | { id: number; ok: true; value: unknown; wrote: boolean }
   | { id: number; ok: false; error: string }
-  | { ready: true };
+  | { ready: true }
+  | Fetching;
+
+/** How much of the translations has come in, while it does: the reader waits for them. */
+export interface Fetching {
+  fetched: number;
+  total: number;
+}
 
 /** What crates/web exports, as wasm-bindgen writes it. */
 interface Built {
@@ -34,6 +44,8 @@ interface Engine {
 interface ModuleFile {
   name: string;
   file: string;
+  /** Its size as fetched, gzipped, in bytes. */
+  size: number;
 }
 
 /** What the build put beside the page (scripts/web.mjs): the engine's folder, and the modules. */
@@ -86,11 +98,21 @@ function sinaiRequest(url: string, headers: string, body?: string): string {
 }
 Object.assign(self, { sinaiRequest });
 
-/** Fetches a module, gzipped, and hands it to the engine unpacked. */
-async function importModule(built: Built, { name, file }: ModuleFile): Promise<void> {
+/** Fetches a module, gzipped, and hands it to the engine unpacked; `came` hears of each part. */
+async function importModule(
+  built: Built,
+  { name, file }: ModuleFile,
+  came: (bytes: number) => void = () => {},
+): Promise<void> {
   const response = await fetch(new URL(file, base));
   if (!response.ok || response.body === null) throw `${name} could not be fetched.`;
-  const unpacked = response.body.pipeThrough(new DecompressionStream("gzip"));
+  const counted = new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>({
+    transform(part, onward) {
+      came(part.byteLength);
+      onward.enqueue(part);
+    },
+  });
+  const unpacked = response.body.pipeThrough(counted).pipeThrough(new DecompressionStream("gzip"));
   built.importModule(name, new Uint8Array(await new Response(unpacked).arrayBuffer()));
 }
 
@@ -135,9 +157,15 @@ async function start() {
   );
   await built.default();
   const kept = await storage();
+  const total = files.bibles.reduce((sum, module) => sum + module.size, 0);
+  let fetched = 0;
+  const came = (bytes: number) => {
+    fetched += bytes;
+    self.postMessage({ fetched, total } satisfies Answer);
+  };
   const [notebook] = await Promise.all([
     savedNotebook(kept),
-    ...files.bibles.map((module) => importModule(built, module)),
+    ...files.bibles.map((module) => importModule(built, module, came)),
   ]);
   const names = (modules: ModuleFile[]) => modules.map((module) => module.name);
   const engine = new built.Engine(names(files.bibles), notebook ?? new Uint8Array());
@@ -153,17 +181,19 @@ started
   .then(() => self.postMessage({ ready: true } satisfies Answer))
   .catch(() => {});
 
-async function answer({ command, args }: Question): Promise<unknown> {
+async function answer({ command, args }: Question): Promise<{ value: unknown; wrote: boolean }> {
   const { built, engine, files, study } = await started;
   if (STUDY.has(command)) await study;
   const value: unknown = JSON.parse(engine.call(command, JSON.stringify(args), BigInt(Date.now())));
-  if (built.writes(command)) await saveNotebook(files, engine.notebook());
-  return value;
+  const wrote = built.writes(command);
+  if (wrote) await saveNotebook(files, engine.notebook());
+  return { value, wrote };
 }
 
 self.onmessage = ({ data }: MessageEvent<Question>) => {
   answer(data).then(
-    (value) => self.postMessage({ id: data.id, ok: true, value } satisfies Answer),
+    ({ value, wrote }) =>
+      self.postMessage({ id: data.id, ok: true, value, wrote } satisfies Answer),
     (error: unknown) =>
       self.postMessage({ id: data.id, ok: false, error: String(error) } satisfies Answer),
   );

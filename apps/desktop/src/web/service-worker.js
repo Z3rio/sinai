@@ -28,7 +28,8 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const page = await caches.open(PAGE_CACHE);
-      await page.addAll(["", "files.json", "icon.png", ...PAGE].map(here));
+      const own = ["", "files.json", "manifest.webmanifest", "icon.png", "icon-512.png"];
+      await page.addAll([...own, ...PAGE].map(here));
       const files = await caches.open(FILES_CACHE);
       const named = await filesNamed(await page.match(here("files.json")));
       const kept = new Set((await files.keys()).map((request) => request.url));
