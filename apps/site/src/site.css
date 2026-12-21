@@ -122,6 +122,46 @@ h3 {
   text-wrap: pretty;
 }
 
+/* ---------- A page of prose: the privacy page ---------- */
+
+.prose {
+  max-width: 720px;
+  padding: 48px 0 112px;
+}
+
+.prose h1 {
+  font-size: clamp(36px, 5.6vw, 60px);
+}
+
+.prose h2 {
+  margin-top: 52px;
+  font-size: 28px;
+}
+
+.prose p,
+.prose li {
+  text-wrap: pretty;
+}
+
+.prose ul {
+  padding-left: 1.2em;
+}
+
+.prose li {
+  margin-top: 12px;
+}
+
+.prose a {
+  text-decoration-color: color-mix(in oklch, var(--ink) 35%, transparent);
+  text-underline-offset: 3px;
+}
+
+.prose-date {
+  margin-top: 48px;
+  font-size: 14px;
+  color: var(--faint);
+}
+
 /* ---------- The bar ---------- */
 
 .bar {

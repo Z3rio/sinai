@@ -360,6 +360,9 @@ Once, in this order:
    and anyone else on your team. Install Apple's **TestFlight** app on the phone and accept
    the invitation; new builds then arrive by themselves. Testers outside your team (by email or
    a public link) need Apple's beta review once per version.
+9. **Put it on the App Store.** Fill in the listing from [app-store.md](app-store.md) (the
+   texts, the screenshots, the privacy answers), choose the TestFlight build, and send it for
+   review.
 
 Each build's number is the time it was made, in UTC: App Store Connect shows
 `0.1.0 (202612211530)`. Apple wants every upload of a version higher than the last, and a later

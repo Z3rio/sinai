@@ -1,0 +1,134 @@
+# The App Store listing
+
+What to fill in on App Store Connect for Sinai, ready to paste. Signing up and TestFlight are in
+[apple.md](apple.md#testflight-from-github); the listing is the last step before the app goes in
+for review.
+
+Each field below says where it goes. The limits are Apple's; every text here keeps to them.
+
+## App information
+
+| Field              | Value                                                       |
+| ------------------ | ----------------------------------------------------------- |
+| Name (30)          | `Sinai Bible`                                               |
+| Subtitle (30)      | `Read and study, offline`                                   |
+| Primary category   | Reference                                                   |
+| Secondary category | Books                                                       |
+| Content rights     | No third-party content that needs rights (see below)        |
+| Age rating         | Answer **None** or **No** to every question: it comes to 4+ |
+| Price              | Free, in every country                                      |
+
+"Sinai" alone is taken on the App Store, by an unrelated app. On the phone the app is still
+called Sinai, under its icon.
+
+The texts in the app are in the public domain (the King James Version, Svenska 1917, Matthew
+Henry, Jamieson-Fausset-Brown, Easton, Hitchcock) or written for Sinai, so the answer to "does it
+contain, show or access third-party content" is no rights needed. The credits are in the
+[README](../README.md#credits).
+
+## The addresses
+
+| Field              | Value                                   |
+| ------------------ | --------------------------------------- |
+| Privacy policy URL | `https://sinaibible.com/privacy`        |
+| Support URL        | `https://github.com/Z3rio/sinai/issues` |
+| Marketing URL      | `https://sinaibible.com`                |
+
+Until `sinaibible.com` is set up, the same pages are at `https://sinai-one.vercel.app/privacy` and
+`https://sinai-one.vercel.app`.
+
+## Promotional text (170)
+
+The one text that can change without a new version.
+
+> The King James Version and Svenska 1917, with commentaries, a map of the Bible lands and the
+> people and places of the text. Free, offline, and no account.
+
+## Description (4000)
+
+> A quiet place to read the Bible.
+>
+> Sinai is a Bible reader made to be read in: the text set like a well-made book, in calm ink and
+> warm paper, with the colour of the part of the Bible you are in. It opens where you stopped, and
+> asks nothing of you.
+>
+> READS LIKE A BOOK
+> • Verse by verse or in paragraphs, in four text widths, light or dark
+> • Set in Literata, a typeface made for long reading
+> • A dock at the foot goes between home, the text, the books and study, and folds away as you read
+>
+> STUDY BESIDE THE TEXT
+> • Matthew Henry's Concise Commentary and Jamieson, Fausset and Brown on every chapter
+> • A card for each person and place the text names
+> • A map of the Bible lands that works offline
+> • A short guide at the head of every chapter: what it says, what happens, and words a reader today
+>   may not know
+>
+> NOTES AND HIGHLIGHTS
+> • Five highlight colours, notes on a verse or a passage, and favourites
+> • Everything saved as you type
+>
+> SEARCH, READ ALOUD AND PLANS
+> • Search the whole Bible as you type, with phrases in quotes
+> • Read aloud with your device's own voices
+> • Reading plans, from the Gospels in 30 days to the Bible in a year, and your progress through
+>   every book
+>
+> TWO TRANSLATIONS
+> • The King James Version and Svenska 1917 come with it
+>
+> YOURS ALONE
+> • Works offline: the Bibles, commentaries, map and typefaces are all in the app
+> • No account, no ads, no tracking, no analytics
+> • Optional sync between your devices through a server you run yourself, sealed on your device
+>   before anything leaves it
+> • Free and open source, on GitHub under the GPL
+>
+> Sinai is named after Mount Sinai.
+
+## Keywords (100)
+
+Separated by commas, without spaces. The name and the category are searched already, so they are
+not repeated here.
+
+```text
+bible,kjv,king james,scripture,offline,study,commentary,reading plan,devotional,svenska,verse
+```
+
+## App Privacy
+
+Answer **Data Not Collected**. Sinai sends nothing to its makers: notes stay on the device, sync
+goes only to a server the reader runs themselves (sealed, so even that server cannot read it), and
+the phone app does not look for updates. What the app sends, in full, is on the privacy page
+(`apps/site/privacy.html`).
+
+## Encryption
+
+Apple asks about encryption for every build. The answer is yours to give: what Sinai uses and why
+it counts is in [apple.md](apple.md#testflight-from-github), step 7.
+
+## Notes for the reviewer
+
+> Sinai needs no account and works fully offline, so the whole app can be tried without signing in.
+> Sync (Settings, Sync) is optional and connects to a server the reader runs themselves; it is not
+> needed to review the app. Reading aloud uses the voices installed on the device.
+
+## Screenshots
+
+Apple needs two sets, because the app runs on iPhone and iPad: **6.9-inch iPhone** (1320 × 2868)
+and **13-inch iPad** (2752 × 2064, landscape). The smaller sizes are made from these by Apple.
+
+Upload them in this order:
+
+| iPhone                                | iPad                           |
+| ------------------------------------- | ------------------------------ |
+| 1. Home: where you left off, progress | 1. John 3 beside the book list |
+| 2. John 3                             | 2. Isaiah 40, dark             |
+| 3. The books, with progress           | 3. Home                        |
+| 4. Choosing a chapter                 |                                |
+| 5. Isaiah 40, dark                    |                                |
+| 6. John 3:16 highlighted, dock folded |                                |
+
+They are made from the interface with the preview stand-in, not kept in the repository (they
+weigh about 12 MB, and each version wants new ones). The current set is in
+`docs/app-store/screenshots/`, which git ignores.

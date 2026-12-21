@@ -33,3 +33,6 @@ Thumbs.db
 # it is, and Natural Earth's shapefiles are only cut into the map that is committed.
 data/sources/stepbible/TIPNR.txt
 data/sources/natural-earth/*/
+
+# App Store screenshots: made locally, about 12 MB a set (docs/app-store.md)
+docs/app-store/screenshots/

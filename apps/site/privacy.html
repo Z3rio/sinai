@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Privacy · Sinai</title>
+    <meta
+      name="description"
+      content="What Sinai, the Bible reader, keeps, sends and never sees: no accounts, no analytics, and nothing you write can be read by anyone else."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#eeebe4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="icon.png" />
+    <script type="module" src="/src/page.js"></script>
+  </head>
+  <body>
+    <header class="bar wrap">
+      <a class="brand" href="./" aria-label="Sinai, the front page">
+        <svg class="mark" viewBox="0 0 100 53" width="34" height="18" aria-hidden="true">
+          <path fill="currentColor" d="M0 53 7 44.5 18.5 39 25 28.5 42 23 51.5 12 69 0 72 21 67.5 32 80.5 53Z" />
+          <path fill="var(--accent)" d="M69 0 82.5 22.5 91 30 100 53 88.5 53 73.5 32 75.5 22Z" />
+        </svg>
+        Sinai
+      </a>
+      <nav aria-label="Sinai">
+        <a href="./#features">What it does</a>
+        <a href="./#download">Download</a>
+        <a href="https://github.com/Z3rio/sinai">GitHub</a>
+      </nav>
+    </header>
+
+    <main class="prose wrap">
+      <p class="caps">Privacy</p>
+      <h1>What you read and write stays yours.</h1>
+      <p class="lede">
+        Sinai has no accounts, no analytics and no advertising. This page says exactly what it keeps,
+        what it sends and to whom, for the app on every system and for this website.
+      </p>
+
+      <h2>What Sinai keeps, and where</h2>
+      <p>
+        Your notes, highlights, favourites, the chapters you have marked as read, your reading plan
+        and your settings are kept in the app's own folder on your device. Nobody else can see them.
+        Removing the app from a phone removes them with it.
+      </p>
+
+      <h2>What it sends</h2>
+      <p>The Bibles, commentaries, maps and typefaces are all in the app. To read, it needs no internet.
+        It makes only these requests:</p>
+      <ul>
+        <li>
+          <strong>Sync, if you set it up.</strong> Sinai can keep your notes alike on your devices
+          through a sync server you choose, usually one you run yourself. Before anything leaves your
+          device it is sealed with a key that only your devices have (XChaCha20-Poly1305). The
+          server stores the sealed records and cannot read them. Like any server, it sees the
+          internet address it is reached from, when, and how much is stored. Without sync, Sinai
+          talks to no server at all.
+        </li>
+        <li>
+          <strong>Updates, on a computer.</strong> At most once a day, Sinai on Windows, Mac and
+          Linux asks GitHub whether a newer version is out. The request carries nothing about you;
+          GitHub sees the internet address it comes from, as with any download. You can turn it off
+          in About Sinai. On a phone the app store takes care of updates, and Sinai does not look.
+        </li>
+      </ul>
+      <p>
+        Reading aloud uses the voices your device already has. Sinai sends nothing for it, but a
+        voice that comes with your system works as your system makes it.
+      </p>
+
+      <h2>What Sinai never does</h2>
+      <ul>
+        <li>No account, sign-in or email address.</li>
+        <li>No analytics, crash reports, tracking or advertising.</li>
+        <li>No selling or sharing of anything: there is nothing to share.</li>
+      </ul>
+      <p>
+        Sinai is for everyone, children included, and collects nothing from anyone, whatever their
+        age.
+      </p>
+
+      <h2>This website</h2>
+      <p>
+        This site sets no cookies and runs no analytics. It is hosted on Vercel, which keeps the
+        ordinary records any web server keeps, such as the internet address of a request. To show
+        the newest downloads, your browser asks GitHub for the latest release.
+      </p>
+
+      <h2>Checking for yourself</h2>
+      <p>
+        Sinai is open source. Everything above can be read in
+        <a href="https://github.com/Z3rio/sinai">its code on GitHub</a>, where a change to what the
+        app sends would have to be made in the open. Questions are welcome as
+        <a href="https://github.com/Z3rio/sinai/issues">an issue on GitHub</a>.
+      </p>
+      <p class="prose-date">Last changed 21 December 2026.</p>
+    </main>
+
+    <footer class="foot wrap">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 100 53" width="30" height="16" aria-hidden="true">
+          <path fill="currentColor" d="M0 53 7 44.5 18.5 39 25 28.5 42 23 51.5 12 69 0 72 21 67.5 32 80.5 53Z" />
+          <path fill="var(--accent)" d="M69 0 82.5 22.5 91 30 100 53 88.5 53 73.5 32 75.5 22Z" />
+        </svg>
+        Sinai
+      </div>
+      <p class="foot-line">Named after Mount Sinai. Made in the open, under the GPL.</p>
+      <nav aria-label="More">
+        <a href="https://github.com/Z3rio/sinai">GitHub</a>
+        <a href="https://github.com/Z3rio/sinai/releases">Releases</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://github.com/Z3rio/sinai/blob/main/LICENSE">Licence</a>
+      </nav>
+    </footer>
+  </body>
+</html>

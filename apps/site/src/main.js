@@ -1,7 +1,4 @@
-import "@fontsource-variable/inter";
-import "@fontsource-variable/literata/opsz.css";
-import "@fontsource-variable/literata/opsz-italic.css";
-import "./site.css";
+import "./page.js";
 
 const REPO = "Z3rio/sinai";
 
