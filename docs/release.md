@@ -166,6 +166,19 @@ so copies from Play and from the APK can update each other.
 
 See [TestFlight from GitHub](apple.md#testflight-from-github).
 
+### Sinai on the web
+
+Not a release: every push to `main` that passes CI puts the web version online, as the Vercel
+project `sinai-read`, served at read.sinaibible.com. It needs a Vercel token. On vercel.com,
+Account Settings, Tokens: make one whose scope is the team that owns the project (ZerioAB), then:
+
+```powershell
+gh secret set VERCEL_TOKEN
+```
+
+Without it the job only notes that there is no token. The first deploy creates the project; then
+add read.sinaibible.com to it in its settings, under Domains.
+
 ## Not covered yet
 
 - Windows is not signed: SmartScreen says "unknown publisher" the first time.
