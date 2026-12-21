@@ -138,6 +138,18 @@ export function createService({ sql, maxSpaces }: Options): Service {
   return {
     async handle(request) {
       const path = new URL(request.url).pathname.replace(/\/+$/, "");
+      // A browser asks first whether a page elsewhere (Sinai on the web) may send the headers.
+      if (request.method === "OPTIONS") {
+        return new Response(null, {
+          status: 204,
+          headers: {
+            ...ANYWHERE,
+            "access-control-allow-methods": "GET, POST",
+            "access-control-allow-headers": "authorization, content-type, sinai-space",
+            "access-control-max-age": "86400",
+          },
+        });
+      }
       try {
         if (path.endsWith("/v1/health") && request.method === "GET") {
           return json({ ok: true, version: VERSION });
@@ -195,9 +207,16 @@ function same(a: string, b: string): boolean {
   return difference === 0;
 }
 
+/**
+ * Any page may ask: Sinai on the web runs in a browser, at an address of its own. That gives a
+ * page elsewhere nothing, as a request needs the space's password, which travels in a header,
+ * not a cookie, and what comes back is sealed.
+ */
+export const ANYWHERE = { "access-control-allow-origin": "*" };
+
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json", "cache-control": "no-store" },
+    headers: { "content-type": "application/json", "cache-control": "no-store", ...ANYWHERE },
   });
 }

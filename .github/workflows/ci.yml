@@ -62,6 +62,8 @@ jobs:
         run: pnpm modules
       - name: Build Sinai on the web
         run: pnpm --filter desktop web:build
+      - name: Open it in a browser
+        run: node apps/desktop/scripts/web-check.mjs
       - uses: actions/upload-artifact@v5
         with:
           name: sinai-web

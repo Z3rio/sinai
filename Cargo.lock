@@ -264,6 +264,7 @@ name = "bible-web"
 version = "0.1.0"
 dependencies = [
  "bible-service",
+ "serde",
  "serde_json",
  "sqlite-wasm-rs",
  "wasm-bindgen",

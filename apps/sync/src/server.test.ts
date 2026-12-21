@@ -62,6 +62,17 @@ describe("the sync server", () => {
     expect(await response.json()).toEqual({ ok: true, version: 1 });
   });
 
+  it("lets a page at another address, Sinai on the web, ask", async () => {
+    const asked = await service.handle(
+      new Request("https://sync.example/api/v1/records", { method: "OPTIONS" }),
+    );
+    expect(asked.status).toBe(204);
+    expect(asked.headers.get("access-control-allow-origin")).toBe("*");
+    expect(asked.headers.get("access-control-allow-headers")).toContain("sinai-space");
+    const answered = await service.handle(new Request("https://sync.example/api/v1/health"));
+    expect(answered.headers.get("access-control-allow-origin")).toBe("*");
+  });
+
   it("starts a space with its first request and keeps it to that password", async () => {
     expect(await pull()).toEqual({ records: [], cursor: "", more: false });
     expect((await push([{ id: id(1), data: "AQID" }])).status).toBe(200);

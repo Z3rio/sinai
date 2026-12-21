@@ -8,6 +8,7 @@
 
 pub mod answers;
 mod holders;
+pub mod sync;
 #[cfg(test)]
 mod tests;
 

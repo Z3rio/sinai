@@ -54,6 +54,29 @@ const STUDY = new Set([
 
 const base = new URL(import.meta.env.BASE_URL, self.location.origin);
 
+/**
+ * Sends one of sync's requests and waits for the answer, for the engine, which syncs start to
+ * end as it does everything else. Only a worker may wait like this.
+ */
+function sinaiRequest(url: string, headers: string, body?: string): string {
+  const request = new XMLHttpRequest();
+  request.open(body === undefined ? "GET" : "POST", url, false);
+  request.timeout = 30_000;
+  for (const [name, value] of JSON.parse(headers) as [string, string][]) {
+    request.setRequestHeader(name, value);
+  }
+  if (body !== undefined) request.setRequestHeader("Content-Type", "application/json");
+  try {
+    request.send(body ?? null);
+  } catch (error) {
+    throw error instanceof DOMException && error.name === "TimeoutError"
+      ? "the sync server took too long to answer"
+      : "the sync server could not be reached";
+  }
+  return JSON.stringify({ status: request.status, body: request.responseText });
+}
+Object.assign(self, { sinaiRequest });
+
 /** A module file, fetched gzipped and unpacked. */
 async function fetchModule(name: string): Promise<Uint8Array> {
   const response = await fetch(new URL(`modules/${name}.gz`, base));

@@ -9,12 +9,24 @@ publish.workspace = true
 [lib]
 crate-type = ["cdylib", "rlib"]
 
-[lints]
-workspace = true
+# The workspace's lints, except that unsafe code is denied rather than forbidden: `files()`,
+# which reaches SQLite's files in memory, allows it there and nowhere else. Keep the rest in step
+# with the workspace's Cargo.toml.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+must_use_candidate = "allow"
 
 # Built for the browser only (`pnpm web`); elsewhere the crate is empty.
 [target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
 bible-service = { path = "../service" }
+serde = "1.0.230"
 serde_json = "1.0.157"
 # SQLite's own build for the browser, with its memory file system; `wasm-bindgen` gives it the
 # browser's clock and randomness.

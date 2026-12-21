@@ -103,6 +103,11 @@ the order, after everything already stored.
 Errors answer `{ "error": "…" }` with 400 (bad request), 401 (wrong password), 403 (the server
 takes no new spaces), 413 (too large) or 500.
 
+Every answer allows any origin (`Access-Control-Allow-Origin: *`), and `OPTIONS` answers a
+browser's preflight, so Sinai on the web can sync from its own address. That gives another page
+nothing: a request needs the space's password, sent in a header rather than a cookie, and what
+comes back is sealed.
+
 ## Running a sync server
 
 The server is `apps/sync`: two small functions over a Postgres database. On Vercel's free plan

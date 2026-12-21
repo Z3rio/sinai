@@ -82,14 +82,13 @@ fn notebook_path(folder: &Path, opened: &Notes) -> Option<PathBuf> {
     reason = "Tauri hands managed state to commands by value"
 )]
 mod commands {
-    use bible_core::sync::{Report, Setup, SyncKey};
     use bible_service::Service;
     use bible_service::answers::{SyncStatus, status};
-    use serde::Serialize;
+    use bible_service::sync::{Synced, start_sync as start, sync};
     use tauri::State;
 
     use super::now;
-    use super::sync::{Http, Syncing, address, check};
+    use super::sync::{Https, Syncing};
 
     /// Starts syncing with a server: with a new key, or with the key of another device.
     #[tauri::command(async)]
@@ -98,28 +97,7 @@ mod commands {
         server: &str,
         key: Option<&str>,
     ) -> Result<SyncStatus, String> {
-        let server = address(server)?;
-        let key = match key {
-            Some(key) => SyncKey::parse(key).map_err(|_| {
-                "That is not a sync key. It has 32 letters and digits, in groups of four."
-                    .to_owned()
-            })?,
-            None => SyncKey::generate().map_err(|error| error.to_string())?,
-        };
-        check(&server)?;
-        service
-            .notes
-            .notebook()?
-            .set_sync_setup(Some(&Setup { server, key }))
-            .map_err(|error| error.to_string())?;
-        status(&service.notes)
-    }
-
-    /// What a sync did, and how things stand after it.
-    #[derive(Serialize)]
-    pub struct Synced {
-        report: Report,
-        status: SyncStatus,
+        start(&service.notes, Https::new(), server, key)
     }
 
     /// Syncs now. Runs away from the main thread, on a connection of its own.
@@ -131,24 +109,7 @@ mod commands {
         let report = {
             let mut guard = syncing.notebook()?;
             let notebook = guard.as_mut().ok_or("Your notes could not be opened.")?;
-            let setup = notebook
-                .sync_setup()
-                .map_err(|error| error.to_string())?
-                .ok_or("Sync is off.")?;
-            let keys = setup.key.keys();
-            let mut http = Http::new(&setup.server, &keys);
-            bible_core::sync::sync(notebook, &keys, &mut http, now()).map_err(|error| {
-                let text = error.to_string();
-                let text = text.strip_prefix("sync failed: ").unwrap_or(&text);
-                let mut chars = text.chars();
-                chars.next().map_or_else(String::new, |first| {
-                    format!(
-                        "{}{}.",
-                        first.to_uppercase(),
-                        chars.as_str().trim_end_matches('.')
-                    )
-                })
-            })?
+            sync(notebook, Https::new(), now())?
         };
         Ok(Synced {
             report,
