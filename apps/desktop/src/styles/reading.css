@@ -75,6 +75,15 @@
   color: var(--accent);
 }
 
+/* Under the title of a chapter where Jesus speaks: what the red means, said once, quietly. */
+.chapter-key {
+  margin: -28px 0 32px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--faint);
+}
+
 .scripture {
   font-family: var(--font-serif);
   font-size: 19px;
@@ -229,6 +238,11 @@
 
 .mark-words-of-jesus {
   color: var(--jesus);
+}
+
+/* The reader can have them like the rest of the text (Appearance, Words of Jesus). */
+:root[data-words-of-jesus="plain"] .mark-words-of-jesus {
+  color: inherit;
 }
 
 /* Poetry has no paragraph spacing of its own, so give the block after it some room. */
@@ -825,6 +839,11 @@
   .chapter-title {
     margin-bottom: 32px;
     font-size: 38px;
+  }
+
+  /* Up past the title's own margin, to sit under it as it does in a wider window. */
+  .chapter-key {
+    margin-top: -60px;
   }
 
   .continue-title {

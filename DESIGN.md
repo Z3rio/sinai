@@ -183,7 +183,8 @@ and a grain, never a texture of old pages.
   section's colour) and Edge (flat panes, hairlines, a thin accent line along the top of the
   page).
 - The reader chooses the text layout (verse by verse by default, or paragraphs) and the text
-  width (narrow, medium by default, wide, full).
+  width (narrow, medium by default, wide, full), and whether the words of Jesus are in red (the
+  default) or like the rest of the text.
 
 ## Colors
 
@@ -213,6 +214,9 @@ One live accent per screen, drawn from the section, laid over warm paper and ink
 
 - **Words of Jesus** (`--jesus`): a red at a fixed hue (27), deeper in light and quieter in dark.
   It does not follow the section. It is a property of the text, used only by `.mark-words-of-jesus`.
+  A chapter where Jesus speaks says what the red means once, in a quiet 13px sans line under the
+  title ("The words of Jesus are in red.", those three words in the red); with the red turned off
+  the line goes too.
 
 ### Neutral
 
@@ -469,7 +473,7 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   part in caps, the book in Literata 30px and "2 of 21 read", then the chapter grid, then
   "Either side" with the books before and after as index rows (a press shows their chapters)
   and an "All books" row to the Books screen. Settings heads "Settings" with Done, then the
-  appearance options a phone uses (verse by verse or paragraphs, and the theme; the text width and window look
+  appearance options a phone uses (verse by verse or paragraphs, the words of Jesus, and the theme; the text width and window look
   are a computer's), then Sync ("On" or "Set up") and About Sinai with the mark, as 50px rows on
   hairlines.
 - **Translation menu:** the abbreviation in faint 12px medium with a small chevron; hover or open

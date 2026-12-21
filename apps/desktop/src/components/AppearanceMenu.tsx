@@ -1,6 +1,13 @@
 import { SlidersHorizontal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { type Look, type TextLayout, type Theme, useAppearance, type Width } from "../appearance";
+import {
+  type Look,
+  type TextLayout,
+  type Theme,
+  useAppearance,
+  type Width,
+  type WordsOfJesus,
+} from "../appearance";
 import { useCompact } from "../compact";
 import { isText, useWorkspace } from "../workspace/store";
 import { nameOf, widthOf } from "../workspace/width";
@@ -14,6 +21,11 @@ const THEMES: { value: Theme; label: string }[] = [
 const LOOKS: { value: Look; label: string }[] = [
   { value: "inset", label: "Inset" },
   { value: "edge", label: "Edge" },
+];
+
+const WORDS_OF_JESUS: { value: WordsOfJesus; label: string }[] = [
+  { value: "red", label: "In red" },
+  { value: "plain", label: "Like the text" },
 ];
 
 export const LAYOUTS: { value: TextLayout; label: string }[] = [
@@ -60,7 +72,7 @@ export function AppearanceMenu() {
         <SlidersHorizontal size={15} strokeWidth={1.75} aria-hidden="true" />
       </button>
       {open ? (
-        <div className="pop absolute top-9 right-0 flex w-[272px] origin-top-right flex-col gap-3 rounded-xl border border-line-strong bg-raised p-3 shadow-[var(--shadow-pop)]">
+        <div className="pop absolute top-9 right-0 z-10 flex w-[272px] origin-top-right flex-col gap-3 rounded-xl border border-line-strong bg-raised p-3 shadow-[var(--shadow-pop)]">
           <AppearanceOptions />
         </div>
       ) : null}
@@ -74,7 +86,7 @@ export function AppearanceMenu() {
  */
 export function AppearanceOptions() {
   const appearance = useAppearance();
-  const { theme, look, set } = appearance;
+  const { theme, look, wordsOfJesus, set } = appearance;
   const compact = useCompact();
   // The text's layout and width are the leading pane's; they also become the defaults.
   const lead = useWorkspace((state) => {
@@ -108,6 +120,12 @@ export function AppearanceOptions() {
           onChange={(value) => setText({ width: value })}
         />
       )}
+      <Choice
+        label="Words of Jesus"
+        options={WORDS_OF_JESUS}
+        value={wordsOfJesus}
+        onChange={(value) => set({ wordsOfJesus: value })}
+      />
       <Choice
         label="Theme"
         options={THEMES}

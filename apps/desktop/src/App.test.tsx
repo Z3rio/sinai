@@ -101,7 +101,16 @@ const chapters: Record<string, Chapter> = {
   "JHN 2": {
     book: "JHN",
     chapter: 2,
-    verses: [{ number: 1, nodes: [{ text: "And the third day there was a marriage." }] }],
+    verses: [
+      { number: 1, nodes: [{ text: "And the third day there was a marriage." }] },
+      {
+        number: 7,
+        nodes: [
+          { text: "Jesus saith unto them, " },
+          { text: "Fill the waterpots with water.", marks: ["words_of_jesus"] },
+        ],
+      },
+    ],
   },
 };
 
@@ -361,9 +370,13 @@ function serveModule({ translations = [info] }: { translations?: ModuleInfo[] } 
 describe("App", () => {
   beforeEach(() => {
     mockedInvoke.mockReset();
-    useAppearance
-      .getState()
-      .set({ theme: "system", look: "inset", layout: "verses", width: "medium" });
+    useAppearance.getState().set({
+      theme: "system",
+      look: "inset",
+      layout: "verses",
+      width: "medium",
+      wordsOfJesus: "red",
+    });
     // Back to one pane with nothing remembered. A change of lead remembers its place, so the
     // storage is cleared after it too.
     localStorage.clear();
@@ -708,6 +721,26 @@ describe("App", () => {
     await user.click(screen.getByRole("button", { name: "Wide" }));
     expect(document.documentElement).toHaveAttribute("data-width", "wide");
     expect(localStorage.getItem("bible.appearance")).toContain('"layout":"paragraphs"');
+  });
+
+  it("says what the red means where Jesus speaks, and can set his words like the rest", async () => {
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    await screen.findByText("In");
+    expect(screen.queryByText(/are in red/)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Next chapter: John 2" }));
+    const words = await screen.findByText("Fill the waterpots with water.");
+    expect(words).toHaveClass("mark-words-of-jesus");
+    expect(screen.getByText(/are in red/)).toHaveTextContent("The words of Jesus are in red.");
+
+    await user.click(screen.getByRole("button", { name: "Appearance" }));
+    await user.click(screen.getByRole("button", { name: "Like the text" }));
+    expect(document.documentElement).toHaveAttribute("data-words-of-jesus", "plain");
+    expect(screen.queryByText(/are in red/)).not.toBeInTheDocument();
+    expect(localStorage.getItem("bible.appearance")).toContain('"wordsOfJesus":"plain"');
   });
 
   it("switches to another translation at the same place, and keeps it for next time", async () => {

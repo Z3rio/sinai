@@ -28,7 +28,7 @@ import { sectionOf } from "../sections";
 import { useVerseSelection, versesAsText } from "../selection";
 import { useSpeech } from "../speech";
 import { useReader } from "../store";
-import type { Book, ChapterMarks, Colour, Location, ModuleInfo, Place } from "../types";
+import type { Book, Chapter, ChapterMarks, Colour, Location, ModuleInfo, Place } from "../types";
 import { useIsLead, usePane, useTextTab, useView } from "../workspace/pane";
 import { registerCommand } from "../workspace/registry";
 import { linkScroller } from "../workspace/scrolling";
@@ -84,6 +84,11 @@ export function Reader({
   const ready = reading.status === "ready" && about !== undefined;
   const defaultLayout = useAppearance((state) => state.layout);
   const layout = tab?.layout ?? defaultLayout;
+  const redLetters = useAppearance((state) => state.wordsOfJesus === "red");
+  const spoken = useMemo(
+    () => reading.status === "ready" && speaksInRed(reading.chapter),
+    [reading],
+  );
   const loadNotes = useNotes((state) => state.loadChapter);
   const mine = useNotes(
     (state) => state.places[place] ?? (state.chapter?.place === place ? state.chapter : null),
@@ -280,6 +285,11 @@ export function Reader({
             </div>
           ) : !ready ? null : (
             <div key={`text ${place}`} className="chapter-enter-late">
+              {spoken && redLetters ? (
+                <p className="chapter-key">
+                  The <span className="mark-words-of-jesus">words of Jesus</span> are in red.
+                </p>
+              ) : null}
               {about == null ? null : (
                 <ChapterAbout
                   about={about}
@@ -619,5 +629,12 @@ function ChapterEnd({
         </button>
       )}
     </nav>
+  );
+}
+
+/** Whether the chapter has words of Jesus marked, which are set in red. */
+export function speaksInRed(chapter: Chapter): boolean {
+  return chapter.verses.some((verse) =>
+    verse.nodes.some((node) => "marks" in node && node.marks?.includes("words_of_jesus")),
   );
 }

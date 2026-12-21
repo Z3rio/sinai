@@ -11,12 +11,15 @@ export type Look = "inset" | "edge";
 export type TextLayout = "verses" | "paragraphs";
 /** How wide the column of text may grow. */
 export type Width = "narrow" | "medium" | "wide" | "full";
+/** The words of Jesus set in red, as in a red-letter Bible, or like the rest of the text. */
+export type WordsOfJesus = "red" | "plain";
 
 interface Appearance {
   theme: Theme;
   look: Look;
   layout: TextLayout;
   width: Width;
+  wordsOfJesus: WordsOfJesus;
 }
 
 interface AppearanceState extends Appearance {
@@ -29,6 +32,7 @@ const OPTIONS: { [K in keyof Appearance]: readonly Appearance[K][] } = {
   look: ["inset", "edge"],
   layout: ["verses", "paragraphs"],
   width: ["medium", "narrow", "wide", "full"],
+  wordsOfJesus: ["red", "plain"],
 };
 
 function pick<K extends keyof Appearance>(name: K, stored: unknown): Appearance[K] {
@@ -43,24 +47,27 @@ function saved(): Appearance {
     look: pick("look", stored.look),
     layout: pick("layout", stored.layout),
     width: pick("width", stored.width),
+    wordsOfJesus: pick("wordsOfJesus", stored.wordsOfJesus),
   };
 }
 
 /** Puts the choices on the page, where the style sheets read them. */
-export function applyAppearance({ theme, look, width }: Appearance): void {
+export function applyAppearance({ theme, look, width, wordsOfJesus }: Appearance): void {
   const root = document.documentElement;
   if (theme === "system") delete root.dataset.theme;
   else root.dataset.theme = theme;
   root.dataset.look = look;
   root.dataset.width = width;
+  root.dataset.wordsOfJesus = wordsOfJesus;
 }
 
 export const useAppearance = create<AppearanceState>()((set, get) => ({
   ...saved(),
   set(change) {
     set(change);
-    const { theme, look, layout, width } = get();
-    applyAppearance({ theme, look, layout, width });
-    remember("appearance", { theme, look, layout, width });
+    const { theme, look, layout, width, wordsOfJesus } = get();
+    const appearance = { theme, look, layout, width, wordsOfJesus };
+    applyAppearance(appearance);
+    remember("appearance", appearance);
   },
 }));
