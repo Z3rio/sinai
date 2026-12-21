@@ -329,6 +329,11 @@
   pointer-events: none;
 }
 
+/* While verses are selected, their bar takes the dock's place at the foot of the screen. */
+:root:has(.selection-bar[data-docked]) .dock {
+  display: none;
+}
+
 .dock-bar,
 .dock-pill {
   color: var(--pane);
