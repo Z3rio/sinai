@@ -61,7 +61,9 @@ have read a chapter, home offers it beside the way into the text. Start any plan
 the bottom of the home screen; its reading for the day then sits beside the way back into the
 text, one press from the next chapter. A day is done when its chapters are marked read, so
 chapters read before you started count. Fall behind and the app offers to move the plan on, so
-the next day is today's; stopping a plan keeps everything you read.
+the next day is today's; stopping a plan keeps everything you read. Once every day of a plan
+is read, **Read it again** starts it over from today: from then on only chapters marked read
+again count, and at the end of a chapter read before, **Read again** marks it.
 
 ## Panes
 
