@@ -151,7 +151,7 @@
     top: 0;
     bottom: 0;
     z-index: 30;
-    background: var(--ground);
+    background: var(--grain), var(--ground);
     box-shadow: var(--shadow-pop);
     transition:
       transform var(--slide) var(--ease-out),
@@ -221,24 +221,13 @@
   }
 
   .home {
-    padding-right: 18px;
-    padding-left: 18px;
-  }
-
-  .home-greeting {
-    font-size: 26px;
-  }
-
-  .home-panel {
-    padding: 18px;
+    --home-side: 20px;
+    padding-right: var(--home-side);
+    padding-left: var(--home-side);
   }
 
   .home-sections li {
     grid-template-columns: 7rem minmax(0, 1fr) 4rem;
-  }
-
-  .home-plan {
-    padding: 18px;
   }
 
   .home-plan-cell {
@@ -279,7 +268,49 @@
     height: 40px;
   }
 
+  /* On a phone the way on runs to the edges and the foot of the screen. */
+  .page .continue {
+    width: auto;
+    margin-right: -28px;
+    margin-bottom: calc(-96px - env(safe-area-inset-bottom));
+    margin-left: -28px;
+    padding: 22px 28px calc(30px + env(safe-area-inset-bottom));
+    border-radius: 0;
+  }
+
   .sidebar-foot button {
     height: 40px;
+  }
+
+  /* The index of books, sized for a finger. */
+  .index-home {
+    height: 44px;
+    font-size: 14px;
+  }
+
+  .index-group {
+    height: 40px;
+    margin-top: 22px;
+  }
+
+  .index-row {
+    height: 46px;
+  }
+
+  .index-row-name {
+    font-size: 18px;
+  }
+
+  .index-row-meter {
+    width: 48px;
+  }
+
+  .index-row-count {
+    font-size: 12px;
+  }
+
+  .index-chapter {
+    height: 44px;
+    font-size: 15px;
   }
 }

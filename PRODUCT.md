@@ -71,6 +71,10 @@ file format for texts. Runs on every desktop system, with phone and web planned.
   "unfinished templates": what was missing was finish and detail, a real identity, more than
   new colours, and movement and feel.
 - Keep it calm and uncluttered, and keep the dark mode.
+- A round of bright, playful directions (December 2026) was judged "too unserious". The owner
+  wants "the calm, gritty, raw, pulled-back feeling whilst adding some pizzazz", and chose ink
+  on warm, grainy paper with the section's colour in bold marks: the chapters read, a numeral
+  set large, one deep block for the way on.
 - Colour follows the part of the Bible being read (Law, History, Poetry, Prophets, Gospels and
   Acts, Letters, Revelation, Apocrypha). This is the visual identity until a logo exists.
 - The reader decides how the text is laid out. The owner disliked long chapters as one flowing

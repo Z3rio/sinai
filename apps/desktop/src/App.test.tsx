@@ -744,7 +744,7 @@ describe("App", () => {
     render(<App />);
 
     const card = await screen.findByRole("button", { name: "Continue reading: John 2" });
-    expect(screen.getByRole("heading", { level: 1, name: /Good/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Home" })).toBeInTheDocument();
     expect(screen.getByText("of 109 chapters read").previousSibling).toHaveTextContent("0");
 
     await user.click(card);
@@ -1227,8 +1227,13 @@ describe("App", () => {
       fireEvent.pointerDown(screen.getByText("In"));
       expect(useWorkspace.getState().lead).toBe(MAIN);
       await act(() => useReader.getState().goTo({ book: "JHN", chapter: 2 }));
-      await screen.findByText("And the third day there was a marriage.");
-      expect(screen.queryByText("Och på tredje dagen var ett bröllop.")).not.toBeInTheDocument();
+      // In the text itself: the end of a chapter also starts on the next one's first words.
+      await screen.findByText("And the third day there was a marriage.", {
+        selector: ".scripture *",
+      });
+      expect(
+        screen.queryByText("Och på tredje dagen var ett bröllop.", { selector: ".scripture *" }),
+      ).not.toBeInTheDocument();
       expect(screen.getByText("I begynnelsen var Ordet.")).toBeInTheDocument();
 
       // Pressing in the Swedish pane makes it the one being read.

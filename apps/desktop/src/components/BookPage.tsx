@@ -111,7 +111,6 @@ export function BookPage({
           <span className="truncate font-medium text-ink">{book.name}</span>
         </PageBar>
       )}
-      <div className="glow" aria-hidden="true" />
       <div
         ref={scroller}
         className="scroller"

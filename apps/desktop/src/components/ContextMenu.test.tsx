@@ -148,14 +148,15 @@ describe("ContextMenu", () => {
     // jsdom lays nothing out, so a range has no box of its own; the selection bar asks for one.
     Range.prototype.getBoundingClientRect ??= () => new DOMRect();
     const { user, page } = await openApp();
-    const text = page.getByText("In the beginning was the Word.").firstChild as Text;
+    const text = page.getByText("In the beginning was the Word.", { selector: ".scripture *" })
+      .firstChild as Text;
     const range = document.createRange();
     range.setStart(text, 7);
     range.setEnd(text, 16);
     window.getSelection()?.addRange(range);
 
     // The web view keeps a selection that is right-clicked; user-event's pointer would not.
-    fireEvent.contextMenu(page.getByText(/In the beginning/));
+    fireEvent.contextMenu(page.getByText(/In the beginning/, { selector: ".scripture *" }));
     const menu = within(screen.getByRole("menu", { name: "John 1:1" }));
     expect(menu.getByRole("menuitem", { name: "Copy" })).toBeInTheDocument();
     await user.click(menu.getByRole("menuitem", { name: "Search for \u201cbeginning\u201d" }));

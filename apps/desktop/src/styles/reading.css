@@ -597,14 +597,64 @@
 /* ---------- The end of a chapter ---------- */
 
 .chapter-end {
+  display: grid;
+  margin-top: 72px;
+}
+
+/* A rule of ink, the chapter's end in the label voice, and the way to mark it read. */
+.chapter-colophon {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px 24px;
-  margin-top: 72px;
-  padding-top: 28px;
-  border-top: 1px solid var(--line);
+  gap: 12px 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ink);
+}
+
+/* Every chapter of the book as a mark, the read ones in the book's colour. */
+.chapter-marks {
+  display: flex;
+  align-items: flex-end;
+  height: 28px;
+  margin-top: 18px;
+}
+
+.chapter-marks > span {
+  flex: 1;
+  max-width: 22px;
+  height: 100%;
+  background: var(--line);
+}
+
+.chapter-marks > span[data-read] {
+  background: var(--accent-mark);
+}
+
+.chapter-marks > span[data-here]:not([data-read]) {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  background: transparent;
+}
+
+.chapter-marks > span[data-fresh][data-read] {
+  transform-origin: bottom;
+  animation: chapter-mark-in 700ms var(--ease-out) both;
+}
+
+@keyframes chapter-mark-in {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.chapter-tally {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 /* One tap marks the chapter read; it stays quiet beside the way on. */
@@ -614,14 +664,13 @@
   align-items: center;
   gap: 9px;
   height: 34px;
-  margin-left: auto;
   padding: 0 14px 0 10px;
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 500;
   color: var(--muted);
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: 4px;
   transition:
     color 160ms,
     background-color 160ms,
@@ -669,33 +718,89 @@
   }
 }
 
+/*
+ * The way on: the next chapter in a block of its part of the Bible's deep colour, the one large
+ * fill in the app, with its number set large behind and its first words.
+ */
 .continue {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
+  position: relative;
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  margin-top: 36px;
+  padding: 20px 24px 24px;
+  overflow: hidden;
+  text-align: left;
+  color: var(--on-deep);
+  background: var(--accent-deep);
+  border-radius: 4px;
+}
+
+.continue-numeral {
+  position: absolute;
+  right: -0.06em;
+  bottom: -0.3em;
   font-family: var(--font-serif);
-  font-size: 24px;
-  font-weight: 500;
-  letter-spacing: -0.012em;
-  color: var(--muted);
-  border-radius: 8px;
-  transition: color 160ms;
+  font-size: 240px;
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--accent-echo);
+  pointer-events: none;
+  transition: transform 600ms var(--ease-out);
 }
 
-.continue:hover {
-  color: var(--ink);
+.continue:hover .continue-numeral {
+  transform: translateX(-6px);
 }
 
-.continue-arrow {
-  color: var(--faint);
-  transition:
-    transform 300ms var(--ease-out),
-    color 160ms;
+.continue-label {
+  position: relative;
+  color: inherit;
+  opacity: 0.85;
 }
 
-.continue:hover .continue-arrow {
-  color: var(--accent);
+.continue-title {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--font-serif);
+  font-size: 36px;
+  font-variation-settings: "opsz" 40;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.continue-go {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  color: var(--accent-deep);
+  background: var(--on-deep);
+  border-radius: 50%;
+  transition: transform 300ms var(--ease-out);
+}
+
+.continue:hover .continue-go {
   transform: translateX(4px);
+}
+
+.continue-text {
+  position: relative;
+  display: -webkit-box;
+  max-width: 30em;
+  margin-top: 6px;
+  overflow: hidden;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-style: italic;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 /* In a narrow window the margins give way first, then the type, so the lines stay readable. */
@@ -720,6 +825,14 @@
   .chapter-title {
     margin-bottom: 32px;
     font-size: 38px;
+  }
+
+  .continue-title {
+    font-size: 30px;
+  }
+
+  .continue-numeral {
+    font-size: 200px;
   }
 
   .scripture {
@@ -1016,15 +1129,21 @@
     animation: none;
   }
 
-  .continue-arrow {
+  .continue-go,
+  .continue-numeral {
     transition: none;
+  }
+
+  .chapter-marks > span[data-fresh][data-read] {
+    animation: none;
   }
 
   .verse[data-speaking] > div::before {
     animation: none;
   }
 
-  .continue:hover .continue-arrow {
+  .continue:hover .continue-go,
+  .continue:hover .continue-numeral {
     transform: none;
   }
 

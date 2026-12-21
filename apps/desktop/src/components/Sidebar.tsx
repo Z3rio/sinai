@@ -98,9 +98,7 @@ function HomeRow() {
       type="button"
       aria-current={home ? "page" : undefined}
       onClick={() => showHome()}
-      className={`mt-1 flex h-[30px] w-full items-center gap-2 rounded-md px-2 text-left transition-colors ${
-        home ? "bg-active font-medium text-ink" : "text-muted hover:bg-hover hover:text-ink"
-      }`}
+      className={`index-home ${home ? "bg-active font-medium text-ink" : "text-muted hover:bg-hover hover:text-ink"}`}
     >
       <House size={14} strokeWidth={1.9} aria-hidden="true" className="flex-none" />
       Home
@@ -122,9 +120,9 @@ function SectionGroup({ section, books }: { section: Section; books: readonly Bo
         type="button"
         aria-expanded={open}
         onClick={() => toggleSection(section.id)}
-        className="group mt-3 flex h-7 w-full items-center gap-2 rounded-md px-2 text-left font-medium text-[11.5px] text-muted transition-colors hover:bg-hover hover:text-ink"
+        className="index-group group"
       >
-        <span aria-hidden="true" className="size-[7px] flex-none rounded-full bg-accent" />
+        <span aria-hidden="true" className="index-group-mark" />
         <span className="flex-1 truncate">{section.label}</span>
         <ChevronRight
           size={13}
@@ -185,20 +183,20 @@ function BookRow({ book }: { book: Book }) {
         aria-current={onPage ? "page" : undefined}
         // The first press opens the book's page; pressing it again there folds its chapters.
         onClick={() => (onPage ? toggleBook(book.code) : showBook(book.code))}
-        className={`flex h-[30px] w-full items-center gap-2 rounded-md pr-2 pl-[23px] text-left transition-colors ${
-          current
-            ? "bg-accent-soft font-medium text-ink"
-            : "text-muted hover:bg-hover hover:text-ink"
-        }`}
+        className="index-row"
+        data-current={current ? "" : undefined}
       >
-        <span className="truncate">{book.name}</span>
+        <span className="index-row-name">{book.name}</span>
+        <span className="meter index-row-meter" aria-hidden="true">
+          <span style={{ width: `${(read.size / book.chapters.length) * 100}%` }} />
+        </span>
         {finished ? (
-          <span className="ml-auto flex items-center gap-1 text-[11.5px] text-accent tabular-nums">
+          <span className="index-row-count flex items-center justify-end gap-1 text-accent">
             <Check size={12} strokeWidth={2.25} aria-label="read" />
             {book.chapters.length}
           </span>
         ) : (
-          <span className="ml-auto text-[11.5px] text-faint tabular-nums">
+          <span className="index-row-count">
             {read.size > 0 ? (
               <span className="text-accent">
                 {read.size}
@@ -210,7 +208,7 @@ function BookRow({ book }: { book: Book }) {
         )}
       </button>
       {open ? (
-        <div className="reveal grid grid-cols-7 gap-0.5 py-1.5 pr-1 pl-[17px]">
+        <div className="index-chapters reveal">
           {book.chapters.map((chapter) => {
             const selected =
               page.kind === "text" && reading.book === book.code && reading.chapter === chapter;
@@ -222,13 +220,7 @@ function BookRow({ book }: { book: Book }) {
                 aria-current={selected ? "page" : undefined}
                 data-read={read.has(chapter) ? "" : undefined}
                 onClick={() => void goTo({ book: book.code, chapter })}
-                className={`h-7 rounded-md text-center text-[12px] tabular-nums transition-colors ${
-                  selected
-                    ? "bg-accent font-semibold text-accent-ink"
-                    : read.has(chapter)
-                      ? "bg-accent-soft font-semibold text-accent hover:bg-hover"
-                      : "text-muted hover:bg-hover hover:text-ink"
-                }`}
+                className="index-chapter"
               >
                 {chapter}
               </button>

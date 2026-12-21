@@ -19,6 +19,7 @@ import {
 } from "react";
 import { useAppearance } from "../appearance";
 import { useChapterAbout } from "../chapterAbout";
+import { excerptKey, useExcerpts } from "../excerpts";
 import { glide, topWithin, useKeyboardScroll } from "../motion";
 import { bookName, neighbours } from "../navigation";
 import { useNotes } from "../notes";
@@ -34,6 +35,7 @@ import { measureOf } from "../workspace/width";
 import { AppearanceMenu } from "./AppearanceMenu";
 import { ChapterAbout } from "./ChapterAbout";
 import { ChapterText, type Markup } from "./ChapterText";
+import { sectionColour } from "./HomePage";
 import { PaneRoot } from "./PaneRoot";
 import { firstVerseInView, ReadAloudBar, ReadAloudButton, useReadAloud } from "./ReadAloud";
 import { SelectionBar } from "./SelectionBar";
@@ -224,7 +226,6 @@ export function Reader({
           onReadAloud={readAloud}
         />
       )}
-      <div className="glow" aria-hidden="true" />
       <div
         ref={scroller}
         className="scroller"
@@ -296,6 +297,8 @@ export function Reader({
               read={marks.read}
               next={next}
               books={books}
+              module={info.id}
+              language={info.language}
               onGo={goTo}
             />
           )}
@@ -473,54 +476,125 @@ function TopBar({
 }
 
 /**
- * The foot of a chapter: one tap marks it read, and the quiet way on names the next chapter
- * the way a title does.
+ * The foot of a chapter, like the colophon of a printed one: a rule, one tap to mark it read, a
+ * mark for every chapter of the book, and the way on, which names the next chapter the way a
+ * title does and starts on its first words, in the colour of its part of the Bible.
  */
 function ChapterEnd({
   here,
   read,
   next,
   books,
+  module,
+  language,
   onGo,
 }: {
   here: Location;
   read: boolean;
   next: Location | null;
   books: readonly Book[];
+  module: string;
+  language: string;
   onGo: (location: Location) => Promise<void>;
 }) {
   const name = (target: Location) => bookName(books, target.book);
+  const book = books.find((candidate) => candidate.code === here.book);
+  const nextBook =
+    next === null ? undefined : books.find((candidate) => candidate.code === next.book);
+  const record = useNotes((state) => state.progress.read);
+  // The mark for this chapter grows in only when the reader marks it, not each time it opens.
+  const [marked, setMarked] = useState(false);
+  const readInBook = useMemo(() => {
+    const chapters = new Set(
+      record.filter((entry) => entry.book === here.book).map((e) => e.chapter),
+    );
+    if (read) chapters.add(here.chapter);
+    else chapters.delete(here.chapter);
+    return chapters;
+  }, [record, here.book, here.chapter, read]);
+  const opening = useExcerpts(
+    next === null ? [] : [{ book: next.book, chapter: next.chapter, from: 1, to: 1 }],
+    module,
+  );
+  const openingText =
+    next === null
+      ? undefined
+      : opening.get(excerptKey({ book: next.book, chapter: next.chapter, from: 1, to: 1 }));
+  const chapters = book?.chapters ?? [];
+  const tally = chapters.filter((chapter) => readInBook.has(chapter)).length;
+
   return (
     <nav aria-label="Chapters" className="chapter-end">
+      <div className="chapter-colophon">
+        <p className="caps m-0">
+          End of {name(here)} {here.chapter}
+        </p>
+        <button
+          type="button"
+          className="mark-read"
+          aria-pressed={read}
+          aria-label={
+            read
+              ? `${name(here)} ${here.chapter} is read. Mark it as not read`
+              : `Mark ${name(here)} ${here.chapter} as read`
+          }
+          onClick={() => {
+            setMarked(!read);
+            void useNotes.getState().setRead(here, !read);
+          }}
+        >
+          <span className="mark-read-box" aria-hidden="true">
+            <Check size={13} strokeWidth={2.5} />
+          </span>
+          {read ? "Read" : "Mark as read"}
+        </button>
+      </div>
+      {chapters.length < 2 ? null : (
+        <div
+          className="chapter-marks"
+          aria-hidden="true"
+          style={{ gap: chapters.length > 60 ? 1 : chapters.length > 30 ? 2 : 3 }}
+        >
+          {chapters.map((chapter) => (
+            <span
+              key={chapter}
+              data-read={readInBook.has(chapter) ? "" : undefined}
+              data-here={chapter === here.chapter ? "" : undefined}
+              data-fresh={chapter === here.chapter && marked ? "" : undefined}
+            />
+          ))}
+        </div>
+      )}
+      {book === undefined ? null : (
+        <p className="chapter-tally">
+          {tally} of {chapters.length} read in {book.name}
+        </p>
+      )}
       {next === null ? null : (
         <button
           type="button"
-          className="continue"
+          className="continue tint"
+          style={nextBook === undefined ? undefined : sectionColour(sectionOf(nextBook))}
           aria-label={`Continue to ${name(next)} ${next.chapter}`}
           onClick={() => void onGo(next)}
         >
-          <span>
-            {name(next)} <span className="chapter-number">{next.chapter}</span>
+          <span className="continue-numeral" aria-hidden="true">
+            {next.chapter}
           </span>
-          <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" className="continue-arrow" />
+          <span className="continue-label caps">Next</span>
+          <span className="continue-title">
+            {name(next)} {next.chapter}
+            <span className="continue-go" aria-hidden="true">
+              <ArrowRight size={19} strokeWidth={1.75} />
+            </span>
+          </span>
+          {openingText === undefined ? null : (
+            <span className="continue-text" lang={language}>
+              {openingText}
+            </span>
+          )}
         </button>
       )}
-      <button
-        type="button"
-        className="mark-read"
-        aria-pressed={read}
-        aria-label={
-          read
-            ? `${name(here)} ${here.chapter} is read. Mark it as not read`
-            : `Mark ${name(here)} ${here.chapter} as read`
-        }
-        onClick={() => void useNotes.getState().setRead(here, !read)}
-      >
-        <span className="mark-read-box" aria-hidden="true">
-          <Check size={13} strokeWidth={2.5} />
-        </span>
-        {read ? "Read" : "Mark as read"}
-      </button>
     </nav>
   );
 }

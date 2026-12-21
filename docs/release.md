@@ -4,13 +4,13 @@ How a new version of Sinai gets from `main` to people's computers and phones. On
 **Installers** (`.github/workflows/release.yml`), builds everything; it calls **Android**
 (`android.yml`) and **iPhone** (`ios.yml`) for the phones.
 
-| Where   | What the reader gets                    | How it updates                                         |
-| ------- | --------------------------------------- | ------------------------------------------------------ |
-| Windows | `Sinai_<version>_x64-setup.exe` or .msi | By itself: About Sinai, or the window bar's Update     |
-| Mac     | `Sinai_<version>_universal.dmg`         | By itself, the same way                                |
+| Where   | What the reader gets                    | How it updates                                          |
+| ------- | --------------------------------------- | ------------------------------------------------------- |
+| Windows | `Sinai_<version>_x64-setup.exe` or .msi | By itself: About Sinai, or the window bar's Update      |
+| Mac     | `Sinai_<version>_universal.dmg`         | By itself, the same way                                 |
 | Linux   | `.AppImage` or `.deb`                   | The AppImage by itself; the .deb by installing the next |
-| Android | `Sinai_<version>_android.apk`           | By installing the next APK over it (Google Play later) |
-| iPhone  | TestFlight                              | TestFlight, then the App Store                         |
+| Android | `Sinai_<version>_android.apk`           | By installing the next APK over it (Google Play later)  |
+| iPhone  | TestFlight                              | TestFlight, then the App Store                          |
 
 ## Making a release
 

@@ -7,33 +7,37 @@
   position: relative;
   display: block;
   flex: none;
-  height: 4px;
+  height: 3px;
   overflow: hidden;
-  background: color-mix(in oklch, var(--accent) 14%, var(--line));
-  border-radius: 999px;
+  background: var(--line);
 }
 
 .meter > span {
   display: block;
   height: 100%;
   min-width: 0;
-  background: var(--accent);
-  border-radius: inherit;
+  background: var(--accent-mark);
   transition: width 600ms var(--ease-out);
 }
 
+/* Home's headings speak in the label voice (see .caps). */
 .home-heading {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  margin: 0 0 14px;
-  font-size: 13px;
+  margin: 0 0 16px;
+  font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
 .home-count {
-  font-size: 11.5px;
+  margin-left: auto;
+  letter-spacing: 0;
+  font-size: 12px;
   font-weight: 600;
   color: var(--faint);
   font-variant-numeric: tabular-nums;
@@ -47,9 +51,8 @@
   font-size: 13px;
   line-height: 1.55;
   color: var(--muted);
-  background: color-mix(in oklch, var(--ink) 3%, transparent);
   border: 1px dashed var(--line-strong);
-  border-radius: 10px;
+  border-radius: 2px;
 }
 
 .home-empty svg {
@@ -133,81 +136,78 @@
 /* ---------- Home ---------- */
 
 .home {
+  --home-side: 48px;
   max-width: 62rem;
   margin: 0 auto;
-  padding: 92px 48px 96px;
+  padding: 92px var(--home-side) 96px;
 }
 
 .home-head {
-  margin-bottom: 26px;
+  margin-bottom: 18px;
 }
 
 .home-date {
-  margin: 0 0 4px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.home-greeting {
   margin: 0;
-  font-size: 30px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--ink);
 }
 
-/* The way back into the text: the one large thing on the screen. */
+/*
+ * The way back into the text: the one large thing on the screen. No card: the book's name, its
+ * chapter number set large in the book's colour and running off the edge, the opening words,
+ * and a button in ink.
+ */
 .home-continue {
   display: grid;
-  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
   width: 100%;
-  padding: 26px 30px 22px;
+  overflow: hidden;
   text-align: left;
-  background: radial-gradient(120% 140% at 0% 0%, var(--glow), transparent 62%), var(--raised);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  box-shadow: var(--shadow-pane);
-  transition:
-    border-color 160ms,
-    transform 300ms var(--ease-out);
-}
-
-.home-continue:hover {
-  border-color: color-mix(in oklch, var(--accent) 45%, var(--line));
-}
-
-.home-continue:active {
-  transform: scale(0.995);
 }
 
 .home-continue-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--muted);
+  margin: 0;
 }
 
 .home-continue-title {
+  margin-top: 6px;
   font-family: var(--font-serif);
-  font-size: 38px;
-  font-weight: 560;
+  font-size: 40px;
+  font-weight: 400;
   font-variation-settings: "opsz" 40;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
   color: var(--ink);
+}
+
+.home-continue-numeral {
+  justify-self: end;
+  margin: -12px -0.1em 0 0;
+  font-family: var(--font-serif);
+  font-size: 230px;
+  font-weight: 400;
+  font-variation-settings: "opsz" 72;
+  font-variant-numeric: lining-nums;
+  line-height: 0.78;
+  letter-spacing: -0.04em;
+  color: var(--accent-mark);
+  transition: color 300ms;
+}
+
+.home-continue:hover .home-continue-numeral {
+  color: var(--accent);
 }
 
 .home-continue-text {
   display: -webkit-box;
-  max-width: 44em;
+  max-width: 34em;
+  margin-top: 8px;
   overflow: hidden;
   font-family: var(--font-serif);
-  font-size: 17px;
+  font-size: 18px;
+  font-style: italic;
   font-variation-settings: "opsz" 15;
-  line-height: 1.6;
-  color: var(--muted);
+  line-height: 1.5;
+  color: var(--ink);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -216,26 +216,31 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 12px;
-  font-size: 12.5px;
-  color: var(--faint);
+  width: 100%;
+  margin-top: 18px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .home-continue-foot .meter {
-  width: 120px;
+  flex: 1;
 }
 
 .home-continue-go {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  margin-left: auto;
-  padding: 6px 12px 6px 14px;
-  font-size: 13px;
+  justify-content: space-between;
+  gap: 24px;
+  min-width: 240px;
+  height: 48px;
+  margin-top: 16px;
+  padding: 0 16px 0 18px;
+  font-size: 14px;
   font-weight: 600;
-  color: var(--accent-ink);
-  background: var(--accent);
-  border-radius: 8px;
+  color: var(--pane);
+  background: var(--ink);
+  border-radius: 4px;
 }
 
 .home-continue-go svg {
@@ -261,11 +266,8 @@
   flex-direction: column;
   gap: 6px;
   min-width: 0;
-  padding: 24px 24px 20px;
-  background: var(--raised);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  box-shadow: var(--shadow-pane);
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line-strong);
 }
 
 .home-plan-label {
@@ -499,11 +501,10 @@
   gap: 20px;
 }
 
+/* A home panel is a ruled section of the page, not a card. */
 .home-panel {
-  padding: 20px 22px;
-  background: color-mix(in oklch, var(--raised) 60%, transparent);
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line-strong);
 }
 
 .home-column > .home-panel {
@@ -523,11 +524,14 @@
 }
 
 .home-figure-value {
-  font-size: 28px;
-  font-weight: 600;
+  font-family: var(--font-serif);
+  font-size: 34px;
+  font-weight: 400;
+  font-variation-settings: "opsz" 40;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.1;
   letter-spacing: -0.02em;
   color: var(--ink);
-  font-variant-numeric: tabular-nums;
 }
 
 .home-figure-label {
@@ -536,50 +540,33 @@
   color: var(--muted);
 }
 
-/* The last seven days, a bar for each, today last. */
-.home-week {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
-  height: 84px;
-  margin: 22px 0 6px;
-}
-
-.home-week li {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  justify-items: center;
-  gap: 6px;
-}
-
-.home-week-bar {
-  align-self: end;
+/* Every chapter of the Bible, a mark each, the ones read in the colour of their part. */
+.bible-strip {
+  display: block;
   width: 100%;
-  max-width: 28px;
-  background: var(--accent);
-  border-radius: 5px;
+  height: auto;
+  margin: 24px 0 0;
 }
 
-.home-week-bar[data-empty] {
-  height: 4px;
-  background: var(--line-strong);
+.bible-strip-unread {
+  fill: var(--line);
 }
 
-.home-week-day {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--faint);
+.bible-strip-read {
+  fill: var(--accent-mark);
 }
 
-.home-week li[data-today] .home-week-day {
-  color: var(--ink);
+.home-week-line {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
 }
 
 .home-sections {
   display: grid;
   gap: 9px;
   margin-top: 20px;
-  padding-top: 18px;
+  padding-top: 16px;
   border-top: 1px solid var(--line);
 }
 
@@ -604,9 +591,20 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Alone in its row, the chapter number runs off the edge of the page. */
+.home-today:not([data-plan]) .home-continue {
+  width: calc(100% + var(--home-side));
+  padding-right: var(--home-side);
+}
+
+.home-today:not([data-plan]) .home-continue-numeral {
+  margin-right: calc(-1 * var(--home-side) - 0.1em);
+}
+
 @container reading (max-width: 760px) {
   .home {
-    padding: 80px 24px 80px;
+    --home-side: 24px;
+    padding: 80px var(--home-side) 80px;
   }
 
   .home-grid,
@@ -619,16 +617,16 @@
     padding: 20px 22px 18px;
   }
 
-  .home-continue {
-    padding: 22px 22px 18px;
-  }
-
   .home-continue-title {
-    font-size: 32px;
+    font-size: 36px;
   }
 
-  .home-continue-foot .meter {
-    display: none;
+  .home-continue-numeral {
+    font-size: 200px;
+  }
+
+  .home-continue-go {
+    width: 100%;
   }
 }
 

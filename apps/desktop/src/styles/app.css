@@ -28,29 +28,35 @@
     --accent-h var(--recolour) var(--ease-out),
     --accent-c var(--recolour) var(--ease-out);
 
-  /* Surfaces: every neutral carries a trace of the accent hue, so nothing is plain grey. */
-  --ground: light-dark(oklch(0.968 0.005 var(--accent-h)), oklch(0.172 0.006 var(--accent-h)));
-  --pane: light-dark(oklch(0.997 0.001 var(--accent-h)), oklch(0.208 0.005 var(--accent-h)));
-  --raised: light-dark(oklch(1 0 0), oklch(0.248 0.007 var(--accent-h)));
-  --line: light-dark(oklch(0.912 0.006 var(--accent-h)), oklch(0.285 0.007 var(--accent-h)));
-  --line-strong: light-dark(oklch(0.86 0.008 var(--accent-h)), oklch(0.36 0.009 var(--accent-h)));
+  /*
+   * Paper and ink. The page is a warm, uncoated paper and the text a warm near-black, the same in
+   * every part of the Bible: the part being read shows in the accent, and in the ground around
+   * the page in the inset look. Light text on dark is the same paper turned over.
+   */
+  --ground: light-dark(oklch(0.94 0.009 85), oklch(0.165 0.006 85));
+  --pane: light-dark(oklch(0.958 0.008 85), oklch(0.19 0.006 85));
+  --raised: light-dark(oklch(0.985 0.005 85), oklch(0.235 0.007 85));
+  --line: light-dark(oklch(0.885 0.01 85), oklch(0.285 0.007 85));
+  --line-strong: light-dark(oklch(0.81 0.012 85), oklch(0.37 0.009 85));
 
-  --ink: light-dark(oklch(0.21 0.012 var(--accent-h)), oklch(0.94 0.004 var(--accent-h)));
-  --muted: light-dark(oklch(0.44 0.014 var(--accent-h)), oklch(0.75 0.009 var(--accent-h)));
-  --faint: light-dark(oklch(0.54 0.014 var(--accent-h)), oklch(0.62 0.01 var(--accent-h)));
+  --ink: light-dark(oklch(0.2 0.008 85), oklch(0.93 0.008 85));
+  --muted: light-dark(oklch(0.43 0.012 85), oklch(0.74 0.01 85));
+  --faint: light-dark(oklch(0.52 0.012 85), oklch(0.62 0.01 85));
+  /* The paper's tooth: a fine grain over the page and the ground, never over the text alone. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.34 0 0 0 -0.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   --hover: color-mix(in oklch, var(--ink) 6%, transparent);
   --active: color-mix(in oklch, var(--ink) 10%, transparent);
   --jesus: light-dark(oklch(0.47 0.15 27), oklch(0.8 0.075 27));
   /* Light text on dark looks heavier than it is, so scripture is set softer and finer there. */
-  --scripture-ink: light-dark(var(--ink), oklch(0.885 0.006 var(--accent-h)));
+  --scripture-ink: light-dark(var(--ink), oklch(0.88 0.008 85));
   --scripture-weight: 400;
   /* How wide the column of text may grow: the reader's choice, see appearance.ts. */
   --measure: 52rem;
 
-  --shadow-pane-tone: light-dark(oklch(0.4 0.03 var(--accent-h) / 0.1), oklch(0 0 0 / 0.45));
+  --shadow-pane-tone: light-dark(oklch(0.35 0.02 85 / 0.12), oklch(0 0 0 / 0.45));
   --shadow-pane: 0 1px 2px var(--shadow-pane-tone), 0 18px 44px -22px var(--shadow-pane-tone);
   --shadow-chip: 0 1px 2px oklch(0 0 0 / 0.18);
-  --scrim: oklch(0.15 0.02 var(--accent-h) / 0.45);
+  --scrim: oklch(0.15 0.01 85 / 0.45);
 
   /*
    * Highlighter colours. In light they are pale and nearly opaque, like ink on paper; in dark
@@ -74,10 +80,24 @@
   color-scheme: dark;
 }
 
-/* The inset look: a ground that is visibly coloured, with the page floating on it. */
+/* The inset look: the paper lies on a ground that takes the colour of the part being read. */
 :root[data-look="inset"] {
-  --ground: light-dark(oklch(0.955 0.016 var(--accent-h)), oklch(0.158 0.02 var(--accent-h)));
-  --shadow-pane-tone: light-dark(oklch(0.4 0.06 var(--accent-h) / 0.16), oklch(0 0 0 / 0.55));
+  --ground: light-dark(
+    color-mix(in oklab, oklch(0.925 0.01 85) 78%, oklch(0.925 0.07 var(--accent-h))),
+    color-mix(in oklab, oklch(0.15 0.006 85) 76%, oklch(0.15 0.05 var(--accent-h)))
+  );
+  --shadow-pane-tone: light-dark(oklch(0.35 0.03 var(--accent-h) / 0.16), oklch(0 0 0 / 0.55));
+}
+
+/* On dark paper the grain is light. */
+:root[data-theme="dark"] {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.22 0 0 0 -0.07'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.22 0 0 0 -0.07'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
 }
 
 :root[data-width="narrow"] {
@@ -114,12 +134,23 @@
   );
   --accent-ink: light-dark(oklch(0.99 0.005 var(--accent-h)), oklch(0.17 0.03 var(--accent-h)));
   --accent-soft: color-mix(in oklch, var(--accent) 15%, transparent);
-  /* In light mode the washes are pastels of the section's hue: a mix of the dark accent
-     would only read as grey haze. */
-  --glow: light-dark(
-    oklch(0.95 calc(var(--accent-c) * 0.5) var(--accent-h)),
-    color-mix(in oklch, var(--accent) 18%, transparent)
+  /* A strong mark in the colour: the strip of chapters read, a chapter number set large. */
+  --accent-mark: light-dark(
+    oklch(0.58 var(--accent-c) var(--accent-h)),
+    oklch(0.68 var(--accent-c) var(--accent-h))
   );
+  /* The one large fill: the way on at the end of a chapter, with paper-coloured words on it. */
+  --accent-deep: light-dark(
+    oklch(0.34 calc(var(--accent-c) * 0.82) var(--accent-h)),
+    oklch(0.3 calc(var(--accent-c) * 0.7) var(--accent-h))
+  );
+  --accent-echo: light-dark(
+    oklch(0.42 calc(var(--accent-c) * 0.85) var(--accent-h)),
+    oklch(0.37 calc(var(--accent-c) * 0.75) var(--accent-h))
+  );
+  --on-deep: oklch(0.965 0.008 85);
+  /* In light mode the wash is a pastel of the section's hue: a mix of the dark accent would
+     only read as grey haze. */
   --wash: light-dark(
     oklch(0.9 calc(var(--accent-c) * 0.6) var(--accent-h) / 0.55),
     color-mix(in oklch, var(--accent) 13%, transparent)
@@ -142,6 +173,7 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-mark: var(--accent-mark);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -508,6 +540,149 @@ button.note-place:hover {
   filter: brightness(1.08);
 }
 
+/*
+ * The book list reads like the index at the back of a book: each part of the Bible under a rule
+ * of ink, its books in the serif over hairlines, each with how much of it is read.
+ */
+.index-home {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  margin-top: 4px;
+  padding: 0 8px;
+  text-align: left;
+  border-radius: 2px;
+  transition:
+    color 120ms,
+    background-color 120ms;
+}
+
+.index-home svg {
+  flex: none;
+}
+
+.index-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  margin-top: 14px;
+  padding: 0 8px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--ink);
+  transition: color 120ms;
+}
+
+.index-group:hover {
+  color: var(--ink);
+}
+
+.index-group-mark {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+}
+
+.index-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  text-align: left;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  transition:
+    color 120ms,
+    background-color 120ms;
+}
+
+.index-row:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+.index-row[data-current] {
+  color: var(--ink);
+  background: var(--accent-soft);
+}
+
+.index-row-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-variation-settings: "opsz" 15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.index-row[data-current] .index-row-name {
+  font-weight: 560;
+}
+
+.index-row-meter {
+  width: 32px;
+}
+
+.index-row-count {
+  flex: none;
+  width: 3.4em;
+  font-size: 11.5px;
+  text-align: right;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A book opened in the list shows its chapters by number: read ones on the soft colour, the one
+   being read ringed. */
+.index-chapters {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  padding: 6px 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.index-chapter {
+  height: 28px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  border-radius: 2px;
+  transition:
+    color 120ms,
+    background-color 120ms;
+}
+
+.index-chapter:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+.index-chapter[data-read] {
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--accent-soft);
+}
+
+.index-chapter[aria-current="page"] {
+  font-weight: 600;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
 /* The foot of the book list: the mark and the name, which open About Sinai; on a phone, sync. */
 .sidebar-foot {
   display: flex;
@@ -770,7 +945,7 @@ button.note-place:hover {
   --sidebar-width: 264px;
   display: flex;
   height: 100%;
-  background: var(--ground);
+  background: var(--grain), var(--ground);
 }
 
 /* Found verses need a little more room than book names. */
@@ -779,7 +954,8 @@ button.note-place:hover {
 }
 
 :root[data-look="inset"] .shell {
-  background: radial-gradient(90% 70% at 0% 0%, var(--wash), transparent 65%), var(--ground);
+  background:
+    var(--grain), radial-gradient(90% 70% at 0% 0%, var(--wash), transparent 65%), var(--ground);
 }
 
 .sidebar {
@@ -844,7 +1020,7 @@ button.note-place:hover {
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
-  background: var(--pane);
+  background: var(--grain), var(--pane);
   border-left: 1px solid var(--line);
   transition:
     margin var(--slide) var(--ease-out),
@@ -918,27 +1094,6 @@ button.note-place:hover {
   overscroll-behavior-y: contain;
   scrollbar-gutter: stable both-edges;
   container: reading / inline-size;
-}
-
-/* A wash of the section's colour behind the chapter opening. It dims once reading begins. */
-.glow {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 340px;
-  transition: opacity 500ms var(--ease-out);
-  background: linear-gradient(
-    to bottom,
-    var(--glow),
-    color-mix(in oklch, var(--glow) 62%, transparent) 26%,
-    color-mix(in oklch, var(--glow) 30%, transparent) 52%,
-    color-mix(in oklch, var(--glow) 9%, transparent) 78%,
-    transparent
-  );
-  pointer-events: none;
-}
-
-.pane[data-scrolled="true"] .glow {
-  opacity: 0.4;
 }
 
 .icon-button {
@@ -1082,6 +1237,19 @@ button.note-place:hover {
 .translation-add:hover:not(:disabled) {
   color: var(--ink);
   background: var(--hover);
+}
+
+/*
+ * The label voice: small spaced capitals for the names of parts of the Bible and the headings of
+ * home and the end of a chapter. Everything else is in sentence case.
+ */
+.caps {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .kbd {
@@ -1245,10 +1413,6 @@ button.note-place:hover {
   .scrim,
   .note[data-spotlight] {
     animation: none;
-  }
-
-  .glow {
-    transition: none;
   }
 
   ::view-transition-group(*),

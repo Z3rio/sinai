@@ -28,16 +28,13 @@ const longDate = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "long",
 });
-const dayLetter = new Intl.DateTimeFormat("en-GB", { weekday: "narrow" });
-const dayName = new Intl.DateTimeFormat("en-GB", { weekday: "long" });
 
-function greeting(now: number) {
-  const hour = new Date(now).getHours();
-  if (hour < 5) return "Good night";
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
-}
+/** The strip of the whole Bible: a mark for every chapter, so many to a row. */
+const PER_ROW = 120;
+const MARK = 2;
+const STEP = 3;
+const MARK_HEIGHT = 11;
+const ROW = 15;
 
 /** Where the app opens: the way back into the text, and what the reader has done with it. */
 export function HomePage({
@@ -83,7 +80,6 @@ export function HomePage({
           <span className="font-medium text-ink">Home</span>
         </PageBar>
       )}
-      <div className="glow" aria-hidden="true" />
       <div
         ref={scroller}
         className="scroller"
@@ -91,8 +87,8 @@ export function HomePage({
       >
         <div className="home chapter-enter">
           <header className="home-head">
-            <p className="home-date">{longDate.format(now)}</p>
-            <h1 className="home-greeting">{greeting(now)}</h1>
+            <h1 className="sr-only">Home</h1>
+            <p className="home-date caps">{longDate.format(now)}</p>
           </header>
 
           <div className="home-today" data-plan={plan === undefined ? undefined : ""}>
@@ -127,29 +123,8 @@ export function HomePage({
                   label={progress.days === 1 ? "day of reading" : "days of reading"}
                 />
               </div>
-              <ol className="home-week" aria-label="Chapters read in the last seven days">
-                {progress.week.map((day) => {
-                  const date = new Date(`${day.date}T12:00`);
-                  return (
-                    <li
-                      key={day.date}
-                      title={`${dayName.format(date)}: ${day.count} ${day.count === 1 ? "chapter" : "chapters"}`}
-                      data-today={day.date === localDate(now) ? "" : undefined}
-                    >
-                      <span
-                        className="home-week-bar"
-                        data-empty={day.count === 0 ? "" : undefined}
-                        style={
-                          day.count === 0
-                            ? undefined
-                            : { height: `${Math.min(100, 18 + day.count * 16)}%` }
-                        }
-                      />
-                      <span className="home-week-day">{dayLetter.format(date)}</span>
-                    </li>
-                  );
-                })}
-              </ol>
+              <BibleStrip books={books} read={record.read} done={progress.all.read} />
+              <WeekLine week={progress.week} />
               <ul className="home-sections" aria-label="Chapters read in each part of the Bible">
                 {progress.sections.map((tally) => (
                   <li key={tally.section.id} className="tint" style={sectionColour(tally.section)}>
@@ -178,6 +153,76 @@ export function HomePage({
         </div>
       </div>
     </PaneRoot>
+  );
+}
+
+/**
+ * Every chapter of the Bible as a mark, in order, the ones read in the colour of their part of
+ * the Bible: what has been read, and where, at a glance.
+ */
+function BibleStrip({
+  books,
+  read,
+  done,
+}: {
+  books: readonly Book[];
+  read: readonly { book: string; chapter: number }[];
+  done: number;
+}) {
+  const strip = useMemo(() => {
+    const isRead = new Set(read.map((entry) => `${entry.book} ${entry.chapter}`));
+    const parts = new Map<string, { section: Section; path: string }>();
+    let unread = "";
+    let at = 0;
+    for (const book of books) {
+      const section = sectionOf(book);
+      for (const chapter of book.chapters) {
+        const mark = `M${(at % PER_ROW) * STEP} ${Math.floor(at / PER_ROW) * ROW}h${MARK}v${MARK_HEIGHT}h-${MARK}z`;
+        if (isRead.has(`${book.code} ${chapter}`)) {
+          const part = parts.get(section.id) ?? { section, path: "" };
+          part.path += mark;
+          parts.set(section.id, part);
+        } else {
+          unread += mark;
+        }
+        at += 1;
+      }
+    }
+    return { parts: [...parts.values()], unread, chapters: at };
+  }, [books, read]);
+  const rows = Math.ceil(strip.chapters / PER_ROW);
+  if (strip.chapters === 0) return null;
+  return (
+    <svg
+      className="bible-strip"
+      viewBox={`0 0 ${PER_ROW * STEP - (STEP - MARK)} ${rows * ROW - (ROW - MARK_HEIGHT)}`}
+      shapeRendering="crispEdges"
+      role="img"
+      aria-label={`${count.format(done)} of ${count.format(strip.chapters)} chapters read, each in the colour of its part of the Bible`}
+    >
+      <path d={strip.unread} className="bible-strip-unread" />
+      {strip.parts.map(({ section, path }) => (
+        <path
+          key={section.id}
+          d={path}
+          className="tint bible-strip-read"
+          style={sectionColour(section)}
+        />
+      ))}
+    </svg>
+  );
+}
+
+/** What the last seven days came to, said plainly; nothing when nothing was read. */
+function WeekLine({ week }: { week: readonly { date: string; count: number }[] }) {
+  const chapters = week.reduce((sum, day) => sum + day.count, 0);
+  const days = week.filter((day) => day.count > 0).length;
+  if (chapters === 0) return null;
+  return (
+    <p className="home-week-line">
+      The last seven days: {chapters} {chapters === 1 ? "chapter" : "chapters"}, on {days}{" "}
+      {days === 1 ? "day" : "days"}.
+    </p>
   );
 }
 
@@ -228,13 +273,12 @@ function ContinueCard({
       onClick={() => void goTo(target)}
       aria-label={`${target === stopped ? "Continue reading" : "Read on"}: ${book.name} ${target.chapter}`}
     >
-      <span className="home-continue-label">
-        <span aria-hidden="true" className="size-[7px] flex-none rounded-full bg-accent" />
-        {target === stopped ? "Continue reading" : "Read on"}
-        <span className="text-faint">· {section.label}</span>
+      <span className="home-continue-label caps">
+        {target === stopped ? "Continue reading" : "Read on"} · {section.label}
       </span>
-      <span className="home-continue-title">
-        {book.name} <span className="chapter-number">{target.chapter}</span>
+      <span className="home-continue-title">{book.name}</span>
+      <span className="home-continue-numeral" aria-hidden="true">
+        {target.chapter}
       </span>
       <span className="home-continue-text" lang={info.language}>
         {opening ?? "\u00a0"}
@@ -247,10 +291,10 @@ function ContinueCard({
           {readHere} of {book.chapters.length} {book.chapters.length === 1 ? "chapter" : "chapters"}{" "}
           read
         </span>
-        <span className="home-continue-go">
-          {target === stopped ? "Continue" : "Read on"}
-          <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
-        </span>
+      </span>
+      <span className="home-continue-go">
+        {target === stopped ? "Continue" : "Read on"}
+        <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
       </span>
     </button>
   );

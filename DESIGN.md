@@ -13,25 +13,27 @@ colors:
     accent-revelation: "oklch(0.5 0.156 352)"
     accent-apocrypha: "oklch(0.5 0.078 270)"
     accent-gospels-dark: "oklch(0.8 0.13 258)"
-    ground-inset: "oklch(0.955 0.016 258)"
-    ground-inset-dark: "oklch(0.158 0.02 258)"
-    ground-edge: "oklch(0.968 0.005 258)"
-    ground-edge-dark: "oklch(0.172 0.006 258)"
-    pane: "oklch(0.997 0.001 258)"
-    pane-dark: "oklch(0.208 0.005 258)"
-    raised: "oklch(1 0 0)"
-    raised-dark: "oklch(0.248 0.007 258)"
-    line: "oklch(0.912 0.006 258)"
-    line-dark: "oklch(0.285 0.007 258)"
-    line-strong: "oklch(0.86 0.008 258)"
-    line-strong-dark: "oklch(0.36 0.009 258)"
-    ink: "oklch(0.21 0.012 258)"
-    ink-dark: "oklch(0.94 0.004 258)"
-    muted: "oklch(0.44 0.014 258)"
-    muted-dark: "oklch(0.75 0.009 258)"
-    faint: "oklch(0.54 0.014 258)"
-    faint-dark: "oklch(0.62 0.01 258)"
-    scripture-ink-dark: "oklch(0.885 0.006 258)"
+    accent-mark-gospels: "oklch(0.58 0.13 258)"
+    accent-deep-gospels: "oklch(0.34 0.107 258)"
+    on-deep: "oklch(0.965 0.008 85)"
+    ground-inset: "color-mix(in oklab, oklch(0.925 0.01 85) 78%, oklch(0.925 0.07 258))"
+    ground-edge: "oklch(0.94 0.009 85)"
+    ground-dark: "oklch(0.165 0.006 85)"
+    pane: "oklch(0.958 0.008 85)"
+    pane-dark: "oklch(0.19 0.006 85)"
+    raised: "oklch(0.985 0.005 85)"
+    raised-dark: "oklch(0.235 0.007 85)"
+    line: "oklch(0.885 0.01 85)"
+    line-dark: "oklch(0.285 0.007 85)"
+    line-strong: "oklch(0.81 0.012 85)"
+    line-strong-dark: "oklch(0.37 0.009 85)"
+    ink: "oklch(0.2 0.008 85)"
+    ink-dark: "oklch(0.93 0.008 85)"
+    muted: "oklch(0.43 0.012 85)"
+    muted-dark: "oklch(0.74 0.01 85)"
+    faint: "oklch(0.52 0.012 85)"
+    faint-dark: "oklch(0.62 0.01 85)"
+    scripture-ink-dark: "oklch(0.88 0.008 85)"
     words-of-jesus: "oklch(0.47 0.15 27)"
     words-of-jesus-dark: "oklch(0.8 0.075 27)"
 
@@ -75,6 +77,12 @@ typography:
       fontSize: "11.5px"
       fontWeight: 600
       fontFeature: "'tnum'"
+    caps:
+      fontFamily: "Inter Variable, Segoe UI, system-ui, sans-serif"
+      fontSize: "11px"
+      fontWeight: 600
+      letterSpacing: "0.12em"
+      textTransform: "uppercase"
 
 rounded:
 
@@ -112,17 +120,12 @@ components:
       rounded: "{rounded.field}"
       height: "32px"
     book-row:
-      textColor: "{colors.muted}"
-      rounded: "{rounded.row}"
-      height: "30px"
-    book-row-current:
       textColor: "{colors.ink}"
-      rounded: "{rounded.row}"
-      height: "30px"
-    chapter-cell-selected:
-      backgroundColor: "{colors.accent-gospels}"
-      textColor: "{colors.pane}"
-      rounded: "{rounded.row}"
+      typography: "Literata Variable 15px"
+      height: "32px"
+    chapter-cell:
+      textColor: "{colors.muted}"
+      rounded: "2px"
       height: "28px"
     note-card:
       backgroundColor: "{colors.raised}"
@@ -135,10 +138,11 @@ components:
       backgroundColor: "{colors.raised}"
       rounded: "{rounded.dialog}"
       width: "540px"
-    continue-link:
-      textColor: "{colors.muted}"
-      typography: "{typography.title}"
-      rounded: "{rounded.field}"
+    next-chapter:
+      backgroundColor: "{colors.accent-deep-gospels}"
+      textColor: "{colors.on-deep}"
+      rounded: "4px"
+      padding: "20px 24px 24px"
 
 ---
 
@@ -152,33 +156,38 @@ literal values.
 
 ## Overview
 
-**Creative North Star: "The Page Takes the Colour of the Book"**
+**Creative North Star: "Ink and Paper, Marked in the Colour of the Book"**
 
-A quiet desktop reader finished to the standard of Linear, Raycast, Arc and Craft (the owner's
-craft bar). The window is the category-standard sidebar beside a reading column; its one act of
-identity is colour. Each of the eight parts of the canon owns a hue, every surface carries a trace
-of it, and moving to another part turns the whole window to the new colour. That colour is the
-identity; the mark (a mountain, after Mount Sinai) only signs the window, quietly, in the few
-places listed under [The mark](#the-mark).
+A quiet reader finished to the standard of Linear, Raycast, Arc and Craft (the owner's craft
+bar), with the calm, raw feel of a well-set printed page. The window is warm paper and ink, with
+a fine grain, hairline rules and small spaced capitals for labels. Its act of identity is
+colour, used sparingly and boldly: each of the eight parts of the canon owns a hue, and that
+colour marks progress (the strip of every chapter read, the chapter numeral set large on home)
+and fills one block, the way on at the end of a chapter. Moving to another part turns those marks
+to the new colour. The mark (a mountain, after Mount Sinai) only signs the window, quietly, in the
+few places listed under [The mark](#the-mark).
 
 The page is the product. Scripture and anything named as scripture is set in Literata; everything
 that operates the app is set small in Inter, so the chrome stays out of the way. Density is low,
 motion is brief, and the only choreographed moment is a chapter settling into view. Light and
-dark are equal citizens. Nothing is churchy, ornamental, heavy or moody.
+dark are equal citizens. Nothing is churchy, ornamental, heavy or moody: the paper is a colour
+and a grain, never a texture of old pages.
 
 **Key Characteristics:**
 
 - Colour comes from the canon section being read, never from a fixed brand colour.
-- Neutrals are tinted with the section hue; there is no plain grey.
+- Neutrals are warm paper and ink (hue 85) in every section; the colour is in the marks.
+- A fine grain lies over the ground and the page, so they read as paper, not as a screen.
 - Serif for the text, sans for the tools.
-- Two window styles: Inset (default, the page as a raised card on a tinted ground) and Edge (flat
-  panes, hairlines, a thin accent line along the top of the page).
+- Two window styles: Inset (default, the page as a raised sheet on a ground cast with the
+  section's colour) and Edge (flat panes, hairlines, a thin accent line along the top of the
+  page).
 - The reader chooses the text layout (verse by verse by default, or paragraphs) and the text
   width (narrow, medium by default, wide, full).
 
 ## Colors
 
-One live accent per screen, drawn from the section, laid over neutrals that lean towards it.
+One live accent per screen, drawn from the section, laid over warm paper and ink.
 
 ### Primary
 
@@ -186,15 +195,19 @@ One live accent per screen, drawn from the section, laid over neutrals that lean
   theme (0.5 in light with chroma raised by 1.2, 0.8 in dark); hue and chroma come from
   `apps/desktop/src/sections.ts`. The eight are Law (155), History (80), Poetry (305), Prophets
   (38), Gospels and Acts (258), Letters (200), Revelation (352) and Apocrypha (270, half the
-  chroma of the others). Used for the chapter numeral in titles, section dots, the selected
-  chapter cell, verse numbers (mixed 70% with `--faint`), the focus ring, text selection (32%),
-  the caret, an open footnote marker and the hovered end-of-chapter arrow.
-- **Accent ink** (`--accent-ink`): text on a solid accent fill (the selected chapter cell).
-- **Accent soft** (`--accent-soft`, 15% of the accent): the current book row, the active palette
-  row, an open footnote marker.
-- **Glow and wash** (`--glow`, `--wash`): pastel tints of the section hue in light mode, a thin
-  mix of the accent in dark. The glow fades down behind the chapter opening and dims to 40% once
-  the reader scrolls; the wash is the soft radial in the top-left of the Inset ground.
+  chroma of the others). Used for the chapter numeral in titles, section marks, the ring of the
+  chapter being read, verse numbers (mixed 70% with `--faint`), the focus ring, text selection
+  (32%), the caret and an open footnote marker.
+- **Accent ink** (`--accent-ink`): text on a solid accent fill (buttons on a book page or a plan).
+- **Accent soft** (`--accent-soft`, 15% of the accent): the current book row, chapters read in
+  the book list, the active palette row, an open footnote marker.
+- **Accent mark** (`--accent-mark`, 0.58 in light, 0.68 in dark): the colour set large or in
+  marks: the strip of chapters read, meters, the numeral on home.
+- **Accent deep** (`--accent-deep`, with `--accent-echo` and `--on-deep`): the one large fill, the
+  next chapter at the end of a chapter. Deep enough in light and dark that paper-coloured words
+  (`--on-deep`) sit on it; the echo is the numeral set behind them.
+- **Wash** (`--wash`): a pastel of the section hue in light, a thin mix of the accent in dark: the
+  soft radial in the top-left of the Inset ground.
 
 ### Secondary
 
@@ -203,9 +216,14 @@ One live accent per screen, drawn from the section, laid over neutrals that lean
 
 ### Neutral
 
-- **Ground** (`--ground`): the window behind everything. In Inset it is visibly tinted (chroma
-  0.016); in Edge it is nearly neutral (0.005).
-- **Pane** (`--pane`): the reading page and the base for the translucent top bar.
+- **Ground** (`--ground`): the window behind everything, warm grey paper. In Inset it is mixed
+  22% with the section's hue (24% in dark), so the window still takes the colour of the part
+  being read; in Edge it is the plain paper.
+- **Pane** (`--pane`): the reading page, a lighter paper, and the base for the translucent top
+  bar.
+- **Grain** (`--grain`): a fine noise (an SVG turbulence as a data URI, dark specks in light,
+  light ones in dark) laid over the ground and the page as the first background layer. It is
+  felt, not seen; never stronger, never on floating surfaces or under text that is small.
 - **Raised** (`--raised`): anything floating above the page: palette, menu, footnote card, the
   selected option of a segmented control.
 - **Line / Line strong** (`--line`, `--line-strong`): hairlines; the strong one edges floating
@@ -232,8 +250,9 @@ which re-derives the accent tokens for that subtree.
 round the wheel (so it may run past 360 or below 0). The registered properties animate the change
 over 700ms. Do not set the root `--accent-h` to a section's hue directly.
 
-**The No Plain Grey Rule.** Every neutral carries the section hue at low chroma. A new surface
-colour is defined in `app.css` the same way, not borrowed from Tailwind's palette.
+**The Paper and Ink Rule.** Every neutral is warm paper or ink at hue 85, never Tailwind's
+greys. A new surface colour is defined in `app.css` beside the others. The section's colour goes
+into marks, rules and the one deep block, not into the neutrals.
 
 ## Typography
 
@@ -249,8 +268,8 @@ The serif belongs to the Bible text; the sans belongs to the tool.
 
 - **Display** (560, 46px, 1.08, optical size 46): the chapter title, book name in ink and the
   numeral in the accent at weight 400. 38px in a narrow window.
-- **Title** (500, 24px): the end-of-chapter link, which names the next chapter the way a title
-  does.
+- **Title** (400, 36px, 30px in a narrow pane): the next chapter at the end of a chapter, which
+  names it the way a title does; 40px for the book's name on home.
 - **Body** (400 in light, 370 in dark, 19px, 1.72, optical size 15, old-style figures): scripture.
   17.5px in a narrow window. Paragraphs space by 1.05em; poetry hangs its wrapped lines 1.5em
   further in per level (up to four levels).
@@ -266,18 +285,22 @@ The serif belongs to the Bible text; the sans belongs to the tool.
   a psalm's title below it keeps its own size. Where the summary starts a chapter of the
   translation partway through the versification's chapter, it stands in the text 2.4em below
   the verse before. It is never read aloud, searched or numbered.
-- **Label** (600, 11.5px, tabular figures): verse numbers in the margin, sidebar group names
-  (500), chapter counts. Inline verse numbers in paragraph layout and footnote markers are
-  10.5px, raised.
+- **Label** (600, 11.5px, tabular figures): verse numbers in the margin, chapter counts. Inline
+  verse numbers in paragraph layout and footnote markers are 10.5px, raised.
+- **Caps** (`.caps`: 600, 11px, uppercase, 0.12em spacing, muted): the labels that head a block,
+  in a few named places only: the date and "Continue reading · Gospels & Acts" on home, the home
+  panels' headings, the book list's part names, "End of John 3" and "Next" at the end of a
+  chapter.
 
 ### Named Rules
 
 **The Serif Is Scripture Rule.** Literata is used for the Bible text and for things that name a
-place in it as a title would (chapter title, end-of-chapter link, footnote card). Buttons,
-labels, menus and fields are Inter.
+place in it as a title would (chapter title, the book list's names, the next chapter, footnote
+card). Buttons, labels, menus and fields are Inter.
 
-**The Sentence Case Rule.** Labels and group names are sentence case at their natural size. There
-are no uppercase tracked labels anywhere in the app.
+**The Caps Rule.** Small spaced capitals label a block; they are never a title, a button or a
+sentence. Use `.caps` only in the places listed under Caps above; everything else is sentence
+case at its natural size.
 
 ## Layout
 
@@ -338,8 +361,8 @@ paragraph or stanza is 1.3em apart. The reading pane is a size container named `
 600px the margins give way first (padding 92px 28px 96px, verse numbers back inside the column),
 then the type (title 38px, scripture 17.5px).
 
-The end of a chapter is a hairline 72px below the text, then the next chapter as a single serif
-link.
+The end of a chapter starts 72px below the text with a rule in ink; see
+[Read and favourites](#read-and-favourites).
 
 ## Elevation & Depth
 
@@ -360,9 +383,11 @@ Inset) or floats over it (pop). There is no third level.
 
 ## Shapes
 
-Gently rounded and small: 4px for footnote markers, 5px for keys, 6px for rows and chapter cells,
-7px for icon buttons, 8px for fields, 10px for the footnote card, 12px for the Inset pane and the
-menu, 16px for the palette. Section markers are 7px dots (8px in the palette). Borders are 1px
+Gently rounded and small: 2px for the book list's rows and chapter cells and the marks, 4px for
+footnote markers, Mark as read, the Continue button and the next-chapter block, 5px for keys, 6px
+for other rows, 7px for icon buttons, 8px for fields, 10px for the footnote card, 12px for the
+Inset pane and the menu, 16px for the palette. Section markers are 7px dots (8px in the palette),
+and 7px squares in the book list. Borders are 1px
 hairlines. In Edge the top of the page carries a 1px accent line that fades out at both ends.
 
 ## Components
@@ -401,12 +426,14 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
 
 ### Navigation
 
-- **Sidebar group:** dot in the section's own colour, sentence-case name at 11.5px medium, a
-  chevron that appears on hover or focus and turns when open.
-- **Book row:** 30px, muted, chapter count right-aligned in faint tabular figures. The book being
-  read gets the soft accent fill and ink text.
-- **Chapter grid:** seven columns of 28px cells. The chapter being read is a solid accent cell
-  with accent ink.
+- **Book list** (an index): Home, then each part as a 32px heading: a 7px square in the part's
+  colour, its name in caps, a chevron on hover, over a 1px rule in ink. Its books are 32px rows
+  on hairlines: the name in Literata 15px ink, a 32px meter of chapters read and the count in
+  faint tabular figures, "9/24" with the read share in the accent, or a check and the count once
+  the book is read. The book being read has the soft accent and its name at 560.
+- **Chapter grid:** under the current book, seven columns of 28px cells, 2px radius, muted.
+  Chapters read are on the soft accent in ink at 600; the chapter being read has a 1.5px accent
+  ring inside.
 - **Top bar** (a phone's): sidebar toggle; a place button (section dot, section name, chevron,
   book and chapter in ink) that opens the palette; then on the right the translation, previous,
   next, read aloud, the study button and the appearance menu. At 375px that leaves the place about
@@ -467,21 +494,26 @@ there folds its chapters. Both sit in the same pane and top bar as the text (the
 sidebar toggle, translation, notes and appearance, and names the page: "Home", or a "Home ›
 John" crumb). Home wears the colour of the place to go back to; a book page wears its book's.
 
-- **Home:** a 62rem column, 92px from the top. The date (13px muted) over a greeting (Inter 30px
-  semibold). Then the **continue card**: raised, 14px radius, the pane shadow, the section glow
-  in its top-left; section dot and "Continue reading · Law" (12.5px), the place in the serif at
-  38px with the numeral in the accent, the opening verse in the serif at 17px (two lines), and a
-  foot with a thin meter, "4 of 50 chapters read" and a solid accent Continue. A chapter already
-  marked read makes it "Read on" to the next. Below, two columns (one under 760px): **Your
-  reading** (three figures at 28px semibold: chapters read of all, days in a row, days of
-  reading; a seven-day bar chart, today last; a meter for each part in its own colour) and a
-  column of **Favourites** and **Recent notes**, five rows each. Rows are flat until hovered:
-  the reference in ink 500, the verse's words in the serif at 15px, muted, two lines. Empty
-  lists say how to fill them, in a dashed hairline box.
-- **Panels** on home: raised at 60% on the pane, a hairline, 12px radius, 20px padding, a 13px
-  semibold muted heading with a faint count.
-- **Meter:** 4px, fully rounded, the accent over a 14% accent track. It is the only chart
-  language: no rings, no pies.
+- **Home:** a 62rem column, 92px from the top, 48px at the sides (24px in a narrow pane). The
+  date in caps; the page's heading, "Home", is for screen readers only. Then **continue**, set
+  straight on the page with no card: "Continue reading · Law" in caps, the book's name in the
+  serif at 40px, and its chapter number at 230px in the accent mark, set right and bleeding off
+  the page's edge (200px in a narrow pane); the opening verse in the serif italic at 18px (two
+  lines); a foot with a meter and "4 of 50 chapters read"; and Continue, an ink button 48px tall
+  with paper-coloured words and an arrow (full width in a narrow pane). A chapter already marked
+  read makes it "Read on" to the next. Below, two columns (one under 760px): **Your reading**
+  (three figures in the serif at 34px: chapters read of all, days in a row, days of reading; the
+  **Bible strip**; one sentence for the last seven days) and a column of **Favourites** and
+  **Recent notes**, five rows each. Rows are flat until hovered: the reference in ink 500, the
+  verse's words in the serif at 15px, muted, two lines. Empty lists say how to fill them, in a
+  dashed hairline box.
+- **Bible strip:** every chapter of the Bible as a 2px by 11px mark, 120 to a row, in order:
+  unread ones in `--line`, read ones in the accent mark of their own part. It is the record of
+  reading at a glance; it has a label for screen readers and nothing to press.
+- **Panels** on home: flat on the page under a 1px `--line-strong` rule, the heading in caps with a
+  faint count on the right.
+- **Meter:** 3px, square, the accent mark over a `--line` track. It is the only chart language
+  besides the strip: no rings, no pies.
 - **Book page:** a 46rem column like the text's. Section dot and name, the book's name as a
   chapter title (serif 46px), the one-sentence summary at 17px, then a solid accent button
   ("Start reading", "Continue at chapter 3", "Read it again") beside a meter and count. Then the
@@ -500,9 +532,9 @@ John" crumb). Home wears the colour of the place to go back to; a book page wear
 A plan spreads a part of the Bible over days. Progress in it is never a score: the meter and
 the count of days read are the only figures, and the app never counts days missed.
 
-- **Plan card:** beside the continue card when a plan is followed (the continue card takes
-  1.5 parts of the row, the plan 1; one column under 760px). Raised like the continue card,
-  14px radius, the pane shadow, no glow. It wears the colour of its next chapter's section. A
+- **Plan card:** beside continue when a plan is followed (continue takes 1.5 parts of the row,
+  the plan 1; one column under 760px). Flat on the page under a `--line-strong` rule, like the
+  panels. It wears the colour of its next chapter's section. A
   calendar icon in the accent and the plan's name (12.5px muted); then the day in Inter 22px
   semibold, "Day 12", followed by "· 3 chapters today" in muted 14px. A short muted line says
   where the reader stands, only when it is worth saying: "You are 2 days ahead.", "Today's
@@ -510,8 +542,8 @@ the count of days read are the only figures, and the app never counts days misse
   accent text button "Make today day 9", which moves the plan's first day so its next day is
   today's. Then the day's chapters by book: the book's name in ink at 12.5px and a cell for
   each chapter like the book page's grid (36px by 32px, read ones on the soft accent in the
-  accent at 600), each in its own section's colour and opening its chapter. A foot like the
-  continue card's: a 64px meter, "11 of 90 days read", and a solid accent "Read Matthew 26",
+  accent at 600), each in its own section's colour and opening its chapter. A foot like
+  continue's: a 64px meter, "11 of 90 days read", and a solid accent "Read Matthew 26",
   the first unread chapter of the day.
 - **Reading plans panel:** a home panel at the foot of home. Before a plan is followed, a
   sentence says what a plan is and that chapters already read count. Rows in two columns (one
@@ -524,9 +556,19 @@ On a phone the chapter cells grow to 42px by 40px and the plan buttons to 36px.
 
 ### Read and favourites
 
-- **Mark as read:** at the foot of a chapter, right of the next-chapter link: a 34px pill with a
-  round box, "Mark as read". Read, it fills with the soft accent, the box turns solid with a
-  check, and it says "Read". It is the only way a chapter counts; opening one does not.
+- **End of a chapter:** 72px below the text, a 1px rule in ink. Under it "End of John 3" in
+  caps and **Mark as read**: a 34px button, 4px radius, with a round box. Read, it fills with
+  the soft accent, the box turns solid with a check, and it says "Read". It is the only way a
+  chapter counts; opening one does not. Then, in a book of two chapters or more, every chapter
+  of the book as a mark in a 28px row (read ones in the accent mark, the one being read ringed
+  in the accent; a chapter just marked grows up into place) and "2 of 21 read in John".
+- **Next chapter:** the one large fill in the app, 36px below: a block in the next chapter's
+  own section's deep colour (`--accent-deep`), 4px radius, its words in `--on-deep`. "Next" in
+  caps, the chapter in the serif at 36px (30px in a narrow pane) with a 44px round arrow in
+  paper on the right, and the chapter's first verse in the serif italic at 16px, three lines.
+  Its number is set at 240px in `--accent-echo` behind the words, bleeding off the corner. On a
+  phone it runs to the screen's sides and bottom with no radius. The whole block is one
+  button.
 - **Chapter star:** a 34px button beside the chapter title, faint and hidden until the title is
   hovered (always shown on touch), solid accent when the chapter is a favourite.
 - **Verse star:** in the selection bar between Note and Copy; filled in the accent when every
@@ -820,7 +862,7 @@ as in a native app. The logic is `apps/desktop/src/gestures.ts`.
 - On a phone the text, the lists and the notes scroll with momentum and give at their own ends;
   the window itself, and the bar with it, never bounces.
 - Under reduced motion, the slide, the recolour, all entrance animations, the crossfade between
-  pages, every glide, the wash's fade and the end-of-chapter arrow's nudge are switched off. A
+  pages, every glide, the next chapter's nudge and a chapter mark growing in are switched off. A
   verse jumped to stays marked instead of fading.
 
 ## Do's and Don'ts
@@ -847,15 +889,17 @@ as in a native app. The logic is `apps/desktop/src/gestures.ts`.
 - **Don't** spread the mark or the name Sinai beyond the places in [The mark](#the-mark), and
   don't colour it with the icon's cream and gold: in the interface it is `currentColor` and the
   accent.
-- **Don't** add crosses, parchment, gold, stained glass or old-book decoration.
+- **Don't** add crosses, parchment, gold, stained glass or old-book decoration. The paper is a
+  warm colour and a fine grain: no torn edges, stains, deckled borders or blackletter.
 - **Don't** introduce a fixed brand colour or a plain grey; colour comes from the section.
 - **Don't** set the root `--accent-h` directly; let `App.tsx` turn it the short way round.
-- **Don't** use the accent for body text or large fills; the selected chapter cell is the largest
-  solid accent in the app.
-- **Don't** add a Previous and Next pager at the foot of a chapter; the single serif link is the
+- **Don't** use the accent for body text or large fills. The next-chapter block is the one large
+  fill, in the deep colour; the numeral on home and the marks are the only big colour besides.
+- **Don't** add a Previous and Next pager at the foot of a chapter; the next-chapter block is the
   way on.
 - **Don't** wrap the translation, counts or section names in pills or badges; they are plain
   labels.
-- **Don't** add uppercase tracked labels or eyebrow text above titles.
+- **Don't** spread caps beyond the places listed under Caps, and never set a title, a button or a
+  sentence in them.
 - **Don't** blur or animate whole chapters of text, and don't add motion the reader did not cause.
 - **Don't** load fonts, icons or anything else from the network.
