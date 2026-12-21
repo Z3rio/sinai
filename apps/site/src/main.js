@@ -58,17 +58,25 @@ const ASSETS = {
 
 const device = thisDevice();
 const primary = document.querySelector("[data-primary]");
-if (device !== null && device !== "iphone") {
+/** Marks the row of the downloads that fits this device. */
+function yours(os) {
+  const row = document.querySelector(`[data-os="${os}"]`);
+  if (row === null) return;
+  row.classList.add("yours");
+  row.querySelector(".button")?.classList.remove("quiet");
+  const here = document.createElement("span");
+  here.className = "caps here";
+  here.textContent = "This device";
+  row.querySelector("h3").append(here);
+}
+if (device === "iphone") {
+  // Until the iPhone app is out, the web version is the one to use there.
+  primary.textContent = "Read in your browser";
+  primary.href = "https://read.sinaibible.com/";
+  yours("web");
+} else if (device !== null) {
   primary.textContent = `Download for ${NAMES[device]}`;
-  const row = document.querySelector(`[data-os="${device}"]`);
-  if (row !== null) {
-    row.classList.add("yours");
-    row.querySelector(".button")?.classList.remove("quiet");
-    const here = document.createElement("span");
-    here.className = "caps here";
-    here.textContent = "This device";
-    row.querySelector("h3").append(here);
-  }
+  yours(device);
 }
 
 // The newest published release, from GitHub's API: the buttons point at its files. Without one
