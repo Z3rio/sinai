@@ -8,7 +8,8 @@
 //!
 //! 1. **Words that can be names.** A word written with a capital and seldom without one: in
 //!    Swedish only names are capitalised, and a word at the start of a sentence ("Tala", "Och")
-//!    is also found in small letters elsewhere. Capitalised words joined by a hyphen are one
+//!    is also found in small letters elsewhere. A word with a capital within a sentence is a
+//!    name however common it is otherwise ("Abram and Lot", though "the lot fell"). Capitalised words joined by a hyphen are one
 //!    (`Beer-Seba`), and a name that goes on in small letters after a hyphen is looked at whole
 //!    as well as in its parts (`Beth-shemesh`, but `Kristus-brev`). Some languages write peoples, and what belongs to a place, in small
 //!    letters: a word in small letters that begins as such a word does may be one too
@@ -275,6 +276,7 @@ impl Text {
         let mut small_written: Vec<u32> = Vec::new();
         // Each verse's capitalised words, and its words in small letters.
         let mut verses: HashMap<Key, (Vec<u32>, Vec<u32>)> = HashMap::new();
+        let mut amid: HashSet<u32> = HashSet::new();
         let tally =
             |words: &mut Interner, written: &mut Vec<u32>, found: &mut Vec<u32>, word: &str| {
                 let id = words.id(word);
@@ -299,6 +301,13 @@ impl Text {
                 let word = &text[range.clone()];
                 if capitalised(word) {
                     tally(&mut capitals, &mut written, &mut found, word);
+                    // Within a sentence only a name has a capital ("Abram and Lot").
+                    if text[..range.start]
+                        .trim_end()
+                        .ends_with(|letter: char| letter.is_alphanumeric() || ",;".contains(letter))
+                    {
+                        amid.insert(capitals.id(word));
+                    }
                     // A name may go on in small letters after a hyphen (`Beth-shemesh`): the
                     // two together may be a name too, as well as each alone (`Kristus-brev`).
                     if let Some(next) = cut.get(at + 1)
@@ -314,8 +323,8 @@ impl Text {
             }
             verses.insert(key, (found, lower));
         })?;
-        // A word written in small letters as often as with a capital is a common word that
-        // starts sentences, not a name.
+        // A word written in small letters as often as with a capital, and with a capital only
+        // where a sentence starts, is a common word, not a name (`lot`, but `Abram and Lot`).
         let small_count = |word: &str| {
             small
                 .ids
@@ -326,7 +335,9 @@ impl Text {
             .words
             .iter()
             .enumerate()
-            .filter(|(id, word)| small_count(&word.to_lowercase()) >= written[*id])
+            .filter(|(id, word)| {
+                !amid.contains(&index(*id)) && small_count(&word.to_lowercase()) >= written[*id]
+            })
             .map(|(id, _)| index(id))
             .collect();
         // Some languages write peoples, and what belongs to a place, in small letters
@@ -1228,6 +1239,55 @@ mod tests {
         let exodus = found(&names, "EXO", 17);
         assert!(exodus.iter().all(|(_, word, _)| word != "Hur"));
         assert!(exodus.contains(&row(10, "Aron", "Aaron@Exo.4.14-Heb")));
+    }
+
+    #[test]
+    fn a_common_word_with_a_capital_within_a_sentence_is_a_name() {
+        let dir = TempDir::new().unwrap();
+        let people = [("Lot@Gen.11.27-2Pe", "Lot", "H3876")];
+        let kjv = bible(
+            &dir,
+            "kjv.sqlite",
+            &[
+                (
+                    "GEN",
+                    13,
+                    1,
+                    "And Abram went up out of Egypt and Lot/H3876 with him",
+                ),
+                (
+                    "GEN",
+                    13,
+                    5,
+                    "And Lot/H3876 also which went with Abram had flocks",
+                ),
+            ],
+        );
+        let study = study(&dir, &people, &kjv);
+        let bsb = bible(
+            &dir,
+            "bsb.sqlite",
+            &[
+                ("GEN", 13, 1, "So Abram went up out of Egypt with Lot"),
+                (
+                    "GEN",
+                    13,
+                    5,
+                    "Now Lot, who was traveling with Abram, had flocks",
+                ),
+                ("JOS", 19, 1, "The second lot came out for Simeon"),
+                ("JOS", 19, 10, "The third lot came up for Zebulun"),
+                ("PRO", 16, 33, "The lot is cast into the lap"),
+            ],
+        );
+        let names = TextNames::find(&study, &bsb).unwrap();
+        assert_eq!(
+            found(&names, "GEN", 13),
+            [
+                row(1, "Lot", "Lot@Gen.11.27-2Pe"),
+                row(5, "Lot", "Lot@Gen.11.27-2Pe")
+            ]
+        );
     }
 
     #[test]
