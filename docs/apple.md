@@ -3,7 +3,8 @@
 Sinai runs on the iPhone and the Mac from the same code as on Windows: Tauri 2 wraps the same
 Rust core and the same interface. Apple only lets you build for its systems on a Mac, so most
 of this page is done on a Mac, from a clone of the repository. Without one, see
-[No Mac at hand](#no-mac-at-hand): GitHub builds the app, and Windows puts it on the phone.
+[No Mac at hand](#no-mac-at-hand): GitHub builds the app, and Windows puts it on the phone; or
+[TestFlight from GitHub](#testflight-from-github), where GitHub signs it and TestFlight does.
 
 In short, once the tools are in place:
 
@@ -166,31 +167,31 @@ the second architecture and the `.dmg`.
 
 The Mac app keeps its notes in `~/Library/Application Support/dev.sinai.bible`.
 
-## TestFlight, later
+## TestFlight from a Mac
 
 TestFlight puts the app on other people's phones (or your own, without the 7-day limit). It
-needs the paid Apple Developer Program.
+needs the paid Apple Developer Program. GitHub can do all of this without a Mac: see
+[TestFlight from GitHub](#testflight-from-github).
 
-1. In the developer account, register the App ID `dev.sinai.bible`. In App Store Connect,
-   create the app with that bundle identifier.
-2. In App Store Connect, Users and Access, Integrations, make an API key. Save the `.p8` file
-   as `~/.appstoreconnect/private_keys/AuthKey_<key id>.p8`.
-3. Build and upload:
+1. Do steps 1 to 3 of [TestFlight from GitHub](#testflight-from-github): the App ID, the app
+   in App Store Connect, and an API key. Save the `.p8` file as
+   `~/.appstoreconnect/private_keys/AuthKey_<key id>.p8`.
+2. Build and upload. Each upload needs a higher build number than the last; the time, as
+   GitHub's builds use, always is:
 
    ```sh
-   pnpm ios:build --export-method app-store-connect
+   echo "{\"bundle\":{\"iOS\":{\"bundleVersion\":\"$(date -u +%Y%m%d%H%M)\"}}}" > /tmp/build.json
+   pnpm ios:build --export-method app-store-connect --config /tmp/build.json
    xcrun altool --upload-app --type ios \
      --file apps/desktop/src-tauri/gen/apple/build/arm64/Sinai.ipa \
      --apiKey <key id> --apiIssuer <issuer id>
    ```
 
-   Apple's Transporter app can upload the same `.ipa` instead. Each upload needs a higher
-   build number: add `--build-number 2` (then 3, and so on) to `ios:build`, or raise
-   `version` in `tauri.conf.json`.
-4. App Store Connect asks about encryption for every build. Sinai uses HTTPS and standard
-   encryption (XChaCha20-Poly1305, for sync) to protect the reader's own notes. Read Apple's
-   questions carefully and answer them for what the app does; once you know the answer,
-   `ITSAppUsesNonExemptEncryption` in an `Info.plist` stops the question coming back.
+   Tauri's own `--build-number` is no help here: it adds to the version, making 0.1.0.2, and
+   Apple takes at most three numbers. Apple's Transporter app can upload the same `.ipa`
+   instead of `altool`.
+3. Answer the questions about encryption: see step 7 of
+   [TestFlight from GitHub](#testflight-from-github).
 
 ## Which systems
 
@@ -277,8 +278,9 @@ cp /tmp/sinai-macos/icon.icns src-tauri/icons/macos/icon.icns
 
 GitHub builds Sinai for the iPhone on one of its own Macs: the **iPhone** workflow
 (`.github/workflows/ios.yml`). It runs when started by hand (Actions, iPhone, Run workflow, or
-`gh workflow run ios.yml`) and when the workflow itself changes. It makes **Sinai.ipa**, an
-unsigned app, kept for 90 days as the run's artifact.
+`gh workflow run ios.yml`), when the workflow itself changes, and for each release. Until the
+Apple secrets of [TestFlight from GitHub](#testflight-from-github) are set, it makes
+**Sinai.ipa**, an unsigned app, kept for 90 days as the run's artifact.
 
 An iPhone only opens signed apps, so the app is signed on its way onto the phone, from Windows,
 with your own Apple ID. [Sideloadly](https://sideloadly.io) does that:
@@ -298,5 +300,78 @@ As with any free Apple ID, the app stops opening after **7 days**: run Sideloadl
 same file to renew it. Your notes stay; they live in the app's data, not in the app.
 
 This is a stopgap. With a Mac, `pnpm ios:run` does the same in one step; with the paid Apple
-Developer Program, the workflow can sign the app itself and send it to TestFlight, and no
-cable or Windows tool is needed at all.
+Developer Program, the workflow signs the app itself and sends it to TestFlight, and no cable
+or Windows tool is needed at all. That is the next section.
+
+## TestFlight from GitHub
+
+With the paid Apple Developer Program, the iPhone workflow signs Sinai for the App Store and
+sends it to TestFlight by itself, on every run: no Mac, no certificate to export, no cable. All
+it needs is one App Store Connect API key. On GitHub's Mac, Xcode uses that key to make the
+distribution certificate and provisioning profile it signs with (Apple keeps the certificate
+for you, in the cloud), and `altool` uses the same key to upload.
+
+Once, in this order:
+
+1. **Register the app's identifier.** On [developer.apple.com](https://developer.apple.com/account),
+   Certificates, Identifiers & Profiles, Identifiers, add an App ID: App, Explicit, bundle ID
+   `dev.sinai.bible`, description Sinai. It needs no capabilities.
+2. **Make the app in App Store Connect.** In [App Store Connect](https://appstoreconnect.apple.com),
+   Apps, the + button, New App: iOS, the name, your language, the bundle ID `dev.sinai.bible`,
+   and any SKU (`sinai` will do). The name is the one on the App Store and has to be free there;
+   if Sinai is taken, choose another. The app on the phone is still called Sinai.
+3. **Make an API key.** In App Store Connect, Users and Access, Integrations, App Store Connect
+   API. The first time, the Account Holder has to request access. Under Team Keys, add a key
+   called GitHub with **Admin** access: Xcode needs it to make the distribution certificate.
+   Download the key, `AuthKey_<key id>.p8`. Apple lets you download it **once** (the button
+   shows after a reload of the page). Note the **Key ID** in its row and the **Issuer ID**
+   above the table.
+4. **Find your team ID**: developer.apple.com, Account, Membership details. Ten letters and
+   digits.
+5. **Give the four to GitHub**, from the repository folder:
+
+   ```sh
+   gh secret set APPLE_TEAM_ID --body "<team id>"
+   gh secret set APPLE_API_KEY_ID --body "<key id>"
+   gh secret set APPLE_API_ISSUER --body "<issuer id>"
+   gh secret set APPLE_API_KEY_P8 < AuthKey_<key id>.p8
+   ```
+
+   The last line reads the file in Git Bash or a Mac terminal; in PowerShell it is
+   `Get-Content AuthKey_<key id>.p8 -Raw | gh secret set APPLE_API_KEY_P8`. Then keep the
+   `.p8` somewhere safe or delete it: it gives admin access to your App Store Connect account.
+   The workflow signs only when all four are set. Without them it builds the unsigned
+   `Sinai.ipa` as before, with a warning on the run if some are set but not all.
+6. **Run it**: Actions, iPhone, Run workflow, or `gh workflow run ios.yml`. Releases run it
+   too. Apple then processes the build for a few minutes to half an hour and sends an email;
+   it shows up in App Store Connect, in the app's TestFlight tab.
+7. **Answer the questions about encryption.** Every new build waits as "Missing Compliance"
+   until you do. Sinai does use encryption: the reader's notes are sealed with
+   XChaCha20-Poly1305 before they go to the sync server, and the app reaches that server over
+   HTTPS. Both are standard, published algorithms, but they come from Rust libraries inside
+   the app, not only from the encryption built into iOS. Apple asks which kind of encryption
+   the app uses and whether it is offered in France, which wants a declaration of its own.
+   Read the questions and answer them for what the app does; that answer is yours to give,
+   and the repository does not give it for you. Once you know it, you can stop the question
+   coming back: put `ITSAppUsesNonExemptEncryption` (and `ITSEncryptionExportComplianceCode`,
+   if Apple gives you a code) in an `Info.ios.plist` in `apps/desktop/src-tauri`, which Tauri
+   adds to the app's own.
+8. **Add testers.** In the TestFlight tab, make an Internal Testing group and add yourself
+   and anyone else on your team. Install Apple's **TestFlight** app on the phone and accept
+   the invitation; new builds then arrive by themselves. Testers outside your team (by email or
+   a public link) need Apple's beta review once per version.
+
+Each build's number is the time it was made, in UTC: App Store Connect shows
+`0.1.0 (202612211530)`. Apple wants every upload of a version higher than the last, and a later
+time always is, whichever workflow made the build. The version itself is `version` in
+`tauri.conf.json`; once a version is out on the App Store, the next one has to be higher.
+
+**"Cannot determine the Apple ID from Bundle ID"**, or an upload that lands on the wrong app:
+some versions of `altool` need the app's Apple ID, the number under App Information in App
+Store Connect. It is not a secret: `gh variable set APPLE_APP_ID --body "<number>"`.
+
+**"No profiles for 'dev.sinai.bible' were found"** or a cloud signing error: the API key needs
+Admin access, and the App ID has to be registered (steps 1 and 3).
+
+**"Not all four Apple secrets are set"**, and no build in TestFlight: `gh secret list` shows
+which are there; set the missing ones (step 5).

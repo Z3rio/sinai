@@ -15,6 +15,8 @@
     "ios:dev": "pnpm -w modules && tauri ios dev",
     "ios:run": "pnpm -w modules && tauri ios run --release",
     "ios:build": "pnpm -w modules && tauri ios build",
+    "android:init": "pnpm -w modules && tauri android init && pnpm icons",
+    "android:build": "pnpm -w modules && tauri android build",
     "mac:build": "pnpm -w modules && tauri build --target universal-apple-darwin"
   },
   "dependencies": {

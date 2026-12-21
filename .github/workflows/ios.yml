@@ -1,18 +1,22 @@
 name: iPhone
 
-# Builds Sinai for the iPhone on one of GitHub's Macs, without signing it. The result,
-# Sinai.ipa, is signed on the way onto a phone by a tool such as Sideloadly with the
-# owner's own Apple ID: see docs/apple.md. Signed builds for TestFlight come later.
+# Builds Sinai for the iPhone on one of GitHub's Macs. With the Apple secrets set (see
+# "TestFlight from GitHub" in docs/apple.md), the app is signed for the App Store and sent to
+# TestFlight. Without them it is built unsigned, as Sinai.ipa, to be signed on the way onto a
+# phone by a tool such as Sideloadly with the owner's own Apple ID.
 
 on:
   workflow_dispatch:
+  # The installers workflow calls this one for a release, with its secrets.
+  workflow_call:
   push:
     branches: [main]
     paths:
       - .github/workflows/ios.yml
 
 concurrency:
-  group: ios-${{ github.ref }}
+  # The workflow's name keeps a run called by the installers apart from a run of this one.
+  group: ios-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -20,10 +24,28 @@ env:
 
 jobs:
   ipa:
-    name: Unsigned iPhone app
+    name: iPhone app
     runs-on: macos-latest
     timeout-minutes: 90
     steps:
+      # Secrets cannot be read in an `if`, so this step says whether they are there. The Mac
+      # installer's notarising shares the API key, so some without the rest is not an error.
+      - name: Look for the Apple secrets
+        id: apple
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          KEY: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          if [ -n "$TEAM" ] && [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -n "$KEY" ]; then
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            if [ -n "$TEAM$KEY_ID$ISSUER$KEY" ]; then
+              echo "::warning::Not all four Apple secrets are set, so the app is built unsigned: see docs/apple.md"
+            fi
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
@@ -47,10 +69,49 @@ jobs:
           pnpm tauri ios init --ci
           pnpm icons
           ls src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset
-      # Nothing here can sign: no certificate, no team. The project Tauri made is told so
-      # in every one of its build settings. Automatic signing insists on a team even then,
-      # so signing becomes manual, with a placeholder team that signs nothing.
+
+      # Signed, for TestFlight. With the API key Tauri archives unsigned and lets Xcode sign
+      # the export itself, making the distribution certificate and profile it needs.
+      - name: Build for the App Store
+        if: steps.apple.outputs.signed == 'true'
+        working-directory: apps/desktop
+        env:
+          APPLE_DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          KEY: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          # Where altool looks for the key in the next step, too.
+          mkdir -p ~/.appstoreconnect/private_keys
+          export APPLE_API_KEY_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_$APPLE_API_KEY.p8"
+          printf '%s\n' "$KEY" > "$APPLE_API_KEY_PATH"
+          # Every upload needs a higher build number than the last. The time always is, whichever
+          # workflow ran this (a called workflow gets its caller's run number). Tauri's
+          # --build-number would give 0.1.0.N, and Apple takes at most three numbers.
+          echo "{\"bundle\":{\"iOS\":{\"bundleVersion\":\"$(date -u +%Y%m%d%H%M)\"}}}" > "$RUNNER_TEMP/build.json"
+          cat "$RUNNER_TEMP/build.json"
+          pnpm tauri ios build --ci --target aarch64 --export-method app-store-connect \
+            --config "$RUNNER_TEMP/build.json"
+      - name: Send to TestFlight
+        if: steps.apple.outputs.signed == 'true'
+        env:
+          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          # Optional: the app's Apple ID number, for an altool that cannot find the app alone.
+          APP_ID: ${{ vars.APPLE_APP_ID }}
+        run: |
+          ipa=$(find apps/desktop/src-tauri/gen/apple/build -name '*.ipa' | head -n 1)
+          test -n "$ipa" || { echo "::error::No signed .ipa was exported"; exit 1; }
+          ls -l "$ipa"
+          unzip -l "$ipa" | grep -q '\.sqlite' || { echo "::error::The app has no Bible module inside it"; exit 1; }
+          xcrun altool --upload-app --type ios --file "$ipa" \
+            --apiKey "$KEY_ID" --apiIssuer "$ISSUER" ${APP_ID:+--apple-id "$APP_ID"}
+
+      # Unsigned, for Sideloadly. Nothing here can sign: no certificate, no team. The project
+      # Tauri made is told so in every one of its build settings. Automatic signing insists on
+      # a team even then, so signing becomes manual, with a placeholder team that signs nothing.
       - name: Turn off code signing
+        if: steps.apple.outputs.signed == 'false'
         working-directory: apps/desktop/src-tauri/gen/apple
         run: |
           project=$(find . -name project.pbxproj -path '*.xcodeproj/*' | head -n 1)
@@ -60,12 +121,14 @@ jobs:
       # The archive is what is wanted. Exporting it needs signing, so that last step is
       # allowed to fail; the next step checks that the archive is there.
       - name: Build
+        if: steps.apple.outputs.signed == 'false'
         working-directory: apps/desktop
         run: |
           pnpm tauri ios build --ci --target aarch64 || echo "::warning::tauri ios build did not finish; looking for the archive"
           # If the build still wanted signing, this shows whether the settings above held.
           grep -h -E "CODE_SIGN|DEVELOPMENT_TEAM" src-tauri/gen/apple/*.xcodeproj/project.pbxproj | sort | uniq -c
       - name: Pack the app as an .ipa
+        if: steps.apple.outputs.signed == 'false'
         run: |
           archive=$(find apps/desktop/src-tauri/gen/apple -name '*.xcarchive' -type d | head -n 1)
           if [ -z "$archive" ]; then
@@ -86,6 +149,7 @@ jobs:
           (cd ipa && zip -qry ../Sinai.ipa Payload)
           ls -l Sinai.ipa
       - uses: actions/upload-artifact@v5
+        if: steps.apple.outputs.signed == 'false'
         with:
           name: Sinai-iPhone-${{ github.sha }}
           path: Sinai.ipa

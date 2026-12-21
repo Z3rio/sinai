@@ -1,0 +1,110 @@
+name: Android
+
+# Builds Sinai for Android phones (arm64) on Linux and signs the APK, to be installed by hand.
+# It is signed with the release key in the repository's secrets; without them, with a key made
+# for the one run, which installs but cannot update over the real thing. Google Play comes later.
+
+on:
+  workflow_dispatch:
+  workflow_call:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/android.yml
+
+# Called from Installers, github.workflow is that one's name, so the two never cancel each other.
+concurrency:
+  group: android-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  apk:
+    name: Signed Android app
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      # The Gradle project Tauri makes wants Java 17.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      # The runner has the Android SDK and several NDKs. The newest links for 16 KB memory
+      # pages by default, which newer phones need. The toolchain is pinned in
+      # rust-toolchain.toml; the target is added to that one.
+      - name: Rust and the NDK for Android
+        run: |
+          rustup target add aarch64-linux-android
+          echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+      - run: pnpm install --frozen-lockfile
+      - name: Build the Bible modules
+        run: pnpm modules
+      - name: Make the Android project
+        working-directory: apps/desktop
+        # init draws Tauri's own icon; pnpm icons puts Sinai's mountain in its place, as
+        # pnpm android:init does.
+        run: |
+          pnpm tauri android init --ci --skip-targets-install
+          pnpm icons
+          ls src-tauri/gen/android/app/src/main/res/mipmap-anydpi-v26
+      # Gradle leaves the APK unsigned; it is signed in the next step, so the project Tauri
+      # made is never edited.
+      - name: Build
+        working-directory: apps/desktop
+        run: pnpm tauri android build --ci --apk --target aarch64
+      - name: Sign
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mapfile -t built < <(find apps/desktop/src-tauri/gen/android/app/build/outputs/apk -name '*.apk')
+          if [ "${#built[@]}" -ne 1 ]; then
+            echo "::error::Expected one APK, found ${#built[@]}: ${built[*]}"
+            exit 1
+          fi
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          version=$(jq -r .version apps/desktop/src-tauri/tauri.conf.json)
+          apk="Sinai_${version}_android.apk"
+          keystore="$RUNNER_TEMP/sinai.jks"
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$keystore"
+          else
+            echo "::warning::No release key in the secrets, so this APK is signed with a key made for this run. It installs, but Android will not let it update over Sinai signed with the release key, or the other way round: uninstall first."
+            ANDROID_KEY_ALIAS=throwaway
+            ANDROID_KEYSTORE_PASSWORD=throwaway
+            ANDROID_KEY_PASSWORD=throwaway
+            keytool -genkeypair -keystore "$keystore" -storepass throwaway -keypass throwaway \
+              -alias throwaway -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Sinai test build" -noprompt
+          fi
+          # -P 16 lines the native library up with 16 KB pages, as newer phones need.
+          "$tools/zipalign" -P 16 -f 4 "${built[0]}" "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$keystore" --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" --key-pass env:ANDROID_KEY_PASSWORD \
+            --out "$apk" "$RUNNER_TEMP/aligned.apk"
+          rm -f "$keystore"
+          # The certificate's SHA-256 shows which key signed it.
+          "$tools/apksigner" verify --print-certs "$apk"
+          unzip -l "$apk" | grep -q '\.sqlite$' || {
+            echo "::error::The app has no Bible module inside it"
+            exit 1
+          }
+          ls -l "$apk"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Sinai-Android-${{ github.sha }}
+          path: Sinai_*_android.apk
+          if-no-files-found: error

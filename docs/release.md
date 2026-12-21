@@ -1,0 +1,168 @@
+# Releases and updates
+
+How a new version of Sinai gets from `main` to people's computers and phones. One workflow,
+**Installers** (`.github/workflows/release.yml`), builds everything; it calls **Android**
+(`android.yml`) and **iPhone** (`ios.yml`) for the phones.
+
+| Where   | What the reader gets                    | How it updates                                         |
+| ------- | --------------------------------------- | ------------------------------------------------------ |
+| Windows | `Sinai_<version>_x64-setup.exe` or .msi | By itself: About Sinai, or the window bar's Update     |
+| Mac     | `Sinai_<version>_universal.dmg`         | By itself, the same way                                |
+| Linux   | `.AppImage` or `.deb`                   | The AppImage by itself; the .deb by installing the next |
+| Android | `Sinai_<version>_android.apk`           | By installing the next APK over it (Google Play later) |
+| iPhone  | TestFlight                              | TestFlight, then the App Store                         |
+
+## Making a release
+
+1. Set the new version in `apps/desktop/src-tauri/tauri.conf.json` (`"version": "0.2.0"`).
+   That is the version the app reports and compares with; the workflow refuses a tag that
+   does not match it.
+2. Commit, then tag and push:
+
+   ```powershell
+   git tag v0.2.0
+   git push origin main v0.2.0
+   ```
+
+3. Wait for **Installers** to finish (Actions tab). It puts every installer, the APK and
+   `latest.json` on a **draft** release, and sends the iPhone build to TestFlight.
+4. Look the draft over on GitHub (Releases), write a few lines on what changed, and press
+   **Publish**. Only then do installed copies see it: a computer looks once a day, or at once
+   with About Sinai, Check now.
+
+A run started by hand (Actions, Installers, Run workflow) builds everything but publishes
+nothing: the installers stay on the run as artifacts for 90 days, to try before a release.
+
+## What the updater checks
+
+A copy on a computer asks
+`https://github.com/Z3rio/sinai/releases/latest/download/latest.json` for the newest published
+version. If it is newer, the window bar offers it; the installer is downloaded only when the
+reader presses Update, and installed only if its signature matches the update key's public half,
+which is built into the app. A copy built by hand (`pnpm build`, `pnpm dev`) has no key and never
+looks. The look sends nothing about the reader, and About Sinai turns it off.
+
+## The secrets, once
+
+Every secret is optional: without one, that part still builds, the way it did before. Set them
+with the GitHub CLI from the repository folder (`gh auth login` first). A command without
+`--body` asks for the value, which keeps passwords out of the shell's history.
+
+### The update key (computers)
+
+Without it the installers work but never update themselves. Make it once and keep it safe: if
+it is lost, installed copies cannot update and everyone has to download the next version by
+hand.
+
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.tauri"
+```
+
+```powershell
+pnpm --filter desktop tauri signer generate -w "$env:USERPROFILE\.tauri\sinai-updater.key"
+```
+
+It asks for a password. Then:
+
+```powershell
+gh secret set TAURI_SIGNING_PRIVATE_KEY --body ((Get-Content -Raw "$env:USERPROFILE\.tauri\sinai-updater.key").Trim())
+```
+
+```powershell
+gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+```
+
+```powershell
+gh variable set TAURI_UPDATER_PUBKEY --body ((Get-Content -Raw "$env:USERPROFILE\.tauri\sinai-updater.key.pub").Trim())
+```
+
+The public half is a variable, not a secret: anyone may see it. Keep the `.key` file and its
+password in a password manager as well; never commit them.
+
+### The Mac (Developer ID)
+
+Without these the Mac app is unsigned and opened the first time with right-click, Open. With
+them it is signed with a Developer ID and notarized by Apple, and opens like any other app.
+
+1. On [developer.apple.com](https://developer.apple.com/account/resources/certificates/list),
+   Certificates, **+**, **Developer ID Application** (only the account holder can make one). It
+   asks for a certificate signing request. Without a Mac, make one with the OpenSSL that comes
+   with Git for Windows:
+
+   ```powershell
+   & "C:\Program Files\Git\usr\bin\openssl.exe" req -new -newkey rsa:2048 -nodes -keyout "$env:USERPROFILE\.tauri\developer-id.key" -out "$env:USERPROFILE\.tauri\developer-id.csr" -subj "/CN=Sinai Developer ID"
+   ```
+
+2. Upload the `.csr`, download the certificate (`developerID_application.cer`), and pack it with
+   its key into a `.p12`, which asks for an export password:
+
+   ```powershell
+   & "C:\Program Files\Git\usr\bin\openssl.exe" x509 -inform DER -in "$env:USERPROFILE\Downloads\developerID_application.cer" -out "$env:USERPROFILE\.tauri\developer-id.pem"
+   ```
+
+   ```powershell
+   & "C:\Program Files\Git\usr\bin\openssl.exe" pkcs12 -export -legacy -inkey "$env:USERPROFILE\.tauri\developer-id.key" -in "$env:USERPROFILE\.tauri\developer-id.pem" -out "$env:USERPROFILE\.tauri\developer-id.p12"
+   ```
+
+3. Store it, its password, and its name exactly as the certificate list shows it, such as
+   `Developer ID Application: Your Name (ABCDE12345)`:
+
+   ```powershell
+   gh secret set APPLE_DEVELOPER_ID_CERTIFICATE --body ([Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\.tauri\developer-id.p12")))
+   ```
+
+   ```powershell
+   gh secret set APPLE_DEVELOPER_ID_CERTIFICATE_PASSWORD
+   ```
+
+   ```powershell
+   gh secret set APPLE_DEVELOPER_ID_IDENTITY
+   ```
+
+Notarizing uses the same App Store Connect API key as TestFlight (`APPLE_API_KEY_ID`,
+`APPLE_API_ISSUER`, `APPLE_API_KEY_P8`): see
+[TestFlight from GitHub](apple.md#testflight-from-github). With the certificate but no API key,
+the app is signed but not notarized, and the Mac still warns once.
+
+### Android
+
+Without these the APK is signed with a key made for that one run: it installs, but a later APK
+signed differently will not install over it. With them every APK is signed with the same release
+key and installs over the last.
+
+```powershell
+keytool -genkeypair -v -keystore "$env:USERPROFILE\sinai-release.jks" -alias sinai -keyalg RSA -keysize 4096 -validity 10000
+```
+
+It asks for a password and a name. Then:
+
+```powershell
+gh secret set ANDROID_KEYSTORE_BASE64 --body ([Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\sinai-release.jks")))
+```
+
+```powershell
+gh secret set ANDROID_KEYSTORE_PASSWORD
+```
+
+```powershell
+gh secret set ANDROID_KEY_ALIAS --body sinai
+```
+
+```powershell
+gh secret set ANDROID_KEY_PASSWORD
+```
+
+The key password is the keystore password (a PKCS12 keystore has one). If the `.jks` or its
+password is lost, no APK can ever update the copies already installed: back both up, and never
+commit the `.jks`. When Sinai goes on Google Play, give Play this same key ("use my own key"),
+so copies from Play and from the APK can update each other.
+
+### iPhone
+
+See [TestFlight from GitHub](apple.md#testflight-from-github).
+
+## Not covered yet
+
+- Windows is not signed: SmartScreen says "unknown publisher" the first time.
+- An Android APK does not look for updates; a newer one is installed from the release page.
+- Linux builds are made but not tried by hand before a release.
