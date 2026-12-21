@@ -171,7 +171,10 @@ impl Engine {
             }
             "sync_now" => {
                 // The notebook is let go before its status is read, which takes it again.
-                let report = sync(&mut notes.notebook()?, Browser, now)?;
+                let report = {
+                    let mut notebook = notes.notebook()?;
+                    sync(&mut notebook, Browser, now)?
+                };
                 json(Ok(Synced {
                     report,
                     status: status(notes)?,

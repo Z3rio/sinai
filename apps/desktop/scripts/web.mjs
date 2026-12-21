@@ -4,7 +4,15 @@
 // browser, and wasm-bindgen's command (`cargo install wasm-bindgen-cli`, at the version in
 // Cargo.lock).
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
@@ -49,4 +57,5 @@ for (const name of readdirSync(modules)
   );
 }
 writeFileSync(`${out}modules/modules.json`, JSON.stringify(list));
+copyFileSync(`${root}apps/desktop/src-tauri/icons/128x128.png`, `${out}icon.png`);
 console.log(`Web files: ${list.bibles.length} translations, ${list.study.length} study modules.`);

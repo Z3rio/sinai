@@ -1,7 +1,7 @@
 import process from "node:process";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import type { UserConfig } from "vite";
+import type { Plugin, UserConfig } from "vite";
 import { defineConfig } from "vitest/config";
 
 const host = process.env.TAURI_DEV_HOST;
@@ -26,8 +26,25 @@ const web: UserConfig = {
   worker: { format: "es" },
 };
 
+/** What a browser tab and a search engine show of the web version; the app's window needs none. */
+const webHead: Plugin = {
+  name: "sinai-web-head",
+  transformIndexHtml: () => [
+    { tag: "link", attrs: { rel: "icon", href: "icon.png" }, injectTo: "head" },
+    {
+      tag: "meta",
+      attrs: {
+        name: "description",
+        content:
+          "Read the Bible in your browser: the King James Version, the Berean Standard Bible and Svenska 1917, with commentaries, cross-references and notes that stay yours.",
+      },
+      injectTo: "head",
+    },
+  ],
+};
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), ...(mode === "web" ? [webHead] : [])],
   // Tauri prints Rust compiler errors to the same terminal; clearing it would hide them.
   clearScreen: false,
   server: {

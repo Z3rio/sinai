@@ -156,13 +156,19 @@ export function App() {
                     The Bible text isn't available
                   </h1>
                   <p className="text-muted">{library.message}</p>
-                  <p className="mt-3 text-muted">
-                    Build the module by running{" "}
-                    <code className="rounded-[5px] bg-active px-1.5 py-0.5 text-[12.5px] text-ink">
-                      pnpm modules
-                    </code>{" "}
-                    in the repository root, then restart the app.
-                  </p>
+                  {import.meta.env.MODE === "web" ? (
+                    <p className="mt-3 text-muted">
+                      Check your connection and reload the page. Sinai needs a recent browser.
+                    </p>
+                  ) : (
+                    <p className="mt-3 text-muted">
+                      Build the module by running{" "}
+                      <code className="rounded-[5px] bg-active px-1.5 py-0.5 text-[12.5px] text-ink">
+                        pnpm modules
+                      </code>{" "}
+                      in the repository root, then restart the app.
+                    </p>
+                  )}
                 </div>
               </div>
             )}
