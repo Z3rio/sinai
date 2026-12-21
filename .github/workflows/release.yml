@@ -160,6 +160,13 @@ jobs:
         with:
           path: installers
           merge-multiple: true
+      # Each build keeps the folders its files came from (nsis/, msi/, appimage/, deb/, dmg/,
+      # macos/); a release takes files, side by side.
+      - name: Lay the installers side by side
+        run: |
+          find installers -mindepth 2 -type f -exec mv -t installers {} +
+          find installers -mindepth 1 -type d -empty -delete
+          ls -l installers
       # What an installed copy reads to find the update: the version, and each system's
       # installer with its signature. Only when the installers were signed for updating.
       - name: Write latest.json
@@ -175,6 +182,11 @@ jobs:
       - name: Put the installers on a draft release
         env:
           GH_TOKEN: ${{ github.token }}
+        # A run that is tried again adds to the draft it made the first time.
         run: |
-          gh release create "$GITHUB_REF_NAME" installers/* --repo "$GITHUB_REPOSITORY" \
-            --draft --title "Sinai ${GITHUB_REF_NAME#v}" --generate-notes
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" installers/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" installers/* --repo "$GITHUB_REPOSITORY" \
+              --draft --title "Sinai ${GITHUB_REF_NAME#v}" --generate-notes
+          fi
