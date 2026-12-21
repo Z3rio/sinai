@@ -1,4 +1,30 @@
-import "./page.js";
+import { still } from "./page.js";
+
+// What comes into view rises into place, once. A few at once follow one another. What is already
+// in view when the page opens is left alone (the opening has its own rise, in site.css), so
+// nothing shown is taken away again.
+if (!still && "IntersectionObserver" in window) {
+  const watch = new IntersectionObserver(
+    (entries) => {
+      let order = 0;
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.style.setProperty("--delay", `${order++ * 70}ms`);
+        entry.target.classList.add("shown");
+        watch.unobserve(entry.target);
+      }
+    },
+    { rootMargin: "0px 0px -8% 0px" },
+  );
+  const parts = document.querySelectorAll(
+    "main section:not(.hero) :is(p.caps, h2, .lede, .source):not(article *, li *), .strip > li, .grid article, .phones figure, .downloads > li",
+  );
+  for (const part of parts) {
+    if (part.getBoundingClientRect().top < innerHeight) continue;
+    part.classList.add("reveal");
+    watch.observe(part);
+  }
+}
 
 const REPO = "Z3rio/sinai";
 

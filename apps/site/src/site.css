@@ -48,8 +48,18 @@ body {
   font-size: 16px;
   line-height: 1.55;
   font-feature-settings: "cv11", "ss03";
-  background: var(--grain), var(--ground);
+  background: var(--ground);
   -webkit-font-smoothing: antialiased;
+}
+
+/* The paper's grain, on a layer of its own a tile larger all round, so it can shift about. */
+body::before {
+  position: fixed;
+  inset: -180px;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+  background: var(--grain);
 }
 
 a {
@@ -616,6 +626,110 @@ code {
   .hero-phone {
     width: 38%;
     min-width: 0;
+  }
+}
+
+/* ---------- Motion: slow, small and once, and none for a reader who asks for less ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The grain moves as film grain does, a jump at a time, never a slide. Only here: the app's
+     grain keeps still under the text, as DESIGN.md says. */
+  body::before {
+    animation: grain 1.1s steps(1) infinite;
+  }
+
+  /* The opening: the words rise in one after another, then the pictures. */
+  .hero-words > *,
+  .computer,
+  .hero-phone {
+    animation: rise 1.1s var(--ease) both;
+  }
+
+  .hero-words > :nth-child(2) {
+    animation-delay: 70ms;
+  }
+
+  .hero-words > :nth-child(3) {
+    animation-delay: 140ms;
+  }
+
+  .hero-words > :nth-child(4) {
+    animation-delay: 210ms;
+  }
+
+  .hero-words > :nth-child(5) {
+    animation-delay: 280ms;
+  }
+
+  .computer {
+    animation-delay: 360ms;
+  }
+
+  .hero-phone {
+    animation-duration: 1.3s;
+    animation-delay: 560ms;
+  }
+
+  /* Further down, main.js marks what comes into view. */
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+      opacity 900ms var(--ease) var(--delay, 0ms),
+      transform 900ms var(--ease) var(--delay, 0ms);
+  }
+
+  /* The parts of the Bible are drawn in, left to right, as a line of ink. */
+  .strip > .reveal {
+    clip-path: inset(-40px 100% -40px -40px);
+    transform: none;
+    transition:
+      opacity 900ms var(--ease) var(--delay, 0ms),
+      clip-path 1100ms var(--ease) var(--delay, 0ms);
+  }
+
+  .reveal.shown {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Room all round when drawn, as a short part's name runs wider than its line. */
+  .strip > .reveal.shown {
+    clip-path: inset(-40px);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+
+@keyframes grain {
+  0% {
+    transform: translate(0, 0);
+  }
+  12.5% {
+    transform: translate(-43px, 61px);
+  }
+  25% {
+    transform: translate(77px, -29px);
+  }
+  37.5% {
+    transform: translate(-101px, -88px);
+  }
+  50% {
+    transform: translate(23px, 119px);
+  }
+  62.5% {
+    transform: translate(131px, 47px);
+  }
+  75% {
+    transform: translate(-67px, 13px);
+  }
+  87.5% {
+    transform: translate(56px, -137px);
   }
 }
 
