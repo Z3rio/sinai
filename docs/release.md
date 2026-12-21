@@ -33,6 +33,11 @@ How a new version of Sinai gets from `main` to people's computers and phones. On
 A run started by hand (Actions, Installers, Run workflow) builds everything but publishes
 nothing: the installers stay on the run as artifacts for 90 days, to try before a release.
 
+GitHub has few Macs, and when they are all busy it can drop a Mac or iPhone job without ever
+starting it ("The job was not acquired by Runner"). The **Try again** workflow notices and runs
+the dropped jobs again, twice at most, and the draft release follows once they pass. A job that
+failed on its own is not tried again: read its log.
+
 ## What the updater checks
 
 A copy on a computer asks
