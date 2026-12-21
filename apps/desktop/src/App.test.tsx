@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
@@ -21,6 +21,7 @@ import type {
   NoteDraft,
   ReadingPlan,
   SearchResults,
+  Theme,
 } from "./types";
 import { updatesInitialState, useUpdates } from "./updates";
 import { MAIN, useWorkspace, workspaceInitialState } from "./workspace/store";
@@ -334,6 +335,23 @@ function notebookCommand(
 
 const mockedInvoke = vi.mocked(invoke);
 
+/** A theme of the topical index, two of its passages in the chapters above. */
+const marriage: Theme = {
+  name: "Marriage",
+  lines: [
+    {
+      heading: true,
+      words: [{ text: "At Cana" }],
+      passages: [{ book: "JHN", chapter: 2, verse: 1, end_chapter: 2, end_verse: 1 }],
+    },
+    {
+      heading: false,
+      words: [{ text: "Of the Word" }],
+      passages: [{ book: "JHN", chapter: 1, verse: 1, end_chapter: 1, end_verse: 5 }],
+    },
+  ],
+};
+
 function serveModule({ translations = [info] }: { translations?: ModuleInfo[] } = {}) {
   let reading = translations[0] ?? info;
   mockedInvoke.mockImplementation(async (command, args) => {
@@ -358,6 +376,12 @@ function serveModule({ translations = [info] }: { translations?: ModuleInfo[] } 
       if (found === undefined) throw `${book} ${chapter} is not in this module`;
       return found;
     }
+    if (command === "theme_names") {
+      return { info: { ...info, id: "nave", name: "Nave's Topical Bible" }, names: ["Marriage"] };
+    }
+    if (command === "theme")
+      return (args as { name: string }).name === "Marriage" ? marriage : null;
+    if (command === "chapter_themes") return [];
     if (command === "search") {
       const { query, offset, limit } = args as { query: string; offset: number; limit: number };
       return query.toLowerCase().includes("beginning") ? beginning(offset, limit) : nothing;
@@ -527,6 +551,31 @@ describe("App", () => {
     expect(field).toHaveFocus();
     await user.type(field, "nowhere");
     expect(await screen.findByText("No verses have “nowhere”.")).toBeInTheDocument();
+  });
+
+  it("answers a question with the verses of its theme, quoted, and opens the whole theme", async () => {
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("In");
+
+    await user.keyboard("{Control>}{Shift>}f{/Shift}{/Control}");
+    await user.type(
+      screen.getByRole("searchbox", { name: "Search the Bible" }),
+      "What does the Bible say about marriages?",
+    );
+    const answer = within(await screen.findByRole("region", { name: "The theme Marriage" }));
+    expect(await answer.findByText("And the third day there was a marriage.")).toBeInTheDocument();
+    const cut = answer.getByRole("button", { name: "John 1:1\u20135" });
+    await waitFor(() => expect(cut).toHaveTextContent(/In the beginning was the Word\..*…$/));
+
+    await user.click(answer.getByRole("button", { name: "All of Marriage, in Themes" }));
+    // The themes pane opens at it.
+    expect(await screen.findByRole("heading", { name: "Marriage" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Themes of John 1" })).toBeInTheDocument();
+
+    await user.click(answer.getByRole("button", { name: "John 2:1" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "John 2" })).toBeInTheDocument();
   });
 
   it("highlights the verses picked by their numbers, and takes the highlight away", async () => {

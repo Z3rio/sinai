@@ -496,6 +496,13 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   before the first found word. A run of found words is one soft-accent highlight. The result
   that was opened keeps the soft accent fill. Before anything is typed, the panel lists what a
   search can say.
+- **A theme, quoted:** above the books, when a search asks about a theme ("about forgiveness"):
+  a heading row like a book's, a tag icon in the accent and "Forgiveness, in Nave's Topical
+  Bible"; then up to five passages, two at most from one line of the theme, each the passage in
+  the accent at 11px semibold and, faint after a dot, what the line says ("Of enemies"), over its
+  words in Literata 13.5px cut to three lines (three verses at most, "…" where it is cut). Last,
+  "All of Forgiveness, in Themes" in muted 12px with an arrow that moves on hover, which opens
+  the themes at it (the drawer on a phone).
 
 ### Notes and highlights
 

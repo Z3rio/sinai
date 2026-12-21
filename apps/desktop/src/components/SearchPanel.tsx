@@ -1,4 +1,4 @@
-import { Search, X } from "lucide-react";
+import { ArrowRight, Search, Tags, X } from "lucide-react";
 import {
   type CSSProperties,
   type KeyboardEvent,
@@ -8,17 +8,26 @@ import {
   useRef,
   useState,
 } from "react";
+import { theme as loadTheme, themeNames } from "../api";
 import { excerpt } from "../excerpt";
+import { excerptKey, useExcerpts } from "../excerpts";
 import { MARK_CLASS } from "../marks";
 import { bookName } from "../navigation";
 import { formatNumber, verseCount } from "../numbers";
 import { sectionOf } from "../sections";
 import { useReader } from "../store";
+import { openTheme } from "../study";
 import { smallCapitals } from "../text";
-import type { Book, FoundVerse, SearchResults, SearchSegment } from "../types";
+import type { Book, FoundVerse, SearchResults, SearchSegment, Theme } from "../types";
+import { excerptOf } from "./CrossReferencePane";
+import { passageName } from "./NotesPanel";
+import { keyPassages, themeFor } from "./ThemesPane";
 
 /** How long typing must pause before the search runs. */
 const TYPING_PAUSE = 150;
+/** How many passages of a theme a search quotes, and how many verses of each at most. */
+const QUOTED = 5;
+const QUOTED_VERSES = 3;
 
 /** Found verses of one book, in the order the search returned them. */
 interface Group {
@@ -156,7 +165,7 @@ export function SearchPanel({
         className="result-list min-h-0 flex-1 overflow-y-auto px-2 pb-6"
         onKeyDown={moveFocus}
       >
-        {search.query === "" ? <Help /> : null}
+        {search.query === "" ? <Help /> : <ThemeAnswer query={search.query} books={books} />}
         {grouped.map((group) => (
           <BookResults key={group.code} group={group} books={books} />
         ))}
@@ -209,6 +218,7 @@ function Help() {
     ["love*", "Words that start with love"],
     ["faith hope", "Verses with both words"],
     ["“living water”", "The words in a row"],
+    ["about forgiveness", "Verses on the theme, quoted"],
   ];
   return (
     <dl className="mx-2 mt-2 grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-2.5 text-[12.5px]">
@@ -221,6 +231,109 @@ function Help() {
     </dl>
   );
 }
+
+/**
+ * What the Bible says on the theme a search asks about, if it asks about one: the theme's first
+ * passages from the topical index, quoted, and the way to the whole theme. Nothing is said in
+ * words of the app's own; it is the index and the text.
+ */
+function ThemeAnswer({ query, books }: { query: string; books: readonly Book[] }) {
+  const goTo = useReader((state) => state.goTo);
+  const translation = useReader((state) =>
+    state.library.status === "ready" ? state.library.info.id : "",
+  );
+  const [names, setNames] = useState<readonly string[]>([]);
+  const [found, setFound] = useState<Theme | null>(null);
+  useEffect(() => {
+    let current = true;
+    themeNames().then(
+      (index) => current && setNames(index?.names ?? []),
+      () => {},
+    );
+    return () => {
+      current = false;
+    };
+  }, []);
+  const name = useMemo(() => themeFor(names, query), [names, query]);
+  useEffect(() => {
+    if (name === null) return;
+    let current = true;
+    loadTheme(name).then(
+      (theme) => current && setFound(theme),
+      () => {},
+    );
+    return () => {
+      current = false;
+    };
+  }, [name]);
+
+  const theme = found?.name === name ? found : null;
+  const quoted = useMemo(() => (theme === null ? [] : keyPassages(theme, QUOTED)), [theme]);
+  const excerpts = useMemo(
+    () =>
+      quoted.map(({ passage }) => {
+        const shown = excerptOf(passage);
+        const from = shown.from ?? 1;
+        return { ...shown, to: Math.min(shown.to ?? from, from + QUOTED_VERSES - 1) };
+      }),
+    [quoted],
+  );
+  const texts = useExcerpts(excerpts, translation);
+  if (theme === null || quoted.length === 0) return null;
+
+  return (
+    <section className="mt-1 mb-4" aria-label={`The theme ${theme.name}`}>
+      <h3 className="flex h-7 items-center gap-2 px-2 font-medium text-[11.5px] text-muted">
+        <Tags size={12} strokeWidth={2} aria-hidden="true" className="flex-none text-accent" />
+        <span className="flex-1 truncate">{theme.name}, in Nave’s Topical Bible</span>
+      </h3>
+      {quoted.map(({ passage, about }, at) => {
+        const shown = excerpts[at];
+        const text = shown === undefined ? undefined : texts.get(excerptKey(shown));
+        const cut = shown !== undefined && passageEnd(passage) > (shown.to ?? 0);
+        const label = passageName(books, passage);
+        return (
+          <button
+            key={`${label} ${about}`}
+            type="button"
+            data-result=""
+            aria-label={label}
+            onClick={() =>
+              void goTo({ book: passage.book, chapter: passage.chapter, verse: passage.verse })
+            }
+            className="result block w-full rounded-md px-2 py-1.5 text-left transition-colors hover:bg-hover"
+          >
+            <span className="block truncate text-[11px]">
+              <span className="font-semibold text-accent">{label}</span>
+              {about === "" ? null : <span className="text-faint"> · {about}</span>}
+            </span>
+            <span className="result-text">
+              {text === undefined ? "\u00a0" : `${text}${cut ? " …" : ""}`}
+            </span>
+          </button>
+        );
+      })}
+      <button
+        type="button"
+        data-result=""
+        onClick={() => openTheme(theme.name)}
+        className="group mx-2 mt-1 inline-flex items-center gap-1.5 rounded-md text-[12px] text-muted transition-colors hover:text-ink"
+      >
+        All of {theme.name}, in Themes
+        <ArrowRight
+          size={13}
+          strokeWidth={1.75}
+          aria-hidden="true"
+          className="transition-transform group-hover:translate-x-0.5"
+        />
+      </button>
+    </section>
+  );
+}
+
+/** The last verse of a passage in its first chapter. */
+const passageEnd = (passage: { chapter: number; end_chapter: number; end_verse: number }) =>
+  passage.end_chapter === passage.chapter ? passage.end_verse : Number.POSITIVE_INFINITY;
 
 function BookResults({ group, books }: { group: Group; books: readonly Book[] }) {
   const focus = useReader((state) => state.focus);

@@ -9,6 +9,7 @@ import {
   Waypoints,
 } from "lucide-react";
 import { create } from "zustand";
+import { isCompact } from "./compact";
 import { useNotes } from "./notes";
 import { recall, remember } from "./remember";
 import { useWorkspace, type WorkspaceData } from "./workspace/store";
@@ -77,12 +78,15 @@ interface StudyState {
   /** The tool the phone's drawer shows, and opens at next time. */
   tool: StudyTool;
   setTool: (tool: StudyTool) => void;
+  /** A theme asked for from elsewhere, such as search, until the themes take it up. */
+  asked: string | null;
 }
 
-export const studyInitialState = { tool: "notes" } satisfies Partial<StudyState>;
+export const studyInitialState = { tool: "notes", asked: null } satisfies Partial<StudyState>;
 
 export const useStudy = create<StudyState>()((set) => ({
   tool: readTool(recall("study-tool")),
+  asked: null,
   setTool(tool) {
     set({ tool });
     remember("study-tool", tool);
@@ -93,6 +97,17 @@ export const useStudy = create<StudyState>()((set) => ({
 export function openNotes(): void {
   useStudy.getState().setTool("notes");
   useNotes.getState().setPanelOpen(true);
+}
+
+/** Opens the themes at one of them: on a phone the drawer, on a computer the themes pane. */
+export function openTheme(name: string): void {
+  useStudy.setState({ asked: name });
+  if (isCompact()) {
+    useStudy.getState().setTool("themes");
+    useNotes.getState().setPanelOpen(true);
+  } else {
+    useWorkspace.getState().show("themes");
+  }
 }
 
 // ---------------------------------------------------------------------------------------------

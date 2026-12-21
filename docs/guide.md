@@ -31,6 +31,12 @@ Search runs as you type and lists the verses found book by book, in the order of
 
 Headings and footnotes are not searched. Accents count: `får` is not `far`.
 
+A search can also be a question. When it names a theme of Nave's Topical Bible, such as
+`forgiveness`, `what does the Bible say about anger?` or `verses on the word of God`, the first
+passages of that theme are quoted above the verses found, each under what Nave says of it, with a
+way to the whole theme in Themes. The answer is only ever the index and the text: nothing is
+written for it, and nothing leaves your device.
+
 ## Home, books, favourites and reading
 
 The app opens on a home screen: a large card goes back to where you stopped (or on to the next

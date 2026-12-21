@@ -201,7 +201,7 @@ function byVerse(links: readonly CrossReference[]): [number, CrossReference[]][]
 }
 
 /** The words to show for a passage: all of it in one chapter, or its first verse. */
-function excerptOf(to: Reference): ExcerptOf {
+export function excerptOf(to: Reference): ExcerptOf {
   return {
     book: to.book,
     chapter: to.chapter,

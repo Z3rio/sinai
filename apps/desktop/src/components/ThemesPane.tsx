@@ -3,6 +3,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { chapterThemes, errorMessage, theme as loadTheme, themeNames } from "../api";
 import { scrollBehaviour } from "../motion";
 import { bookName } from "../navigation";
+import { useStudy } from "../study";
 import type { Book, Place, Reference, Theme, ThemeLine, ThemeMention, ThemeNames } from "../types";
 import { placeOf } from "./CommentaryPane";
 
@@ -50,6 +51,15 @@ export function ThemesPane({ place, onGo, books = [] }: ThemesPaneProps) {
   const [shown, setShown] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const body = useRef<HTMLDivElement>(null);
+
+  // A theme asked for from elsewhere (search) opens here, once.
+  const asked = useStudy((state) => state.asked);
+  useEffect(() => {
+    if (asked === null) return;
+    setShown(asked);
+    setQuery("");
+    useStudy.setState({ asked: null });
+  }, [asked]);
 
   useEffect(() => {
     let current = true;
@@ -283,6 +293,82 @@ export function findThemes(names: readonly string[], query: string): string[] {
     else if (at > 0) holding.push(name);
   }
   return [...starting, ...holding].slice(0, FOUND);
+}
+
+/** Words a question is put in, around what it asks about: "what does the Bible say about". */
+const ASKING = new Set(
+  (
+    "what whats what's which where how why who when is are was does do did can could should " +
+    "will the a an bible scripture scriptures say says said teach teaches tell tells me us i " +
+    "find show verses verse passages passage texts there any some about on concerning " +
+    "regarding in for of to with"
+  ).split(" "),
+);
+
+/**
+ * The theme a search asks about, if there is one: "forgiveness", "what does the Bible say about
+ * anger?" or "verses on the word of God". The words a question is put in are dropped from
+ * either end, and what is left is looked for as a theme's name, then in the singular or the
+ * plural, then as the start of one ("jesus" is "Jesus, the Christ"), then as the start of a
+ * single word ("forgive" is "Forgiveness", "pray" is "Prayer"). A search for exact words, in
+ * quotes or with a star, asks about none.
+ */
+export function themeFor(names: readonly string[], query: string): string | null {
+  if (/["*\u201c\u201d]/.test(query)) return null;
+  const words = query
+    .toLowerCase()
+    .replace(/[?!.,;:]/g, " ")
+    .split(/\s+/)
+    .filter((word) => word !== "");
+  while (words.length > 0 && ASKING.has(words[0] ?? "")) words.shift();
+  while (words.length > 0 && ASKING.has(words.at(-1) ?? "")) words.pop();
+  const phrase = words.join(" ");
+  if (phrase.length < 3) return null;
+  const lower = names.map((name) => name.toLowerCase());
+  const forms = [
+    phrase,
+    `${phrase}s`,
+    `${phrase}es`,
+    phrase.replace(/ies$/, "y"),
+    phrase.replace(/s$/, ""),
+    phrase.replace(/es$/, ""),
+  ];
+  for (const form of forms) {
+    const at = lower.indexOf(form);
+    if (at !== -1) return names[at] ?? null;
+  }
+  const named = lower.findIndex(
+    (name) => name.startsWith(`${phrase}, `) || name.startsWith(`${phrase} (`),
+  );
+  if (named !== -1) return names[named] ?? null;
+  if (phrase.length < 4 || phrase.includes(" ")) return null;
+  const stems = names.filter((_, at) => {
+    const word = lower[at] ?? "";
+    return word.startsWith(phrase) && !word.includes(" ");
+  });
+  return stems.sort((a, b) => a.length - b.length)[0] ?? null;
+}
+
+/** A passage of a theme to quote, with what the theme's line says of it. */
+export interface KeyPassage {
+  passage: Reference;
+  about: string;
+}
+
+/**
+ * The first passages of a theme, to quote: in the index's order, at most two from a line, so
+ * that more than one side of the theme is heard.
+ */
+export function keyPassages(theme: Theme, count: number): KeyPassage[] {
+  const found: KeyPassage[] = [];
+  for (const line of theme.lines) {
+    const about = line.words.map((run) => run.text).join("");
+    for (const passage of line.passages.slice(0, 2)) {
+      found.push({ passage, about });
+      if (found.length === count) return found;
+    }
+  }
+  return found;
 }
 
 interface ThemeViewProps {

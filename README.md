@@ -55,7 +55,8 @@ commentaries, highlights and notes.
 - **Notes and highlights.** Five highlight colours, notes on a verse or a range, study notes of
   their own and favourites, saved as you type.
 - **Search.** The whole Bible as you type: words, `"phrases in quotes"` and `start*`, listed in
-  the order of the Bible.
+  the order of the Bible. Ask "what does the Bible say about anger?" and the verses of that
+  theme are quoted first, from Nave's index, never in words of the app's own.
 - **Read aloud** with the device's own voices, verse by verse. Nothing you read leaves it.
 - **Reading plans and progress.** The Bible in a year, the New Testament in 90 days and more,
   and for someone new to the Bible, First steps: a chapter a day for a month, starting with Mark;

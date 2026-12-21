@@ -1,9 +1,10 @@
 import { invoke } from "@tauri-apps/api/core";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useStudy } from "../study";
 import type { Book, Reference, Theme, ThemeMention, ThemeNames } from "../types";
-import { findThemes, ThemesPane, themesByVerse } from "./ThemesPane";
+import { findThemes, keyPassages, ThemesPane, themeFor, themesByVerse } from "./ThemesPane";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
@@ -162,5 +163,57 @@ describe("themesByVerse", () => {
 describe("findThemes", () => {
   it("finds nothing for nothing typed", () => {
     expect(findThemes(index.names, "  ")).toEqual([]);
+  });
+});
+
+describe("themeFor", () => {
+  const names = [
+    "Anger",
+    "Church",
+    "Forgiveness",
+    "God",
+    "Jesus, the Christ",
+    "Prayer",
+    "Prayerfulness",
+    "Word of God",
+  ];
+
+  it("finds the theme a question asks about", () => {
+    expect(themeFor(names, "forgiveness")).toBe("Forgiveness");
+    expect(themeFor(names, "What does the Bible say about anger?")).toBe("Anger");
+    expect(themeFor(names, "verses on the word of God")).toBe("Word of God");
+    expect(themeFor(names, "churches")).toBe("Church");
+    expect(themeFor(names, "jesus")).toBe("Jesus, the Christ");
+    expect(themeFor(names, "forgive")).toBe("Forgiveness");
+    expect(themeFor(names, "pray")).toBe("Prayer");
+  });
+
+  it("finds none for exact words, or a question about nothing", () => {
+    expect(themeFor(names, '"anger"')).toBeNull();
+    expect(themeFor(names, "ang*")).toBeNull();
+    expect(themeFor(names, "what is the")).toBeNull();
+    expect(themeFor(names, "shepherd")).toBeNull();
+  });
+});
+
+describe("keyPassages", () => {
+  it("takes at most two passages from a line, in the index's order", () => {
+    const found = keyPassages(forgiveness, 3).map(
+      ({ passage, about }) => `${passage.book} ${passage.chapter}:${passage.verse} ${about}`,
+    );
+    expect(found).toEqual([
+      "MAT 5:7 Of enemies",
+      "MAT 6:12 Of enemies",
+      "GEN 45:5 Joseph forgives his brothers",
+    ]);
+  });
+});
+
+describe("a theme asked for from elsewhere", () => {
+  it("opens in the pane, once", async () => {
+    render(<ThemesPane place={{ book: "MAT", chapter: 6 }} onGo={() => {}} books={books} />);
+    act(() => useStudy.setState({ asked: "Forgiveness" }));
+    expect(await screen.findByRole("heading", { name: "Forgiveness" })).toBeInTheDocument();
+    expect(useStudy.getState().asked).toBeNull();
   });
 });
