@@ -459,3 +459,8 @@ fn every_command_listed_is_answered() {
         );
     }
 }
+
+#[test]
+fn every_command_that_writes_is_answered() {
+    assert!(WRITES.iter().all(|command| answers(command)));
+}

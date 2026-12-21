@@ -7,6 +7,10 @@ node_modules/
 dist/
 *.tsbuildinfo
 
+# Sinai on the web: the engine and modules beside the page, and the build
+apps/desktop/web-files/
+dist-web/
+
 # Built modules (generated from data/sources by `pnpm modules`)
 apps/desktop/src-tauri/resources/modules/*.sqlite
 

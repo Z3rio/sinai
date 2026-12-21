@@ -45,10 +45,11 @@ export function listModules(): Promise<ModuleInfo[]> {
 
 /**
  * Whether Bibles can be added from a file here. They can on the desktop; on a phone or tablet
- * a file picker is awkward, and the app does not offer it (nor has the command).
+ * a file picker is awkward, and the app does not offer it (nor has the command), and on the web
+ * there is nowhere to keep them.
  */
 export function canAddBibles(): boolean {
-  if (typeof navigator === "undefined") return false;
+  if (typeof navigator === "undefined" || import.meta.env.MODE === "web") return false;
   const agent = navigator.userAgent;
   if (/iPhone|iPad|iPod|Android/.test(agent)) return false;
   // An iPad presents itself as a Mac; a Mac has no touch screen.

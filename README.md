@@ -118,6 +118,13 @@ starts the app.
 | `pnpm check`   | Everything CI checks: lint, formatting, type check and tests |
 | `pnpm format`  | Fix formatting                                               |
 
+Sinai on the web (still being built, [#20](https://github.com/Z3rio/sinai/issues/20)) is the
+same interface with the app's Rust compiled to WebAssembly and run in a worker. After
+`pnpm modules`, `pnpm --filter desktop web` serves it at `http://localhost:1440`, and
+`pnpm --filter desktop web:build` builds it into `apps/desktop/dist-web`. It needs clang, which
+compiles SQLite for the browser, and `cargo install wasm-bindgen-cli` at the version in
+`Cargo.lock`.
+
 The installers are built on GitHub by the **Installers** workflow; how a release is made, and
 the keys it signs with, are in [docs/release.md](docs/release.md). The landing page is
 `apps/site` (`pnpm --filter site dev`), served at [sinaibible.com](https://sinaibible.com) by Vercel,
@@ -134,6 +141,8 @@ crates/import   Rust. Turns Bible texts and commentaries in other formats (USFM,
                 e-Sword) into module files, and prepares the people and places and the map.
 crates/service  Rust. What the app answers its interface, command by command, over the
                 modules and notes it holds open: the same on a computer, a phone and the web.
+crates/web      Rust. Sinai on the web: the service in WebAssembly, run in a worker in the
+                browser (`apps/desktop/src/web`), the modules and notes kept in memory.
 crates/cli      Rust. The `bible` command: build, inspect and search modules.
 apps/desktop    The desktop app: Tauri 2 shell (Rust) and a React + TypeScript interface.
 apps/sync       The sync server: stores sealed notes it cannot read. Runs on Vercel.

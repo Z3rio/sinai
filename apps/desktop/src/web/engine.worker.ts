@@ -1,0 +1,128 @@
+// Sinai on the web: runs the engine (crates/web, built by scripts/web.mjs into web-files/engine)
+// in a worker, away from the page. It fetches the modules, the translations first so reading can
+// start, and answers the interface's commands (core.ts). The reader's notebook is kept in the
+// browser's own storage and saved after every command that writes it.
+
+/** A command, as core.ts sends it. */
+export interface Question {
+  id: number;
+  command: string;
+  args: Record<string, unknown>;
+}
+
+/** Its answer. */
+export type Answer =
+  { id: number; ok: true; value: unknown } | { id: number; ok: false; error: string };
+
+/** What crates/web exports, as wasm-bindgen writes it. */
+interface Built {
+  default: () => Promise<unknown>;
+  importModule(name: string, bytes: Uint8Array): void;
+  writes(command: string): boolean;
+  Engine: new (modules: string[], notebook: Uint8Array) => Engine;
+}
+
+interface Engine {
+  openStudy(modules: string[]): void;
+  call(command: string, args: string, now: bigint): string;
+  notebook(): Uint8Array;
+}
+
+/** The modules the build put beside the page (scripts/web.mjs). */
+interface Modules {
+  bibles: string[];
+  study: string[];
+}
+
+/** Commands that need a study module, which come after the translations. */
+const STUDY = new Set([
+  "list_commentaries",
+  "commentary_chapter",
+  "commentary_outline",
+  "commentary_verse",
+  "cross_references",
+  "theme_names",
+  "theme",
+  "chapter_themes",
+  "lexicon_entries",
+  "chapter_guide",
+  "chapter_names",
+  "names_in_text",
+  "person_or_place",
+  "places_on_map",
+]);
+
+const base = new URL(import.meta.env.BASE_URL, self.location.origin);
+
+/** A module file, fetched gzipped and unpacked. */
+async function fetchModule(name: string): Promise<Uint8Array> {
+  const response = await fetch(new URL(`modules/${name}.gz`, base));
+  if (!response.ok || response.body === null) throw `${name} could not be fetched.`;
+  const unpacked = response.body.pipeThrough(new DecompressionStream("gzip"));
+  return new Uint8Array(await new Response(unpacked).arrayBuffer());
+}
+
+/** The browser's storage for the notebook: one record in IndexedDB. */
+function storage(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("sinai", 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("files");
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+const NOTEBOOK = "notes.sqlite";
+
+function savedNotebook(files: IDBDatabase): Promise<Uint8Array> {
+  return new Promise((resolve, reject) => {
+    const request = files.transaction("files").objectStore("files").get(NOTEBOOK);
+    request.onsuccess = () =>
+      resolve(request.result instanceof Uint8Array ? request.result : new Uint8Array());
+    request.onerror = () => reject(request.error);
+  });
+}
+
+/** Saves the notebook. Saves run in the order they are asked for, so the last one stays. */
+function saveNotebook(files: IDBDatabase, bytes: Uint8Array): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const saving = files.transaction("files", "readwrite");
+    saving.objectStore("files").put(bytes, NOTEBOOK);
+    saving.oncomplete = () => resolve();
+    saving.onerror = () => reject(saving.error);
+  });
+}
+
+async function start() {
+  const built: Built = await import(/* @vite-ignore */ new URL("engine/bible_web.js", base).href);
+  await built.default();
+  const modules: Modules = await (await fetch(new URL("modules/modules.json", base))).json();
+  const files = await storage();
+  const [notebook] = await Promise.all([
+    savedNotebook(files),
+    ...modules.bibles.map(async (name) => built.importModule(name, await fetchModule(name))),
+  ]);
+  const engine = new built.Engine(modules.bibles, notebook ?? new Uint8Array());
+  const study = Promise.all(
+    modules.study.map(async (name) => built.importModule(name, await fetchModule(name))),
+  ).then(() => engine.openStudy(modules.study));
+  return { built, engine, files, study };
+}
+
+const started = start();
+
+async function answer({ command, args }: Question): Promise<unknown> {
+  const { built, engine, files, study } = await started;
+  if (STUDY.has(command)) await study;
+  const value: unknown = JSON.parse(engine.call(command, JSON.stringify(args), BigInt(Date.now())));
+  if (built.writes(command)) await saveNotebook(files, engine.notebook());
+  return value;
+}
+
+self.onmessage = ({ data }: MessageEvent<Question>) => {
+  answer(data).then(
+    (value) => self.postMessage({ id: data.id, ok: true, value } satisfies Answer),
+    (error: unknown) =>
+      self.postMessage({ id: data.id, ok: false, error: String(error) } satisfies Answer),
+  );
+};

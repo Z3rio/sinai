@@ -164,19 +164,25 @@ pub fn module_files(folder: &Path) -> Vec<PathBuf> {
     paths
 }
 
+/// The module files in `folder`, then those the reader added in `added`, each in the order of
+/// their names and with whether the reader added it.
+pub fn module_paths(folder: &Path, added: Option<&Path>) -> Vec<(PathBuf, bool)> {
+    let mut paths: Vec<(PathBuf, bool)> = module_files(folder)
+        .into_iter()
+        .map(|path| (path, false))
+        .collect();
+    if let Some(added) = added {
+        paths.extend(module_files(added).into_iter().map(|path| (path, true)));
+    }
+    paths
+}
+
 impl Library {
     /// Opens every module in `folder`, then those the reader added in `added`, each in the
     /// order of their file names. Files that do not open are left out, and so is a module whose
     /// id an earlier one already has; with none left, the library is the reason.
     pub fn open(folder: &Path, added: Option<&Path>) -> Self {
-        let mut paths: Vec<(PathBuf, bool)> = module_files(folder)
-            .into_iter()
-            .map(|path| (path, false))
-            .collect();
-        if let Some(added) = added {
-            paths.extend(module_files(added).into_iter().map(|path| (path, true)));
-        }
-        Self::open_files(&paths, folder)
+        Self::open_files(&module_paths(folder, added), folder)
     }
 
     pub fn open_files(paths: &[(PathBuf, bool)], folder: &Path) -> Self {

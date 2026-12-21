@@ -6,6 +6,8 @@
     "includes": [
       "**",
       "!**/dist",
+      "!**/dist-web",
+      "!apps/desktop/web-files",
       "!**/target",
       "!**/target-*",
       "!**/gen",

@@ -11,7 +11,7 @@ mod holders;
 #[cfg(test)]
 mod tests;
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -19,7 +19,7 @@ use serde_json::Value;
 
 pub use holders::{
     ChapterGuides, Commentaries, GUIDE_FALLBACK, HEADINGS_FROM, Library, Links, NOTEBOOK_FILE,
-    Notes, Open, PeoplePlaces, Shelf, Themes, Words, module_files,
+    Notes, Open, PeoplePlaces, Shelf, Themes, Words, module_files, module_paths,
 };
 
 /// The people and places the text names, among the bundled modules.
@@ -66,6 +66,19 @@ pub const COMMANDS: &[&str] = &[
     "search",
 ];
 
+/// The commands that write the reader's notebook. A shell that keeps it as a file of its own (a
+/// browser, which holds it in memory) saves it after them.
+pub const WRITES: &[&str] = &[
+    "set_read",
+    "set_favourite",
+    "save_note",
+    "delete_note",
+    "set_highlight",
+    "start_plan",
+    "stop_plan",
+    "stop_sync",
+];
+
 /// Whether the service answers `command`.
 pub fn answers(command: &str) -> bool {
     COMMANDS.contains(&command)
@@ -89,16 +102,7 @@ impl Service {
     /// no modules, and every command that needs one says why.
     pub fn open(folder: Result<&Path, String>, added: Option<&Path>, notes: Notes) -> Self {
         match folder {
-            Ok(folder) => Self {
-                library: Library::open(folder, added),
-                notes,
-                people: PeoplePlaces::open(&folder.join(PEOPLE_PLACES_FILE)),
-                commentaries: Commentaries::open(folder),
-                links: Links::open(folder),
-                themes: Themes::open(folder),
-                words: Words::open(folder),
-                guides: ChapterGuides::open(folder),
-            },
+            Ok(folder) => Self::open_files(&module_paths(folder, added), folder, notes),
             Err(error) => Self {
                 library: Library(Err(format!(
                     "The Bible module location could not be found: {error}."
@@ -111,6 +115,27 @@ impl Service {
                 words: Words(None),
                 guides: ChapterGuides(Vec::new()),
             },
+        }
+    }
+
+    /// Opens the modules at `paths`, each with whether the reader added it, for a shell with no
+    /// folder to list (a browser keeps them in memory). The bundled ones sit in `folder`, where the
+    /// people and places are looked for; the study modules are only ever bundled.
+    pub fn open_files(paths: &[(PathBuf, bool)], folder: &Path, notes: Notes) -> Self {
+        let bundled: Vec<PathBuf> = paths
+            .iter()
+            .filter(|(_, added)| !added)
+            .map(|(path, _)| path.clone())
+            .collect();
+        Self {
+            library: Library::open_files(paths, folder),
+            notes,
+            people: PeoplePlaces::open(&folder.join(PEOPLE_PLACES_FILE)),
+            commentaries: Commentaries::open_files(&bundled),
+            links: Links::open_files(&bundled),
+            themes: Themes::open_files(&bundled),
+            words: Words::open_files(&bundled),
+            guides: ChapterGuides::open_files(&bundled),
         }
     }
 
