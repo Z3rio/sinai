@@ -1,4 +1,7 @@
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import process from "node:process";
+import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import type { Plugin, UserConfig } from "vite";
@@ -43,8 +46,36 @@ const webHead: Plugin = {
   ],
 };
 
+/**
+ * The web version's service worker (src/web/service-worker.js), told the page's files and a
+ * name for this build. A new page or new modules make a new build, which keeps what is new and
+ * lets the old go.
+ */
+const webOffline: Plugin = {
+  name: "sinai-web-offline",
+  apply: "build",
+  generateBundle(_, bundle) {
+    const page = Object.keys(bundle).sort();
+    const files = fileURLToPath(new URL("web-files/files.json", import.meta.url));
+    const build = createHash("sha256")
+      .update(page.join("\n"))
+      .update(existsSync(files) ? readFileSync(files) : "")
+      .digest("hex")
+      .slice(0, 12);
+    const worker = readFileSync(
+      fileURLToPath(new URL("src/web/service-worker.js", import.meta.url)),
+      "utf8",
+    );
+    this.emitFile({
+      type: "asset",
+      fileName: "service-worker.js",
+      source: worker.replace("__BUILD__", build).replace("__PAGE__", page.join("\\n")),
+    });
+  },
+};
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss(), ...(mode === "web" ? [webHead] : [])],
+  plugins: [react(), tailwindcss(), ...(mode === "web" ? [webHead, webOffline] : [])],
   // Tauri prints Rust compiler errors to the same terminal; clearing it would hide them.
   clearScreen: false,
   server: {

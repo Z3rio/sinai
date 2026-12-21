@@ -1,5 +1,5 @@
-// Sinai on the web: runs the engine (crates/web, built by scripts/web.mjs into web-files/engine)
-// in a worker, away from the page. It fetches the modules, the translations first so reading can
+// Sinai on the web: runs the engine (crates/web, built by scripts/web.mjs into web-files) in a
+// worker, away from the page. It fetches the modules, the translations first so reading can
 // start, and answers the interface's commands (core.ts). The reader's notebook is kept in the
 // browser's own storage and saved after every command that writes it.
 
@@ -10,9 +10,11 @@ export interface Question {
   args: Record<string, unknown>;
 }
 
-/** Its answer. */
+/** Its answer; or, once, that every module is in, so the page may keep them for offline use. */
 export type Answer =
-  { id: number; ok: true; value: unknown } | { id: number; ok: false; error: string };
+  | { id: number; ok: true; value: unknown }
+  | { id: number; ok: false; error: string }
+  | { ready: true };
 
 /** What crates/web exports, as wasm-bindgen writes it. */
 interface Built {
@@ -28,10 +30,17 @@ interface Engine {
   notebook(): Uint8Array;
 }
 
-/** The modules the build put beside the page (scripts/web.mjs). */
-interface Modules {
-  bibles: string[];
-  study: string[];
+/** A module file the build put beside the page, and the name the engine knows it by. */
+interface ModuleFile {
+  name: string;
+  file: string;
+}
+
+/** What the build put beside the page (scripts/web.mjs): the engine's folder, and the modules. */
+interface Files {
+  engine: string;
+  bibles: ModuleFile[];
+  study: ModuleFile[];
 }
 
 /** Commands that need a study module, which come after the translations. */
@@ -77,12 +86,12 @@ function sinaiRequest(url: string, headers: string, body?: string): string {
 }
 Object.assign(self, { sinaiRequest });
 
-/** A module file, fetched gzipped and unpacked. */
-async function fetchModule(name: string): Promise<Uint8Array> {
-  const response = await fetch(new URL(`modules/${name}.gz`, base));
+/** Fetches a module, gzipped, and hands it to the engine unpacked. */
+async function importModule(built: Built, { name, file }: ModuleFile): Promise<void> {
+  const response = await fetch(new URL(file, base));
   if (!response.ok || response.body === null) throw `${name} could not be fetched.`;
   const unpacked = response.body.pipeThrough(new DecompressionStream("gzip"));
-  return new Uint8Array(await new Response(unpacked).arrayBuffer());
+  built.importModule(name, new Uint8Array(await new Response(unpacked).arrayBuffer()));
 }
 
 /** The browser's storage for the notebook: one record in IndexedDB. */
@@ -117,22 +126,32 @@ function saveNotebook(files: IDBDatabase, bytes: Uint8Array): Promise<void> {
 }
 
 async function start() {
-  const built: Built = await import(/* @vite-ignore */ new URL("engine/bible_web.js", base).href);
+  // Asked for each time: it is what names a new engine or module.
+  const files: Files = await (
+    await fetch(new URL("files.json", base), { cache: "no-cache" })
+  ).json();
+  const built: Built = await import(
+    /* @vite-ignore */ new URL(`${files.engine}bible_web.js`, base).href
+  );
   await built.default();
-  const modules: Modules = await (await fetch(new URL("modules/modules.json", base))).json();
-  const files = await storage();
+  const kept = await storage();
   const [notebook] = await Promise.all([
-    savedNotebook(files),
-    ...modules.bibles.map(async (name) => built.importModule(name, await fetchModule(name))),
+    savedNotebook(kept),
+    ...files.bibles.map((module) => importModule(built, module)),
   ]);
-  const engine = new built.Engine(modules.bibles, notebook ?? new Uint8Array());
-  const study = Promise.all(
-    modules.study.map(async (name) => built.importModule(name, await fetchModule(name))),
-  ).then(() => engine.openStudy(modules.study));
-  return { built, engine, files, study };
+  const names = (modules: ModuleFile[]) => modules.map((module) => module.name);
+  const engine = new built.Engine(names(files.bibles), notebook ?? new Uint8Array());
+  const study = Promise.all(files.study.map((module) => importModule(built, module))).then(() =>
+    engine.openStudy(names(files.study)),
+  );
+  return { built, engine, files: kept, study };
 }
 
 const started = start();
+started
+  .then(({ study }) => study)
+  .then(() => self.postMessage({ ready: true } satisfies Answer))
+  .catch(() => {});
 
 async function answer({ command, args }: Question): Promise<unknown> {
   const { built, engine, files, study } = await started;

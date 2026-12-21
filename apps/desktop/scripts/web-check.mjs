@@ -1,6 +1,7 @@
 // Opens the built web version (dist-web, from `pnpm web:build`) in headless Chrome and waits for
-// the first chapter to show: the engine, the modules and the worker, working in a browser. CI
-// runs it; CHROME names the browser when it is not where this looks.
+// the first chapter to show: the engine, the modules and the worker, working in a browser. Then,
+// once the service worker has kept everything, the server goes away and the page must open
+// again. CI runs it; CHROME names the browser when it is not where this looks.
 import { spawn } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -83,20 +84,35 @@ async function check() {
       socket.send(JSON.stringify({ id: next, method, params }));
     });
   await send("Runtime.enable");
-  const started = Date.now();
-  let shown = "";
-  while (Date.now() - started < 120_000) {
-    const page = await send("Runtime.evaluate", { expression: "document.body.innerText" });
-    shown = String(page?.result?.value ?? "");
-    if (shown.includes(EXPECTED)) {
-      console.log(`The web version shows John 1 after ${Date.now() - started} ms.`);
-      return;
+  const evaluate = async (expression) =>
+    (await send("Runtime.evaluate", { expression }))?.result?.value;
+  /** Waits for `test` to hold, and says how long it took; or fails with `failure`. */
+  const until = async (test, failure) => {
+    const started = Date.now();
+    while (Date.now() - started < 120_000) {
+      if (await test()) return Date.now() - started;
+      await wait(500);
     }
-    await wait(500);
-  }
-  throw new Error(
-    `No "${EXPECTED}" after two minutes. The page shows:\n${shown.slice(0, 600)}\n${problems.join("\n")}`,
+    const shown = String(await evaluate("document.body.innerText")).slice(0, 600);
+    throw new Error(`${failure} The page shows:\n${shown}\n${problems.join("\n")}`);
+  };
+  const showsJohn = async () =>
+    String(await evaluate("document.body.innerText")).includes(EXPECTED);
+
+  const online = await until(showsJohn, `No "${EXPECTED}" after two minutes.`);
+  console.log(`The web version shows John 1 after ${online} ms.`);
+  await until(
+    () => evaluate("navigator.serviceWorker.controller !== null"),
+    "The service worker did not take over.",
   );
+  server.closeAllConnections();
+  server.close();
+  // The old page shows John too, until the new one replaces it.
+  await evaluate("window.before = true");
+  await send("Page.reload");
+  const reloaded = async () => (await evaluate("window.before === undefined")) && showsJohn();
+  const offline = await until(reloaded, "Without the server, the page did not open.");
+  console.log(`Without the server, it opens again after ${offline} ms.`);
 }
 
 try {

@@ -19,6 +19,15 @@ const waiting = new Map<
 let next = 0;
 
 engine.onmessage = ({ data }: MessageEvent<Answer>) => {
+  // Every module is in: the service worker keeps them, from what the browser has just fetched.
+  if ("ready" in data) {
+    if (import.meta.env.PROD) {
+      void navigator.serviceWorker
+        ?.register(`${import.meta.env.BASE_URL}service-worker.js`)
+        .catch(() => {});
+    }
+    return;
+  }
   const asked = waiting.get(data.id);
   waiting.delete(data.id);
   if (data.ok) asked?.resolve(data.value);

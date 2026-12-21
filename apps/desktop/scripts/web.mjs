@@ -1,15 +1,19 @@
 // Prepares Sinai on the web: builds the engine (crates/web) for WebAssembly, and puts it in
-// web-files/ with the bundled modules gzipped and a list of them by kind. The web build
-// (`vite --mode web`) serves that folder as it is. Needs clang, which compiles SQLite for the
+// web-files/ with the bundled modules gzipped, under names that carry a hash of what they hold,
+// and files.json, which names them, the translations apart. The web build (`vite --mode web`)
+// serves that folder as it is. A file's name changes whenever it does, so a browser may keep
+// any of them for good; only files.json is asked for again. Needs clang, which compiles SQLite for the
 // browser, and wasm-bindgen's command (`cargo install wasm-bindgen-cli`, at the version in
 // Cargo.lock).
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   copyFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -30,6 +34,12 @@ if (process.platform === "win32" && existsSync(`${llvm}clang.exe`)) {
 }
 
 const run = (command, args) => execFileSync(command, args, { cwd: root, env, stdio: "inherit" });
+const hash = (...contents) => {
+  const sum = createHash("sha256");
+  for (const content of contents) sum.update(content);
+  return sum.digest("hex").slice(0, 12);
+};
+
 run("cargo", ["build", "--release", "-p", "bible-web", "--target", "wasm32-unknown-unknown"]);
 rmSync(out, { recursive: true, force: true });
 mkdirSync(`${out}modules`, { recursive: true });
@@ -38,24 +48,27 @@ run("wasm-bindgen", [
   "web",
   "--no-typescript",
   "--out-dir",
-  `${out}engine`,
+  `${out}engine/new`,
   `${root}target/wasm32-unknown-unknown/release/bible_web.wasm`,
 ]);
+// The engine's script finds its WebAssembly beside it, so the two move into a folder together.
+const built = readdirSync(`${out}engine/new`).sort();
+const engine = `engine/${hash(...built.map((file) => readFileSync(`${out}engine/new/${file}`)))}/`;
+renameSync(`${out}engine/new`, `${out}${engine}`);
 
 // The translations are fetched first, so reading can start before the study modules are in.
-const list = { bibles: [], study: [] };
+const files = { engine, bibles: [], study: [] };
 for (const name of readdirSync(modules)
   .filter((name) => name.endsWith(".sqlite"))
   .sort()) {
   const database = new DatabaseSync(`${modules}${name}`, { readOnly: true });
   const kind = database.prepare("SELECT value FROM meta WHERE key = 'kind'").get()?.value;
   database.close();
-  (kind === "bible" ? list.bibles : list.study).push(name);
-  writeFileSync(
-    `${out}modules/${name}.gz`,
-    gzipSync(readFileSync(`${modules}${name}`), { level: 9 }),
-  );
+  const packed = gzipSync(readFileSync(`${modules}${name}`), { level: 9 });
+  const file = `modules/${name.replace(/\.sqlite$/, "")}.${hash(packed)}.sqlite.gz`;
+  writeFileSync(`${out}${file}`, packed);
+  (kind === "bible" ? files.bibles : files.study).push({ name, file });
 }
-writeFileSync(`${out}modules/modules.json`, JSON.stringify(list));
+writeFileSync(`${out}files.json`, JSON.stringify(files));
 copyFileSync(`${root}apps/desktop/src-tauri/icons/128x128.png`, `${out}icon.png`);
-console.log(`Web files: ${list.bibles.length} translations, ${list.study.length} study modules.`);
+console.log(`Web files: ${files.bibles.length} translations, ${files.study.length} study modules.`);
