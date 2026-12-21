@@ -44,7 +44,10 @@ At the end of a chapter, **Mark as read** counts it. A star beside the chapter t
 whole chapter a favourite; the star in the selection bar does the same for verses.
 
 **Reading plans** spread a part of the Bible over days: the whole Bible in a year, the New
-Testament in 90 days, the Gospels in 30 days, or Psalms and Proverbs in a month. Start one from
+Testament in 90 days, the Gospels in 30 days, or Psalms and Proverbs in a month. New to the
+Bible? First steps is a chapter a day for a month: Mark, the shortest account of the life of
+Jesus, then the chapters the whole story turns on, from Genesis 1 to Revelation 21. Until you
+have read a chapter, home offers it beside the way into the text. Start any plan from
 the bottom of the home screen; its reading for the day then sits beside the way back into the
 text, one press from the next chapter. A day is done when its chapters are marked read, so
 chapters read before you started count. Fall behind and the app offers to move the plan on, so

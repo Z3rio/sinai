@@ -4,7 +4,7 @@ import { excerptKey, useExcerpts } from "../excerpts";
 import { useKeyboardScroll } from "../motion";
 import { bookName, neighbours } from "../navigation";
 import { useNotes } from "../notes";
-import { usePlans } from "../plans";
+import { FIRST_STEPS, usePlans } from "../plans";
 import { type FavouritePassage, favouritePassages, localDate, progressOf } from "../progress";
 import { type Section, sectionOf } from "../sections";
 import { useReader } from "../store";
@@ -14,7 +14,7 @@ import { useIsLead, usePane, useView } from "../workspace/pane";
 import { passageName, when } from "./NotesPanel";
 import { PageBar } from "./PageBar";
 import { PaneRoot } from "./PaneRoot";
-import { PlanCard, PlanChooser } from "./ReadingPlan";
+import { FirstSteps, PlanCard, PlanChooser } from "./ReadingPlan";
 
 /** How many favourites and notes the home screen shows before "show all". */
 const SHOWN = 5;
@@ -72,6 +72,11 @@ export function HomePage({
   const followed = record.plan;
   const plan =
     followed === null ? undefined : plans?.find((candidate) => candidate.id === followed.plan);
+  const newcomer =
+    record.loaded &&
+    followed === null &&
+    record.read.length === 0 &&
+    plans?.some((candidate) => candidate.id === FIRST_STEPS) === true;
 
   return (
     <PaneRoot docked={pane.docked} lead={lead} label="Home" className="pane" scrolled={scrolled}>
@@ -91,8 +96,9 @@ export function HomePage({
             <p className="home-date caps">{longDate.format(now)}</p>
           </header>
 
-          <div className="home-today" data-plan={plan === undefined ? undefined : ""}>
+          <div className="home-today" data-plan={plan === undefined && !newcomer ? undefined : ""}>
             <ContinueCard info={info} books={books} read={record.read} />
+            {newcomer ? <FirstSteps today={today} /> : null}
             {plan === undefined || record.plan === null ? null : (
               <PlanCard
                 books={books}

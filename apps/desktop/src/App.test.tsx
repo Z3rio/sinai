@@ -161,6 +161,7 @@ function plansFor(shelf: readonly Book[]): ReadingPlan[] {
     return days;
   };
   return [
+    { id: "first-steps-30", days: inDays(["JHN"], 1).slice(0, 3) },
     { id: "bible-year", days: inDays(["GEN", "LUK", "JHN"], 4) },
     { id: "gospels-30", days: inDays(["JHN"], 2) },
   ];
@@ -804,6 +805,35 @@ describe("App", () => {
     expect(await screen.findByRole("button", { name: "Read on: John 2" })).toBeInTheDocument();
     expect(screen.getByText("of 109 chapters read").previousSibling).toHaveTextContent("1");
     expect(screen.getByText("day in a row").previousSibling).toHaveTextContent("1");
+  });
+
+  it("suggests where to start to a reader who has read nothing, and starts First steps", async () => {
+    useReader.setState({ page: { kind: "home" } });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    const start = within(await screen.findByRole("region", { name: "Where to start" }));
+    expect(start.getByRole("heading", { name: "Start with Mark" })).toBeInTheDocument();
+    await user.click(start.getByRole("button", { name: "Start First steps" }));
+    expect(mockedInvoke).toHaveBeenCalledWith("start_plan", {
+      plan: "first-steps-30",
+      start: localDate(Date.now()),
+    });
+
+    const card = within(await screen.findByRole("region", { name: "Reading plan" }));
+    expect(card.getByText("First steps")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Where to start" })).not.toBeInTheDocument();
+  });
+
+  it("does not suggest where to start once a chapter is read", async () => {
+    useReader.setState({ page: { kind: "home" } });
+    notebook.read.set("JHN 1", Date.now());
+    serveModule();
+    render(<App />);
+
+    await screen.findByRole("region", { name: "Reading plans" });
+    expect(screen.queryByRole("region", { name: "Where to start" })).not.toBeInTheDocument();
   });
 
   it("starts a reading plan at home and opens the next unread chapter of today's reading", async () => {

@@ -15,8 +15,10 @@ The primary user is a regular reader who also studies: someone who reads most da
 between translations, looks things up and takes notes, and already knows their way around the
 Bible. They use it at a desk on Windows or macOS, and later on a phone.
 
-Newcomers to the Bible matter later (simple reading plans are a first step for them), but the
-reading screen is designed for the regular reader first.
+Newcomers to the Bible matter too, though the reading screen is designed for the regular reader
+first. What they get so far: a home screen that, before anything is read, suggests where to
+start (First steps, a chapter a day for a month from Mark), and a short guide at the head of
+each chapter.
 
 ## Product Purpose
 

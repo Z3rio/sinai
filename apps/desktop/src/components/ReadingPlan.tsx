@@ -1,8 +1,8 @@
-import { ArrowRight, CalendarDays } from "lucide-react";
+import { ArrowRight, CalendarDays, Footprints } from "lucide-react";
 import { useState } from "react";
 import { bookName } from "../navigation";
 import { useNotes } from "../notes";
-import { byBook, PLAN_INFO, planInfo, standingOf, startForToday } from "../plans";
+import { byBook, FIRST_STEPS, PLAN_INFO, planInfo, standingOf, startForToday } from "../plans";
 import { sectionOf } from "../sections";
 import { useReader } from "../store";
 import type { Book, FollowedPlan, ReadChapter, ReadingPlan } from "../types";
@@ -134,6 +134,42 @@ export function PlanCard({
             />
           </button>
         )}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Where to start, in the plan card's place, for a reader who has read nothing yet and follows
+ * no plan: a month of short chapters, a chapter a day, beginning with Mark.
+ */
+export function FirstSteps({ today }: { today: string }) {
+  const startPlan = useNotes((state) => state.startPlan);
+  return (
+    <section
+      className="home-plan tint"
+      style={sectionColour(sectionOf({ code: "MRK" }))}
+      aria-label="Where to start"
+    >
+      <p className="home-plan-label">
+        <Footprints size={14} strokeWidth={1.75} aria-hidden="true" />
+        <span className="truncate">New to the Bible?</span>
+      </p>
+      <h2 className="home-plan-day">Start with Mark</h2>
+      <p className="home-plan-note">
+        The shortest account of the life of Jesus, then the chapters the whole story turns on, from
+        the making of the world to the new one. A chapter a day for a month, a few minutes each.
+      </p>
+      <div className="home-plan-foot">
+        <span>30 days · 30 chapters</span>
+        <button
+          type="button"
+          className="home-plan-go"
+          onClick={() => void startPlan(FIRST_STEPS, today)}
+        >
+          Start First steps
+          <ArrowRight className="home-plan-arrow" size={15} strokeWidth={1.75} aria-hidden="true" />
+        </button>
       </div>
     </section>
   );

@@ -26,6 +26,11 @@ use crate::module::ChapterLength;
 /// The plans the app offers, in the order to offer them.
 pub const PLANS: &[Definition] = &[
     Definition {
+        id: "first-steps-30",
+        days: 30,
+        tracks: &[Selection::Chapters(FIRST_STEPS)],
+    },
+    Definition {
         id: "bible-year",
         days: 365,
         tracks: &[Selection::Groups(&[
@@ -51,6 +56,41 @@ pub const PLANS: &[Definition] = &[
     },
 ];
 
+/// A first month with the Bible, a chapter a day: the shortest account of the life of Jesus,
+/// then the chapters the whole story turns on, from the making of the world to the new one.
+const FIRST_STEPS: &[(&str, u16)] = &[
+    ("MRK", 1),
+    ("MRK", 2),
+    ("MRK", 3),
+    ("MRK", 4),
+    ("MRK", 5),
+    ("MRK", 6),
+    ("MRK", 7),
+    ("MRK", 8),
+    ("MRK", 9),
+    ("MRK", 10),
+    ("MRK", 11),
+    ("MRK", 12),
+    ("MRK", 13),
+    ("MRK", 14),
+    ("MRK", 15),
+    ("MRK", 16),
+    ("GEN", 1),
+    ("GEN", 3),
+    ("GEN", 12),
+    ("EXO", 3),
+    ("EXO", 20),
+    ("PSA", 23),
+    ("PSA", 51),
+    ("ISA", 53),
+    ("LUK", 15),
+    ("JHN", 3),
+    ("ACT", 2),
+    ("ROM", 8),
+    ("1CO", 13),
+    ("REV", 21),
+];
+
 /// How a plan is made: which chapters, over how many days.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Definition {
@@ -63,7 +103,8 @@ pub struct Definition {
     pub tracks: &'static [Selection],
 }
 
-/// Which books a part of a plan reads, always in the order of the canon.
+/// Which chapters a part of a plan reads: whole books in the order of the canon, or chosen
+/// chapters in the order given.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Selection {
     /// Every book in these groups. The Old and New Testaments make the 66-book canon, without
@@ -71,15 +112,33 @@ pub enum Selection {
     Groups(&'static [BookGroup]),
     /// These books.
     Books(&'static [&'static str]),
+    /// These chapters, in this order. A translation that lacks any of them has no such plan:
+    /// chosen chapters are a path through the story, and one with gaps is not.
+    Chapters(&'static [(&'static str, u16)]),
 }
 
 impl Selection {
-    fn contains(self, book: &str) -> bool {
+    /// The chapters it reads of a translation's, given in canonical order, in the order read.
+    fn chosen(self, chapters: &[ChapterLength]) -> Vec<&ChapterLength> {
+        let in_books = |test: &dyn Fn(&str) -> bool| {
+            chapters
+                .iter()
+                .filter(|length| test(&length.book))
+                .collect()
+        };
         match self {
-            Self::Groups(groups) => {
+            Self::Groups(groups) => in_books(&|book| {
                 canon::lookup(book).is_some_and(|entry| groups.contains(&entry.group))
-            }
-            Self::Books(books) => books.contains(&book),
+            }),
+            Self::Books(books) => in_books(&|book| books.contains(&book)),
+            Self::Chapters(wanted) => wanted
+                .iter()
+                .filter_map(|&(book, chapter)| {
+                    chapters
+                        .iter()
+                        .find(|length| length.book == book && length.chapter == chapter)
+                })
+                .collect(),
         }
     }
 }
@@ -114,10 +173,12 @@ impl Definition {
         let days = usize::from(self.days);
         let mut plan: Vec<Vec<PlanChapter>> = vec![Vec::new(); days];
         for track in self.tracks {
-            let chosen: Vec<&ChapterLength> = chapters
-                .iter()
-                .filter(|length| track.contains(&length.book))
-                .collect();
+            let chosen = track.chosen(chapters);
+            if let Selection::Chapters(wanted) = track
+                && chosen.len() < wanted.len()
+            {
+                return None;
+            }
             let weights: Vec<u16> = chosen.iter().map(|length| length.verses).collect();
             for (length, day) in chosen.iter().zip(spread(&weights, days)) {
                 if let Some(reading) = plan.get_mut(day) {
@@ -236,6 +297,25 @@ mod tests {
         14, 9, 6,
     ];
 
+    /// [`bible`] with the chapters of First steps it lacks, placed out of canonical order at the
+    /// end, which a plan of chosen chapters does not mind.
+    fn with_first_steps() -> Vec<ChapterLength> {
+        let mut chapters = bible();
+        for &(book, chapter) in FIRST_STEPS {
+            if !chapters
+                .iter()
+                .any(|at| at.book == book && at.chapter == chapter)
+            {
+                chapters.push(ChapterLength {
+                    book: book.into(),
+                    chapter,
+                    verses: 25,
+                });
+            }
+        }
+        chapters
+    }
+
     fn names(plan: &Plan) -> Vec<String> {
         plan.days
             .iter()
@@ -246,7 +326,7 @@ mod tests {
 
     #[test]
     fn every_chapter_is_read_once_in_order_and_no_day_is_empty() {
-        let chapters = bible();
+        let chapters = with_first_steps();
         for definition in PLANS {
             let plan = definition.make(&chapters).unwrap();
             assert_eq!(plan.days.len(), usize::from(definition.days), "{}", plan.id);
@@ -255,11 +335,11 @@ mod tests {
                 assert!(plan.days.iter().all(|day| !day.is_empty()), "{}", plan.id);
             }
 
-            // Each part of the plan reads its chapters in the order of the canon.
+            // Each part of the plan reads its chapters in its order.
             for track in definition.tracks {
-                let expected: Vec<String> = chapters
+                let expected: Vec<String> = track
+                    .chosen(&chapters)
                     .iter()
-                    .filter(|length| track.contains(&length.book))
                     .map(|length| format!("{} {}", length.book, length.chapter))
                     .collect();
                 let found: Vec<String> = read
@@ -287,6 +367,20 @@ mod tests {
         );
         assert_eq!(read.first().unwrap(), "GEN 1");
         assert_eq!(read.last().unwrap(), "REV 22");
+    }
+
+    #[test]
+    fn first_steps_is_a_chapter_a_day_from_mark_and_needs_every_chapter() {
+        let first = Definition::find("first-steps-30").unwrap();
+        let plan = first.make(&with_first_steps()).unwrap();
+        assert!(plan.days.iter().all(|day| day.len() == 1));
+        let read = names(&plan);
+        assert_eq!(read.first().unwrap(), "MRK 1");
+        assert_eq!(read[16], "GEN 1");
+        assert_eq!(read.last().unwrap(), "REV 21");
+
+        // Without Exodus, Isaiah and the rest, there is no such plan.
+        assert_eq!(first.make(&bible()), None);
     }
 
     #[test]

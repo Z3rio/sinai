@@ -69,7 +69,7 @@ The one text that can change without a new version.
 > SEARCH, READ ALOUD AND PLANS
 > • Search the whole Bible as you type, with phrases in quotes
 > • Read aloud with your device's own voices
-> • Reading plans, from the Gospels in 30 days to the Bible in a year, and your progress through
+> • Reading plans, from a first month for newcomers to the Bible in a year, and your progress through
 >   every book
 >
 > THREE TRANSLATIONS

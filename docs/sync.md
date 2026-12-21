@@ -53,7 +53,7 @@ A removed note has `deleted: true` and empty contents; a removed highlight has `
 a mark taken away has `marked: false`; a stopped plan has `plan: null` and `start: null`. A
 chapter's `updated` is also when it was read.
 
-A plan's `plan` is one of `bible-year`, `new-testament-90`, `gospels-30` or
+A plan's `plan` is one of `first-steps-30`, `bible-year`, `new-testament-90`, `gospels-30` or
 `psalms-proverbs-31` (`crates/core/src/plans.rs`), and `start` is its first day as a date in
 the reader's own time, not a moment: day one is the same date on every device, wherever it
 is. How far the reader has come is not a record: a day of the plan is done when its chapters

@@ -589,6 +589,11 @@ the count of days read are the only figures, and the app never counts days misse
   accent at 600), each in its own section's colour and opening its chapter. A foot like
   continue's: a 64px meter, "11 of 90 days read", and a solid accent "Read Matthew 26",
   the first unread chapter of the day.
+- **Where to start:** in the plan card's place while the reader has read no chapter and follows
+  no plan, for someone new to the Bible, made of the plan card's parts in the Gospels' colour:
+  footprints and "New to the Bible?", "Start with Mark", a muted line on what First steps reads,
+  and a foot of "30 days · 30 chapters" and a solid accent "Start First steps", which starts it
+  (the plan card then takes its place).
 - **Reading plans panel:** a home panel at the foot of home. Before a plan is followed, a
   sentence says what a plan is and that chapters already read count. Rows in two columns (one
   under 760px): the plan's name in ink 500 over what it covers and about how many chapters a

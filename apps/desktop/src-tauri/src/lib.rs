@@ -1479,6 +1479,7 @@ mod tests {
             assert_eq!(
                 summary,
                 [
+                    ("first-steps-30", 30, 30),
                     ("bible-year", 365, 1189),
                     ("new-testament-90", 90, 260),
                     ("gospels-30", 30, 89),

@@ -13,7 +13,15 @@ export interface PlanInfo {
   covers: string;
 }
 
+/** The plan offered to a reader who has read nothing yet. */
+export const FIRST_STEPS = "first-steps-30";
+
 export const PLAN_INFO: readonly PlanInfo[] = [
+  {
+    id: FIRST_STEPS,
+    name: "First steps",
+    covers: "Mark, then the chapters the whole story turns on",
+  },
   { id: "bible-year", name: "The Bible in a year", covers: "All 66 books, Genesis to Revelation" },
   {
     id: "new-testament-90",
