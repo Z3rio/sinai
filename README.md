@@ -123,7 +123,8 @@ same interface with the app's Rust compiled to WebAssembly and run in a worker. 
 `pnpm modules`, `pnpm --filter desktop web` serves it at `http://localhost:1440`, and
 `pnpm --filter desktop web:build` builds it into `apps/desktop/dist-web`. It needs clang, which
 compiles SQLite for the browser, and `cargo install wasm-bindgen-cli` at the version in
-`Cargo.lock`.
+`Cargo.lock`. The built version opens without a connection once it has been opened with one,
+which `node apps/desktop/scripts/web-check.mjs` checks in headless Chrome, as CI does.
 
 The installers are built on GitHub by the **Installers** workflow; how a release is made, and
 the keys it signs with, are in [docs/release.md](docs/release.md). The landing page is
