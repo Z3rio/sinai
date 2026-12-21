@@ -43,7 +43,7 @@ export function Sidebar({ books }: { books: readonly Book[] }) {
           className="flex h-8 w-full items-center gap-2 rounded-lg border border-line bg-pane/60 pr-1.5 pl-2.5 text-left text-faint transition-colors hover:border-line-strong hover:text-muted"
         >
           <Search size={14} strokeWidth={2} aria-hidden="true" />
-          <span className="flex-1">Go to or search…</span>
+          <span className="flex-1 truncate">Go to or search…</span>
           <Shortcut keys="K" />
         </button>
       </div>

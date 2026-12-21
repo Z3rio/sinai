@@ -352,12 +352,15 @@ clear for them while it reaches the right edge; with the notes open they sit ove
 head steps down a line (44px) so the line above it is title bar. `main.tsx` sets
 `data-frame="own"` on the root for this; the styles are in `styles/window.css`.
 
-On macOS the system's traffic lights stay (`tauri.macos.conf.json` turns decorations back on,
-and repeats the window, since Tauri replaces the list: keep the two in step). The intended next
-step there is `titleBarStyle: "Overlay"` with `hiddenTitle: true`: the traffic lights then sit
-in the sidebar head, which gives them about 72px on the left (the Go to field starts after
-them, and the top bar's sidebar toggle does the same when the sidebar is closed), the heads drag
-as on Windows, and no controls of our own are drawn. On iOS there is no title bar.
+On macOS the system's traffic lights stay, over our own heads (`tauri.macos.conf.json` turns
+decorations back on with `titleBarStyle: "Overlay"` and `hiddenTitle: true`, and repeats the
+window, since Tauri replaces the list: keep the two in step). `main.tsx` sets
+`data-frame="overlay"`. The lights sit at the left of the sidebar head, placed by
+`trafficLightPosition` (x 18, y 26), which Tauri fixes when the window is made; so in both looks
+the sidebar head and the window's bar are 53px, a 9px band over the 44px line, and the lights
+sit on that line. The head gives them 84px: the Go to field starts after them and drops its ⌘K
+hint, and with the sidebar closed the window bar's toggle starts after them instead. The heads
+drag as on Windows, and no controls of our own are drawn. On iOS there is no title bar.
 
 The page column is centred, capped at `--measure` and padded 108px top, 56px sides, 120px bottom.
 The reader sets the width: narrow 44rem, medium 52rem (default), wide 68rem, full (no cap), or in

@@ -15,6 +15,16 @@ export function drawsOwnTitleBar(): boolean {
 }
 
 /**
+ * Whether the system's window buttons lie over the app's own heads: on macOS, where the window's
+ * title bar is an overlay (`tauri.macos.conf.json`) and the traffic lights sit in the sidebar's
+ * head. Not on an iPad, whose web view also calls itself a Mac.
+ */
+export function overlaysTitleBar(): boolean {
+  if (typeof window === "undefined" || !("__TAURI_INTERNALS__" in window)) return false;
+  return /Macintosh/.test(navigator.userAgent) && (navigator.maxTouchPoints ?? 0) < 2;
+}
+
+/**
  * On Windows a native stand-in lies over the maximise button, so that Windows 11 offers its snap
  * layouts when the pointer rests there (src-tauri/src/snap.rs).
  */

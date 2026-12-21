@@ -16,12 +16,16 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { applyAppearance, useAppearance } from "./appearance";
 import { ContextMenu } from "./components/ContextMenu";
-import { drawsOwnTitleBar, WindowControls } from "./components/WindowControls";
+import { drawsOwnTitleBar, overlaysTitleBar, WindowControls } from "./components/WindowControls";
 
 // Before the first paint, so the window never flashes in the wrong theme.
 applyAppearance(useAppearance.getState());
 const ownTitleBar = drawsOwnTitleBar();
-document.documentElement.dataset.frame = ownTitleBar ? "own" : "system";
+document.documentElement.dataset.frame = ownTitleBar
+  ? "own"
+  : overlaysTitleBar()
+    ? "overlay"
+    : "system";
 
 const root = document.getElementById("root");
 if (root === null) {

@@ -2,7 +2,7 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { placeMaximiseButton } from "../api";
-import { WindowControls } from "./WindowControls";
+import { drawsOwnTitleBar, overlaysTitleBar, WindowControls } from "./WindowControls";
 
 /** The window as the app sees it: maximised or not, and the listeners it was given. */
 const appWindow = vi.hoisted(() => {
@@ -120,5 +120,35 @@ describe("WindowControls", () => {
     for (const button of screen.getAllByRole("button")) {
       expect(button).toHaveAttribute("tabindex", "-1");
     }
+  });
+});
+
+describe("the title bar", () => {
+  const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15";
+  const as = (agent: string, touchPoints = 0) => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(agent);
+    Object.defineProperty(navigator, "maxTouchPoints", { value: touchPoints, configurable: true });
+  };
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__ = {};
+  });
+
+  it("is our own on Windows and Linux, and the system's over our heads on a Mac", () => {
+    as("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
+    expect([drawsOwnTitleBar(), overlaysTitleBar()]).toEqual([true, false]);
+    as("Mozilla/5.0 (X11; Linux x86_64)");
+    expect([drawsOwnTitleBar(), overlaysTitleBar()]).toEqual([true, false]);
+    as(MAC);
+    expect([drawsOwnTitleBar(), overlaysTitleBar()]).toEqual([false, true]);
+  });
+
+  it("is neither on an iPad, which calls itself a Mac, nor in a plain browser", () => {
+    as(MAC, 5);
+    expect([drawsOwnTitleBar(), overlaysTitleBar()]).toEqual([false, false]);
+    delete (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__;
+    as(MAC);
+    expect(overlaysTitleBar()).toBe(false);
   });
 });
