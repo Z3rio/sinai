@@ -4,6 +4,8 @@
 mod adding;
 #[cfg(target_os = "android")]
 mod android;
+#[cfg(windows)]
+mod snap;
 mod sync;
 mod updates;
 mod voices;
@@ -1213,6 +1215,8 @@ pub fn run() {
             updates::install_update,
             #[cfg(desktop)]
             adding::add_bible,
+            #[cfg(windows)]
+            snap::place_maximise_button,
             #[cfg(desktop)]
             adding::remove_bible
         ])

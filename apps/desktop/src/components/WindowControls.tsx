@@ -1,5 +1,6 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { type MouseEvent, useEffect, useState } from "react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { type MaximiseButtonPointer, onMaximiseButtonPointer, placeMaximiseButton } from "../api";
 
 /**
  * Whether the app draws the window's title bar itself. On Windows and Linux the window has no
@@ -13,6 +14,12 @@ export function drawsOwnTitleBar(): boolean {
   return /Windows|Linux|X11/.test(agent) && !/Android/.test(agent);
 }
 
+/**
+ * On Windows a native stand-in lies over the maximise button, so that Windows 11 offers its snap
+ * layouts when the pointer rests there (src-tauri/src/snap.rs).
+ */
+const offersSnapLayouts = () => /Windows/.test(navigator.userAgent);
+
 /** Pressing a control must not take focus from what the reader was doing. */
 const keepFocus = (event: MouseEvent) => event.preventDefault();
 
@@ -24,6 +31,8 @@ const keepFocus = (event: MouseEvent) => event.preventDefault();
 export function WindowControls() {
   const [maximized, setMaximized] = useState(false);
   const [focused, setFocused] = useState(true);
+  const resize = useRef<HTMLButtonElement>(null);
+  const [pointer, setPointer] = useState<MaximiseButtonPointer>("none");
 
   useEffect(() => {
     const appWindow = getCurrentWindow();
@@ -48,6 +57,37 @@ export function WindowControls() {
     };
   }, []);
 
+  // The stand-in follows the button: it moves when the window is resized and when the look
+  // changes (Inset sets the controls in from the corner). It reaches up to the window's edge, as
+  // the button does.
+  useEffect(() => {
+    const button = resize.current;
+    if (!offersSnapLayouts() || button === null) return;
+    let frame = 0;
+    const place = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const box = button.getBoundingClientRect();
+        const scale = window.devicePixelRatio;
+        const left = Math.round(box.left * scale);
+        const right = Math.round(box.right * scale);
+        void placeMaximiseButton([left, 0, right - left, Math.round(box.bottom * scale)]);
+      });
+    };
+    place();
+    window.addEventListener("resize", place);
+    const looks = new MutationObserver(place);
+    looks.observe(document.documentElement, { attributes: true });
+    const stop = onMaximiseButtonPointer(setPointer);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", place);
+      looks.disconnect();
+      void stop.then((unlisten) => unlisten());
+      void placeMaximiseButton(null);
+    };
+  }, []);
+
   const resizeLabel = maximized ? "Restore" : "Maximise";
 
   // Out of the tab order, as the system's own caption buttons are: Alt+F4 and Win+arrows remain.
@@ -67,9 +107,11 @@ export function WindowControls() {
         </svg>
       </button>
       <button
+        ref={resize}
         type="button"
         tabIndex={-1}
         className="caption-button"
+        data-pointer={pointer === "none" ? undefined : pointer}
         aria-label={resizeLabel}
         title={resizeLabel}
         onMouseDown={keepFocus}

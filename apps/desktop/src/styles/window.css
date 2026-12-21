@@ -52,12 +52,14 @@
   stroke-width: 1;
 }
 
-.caption-button:hover {
+/* On Windows a native stand-in over the maximise button takes the pointer and reports where it is
+   (`data-pointer`, from WindowControls.tsx), so the button is lit by that rather than by :hover. */
+.caption-button:is(:hover, [data-pointer]) {
   color: var(--ink);
   background: var(--hover);
 }
 
-.caption-button:active {
+.caption-button:is(:active, [data-pointer="press"]) {
   background: var(--active);
 }
 
@@ -73,7 +75,7 @@
 }
 
 /* In the background the controls step back, as the system's do. */
-.window-controls[data-focused="false"] .caption-button:not(:hover) {
+.window-controls[data-focused="false"] .caption-button:not(:hover, [data-pointer]) {
   color: color-mix(in oklch, var(--faint) 70%, transparent);
 }
 

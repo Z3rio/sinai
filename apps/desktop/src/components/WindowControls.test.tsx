@@ -1,6 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { placeMaximiseButton } from "../api";
 import { WindowControls } from "./WindowControls";
 
 /** The window as the app sees it: maximised or not, and the listeners it was given. */
@@ -32,6 +33,18 @@ const appWindow = vi.hoisted(() => {
 });
 
 vi.mock("@tauri-apps/api/window", () => ({ getCurrentWindow: () => appWindow }));
+
+/** The maximise button's native stand-in on Windows, and the pointer it reports. */
+const stand = vi.hoisted(() => ({
+  heard: null as ((pointer: "hover" | "press" | "none") => void) | null,
+}));
+vi.mock("../api", () => ({
+  placeMaximiseButton: vi.fn(async () => {}),
+  onMaximiseButtonPointer: vi.fn(async (heard: (pointer: "hover" | "press" | "none") => void) => {
+    stand.heard = heard;
+    return () => {};
+  }),
+}));
 
 describe("WindowControls", () => {
   beforeEach(() => {
@@ -72,6 +85,34 @@ describe("WindowControls", () => {
       for (const listener of appWindow.state.focusChanged) listener({ payload: true });
     });
     expect(controls).toHaveAttribute("data-focused", "true");
+  });
+
+  it("on Windows lays the stand-in over the maximise button, and lights it from its reports", async () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Windows NT 10.0)");
+    vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(1.5);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(1063.3, 9, 46, 44),
+    );
+    const { unmount } = render(<WindowControls />);
+
+    // Physical pixels, reaching up to the window's edge as the button does.
+    await vi.waitFor(() => expect(placeMaximiseButton).toHaveBeenCalledWith([1595, 0, 69, 80]));
+    const button = await screen.findByRole("button", { name: "Maximise" });
+    act(() => stand.heard?.("hover"));
+    expect(button).toHaveAttribute("data-pointer", "hover");
+    act(() => stand.heard?.("press"));
+    expect(button).toHaveAttribute("data-pointer", "press");
+    act(() => stand.heard?.("none"));
+    expect(button).not.toHaveAttribute("data-pointer");
+
+    unmount();
+    expect(placeMaximiseButton).toHaveBeenLastCalledWith(null);
+    vi.restoreAllMocks();
+  });
+
+  it("lays no stand-in elsewhere", () => {
+    render(<WindowControls />);
+    expect(placeMaximiseButton).not.toHaveBeenCalled();
   });
 
   it("keeps the controls out of the tab order, as the system's own are", () => {

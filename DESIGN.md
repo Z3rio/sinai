@@ -653,8 +653,10 @@ app, because it is the system's) with a white cross. While the window is in the 
 glyphs fade to `--faint` at 70%. In Inset the close button takes the page's 11px inner corner,
 and all three reach up and right to the window's edge so a flick to the corner still closes.
 They are out of the tab order, as the system's are, and pressing them keeps the focus where it
-was. Snap layouts on hovering maximise are not offered: the web view cannot answer Windows'
-hit test as a maximise button without native hacks (Win+Z still works).
+was. On Windows, resting on maximise offers Windows 11's snap layouts: an invisible native
+window lies over the button and answers Windows as a maximise button would
+(`src-tauri/src/snap.rs`); it maximises and restores, and reports hover and press so the button
+lights as it does under the pointer. The 4px strip along the window's top still resizes.
 
 ### Right-click menu
 

@@ -17,7 +17,8 @@ pnpm check     # lint, formatting, type check, tests: the same as CI
 The checks are strict on purpose:
 
 - **Rust**: `rustfmt`, Clippy with warnings as errors (including `pedantic`), no `unsafe`, no
-  `unwrap` outside tests. New logic in `crates/` comes with unit tests.
+  `unwrap` outside tests. The one exception to `unsafe` is
+  `apps/desktop/src-tauri/src/snap.rs`, which has to call Windows itself. New logic in `crates/` comes with unit tests.
 - **TypeScript**: strict mode with `noUncheckedIndexedAccess`, Biome for lint and formatting,
   Vitest for tests.
 

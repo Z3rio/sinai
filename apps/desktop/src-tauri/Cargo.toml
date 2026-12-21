@@ -6,8 +6,19 @@ edition.workspace = true
 license.workspace = true
 publish.workspace = true
 
-[lints]
-workspace = true
+# The workspace's lints, except that unsafe code is denied rather than forbidden: src/snap.rs,
+# which has to call Windows itself, allows it there and nowhere else. Keep the rest in step with
+# the workspace's Cargo.toml.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+must_use_candidate = "allow"
 
 [lib]
 # A distinct library name avoids a clash with the binary's output files on Windows
@@ -38,6 +49,15 @@ zip = { version = "9", default-features = false, features = ["deflate"] }
 # On Android the bundled modules are assets inside the app package, read only through this.
 [target.'cfg(target_os = "android")'.dependencies]
 tauri-plugin-fs = "2"
+
+# Windows 11's snap layouts on our own maximise button (src/snap.rs). The version Tauri uses.
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+  "Win32_Graphics_Gdi",
+  "Win32_System_LibraryLoader",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_WindowsAndMessaging",
+] }
 
 [dev-dependencies]
 rusqlite = "0.44.0"

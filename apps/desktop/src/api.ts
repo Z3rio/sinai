@@ -1,4 +1,5 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import type {
   AvailableUpdate,
   Book,
@@ -334,4 +335,23 @@ export function errorMessage(error: unknown): string {
   if (typeof error === "string") return error;
   if (error instanceof Error) return error.message;
   return String(error);
+}
+
+/** Where the pointer is on the maximise button's native stand-in (Windows only). */
+export type MaximiseButtonPointer = "hover" | "press" | "none";
+
+/**
+ * Lays Windows' stand-in for the maximise button over ours, so that Windows 11 offers its snap
+ * layouts there (`src-tauri/src/snap.rs`): x, y, width and height in physical pixels, or null to
+ * take it away. Windows only.
+ */
+export async function placeMaximiseButton(rect: [number, number, number, number] | null) {
+  await invoke("place_maximise_button", { rect });
+}
+
+/** The stand-in takes the pointer from the page's button, so it says where the pointer is. */
+export function onMaximiseButtonPointer(
+  heard: (pointer: MaximiseButtonPointer) => void,
+): Promise<() => void> {
+  return listen<MaximiseButtonPointer>("maximise-button", ({ payload }) => heard(payload));
 }
