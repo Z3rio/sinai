@@ -351,11 +351,14 @@ Once, in this order:
    HTTPS. Both are standard, published algorithms, but they come from Rust libraries inside
    the app, not only from the encryption built into iOS. Apple asks which kind of encryption
    the app uses and whether it is offered in France, which wants a declaration of its own.
-   Read the questions and answer them for what the app does; that answer is yours to give,
-   and the repository does not give it for you. Once you know it, you can stop the question
-   coming back: put `ITSAppUsesNonExemptEncryption` (and `ITSEncryptionExportComplianceCode`,
-   if Apple gives you a code) in an `Info.ios.plist` in `apps/desktop/src-tauri`, which Tauri
-   adds to the app's own.
+   The first build (0.1.0, December 2026) was answered: **standard encryption algorithms**,
+   and **not** distributed in France. Apple counts that as no encryption needing documents, so
+   `apps/desktop/src-tauri/Info.ios.plist` (which Tauri adds to the app's own) says
+   `ITSAppUsesNonExemptEncryption` is false, and later builds skip the question. Before the
+   app is offered in France, that has to change: France wants a declaration of its own
+   (ANSSI), which Apple asks to see under App Encryption Documentation, and then gives a
+   code for `ITSEncryptionExportComplianceCode`. Leave France out of the App Store's
+   availability until then.
 8. **Add testers.** In the TestFlight tab, make an Internal Testing group and add yourself
    and anyone else on your team. Install Apple's **TestFlight** app on the phone and accept
    the invitation; new builds then arrive by themselves. Testers outside your team (by email or

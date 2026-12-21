@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Added by Tauri to the iPhone app's own Info.plist. The answer to App Store Connect's encryption
+  questions, so a new build does not wait as "Missing Compliance": standard algorithms only, and
+  not distributed in France. See docs/apple.md, step 7, before offering the app in France.
+-->
+<plist version="1.0">
+<dict>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+</dict>
+</plist>
