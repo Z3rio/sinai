@@ -20,6 +20,12 @@ const CREDITS: { heading: string; lines: string[] }[] = [
     ],
   },
   {
+    heading: "Cross-references",
+    lines: [
+      "Cross References by OpenBible.info (CC BY 4.0), most of them from the Treasury of Scripture Knowledge, public domain.",
+    ],
+  },
+  {
     heading: "People and places",
     lines: [
       "TIPNR, data created by www.STEPBible.org based on work at Tyndale House Cambridge (CC BY 4.0).",

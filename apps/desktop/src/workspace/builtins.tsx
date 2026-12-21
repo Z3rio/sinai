@@ -12,6 +12,7 @@ import {
   Search,
   TextSearch,
   Users,
+  Waypoints,
   X,
 } from "lucide-react";
 import { isCompact } from "../compact";
@@ -22,6 +23,7 @@ import {
   CommentaryStudyPane,
   MapStudyPane,
   PeopleStudyPane,
+  ReferencesStudyPane,
   useBooks,
 } from "../components/StudyTools";
 import { useNotes } from "../notes";
@@ -82,6 +84,13 @@ export function registerBuiltins(): void {
     icon: TOOLS.commentary.icon,
     single: true,
     render: () => <CommentaryStudyPane />,
+  });
+  registerPane({
+    kind: "references",
+    title: TOOLS.references.title,
+    icon: TOOLS.references.icon,
+    single: true,
+    render: () => <ReferencesStudyPane />,
   });
   registerPane({
     kind: "people",
@@ -178,6 +187,16 @@ export function registerBuiltins(): void {
     when: desk,
     run: () => {
       useWorkspace.getState().show("commentary");
+    },
+  });
+  registerCommand({
+    id: "references-pane",
+    title: "Show the cross-references",
+    words: "cross references related passages parallel links treasury scripture knowledge study",
+    icon: Waypoints,
+    when: desk,
+    run: () => {
+      useWorkspace.getState().show("references");
     },
   });
   registerCommand({

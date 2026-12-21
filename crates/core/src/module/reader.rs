@@ -186,10 +186,16 @@ pub fn kind_of(path: &Path) -> Result<Kind> {
         OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
     )?;
     let found = check_header(&conn, path)?;
-    [Kind::Bible, Kind::Commentary, Kind::Guide, Kind::Study]
-        .into_iter()
-        .find(|kind| kind.name() == found)
-        .ok_or_else(|| Error::NotAModule(path.to_owned()))
+    [
+        Kind::Bible,
+        Kind::Commentary,
+        Kind::Guide,
+        Kind::CrossReferences,
+        Kind::Study,
+    ]
+    .into_iter()
+    .find(|kind| kind.name() == found)
+    .ok_or_else(|| Error::NotAModule(path.to_owned()))
 }
 
 /// Checks the file's identity and format version, and gives the kind it says it is.

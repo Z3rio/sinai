@@ -35,9 +35,10 @@
   color: var(--ink);
 }
 
+/* Five tabs in a row on a phone 375 pixels wide, with room to spare. */
 .drawer-tabs {
   display: flex;
-  gap: 22px;
+  gap: 18px;
   margin-top: 14px;
   overflow-x: auto;
   border-bottom: 1px solid var(--line-strong);

@@ -1,4 +1,4 @@
-import { type LucideIcon, MapIcon, NotebookPen, ScrollText, Users } from "lucide-react";
+import { type LucideIcon, MapIcon, NotebookPen, ScrollText, Users, Waypoints } from "lucide-react";
 import { create } from "zustand";
 import { useNotes } from "./notes";
 import { recall, remember } from "./remember";
@@ -6,16 +6,22 @@ import { useWorkspace, type WorkspaceData } from "./workspace/store";
 import { groupOf, tabsOf } from "./workspace/tree";
 
 /*
- * The study tools beside the text: the notes, the commentary, the people and places of the
- * chapter, and the map. On a computer each is a pane of the workspace with a button of its own
+ * The study tools beside the text: the notes, the commentary, the cross-references, the people
+ * and places of the chapter, and the map. On a computer each is a pane of the workspace with a button of its own
  * in the window's bar. On a phone they share the drawer from the right edge, one at a time, and
  * the drawer opens at the one used last.
  */
 
-export type StudyTool = "notes" | "commentary" | "people" | "map";
+export type StudyTool = "notes" | "commentary" | "references" | "people" | "map";
 
 /** In the order the window's bar and the drawer show them. */
-export const STUDY_TOOLS: readonly StudyTool[] = ["notes", "commentary", "people", "map"];
+export const STUDY_TOOLS: readonly StudyTool[] = [
+  "notes",
+  "commentary",
+  "references",
+  "people",
+  "map",
+];
 
 export interface ToolInfo {
   /** Its name, as its pane's tab says it. */
@@ -34,6 +40,12 @@ export const TOOLS: Record<StudyTool, ToolInfo> = {
     short: "Commentary",
     the: "the commentary",
     icon: ScrollText,
+  },
+  references: {
+    title: "Cross-references",
+    short: "Related",
+    the: "the cross-references",
+    icon: Waypoints,
   },
   people: { title: "People and places", short: "People", the: "people and places", icon: Users },
   map: { title: "Map", short: "Map", the: "the map", icon: MapIcon },

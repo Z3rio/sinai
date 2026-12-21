@@ -11,7 +11,9 @@ mod voices;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, RwLock};
 
-use bible_core::module::{Commentary, Guide, Guides, Kind, Module, ModuleInfo, kind_of};
+use bible_core::module::{
+    Commentary, CrossReferences, Guide, Guides, Kind, Module, ModuleInfo, kind_of,
+};
 use bible_core::notes::Notebook;
 use bible_core::search::SearchIndex;
 use bible_core::study::Study;
@@ -197,6 +199,26 @@ impl Open {
             })
             .as_ref()
             .map_err(Clone::clone)
+    }
+}
+
+/// Opens the modules beside the translations, from the folder of bundled modules: the
+/// commentaries, cross-references, guides, and people and places. Without the folder there are
+/// none, and the text can still be read.
+fn manage_study_modules(app: &tauri::App, folder: Result<&Path, String>) {
+    match folder {
+        Ok(folder) => {
+            app.manage(Commentaries::open(folder));
+            app.manage(Links::open(folder));
+            app.manage(ChapterGuides::open(folder));
+            app.manage(PeoplePlaces::open(&folder.join(PEOPLE_PLACES_FILE)));
+        }
+        Err(error) => {
+            app.manage(Commentaries(Vec::new()));
+            app.manage(Links(None));
+            app.manage(ChapterGuides(Vec::new()));
+            app.manage(PeoplePlaces(Err(error)));
+        }
     }
 }
 
@@ -399,6 +421,20 @@ impl Commentaries {
     }
 }
 
+/// The cross-references the app has: the first module of the kind among its modules, if any.
+struct Links(Option<(ModuleInfo, Mutex<CrossReferences>)>);
+
+impl Links {
+    fn open(folder: &Path) -> Self {
+        let opened = module_files(folder)
+            .iter()
+            .filter(|path| matches!(kind_of(path), Ok(Kind::CrossReferences)))
+            .find_map(|path| CrossReferences::open(path).ok())
+            .map(|links| (links.info().clone(), Mutex::new(links)));
+        Self(opened)
+    }
+}
+
 /// The guides to the chapters the app has, one module a language, in the order of their file
 /// names. One that does not open is left out.
 struct ChapterGuides(Vec<(ModuleInfo, Mutex<Guides>)>);
@@ -454,7 +490,7 @@ impl ChapterGuides {
 )]
 mod commands {
     use bible_core::content::Node;
-    use bible_core::module::{Book, Chapter, Entry, ModuleInfo, OutlinePart};
+    use bible_core::module::{Book, Chapter, CrossReference, Entry, ModuleInfo, OutlinePart};
     use bible_core::notes::{
         ChapterMarks, Colour, Favourite, FollowedPlan, Highlight, Note, NoteDraft, ReadChapter,
     };
@@ -468,7 +504,9 @@ mod commands {
     use bible_core::sync::{Report, Setup, SyncKey};
 
     use super::sync::{Http, Syncing, address, check};
-    use super::{ChapterGuides, Commentaries, Library, Notes, PeoplePlaces, now, warm_index};
+    use super::{
+        ChapterGuides, Commentaries, Library, Links, Notes, PeoplePlaces, now, warm_index,
+    };
 
     /// A translation as the menu lists it.
     #[derive(Serialize)]
@@ -490,6 +528,15 @@ mod commands {
         source: Option<String>,
         /// What it says.
         nodes: Vec<Node>,
+    }
+
+    /// The cross-references from a chapter's verses, and the module they come from.
+    #[derive(Serialize)]
+    pub struct ChapterLinks {
+        /// The module, to credit it.
+        info: ModuleInfo,
+        /// Verse by verse, the most useful first.
+        links: Vec<CrossReference>,
     }
 
     /// A commentary's outline of a chapter.
@@ -860,6 +907,28 @@ mod commands {
         }))
     }
 
+    /// The cross-references from the verses of a chapter, verse by verse, the most useful first;
+    /// none when the app has no cross-references. Verses are numbered as the KJV numbers them.
+    #[tauri::command]
+    pub fn cross_references(
+        links: State<'_, Links>,
+        book: &str,
+        chapter: u16,
+    ) -> Result<Option<ChapterLinks>, String> {
+        let Some((info, module)) = &links.inner().0 else {
+            return Ok(None);
+        };
+        let links = module
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .chapter(book, chapter)
+            .map_err(|error| error.to_string())?;
+        Ok(Some(ChapterLinks {
+            info: info.clone(),
+            links,
+        }))
+    }
+
     /// The guide to a chapter in the language of the translation being read, or in English when
     /// there is none in that language; none when no guide has been written to the chapter.
     #[tauri::command]
@@ -1006,18 +1075,7 @@ pub fn run() {
                 ))),
             };
             app.manage(library);
-            app.manage(folder.as_ref().map_or_else(
-                |_| Commentaries(Vec::new()),
-                |folder| Commentaries::open(folder),
-            ));
-            app.manage(folder.as_ref().map_or_else(
-                |_| ChapterGuides(Vec::new()),
-                |folder| ChapterGuides::open(folder),
-            ));
-            app.manage(match &folder {
-                Ok(folder) => PeoplePlaces::open(&folder.join(PEOPLE_PLACES_FILE)),
-                Err(error) => PeoplePlaces(Err(error.to_string())),
-            });
+            manage_study_modules(app, folder.as_deref().map_err(ToString::to_string));
             let (notes, path) = match data {
                 Ok(folder) => {
                     #[cfg(desktop)]
@@ -1052,6 +1110,7 @@ pub fn run() {
             commands::commentary_chapter,
             commands::commentary_verse,
             commands::commentary_outline,
+            commands::cross_references,
             commands::chapter_guide,
             commands::chapter_names,
             commands::names_in_text,
@@ -1285,6 +1344,34 @@ mod tests {
             .unwrap();
         assert_eq!(on_genesis.len(), 1);
         assert!(commentaries.get("kjv").is_err());
+    }
+
+    #[test]
+    fn the_bundled_cross_references_open_and_point_into_the_kjv() {
+        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/modules");
+        let Links(Some((info, links))) = Links::open(&folder) else {
+            panic!("no cross-references among the bundled modules");
+        };
+        assert_eq!(info.id, "cross-references");
+        let links = links.lock().unwrap();
+        let kjv = Module::open(&folder.join("kjv.sqlite")).unwrap();
+        let in_genesis = links.chapter("GEN", 1).unwrap();
+        assert!(
+            in_genesis.len() > 300,
+            "{} links from Genesis 1",
+            in_genesis.len()
+        );
+        for link in &in_genesis {
+            let to = &link.to;
+            assert!(
+                kjv.chapter(&to.book, to.chapter)
+                    .unwrap()
+                    .verses
+                    .iter()
+                    .any(|verse| verse.number == to.verse),
+                "{to} is not in the KJV"
+            );
+        }
     }
 
     #[test]

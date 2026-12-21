@@ -249,7 +249,7 @@ export function rangeName(
 }
 
 /** A reference written out in full: `Isaiah 34:11`, `Genesis 1:3–5`. */
-function referenceName(reference: Reference, books: readonly Book[]): string {
+export function referenceName(reference: Reference, books: readonly Book[]): string {
   const { chapter, verse, end_chapter: endChapter, end_verse: endVerse } = reference;
   const end =
     endChapter !== chapter
@@ -258,6 +258,17 @@ function referenceName(reference: Reference, books: readonly Book[]): string {
         ? `\u2013${endVerse}`
         : "";
   return `${bookName(books, reference.book)} ${chapter}:${verse}${end}`;
+}
+
+/** Where a reference goes: its first verse, and the range when it stays in one chapter. */
+export function placeOf(reference: Reference): Place {
+  const { book, chapter, verse, end_chapter: endChapter, end_verse: endVerse } = reference;
+  return {
+    book,
+    chapter,
+    verse,
+    ...(endChapter === chapter && endVerse !== verse ? { to: endVerse } : {}),
+  };
 }
 
 /**
@@ -317,21 +328,12 @@ function Words({
   if (reference === undefined) {
     return className === undefined ? node.text : <span className={className}>{node.text}</span>;
   }
-  const sameChapter =
-    reference.end_chapter === reference.chapter && reference.end_verse !== reference.verse;
   return (
     <button
       type="button"
       className={`commentary-link${className === undefined ? "" : ` ${className}`}`}
       title={referenceName(reference, books)}
-      onClick={() =>
-        onGo({
-          book: reference.book,
-          chapter: reference.chapter,
-          verse: reference.verse,
-          ...(sameChapter ? { to: reference.end_verse } : {}),
-        })
-      }
+      onClick={() => onGo(placeOf(reference))}
     >
       {node.text}
     </button>

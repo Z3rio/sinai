@@ -5,6 +5,7 @@
 //! the chapters. The layout of the file is described in `docs/module-format.md`.
 
 mod commentary;
+mod cross_references;
 mod guide;
 mod reader;
 mod schema;
@@ -17,6 +18,7 @@ use crate::canon::BookGroup;
 use crate::content::Node;
 
 pub use commentary::{Commentary, CommentaryWriter, Entry, OutlinePart};
+pub use cross_references::{CrossReference, CrossReferenceWriter, CrossReferences};
 pub use guide::{Guide, GuideWriter, Guides};
 pub use reader::{Module, kind_of};
 pub(crate) use schema::APPLICATION_ID;
@@ -33,6 +35,8 @@ pub enum Kind {
     Commentary,
     /// A guide to the chapters: a short explanation of each, written for the reader.
     Guide,
+    /// Cross-references: for each verse, other passages on the same thing.
+    CrossReferences,
     /// A study module, such as the people and places the text names (`crate::study`).
     Study,
 }
@@ -44,6 +48,7 @@ impl Kind {
             Self::Bible => "bible",
             Self::Commentary => "commentary",
             Self::Guide => "guide",
+            Self::CrossReferences => "cross_references",
             Self::Study => crate::study::KIND,
         }
     }

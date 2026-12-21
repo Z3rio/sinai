@@ -114,6 +114,22 @@ export interface CommentaryEntry {
   nodes: ContentNode[];
 }
 
+/** A link from a verse to a passage on the same thing (`bible_core::module::CrossReference`). */
+export interface CrossReference {
+  /** The verse it is from, numbered as the KJV numbers it. */
+  verse: number;
+  to: Reference;
+  /** How many readers found it useful, less those who did not. */
+  votes: number;
+}
+
+/** The cross-references from a chapter's verses, verse by verse, the most useful first. */
+export interface ChapterLinks {
+  /** The module they come from, to credit it. */
+  info: ModuleInfo;
+  links: CrossReference[];
+}
+
 /** The verses a note is about, from one verse to another in one book. */
 export interface Passage {
   book: string;

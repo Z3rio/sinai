@@ -5,6 +5,7 @@ import { useReader } from "../store";
 import { type StudyTool, TOOLS, toggleStudyPane, useStudy, useStudyPane } from "../study";
 import type { Book, Place } from "../types";
 import { CommentaryPane } from "./CommentaryPane";
+import { CrossReferencePane } from "./CrossReferencePane";
 import { MapPane } from "./MapPane";
 import { PeoplePlacesPane } from "./PeoplePlacesPane";
 
@@ -45,6 +46,15 @@ export function CommentaryStudyPane({ onGo = goThere }: { onGo?: OnGo }) {
   return (
     <div className="study-pane">
       <CommentaryPane place={useReadingPlace()} onGo={onGo} books={useBooks()} />
+    </div>
+  );
+}
+
+/** The passages the verses of the text being read link to, following it verse by verse. */
+export function ReferencesStudyPane({ onGo = goThere }: { onGo?: OnGo }) {
+  return (
+    <div className="study-pane">
+      <CrossReferencePane place={useReadingPlace()} onGo={onGo} books={useBooks()} />
     </div>
   );
 }
@@ -107,19 +117,20 @@ export function StudyPaneButton({ kind }: { kind: StudyTool }) {
   );
 }
 
-const MENU_TOOLS: readonly StudyTool[] = ["commentary", "people", "map"];
+const MENU_TOOLS: readonly StudyTool[] = ["commentary", "references", "people", "map"];
 
 /**
- * The commentary, people and places and the map in one menu, for a window bar too narrow for a
+ * The commentary, cross-references, people and places and the map in one menu, for a window bar too narrow for a
  * button each (the bar's styles choose which is shown).
  */
 export function StudyToolsMenu() {
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   const commentary = useStudyPane("commentary");
+  const references = useStudyPane("references");
   const people = useStudyPane("people");
   const map = useStudyPane("map");
-  const states: Record<string, string> = { commentary, people, map };
+  const states: Record<string, string> = { commentary, references, people, map };
   const any = MENU_TOOLS.some((kind) => states[kind] !== "closed");
 
   useEffect(() => {
@@ -144,7 +155,7 @@ export function StudyToolsMenu() {
         type="button"
         className="icon-button study-button"
         aria-label="More study tools"
-        title="Commentary, people and places, map"
+        title="Commentary, cross-references, people and places, map"
         aria-expanded={open}
         data-on={any ? "" : undefined}
         onClick={() => setOpen((was) => !was)}

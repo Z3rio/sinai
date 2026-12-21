@@ -6,11 +6,16 @@ import { useReader } from "../store";
 import { STUDY_TOOLS, type StudyTool, TOOLS, useStudy } from "../study";
 import type { Book, Place } from "../types";
 import { NotesPanel } from "./NotesPanel";
-import { CommentaryStudyPane, MapStudyPane, PeopleStudyPane } from "./StudyTools";
+import {
+  CommentaryStudyPane,
+  MapStudyPane,
+  PeopleStudyPane,
+  ReferencesStudyPane,
+} from "./StudyTools";
 
 /**
  * On a phone, Study: one of the dock's four places, with the study tools for the chapter being
- * read (the notes, the commentary, the people and places and the map), one at a time under a
+ * read (the notes, the commentary, the cross-references, the people and places and the map), one at a time under a
  * row of tabs, as the panes beside the text are tabs on a computer. It shows while `useNotes`'s
  * `panelOpen` is (it was the notes' drawer before the other tools came), and opens at the tool
  * used last. A note opened or started elsewhere turns it to the notes.
@@ -76,6 +81,8 @@ export function StudyDrawer({ books }: { books: readonly Book[] }) {
       <NotesPanel books={books} />
     ) : kind === "commentary" ? (
       <CommentaryStudyPane onGo={go} />
+    ) : kind === "references" ? (
+      <ReferencesStudyPane onGo={go} />
     ) : kind === "people" ? (
       <PeopleStudyPane onGo={go} />
     ) : (

@@ -54,3 +54,15 @@ pub(super) const CREATE_GUIDE: &str = "
         PRIMARY KEY (book, chapter)
     ) WITHOUT ROWID;
 ";
+
+/// The links of a cross-reference module: from a verse to a passage, ranked by readers' votes.
+pub(super) const CREATE_CROSS_REFERENCES: &str = "
+    CREATE TABLE cross_references (
+        book    TEXT NOT NULL REFERENCES books (code),
+        chapter INTEGER NOT NULL,
+        verse   INTEGER NOT NULL,
+        target  TEXT NOT NULL,
+        votes   INTEGER NOT NULL,
+        PRIMARY KEY (book, chapter, verse, target)
+    ) WITHOUT ROWID;
+";

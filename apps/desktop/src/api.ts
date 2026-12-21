@@ -4,6 +4,7 @@ import type {
   Book,
   Chapter,
   ChapterGuide,
+  ChapterLinks,
   ChapterNotes,
   ChapterOutline,
   Colour,
@@ -137,6 +138,14 @@ export function commentaryOutline(
   chapter: number,
 ): Promise<ChapterOutline | null> {
   return invoke<ChapterOutline | null>("commentary_outline", { id, book, chapter });
+}
+
+/**
+ * The cross-references from the verses of a chapter, verse by verse, the most useful first, in
+ * the KJV's numbering; none when the app has no cross-references.
+ */
+export function crossReferences(book: string, chapter: number): Promise<ChapterLinks | null> {
+  return invoke<ChapterLinks | null>("cross_references", { book, chapter });
 }
 
 /** The people and places a chapter names, verse by verse, in the King James Version's numbering. */

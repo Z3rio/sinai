@@ -77,6 +77,15 @@ enum Command {
     /// a book, named by the book's code (`MRK.md`). The format is described in
     /// `crates/import/src/guide.rs`.
     BuildGuide(GuideSource),
+    /// Build the cross-reference module from OpenBible.info's `cross_references.txt`.
+    BuildCrossReferences {
+        /// The file, as OpenBible.info gives it.
+        #[arg(long)]
+        from: PathBuf,
+        /// Where to write the module.
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Join STEP Bible's TIPNR, Easton, Hitchcock and OpenBible.info into the prepared people and
     /// places (three tab-separated files), which are committed in place of the raw sources.
     PreparePeoplePlaces(Sources),
@@ -326,6 +335,7 @@ fn main() -> Result<()> {
             }
         }
         Command::BuildGuide(guide) => build_guide(guide)?,
+        Command::BuildCrossReferences { from, out } => build_cross_references(&from, &out)?,
         Command::PreparePeoplePlaces(sources) => prepare_people_places(&sources)?,
         Command::BuildStudy(study) => build_study(&study)?,
         Command::CheckStudy(check) => check_study(&check.bible, &check.study, check.sample)?,
@@ -517,6 +527,32 @@ fn build_guide(guide: GuideSource) -> Result<()> {
         out.display(),
         summary.books,
         summary.chapters
+    );
+    Ok(())
+}
+
+/// Builds the cross-reference module from OpenBible.info's file.
+fn build_cross_references(from: &std::path::Path, out: &std::path::Path) -> Result<()> {
+    let text = std::fs::read_to_string(from)
+        .with_context(|| format!("could not read {}", from.display()))?;
+    let info = ModuleInfo {
+        id: "cross-references".into(),
+        name: "Cross-references".into(),
+        abbreviation: "OpenBible".into(),
+        // The links are between places in the text, in no language.
+        language: "zxx".into(),
+        license: "CC BY 4.0".into(),
+        source: Some(
+            "OpenBible.info Cross References, most from the Treasury of Scripture Knowledge".into(),
+        ),
+    };
+    let summary = bible_import::cross_references::import(&text, out, &info)
+        .with_context(|| format!("could not build a module from {}", from.display()))?;
+    println!(
+        "Wrote {}: {} cross-references; {} that readers voted down left out.",
+        out.display(),
+        summary.links,
+        summary.unwanted
     );
     Ok(())
 }

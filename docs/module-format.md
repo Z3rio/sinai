@@ -5,8 +5,9 @@ database, so any SQLite tool can open it. The code that reads and writes it is i
 [`crates/core/src/module`](../crates/core/src/module).
 
 The same file format also holds study material that is not a translation. Its `meta` table says
-which kind a file is; so far there are two other kinds, the people and places the text names
-([below](#study-modules-people-and-places)) and guides to the chapters ([below](#guides)).
+which kind a file is; so far there are three other kinds, the people and places the text names
+([below](#study-modules-people-and-places)), guides to the chapters ([below](#guides)) and
+cross-references ([below](#cross-references)).
 
 Nothing has been released yet, so version 1 may still change without a version bump. After the
 first release, any change to the layout below raises the version.
@@ -19,14 +20,15 @@ first release, any change to the layout below raises the version.
 | `user_version`   | `1`                   | The format version                            |
 
 A reader refuses a file with a different `application_id`, and refuses a `user_version` it does
-not know. The `kind` in `meta` says what the module holds: `bible`, `commentary`, `guide` or
-`study`. A reader opens a module only as the kind it is, so a commentary, a guide or a study
+not know. The `kind` in `meta` says what the module holds: `bible`, `commentary`, `guide`,
+`cross_references` or `study`. A reader opens a module only as the kind it is, so a commentary, a guide or a study
 module in the same folder as the translations is never offered as one.
 
 ## Tables
 
 Every module has `meta` and `books`. A Bible has `verses`; a commentary has
-[`entries`](#commentaries) instead, and a guide [`guides`](#guides).
+[`entries`](#commentaries) instead, a guide [`guides`](#guides), and a cross-reference module
+[`cross_references`](#cross-references).
 
 ```sql
 CREATE TABLE meta (
@@ -51,15 +53,15 @@ CREATE TABLE verses (
 
 ### `meta` keys
 
-| Key            | Required | Example                                   |
-| -------------- | -------- | ----------------------------------------- |
-| `kind`         | yes      | `bible`, `commentary`, `guide` or `study` |
-| `id`           | yes      | `kjv`                                     |
-| `name`         | yes      | `King James Version`                      |
-| `abbreviation` | yes      | `KJV`                                     |
-| `language`     | yes      | `en` (a BCP 47 tag)                       |
-| `license`      | yes      | `Public Domain`                           |
-| `source`       | no       | where the text came from                  |
+| Key            | Required | Example                                                       |
+| -------------- | -------- | ------------------------------------------------------------- |
+| `kind`         | yes      | `bible`, `commentary`, `guide`, `cross_references` or `study` |
+| `id`           | yes      | `kjv`                                                         |
+| `name`         | yes      | `King James Version`                                          |
+| `abbreviation` | yes      | `KJV`                                                         |
+| `language`     | yes      | `en` (a BCP 47 tag)                                           |
+| `license`      | yes      | `Public Domain`                                               |
+| `source`       | no       | where the text came from                                      |
 
 A text imported from a file that does not say its language, and whose words do not make it
 plain, has `und`, BCP 47's tag for an undetermined language. One that does not state its licence
@@ -198,6 +200,34 @@ of the chapter and `[2:1–5]` or `[words](JHN 3:16)` for others. `pnpm module:g
 refuses a guide whose references are not in the Bible named (the KJV for English, Svenska 1917
 for Swedish).
 
+## Cross-references
+
+A cross-reference module (`kind` is `cross_references`) links verses to other passages on the
+same thing. It has `meta` and `books` like a Bible; `books` holds the books the links are from,
+and `language` is `zxx` (no language), as a link has no words.
+
+```sql
+CREATE TABLE cross_references (
+    book    TEXT NOT NULL REFERENCES books (code),
+    chapter INTEGER NOT NULL,
+    verse   INTEGER NOT NULL,
+    target  TEXT NOT NULL,     -- the passage it leads to, as a reference: JER 51:15, PRO 8:22-30
+    votes   INTEGER NOT NULL,  -- how many readers found it useful, less those who did not
+    PRIMARY KEY (book, chapter, verse, target)
+) WITHOUT ROWID;
+```
+
+- `target` is written as a reference in verse content is (`ISA 34:11`, `GEN 1:3-5`,
+  `GEN 1:31-2:3`), always in one book; the interface receives it in the long form.
+- `votes` is above 0: a link no reader found useful is left out. A chapter's links are read
+  verse by verse, the most votes first.
+- Verses are numbered as the KJV numbers them, on both sides of a link.
+
+The bundled one, `cross-references.sqlite`, is built by `pnpm module:cross-references` (`bible
+build-cross-references`) from OpenBible.info's file in
+[`data/sources/openbible-cross-references`](../data/sources/openbible-cross-references); what
+was changed is in `crates/import/src/cross_references.rs`.
+
 ## Study modules: people and places
 
 A module of kind `study` holds the people and places the Bible names, and the verses that name
@@ -266,5 +296,5 @@ names can only be found by their numbers.
 
 ## Not in version 1 yet
 
-Full-text search index, cross-references, a versification mapping between translations (and
+Full-text search index, a versification mapping between translations (and
 a `versification` setting to go with it), and lexicons.

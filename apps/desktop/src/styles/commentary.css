@@ -168,6 +168,82 @@
   border-top: 1px solid var(--line);
 }
 
+/*
+ * Cross-references (components/CrossReferencePane.tsx) take the commentary's look: a verse an
+ * entry, the open one in full ink with the accent's rule. Its passages are a list, each name
+ * over the words, quieter; the other verses name a few passages on one line.
+ */
+.xref-verse {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.xref-verse:hover {
+  color: var(--ink);
+}
+
+.xref-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xref-list .commentary-link {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* So many links in a row are underlined only under the pointer. */
+.xref-list .commentary-link,
+.xref-names .commentary-link {
+  text-decoration: none;
+}
+
+.xref-list .commentary-link:hover,
+.xref-names .commentary-link:hover {
+  text-decoration: underline;
+}
+
+/* The passage's words, cut after three lines: enough to know it, the link goes to the rest. */
+.xref-words {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.xref-names {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--faint);
+}
+
+.xref-name {
+  white-space: nowrap;
+}
+
+.xref-more {
+  padding: 0;
+  font: inherit;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.xref-more:hover {
+  color: var(--ink);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .commentary-entry,
   .commentary-entry::before,

@@ -46,7 +46,8 @@ commentaries, highlights and notes.
   Literata. The window takes the colour of the part of the Bible you are in, and it opens where
   you stopped.
 - **Study beside the text.** Matthew Henry's Concise Commentary and Jamieson, Fausset and Brown
-  on every chapter; a card for each person and place the text names, found by Strong's numbers;
+  on every chapter; the passages each verse links to, from 340,000 cross-references ranked by
+  readers; a card for each person and place the text names, found by Strong's numbers;
   a map of the Bible lands that works offline; and a short guide at the head of chapters.
 - **Notes and highlights.** Five highlight colours, notes on a verse or a range, study notes of
   their own and favourites, saved as you type.
@@ -163,10 +164,10 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
    so a plugin system and themes can follow later. How it works:
    [docs/workspace.md](docs/workspace.md). Still to come: panes in windows of their own
    ([#9](https://github.com/Z3rio/sinai/issues/9)).
-9. **Study panel**: cross-references ([#10](https://github.com/Z3rio/sinai/issues/10)), Strong's numbers with a lexicon
-   ([#11](https://github.com/Z3rio/sinai/issues/11)), a commentary pane.
-   Done so far: Matthew Henry's Concise and Jamieson-Fausset-Brown, imported from CrossWire's
-   SWORD commentary modules, and a pane that follows the verse being read.
+9. **Study panel**: Strong's numbers with a lexicon
+   ([#11](https://github.com/Z3rio/sinai/issues/11)). Done so far: Matthew Henry's Concise and
+   Jamieson-Fausset-Brown, imported from CrossWire's SWORD commentary modules, and
+   OpenBible.info's cross-references, each in a pane that follows the verse being read.
 10. **Android** (an APK with each release; Google Play later, [#3](https://github.com/Z3rio/sinai/issues/3)), then **web**
     ([#20](https://github.com/Z3rio/sinai/issues/20)).
 
@@ -228,6 +229,17 @@ verses.
 Paragraphs, bold and italic text, titles and references to scripture are kept. Each chapter
 outline (a table in Matthew Henry) becomes a paragraph a line, and a reference inside a title
 keeps its words but is not a link.
+
+### Cross-references
+
+_Cross References_ by [OpenBible.info](https://www.openbible.info/labs/cross-references/), under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): about 340,000 links between verses,
+most of them from the public-domain _Treasury of Scripture Knowledge_, ranked by readers'
+votes. The file is in
+[`data/sources/openbible-cross-references`](data/sources/openbible-cross-references) as it was
+downloaded. Changed: the 3,293 links readers voted down are left out; 3 John 1:15, a verse the
+KJV does not have, is its 1:14; and the 18 passages that run on into the next book are cut to
+their first verse.
 
 ### People and places
 

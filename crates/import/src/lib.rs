@@ -1,6 +1,7 @@
 //! Turns Bible texts and commentaries published in other formats into module files.
 
 pub mod commentary;
+pub mod cross_references;
 pub mod esword;
 pub mod guide;
 pub mod map;
