@@ -1,0 +1,203 @@
+# Using Sinai
+
+How to get around the app and what each part does. Installing it, and building it yourself, are
+in the [README](../README.md).
+
+## Keys
+
+| Key                       | What it does                                                    |
+| ------------------------- | --------------------------------------------------------------- |
+| `Ctrl K` (`⌘ K` on a Mac) | Go to a place (`jn 3`, `jn 3:16`, `jn 3:16-18`) or search words |
+| `Ctrl Shift F`            | Search the text                                                 |
+| `Ctrl B` (`⌘ B`)          | Hide or show the list of books                                  |
+| `Ctrl Shift N`            | Hide or show your notes                                         |
+| `Ctrl Shift U`            | Read the chapter aloud; pause and go on                         |
+| `Ctrl \`                  | Open the text beside, in a pane of its own                      |
+| `Alt ←` and `Alt →`       | Previous and next chapter                                       |
+
+The app opens where you stopped reading. A number alone (`12`, `3:16`) is a place in the book
+you are reading; in a book of one chapter, such as Jude, `jude 5` is verse 5.
+
+## Search
+
+Search runs as you type and lists the verses found book by book, in the order of the Bible.
+
+| You type         | It finds                                    |
+| ---------------- | ------------------------------------------- |
+| `shepherd`       | Verses with the whole word, in any case     |
+| `love*`          | Words that start with "love": loved, loveth |
+| `faith hope`     | Verses with both words, anywhere in them    |
+| `"living water"` | The words next to each other, in that order |
+
+Headings and footnotes are not searched. Accents count: `får` is not `far`.
+
+## Home, books, favourites and reading
+
+The app opens on a home screen: a large card goes back to where you stopped (or on to the next
+chapter, if you marked that one read), with how far you have read, a week of reading, the days
+in a row, progress through each part of the Bible, your favourites and your latest notes. Each
+book has a page of its own, opened from its name in the book list: what it is about, who wrote
+it and when, how it goes, well-known passages, and every chapter, with the ones you have read
+filled in. The introductions are written for Sinai, in English for now.
+
+At the end of a chapter, **Mark as read** counts it. A star beside the chapter title makes the
+whole chapter a favourite; the star in the selection bar does the same for verses.
+
+**Reading plans** spread a part of the Bible over days: the whole Bible in a year, the New
+Testament in 90 days, the Gospels in 30 days, or Psalms and Proverbs in a month. Start one from
+the bottom of the home screen; its reading for the day then sits beside the way back into the
+text, one press from the next chapter. A day is done when its chapters are marked read, so
+chapters read before you started count. Fall behind and the app offers to move the plan on, so
+the next day is today's; stopping a plan keeps everything you read.
+
+## Panes
+
+On a computer the window is a workspace of panes. Each pane has a slim strip of tabs, with the
+translation, layout and width of the text it shows. Drag a tab to the edge of a pane to open it
+beside, onto another pane's tabs to join them, and drag the borders between panes to resize them.
+**Open beside** (on a pane's strip, in its right-click menu, in the palette or `Ctrl \`) opens
+a second text where the first one is. The arrangement button in the top bar lays the panes out in
+one click: **Study** (the text, a second translation and notes), **Compare** (two translations)
+or **Just reading**.
+
+A second text follows the one you are reading, and two texts at the same chapter scroll together
+verse by verse. The link button on its tab lets it go its own way. Whichever pane you last
+clicked in is the one being read: Go to, search results, Alt ← and → and reading aloud act on
+it. Drag the small handles on the text's margins to set how wide it runs; they snap to the four
+widths and can stop anywhere between. Double-click one to go back to medium. The panes, their
+places and widths are remembered. On a phone the app stays one page at a time.
+
+## Notes and highlights
+
+Click a verse number to pick that verse, Shift-click another to take in a range, or select
+some text. A small bar offers five highlight colours, a note, a star, and copying the verses;
+so does right-clicking a verse (or the context-menu key, or Shift F10), which also searches for
+the words you selected. Notes sit
+beside the text: the notes of the chapter you are reading, or all of them, newest first, with a
+filter. A study note stands on its own with a title; references in it such as `jn 3:16` become
+links. Everything saves as you type.
+
+Your notes, highlights, favourites, chapters read and reading plan live in `notes.sqlite` in the app's data
+folder, apart from the Bible modules.
+
+## People and places
+
+The name of a person or place has a faint dotted line under it. Tap it for a card: what the name
+means, a few lines about who or what it was, the family of a person, a small map for a place, and
+the verses that name them, to go to. A relative opens in the same card. In the King James
+Version the right person is found by the word's Strong's number in that verse, so the Joseph of
+Genesis and the Joseph of Matthew each get their own card; a word that names nobody in its verse
+is left alone. The map is drawn from shapes in the app, so it works offline, with no modern
+borders.
+
+A translation without Strong's numbers, such as Svenska 1917 or a Bible you added, has its names
+found by their words instead: the KJV says, verse by verse, who is named and by which word, and
+the app learns from the whole translation which of its words names them (`Mose` for Moses,
+`Davids` for David's, `Kristus` for Christ), then marks that word in the same verse, or in one
+either side where the translation counts verses differently. It is done once for each
+translation, the first time a chapter of it is opened (about a fifth of a second), and only in
+the app's memory. It would rather leave a name unmarked than mark the wrong one: in Svenska 1917
+it finds 95 % of the names the KJV marks, and the ones it misses are mostly peoples, which
+Swedish writes in small letters ("araméerna"). `bible check-study <bible> <people-places>`
+measures it for any Bible module, and with `--sample 100` prints names it found to read through.
+How it works is in [`crates/core/src/study/names.rs`](../crates/core/src/study/names.rs).
+
+The chapter's people and places can also be listed beside the text: press the people button in
+the window's bar.
+
+The map button in the window's bar (or **Show the map** in the palette) opens a map of the Bible
+lands as a pane of its own: every
+place with a known site, from Rome to Persia, with the places named in the chapter you are
+reading marked and listed. Drag to move it, zoom with the wheel, a pinch, the buttons or `+` and
+`−`, and press a place for its card. When you turn to a chapter whose places are out of sight,
+the map moves to show them. With the map focused, the arrow keys move it and `0` shows the
+chapter's places again.
+
+Where it comes from, and the credits, are in the [README](../README.md#people-and-places).
+
+## Read aloud
+
+The headphones button in the top bar reads the chapter aloud with your system's own voices,
+verse by verse: from the verse you picked, or from the first verse on screen. Right-clicking a
+verse offers **Read aloud from here**. The verse being read is marked, and the page follows it
+when it runs off the screen. Controls at the foot of the page pause and go on, step a verse back
+or on, and set the speed and the voice; at the end of a chapter reading goes on into the next.
+
+The voice speaks the translation's language: English for the King James, Swedish for Svenska
+1917. Only voices that work on the device are used, never the online ones some systems offer,
+so nothing you read leaves it. If there is no voice for the language, the app says so (voices
+are added in the system's speech settings); where the system has no voices at all, as on many
+Linux systems, the button is not shown.
+
+## Commentaries
+
+Two commentaries come with the app: Matthew Henry's Concise Commentary and Jamieson, Fausset
+and Brown's _Commentary Critical and Explanatory_. A commentary pane shows what one says on the
+chapter being read, with the entry on the verse you are reading marked and scrolled to, and the
+references in it as links to their verses. The scroll button in the window's bar opens it beside
+the text, and closes it again.
+
+The notes, commentary, people and places and map each have a button in the window's bar, beside
+one another; a button is lit while its pane is open. On a phone they share Study, one of the four
+places in the dock at the foot of the screen (Home, the chapter being read, Books and Study), one
+tab each, and it opens at the one you used last.
+
+## About this chapter
+
+At the head of each chapter, above the first verse, a short block says what the chapter is
+about: its point in a sentence or two, what happens in it verse by verse, why it matters, and
+words a reader today may not know. It folds away to one line and stays as you leave it. Guides
+written for Sinai cover the Gospel of Mark so far, in English and Swedish, and follow the
+translation's language. Elsewhere an English translation shows Matthew Henry's outline of the
+chapter instead. The guides are Markdown in [`data/guides`](../data/guides), built into modules
+of their own ([docs/module-format.md](module-format.md#guides)).
+
+## Sync
+
+Sync keeps your notes, highlights, favourites, chapters read and reading plan the same on every device, through a small server of your
+own. Everything is encrypted on your device first: the server only ever holds what it cannot
+read. There are no accounts; a **sync key** made on your first device lets the others in.
+
+1. Put the server online (once): see [Running a sync server](sync.md#running-a-sync-server).
+2. In the app, open the notes (`Ctrl Shift N`) and choose **Set up sync** at the bottom (on a
+   phone: Settings on the home screen, then **Sync**). Enter the server's address and choose
+   **New sync key**. Write the key down.
+3. On each other device, enter the same address and choose **Use a key I have**.
+
+The app then syncs by itself: when it opens, a few seconds after you write something, every
+few minutes, and when you come back to the window. Until sync is turned on, the only request
+the app makes is, on a computer, a look at GitHub for a new version once a day; it sends nothing
+about you, and About Sinai turns it off.
+
+The sliders button at the top right sets how the text is laid out (verse by verse or in
+paragraphs), how wide it may run, the theme and the window style.
+
+## Adding a Bible
+
+On the desktop, the translation menu in the top bar has **Add a Bible…**. It takes:
+
+- an **e-Sword** Bible: a `.bblx` file (e-Sword 9 and later) or a `.bbli` file made with e-Sword's
+  tools;
+- a **SWORD** Bible module from CrossWire, as the `.zip` it is downloaded in.
+
+The Bible is turned into a module in the `modules` folder next to `notes.sqlite` (the file you
+chose is left as it was), appears in the menu at once, and is searched like the others. A Bible
+you added can be removed again from the menu.
+
+What comes across: the text, the words the translators added (italics), the words of Jesus,
+Strong's numbers, paragraphs, and an e-Sword 11 file's footnotes and headings. Book names are
+English, as e-Sword files carry none. e-Sword's own Bibles are locked (encrypted) so that other
+programs cannot read them; such a file is refused with a message saying so. Of SWORD modules,
+those stored as `zText` in OSIS can be read so far. On the iPhone a file picker is awkward, so
+there is no **Add a Bible…** there.
+
+The `bible` command does the same, for building modules by hand:
+
+```sh
+bible build-module --esword kjv+.bblx --out kjvplus.sqlite --license "Public Domain"
+```
+
+The id, name, abbreviation and language come from the file unless given (`--id`, `--name`,
+`--abbreviation`, `--language`); `--book-names` takes a file of `CODE<tab>Name` lines.
+`--sword <folder>` takes an unpacked SWORD module and `--usfm <folder>` a folder of USFM files;
+those need every flag.

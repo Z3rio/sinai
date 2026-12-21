@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Sinai: a quiet place to read the Bible</title>
+    <meta
+      name="description"
+      content="A free, open-source Bible reader and study app for Windows, Mac, Linux and Android. It works offline, needs no account and keeps what you read to itself."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#eeebe4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="icon.png" />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <header class="bar wrap">
+      <a class="brand" href="#top" aria-label="Sinai, to the top">
+        <svg class="mark" viewBox="0 0 100 53" width="34" height="18" aria-hidden="true">
+          <path fill="currentColor" d="M0 53 7 44.5 18.5 39 25 28.5 42 23 51.5 12 69 0 72 21 67.5 32 80.5 53Z" />
+          <path fill="var(--accent)" d="M69 0 82.5 22.5 91 30 100 53 88.5 53 73.5 32 75.5 22Z" />
+        </svg>
+        Sinai
+      </a>
+      <nav aria-label="On this page">
+        <a href="#features">What it does</a>
+        <a href="#phone">On a phone</a>
+        <a href="#download">Download</a>
+        <a href="https://github.com/Z3rio/sinai">GitHub</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero wrap">
+        <div class="hero-words">
+          <p class="caps">Free · Open source · Offline</p>
+          <h1>A quiet place to read the Bible.</h1>
+          <p class="lede">
+            Sinai is a Bible reader and study app for your computer and your phone. Read verse by
+            verse or in paragraphs, with commentaries, the people and places, and a map beside the
+            text. It works offline, needs no account, and keeps what you read to itself.
+          </p>
+          <div class="actions">
+            <a class="button" href="#download" data-primary>Download</a>
+            <a class="button quiet" href="https://github.com/Z3rio/sinai">See the code</a>
+          </div>
+          <p class="platforms">Windows · Mac · Linux · Android · iPhone soon</p>
+        </div>
+        <div class="hero-art">
+          <picture class="computer">
+            <source srcset="screenshots/computer-read-dark.webp" media="(prefers-color-scheme: dark)" />
+            <img
+              src="screenshots/computer-read.webp"
+              width="1920"
+              height="1200"
+              alt="Sinai on a computer: John 3 in the King James Version, with the list of books beside it."
+            />
+          </picture>
+          <div class="phone hero-phone">
+            <picture>
+              <source srcset="screenshots/phone-home-dark.webp" media="(prefers-color-scheme: dark)" />
+              <img
+                src="screenshots/phone-home.webp"
+                width="780"
+                height="1688"
+                alt="Sinai on a phone: the home screen, with the way back into John 3 and the reading so far."
+              />
+            </picture>
+          </div>
+        </div>
+      </section>
+
+      <section class="colours wrap" aria-labelledby="colours-title">
+        <p class="caps">The whole Bible in seven colours</p>
+        <h2 id="colours-title">The window takes the colour of the part you are reading.</h2>
+        <ol class="strip" aria-label="The parts of the Bible, as wide as their chapters">
+          <li style="--h: 155; --c: 0.12; --n: 187"><span>Law</span><small>Genesis to Deuteronomy</small></li>
+          <li style="--h: 80; --c: 0.12; --n: 249"><span>History</span><small>Joshua to Esther</small></li>
+          <li style="--h: 305; --c: 0.12; --n: 243"><span>Poetry</span><small>Job to the Song of Songs</small></li>
+          <li style="--h: 38; --c: 0.13; --n: 250"><span>Prophets</span><small>Isaiah to Malachi</small></li>
+          <li style="--h: 258; --c: 0.13; --n: 117"><span>Gospels &amp; Acts</span><small>Matthew to Acts</small></li>
+          <li style="--h: 200; --c: 0.1; --n: 121"><span>Letters</span><small>Romans to Jude</small></li>
+          <li style="--h: 352; --c: 0.13; --n: 22"><span>Revelation</span></li>
+        </ol>
+      </section>
+
+      <section id="features" class="features wrap" aria-labelledby="features-title">
+        <p class="caps">What it does</p>
+        <h2 id="features-title">Everything for reading, and for reading closely.</h2>
+        <div class="grid">
+          <article>
+            <p class="caps">Read</p>
+            <h3>Set like a book</h3>
+            <p>
+              Verse by verse or in paragraphs, in four widths, light or dark. It opens where you
+              stopped, and on a phone a swipe turns the chapter.
+            </p>
+          </article>
+          <article>
+            <p class="caps">Study</p>
+            <h3>The tools beside the text</h3>
+            <p>
+              Matthew Henry and Jamieson, Fausset and Brown on every chapter. A card for each person
+              and place the text names, and a map of the Bible lands that works offline.
+            </p>
+          </article>
+          <article>
+            <p class="caps">Notes</p>
+            <h3>Highlights and notes</h3>
+            <p>
+              Five highlight colours, notes on a verse or a range, and study notes of their own.
+              Everything saves as you type.
+            </p>
+          </article>
+          <article>
+            <p class="caps">Search</p>
+            <h3>The whole Bible in a moment</h3>
+            <p>
+              Words, phrases in quotes and the starts of words, found as you type and listed in
+              the order of the Bible.
+            </p>
+          </article>
+          <article>
+            <p class="caps">Listen</p>
+            <h3>Read aloud</h3>
+            <p>
+              Your device's own voices read the chapter verse by verse, at the speed you like.
+              Nothing you read leaves the device.
+            </p>
+          </article>
+          <article>
+            <p class="caps">Keep at it</p>
+            <h3>Plans and progress</h3>
+            <p>
+              The Bible in a year, the New Testament in 90 days, or the Gospels in a month. The
+              chapters you have read fill in, part by part.
+            </p>
+          </article>
+          <article>
+            <p class="caps">Translations</p>
+            <h3>Bring your own Bible</h3>
+            <p>
+              The King James Version and Svenska 1917 come with it. On a computer, add more from
+              e-Sword or CrossWire's SWORD modules.
+            </p>
+          </article>
+          <article>
+            <p class="caps">Sync</p>
+            <h3>Your devices, your server</h3>
+            <p>
+              Notes, highlights and progress the same everywhere, encrypted on your device before
+              they go to a small server you run. No account.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="phone" class="ink" aria-labelledby="phone-title">
+        <div class="wrap">
+          <p class="caps">On a phone</p>
+          <h2 id="phone-title">A dock at your thumb, and then out of the way.</h2>
+          <p class="lede">
+            Home, the chapter you are reading, the books and your study tools sit in a dock at the
+            foot of the screen. As you read on, it folds down to how much of the chapter is left.
+          </p>
+          <div class="phones">
+            <figure>
+              <div class="phone">
+                <img
+                  src="screenshots/phone-read-on.webp"
+                  width="780"
+                  height="1688"
+                  loading="lazy"
+                  alt="Reading John 3 on a phone, with verse 16 highlighted and the dock folded to John 3, 3 minutes left."
+                />
+              </div>
+              <figcaption>Reading on: the dock folds away.</figcaption>
+            </figure>
+            <figure>
+              <div class="phone">
+                <img
+                  src="screenshots/phone-chapters.webp"
+                  width="780"
+                  height="1688"
+                  loading="lazy"
+                  alt="The chapters of John in a sheet over the text, with the books either side."
+                />
+              </div>
+              <figcaption>The chapter in the dock opens the rest.</figcaption>
+            </figure>
+            <figure>
+              <div class="phone">
+                <img
+                  src="screenshots/phone-books.webp"
+                  width="780"
+                  height="1688"
+                  loading="lazy"
+                  alt="The Books screen: the books of the Bible by part, with how much of each has been read."
+                />
+              </div>
+              <figcaption>Every book, and how far you have come.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="promise wrap" aria-labelledby="promise-title">
+        <p class="caps">Yours alone</p>
+        <h2 id="promise-title">Nothing to sign up for. Nothing watching.</h2>
+        <div class="grid three">
+          <article>
+            <h3>Offline</h3>
+            <p>
+              The Bibles, the commentaries, the map and even the typefaces are in the app. It never
+              needs the internet to read.
+            </p>
+          </article>
+          <article>
+            <h3>No account, no tracking</h3>
+            <p>
+              No sign-in, no analytics. The only requests it makes are to your own sync server, if
+              you set one up, and on a computer a daily look for a new version, which you can turn
+              off.
+            </p>
+          </article>
+          <article>
+            <h3>Open source</h3>
+            <p>
+              The code is on GitHub under the GPL. Anyone can read it, change it and share it, and
+              nobody can make it closed.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="download" class="download wrap" aria-labelledby="download-title">
+        <p class="caps">Download</p>
+        <h2 id="download-title">Get Sinai.</h2>
+        <p class="lede" data-release>Free, on every device. The installers are on GitHub.</p>
+        <div class="grid downloads">
+          <article data-os="windows">
+            <h3>Windows</h3>
+            <p class="caps">Windows 10 and 11</p>
+            <a class="button" href="https://github.com/Z3rio/sinai/releases/latest" data-asset="windows">Installer</a>
+            <p class="note">Updates itself.</p>
+          </article>
+          <article data-os="mac">
+            <h3>Mac</h3>
+            <p class="caps">Apple silicon and Intel</p>
+            <a class="button" href="https://github.com/Z3rio/sinai/releases/latest" data-asset="mac">Disk image</a>
+            <p class="note">Updates itself.</p>
+          </article>
+          <article data-os="linux">
+            <h3>Linux</h3>
+            <p class="caps">AppImage or .deb</p>
+            <div class="pair">
+              <a class="button" href="https://github.com/Z3rio/sinai/releases/latest" data-asset="appimage">AppImage</a>
+              <a class="button quiet" href="https://github.com/Z3rio/sinai/releases/latest" data-asset="deb">.deb</a>
+            </div>
+            <p class="note">The AppImage updates itself.</p>
+          </article>
+          <article data-os="android">
+            <h3>Android</h3>
+            <p class="caps">An APK to install</p>
+            <a class="button" href="https://github.com/Z3rio/sinai/releases/latest" data-asset="android">APK</a>
+            <p class="note">Google Play later.</p>
+          </article>
+          <article data-os="iphone">
+            <h3>iPhone</h3>
+            <p class="caps">TestFlight, then the App Store</p>
+            <span class="button disabled" aria-disabled="true">Soon</span>
+            <p class="note">Being tested now.</p>
+          </article>
+        </div>
+        <p class="source">
+          Or build it yourself: <code>pnpm install</code> and <code>pnpm dev</code>, as the
+          <a href="https://github.com/Z3rio/sinai#build-it-yourself">README</a> says.
+        </p>
+      </section>
+    </main>
+
+    <footer class="foot wrap">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 100 53" width="30" height="16" aria-hidden="true">
+          <path fill="currentColor" d="M0 53 7 44.5 18.5 39 25 28.5 42 23 51.5 12 69 0 72 21 67.5 32 80.5 53Z" />
+          <path fill="var(--accent)" d="M69 0 82.5 22.5 91 30 100 53 88.5 53 73.5 32 75.5 22Z" />
+        </svg>
+        Sinai
+      </div>
+      <p class="foot-line">Named after Mount Sinai. Made in the open, under the GPL.</p>
+      <nav aria-label="More">
+        <a href="https://github.com/Z3rio/sinai">GitHub</a>
+        <a href="https://github.com/Z3rio/sinai/releases">Releases</a>
+        <a href="https://github.com/Z3rio/sinai#credits">Credits</a>
+        <a href="https://github.com/Z3rio/sinai/blob/main/LICENSE">Licence</a>
+      </nav>
+    </footer>
+  </body>
+</html>

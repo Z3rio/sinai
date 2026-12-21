@@ -1,0 +1,68 @@
+import "@fontsource-variable/inter";
+import "@fontsource-variable/literata/opsz.css";
+import "@fontsource-variable/literata/opsz-italic.css";
+import "./site.css";
+
+const REPO = "Z3rio/sinai";
+
+/** Which download fits the device this page is read on. */
+function thisDevice() {
+  const agent = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(agent)) return "iphone";
+  if (/Android/.test(agent)) return "android";
+  if (/Windows/.test(agent)) return "windows";
+  if (/Mac/.test(agent)) return "mac";
+  if (/Linux|X11/.test(agent)) return "linux";
+  return null;
+}
+
+const NAMES = {
+  windows: "Windows",
+  mac: "Mac",
+  linux: "Linux",
+  android: "Android",
+  iphone: "iPhone",
+};
+
+// Asset names carry the version (`Sinai_0.2.0_x64-setup.exe`), so they are found by their ends.
+const ASSETS = {
+  windows: [/_x64-setup\.exe$/, /\.msi$/],
+  mac: [/\.dmg$/],
+  appimage: [/\.AppImage$/],
+  deb: [/\.deb$/],
+  android: [/\.apk$/],
+};
+
+const device = thisDevice();
+const primary = document.querySelector("[data-primary]");
+if (device !== null && device !== "iphone") {
+  primary.textContent = `Download for ${NAMES[device]}`;
+  document.querySelector(`[data-os="${device}"]`)?.classList.add("yours");
+}
+
+// The newest published release, from GitHub's API: the buttons point at its files. Without one
+// (or offline) they stay on the releases page.
+fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
+  headers: { Accept: "application/vnd.github+json" },
+})
+  .then((response) => (response.ok ? response.json() : null))
+  .then((release) => {
+    const status = document.querySelector("[data-release]");
+    if (release === null) {
+      status.textContent =
+        "The first release is on its way. Until then, the buttons lead to the releases page on GitHub, and you can build it yourself.";
+      return;
+    }
+    status.textContent = `Version ${release.tag_name.replace(/^v/, "")}, free on every device.`;
+    for (const link of document.querySelectorAll("[data-asset]")) {
+      const patterns = ASSETS[link.dataset.asset];
+      const asset = patterns
+        .map((pattern) => release.assets.find((candidate) => pattern.test(candidate.name)))
+        .find(Boolean);
+      if (asset !== undefined) link.href = asset.browser_download_url;
+    }
+    const mine = device === "linux" ? "appimage" : device;
+    const direct = document.querySelector(`[data-asset="${mine}"]`);
+    if (direct?.href.includes("/download/")) primary.href = direct.href;
+  })
+  .catch(() => {});

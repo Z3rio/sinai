@@ -1,0 +1,571 @@
+/*
+ * Sinai's page: the app's ink and paper (apps/desktop/src/styles/app.css and DESIGN.md), set as
+ * a page. The paper is warm and grainy, the type is Literata over Inter, labels are small caps,
+ * and the one colour is the part of the Bible's.
+ */
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(oklch(0.94 0.009 85), oklch(0.165 0.006 85));
+  --pane: light-dark(oklch(0.958 0.008 85), oklch(0.19 0.006 85));
+  --raised: light-dark(oklch(0.985 0.005 85), oklch(0.235 0.007 85));
+  --line: light-dark(oklch(0.885 0.01 85), oklch(0.285 0.007 85));
+  --line-strong: light-dark(oklch(0.81 0.012 85), oklch(0.37 0.009 85));
+  --ink: light-dark(oklch(0.2 0.008 85), oklch(0.93 0.008 85));
+  --muted: light-dark(oklch(0.43 0.012 85), oklch(0.74 0.01 85));
+  --faint: light-dark(oklch(0.52 0.012 85), oklch(0.62 0.01 85));
+  /* The gospels' blue, as the app wears by default. */
+  --accent-h: 258;
+  --accent-c: 0.13;
+  --accent: light-dark(
+    oklch(0.5 calc(var(--accent-c) * 1.2) var(--accent-h)),
+    oklch(0.8 var(--accent-c) var(--accent-h))
+  );
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.34 0 0 0 -0.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --serif: "Literata Variable", Charter, "Sitka Text", Georgia, serif;
+  --sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.22 0 0 0 -0.07'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.55;
+  font-feature-settings: "cv11", "ss03";
+  background: var(--grain), var(--ground);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: color-mix(in oklch, var(--accent) 30%, transparent);
+}
+
+.wrap {
+  width: min(1160px, 100% - 48px);
+  margin-inline: auto;
+}
+
+/* ---------- Type ---------- */
+
+.caps {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+h1 {
+  margin-top: 18px;
+  font-size: clamp(44px, 7.4vw, 88px);
+  letter-spacing: -0.015em;
+}
+
+h2 {
+  max-width: 18em;
+  margin-top: 12px;
+  font-size: clamp(30px, 4vw, 44px);
+}
+
+h3 {
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.lede {
+  max-width: 34em;
+  margin: 22px 0 0;
+  font-size: 18px;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+/* ---------- The bar ---------- */
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  height: 72px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mark {
+  flex: none;
+}
+
+.bar nav {
+  display: flex;
+  gap: 26px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.bar nav a,
+.foot nav a {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 120ms;
+}
+
+.bar nav a:hover,
+.foot nav a:hover {
+  color: var(--ink);
+}
+
+/* ---------- Buttons: ink on paper, as the way on is in the app ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 22px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--pane);
+  text-decoration: none;
+  white-space: nowrap;
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+
+.button:hover {
+  background: color-mix(in oklch, var(--ink) 86%, var(--accent));
+}
+
+.button.quiet {
+  color: var(--ink);
+  background: transparent;
+  border-color: var(--line-strong);
+}
+
+.button.quiet:hover {
+  background: color-mix(in oklch, var(--ink) 6%, transparent);
+}
+
+.button.disabled {
+  color: var(--faint);
+  background: transparent;
+  border-color: var(--line);
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  display: grid;
+  gap: 64px;
+  padding: 72px 0 104px;
+}
+
+.hero-words {
+  max-width: 860px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.platforms {
+  margin: 18px 0 0;
+  font-size: 13px;
+  color: var(--faint);
+}
+
+.hero-art {
+  position: relative;
+  padding-bottom: 72px;
+}
+
+.computer {
+  display: block;
+  width: 86%;
+}
+
+.computer img {
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  box-shadow:
+    0 1px 2px oklch(0.35 0.02 85 / 0.12),
+    0 40px 80px -36px oklch(0.25 0.02 85 / 0.45);
+}
+
+/* A phone: the picture in a thin ink bezel with rounded corners and a pill for the camera. */
+.phone {
+  position: relative;
+  padding: 7px;
+  background: oklch(0.17 0.006 85);
+  border-radius: 40px;
+  box-shadow:
+    0 0 0 1px oklch(0.35 0.008 85),
+    0 30px 60px -24px oklch(0.15 0.01 85 / 0.55);
+}
+
+.phone::before {
+  position: absolute;
+  top: 17px;
+  left: 50%;
+  z-index: 1;
+  width: 27%;
+  height: 22px;
+  content: "";
+  background: oklch(0.12 0.005 85);
+  border-radius: 11px;
+  translate: -50% 0;
+}
+
+.phone img {
+  width: 100%;
+  border-radius: 33px;
+}
+
+.hero-phone {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 25%;
+  min-width: 130px;
+}
+
+/* ---------- The colours of the parts ---------- */
+
+.colours {
+  padding: 24px 0 104px;
+}
+
+.strip {
+  display: flex;
+  gap: 4px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.strip li {
+  --mark: light-dark(oklch(0.58 var(--c) var(--h)), oklch(0.68 var(--c) var(--h)));
+  /* As wide as its chapters, with room for its name however few it has. */
+  flex: var(--n) 1 76px;
+  min-width: 0;
+  padding-top: 14px;
+  border-top: 10px solid var(--mark);
+}
+
+.strip span {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.strip small {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--serif);
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  .strip {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .strip li {
+    flex: none;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 0 0 0 14px;
+    border-top: 0;
+    border-left: 8px solid var(--mark);
+  }
+}
+
+/* ---------- Features: an index of short entries on hairlines ---------- */
+
+.features,
+.promise {
+  padding: 0 0 112px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 0 40px;
+  margin-top: 44px;
+}
+
+.grid article {
+  padding: 22px 0 30px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.grid article .caps {
+  color: var(--accent);
+}
+
+.grid h3 {
+  margin-top: 10px;
+}
+
+.grid article p:not(.caps) {
+  margin: 10px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.grid.three {
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+}
+
+/* ---------- On a phone: an ink band, as the dock is ---------- */
+
+.ink {
+  --muted: light-dark(oklch(0.78 0.01 85), oklch(0.43 0.012 85));
+  padding: 104px 0 112px;
+  margin-bottom: 112px;
+  color: var(--pane);
+  background: var(--ink);
+}
+
+.ink p.caps {
+  color: color-mix(in oklch, var(--pane) 62%, transparent);
+}
+
+.phones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 4vw, 56px);
+  max-width: 980px;
+  margin: 64px auto 0;
+}
+
+.phones figure {
+  margin: 0;
+}
+
+.phones figure:nth-child(2) {
+  translate: 0 36px;
+}
+
+.phones figcaption {
+  margin-top: 18px;
+  font-family: var(--serif);
+  font-size: 15px;
+  font-style: italic;
+  text-align: center;
+  color: var(--muted);
+}
+
+.ink .phone {
+  box-shadow: 0 0 0 1px oklch(0.4 0.008 85);
+}
+
+@media (max-width: 760px) {
+  .phones {
+    grid-auto-columns: 62%;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    margin-right: -24px;
+    padding-right: 24px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .phones figure {
+    scroll-snap-align: start;
+  }
+
+  .phones figure:nth-child(2) {
+    translate: none;
+  }
+}
+
+/* ---------- Download ---------- */
+
+.download {
+  padding: 0 0 112px;
+}
+
+.downloads {
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 16px;
+}
+
+.downloads article {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px;
+  background: var(--grain), var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.downloads article .caps {
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.downloads h3 {
+  margin: 0;
+}
+
+.downloads .button,
+.pair {
+  margin-top: 14px;
+}
+
+.pair {
+  display: flex;
+  gap: 8px;
+}
+
+.pair .button {
+  flex: 1;
+  margin: 0;
+  padding: 0 12px;
+}
+
+.downloads article p.note {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--faint);
+}
+
+/* The one for the device this page is read on. */
+.downloads article.yours {
+  border-color: var(--ink);
+  box-shadow: inset 0 3px 0 var(--accent);
+}
+
+.source {
+  margin: 28px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+code {
+  padding: 2px 6px;
+  font-size: 0.9em;
+  background: color-mix(in oklch, var(--ink) 7%, transparent);
+  border-radius: 3px;
+}
+
+/* ---------- Foot ---------- */
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  padding: 28px 0 40px;
+  font-size: 14px;
+  color: var(--muted);
+  border-top: 1px solid var(--line-strong);
+}
+
+.foot .brand {
+  color: var(--ink);
+}
+
+.foot-line {
+  flex: 1;
+  margin: 0;
+}
+
+.foot nav {
+  display: flex;
+  gap: 22px;
+}
+
+@media (max-width: 760px) {
+  .bar nav a:not(:last-child) {
+    display: none;
+  }
+
+  .hero {
+    padding-top: 24px;
+  }
+
+  .hero-art {
+    padding-bottom: 96px;
+  }
+
+  .computer {
+    width: 100%;
+  }
+
+  .hero-phone {
+    width: 38%;
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
