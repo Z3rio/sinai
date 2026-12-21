@@ -7,7 +7,9 @@ use std::path::{Path, PathBuf};
 use bible_core::module::ModuleInfo;
 use tauri::{Manager, State};
 
-use super::{ADDED_MODULES, Library, now};
+use bible_service::Service;
+
+use super::{ADDED_MODULES, now};
 
 /// The most a SWORD zip may unpack to. A Bible is a few megabytes; this only stops a zip made
 /// to fill the disk.
@@ -22,9 +24,10 @@ const UNPACKED_LIMIT: u64 = 512 * 1024 * 1024;
 )]
 pub fn add_bible(
     app: tauri::AppHandle,
-    library: State<'_, Library>,
+    service: State<'_, Service>,
     path: PathBuf,
 ) -> Result<ModuleInfo, String> {
+    let library = &service.library;
     let folder = app
         .path()
         .app_data_dir()
@@ -48,8 +51,8 @@ pub fn add_bible(
     clippy::needless_pass_by_value,
     reason = "Tauri hands managed state to commands by value"
 )]
-pub fn remove_bible(library: State<'_, Library>, id: &str) -> Result<(), String> {
-    let path = library.remove(id)?;
+pub fn remove_bible(service: State<'_, Service>, id: &str) -> Result<(), String> {
+    let path = service.library.remove(id)?;
     std::fs::remove_file(&path)
         .map_err(|error| format!("The Bible's file could not be deleted: {error}."))
 }
@@ -248,6 +251,8 @@ mod tests {
     )]
 
     use std::io::Write as _;
+
+    use bible_service::Library;
 
     use super::*;
 

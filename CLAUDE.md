@@ -51,8 +51,14 @@ Write commits and pull request descriptions with the human author only: leave ou
   the reader can turn it off in About Sinai, and it sends nothing about them). The server (`apps/sync`) must never see a note in the clear: everything is sealed in
   `crates/core/src/sync.rs` first. The protocol is [docs/sync.md](docs/sync.md); change the
   server, the core and that page together.
-- **The core must run everywhere.** `crates/core` and `crates/import` take no dependency on
-  Tauri or on anything desktop-only: they will be compiled for phones and WebAssembly.
+- **The core must run everywhere.** `crates/core`, `crates/import` and `crates/service` take no
+  dependency on Tauri or on anything desktop-only: they will be compiled for phones and
+  WebAssembly.
+- **The interface's commands are answered in `crates/service`** (`Service::call`, by name with
+  JSON arguments), so the desktop and the web answer alike. The desktop's `invoke_handler` hands
+  them over; only what needs the shell (the network, threads, files the reader picks, windows,
+  voices, updates) is a Tauri command in `apps/desktop/src-tauri`. A new command the web needs
+  goes in the service, listed in `COMMANDS`.
 - **The look is designed, not a placeholder.** The window takes the colour of the part of the
   Bible being read (`apps/desktop/src/sections.ts`; tokens in `styles/app.css`). Read
   [DESIGN.md](DESIGN.md) and [PRODUCT.md](PRODUCT.md) before changing how anything looks.

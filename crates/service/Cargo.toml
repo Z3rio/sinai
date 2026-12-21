@@ -1,0 +1,15 @@
+[package]
+name = "bible-service"
+version = "0.1.0"
+description = "What the app answers its interface, the same on a computer, a phone and the web."
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bible-core = { path = "../core" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"

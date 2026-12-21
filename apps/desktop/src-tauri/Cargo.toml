@@ -31,6 +31,7 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 bible-core = { path = "../../../crates/core" }
+bible-service = { path = "../../../crates/service" }
 serde = { version = "1.0.230", features = ["derive"] }
 # The context generated from tauri.conf.json names it, for the plugins' settings.
 serde_json = "1.0.157"

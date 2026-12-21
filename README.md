@@ -132,6 +132,8 @@ see [iPhone and Mac](docs/apple.md).
 crates/core     Rust. Module files, the content model, the canon. Knows nothing about any UI.
 crates/import   Rust. Turns Bible texts and commentaries in other formats (USFM, SWORD,
                 e-Sword) into module files, and prepares the people and places and the map.
+crates/service  Rust. What the app answers its interface, command by command, over the
+                modules and notes it holds open: the same on a computer, a phone and the web.
 crates/cli      Rust. The `bible` command: build, inspect and search modules.
 apps/desktop    The desktop app: Tauri 2 shell (Rust) and a React + TypeScript interface.
 apps/sync       The sync server: stores sealed notes it cannot read. Runs on Vercel.

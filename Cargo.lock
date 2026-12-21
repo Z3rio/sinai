@@ -221,6 +221,7 @@ version = "0.1.0"
 dependencies = [
  "bible-core",
  "bible-import",
+ "bible-service",
  "rusqlite",
  "serde",
  "serde_json",
@@ -247,6 +248,15 @@ dependencies = [
  "serde_json",
  "tempfile",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "bible-service"
+version = "0.1.0"
+dependencies = [
+ "bible-core",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

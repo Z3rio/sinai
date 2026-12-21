@@ -1,0 +1,323 @@
+//! What the app answers its interface, the same on a computer, a phone and the web: the
+//! translations, notes and study modules it holds open, and an answer to each command the
+//! interface sends (`apps/desktop/src/api.ts`), by name with its arguments as JSON.
+//!
+//! The desktop shell (`apps/desktop/src-tauri`) and the web shell (`crates/web`) keep a
+//! [`Service`] and hand it the commands; what needs the shell itself (the network, threads,
+//! files the reader picks, windows) stays with the shell.
+
+pub mod answers;
+mod holders;
+#[cfg(test)]
+mod tests;
+
+use std::path::Path;
+
+use serde::Serialize;
+use serde::de::DeserializeOwned;
+use serde_json::Value;
+
+pub use holders::{
+    ChapterGuides, Commentaries, GUIDE_FALLBACK, HEADINGS_FROM, Library, Links, NOTEBOOK_FILE,
+    Notes, Open, PeoplePlaces, Shelf, Themes, Words, module_files,
+};
+
+/// The people and places the text names, among the bundled modules.
+pub const PEOPLE_PLACES_FILE: &str = "people-places.sqlite";
+
+/// The commands the service answers ([`Service::call`]); the shell answers any other.
+pub const COMMANDS: &[&str] = &[
+    "sync_status",
+    "sync_key",
+    "stop_sync",
+    "chapter_notes",
+    "set_read",
+    "read_chapters",
+    "set_favourite",
+    "favourites",
+    "list_notes",
+    "save_note",
+    "delete_note",
+    "set_highlight",
+    "reading_plans",
+    "followed_plan",
+    "start_plan",
+    "stop_plan",
+    "module_info",
+    "list_modules",
+    "use_module",
+    "list_books",
+    "get_chapter",
+    "list_commentaries",
+    "commentary_chapter",
+    "commentary_outline",
+    "commentary_verse",
+    "cross_references",
+    "theme_names",
+    "theme",
+    "chapter_themes",
+    "lexicon_entries",
+    "strong_verses",
+    "chapter_guide",
+    "chapter_names",
+    "names_in_text",
+    "person_or_place",
+    "places_on_map",
+    "search",
+];
+
+/// Whether the service answers `command`.
+pub fn answers(command: &str) -> bool {
+    COMMANDS.contains(&command)
+}
+
+/// Everything the app holds open.
+pub struct Service {
+    pub library: Library,
+    pub notes: Notes,
+    pub people: PeoplePlaces,
+    pub commentaries: Commentaries,
+    pub links: Links,
+    pub themes: Themes,
+    pub words: Words,
+    pub guides: ChapterGuides,
+}
+
+impl Service {
+    /// Opens the modules in `folder` (the translations, and the study modules beside them),
+    /// those the reader added in `added`, and the notebook `notes`. Without the folder there are
+    /// no modules, and every command that needs one says why.
+    pub fn open(folder: Result<&Path, String>, added: Option<&Path>, notes: Notes) -> Self {
+        match folder {
+            Ok(folder) => Self {
+                library: Library::open(folder, added),
+                notes,
+                people: PeoplePlaces::open(&folder.join(PEOPLE_PLACES_FILE)),
+                commentaries: Commentaries::open(folder),
+                links: Links::open(folder),
+                themes: Themes::open(folder),
+                words: Words::open(folder),
+                guides: ChapterGuides::open(folder),
+            },
+            Err(error) => Self {
+                library: Library(Err(format!(
+                    "The Bible module location could not be found: {error}."
+                ))),
+                notes,
+                people: PeoplePlaces(Err(error)),
+                commentaries: Commentaries(Vec::new()),
+                links: Links(None),
+                themes: Themes(None),
+                words: Words(None),
+                guides: ChapterGuides(Vec::new()),
+            },
+        }
+    }
+
+    /// The answer to `command` with `args` (an object of the interface's arguments, by the
+    /// names it sends), at `now` (milliseconds since the Unix epoch), as JSON. None when it is
+    /// not a command the service answers, but one the shell does itself.
+    #[allow(clippy::too_many_lines, reason = "one arm a command, each a few lines")]
+    pub fn call(&self, command: &str, args: &Value, now: i64) -> Option<Result<Value, String>> {
+        use answers as a;
+        let arg = |name: &'static str| Arg { args, name };
+        let answer = match command {
+            "sync_status" => json(a::sync_status(&self.notes)),
+            "sync_key" => json(a::sync_key(&self.notes)),
+            "stop_sync" => json(a::stop_sync(&self.notes)),
+            "chapter_notes" => (|| {
+                json(a::chapter_notes(
+                    &self.notes,
+                    &arg("book").get::<String>()?,
+                    arg("chapter").get()?,
+                ))
+            })(),
+            "set_read" => (|| {
+                json(a::set_read(
+                    &self.notes,
+                    &arg("book").get::<String>()?,
+                    arg("chapter").get()?,
+                    arg("read").get()?,
+                    now,
+                ))
+            })(),
+            "read_chapters" => json(a::read_chapters(&self.notes)),
+            "set_favourite" => (|| {
+                json(a::set_favourite(
+                    &self.notes,
+                    &arg("book").get::<String>()?,
+                    arg("chapter").get()?,
+                    arg("from").get()?,
+                    arg("to").get()?,
+                    arg("favourite").get()?,
+                    now,
+                ))
+            })(),
+            "favourites" => json(a::favourites(&self.notes)),
+            "list_notes" => {
+                (|| json(a::list_notes(&self.notes, &arg("filter").get::<String>()?)))()
+            }
+            "save_note" => (|| json(a::save_note(&self.notes, arg("draft").get()?, now)))(),
+            "delete_note" => (|| {
+                json(a::delete_note(
+                    &self.notes,
+                    &arg("id").get::<String>()?,
+                    now,
+                ))
+            })(),
+            "set_highlight" => (|| {
+                json(a::set_highlight(
+                    &self.notes,
+                    &arg("book").get::<String>()?,
+                    arg("chapter").get()?,
+                    arg("from").get()?,
+                    arg("to").get()?,
+                    arg("colour").get()?,
+                    now,
+                ))
+            })(),
+            "reading_plans" => json(a::reading_plans(&self.library)),
+            "followed_plan" => json(a::followed_plan(&self.notes)),
+            "start_plan" => (|| {
+                json(a::start_plan(
+                    &self.notes,
+                    &arg("plan").get::<String>()?,
+                    &arg("start").get::<String>()?,
+                    now,
+                ))
+            })(),
+            "stop_plan" => json(a::stop_plan(&self.notes, now)),
+            "module_info" => json(a::module_info(&self.library)),
+            "list_modules" => json(a::list_modules(&self.library)),
+            "use_module" => (|| json(a::use_module(&self.library, &arg("id").get::<String>()?)))(),
+            "list_books" => (|| {
+                json(a::list_books(
+                    &self.library,
+                    arg("module").get::<Option<String>>()?.as_deref(),
+                ))
+            })(),
+            "get_chapter" => (|| {
+                json(a::get_chapter(
+                    &self.library,
+                    &arg("book").get::<String>()?,
+                    arg("chapter").get()?,
+                    arg("module").get::<Option<String>>()?.as_deref(),
+                ))
+            })(),
+            "list_commentaries" => json(Ok(a::list_commentaries(&self.commentaries))),
+            "commentary_chapter" => (|| {
+                json(a::commentary_chapter(
+                    &self.commentaries,
+                    &arg("id").get::<String>()?,
+                    &arg("book").get::<String>()?,
+                    arg("chapter").get()?,
+                ))
+            })(),
+            "commentary_outline" => (|| {
+                json(a::commentary_outline(
+                    &self.commentaries,
+                    &arg("id").get::<String>()?,
+                    &arg("book").get::<String>()?,
+                    arg("chapter").get()?,
+                ))
+            })(),
+            "commentary_verse" => (|| {
+                json(a::commentary_verse(
+                    &self.commentaries,
+                    &arg("id").get::<String>()?,
+                    &arg("book").get::<String>()?,
+                    arg("chapter").get()?,
+                    arg("verse").get()?,
+                ))
+            })(),
+            "cross_references" => (|| {
+                json(a::cross_references(
+                    &self.links,
+                    &arg("book").get::<String>()?,
+                    arg("chapter").get()?,
+                ))
+            })(),
+            "theme_names" => json(a::theme_names(&self.themes)),
+            "theme" => (|| json(a::theme(&self.themes, &arg("name").get::<String>()?)))(),
+            "chapter_themes" => (|| {
+                json(a::chapter_themes(
+                    &self.themes,
+                    &arg("book").get::<String>()?,
+                    arg("chapter").get()?,
+                ))
+            })(),
+            "lexicon_entries" => (|| {
+                json(a::lexicon_entries(
+                    &self.words,
+                    &arg("numbers").get::<Vec<String>>()?,
+                ))
+            })(),
+            "strong_verses" => (|| {
+                json(a::strong_verses(
+                    &self.library,
+                    &arg("number").get::<String>()?,
+                    arg("module").get::<Option<String>>()?.as_deref(),
+                ))
+            })(),
+            "chapter_guide" => (|| {
+                json(a::chapter_guide(
+                    &self.guides,
+                    &arg("book").get::<String>()?,
+                    arg("chapter").get()?,
+                    &arg("language").get::<String>()?,
+                ))
+            })(),
+            "chapter_names" => (|| {
+                json(a::chapter_names(
+                    &self.people,
+                    &arg("book").get::<String>()?,
+                    arg("chapter").get()?,
+                ))
+            })(),
+            "names_in_text" => (|| {
+                json(a::names_in_text(
+                    &self.library,
+                    &self.people,
+                    &arg("book").get::<String>()?,
+                    arg("chapter").get()?,
+                    arg("module").get::<Option<String>>()?.as_deref(),
+                ))
+            })(),
+            "person_or_place" => (|| {
+                json(a::person_or_place(
+                    &self.people,
+                    &arg("id").get::<String>()?,
+                ))
+            })(),
+            "places_on_map" => json(a::places_on_map(&self.people)),
+            "search" => (|| {
+                json(a::search(
+                    &self.library,
+                    &arg("query").get::<String>()?,
+                    arg("offset").get()?,
+                    arg("limit").get()?,
+                ))
+            })(),
+            _ => return None,
+        };
+        Some(answer)
+    }
+}
+
+/// One of a command's arguments, by the name the interface sends it with.
+struct Arg<'a> {
+    args: &'a Value,
+    name: &'a str,
+}
+
+impl Arg<'_> {
+    /// The argument as `T`; one not sent is null, which an `Option` takes as none.
+    fn get<T: DeserializeOwned>(&self) -> Result<T, String> {
+        let value = self.args.get(self.name).cloned().unwrap_or(Value::Null);
+        serde_json::from_value(value).map_err(|error| format!("{}: {error}", self.name))
+    }
+}
+
+fn json<T: Serialize>(answer: Result<T, String>) -> Result<Value, String> {
+    answer.and_then(|value| serde_json::to_value(value).map_err(|error| error.to_string()))
+}

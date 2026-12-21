@@ -45,7 +45,7 @@ jobs:
         with:
           key: wasm
       - name: Clippy for WebAssembly
-        run: cargo clippy -p bible-core -p bible-import --target wasm32-unknown-unknown -- -D warnings
+        run: cargo clippy -p bible-core -p bible-import -p bible-service --target wasm32-unknown-unknown -- -D warnings
 
   build:
     name: Build and test (${{ matrix.os }})
