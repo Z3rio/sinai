@@ -7,6 +7,7 @@ pub mod guide;
 pub mod map;
 pub mod openbible;
 pub mod people_places;
+pub mod strongs;
 pub mod sword;
 pub mod tipnr;
 pub mod usfm;

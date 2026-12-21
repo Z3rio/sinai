@@ -26,6 +26,12 @@ const CREDITS: { heading: string; lines: string[] }[] = [
     ],
   },
   {
+    heading: "Hebrew and Greek",
+    lines: [
+      "James Strong's dictionaries of the Hebrew (1894) and Greek (1890) words, public domain, in the XML of Open Scriptures, David Troidl and Ulrik Petersen.",
+    ],
+  },
+  {
     heading: "People and places",
     lines: [
       "TIPNR, data created by www.STEPBible.org based on work at Tyndale House Cambridge (CC BY 4.0).",
@@ -37,7 +43,7 @@ const CREDITS: { heading: string; lines: string[] }[] = [
   {
     heading: "Type and icons",
     lines: [
-      "Literata by TypeTogether and Inter by Rasmus Andersson, under the SIL Open Font License.",
+      "Literata by TypeTogether, Inter by Rasmus Andersson and Noto Serif Hebrew by Google, under the SIL Open Font License.",
       "Lucide icons, under the ISC licence.",
     ],
   },

@@ -5,9 +5,9 @@ database, so any SQLite tool can open it. The code that reads and writes it is i
 [`crates/core/src/module`](../crates/core/src/module).
 
 The same file format also holds study material that is not a translation. Its `meta` table says
-which kind a file is; so far there are three other kinds, the people and places the text names
-([below](#study-modules-people-and-places)), guides to the chapters ([below](#guides)) and
-cross-references ([below](#cross-references)).
+which kind a file is; so far there are four other kinds, the people and places the text names
+([below](#study-modules-people-and-places)), guides to the chapters ([below](#guides)),
+cross-references ([below](#cross-references)) and a lexicon ([below](#lexicons)).
 
 Nothing has been released yet, so version 1 may still change without a version bump. After the
 first release, any change to the layout below raises the version.
@@ -21,14 +21,15 @@ first release, any change to the layout below raises the version.
 
 A reader refuses a file with a different `application_id`, and refuses a `user_version` it does
 not know. The `kind` in `meta` says what the module holds: `bible`, `commentary`, `guide`,
-`cross_references` or `study`. A reader opens a module only as the kind it is, so a commentary, a guide or a study
-module in the same folder as the translations is never offered as one.
+`cross_references`, `lexicon` or `study`. A reader opens a module only as the kind it is, so a
+commentary, a guide or a study module in the same folder as the translations is never offered as
+one.
 
 ## Tables
 
 Every module has `meta` and `books`. A Bible has `verses`; a commentary has
-[`entries`](#commentaries) instead, a guide [`guides`](#guides), and a cross-reference module
-[`cross_references`](#cross-references).
+[`entries`](#commentaries) instead, a guide [`guides`](#guides), a cross-reference module
+[`cross_references`](#cross-references), and a lexicon [`entries`](#lexicons) of its own.
 
 ```sql
 CREATE TABLE meta (
@@ -53,15 +54,15 @@ CREATE TABLE verses (
 
 ### `meta` keys
 
-| Key            | Required | Example                                                       |
-| -------------- | -------- | ------------------------------------------------------------- |
-| `kind`         | yes      | `bible`, `commentary`, `guide`, `cross_references` or `study` |
-| `id`           | yes      | `kjv`                                                         |
-| `name`         | yes      | `King James Version`                                          |
-| `abbreviation` | yes      | `KJV`                                                         |
-| `language`     | yes      | `en` (a BCP 47 tag)                                           |
-| `license`      | yes      | `Public Domain`                                               |
-| `source`       | no       | where the text came from                                      |
+| Key            | Required | Example                                                                  |
+| -------------- | -------- | ------------------------------------------------------------------------ |
+| `kind`         | yes      | `bible`, `commentary`, `guide`, `cross_references`, `lexicon` or `study` |
+| `id`           | yes      | `kjv`                                                                    |
+| `name`         | yes      | `King James Version`                                                     |
+| `abbreviation` | yes      | `KJV`                                                                    |
+| `language`     | yes      | `en` (a BCP 47 tag)                                                      |
+| `license`      | yes      | `Public Domain`                                                          |
+| `source`       | no       | where the text came from                                                 |
 
 A text imported from a file that does not say its language, and whose words do not make it
 plain, has `und`, BCP 47's tag for an undetermined language. One that does not state its licence
@@ -227,6 +228,37 @@ The bundled one, `cross-references.sqlite`, is built by `pnpm module:cross-refer
 build-cross-references`) from OpenBible.info's file in
 [`data/sources/openbible-cross-references`](../data/sources/openbible-cross-references); what
 was changed is in `crates/import/src/cross_references.rs`.
+
+## Lexicons
+
+A lexicon (`kind` is `lexicon`) explains the Hebrew and Greek words behind the Strong's numbers
+in a Bible's verse content (`{"t": "called", "s": ["H7121"]}`). It has `meta` and an empty
+`books`; `language` is the language it explains the words in.
+
+```sql
+CREATE TABLE entries (
+    strong          TEXT PRIMARY KEY,  -- H7121, G25: H or G, then the number without zeros
+    lemma           TEXT NOT NULL,     -- the word, pointed Hebrew or accented Greek
+    transliteration TEXT NOT NULL,     -- qârâʼ, agapáō
+    pronunciation   TEXT NOT NULL,     -- kaw-raw', ag-ap-ah'-o; may be empty
+    derivation      TEXT NOT NULL,     -- where the word comes from; may be empty
+    definition      TEXT NOT NULL,     -- what it means
+    renderings      TEXT NOT NULL      -- how the KJV renders it; may be empty
+) WITHOUT ROWID;
+```
+
+- The text is plain. A number named inside it is written with its transliteration, `H7121
+  qârâʼ`; Strong's marks in the renderings are spelled out (`[idiom]` for his ×, `[phrase]` for
+  his +).
+- The lemmas are as the sources give them, not normalized: Unicode normalization would reorder
+  the points of the Hebrew.
+- The verses that use a word are not in the lexicon: `Module::verses_with_strong` finds them in
+  the Bible.
+
+The bundled one, `strongs.sqlite`, is built by `pnpm module:lexicon` (`bible build-lexicon`) from
+the Open Scriptures XML of Strong's dictionaries in
+[`data/sources/strongs`](../data/sources/strongs); what was changed is in
+`crates/import/src/strongs.rs`.
 
 ## Study modules: people and places
 

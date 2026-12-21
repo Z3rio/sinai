@@ -3,6 +3,7 @@ import {
   BookOpenText,
   Columns2,
   Info,
+  Languages,
   Link2,
   Link2Off,
   MapIcon,
@@ -25,6 +26,7 @@ import {
   PeopleStudyPane,
   ReferencesStudyPane,
   useBooks,
+  WordsStudyPane,
 } from "../components/StudyTools";
 import { useNotes } from "../notes";
 import { useReader } from "../store";
@@ -91,6 +93,13 @@ export function registerBuiltins(): void {
     icon: TOOLS.references.icon,
     single: true,
     render: () => <ReferencesStudyPane />,
+  });
+  registerPane({
+    kind: "words",
+    title: TOOLS.words.title,
+    icon: TOOLS.words.icon,
+    single: true,
+    render: () => <WordsStudyPane />,
   });
   registerPane({
     kind: "people",
@@ -197,6 +206,17 @@ export function registerBuiltins(): void {
     when: desk,
     run: () => {
       useWorkspace.getState().show("references");
+    },
+  });
+  registerCommand({
+    id: "words-pane",
+    title: "Show the Hebrew and Greek words",
+    words:
+      "hebrew greek aramaic original language strongs strong's lexicon dictionary word meaning study",
+    icon: Languages,
+    when: desk,
+    run: () => {
+      useWorkspace.getState().show("words");
     },
   });
   registerCommand({

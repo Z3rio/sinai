@@ -12,6 +12,7 @@ Archives (`*.zip`) are not committed; what they unpack to is, except where noted
 | `stepbible/TIPNR.txt` | Proper names with all references (not committed) | STEPBible-Data at be4191f0082aeedddb0eff0c02c966292b2bd641 | CC BY 4.0, STEP Bible (www.STEPBible.org) |
 | `openbible-geocoding` | Places with coordinates (`ancient`, `modern`, `source`) | openbibleinfo/Bible-Geocoding-Data at 7eb18a5ee62f27b9b93bd6689ea272d76dd23b8f | CC BY 4.0, OpenBible.info |
 | `openbible-cross-references` | Cross-references, ranked by votes (`cross_references.txt`, from `cross-references.zip`) | a.openbible.info/data/cross-references.zip, 2026-12-21 | CC BY 4.0, OpenBible.info |
+| `strongs` | Strong's Hebrew (`StrongHebrewG.xml`) and Greek (`strongsgreek.xml`, from `StrongsGreekDictionaryXML_1.4.zip`) dictionaries | openscriptures/strongs at 0acd2f251c2d35ff8db2dece4e0593979d3ac223, 2026-12-21 | Public domain |
 | `natural-earth` | 10m land, lakes, rivers; 50m countries and land borders (shapefiles not committed) | naciscdn.org/naturalearth/10m/physical, naciscdn.org/naturalearth/50m/cultural | Public domain |
 
 To get the files that are not committed again:

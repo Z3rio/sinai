@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, RwLock};
 
 use bible_core::module::{
-    Commentary, CrossReferences, Guide, Guides, Kind, Module, ModuleInfo, kind_of,
+    Commentary, CrossReferences, Guide, Guides, Kind, Lexicon, Module, ModuleInfo, kind_of,
 };
 use bible_core::notes::Notebook;
 use bible_core::search::SearchIndex;
@@ -210,12 +210,14 @@ fn manage_study_modules(app: &tauri::App, folder: Result<&Path, String>) {
         Ok(folder) => {
             app.manage(Commentaries::open(folder));
             app.manage(Links::open(folder));
+            app.manage(Words::open(folder));
             app.manage(ChapterGuides::open(folder));
             app.manage(PeoplePlaces::open(&folder.join(PEOPLE_PLACES_FILE)));
         }
         Err(error) => {
             app.manage(Commentaries(Vec::new()));
             app.manage(Links(None));
+            app.manage(Words(None));
             app.manage(ChapterGuides(Vec::new()));
             app.manage(PeoplePlaces(Err(error)));
         }
@@ -435,6 +437,21 @@ impl Links {
     }
 }
 
+/// The lexicon the app has, to say what the Hebrew and Greek words behind the text mean: the
+/// first module of the kind among its modules, if any.
+struct Words(Option<(ModuleInfo, Mutex<Lexicon>)>);
+
+impl Words {
+    fn open(folder: &Path) -> Self {
+        let opened = module_files(folder)
+            .iter()
+            .filter(|path| matches!(kind_of(path), Ok(Kind::Lexicon)))
+            .find_map(|path| Lexicon::open(path).ok())
+            .map(|lexicon| (lexicon.info().clone(), Mutex::new(lexicon)));
+        Self(opened)
+    }
+}
+
 /// The guides to the chapters the app has, one module a language, in the order of their file
 /// names. One that does not open is left out.
 struct ChapterGuides(Vec<(ModuleInfo, Mutex<Guides>)>);
@@ -490,7 +507,10 @@ impl ChapterGuides {
 )]
 mod commands {
     use bible_core::content::Node;
-    use bible_core::module::{Book, Chapter, CrossReference, Entry, ModuleInfo, OutlinePart};
+    use bible_core::content::Reference;
+    use bible_core::module::{
+        Book, Chapter, CrossReference, Entry, LexiconEntry, ModuleInfo, OutlinePart,
+    };
     use bible_core::notes::{
         ChapterMarks, Colour, Favourite, FollowedPlan, Highlight, Note, NoteDraft, ReadChapter,
     };
@@ -505,7 +525,7 @@ mod commands {
 
     use super::sync::{Http, Syncing, address, check};
     use super::{
-        ChapterGuides, Commentaries, Library, Links, Notes, PeoplePlaces, now, warm_index,
+        ChapterGuides, Commentaries, Library, Links, Notes, PeoplePlaces, Words, now, warm_index,
     };
 
     /// A translation as the menu lists it.
@@ -537,6 +557,15 @@ mod commands {
         info: ModuleInfo,
         /// Verse by verse, the most useful first.
         links: Vec<CrossReference>,
+    }
+
+    /// Words from the lexicon, and the module they come from.
+    #[derive(Serialize)]
+    pub struct LexiconEntries {
+        /// The module, to credit it.
+        info: ModuleInfo,
+        /// The entries found, in the order asked.
+        entries: Vec<LexiconEntry>,
     }
 
     /// A commentary's outline of a chapter.
@@ -929,6 +958,42 @@ mod commands {
         }))
     }
 
+    /// The lexicon's entries for Strong's numbers, in the order asked and each once, leaving out
+    /// any it does not have; none when the app has no lexicon.
+    #[tauri::command]
+    pub fn lexicon_entries(
+        words: State<'_, Words>,
+        numbers: Vec<String>,
+    ) -> Result<Option<LexiconEntries>, String> {
+        let Some((info, lexicon)) = &words.inner().0 else {
+            return Ok(None);
+        };
+        let entries = lexicon
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .entries(numbers.iter().map(String::as_str))
+            .map_err(|error| error.to_string())?;
+        Ok(Some(LexiconEntries {
+            info: info.clone(),
+            entries,
+        }))
+    }
+
+    /// Every verse of a Bible (the one being read, unless another is named) with a word that
+    /// carries the Strong's number, in canonical order.
+    #[tauri::command]
+    pub fn strong_verses(
+        library: State<'_, Library>,
+        number: &str,
+        module: Option<&str>,
+    ) -> Result<Vec<Reference>, String> {
+        library
+            .open_or_active(module)?
+            .module()
+            .verses_with_strong(number)
+            .map_err(|error| error.to_string())
+    }
+
     /// The guide to a chapter in the language of the translation being read, or in English when
     /// there is none in that language; none when no guide has been written to the chapter.
     #[tauri::command]
@@ -1111,6 +1176,8 @@ pub fn run() {
             commands::commentary_verse,
             commands::commentary_outline,
             commands::cross_references,
+            commands::lexicon_entries,
+            commands::strong_verses,
             commands::chapter_guide,
             commands::chapter_names,
             commands::names_in_text,
@@ -1155,6 +1222,8 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
+    use bible_core::content::Node;
+
     use super::*;
 
     #[test]
@@ -1372,6 +1441,45 @@ mod tests {
                 "{to} is not in the KJV"
             );
         }
+    }
+
+    #[test]
+    fn the_bundled_lexicon_explains_the_words_of_the_kjv() {
+        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/modules");
+        let Words(Some((info, lexicon))) = Words::open(&folder) else {
+            panic!("no lexicon among the bundled modules");
+        };
+        assert_eq!(info.id, "strongs");
+        let lexicon = lexicon.lock().unwrap();
+        let kjv = Module::open(&folder.join("kjv.sqlite")).unwrap();
+        // Every word of John 1:1 that carries a number has an entry; "Word" is logos.
+        let numbers: Vec<String> = kjv
+            .verse("JHN", 1, 1)
+            .unwrap()
+            .into_iter()
+            .filter_map(|node| match node {
+                Node::Text(text) => Some(text.strong),
+                _ => None,
+            })
+            .flatten()
+            .collect();
+        assert!(numbers.len() > 10, "{numbers:?}");
+        let entries = lexicon.entries(numbers.iter().map(String::as_str)).unwrap();
+        assert!(
+            numbers
+                .iter()
+                .all(|number| entries.iter().any(|entry| &entry.strong == number))
+        );
+        let word = entries
+            .iter()
+            .find(|entry| entry.strong == "G3056")
+            .unwrap();
+        // As Strong's Greek writes it, with the accent of the extended Greek letters.
+        assert_eq!(word.lemma, "\u{3bb}\u{1f79}\u{3b3}\u{3bf}\u{3c2}");
+        // And Beth-el is found where Jacob named it.
+        let bethel = kjv.verses_with_strong("H1008").unwrap();
+        assert!(bethel.iter().any(|at| at.to_string() == "GEN 28:19"));
+        assert!(bethel.len() > 50, "{} verses", bethel.len());
     }
 
     #[test]

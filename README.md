@@ -47,7 +47,9 @@ commentaries, highlights and notes.
   you stopped.
 - **Study beside the text.** Matthew Henry's Concise Commentary and Jamieson, Fausset and Brown
   on every chapter; the passages each verse links to, from 340,000 cross-references ranked by
-  readers; a card for each person and place the text names, found by Strong's numbers;
+  readers; the Hebrew and Greek word behind each word of the King James Version, with Strong's
+  dictionaries and every verse that uses it; a card for each person and place the text names,
+  found by Strong's numbers;
   a map of the Bible lands that works offline; and a short guide at the head of chapters.
 - **Notes and highlights.** Five highlight colours, notes on a verse or a range, study notes of
   their own and favourites, saved as you type.
@@ -164,10 +166,9 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
    so a plugin system and themes can follow later. How it works:
    [docs/workspace.md](docs/workspace.md). Still to come: panes in windows of their own
    ([#9](https://github.com/Z3rio/sinai/issues/9)).
-9. **Study panel**: Strong's numbers with a lexicon
-   ([#11](https://github.com/Z3rio/sinai/issues/11)). Done so far: Matthew Henry's Concise and
-   Jamieson-Fausset-Brown, imported from CrossWire's SWORD commentary modules, and
-   OpenBible.info's cross-references, each in a pane that follows the verse being read.
+9. **Study panel** (done): Matthew Henry's Concise and Jamieson-Fausset-Brown, imported from
+   CrossWire's SWORD commentary modules, OpenBible.info's cross-references, and the Hebrew and
+   Greek words with Strong's dictionaries, each in a pane that follows the verse being read.
 10. **Android** (an APK with each release; Google Play later, [#3](https://github.com/Z3rio/sinai/issues/3)), then **web**
     ([#20](https://github.com/Z3rio/sinai/issues/20)).
 
@@ -240,6 +241,18 @@ votes. The file is in
 downloaded. Changed: the 3,293 links readers voted down are left out; 3 John 1:15, a verse the
 KJV does not have, is its 1:14; and the 18 passages that run on into the next book are cut to
 their first verse.
+
+### Hebrew and Greek
+
+James Strong's _A Concise Dictionary of the Words in the Hebrew Bible_ (1894) and _A Concise
+Dictionary of the Words in the Greek Testament_ (1890), in the public domain, from the XML of
+[Open Scriptures](https://github.com/openscriptures/strongs): the Hebrew prepared by David Troidl,
+the Greek by Ulrik Petersen, both public domain. The files are in
+[`data/sources/strongs`](data/sources/strongs) as they were downloaded. Changed: the numbers a
+definition names carry their transliteration, Strong's × and + in the renderings read [idiom]
+and [phrase], and the Hebrew file's TWOT numbers and sense outline are left out. The Hebrew is
+set in [Noto Serif Hebrew](https://fonts.google.com/noto/specimen/Noto+Serif+Hebrew), under the
+SIL Open Font License.
 
 ### People and places
 

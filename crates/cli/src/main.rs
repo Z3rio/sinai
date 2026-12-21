@@ -86,6 +86,19 @@ enum Command {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Build the lexicon module from Strong's Hebrew and Greek dictionaries, as Open Scriptures
+    /// keeps them in XML.
+    BuildLexicon {
+        /// `StrongHebrewG.xml`.
+        #[arg(long)]
+        hebrew: PathBuf,
+        /// `strongsgreek.xml`.
+        #[arg(long)]
+        greek: PathBuf,
+        /// Where to write the module.
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Join STEP Bible's TIPNR, Easton, Hitchcock and OpenBible.info into the prepared people and
     /// places (three tab-separated files), which are committed in place of the raw sources.
     PreparePeoplePlaces(Sources),
@@ -336,6 +349,7 @@ fn main() -> Result<()> {
         }
         Command::BuildGuide(guide) => build_guide(guide)?,
         Command::BuildCrossReferences { from, out } => build_cross_references(&from, &out)?,
+        Command::BuildLexicon { hebrew, greek, out } => build_lexicon(&hebrew, &greek, &out)?,
         Command::PreparePeoplePlaces(sources) => prepare_people_places(&sources)?,
         Command::BuildStudy(study) => build_study(&study)?,
         Command::CheckStudy(check) => check_study(&check.bible, &check.study, check.sample)?,
@@ -553,6 +567,38 @@ fn build_cross_references(from: &std::path::Path, out: &std::path::Path) -> Resu
         out.display(),
         summary.links,
         summary.unwanted
+    );
+    Ok(())
+}
+
+fn build_lexicon(
+    hebrew: &std::path::Path,
+    greek: &std::path::Path,
+    out: &std::path::Path,
+) -> Result<()> {
+    let read = |path: &std::path::Path| {
+        std::fs::read_to_string(path).with_context(|| format!("could not read {}", path.display()))
+    };
+    let info = ModuleInfo {
+        id: "strongs".into(),
+        name: "Strong's Hebrew and Greek dictionaries".into(),
+        abbreviation: "Strong's".into(),
+        language: "en".into(),
+        license: "Public domain".into(),
+        source: Some(
+            "James Strong's dictionaries of the Hebrew (1894) and Greek (1890) words, in XML from \
+             Open Scriptures, David Troidl and Ulrik Petersen"
+                .into(),
+        ),
+    };
+    let summary = bible_import::strongs::import(&read(hebrew)?, &read(greek)?, out, &info)
+        .context("could not build the lexicon")?;
+    println!(
+        "Wrote {}: {} Hebrew and Aramaic words, {} Greek; {} numbers Strong left unused.",
+        out.display(),
+        summary.hebrew,
+        summary.greek,
+        summary.unused
     );
     Ok(())
 }

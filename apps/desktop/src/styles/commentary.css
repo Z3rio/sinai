@@ -244,6 +244,132 @@
   color: var(--ink);
 }
 
+/*
+ * Hebrew and Greek (components/WordsPane.tsx), in the same look: a verse an entry. The open
+ * verse lists its words, each its English over the start of its meaning, with the original set
+ * large at the end of the line; a word opens to the whole entry. Other verses show a line of
+ * their text.
+ */
+.lex-note {
+  margin: -6px 0 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--faint);
+}
+
+.lex-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lex-words {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lex-word + .lex-word {
+  border-top: 1px solid var(--line);
+}
+
+.lex-head {
+  display: grid;
+  grid-template-areas:
+    "english lemma"
+    "gloss gloss";
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 12px;
+  align-items: baseline;
+  width: 100%;
+  padding: 7px 0;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.lex-english {
+  grid-area: english;
+  font-weight: 500;
+}
+
+.lex-lemma,
+.lex-number {
+  grid-area: lemma;
+  justify-self: end;
+}
+
+.lex-lemma {
+  font-size: 18px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.lex-number {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+/* The start of the meaning, on one line: the word opens to the rest. */
+.lex-gloss {
+  grid-area: gloss;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--faint);
+}
+
+.lex-translit {
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--muted);
+}
+
+.lex-head:hover .lex-english {
+  color: var(--accent);
+}
+
+.lex-word[data-open] .lex-gloss {
+  display: none;
+}
+
+.lex-entry {
+  padding: 0 0 12px;
+}
+
+.lex-say {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+.lex-say .lex-translit {
+  font-size: 13px;
+}
+
+.lex-entry p + p {
+  margin-top: 6px;
+}
+
+.lex-label {
+  margin-right: 4px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--faint);
+}
+
+.lex-part {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .commentary-entry,
   .commentary-entry::before,

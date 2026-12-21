@@ -1,6 +1,7 @@
 import "@fontsource-variable/inter";
 import "@fontsource-variable/literata/opsz.css";
 import "@fontsource-variable/literata/opsz-italic.css";
+import "@fontsource-variable/noto-serif-hebrew";
 import "./styles/app.css";
 import "./styles/reading.css";
 import "./styles/pages.css";

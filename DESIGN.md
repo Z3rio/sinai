@@ -263,7 +263,8 @@ into marks, rules and the one deep block, not into the neutrals.
 **Display Font:** Literata Variable (with Charter, Sitka Text, Georgia), optical size axis loaded
 
 **Body Font:** Literata Variable for scripture; Inter Variable (with Segoe UI, system-ui) for the
-interface
+interface. Literata has Greek but no Hebrew: Noto Serif Hebrew Variable follows it in the serif
+stack, and its file loads only when a Hebrew word is shown.
 
 **Character:** a bookish, slightly warm text serif carried by a neutral, compact interface sans.
 The serif belongs to the Bible text; the sans belongs to the tool.
@@ -316,7 +317,7 @@ over 360ms) to leave the page alone.
 [docs/workspace.md](docs/workspace.md)). Beside the sidebar, the window's own bar (44px, the
 line of the sidebar head) holds what belongs to the whole window: the book list toggle, the place
 being read as a button that opens Go to, then three groups of icon buttons parted by 16px
-hairlines: search and read aloud; the study tools (notes, commentary, cross-references, people and places, map);
+hairlines: search and read aloud; the study tools (notes, commentary, cross-references, Hebrew and Greek, people and places, map);
 arrange, sync and the look. Below it the panes. Text panes are pages: in Inset each is its own card (12px radius, the
 pane shadow) with 8px of ground between them, and that ground is the border that is dragged; in
 Edge they are flat and meet at 1px hairlines, with a wider grip than they show, and only the
@@ -409,7 +410,7 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   its pane to the front, and opens one that is not there; the label says Show or Hide ("Show the
   commentary"). The notes' button keeps its dot while the chapter has notes out of sight. Where
   the bar is under 660px wide (the narrowest window with the book list open), commentary,
-  cross-references, people and places and map fold into one button (a library icon, in the accent while any of them is
+  cross-references, Hebrew and Greek, people and places and map fold into one button (a library icon, in the accent while any of them is
   open) with a small menu: "Study tools", then a 32px row each, the open ones with their icon and
   a check in the accent; the place in the bar drops its section name there.
 - **End-of-chapter link:** the next chapter's name in the serif at 24px, muted, with the numeral in
@@ -515,12 +516,14 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   and the text in Literata 14.5px. The card being written is raised on the pane with a
   `--line-strong` hairline, a growing text field, the save state, Delete (asks once more) and
   Done. A note opened from its marker flashes the soft accent.
-- **Study** (phone): the dock's fourth place, holding all five study tools. Its head is "Study
+- **Study** (phone): the dock's fourth place, holding all six study tools. Its head is "Study
   · Gospels & Acts" in caps over the chapter in Literata 34px, then the tools as words (14px
-  medium, faint) 18px apart, so five fit a 375px phone (the cross-references are "Related") on a `--line-strong` rule, the one shown in ink at 600 underlined
-  2px in `--accent-mark`. Under it the tool, as its pane is on a computer: the notes with their
-  own This chapter / All notes head, the commentary, the cross-references, the chapter's people and
-  places, or the map filling the rest. A verse picked in the commentary, the cross-references, a
+  medium, faint) 18px apart (the cross-references are "Related", the Hebrew and Greek "Words") on
+  a `--line-strong` rule, the one shown in ink at 600 underlined 2px in `--accent-mark`. Six are
+  wider than a small phone: the row scrolls, its end fading over 24px, and the tool shown is
+  kept in sight. Under it the tool, as its pane is on a computer: the notes with their own This
+  chapter / All notes head, the commentary, the cross-references, the Hebrew and Greek words, the
+  chapter's people and places, or the map filling the rest. A verse picked in the commentary, the cross-references, a
   card or the map goes there and
   leaves Study. Starting or opening a note turns Study to the notes. The tool shown is
   remembered (`bible.study-tool`).

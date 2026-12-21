@@ -12,6 +12,7 @@ import type {
   DownloadProgress,
   Favourite,
   FollowedPlan,
+  LexiconEntries,
   MapPlace,
   Mention,
   ModuleInfo,
@@ -22,6 +23,7 @@ import type {
   PersonOrPlace,
   ReadChapter,
   ReadingPlan,
+  Reference,
   SearchResults,
   Synced,
   SyncStatus,
@@ -146,6 +148,19 @@ export function commentaryOutline(
  */
 export function crossReferences(book: string, chapter: number): Promise<ChapterLinks | null> {
   return invoke<ChapterLinks | null>("cross_references", { book, chapter });
+}
+
+/** The lexicon's entries for Strong's numbers, in the order asked; null when the app has none. */
+export function lexiconEntries(numbers: readonly string[]): Promise<LexiconEntries | null> {
+  return invoke<LexiconEntries | null>("lexicon_entries", { numbers });
+}
+
+/** Every verse of a Bible with a word that carries the Strong's number, in canonical order. */
+export function strongVerses(number: string, module?: string): Promise<Reference[]> {
+  return invoke<Reference[]>(
+    "strong_verses",
+    module === undefined ? { number } : { number, module },
+  );
 }
 
 /** The people and places a chapter names, verse by verse, in the King James Version's numbering. */

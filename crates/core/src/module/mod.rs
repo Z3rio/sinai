@@ -7,6 +7,7 @@
 mod commentary;
 mod cross_references;
 mod guide;
+mod lexicon;
 mod reader;
 mod schema;
 mod stored;
@@ -20,6 +21,7 @@ use crate::content::Node;
 pub use commentary::{Commentary, CommentaryWriter, Entry, OutlinePart};
 pub use cross_references::{CrossReference, CrossReferenceWriter, CrossReferences};
 pub use guide::{Guide, GuideWriter, Guides};
+pub use lexicon::{Lexicon, LexiconEntry, LexiconWriter, is_strong_number};
 pub use reader::{Module, kind_of};
 pub(crate) use schema::APPLICATION_ID;
 pub use schema::FORMAT_VERSION;
@@ -37,6 +39,8 @@ pub enum Kind {
     Guide,
     /// Cross-references: for each verse, other passages on the same thing.
     CrossReferences,
+    /// A lexicon: the Hebrew, Aramaic or Greek word behind each Strong's number.
+    Lexicon,
     /// A study module, such as the people and places the text names (`crate::study`).
     Study,
 }
@@ -49,6 +53,7 @@ impl Kind {
             Self::Commentary => "commentary",
             Self::Guide => "guide",
             Self::CrossReferences => "cross_references",
+            Self::Lexicon => "lexicon",
             Self::Study => crate::study::KIND,
         }
     }

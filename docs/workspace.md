@@ -59,8 +59,11 @@ and the book pages are what a text pane shows between chapters, not kinds of the
 second text can be on its book's page while the first is in a chapter. Search stays in the
 sidebar unless the reader opens **Search in a pane**; while that pane is there, searches go to it.
 The **commentary**, the chapter's **people and places** and the **map** are kinds of pane too,
-each opened by its button in the window's bar or from the palette. Cross-references and the
-lexicon come later the same way.
+each opened by its button in the window's bar or from the palette, and so are the
+**cross-references** (`CrossReferencePane`) and the **Hebrew and Greek** words (`WordsPane`,
+`kind: "words"`): the words of the chapter in the King James Version, whose words carry Strong's
+numbers, with the lexicon's entries (`lexicon_entries`) and the verses that use each word
+(`strong_verses`).
 
 **Commentary** (`kind: "commentary"`):
 `CommentaryPane` in `apps/desktop/src/components/CommentaryPane.tsx`. It takes the place to

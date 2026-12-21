@@ -130,6 +130,29 @@ export interface ChapterLinks {
   links: CrossReference[];
 }
 
+/** The word behind a Strong's number, from a lexicon. */
+export interface LexiconEntry {
+  /** `H` for the Old Testament's Hebrew and Aramaic, `G` for the New Testament's Greek: `H1`. */
+  strong: string;
+  /** The word in its own script. */
+  lemma: string;
+  transliteration: string;
+  /** How to say it, in the lexicon's respelling. */
+  pronunciation: string;
+  /** Where the word comes from, naming other numbers as `H24 ʼâbîyb`. Empty when unknown. */
+  derivation: string;
+  definition: string;
+  /** How the King James Version renders it. Empty when the lexicon gives none. */
+  renderings: string;
+}
+
+/** Entries from the lexicon, and the module they come from. */
+export interface LexiconEntries {
+  /** The module, to credit it. */
+  info: ModuleInfo;
+  entries: LexiconEntry[];
+}
+
 /** The verses a note is about, from one verse to another in one book. */
 export interface Passage {
   book: string;

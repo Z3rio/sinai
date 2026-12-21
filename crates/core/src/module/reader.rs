@@ -7,7 +7,7 @@ use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
 use super::schema::{APPLICATION_ID, FORMAT_VERSION};
 use super::stored;
 use super::{Book, Chapter, ChapterLength, Kind, ModuleInfo, Verse};
-use crate::content::Node;
+use crate::content::{Node, Reference};
 use crate::{Error, Result, canon};
 
 /// An open module file.
@@ -134,6 +134,35 @@ impl Module {
         stored::decode(&content)
     }
 
+    /// Every verse with a word that carries the Strong's number, in canonical order. None for a
+    /// number written otherwise than [`super::is_strong_number`] says, or a Bible without them.
+    pub fn verses_with_strong(&self, number: &str) -> Result<Vec<Reference>> {
+        if !super::is_strong_number(number) {
+            return Ok(Vec::new());
+        }
+        // The stored form writes each number in quotes (`"s":["H1008"]`), and text never holds a
+        // bare quote, so this finds the number and no longer one that starts with it.
+        let mut statement = self.conn.prepare_cached(
+            "SELECT verses.book, verses.chapter, verses.verse
+             FROM verses JOIN books ON books.code = verses.book
+             WHERE verses.content LIKE '%\"' || ?1 || '\"%'
+             ORDER BY books.position, verses.chapter, verses.verse",
+        )?;
+        let verses = statement
+            .query_map([number], |row| {
+                let (chapter, verse) = (row.get(1)?, row.get(2)?);
+                Ok(Reference {
+                    book: row.get(0)?,
+                    chapter,
+                    verse,
+                    end_chapter: chapter,
+                    end_verse: verse,
+                })
+            })?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(verses)
+    }
+
     /// Hands every verse of the module to `visit`, in canonical order: book code, chapter, verse
     /// and content.
     pub fn each_verse(&self, mut visit: impl FnMut(&str, u16, u16, Vec<Node>)) -> Result<()> {
@@ -191,6 +220,7 @@ pub fn kind_of(path: &Path) -> Result<Kind> {
         Kind::Commentary,
         Kind::Guide,
         Kind::CrossReferences,
+        Kind::Lexicon,
         Kind::Study,
     ]
     .into_iter()
@@ -284,6 +314,62 @@ mod tests {
             .unwrap();
         writer.finish().unwrap();
         path
+    }
+
+    #[test]
+    fn the_verses_with_a_strong_number_come_in_canon_order_and_only_for_that_number() {
+        let dir = TempDir::new().unwrap();
+        let path = dir.path().join("tagged.sqlite");
+        let tagged = |text: &str, strong: &str| {
+            Node::Text(crate::content::Text {
+                text: text.into(),
+                strong: vec![strong.into()],
+                ..Default::default()
+            })
+        };
+        let mut writer = ModuleWriter::create(&path, &info()).unwrap();
+        writer.add_book("JHN", "John").unwrap();
+        writer.add_book("GEN", "Genesis").unwrap();
+        writer
+            .add_verse("JHN", 1, 1, &[tagged("Word", "G3056")])
+            .unwrap();
+        writer
+            .add_verse("GEN", 28, 19, &[tagged("Beth-el", "H1008")])
+            .unwrap();
+        writer
+            .add_verse(
+                "GEN",
+                31,
+                13,
+                &[Node::text("Beth-el "), tagged("God", "H410")],
+            )
+            .unwrap();
+        writer
+            .add_verse(
+                "GEN",
+                12,
+                8,
+                &[tagged("Beth-el", "H1008"), tagged("place", "H10080")],
+            )
+            .unwrap();
+        writer.finish().unwrap();
+
+        let module = Module::open(&path).unwrap();
+        let found = |number: &str| -> Vec<String> {
+            module
+                .verses_with_strong(number)
+                .unwrap()
+                .iter()
+                .map(ToString::to_string)
+                .collect()
+        };
+        assert_eq!(found("H1008"), ["GEN 12:8", "GEN 28:19"]);
+        assert_eq!(found("G3056"), ["JHN 1:1"]);
+        assert!(
+            found("H100").is_empty(),
+            "no number that only starts the same"
+        );
+        assert!(found("%").is_empty() && found("H1008\"").is_empty());
     }
 
     #[test]

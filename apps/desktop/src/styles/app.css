@@ -159,7 +159,9 @@
 
 @theme inline {
   --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
-  --font-serif: "Literata Variable", Charter, "Sitka Text", Georgia, serif;
+  /* Literata has no Hebrew; the lexicon's Hebrew words fall through to Noto Serif Hebrew. */
+  --font-serif:
+    "Literata Variable", "Noto Serif Hebrew Variable", Charter, "Sitka Text", Georgia, serif;
   --color-ground: var(--ground);
   --color-pane: var(--pane);
   --color-raised: var(--raised);

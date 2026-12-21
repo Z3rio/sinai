@@ -66,3 +66,16 @@ pub(super) const CREATE_CROSS_REFERENCES: &str = "
         PRIMARY KEY (book, chapter, verse, target)
     ) WITHOUT ROWID;
 ";
+
+/// The entries of a lexicon: the word behind each Strong's number. A lexicon has no books.
+pub(super) const CREATE_LEXICON: &str = "
+    CREATE TABLE entries (
+        strong          TEXT PRIMARY KEY,
+        lemma           TEXT NOT NULL,
+        transliteration TEXT NOT NULL,
+        pronunciation   TEXT NOT NULL,
+        derivation      TEXT NOT NULL,
+        definition      TEXT NOT NULL,
+        renderings      TEXT NOT NULL
+    ) WITHOUT ROWID;
+";

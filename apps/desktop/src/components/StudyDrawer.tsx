@@ -1,4 +1,5 @@
 import { type KeyboardEvent, useEffect, useId, useState } from "react";
+import { scrollBehaviour } from "../motion";
 import { bookName } from "../navigation";
 import { useNotes } from "../notes";
 import { sectionOf } from "../sections";
@@ -11,12 +12,16 @@ import {
   MapStudyPane,
   PeopleStudyPane,
   ReferencesStudyPane,
+  WordsStudyPane,
 } from "./StudyTools";
+
+/** How far the end of the row of tabs fades, in pixels (`.drawer-tabs` in compact.css). */
+const FADE = 24;
 
 /**
  * On a phone, Study: one of the dock's four places, with the study tools for the chapter being
- * read (the notes, the commentary, the cross-references, the people and places and the map), one at a time under a
- * row of tabs, as the panes beside the text are tabs on a computer. It shows while `useNotes`'s
+ * read (the notes, the commentary, the cross-references, the Hebrew and Greek, the people and
+ * places and the map), one at a time under a row of tabs, as the panes beside the text are tabs on a computer. It shows while `useNotes`'s
  * `panelOpen` is (it was the notes' drawer before the other tools came), and opens at the tool
  * used last. A note opened or started elsewhere turns it to the notes.
  */
@@ -43,6 +48,19 @@ export function StudyDrawer({ books }: { books: readonly Book[] }) {
       }),
     [],
   );
+
+  // Six tools are wider than a small phone: the row of tabs scrolls, and keeps the one shown in
+  // sight, clear of the row's faded end. Only the row moves, never the page.
+  useEffect(() => {
+    const tab = open ? document.getElementById(`${ids}-tab-${tool}`) : null;
+    const row = tab?.parentElement;
+    if (tab == null || row == null || typeof row.scrollBy !== "function") return;
+    const edge = row.getBoundingClientRect();
+    const at = tab.getBoundingClientRect();
+    const by =
+      at.left < edge.left ? at.left - edge.left : Math.max(0, at.right - edge.right + FADE);
+    if (by !== 0) row.scrollBy({ left: by, behavior: scrollBehaviour() });
+  }, [open, tool, ids]);
 
   const close = () => useNotes.getState().setPanelOpen(false);
   // A verse picked in a tool is read in the text, which Study covers: it steps aside.
@@ -83,6 +101,8 @@ export function StudyDrawer({ books }: { books: readonly Book[] }) {
       <CommentaryStudyPane onGo={go} />
     ) : kind === "references" ? (
       <ReferencesStudyPane onGo={go} />
+    ) : kind === "words" ? (
+      <WordsStudyPane onGo={go} />
     ) : kind === "people" ? (
       <PeopleStudyPane onGo={go} />
     ) : (
