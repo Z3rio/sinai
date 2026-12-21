@@ -1,6 +1,7 @@
-import { X } from "lucide-react";
 import { type KeyboardEvent, useEffect, useId, useState } from "react";
+import { bookName } from "../navigation";
 import { useNotes } from "../notes";
+import { sectionOf } from "../sections";
 import { useReader } from "../store";
 import { STUDY_TOOLS, type StudyTool, TOOLS, useStudy } from "../study";
 import type { Book, Place } from "../types";
@@ -8,16 +9,17 @@ import { NotesPanel } from "./NotesPanel";
 import { CommentaryStudyPane, MapStudyPane, PeopleStudyPane } from "./StudyTools";
 
 /**
- * On a phone, the drawer from the right edge with the study tools: the notes, the commentary,
- * the people and places and the map, one at a time under a row of tabs, as the panes beside the
- * text are tabs on a computer. It is open while `useNotes`'s `panelOpen` is (the drawer was the
- * notes' before the other tools came), and opens at the tool used last. A note opened or started
- * elsewhere turns it to the notes.
+ * On a phone, Study: one of the dock's four places, with the study tools for the chapter being
+ * read (the notes, the commentary, the people and places and the map), one at a time under a
+ * row of tabs, as the panes beside the text are tabs on a computer. It shows while `useNotes`'s
+ * `panelOpen` is (it was the notes' drawer before the other tools came), and opens at the tool
+ * used last. A note opened or started elsewhere turns it to the notes.
  */
 export function StudyDrawer({ books }: { books: readonly Book[] }) {
   const open = useNotes((state) => state.panelOpen);
   const tool = useStudy((state) => state.tool);
   const setTool = useStudy((state) => state.setTool);
+  const location = useReader((state) => state.reading.location);
   const ids = useId();
   // A tool is drawn from the first time it is shown, and then kept, hidden, so the map and the
   // commentary stay where the reader left them.
@@ -38,7 +40,7 @@ export function StudyDrawer({ books }: { books: readonly Book[] }) {
   );
 
   const close = () => useNotes.getState().setPanelOpen(false);
-  // A verse picked in a tool is read in the text, which the drawer covers: it steps aside.
+  // A verse picked in a tool is read in the text, which Study covers: it steps aside.
   const go = (place: Place) => {
     void useReader.getState().goTo(place);
     close();
@@ -81,8 +83,12 @@ export function StudyDrawer({ books }: { books: readonly Book[] }) {
     );
 
   return (
-    <aside className="notes-panel study-drawer" aria-label="Study tools" inert={!open}>
+    <aside className="notes-panel study-drawer" aria-label="Study" inert={!open}>
       <div className="drawer-head">
+        <p className="caps m-0">Study · {sectionOf({ code: location.book }).label}</p>
+        <h2 className="drawer-title">
+          {bookName(books, location.book)} {location.chapter}
+        </h2>
         <div role="tablist" aria-label="Study tools" className="drawer-tabs" onKeyDown={onKeyDown}>
           {STUDY_TOOLS.map((kind) => {
             const info = TOOLS[kind];
@@ -100,21 +106,11 @@ export function StudyDrawer({ books }: { books: readonly Book[] }) {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setTool(kind)}
               >
-                <info.icon size={17} strokeWidth={1.75} aria-hidden="true" />
-                <span className="drawer-tab-label">{info.short}</span>
+                {info.short}
               </button>
             );
           })}
         </div>
-        <button
-          type="button"
-          className="icon-button"
-          aria-label={`Close ${TOOLS[tool].the}`}
-          title="Close"
-          onClick={close}
-        >
-          <X size={16} strokeWidth={1.75} aria-hidden="true" />
-        </button>
       </div>
       {STUDY_TOOLS.map((kind) =>
         drawn.has(kind) ? (

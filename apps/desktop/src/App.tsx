@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useCompact } from "./compact";
 import { AboutDialog } from "./components/AboutDialog";
 import { BookPage } from "./components/BookPage";
+import { Dock, DockSheets, useDock } from "./components/Dock";
 import { HomePage } from "./components/HomePage";
 import { Palette } from "./components/Palette";
 import { Reader } from "./components/Reader";
@@ -15,7 +16,6 @@ import { useSwipes } from "./gestures";
 import { useNotes } from "./notes";
 import { sectionOf } from "./sections";
 import { useReader } from "./store";
-import { TOOLS, useStudy } from "./study";
 import { keepInSync } from "./sync";
 import { lookForUpdates } from "./updates";
 import { registerBuiltins } from "./workspace/builtins";
@@ -28,9 +28,10 @@ export function App() {
   const start = useReader((state) => state.start);
   const sidebarOpen = useReader((state) => state.sidebarOpen);
   const sidebarView = useReader((state) => state.sidebarView);
-  // On a phone the notes' state opens the drawer of study tools, at the tool used last.
+  // On a phone the notes' state shows the study tools, at the tool used last.
   const notesOpen = useNotes((state) => state.panelOpen);
-  const tool = useStudy((state) => state.tool);
+  // While the reader reads on down the text, the dock folds and the bar steps aside.
+  const folded = useDock((state) => state.folded);
   const page = useReader((state) => state.page);
   // A book's page wears the book's colour; home wears the colour of the place to go back to.
   const book = useReader((state) =>
@@ -46,7 +47,7 @@ export function App() {
     void lookForUpdates();
   }, []);
 
-  // On a phone the books and the study tools are drawers over the page: one at a time.
+  // On a phone the books and the study tools are screens of their own: one at a time.
   const compact = useCompact();
   useEffect(() => {
     if (compact && notesOpen) useReader.setState({ sidebarOpen: false });
@@ -56,7 +57,7 @@ export function App() {
       useNotes.getState().setPanelOpen(false);
     }
   }, [compact, sidebarOpen]);
-  // There a finger pulls the drawers out from the edges and turns the chapter across the text.
+  // There a finger turns the chapter across the text.
   const shell = useRef<HTMLDivElement>(null);
   useSwipes(shell, compact);
 
@@ -96,6 +97,9 @@ export function App() {
       data-view={sidebarView}
       // On a computer the notes are a pane of the workspace; on a phone, the study drawer.
       data-notes={compact ? (notesOpen ? "open" : "closed") : undefined}
+      data-folded={
+        compact && folded && page.kind === "text" && !sidebarOpen && !notesOpen ? "" : undefined
+      }
       data-workspace={compact ? undefined : ""}
     >
       {library.status === "ready" && !compact ? (
@@ -120,18 +124,9 @@ export function App() {
           ) : (
             <Reader info={library.info} books={library.books} />
           )}
-          {compact && (sidebarOpen || notesOpen) ? (
-            <button
-              type="button"
-              className="drawer-scrim"
-              aria-label={sidebarOpen ? "Close the book list" : `Close ${TOOLS[tool].the}`}
-              onClick={() => {
-                if (sidebarOpen) useReader.getState().toggleSidebar();
-                else useNotes.getState().setPanelOpen(false);
-              }}
-            />
-          ) : null}
           <StudyDrawer books={library.books} />
+          <Dock books={library.books} />
+          <DockSheets books={library.books} />
           <Palette books={library.books} />
           <SyncDialog />
           <AboutDialog />

@@ -175,9 +175,9 @@ references in it as links to their verses. The scroll button in the window's bar
 the text, and closes it again.
 
 The notes, commentary, people and places and map each have a button in the window's bar, beside
-one another; a button is lit while its pane is open. On a phone they share the drawer that slides
-in from the right edge, one tab each, and the button in the page's bar opens it at the one you
-used last.
+one another; a button is lit while its pane is open. On a phone they share Study, one of the four
+places in the dock at the foot of the screen (Home, the chapter being read, Books and Study), one
+tab each, and it opens at the one you used last.
 
 ### About this chapter
 

@@ -1,19 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  chapterTurn,
-  direction,
-  EDGE,
-  endsOpen,
-  FLICK,
-  HOLD,
-  openness,
-  type Start,
-  speedOf,
-  swipeFor,
-  textOffset,
-} from "./gestures";
-
-const nothingOpen: Start = { x: 200, width: 390, books: false, notes: false, text: true };
+import { chapterTurn, direction, FLICK, HOLD, speedOf, textOffset } from "./gestures";
 
 describe("direction", () => {
   it("waits for the first few pixels", () => {
@@ -36,62 +22,6 @@ describe("direction", () => {
   it("takes a press that sat still as a long-press to select, even once it moves", () => {
     expect(direction(1, 1, HOLD)).toBe("hold");
     expect(direction(40, 0, HOLD + 200)).toBe("hold");
-  });
-});
-
-describe("swipeFor", () => {
-  it("pulls the book list out from the left edge, rightwards only", () => {
-    expect(swipeFor({ ...nothingOpen, x: 4 }, 20)).toBe("open-books");
-    expect(swipeFor({ ...nothingOpen, x: EDGE }, 20)).toBe("open-books");
-    expect(swipeFor({ ...nothingOpen, x: 4, text: false }, -20)).toBeNull();
-  });
-
-  it("pulls the notes out from the right edge, leftwards only", () => {
-    expect(swipeFor({ ...nothingOpen, x: 386 }, -20)).toBe("open-notes");
-    expect(swipeFor({ ...nothingOpen, x: 386, text: false }, 20)).toBeNull();
-  });
-
-  it("closes an open drawer the way it came, from anywhere", () => {
-    expect(swipeFor({ ...nothingOpen, books: true }, -20)).toBe("close-books");
-    expect(swipeFor({ ...nothingOpen, books: true }, 20)).toBeNull();
-    expect(swipeFor({ ...nothingOpen, notes: true }, 20)).toBe("close-notes");
-    expect(swipeFor({ ...nothingOpen, notes: true }, -20)).toBeNull();
-    // An open drawer is in front of the text: no chapter turns behind it.
-    expect(swipeFor({ ...nothingOpen, books: true, x: 4 }, 20)).toBeNull();
-  });
-
-  it("turns the chapter across the text, and only on the text", () => {
-    expect(swipeFor(nothingOpen, -20)).toBe("chapter");
-    expect(swipeFor(nothingOpen, 20)).toBe("chapter");
-    expect(swipeFor({ ...nothingOpen, text: false }, -20)).toBeNull();
-  });
-});
-
-describe("openness", () => {
-  it("follows the finger out and back", () => {
-    expect(openness("open-books", 0, 300)).toBe(0);
-    expect(openness("open-books", 150, 300)).toBe(0.5);
-    expect(openness("close-books", -75, 300)).toBe(0.75);
-    expect(openness("open-notes", -100, 400)).toBe(0.25);
-    expect(openness("close-notes", 300, 400)).toBe(0.25);
-  });
-
-  it("stays between closed and open", () => {
-    expect(openness("open-books", 900, 300)).toBe(1);
-    expect(openness("open-books", -40, 300)).toBe(0);
-    expect(openness("close-notes", -50, 400)).toBe(1);
-  });
-});
-
-describe("endsOpen", () => {
-  it("goes to the nearer end on a slow release", () => {
-    expect(endsOpen(0.6, 0)).toBe(true);
-    expect(endsOpen(0.4, 0.1)).toBe(false);
-  });
-
-  it("goes the way a flick was going, however far it got", () => {
-    expect(endsOpen(0.15, FLICK)).toBe(true);
-    expect(endsOpen(0.9, -FLICK * 2)).toBe(false);
   });
 });
 

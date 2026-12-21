@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { useAppearance } from "./appearance";
+import { useDock } from "./components/Dock";
 import { notesInitialState, useNotes } from "./notes";
 import { addDays, forgetPlans } from "./plans";
 import { localDate } from "./progress";
@@ -374,6 +375,7 @@ describe("App", () => {
     useStudy.setState(studyInitialState);
     useSync.setState(syncInitialState);
     useUpdates.setState(updatesInitialState);
+    useDock.setState({ sheet: null, folded: false, progress: 0 });
     forgetPlans();
     notebook = {
       notes: [],
@@ -908,7 +910,7 @@ describe("App", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "John 2" })).toBeInTheDocument();
   });
 
-  it("on a phone, keeps the books in a drawer that gets out of the way", async () => {
+  it("on a phone, goes between home, the text, the books and Study by the dock", async () => {
     const matchMedia = vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({
       matches: query === "(max-width: 720px)",
       media: query,
@@ -925,19 +927,31 @@ describe("App", () => {
       const { container } = render(<App />);
       await screen.findByText("In");
       const shell = container.querySelector(".shell");
-      // Opening the text put the drawer away.
+      const dock = within(screen.getByRole("navigation", { name: "Places" }));
       expect(shell).toHaveAttribute("data-sidebar", "closed");
+      expect(
+        dock.getByRole("button", { name: "Choose a chapter. Now reading John 1" }),
+      ).toHaveAttribute("aria-current", "page");
 
-      await user.click(screen.getByRole("button", { name: "Show the book list" }));
+      await user.click(dock.getByRole("button", { name: "Books" }));
       expect(shell).toHaveAttribute("data-sidebar", "open");
-      await user.click(screen.getByRole("button", { name: "Close the book list" }));
-      expect(shell).toHaveAttribute("data-sidebar", "closed");
-
-      await user.click(screen.getByRole("button", { name: "Show the book list" }));
-      const sidebar = within(screen.getByRole("navigation", { name: "Books" }));
-      await user.click(sidebar.getByRole("button", { name: "John 2" }));
+      expect(dock.getByRole("button", { name: "Books" })).toHaveAttribute("aria-current", "page");
+      const books = within(screen.getByRole("navigation", { name: "Books" }));
+      await user.click(books.getByRole("button", { name: "John 2" }));
       expect(await screen.findByRole("heading", { level: 1, name: "John 2" })).toBeInTheDocument();
       expect(shell).toHaveAttribute("data-sidebar", "closed");
+
+      await user.click(dock.getByRole("button", { name: "Home" }));
+      expect(await screen.findByRole("heading", { level: 1, name: "Home" })).toBeInTheDocument();
+      await user.click(dock.getByRole("button", { name: "Read John 2" }));
+      expect(await screen.findByRole("heading", { level: 1, name: "John 2" })).toBeInTheDocument();
+
+      // The place in the dock opens the chapters of the book.
+      await user.click(dock.getByRole("button", { name: "Choose a chapter. Now reading John 2" }));
+      const sheet = within(screen.getByRole("dialog", { name: "Choose a chapter" }));
+      await user.click(sheet.getByRole("button", { name: "John 1" }));
+      expect(await screen.findByRole("heading", { level: 1, name: "John 1" })).toBeInTheDocument();
+      expect(screen.queryByRole("dialog", { name: "Choose a chapter" })).not.toBeInTheDocument();
     } finally {
       matchMedia.mockRestore();
     }
@@ -1006,53 +1020,6 @@ describe("App", () => {
       fireEvent.pointerUp(document, point(4));
     }
 
-    it("pulls the book list out from the left edge and pushes it back", async () => {
-      serveModule();
-      const { container } = render(<App />);
-      const text = await screen.findByText("In");
-      const shell = container.querySelector(".shell");
-      expect(shell).toHaveAttribute("data-sidebar", "closed");
-
-      // Not from the middle of the text, and not with a mouse.
-      swipe(text, [4, 300], [700, 300], "mouse");
-      expect(shell).toHaveAttribute("data-sidebar", "closed");
-
-      swipe(text, [4, 300], [700, 310]);
-      expect(shell).toHaveAttribute("data-sidebar", "open");
-
-      swipe(screen.getByRole("button", { name: "Close the book list" }), [600, 300], [40, 300]);
-      expect(shell).toHaveAttribute("data-sidebar", "closed");
-    });
-
-    it("pulls the notes out from the right edge and pushes them back", async () => {
-      serveModule();
-      const { container } = render(<App />);
-      const text = await screen.findByText("In");
-      const shell = container.querySelector(".shell");
-
-      swipe(text, [window.innerWidth - 4, 300], [100, 300]);
-      expect(shell).toHaveAttribute("data-notes", "open");
-
-      swipe(screen.getByRole("complementary", { name: "Study tools" }), [100, 300], [900, 300]);
-      expect(shell).toHaveAttribute("data-notes", "closed");
-    });
-
-    it("leaves a finger on the map to drag the map, not the drawer", async () => {
-      serveModule();
-      useStudy.setState({ tool: "map" });
-      const { container } = render(<App />);
-      await screen.findByText("In");
-      act(() => useNotes.getState().setPanelOpen(true));
-      const shell = container.querySelector(".shell");
-      const map = await screen.findByRole("group", { name: "Map of the Bible lands" });
-
-      swipe(map, [100, 300], [900, 300]);
-      expect(shell).toHaveAttribute("data-notes", "open");
-
-      swipe(screen.getByRole("tab", { name: "Map" }), [100, 30], [900, 30]);
-      expect(shell).toHaveAttribute("data-notes", "closed");
-    });
-
     it("turns the chapter across the text, but leaves scrolling alone", async () => {
       serveModule();
       render(<App />);
@@ -1073,20 +1040,21 @@ describe("App", () => {
 
     it("does not swipe while text is selected", async () => {
       serveModule();
-      const { container } = render(<App />);
+      render(<App />);
       const text = await screen.findByText("In");
       const selection = window.getSelection();
       selection?.selectAllChildren(text);
       try {
-        swipe(text, [4, 300], [700, 300]);
-        expect(container.querySelector(".shell")).toHaveAttribute("data-sidebar", "closed");
+        swipe(text, [600, 300], [200, 300]);
+        expect(screen.getByRole("heading", { level: 1, name: "John 1" })).toBeInTheDocument();
+        expect(mockedInvoke).not.toHaveBeenCalledWith("get_chapter", { book: "JHN", chapter: 2 });
       } finally {
         selection?.removeAllRanges();
       }
     });
   });
 
-  describe("the study drawer on a phone", () => {
+  describe("Study on a phone", () => {
     let matchMedia: { mockRestore: () => void };
     beforeEach(() => {
       matchMedia = vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({
@@ -1110,9 +1078,10 @@ describe("App", () => {
       await screen.findByText("In");
       const shell = container.querySelector(".shell");
 
-      await user.click(screen.getByRole("button", { name: "Show notes" }));
+      const dock = within(screen.getByRole("navigation", { name: "Places" }));
+      await user.click(dock.getByRole("button", { name: "Study" }));
       expect(shell).toHaveAttribute("data-notes", "open");
-      const drawer = within(screen.getByRole("complementary", { name: "Study tools" }));
+      const drawer = within(screen.getByRole("complementary", { name: "Study" }));
       expect(drawer.getByRole("tab", { name: "Notes" })).toHaveAttribute("aria-selected", "true");
       expect(drawer.getByRole("region", { name: "Notes" })).toBeInTheDocument();
 
@@ -1131,23 +1100,26 @@ describe("App", () => {
       );
       await user.keyboard("{ArrowRight}");
 
-      await user.click(drawer.getByRole("button", { name: "Close the map" }));
+      // The place in the dock goes back to the text; Study opens again at the map.
+      await user.click(dock.getByRole("button", { name: "Read John 1" }));
       expect(shell).toHaveAttribute("data-notes", "closed");
-
-      // The page's one button opens the drawer again at the map, and says so.
-      await user.click(screen.getByRole("button", { name: "Show the map" }));
+      await user.click(dock.getByRole("button", { name: "Study" }));
       expect(shell).toHaveAttribute("data-notes", "open");
       expect(drawer.getByRole("tab", { name: "Map" })).toHaveAttribute("aria-selected", "true");
     });
 
-    it("sets up sync from the foot of the book list", async () => {
+    it("sets up sync from the settings on home", async () => {
       serveModule();
       const user = userEvent.setup();
       render(<App />);
       await screen.findByText("In");
 
-      await user.click(screen.getByRole("button", { name: "Show the book list" }));
-      await user.click(await screen.findByRole("button", { name: "Set up sync" }));
+      const dock = within(screen.getByRole("navigation", { name: "Places" }));
+      await user.click(dock.getByRole("button", { name: "Home" }));
+      await user.click(await screen.findByRole("button", { name: "Settings" }));
+      const settings = within(screen.getByRole("dialog", { name: "Settings" }));
+      await user.click(settings.getByRole("button", { name: /^Sync/ }));
+      expect(screen.queryByRole("dialog", { name: "Settings" })).not.toBeInTheDocument();
       expect(screen.getByRole("dialog", { name: "Sync your notes" })).toBeInTheDocument();
     });
 
@@ -1166,7 +1138,7 @@ describe("App", () => {
         }),
       );
       expect(container.querySelector(".shell")).toHaveAttribute("data-notes", "open");
-      const drawer = within(screen.getByRole("complementary", { name: "Study tools" }));
+      const drawer = within(screen.getByRole("complementary", { name: "Study" }));
       expect(drawer.getByRole("tab", { name: "Notes" })).toHaveAttribute("aria-selected", "true");
       expect(drawer.getByRole("textbox", { name: "Note" })).toHaveFocus();
     });

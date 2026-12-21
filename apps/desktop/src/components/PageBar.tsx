@@ -1,8 +1,10 @@
-import { PanelLeft } from "lucide-react";
+import { ChevronLeft, PanelLeft, Settings2 } from "lucide-react";
 import type { ReactNode } from "react";
+import { useCompact } from "../compact";
 import { useReader } from "../store";
 import type { ModuleInfo } from "../types";
 import { AppearanceMenu } from "./AppearanceMenu";
+import { goToPlace, useDock } from "./Dock";
 import { StudyButton } from "./StudyTools";
 import { TranslationMenu } from "./TranslationMenu";
 
@@ -12,9 +14,36 @@ const NO_MODULES: readonly ModuleInfo[] = [];
 export function PageBar({ info, children }: { info: ModuleInfo; children: ReactNode }) {
   const sidebarOpen = useReader((state) => state.sidebarOpen);
   const toggleSidebar = useReader((state) => state.toggleSidebar);
+  const book = useReader((state) => state.page.kind === "book");
   const modules = useReader((state) =>
     state.library.status === "ready" ? state.library.modules : NO_MODULES,
   );
+  const compact = useCompact();
+
+  // On a phone the dock goes between places: a book's page has the way back to the books, and
+  // home the settings.
+  if (compact) {
+    return (
+      <header className="topbar">
+        {book ? (
+          <button type="button" className="topbar-back" onClick={() => goToPlace("books")}>
+            <ChevronLeft size={20} strokeWidth={1.75} aria-hidden="true" />
+            Books
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="icon-button ml-auto"
+            aria-label="Settings"
+            onClick={() => useDock.getState().setSheet("settings")}
+          >
+            <Settings2 size={18} strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        )}
+      </header>
+    );
+  }
+
   return (
     <header className="topbar" data-tauri-drag-region>
       <button

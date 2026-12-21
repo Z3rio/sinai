@@ -1,10 +1,9 @@
-import { Check, ChevronRight, Cloud, CloudOff, House, Search } from "lucide-react";
+import { Check, ChevronRight, House, Search } from "lucide-react";
 import { type CSSProperties, useEffect, useMemo, useRef } from "react";
 import { useCompact } from "../compact";
 import { useNotes } from "../notes";
 import { SECTIONS, type Section, sectionOf } from "../sections";
 import { useReader } from "../store";
-import { useSync } from "../sync";
 import type { Book } from "../types";
 import { useAbout } from "./AboutDialog";
 import { SearchPanel } from "./SearchPanel";
@@ -36,6 +35,8 @@ export function Sidebar({ books }: { books: readonly Book[] }) {
   return (
     <aside className="sidebar" inert={!open}>
       <div className="sidebar-head" data-tauri-drag-region>
+        {/* On a phone the books are a screen of their own, with a title. */}
+        {compact ? <h2 className="sidebar-title">Books</h2> : null}
         <button
           type="button"
           onClick={() => setPaletteOpen(true)}
@@ -47,7 +48,7 @@ export function Sidebar({ books }: { books: readonly Book[] }) {
         </button>
       </div>
       <nav aria-label="Books" className="book-list min-h-0 flex-1 overflow-y-auto px-2 pb-6">
-        <HomeRow />
+        {compact ? null : <HomeRow />}
         {SECTIONS.map((section) => (
           <SectionGroup
             key={section.id}
@@ -56,37 +57,21 @@ export function Sidebar({ books }: { books: readonly Book[] }) {
           />
         ))}
       </nav>
-      <div className="sidebar-foot">
-        <button
-          type="button"
-          aria-label="About Sinai"
-          title="About Sinai"
-          onClick={() => useAbout.getState().setOpen(true)}
-        >
-          <SinaiMark width={24} className="-translate-y-0.5" />
-          Sinai
-        </button>
-        {compact ? <SyncFoot /> : null}
-      </div>
+      {/* A phone has sync and About Sinai in its settings, from home. */}
+      {compact ? null : (
+        <div className="sidebar-foot">
+          <button
+            type="button"
+            aria-label="About Sinai"
+            title="About Sinai"
+            onClick={() => useAbout.getState().setOpen(true)}
+          >
+            <SinaiMark width={24} className="-translate-y-0.5" />
+            Sinai
+          </button>
+        </div>
+      )}
     </aside>
-  );
-}
-
-/** On a phone, the way into sync; a computer has the cloud in the window bar. */
-function SyncFoot() {
-  const on = useSync((state) => state.status?.server != null);
-  const problem = useSync((state) => state.problem);
-  const Icon = on && problem === null ? Cloud : CloudOff;
-  return (
-    <button
-      type="button"
-      className="ml-auto"
-      title={problem ?? undefined}
-      onClick={() => useSync.getState().setDialogOpen(true)}
-    >
-      <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
-      {on ? "Sync" : "Set up sync"}
-    </button>
   );
 }
 

@@ -1,14 +1,11 @@
 import { type RefObject, useEffect } from "react";
 import { neighbours } from "./navigation";
-import { useNotes } from "./notes";
 import { useReader } from "./store";
 
 /*
- * Swipes on a phone. From the left edge the book list comes out, from the right edge the study
- * drawer (notes, commentary, people and places, map); an open drawer goes back the way it came,
- * except over the map, which a finger drags; across the text the reader turns the chapter. Only
- * a finger does this, and only in the compact layout. Up and down stay the browser's own
- * scrolling: a press that starts that way is left alone from its first few pixels.
+ * Swipes on a phone: across the text the reader turns the chapter. Only a finger does this, and
+ * only in the compact layout. Up and down stay the browser's own scrolling: a press that starts
+ * that way is left alone from its first few pixels.
  *
  * The decisions are plain functions below, tested on their own. `useSwipes` wires them to the
  * page.
@@ -16,11 +13,9 @@ import { useReader } from "./store";
 
 /** How far a finger travels before its direction is decided, in pixels. */
 export const SLOP = 10;
-/** How close to the screen's edge a swipe must start to pull a drawer out. */
-export const EDGE = 28;
 /** A press that sits still this long (ms) is a long-press to select text, never a swipe. */
 export const HOLD = 350;
-/** A release at least this fast (px per ms) goes the way it was going, whatever the distance. */
+/** A release at least this fast (px per ms) turns the page, whatever the distance. */
 export const FLICK = 0.4;
 /** How sideways a movement must be, as a share of how far it went up or down. */
 const SIDEWAYS = 1.2;
@@ -39,59 +34,6 @@ export function direction(dx: number, dy: number, elapsed: number): Direction {
   if (elapsed >= HOLD) return "hold";
   if (Math.hypot(dx, dy) < SLOP) return "undecided";
   return Math.abs(dx) > Math.abs(dy) * SIDEWAYS ? "sideways" : "vertical";
-}
-
-export type Swipe = "open-books" | "close-books" | "open-notes" | "close-notes" | "chapter";
-export type DrawerSwipe = Exclude<Swipe, "chapter">;
-
-/** Where a press came down, and what was showing. */
-export interface Start {
-  /** The finger's distance from the left of the window. */
-  x: number;
-  /** The width of the window. */
-  width: number;
-  books: boolean;
-  notes: boolean;
-  /** The press came down on the text of a chapter. */
-  text: boolean;
-}
-
-/** Which swipe a sideways press is, once it has gone `dx` pixels; null for none. */
-export function swipeFor(start: Start, dx: number): Swipe | null {
-  if (start.books) return dx < 0 ? "close-books" : null;
-  if (start.notes) return dx > 0 ? "close-notes" : null;
-  if (dx > 0 && start.x <= EDGE) return "open-books";
-  if (dx < 0 && start.x >= start.width - EDGE) return "open-notes";
-  return start.text ? "chapter" : null;
-}
-
-const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
-
-/**
- * How far open a drawer `width` pixels wide is, from 0 (closed) to 1 (open), with the finger
- * `dx` pixels from where it came down.
- */
-export function openness(swipe: DrawerSwipe, dx: number, width: number): number {
-  if (width <= 0) return swipe.startsWith("open") ? 0 : 1;
-  const along =
-    swipe === "open-books"
-      ? dx
-      : swipe === "close-books"
-        ? width + dx
-        : swipe === "open-notes"
-          ? -dx
-          : width - dx;
-  return clamp(along / width, 0, 1);
-}
-
-/**
- * Whether a released drawer ends open, from how far open it is and how fast the finger was
- * moving (px per ms, positive towards open). A flick goes the way it was going; a slow release
- * goes to the nearer end.
- */
-export function endsOpen(openness: number, speed: number): boolean {
-  if (Math.abs(speed) >= FLICK) return speed > 0;
-  return openness >= 0.5;
 }
 
 /**
@@ -150,12 +92,12 @@ interface Press {
   x: number;
   y: number;
   t: number;
-  start: Start;
   samples: Sample[];
-  swipe: Swipe | null;
-  /** What moves with the finger. */
+  /** Whether the press has become a swipe across the text. */
+  swiping: boolean;
+  /** What moves with the finger: the page. */
   moving: HTMLElement | null;
-  /** The drawer's width, or the window's for the text. */
+  /** The window's width. */
   width: number;
   /** Whether there is a chapter that way, for a swipe across the text. */
   canGo: { next: boolean; previous: boolean };
@@ -178,97 +120,49 @@ export function watchSwipes(root: HTMLElement): () => void {
     window.removeEventListener("pointercancel", onCancel);
   };
 
-  const scrim = () => root.querySelector<HTMLElement>(".drawer-scrim");
-
-  function begin(current: Press, swipe: Swipe) {
-    current.swipe = swipe;
-    const moving =
-      swipe === "chapter"
-        ? root.querySelector<HTMLElement>(".pane .page")
-        : root.querySelector<HTMLElement>(swipe.endsWith("books") ? ".sidebar" : ".notes-panel");
+  function begin(current: Press) {
+    current.swiping = true;
+    const moving = root.querySelector<HTMLElement>(".pane .page");
     current.moving = moving;
     if (moving === null) return;
-    if (swipe !== "chapter") current.width = moving.offsetWidth || window.innerWidth;
     moving.style.transition = "none";
-    moving.style.visibility = "visible";
     moving.style.willChange = "transform";
-    const cover = scrim();
-    if (cover !== null && swipe.startsWith("close")) {
-      cover.style.animation = "none";
-      cover.style.transition = "none";
-    }
   }
 
   function follow(current: Press, dx: number) {
-    const { swipe, moving } = current;
-    if (swipe === null || moving === null) return;
-    if (swipe === "chapter") {
-      const canGo = dx < 0 ? current.canGo.next : current.canGo.previous;
-      moving.style.transform = `translateX(${textOffset(dx, canGo)}px)`;
-      return;
-    }
-    const open = openness(swipe, dx, current.width);
-    const hidden = (1 - open) * current.width;
-    moving.style.transform = `translateX(${swipe.endsWith("books") ? -hidden : hidden}px)`;
-    const cover = scrim();
-    if (cover !== null && swipe.startsWith("close")) cover.style.opacity = String(open);
-  }
-
-  /** Lets go of what moved; CSS takes it from where it is to where the state puts it. */
-  function release(moving: HTMLElement) {
-    moving.style.transform = "";
-    moving.style.transition = "";
-    moving.style.visibility = "";
-    moving.style.willChange = "";
+    const { moving } = current;
+    if (!current.swiping || moving === null) return;
+    const canGo = dx < 0 ? current.canGo.next : current.canGo.previous;
+    moving.style.transform = `translateX(${textOffset(dx, canGo)}px)`;
   }
 
   function finish(current: Press, dx: number, cancelled: boolean) {
-    const { swipe, moving } = current;
-    if (swipe === null || moving === null) return;
+    const { moving } = current;
+    if (!current.swiping || moving === null) return;
     const speed = speedOf(current.samples);
-
-    if (swipe === "chapter") {
-      const turn = cancelled ? null : chapterTurn(dx, speed, current.width);
-      const reader = useReader.getState();
-      const { library, reading } = reader;
-      const way =
-        turn === null || library.status !== "ready"
-          ? null
-          : neighbours(library.books, reading.location)[turn];
-      if (way != null) {
-        // The new chapter brings its own arrival; the old text just steps back into place.
-        moving.style.transition = "none";
-        moving.style.transform = "";
-        moving.style.willChange = "";
-        // Settle the jump back before any transition of its own can apply to it.
-        void getComputedStyle(moving).transform;
-        moving.style.transition = "";
-        void reader.goTo(way);
-      } else {
-        moving.style.transition = reducedMotion() ? "none" : "transform 260ms var(--ease-out)";
-        moving.style.transform = "";
-        moving.style.willChange = "";
-        window.setTimeout(() => {
-          if (press?.moving !== moving) moving.style.transition = "";
-        }, 300);
-      }
-      return;
-    }
-
-    const towardsOpen = swipe.endsWith("books") ? speed : -speed;
-    const open = cancelled
-      ? swipe.startsWith("close")
-      : endsOpen(openness(swipe, dx, current.width), towardsOpen);
-    const cover = scrim();
-    if (cover !== null) {
-      cover.style.transition = "opacity var(--slide) var(--ease-out)";
-      cover.style.opacity = open ? "1" : "0";
-    }
-    release(moving);
-    if (swipe.endsWith("books")) {
-      if (useReader.getState().sidebarOpen !== open) useReader.setState({ sidebarOpen: open });
-    } else if (useNotes.getState().panelOpen !== open) {
-      useNotes.getState().setPanelOpen(open);
+    const turn = cancelled ? null : chapterTurn(dx, speed, current.width);
+    const reader = useReader.getState();
+    const { library, reading } = reader;
+    const way =
+      turn === null || library.status !== "ready"
+        ? null
+        : neighbours(library.books, reading.location)[turn];
+    if (way != null) {
+      // The new chapter brings its own arrival; the old text just steps back into place.
+      moving.style.transition = "none";
+      moving.style.transform = "";
+      moving.style.willChange = "";
+      // Settle the jump back before any transition of its own can apply to it.
+      void getComputedStyle(moving).transform;
+      moving.style.transition = "";
+      void reader.goTo(way);
+    } else {
+      moving.style.transition = reducedMotion() ? "none" : "transform 260ms var(--ease-out)";
+      moving.style.transform = "";
+      moving.style.willChange = "";
+      window.setTimeout(() => {
+        if (press?.moving !== moving) moving.style.transition = "";
+      }, 300);
     }
   }
 
@@ -276,7 +170,7 @@ export function watchSwipes(root: HTMLElement): () => void {
     const current = press;
     press = null;
     unlisten();
-    if (current === null || current.swipe === null) return;
+    if (current === null || !current.swiping) return;
     const dx = event === null ? 0 : event.clientX - current.x;
     finish(current, dx, cancelled);
     quietUntil = performance.now() + 450;
@@ -290,7 +184,9 @@ export function watchSwipes(root: HTMLElement): () => void {
     if (!(target instanceof Element) || target.closest(UNSWIPEABLE) !== null) return;
     if (selecting()) return;
     const reader = useReader.getState();
-    if (reader.paletteOpen) return;
+    if (reader.paletteOpen || reader.page.kind !== "text" || target.closest(".scroller") === null) {
+      return;
+    }
     const { previous, next } =
       reader.library.status === "ready"
         ? neighbours(reader.library.books, reader.reading.location)
@@ -300,15 +196,8 @@ export function watchSwipes(root: HTMLElement): () => void {
       x: event.clientX,
       y: event.clientY,
       t: performance.now(),
-      start: {
-        x: event.clientX,
-        width: window.innerWidth,
-        books: reader.sidebarOpen,
-        notes: useNotes.getState().panelOpen,
-        text: reader.page.kind === "text" && target.closest(".scroller") !== null,
-      },
       samples: [{ t: performance.now(), x: event.clientX }],
-      swipe: null,
+      swiping: false,
       moving: null,
       width: window.innerWidth,
       canGo: { next: next !== null, previous: previous !== null },
@@ -325,17 +214,16 @@ export function watchSwipes(root: HTMLElement): () => void {
     current.samples.push({ t: now, x: event.clientX });
     if (current.samples.length > 12) current.samples.shift();
 
-    if (current.swipe === null) {
+    if (!current.swiping) {
       const way = direction(dx, dy, now - current.t);
       if (way === "undecided") return;
-      const swipe = way === "sideways" && !selecting() ? swipeFor(current.start, dx) : null;
-      if (swipe === null) {
-        // Scrolling, selecting, or a sideways move with nothing to pull: the browser's own.
+      if (way !== "sideways" || selecting()) {
+        // Scrolling or selecting: the browser's own.
         press = null;
         unlisten();
         return;
       }
-      begin(current, swipe);
+      begin(current);
     }
     follow(current, dx);
   }
@@ -364,7 +252,7 @@ export function watchSwipes(root: HTMLElement): () => void {
   };
 }
 
-/** Swipes on `root` while `enabled`: in the compact layout, where the drawers are drawers. */
+/** Swipes on `root` while `enabled`: in the compact layout. */
 export function useSwipes(root: RefObject<HTMLElement | null>, enabled: boolean) {
   useEffect(() => {
     const element = root.current;

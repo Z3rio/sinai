@@ -1,6 +1,7 @@
 import { SlidersHorizontal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { type Look, type TextLayout, type Theme, useAppearance, type Width } from "../appearance";
+import { useCompact } from "../compact";
 import { isText, useWorkspace } from "../workspace/store";
 import { nameOf, widthOf } from "../workspace/width";
 
@@ -30,23 +31,6 @@ export const WIDTHS: { value: Width; label: string }[] = [
 export function AppearanceMenu() {
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
-  const appearance = useAppearance();
-  const { theme, look, set } = appearance;
-  // The text's layout and width are the leading pane's; they also become the defaults.
-  const lead = useWorkspace((state) => {
-    const tab = state.tabs[state.lead];
-    return isText(tab) ? tab : null;
-  });
-  const layout = lead?.layout ?? appearance.layout;
-  const width = lead === null ? appearance.width : nameOf(lead.width);
-  const setText = (change: { layout?: TextLayout; width?: Width }) => {
-    set(change);
-    const { lead: id } = useWorkspace.getState();
-    useWorkspace.getState().setText(id, {
-      ...(change.layout === undefined ? {} : { layout: change.layout }),
-      ...(change.width === undefined ? {} : { width: widthOf(change.width) }),
-    });
-  };
 
   useEffect(() => {
     if (!open) return;
@@ -77,33 +61,68 @@ export function AppearanceMenu() {
       </button>
       {open ? (
         <div className="pop absolute top-9 right-0 flex w-[272px] origin-top-right flex-col gap-3 rounded-xl border border-line-strong bg-raised p-3 shadow-[var(--shadow-pop)]">
-          <Choice
-            label="Text"
-            options={LAYOUTS}
-            value={layout}
-            onChange={(value) => setText({ layout: value })}
-          />
-          <Choice
-            label="Text width"
-            options={WIDTHS}
-            value={width}
-            onChange={(value) => setText({ width: value })}
-          />
-          <Choice
-            label="Theme"
-            options={THEMES}
-            value={theme}
-            onChange={(value) => set({ theme: value })}
-          />
-          <Choice
-            label="Window"
-            options={LOOKS}
-            value={look}
-            onChange={(value) => set({ look: value })}
-          />
+          <AppearanceOptions />
         </div>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * The choices of how the text and the window look. A phone has no room to choose the text's
+ * width, and no window around the page, so it shows only the text and the theme.
+ */
+export function AppearanceOptions() {
+  const appearance = useAppearance();
+  const { theme, look, set } = appearance;
+  const compact = useCompact();
+  // The text's layout and width are the leading pane's; they also become the defaults.
+  const lead = useWorkspace((state) => {
+    const tab = state.tabs[state.lead];
+    return isText(tab) ? tab : null;
+  });
+  const layout = lead?.layout ?? appearance.layout;
+  const width = lead === null ? appearance.width : nameOf(lead.width);
+  const setText = (change: { layout?: TextLayout; width?: Width }) => {
+    set(change);
+    const { lead: id } = useWorkspace.getState();
+    useWorkspace.getState().setText(id, {
+      ...(change.layout === undefined ? {} : { layout: change.layout }),
+      ...(change.width === undefined ? {} : { width: widthOf(change.width) }),
+    });
+  };
+
+  return (
+    <>
+      <Choice
+        label="Text"
+        options={LAYOUTS}
+        value={layout}
+        onChange={(value) => setText({ layout: value })}
+      />
+      {compact ? null : (
+        <Choice
+          label="Text width"
+          options={WIDTHS}
+          value={width}
+          onChange={(value) => setText({ width: value })}
+        />
+      )}
+      <Choice
+        label="Theme"
+        options={THEMES}
+        value={theme}
+        onChange={(value) => set({ theme: value })}
+      />
+      {compact ? null : (
+        <Choice
+          label="Window"
+          options={LOOKS}
+          value={look}
+          onChange={(value) => set({ look: value })}
+        />
+      )}
+    </>
   );
 }
 

@@ -2,7 +2,7 @@
 
 On a computer, Sinai is a workspace of panes: the text, a second translation, notes, search,
 and later the study tools, side by side and arranged the way the reader likes. On a phone it
-stays one pane at a time, with the drawers and swipes (below 720px wide, `compact.ts`). This
+stays one pane at a time, with a dock of four places at the foot (below 720px wide, `compact.ts`). This
 page records what was decided on 2026-12-20, and how it was then built. Change it when the
 decisions change.
 
@@ -38,12 +38,11 @@ decisions change.
   the bar is narrower than 660px (the narrowest window with the book list open), commentary,
   people and places and map fold into one menu; the bar is a size container and the CSS chooses.
 - **On a phone** there is no room in the page's bar for four more buttons (at 375px the place
-  would be left about 30px), so the study tools share the drawer from the right edge, which the
-  notes had: four tabs at its top, and the bar's one button opens it at the tool used last, with
-  that tool's icon and name. The drawer is open while `useNotes`'s `panelOpen` is; the tool shown
-  is `useStudy`'s `tool` (`study.ts`, remembered). Starting or opening a note turns it to the notes;
-  a verse picked in the other tools goes there and closes the drawer. A finger on the map drags
-  the map, not the drawer (`gestures.ts`).
+  would be left about 30px), so the study tools share Study, one of the dock's four places
+  (`components/Dock.tsx`), with four tabs at its top, opening at the tool used last. Study shows
+  while `useNotes`'s `panelOpen` is; the tool shown is `useStudy`'s `tool` (`study.ts`,
+  remembered). Starting or opening a note turns it to the notes; a verse picked in the other
+  tools goes there and leaves Study.
 - **Each pane has a slim tab strip** with what belongs to it: its translation, its layout
   (verses or paragraphs), and its text width.
 
@@ -134,7 +133,7 @@ the same way, since every colour is already a token in `styles/app.css`.
 - **The notes pane is the notes being open**: opening the notes adds the pane, closing its tab
   closes them (`workspace/wiring.ts`). The other study tools are panes and nothing more; their
   buttons read the workspace (`paneState` in `study.ts`), and what each shows is in
-  `components/StudyTools.tsx`, the same in a pane and in the phone's drawer.
+  `components/StudyTools.tsx`, the same in a pane and in the phone's Study.
 - **The registry** (`workspace/registry.ts`) holds the kinds of pane, the commands (title, words
   to find it by, keys, when it can run) and the right-click entries. The app's own are in
   `workspace/builtins.tsx`: the text, notes and search panes; the palette, book list, search,

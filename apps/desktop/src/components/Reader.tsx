@@ -19,6 +19,7 @@ import {
 } from "react";
 import { useAppearance } from "../appearance";
 import { useChapterAbout } from "../chapterAbout";
+import { useCompact } from "../compact";
 import { excerptKey, useExcerpts } from "../excerpts";
 import { glide, topWithin, useKeyboardScroll } from "../motion";
 import { bookName, neighbours } from "../navigation";
@@ -35,6 +36,7 @@ import { measureOf } from "../workspace/width";
 import { AppearanceMenu } from "./AppearanceMenu";
 import { ChapterAbout } from "./ChapterAbout";
 import { ChapterText, type Markup } from "./ChapterText";
+import { useDock } from "./Dock";
 import { sectionColour } from "./HomePage";
 import { PaneRoot } from "./PaneRoot";
 import { firstVerseInView, ReadAloudBar, ReadAloudButton, useReadAloud } from "./ReadAloud";
@@ -70,6 +72,8 @@ export function Reader({
   );
   const scroller = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
+  // On a phone the dock folds as the reader reads on down, and says how far through they are.
+  const compact = useCompact();
   const { location } = reading;
   const name = bookName(books, location.book);
   const place = `${location.book} ${location.chapter}`;
@@ -229,7 +233,11 @@ export function Reader({
       <div
         ref={scroller}
         className="scroller"
-        onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 8)}
+        onScroll={(event) => {
+          const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
+          setScrolled(scrollTop > 8);
+          if (compact && lead) useDock.getState().scrolled(scrollTop, scrollHeight, clientHeight);
+        }}
       >
         <article
           ref={page}
@@ -407,6 +415,21 @@ function TopBar({
   const setPaletteOpen = useReader((state) => state.setPaletteOpen);
   const book = books.find((candidate) => candidate.code === location.book);
   const label = (target: Location) => `${bookName(books, target.book)} ${target.chapter}`;
+  const compact = useCompact();
+
+  // On a phone the place, the book list and the study tools are in the dock, and a swipe across
+  // the text turns the chapter: the bar keeps reading aloud, the translation and the look.
+  if (compact) {
+    return (
+      <header className="topbar">
+        <ReadAloudButton onStart={onReadAloud} />
+        <div className="ml-auto flex flex-none items-center gap-0.5">
+          <TranslationMenu info={info} modules={modules} />
+          <AppearanceMenu />
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header className="topbar" data-tauri-drag-region>

@@ -434,11 +434,42 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
 - **Chapter grid:** under the current book, seven columns of 28px cells, 2px radius, muted.
   Chapters read are on the soft accent in ink at 600; the chapter being read has a 1.5px accent
   ring inside.
-- **Top bar** (a phone's): sidebar toggle; a place button (section dot, section name, chevron,
-  book and chapter in ink) that opens the palette; then on the right the translation, previous,
-  next, read aloud, the study button and the appearance menu. At 375px that leaves the place about
-  80px, so the study tools share one button: it opens the study drawer at the tool used last and
-  wears that tool's icon and name ("Show the map").
+- **Top bar** (a narrow pane's on a computer): sidebar toggle; a place button (section dot,
+  section name, chevron, book and chapter in ink) that opens the palette; then on the right the
+  translation, previous, next, read aloud, the study button and the appearance menu. The study
+  tools share one button: it opens them at the tool used last and wears that tool's icon and
+  name ("Show the map").
+- **Dock** (a phone; `components/Dock.tsx`): a phone has no sidebar. An ink slab floats 14px
+  from the sides and the foot (above the home indicator): 60px tall, 8px radius, `--ink` with
+  its words and icons in `--pane`, so it is paper on ink in light and ink on paper in dark.
+  It goes between four places: Home, the place being read, Books and Study. Home, Books and
+  Study are 54px icon buttons at 55% paper; the place showing is full paper with a 5px square
+  in `--accent-mark` under it. Between them, the place being read fills the rest: a 7px square
+  in the book's colour, the book and chapter in Literata 17px and a chevron, on an 8% paper
+  wash (15% while it is the place showing). From elsewhere it goes back to the text; on the
+  text it opens the chapter sheet. Which place shows comes from the state already there:
+  Study while the study tools are open, Books while the book list is or a book's page shows.
+- **Folded dock:** reading on down the text (24px of travel), the dock folds to a 42px ink
+  pill centred at the foot: the square, the place in Literata 15px and "· 4 min left" (from
+  the words left at 220 a minute) in 12px at 60%, over a 2px line in `--accent-mark` as far
+  through the chapter as the reader is. The top bar slides up out of the way with it. Going
+  back up, the top of the chapter, the last 160px and a new chapter bring both back; a press on
+  the pill does too. They cross-fade in 220ms; under reduced motion they snap.
+- **The phone's top bars:** over the text, read aloud on the left and the translation and
+  appearance on the right; the place, the chapters and the study tools are the dock's. Over
+  home, Settings at the right. Over a book's page, "‹ Books" at the left, back to the books.
+- **Books and Study** (phone): screens of their own over the page, on the pane colour with the
+  grain, ending above the dock; they fade in and out in 160ms. Books has the title in Literata
+  34px, then Go to or search as a 44px field, then the index as on a computer without its Home
+  row and foot. Study is below.
+- **Sheets** (phone): a raised card rising from the foot over a 32% ink scrim, 14px top corners,
+  a 36px grabber; Escape, the scrim and a choice close it. The chapter sheet heads with the
+  part in caps, the book in Literata 30px and "2 of 21 read", then the chapter grid, then
+  "Either side" with the books before and after as index rows (a press shows their chapters)
+  and an "All books" row to the Books screen. Settings heads "Settings" with Done, then the
+  appearance options a phone uses (verse by verse or paragraphs, and the theme; the text width and window look
+  are a computer's), then Sync ("On" or "Set up") and About Sinai with the mark, as 50px rows on
+  hairlines.
 - **Translation menu:** the abbreviation in faint 12px medium with a small chevron; hover or open
   inks it on the hover tint. It opens a 248px raised list headed "Translation": each row is the
   full name in ink over the abbreviation and language in faint, 44px tall; the one being read
@@ -473,18 +504,18 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
 - **Notes panel:** 340px on the ground to the right of the page, the mirror of the sidebar; the
   inset page gives up its right margin, the edge page gains a right hairline. A 44px head holds
   a segmented This chapter / All notes control and New study note (a pane's tab, or the study
-  drawer's Close, puts them away). Cards are flat until
+  dock, puts them away). Cards are flat until
   hovered: the passage in the accent (11.5px semibold, tabular), the time it was last changed,
   and the text in Literata 14.5px. The card being written is raised on the pane with a
   `--line-strong` hairline, a growing text field, the save state, Delete (asks once more) and
   Done. A note opened from its marker flashes the soft accent.
-- **Study drawer** (phone): the notes' drawer from the right edge, full width, now holding all
-  four study tools. Its 52px head is a row of four even tabs, each its icon (17px) over its name
-  (11px medium), muted, the one shown in ink on a hover chip with its icon in the accent, then
-  Close. Under it the tool, as its pane is on a computer: the notes with their own This chapter /
-  All notes head, the commentary, the chapter's people and places, or the map filling the rest
-  on the pane colour. A verse picked in the commentary, a card or the map goes there and puts the
-  drawer away. Starting or opening a note turns the drawer to the notes. The tool shown is
+- **Study** (phone): the dock's fourth place, holding all four study tools. Its head is "Study
+  · Gospels & Acts" in caps over the chapter in Literata 34px, then the tools as words (14px
+  medium, faint) 22px apart on a `--line-strong` rule, the one shown in ink at 600 underlined
+  2px in `--accent-mark`. Under it the tool, as its pane is on a computer: the notes with their
+  own This chapter / All notes head, the commentary, the chapter's people and places, or the
+  map filling the rest. A verse picked in the commentary, a card or the map goes there and
+  leaves Study. Starting or opening a note turns Study to the notes. The tool shown is
   remembered (`bible.study-tool`).
 
 ### Home and book pages
@@ -650,8 +681,8 @@ send the text to a server are never used. The logic is in `apps/desktop/src/spee
   answers Ctrl+Shift+U (pause and go on while reading), and the right-click menu on a verse
   offers Read aloud from here.
 - **Where it starts:** at the verse picked, or the first verse on screen below the top bar.
-- **Controls:** a 44px raised pill centred 16px above the foot of the page (above the home
-  indicator on a phone), edged in `--line-strong` with the pop shadow, like the selection bar:
+- **Controls:** a 44px raised pill centred 16px above the foot of the page (above the dock on
+  a phone), edged in `--line-strong` with the pop shadow, like the selection bar:
   previous verse, a 32px round play or pause in solid accent with accent ink, next verse, the
   place being read in ink 500 tabular figures ("John 3:16"), a hairline, the speed ("1×") and
   close. The speed opens a 256px raised card above it: a segmented Speed (0.8×, 1×, 1.25×,
@@ -790,19 +821,17 @@ written beside it, the mark is hidden from screen readers; on its own it is an i
 
 It appears in three places, and nowhere else:
 
-- **The foot of the book list:** a 30px row (40px on a phone) under the books, 8px from the
-  bottom like the Inset page: the mark at 24px in `--muted`, seated on the text's baseline, then
-  "Sinai" in Inter 12.5px medium. Hover inks both on the hover tint. It opens About Sinai. The
-  books fade out under it as they do under the Go to field. The search panel, which takes the
-  sidebar's place, has no foot. On a phone the foot also holds sync at the right, the way the
-  window bar's cloud does on a computer: a 15px cloud (struck through until syncing, or when
-  the last sync failed) and "Set up sync" or "Sync", in the same muted 12.5px, opening the
-  sync dialog.
+- **The foot of the book list:** a 30px row under the books, 8px from the bottom like the
+  Inset page: the mark at 24px in `--muted`, seated on the text's baseline, then "Sinai" in
+  Inter 12.5px medium. Hover inks both on the hover tint. It opens About Sinai. The books fade
+  out under it as they do under the Go to field. The search panel, which takes the sidebar's
+  place, has no foot. A phone's Books screen has none either: there the mark is at 22px beside
+  About Sinai in Settings, and sync is the row above it.
 - **Starting up:** while the books load, the mark at 56px in `--muted` over "Loading…" (12.5px
   faint), centred in the page, after the same 250ms wait as the loading text always had. When no
   Bible opens, the mark at 40px stands above the message.
 - **About Sinai:** a 440px raised card over the scrim, like the sync dialog, opened from the foot
-  or the palette ("About Sinai"). The mark at 46px in ink beside "Sinai" (17px semibold) and the
+  (Settings on a phone) or the palette ("About Sinai"). The mark at 46px in ink beside "Sinai" (17px semibold) and the
   version in faint tabular figures, one paragraph on what the app is and its licence, then the
   credits as quiet lines under 12px medium headings: each translation with its licence and
   source (from the modules), the commentaries, the people and places data, the map, the
@@ -819,14 +848,10 @@ radius. The command key is written the platform's way (Ctrl or the Command symbo
 
 ### Swipes
 
-On a phone (the compact layout, a finger only) the drawers and the chapters move by swiping,
-as in a native app. The logic is `apps/desktop/src/gestures.ts`.
+On a phone (the compact layout, a finger only) the chapters turn by swiping, as in a native
+app; the places are the dock's, so the screen's edges are left to the system's own back
+gesture. The logic is `apps/desktop/src/gestures.ts`.
 
-- **From the left edge** (the outer 28px) to the right pulls the book list out; **from the right
-  edge** to the left pulls the study drawer out, at the tool used last. An open drawer goes back
-  the way it came, swiped on the drawer or on the scrim, except on the map, which the finger
-  drags and pinches instead (its tabs and head still swipe). The drawer follows the finger, and the scrim fades with it while
-  closing. Let go and it goes to the nearer end, or the way a flick was going.
 - **Across the text** of a chapter, to the left is the next chapter and to the right the
   previous one. The text slides a little with the finger (at most 96px, giving more slowly the
   further it goes, and only 28px with no chapter that way), then either the chapter turns, with
