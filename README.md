@@ -61,7 +61,7 @@ commentaries, highlights and notes.
 - **Reading plans and progress.** The Bible in a year, the New Testament in 90 days and more,
   and for someone new to the Bible, First steps: a chapter a day for a month, starting with Mark;
   every chapter you read fills in, part by part. Recall asks which book a verse you read is
-  from, or gives a favourite to say by heart, with no score kept.
+  from or who said it, or gives a favourite to say by heart, with no score kept.
 - **Panes on a computer.** Two translations side by side, notes, commentary and the map,
   arranged the way you like. **A dock on a phone** goes between home, the text, the books and
   the study tools, and folds away as you read.
@@ -272,6 +272,18 @@ for Sin and for Reverence are one topic each; verses that follow on from each ot
 passage; what a line says after its passages ("with 42:12") and 13 passages to verses the KJV
 does not have are left out; and a link to a topic Nave does not have by that name leads to the
 one it is called by ("Jesus" to "Jesus, the Christ") or is kept as words.
+
+### Who said it
+
+Recall's "Who said this?" knows who speaks from Glyssen's list of the characters who speak in
+each verse, Copyright (c) 2014-2020 SIL LSDev and Faith Comes By Hearing, under the
+[MIT License](data/sources/glyssen/LICENSE), in
+[`data/sources/glyssen`](data/sources/glyssen) as it was downloaded (Glyssen at
+47b53818f1afe913fba2ab817418473c3973ca7f). `pnpm prepare:speakers` turns it into
+`apps/desktop/src/data/speakers.json`: the verses that are wholly one speaker's words, and who
+speaks in each book. Changed: names lose what is in brackets and after a comma ("Peter (Simon)"
+is Peter, "Solomon, king" is Solomon); lines several speak together, and speakers known only by
+a description ("man of God from Judah"), are left out.
 
 ### People and places
 

@@ -569,7 +569,10 @@ John" crumb). Home wears the colour of the place to go back to; a book page wear
   others go faint, and a line says "Yes: John 3:16." or "It is John 3:16, read in its place.",
   the place in the accent opening it. One time in three, a favourite to say by heart: "Say it by
   heart: Psalms 23:1–2" over the first letters of its words, spaced, and "Each letter starts a
-  word. Show the words". Another (muted 12.5px) asks the next.
+  word. Show the words". Otherwise, half the time in an English translation, "Who said this?"
+  over a verse read that is wholly one speaker's words, with four names as the same buttons (the
+  speaker, and others who speak in the same book) and "Yes: God, in Genesis 20:7." or "It was
+  God, in Genesis 20:7.". Another (muted 12.5px) asks the next.
 - **Bible strip:** every chapter of the Bible as a 2px by 11px mark, 120 to a row, in order:
   unread ones in `--line`, read ones in the accent mark of their own part. It is the record of
   reading at a glance; it has a label for screen readers and nothing to press.

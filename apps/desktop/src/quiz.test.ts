@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { bookChoices, initials, nextQuestion, pickVerse } from "./quiz";
+import {
+  bookChoices,
+  initials,
+  nextQuestion,
+  pickVerse,
+  type Speakers,
+  speakerChoices,
+} from "./quiz";
 import type { Book, Chapter } from "./types";
 
 const books: Book[] = [
@@ -64,6 +71,28 @@ describe("bookChoices", () => {
   });
 });
 
+const speakers: Speakers = {
+  names: ["Jesus", "God", "Moses", "Pharisees", "Nicodemus", "John the Baptist", "David"],
+  books: {
+    JHN: { said: [[3, 16, 0]], speak: [0, 3, 4, 5] },
+    PSA: { said: [], speak: [6] },
+  },
+};
+
+describe("speakerChoices", () => {
+  it("offers the speaker and those who speak in the same book first", () => {
+    const choices = speakerChoices(0, "JHN", speakers, chances(0.5));
+    expect([...choices].sort()).toEqual(["Jesus", "John the Baptist", "Nicodemus", "Pharisees"]);
+  });
+
+  it("fills up from those who speak most in the Bible", () => {
+    const choices = speakerChoices(6, "PSA", speakers, chances(0));
+    expect(choices).toHaveLength(4);
+    expect(choices).toContain("David");
+    expect(new Set(choices).size).toBe(4);
+  });
+});
+
 describe("pickVerse", () => {
   it("picks a verse long enough to tell its book by, without its heading", () => {
     expect(pickVerse(john3, chances(0))).toEqual({
@@ -100,6 +129,30 @@ describe("nextQuestion", () => {
     expect(question?.text).toMatch(
       /^That whosoever believeth in him\. For God so loved .* life\.$/,
     );
+  });
+
+  it("asks who said a verse that is wholly one speaker's words", async () => {
+    const question = await nextQuestion(books, read("JHN 3"), [], load, chances(0), speakers);
+    expect(question).toMatchObject({
+      kind: "who",
+      place: { book: "JHN", chapter: 3, verse: 16, to: 16 },
+      speaker: "Jesus",
+    });
+    expect(question?.text).toMatch(/^For God so loved the world/);
+    expect(question?.kind === "who" && [...question.choices].sort()).toEqual([
+      "Jesus",
+      "John the Baptist",
+      "Nicodemus",
+      "Pharisees",
+    ]);
+  });
+
+  it("asks which book instead when no verse read has a speaker", async () => {
+    const question = await nextQuestion(books, read("JHN 3"), [], load, chances(0), {
+      ...speakers,
+      books: { JHN: { said: [[4, 7, 0]], speak: [0] } },
+    });
+    expect(question?.kind).toBe("book");
   });
 
   it("asks nothing when no chapter read is in the translation", async () => {

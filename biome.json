@@ -11,6 +11,7 @@
       "!**/gen",
       "!**/resources",
       "!data",
+      "!apps/desktop/src/data",
       "!**/.impeccable",
       "!.claude",
       "!pnpm-lock.yaml"

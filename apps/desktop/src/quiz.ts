@@ -3,10 +3,24 @@ import type { Book, Chapter, Favourite, ReadChapter } from "./types";
 
 /*
  * Recall: short questions on what the reader has read, to help it stay. Which book a verse is
- * from, drawn from the chapters marked read; and a favourite verse to say by heart, shown by
- * the first letters of its words. Nothing is scored or kept: a question is asked, answered and
- * gone.
+ * from, and who said it, drawn from the chapters marked read; and a favourite verse to say by
+ * heart, shown by the first letters of its words. Nothing is scored or kept: a question is
+ * asked, answered and gone.
  */
+
+/**
+ * Who speaks in the Bible (data/speakers.json, made by scripts/speakers.mjs from Glyssen's
+ * list): `names`, those who speak most first; by book, `said`, the verses wholly one speaker's
+ * words as [chapter, verse, name], and `speak`, who speaks in the book, most often first.
+ */
+export interface Speakers {
+  names: string[];
+  books: Record<string, { said: [number, number, number][]; speak: number[] }>;
+}
+
+/** The speakers, loaded the first time a question needs them. */
+export const loadSpeakers = (): Promise<Speakers> =>
+  import("./data/speakers.json").then((data) => data.default as unknown as Speakers);
 
 /** A verse in its place. */
 export interface VersePlace {
@@ -23,6 +37,15 @@ export type Question =
       place: VersePlace;
       text: string;
       /** Four book codes, one of them the verse's, in the order to offer them. */
+      choices: string[];
+    }
+  | {
+      kind: "who";
+      place: VersePlace;
+      text: string;
+      /** Who said it. */
+      speaker: string;
+      /** Four names, one of them the speaker's, in the order to offer them. */
       choices: string[];
     }
   | { kind: "heart"; place: VersePlace; text: string };
@@ -89,6 +112,59 @@ export function bookChoices(
   return shuffled([right, ...chosen], random);
 }
 
+/**
+ * The names to choose from: the speaker and three others, from those who speak most in the same
+ * book, then from those who speak most in the Bible.
+ */
+export function speakerChoices(
+  speaker: number,
+  book: string,
+  speakers: Speakers,
+  random: () => number,
+): string[] {
+  const near = (speakers.books[book]?.speak ?? []).filter((name) => name !== speaker).slice(0, 6);
+  const far = speakers.names.slice(0, 12).map((_, at) => at);
+  const chosen = [...new Set([...shuffled(near, random), ...shuffled(far, random)])]
+    .filter((name) => name !== speaker)
+    .slice(0, 3);
+  return shuffled([speaker, ...chosen], random).flatMap((name) => speakers.names[name] ?? []);
+}
+
+/** "Who said this?" on a verse of a chapter read that is wholly one speaker's words. */
+async function whoQuestion(
+  read: readonly ReadChapter[],
+  speakers: Speakers,
+  load: (book: string, chapter: number) => Promise<Chapter>,
+  random: () => number,
+): Promise<Question | null> {
+  const said = (entry: ReadChapter) =>
+    (speakers.books[entry.book]?.said ?? []).filter(([chapter]) => chapter === entry.chapter);
+  const chapters = shuffled(
+    read.filter((entry) => said(entry).length > 0),
+    random,
+  ).slice(0, 3);
+  for (const entry of chapters) {
+    const lines = said(entry);
+    const [, verse, speaker] = lines[Math.floor(random() * lines.length)] ?? [];
+    const name = speaker === undefined ? undefined : speakers.names[speaker];
+    if (verse === undefined || speaker === undefined || name === undefined) continue;
+    try {
+      const text = passageText(await load(entry.book, entry.chapter), verse, verse);
+      if (text === "") continue;
+      return {
+        kind: "who",
+        place: { book: entry.book, chapter: entry.chapter, verse, to: verse },
+        text,
+        speaker: name,
+        choices: speakerChoices(speaker, entry.book, speakers, random),
+      };
+    } catch {
+      // A chapter this translation does not have: try another.
+    }
+  }
+  return null;
+}
+
 /** A verse of a chapter long enough to tell its book by, but not too long to read at a glance. */
 export function pickVerse(
   chapter: Chapter,
@@ -104,8 +180,9 @@ export function pickVerse(
 
 /**
  * The next question: a favourite to say by heart one time in three, when there are favourite
- * verses, and otherwise which book a verse of a chapter read is from. Null when nothing read
- * gives one.
+ * verses; otherwise, half the time, who said a verse of a chapter read, when `speakers` are
+ * given and one was read; and otherwise which book a verse of a chapter read is from. Null when
+ * nothing read gives one.
  */
 export async function nextQuestion(
   books: readonly Book[],
@@ -113,6 +190,7 @@ export async function nextQuestion(
   favourites: readonly Favourite[],
   load: (book: string, chapter: number) => Promise<Chapter>,
   random: () => number = Math.random,
+  speakers: Speakers | null = null,
 ): Promise<Question | null> {
   const verses = favourites.filter((favourite) => favourite.verse !== null);
   if (verses.length > 0 && (read.length === 0 || random() < 1 / 3)) {
@@ -144,10 +222,12 @@ export async function nextQuestion(
   }
 
   const known = new Set(books.map((book) => book.code));
-  const chapters = shuffled(
-    read.filter((entry) => known.has(entry.book)),
-    random,
-  ).slice(0, 3);
+  const here = read.filter((entry) => known.has(entry.book));
+  if (speakers !== null && random() < 1 / 2) {
+    const who = await whoQuestion(here, speakers, load, random);
+    if (who !== null) return who;
+  }
+  const chapters = shuffled(here, random).slice(0, 3);
   for (const entry of chapters) {
     try {
       const found = pickVerse(await load(entry.book, entry.chapter), random);
