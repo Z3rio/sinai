@@ -26,6 +26,12 @@ const CREDITS: { heading: string; lines: string[] }[] = [
     ],
   },
   {
+    heading: "Headings",
+    lines: [
+      "The section headings over the King James Version are the Berean Standard Bible's, public domain.",
+    ],
+  },
+  {
     heading: "Hebrew and Greek",
     lines: [
       "James Strong's dictionaries of the Hebrew (1894) and Greek (1890) words, public domain, in the XML of Open Scriptures, David Troidl and Ulrik Petersen.",

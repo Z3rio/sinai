@@ -1,8 +1,15 @@
 import { StickyNote } from "lucide-react";
 import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { TextLayout } from "../appearance";
-import { type Block, type Inline, layoutChapter, layoutVerses, type VerseBlock } from "../layout";
+import { type TextLayout, useAppearance } from "../appearance";
+import {
+  type Block,
+  type Inline,
+  layoutChapter,
+  layoutVerses,
+  type VerseBlock,
+  withoutSectionHeadings,
+} from "../layout";
 import { MARK_CLASS } from "../marks";
 import { nameKey, namesByWord, nameWords, useChapterNames, useNamesInText } from "../people";
 import { useReader } from "../store";
@@ -129,13 +136,14 @@ export function ChapterText({
   /** The translation shown, when it is not the one being read. */
   module?: string | undefined;
 }) {
-  const page = useMemo(
-    () =>
-      layout === "verses"
-        ? ({ layout, blocks: layoutVerses(verses) } as const)
-        : ({ layout, blocks: layoutChapter(verses) } as const),
-    [verses, layout],
-  );
+  // Hidden headings are left out before the layout, so the text keeps its own paragraphs.
+  const headings = useAppearance((state) => state.headings);
+  const page = useMemo(() => {
+    const shown = headings === "shown" ? verses : withoutSectionHeadings(verses);
+    return layout === "verses"
+      ? ({ layout, blocks: layoutVerses(shown) } as const)
+      : ({ layout, blocks: layoutChapter(shown) } as const);
+  }, [verses, layout, headings]);
   const [shown, setShown] = useState<ShownFootnote | null>(null);
   const showing = shown !== null;
 

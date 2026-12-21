@@ -1,6 +1,7 @@
 import { SlidersHorizontal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
+  type Headings,
   type Look,
   type TextLayout,
   type Theme,
@@ -26,6 +27,11 @@ const LOOKS: { value: Look; label: string }[] = [
 const WORDS_OF_JESUS: { value: WordsOfJesus; label: string }[] = [
   { value: "red", label: "In red" },
   { value: "plain", label: "Like the text" },
+];
+
+const HEADINGS: { value: Headings; label: string }[] = [
+  { value: "shown", label: "Shown" },
+  { value: "hidden", label: "Hidden" },
 ];
 
 export const LAYOUTS: { value: TextLayout; label: string }[] = [
@@ -86,7 +92,7 @@ export function AppearanceMenu() {
  */
 export function AppearanceOptions() {
   const appearance = useAppearance();
-  const { theme, look, wordsOfJesus, set } = appearance;
+  const { theme, look, wordsOfJesus, headings, set } = appearance;
   const compact = useCompact();
   // The text's layout and width are the leading pane's; they also become the defaults.
   const lead = useWorkspace((state) => {
@@ -125,6 +131,12 @@ export function AppearanceOptions() {
         options={WORDS_OF_JESUS}
         value={wordsOfJesus}
         onChange={(value) => set({ wordsOfJesus: value })}
+      />
+      <Choice
+        label="Headings"
+        options={HEADINGS}
+        value={headings}
+        onChange={(value) => set({ headings: value })}
       />
       <Choice
         label="Theme"

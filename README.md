@@ -43,7 +43,7 @@ commentaries, highlights and notes.
 ## What it does
 
 - **Reads like a book.** Verse by verse or in paragraphs, in four widths, light or dark, set in
-  Literata. The window takes the colour of the part of the Bible you are in, and it opens where
+  Literata, with headings over the events ("The Baptism of Jesus"), or without. The window takes the colour of the part of the Bible you are in, and it opens where
   you stopped.
 - **Study beside the text.** Matthew Henry's Concise Commentary and Jamieson, Fausset and Brown
   on every chapter; the passages each verse links to, from 340,000 cross-references ranked by
@@ -202,6 +202,8 @@ name; the words are as published. The USFM is in
 matched by machine and often sit on the wrong word, so they are left out and its people and
 places are found by their words. It does not mark the words of Jesus. Its verses are numbered
 as the KJV's, less 16 that it gives as footnotes (Matthew 17:21, John 5:4, Acts 8:37 and others).
+Its section headings ("The Baptism of Jesus") also stand over the KJV, which has none of its own,
+at the same verses; the reader can hide them.
 
 The Swedish 1917 translation (_Gamla och Nya Testamentet_, the Church of Sweden's 1917 Bible,
 with the Apocrypha it has) comes from the CrossWire Bible Society's

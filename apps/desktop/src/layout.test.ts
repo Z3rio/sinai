@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { type Block, type Inline, layoutChapter, layoutVerses } from "./layout";
+import {
+  type Block,
+  type Inline,
+  layoutChapter,
+  layoutVerses,
+  withoutSectionHeadings,
+} from "./layout";
 import type { Verse } from "./types";
 
 const text = (value: string): Inline => ({ kind: "text", text: value, marks: [], strong: [] });
@@ -227,5 +233,24 @@ describe("layoutVerses", () => {
     expect(layoutChapter(verses)[0]).toEqual(summary);
     expect(layoutVerses(verses)[0]).toEqual(summary);
     expect(layoutVerses(verses)[1]).toMatchObject({ kind: "verse", number: 1, opens: true });
+  });
+});
+
+describe("withoutSectionHeadings", () => {
+  it("leaves out section headings, so a paragraph runs on under one that is hidden", () => {
+    const verses: Verse[] = [
+      { number: 1, nodes: [{ break: "paragraph" }, { text: "Then was Jesus led up." }] },
+      {
+        number: 2,
+        nodes: [{ heading: "section", text: "Fasting" }, { text: " And when he had fasted." }],
+      },
+      { number: 3, nodes: [{ heading: "title", text: "A Psalm." }, { text: " The LORD." }] },
+    ];
+    const hidden = withoutSectionHeadings(verses);
+    expect(hidden[1]?.nodes).toEqual([{ text: " And when he had fasted." }]);
+    expect(hidden[2]?.nodes).toEqual(verses[2]?.nodes);
+    // Shown, the heading starts a paragraph of its own; hidden, verse 2 runs on in verse 1's.
+    expect(layoutChapter(verses).filter((block) => block.kind === "paragraph")).toHaveLength(3);
+    expect(layoutChapter(hidden).filter((block) => block.kind === "paragraph")).toHaveLength(2);
   });
 });

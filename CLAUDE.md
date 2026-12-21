@@ -57,5 +57,5 @@ Write commits and pull request descriptions with the human author only: leave ou
   Bible being read (`apps/desktop/src/sections.ts`; tokens in `styles/app.css`). Read
   [DESIGN.md](DESIGN.md) and [PRODUCT.md](PRODUCT.md) before changing how anything looks.
 - **How the text is laid out is the reader's choice** (`apps/desktop/src/appearance.ts`): verse
-  by verse or paragraphs, four text widths, two window looks, the words of Jesus in red or not.
-  Anything on the reading surface has to work in every combination, in light and dark.
+  by verse or paragraphs, four text widths, two window looks, the words of Jesus in red or not,
+  section headings shown or hidden. Anything on the reading surface has to work in every combination, in light and dark.

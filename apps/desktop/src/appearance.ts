@@ -13,6 +13,11 @@ export type TextLayout = "verses" | "paragraphs";
 export type Width = "narrow" | "medium" | "wide" | "full";
 /** The words of Jesus set in red, as in a red-letter Bible, or like the rest of the text. */
 export type WordsOfJesus = "red" | "plain";
+/**
+ * Section headings over the text ("The Baptism of Jesus"), or the text alone. An English
+ * translation without headings of its own, as the KJV, shows the Berean Standard Bible's.
+ */
+export type Headings = "shown" | "hidden";
 
 interface Appearance {
   theme: Theme;
@@ -20,6 +25,7 @@ interface Appearance {
   layout: TextLayout;
   width: Width;
   wordsOfJesus: WordsOfJesus;
+  headings: Headings;
 }
 
 interface AppearanceState extends Appearance {
@@ -33,6 +39,7 @@ const OPTIONS: { [K in keyof Appearance]: readonly Appearance[K][] } = {
   layout: ["verses", "paragraphs"],
   width: ["medium", "narrow", "wide", "full"],
   wordsOfJesus: ["red", "plain"],
+  headings: ["shown", "hidden"],
 };
 
 function pick<K extends keyof Appearance>(name: K, stored: unknown): Appearance[K] {
@@ -48,6 +55,7 @@ function saved(): Appearance {
     layout: pick("layout", stored.layout),
     width: pick("width", stored.width),
     wordsOfJesus: pick("wordsOfJesus", stored.wordsOfJesus),
+    headings: pick("headings", stored.headings),
   };
 }
 
@@ -65,8 +73,8 @@ export const useAppearance = create<AppearanceState>()((set, get) => ({
   ...saved(),
   set(change) {
     set(change);
-    const { theme, look, layout, width, wordsOfJesus } = get();
-    const appearance = { theme, look, layout, width, wordsOfJesus };
+    const { theme, look, layout, width, wordsOfJesus, headings } = get();
+    const appearance = { theme, look, layout, width, wordsOfJesus, headings };
     applyAppearance(appearance);
     remember("appearance", appearance);
   },

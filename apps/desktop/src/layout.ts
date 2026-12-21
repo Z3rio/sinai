@@ -16,6 +16,17 @@ export type Block =
 type Flow = { kind: "paragraph" } | { kind: "line"; level: number };
 
 /**
+ * The verses without their section headings, for a reader who hides them. Titles that belong to
+ * the text, as a psalm's, stay.
+ */
+export function withoutSectionHeadings(verses: readonly Verse[]): Verse[] {
+  return verses.map((verse) => ({
+    ...verse,
+    nodes: verse.nodes.filter((node) => !("heading" in node && node.heading === "section")),
+  }));
+}
+
+/**
  * Turns a chapter's verses into display blocks.
  *
  * Breaks and headings close the block in progress. A new block is only opened when text

@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, RwLock};
 
 use bible_core::module::{
-    Commentary, CrossReferences, Guide, Guides, Kind, Lexicon, Module, ModuleInfo, kind_of,
+    Chapter, Commentary, CrossReferences, Guide, Guides, Kind, Lexicon, Module, ModuleInfo, kind_of,
 };
 use bible_core::notes::Notebook;
 use bible_core::search::SearchIndex;
@@ -346,6 +346,27 @@ impl Library {
         Ok(info)
     }
 
+    /// A chapter of a translation: `module`, or the one being read. An English translation
+    /// without section headings in it (the KJV) takes the Berean Standard Bible's; the reader
+    /// may hide them (the Headings choice in `appearance.ts`).
+    fn chapter(&self, book: &str, chapter: u16, module: Option<&str>) -> Result<Chapter, String> {
+        let open = self.open_or_active(module)?;
+        let mut found = open
+            .module()
+            .chapter(book, chapter)
+            .map_err(|error| error.to_string())?;
+        let english = open.info.language == "en" || open.info.language.starts_with("en-");
+        if english
+            && open.info.id != HEADINGS_FROM
+            && !found.has_section_headings()
+            && let Ok(lender) = self.open_or_active(Some(HEADINGS_FROM))
+            && let Ok(from) = lender.module().chapter(book, chapter)
+        {
+            found.borrow_headings(&from);
+        }
+        Ok(found)
+    }
+
     /// The module with this id, or with none the one being read. A pane of the workspace can
     /// show another translation than the one being read.
     fn open_or_active(&self, id: Option<&str>) -> Result<Arc<Open>, String> {
@@ -384,6 +405,9 @@ impl Library {
         Ok(modules.remove(at).path.clone())
     }
 }
+
+/// The translation whose section headings an English one without any takes.
+const HEADINGS_FROM: &str = "bsb";
 
 /// The commentaries the app has, in the order of their file names. One that does not open is
 /// left out; the text can be read without it.
@@ -879,7 +903,8 @@ mod commands {
             .map_err(|error| error.to_string())
     }
 
-    /// A chapter of a translation: `module`, or the one being read.
+    /// A chapter of a translation: `module`, or the one being read, with headings borrowed
+    /// where it has none ([`Library::chapter`]).
     #[tauri::command]
     pub fn get_chapter(
         library: State<'_, Library>,
@@ -887,11 +912,7 @@ mod commands {
         chapter: u16,
         module: Option<&str>,
     ) -> Result<Chapter, String> {
-        library
-            .open_or_active(module)?
-            .module()
-            .chapter(book, chapter)
-            .map_err(|error| error.to_string())
+        library.chapter(book, chapter, module)
     }
 
     /// Every commentary the app has, in the order to offer them.
@@ -1226,7 +1247,7 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use bible_core::content::Node;
+    use bible_core::content::{HeadingKind, Node};
 
     use super::*;
 
@@ -1445,6 +1466,35 @@ mod tests {
                 "{to} is not in the KJV"
             );
         }
+    }
+
+    #[test]
+    fn the_kjv_takes_the_bsbs_headings_and_svenska_1917_does_not() {
+        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/modules");
+        let library = Library::open(&folder, None);
+        let sections = |chapter: &Chapter| -> Vec<(u16, String)> {
+            chapter
+                .verses
+                .iter()
+                .flat_map(|verse| {
+                    verse.nodes.iter().filter_map(move |node| match node {
+                        Node::Heading(heading) if heading.heading == HeadingKind::Section => {
+                            Some((verse.number, heading.text.clone()))
+                        }
+                        _ => None,
+                    })
+                })
+                .collect()
+        };
+        let kjv = library.chapter("MAT", 4, Some("kjv")).unwrap();
+        let bsb = library.chapter("MAT", 4, Some("bsb")).unwrap();
+        assert!(sections(&kjv).contains(&(18, "The First Disciples".into())));
+        assert_eq!(sections(&kjv), sections(&bsb));
+        // Psalm 119 keeps the KJV's own headings, its Hebrew letters.
+        let psalm = library.chapter("PSA", 119, Some("kjv")).unwrap();
+        assert_eq!(sections(&psalm)[0].1, "א ALEPH.");
+        let swedish = library.chapter("MAT", 4, Some("swe1917")).unwrap();
+        assert!(sections(&swedish).is_empty());
     }
 
     #[test]

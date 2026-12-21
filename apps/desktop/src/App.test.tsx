@@ -376,6 +376,7 @@ describe("App", () => {
       layout: "verses",
       width: "medium",
       wordsOfJesus: "red",
+      headings: "shown",
     });
     // Back to one pane with nothing remembered. A change of lead remembers its place, so the
     // storage is cleared after it too.

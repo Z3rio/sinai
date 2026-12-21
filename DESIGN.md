@@ -183,8 +183,11 @@ and a grain, never a texture of old pages.
   section's colour) and Edge (flat panes, hairlines, a thin accent line along the top of the
   page).
 - The reader chooses the text layout (verse by verse by default, or paragraphs) and the text
-  width (narrow, medium by default, wide, full), and whether the words of Jesus are in red (the
-  default) or like the rest of the text.
+  width (narrow, medium by default, wide, full), whether the words of Jesus are in red (the
+  default) or like the rest of the text, and whether section headings are shown (the default) or
+  hidden. An English translation with no headings of its own in a chapter (the KJV) shows the
+  Berean Standard Bible's at the same verses; hidden, they are left out before the text is laid
+  out, so it keeps its own paragraphs.
 
 ## Colors
 
@@ -474,7 +477,7 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   part in caps, the book in Literata 30px and "2 of 21 read", then the chapter grid, then
   "Either side" with the books before and after as index rows (a press shows their chapters)
   and an "All books" row to the Books screen. Settings heads "Settings" with Done, then the
-  appearance options a phone uses (verse by verse or paragraphs, the words of Jesus, and the theme; the text width and window look
+  appearance options a phone uses (verse by verse or paragraphs, the words of Jesus, headings, and the theme; the text width and window look
   are a computer's), then Sync ("On" or "Set up") and About Sinai with the mark, as 50px rows on
   hairlines.
 - **Translation menu:** the abbreviation in faint 12px medium with a small chevron; hover or open
