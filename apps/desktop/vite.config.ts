@@ -14,6 +14,8 @@ const host = process.env.TAURI_DEV_HOST;
  * Tauri (src/web), and the files scripts/web.mjs prepares served beside it.
  */
 const web: UserConfig = {
+  // Relative, so the built page works wherever it is served: at a domain's top or in a folder.
+  base: "./",
   publicDir: "web-files",
   build: { outDir: "dist-web" },
   server: { port: 1440 },

@@ -25,10 +25,13 @@ const TYPES = {
   ".woff2": "font/woff2",
 };
 
+// Served from a folder, not the top, as it may be once it is online.
+const FOLDER = "/sinai/";
 const server = createServer(async (request, response) => {
   const path = decodeURIComponent(new URL(request.url ?? "/", "http://here").pathname);
-  const file = resolve(dist, `.${path === "/" ? "/index.html" : path}`);
+  const file = resolve(dist, `./${path.slice(FOLDER.length) || "index.html"}`);
   try {
+    if (!path.startsWith(FOLDER)) throw new Error("outside");
     if (!file.startsWith(dist.replace(/[\\/]$/, "") + sep)) throw new Error("outside");
     const body = await readFile(file);
     response.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" });
@@ -59,7 +62,7 @@ async function check() {
   let page;
   for (let tries = 0; page === undefined && tries < 50; tries++) {
     await wait(200);
-    page = await fetch(`http://127.0.0.1:${DEBUG}/json/new?http://localhost:${PORT}/`, {
+    page = await fetch(`http://127.0.0.1:${DEBUG}/json/new?http://localhost:${PORT}${FOLDER}`, {
       method: "PUT",
     })
       .then((answer) => answer.json())
