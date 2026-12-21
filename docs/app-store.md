@@ -34,9 +34,6 @@ contain, show or access third-party content" is no rights needed. The credits ar
 | Support URL        | `https://github.com/Z3rio/sinai/issues` |
 | Marketing URL      | `https://sinaibible.com`                |
 
-Until `sinaibible.com` is set up, the same pages are at `https://sinai-one.vercel.app/privacy` and
-`https://sinai-one.vercel.app`.
-
 ## Promotional text (170)
 
 The one text that can change without a new version.

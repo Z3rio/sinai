@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://z3rio.github.io/sinai/">Website</a> ·
+  <a href="https://sinaibible.com">Website</a> ·
   <a href="#download">Download</a> ·
   <a href="docs/guide.md">How to use it</a> ·
   <a href="#build-it-yourself">Build it yourself</a> ·
@@ -113,8 +113,8 @@ starts the app.
 
 The installers are built on GitHub by the **Installers** workflow; how a release is made, and
 the keys it signs with, are in [docs/release.md](docs/release.md). The landing page is
-`apps/site` (`pnpm --filter site dev`); the **Site** workflow puts it on
-[z3rio.github.io/sinai](https://z3rio.github.io/sinai/) whenever it changes on `main`.
+`apps/site` (`pnpm --filter site dev`), served at [sinaibible.com](https://sinaibible.com) by Vercel,
+which builds it again whenever it changes on `main`.
 
 On a Mac the same code builds for the iPhone and the Mac (`pnpm ios:run`, `pnpm mac:build`):
 see [iPhone and Mac](docs/apple.md).

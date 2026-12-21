@@ -29,4 +29,4 @@ TestFlight with each release.
 
 - Commit and push to `main` as needed; no pull requests; no Claude attribution anywhere.
 - Never print or commit the sync key or `apps/sync/.env.local` (`DATABASE_URL`).
-- Offline except the reader's own sync server (`https://sinai-sync.vercel.app` is the owner's).
+- Offline except the reader's own sync server (`https://sync.sinaibible.com`, also at `https://sinai-sync.vercel.app`, is the owner's).
