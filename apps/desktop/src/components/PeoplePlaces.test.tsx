@@ -72,6 +72,13 @@ const swedishNames: NamedWord[] = [
   { verse: 16, word: "Marias", id: "Mary@Mat.1.16-Act", name: "Mary", kind: "person" },
   { verse: 18, word: "Maria", id: "Mary@Mat.1.16-Act", name: "Mary", kind: "person" },
   { verse: 18, word: "Josef", id: "Joseph@Mat.1.16-Jhn", name: "Joseph", kind: "person" },
+  {
+    verse: 19,
+    word: "Beth-lehem",
+    id: "Bethlehem@Gen.35.16-Jhn",
+    name: "Bethlehem",
+    kind: "place",
+  },
 ];
 
 beforeEach(() => {
@@ -254,6 +261,8 @@ const svenska: Verse[] = [
       { text: "men innan de kommo tillsammans, befanns hon vara havande." },
     ],
   },
+  // A name that goes on in small letters after its hyphen, as some translations write them.
+  { number: 19, nodes: [{ text: "De kommo till Beth-lehem, ett Kristus-brev." }] },
 ];
 
 describe("tapping a name in a translation without Strong's numbers", () => {
@@ -267,7 +276,7 @@ describe("tapping a name in a translation without Strong's numbers", () => {
           module="swe1917"
         />,
       );
-      await vi.waitFor(() => expect(container.querySelectorAll("[data-name]")).toHaveLength(4));
+      await vi.waitFor(() => expect(container.querySelectorAll("[data-name]")).toHaveLength(5));
       const named = [...container.querySelectorAll<HTMLElement>("[data-name]")].map(
         (element) => `${element.textContent} ${element.dataset.name}`,
       );
@@ -276,7 +285,9 @@ describe("tapping a name in a translation without Strong's numbers", () => {
         "Marias Mary@Mat.1.16-Act",
         "Maria Mary@Mat.1.16-Act",
         "Josef Joseph@Mat.1.16-Jhn",
+        "Beth-lehem Bethlehem@Gen.35.16-Jhn",
       ]);
+      expect(container.textContent).toContain("De kommo till Beth-lehem, ett Kristus-brev.");
       // The text itself is unchanged around the marked words.
       expect(container.textContent).toContain("Jakob födde Josef, Marias man, och av henne");
       unmount();

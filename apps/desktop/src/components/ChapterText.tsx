@@ -573,7 +573,26 @@ function namedWords(text: string, verse: number | undefined, context: Context): 
   if (verse === undefined || context.names.size === 0) return text;
   const pieces: ReactNode[] = [];
   let from = 0;
-  for (const { start, end } of nameWords(text)) {
+  const words = nameWords(text);
+  let joined = false;
+  for (const [at, word] of words.entries()) {
+    // A name that goes on in small letters after a hyphen (`Beth-shemesh`) is one word where
+    // the app found it to be one, and two elsewhere (`Kristus-brev`).
+    if (joined) {
+      joined = false;
+      continue;
+    }
+    const { start } = word;
+    let { end } = word;
+    const next = words[at + 1];
+    if (
+      next !== undefined &&
+      text.slice(end, next.start) === "-" &&
+      context.names.has(nameKey(verse, text.slice(start, next.end)))
+    ) {
+      end = next.end;
+      joined = true;
+    }
     const found = context.names.get(nameKey(verse, text.slice(start, end)));
     if (found === undefined) continue;
     if (start > from) pieces.push(text.slice(from, start));

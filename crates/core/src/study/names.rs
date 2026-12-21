@@ -9,7 +9,8 @@
 //! 1. **Words that can be names.** A word written with a capital and seldom without one: in
 //!    Swedish only names are capitalised, and a word at the start of a sentence ("Tala", "Och")
 //!    is also found in small letters elsewhere. Capitalised words joined by a hyphen are one
-//!    (`Beer-Seba`). Some languages write peoples, and what belongs to a place, in small
+//!    (`Beer-Seba`), and a name that goes on in small letters after a hyphen is looked at whole
+//!    as well as in its parts (`Beth-shemesh`, but `Kristus-brev`). Some languages write peoples, and what belongs to a place, in small
 //!    letters: a word in small letters that begins as such a word does may be one too
 //!    (`araméerna` after `Aram`), but it names only whom that word names, or, if it is long, a
 //!    name it is spelled like and begins as (`daniterna`, the Danites).
@@ -128,7 +129,9 @@ impl TextNames {
 /// Where the words of a verse's text are, as names are looked for in it: runs of letters and
 /// digits, as search reads them, except that capitalised words joined by a hyphen are one
 /// (`Beer-Seba`, `Bet-Lehem`). The interface cuts the text the same way (`nameWords` in
-/// `apps/desktop/src/people.ts`): change both together.
+/// `apps/desktop/src/people.ts`): change both together. A capitalised word, a hyphen and a word
+/// in small letters (`Beth-shemesh`) stay two here; the finder also tries them as one, and the
+/// interface joins them where it found that one names someone.
 pub fn name_words(text: &str) -> Vec<Range<usize>> {
     let starts_upper = |range: &Range<usize>| {
         text[range.clone()]
@@ -291,10 +294,20 @@ impl Text {
             );
             let (text, _) = searchable(&nodes);
             let (mut found, mut lower) = (Vec::new(), Vec::new());
-            for range in name_words(&text) {
-                let word = &text[range];
+            let cut = name_words(&text);
+            for (at, range) in cut.iter().enumerate() {
+                let word = &text[range.clone()];
                 if capitalised(word) {
                     tally(&mut capitals, &mut written, &mut found, word);
+                    // A name may go on in small letters after a hyphen (`Beth-shemesh`): the
+                    // two together may be a name too, as well as each alone (`Kristus-brev`).
+                    if let Some(next) = cut.get(at + 1)
+                        && &text[range.end..next.start] == "-"
+                        && !text[next.clone()].starts_with(char::is_uppercase)
+                    {
+                        let joined = &text[range.start..next.end];
+                        tally(&mut capitals, &mut written, &mut found, joined);
+                    }
                 } else if !word.chars().next().is_some_and(char::is_uppercase) {
                     tally(&mut small, &mut small_written, &mut lower, word);
                 }
@@ -1298,6 +1311,38 @@ mod tests {
         assert_eq!(
             found(&names, "MAT", 8),
             [row(14, "Petrus", "Peter@Mat.4.18-2Pe")]
+        );
+    }
+
+    #[test]
+    fn a_name_that_goes_on_in_small_letters_after_a_hyphen_is_found_whole() {
+        let dir = TempDir::new().unwrap();
+        let people = [("Beth-shemesh@Jos.15.10-2Ch", "Beth-shemesh", "H1053")];
+        let kjv = bible(
+            &dir,
+            "kjv.sqlite",
+            &[(
+                "1SA",
+                6,
+                9,
+                "if it goeth up to Bethshemesh/H1053 then he hath done us",
+            )],
+        );
+        let study = study(&dir, &people, &kjv);
+        let bsb = bible(
+            &dir,
+            "bsb.sqlite",
+            &[(
+                "1SA",
+                6,
+                9,
+                "If it goes up to Beth-shemesh then it is the LORD",
+            )],
+        );
+        let names = TextNames::find(&study, &bsb).unwrap();
+        assert_eq!(
+            found(&names, "1SA", 6),
+            [row(9, "Beth-shemesh", "Beth-shemesh@Jos.15.10-2Ch")]
         );
     }
 

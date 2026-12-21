@@ -100,7 +100,8 @@ const UPPER = /^\p{Uppercase}/u;
  * Where the words of a text are, as names are looked for in a translation without Strong's
  * numbers: runs of letters and digits, except that capitalised words joined by a hyphen are one
  * (`Beer-Seba`). The same cut as `name_words` in `crates/core/src/study/names.rs`, which found
- * the words: change both together.
+ * the words: change both together. A name that goes on in small letters after its hyphen
+ * (`Beth-shemesh`) is two here, joined where the app found it whole (`namedWords`).
  */
 export function nameWords(text: string): { start: number; end: number }[] {
   const found: { start: number; end: number }[] = [];
