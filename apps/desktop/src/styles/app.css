@@ -491,8 +491,9 @@ button.note-place:hover {
   text-wrap: pretty;
 }
 
-/* The foot of the book list: the mark and the name, which open About Sinai. */
+/* The foot of the book list: the mark and the name, which open About Sinai; on a phone, sync. */
 .sidebar-foot {
+  display: flex;
   flex: none;
   padding: 2px 8px 8px;
 }

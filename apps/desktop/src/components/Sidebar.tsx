@@ -1,8 +1,10 @@
-import { Check, ChevronRight, House, Search } from "lucide-react";
+import { Check, ChevronRight, Cloud, CloudOff, House, Search } from "lucide-react";
 import { type CSSProperties, useEffect, useMemo, useRef } from "react";
+import { useCompact } from "../compact";
 import { useNotes } from "../notes";
 import { SECTIONS, type Section, sectionOf } from "../sections";
 import { useReader } from "../store";
+import { useSync } from "../sync";
 import type { Book } from "../types";
 import { useAbout } from "./AboutDialog";
 import { SearchPanel } from "./SearchPanel";
@@ -15,6 +17,7 @@ export function Sidebar({ books }: { books: readonly Book[] }) {
   const searchKey = useReader((state) => state.search.key);
   const setPaletteOpen = useReader((state) => state.setPaletteOpen);
   const loadProgress = useNotes((state) => state.loadProgress);
+  const compact = useCompact();
 
   // The chapters read are marked in the list; marking one read afterwards updates them.
   useEffect(() => {
@@ -63,8 +66,27 @@ export function Sidebar({ books }: { books: readonly Book[] }) {
           <SinaiMark width={24} className="-translate-y-0.5" />
           Sinai
         </button>
+        {compact ? <SyncFoot /> : null}
       </div>
     </aside>
+  );
+}
+
+/** On a phone, the way into sync; a computer has the cloud in the window bar. */
+function SyncFoot() {
+  const on = useSync((state) => state.status?.server != null);
+  const problem = useSync((state) => state.problem);
+  const Icon = on && problem === null ? Cloud : CloudOff;
+  return (
+    <button
+      type="button"
+      className="ml-auto"
+      title={problem ?? undefined}
+      onClick={() => useSync.getState().setDialogOpen(true)}
+    >
+      <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
+      {on ? "Sync" : "Set up sync"}
+    </button>
   );
 }
 

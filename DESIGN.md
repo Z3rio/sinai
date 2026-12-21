@@ -739,7 +739,10 @@ It appears in three places, and nowhere else:
   bottom like the Inset page: the mark at 24px in `--muted`, seated on the text's baseline, then
   "Sinai" in Inter 12.5px medium. Hover inks both on the hover tint. It opens About Sinai. The
   books fade out under it as they do under the Go to field. The search panel, which takes the
-  sidebar's place, has no foot.
+  sidebar's place, has no foot. On a phone the foot also holds sync at the right, the way the
+  window bar's cloud does on a computer: a 15px cloud (struck through until syncing, or when
+  the last sync failed) and "Set up sync" or "Sync", in the same muted 12.5px, opening the
+  sync dialog.
 - **Starting up:** while the books load, the mark at 56px in `--muted` over "Loading…" (12.5px
   faint), centred in the page, after the same 250ms wait as the loading text always had. When no
   Bible opens, the mark at 40px stands above the message.

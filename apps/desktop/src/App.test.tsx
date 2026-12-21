@@ -1122,6 +1122,17 @@ describe("App", () => {
       expect(drawer.getByRole("tab", { name: "Map" })).toHaveAttribute("aria-selected", "true");
     });
 
+    it("sets up sync from the foot of the book list", async () => {
+      serveModule();
+      const user = userEvent.setup();
+      render(<App />);
+      await screen.findByText("In");
+
+      await user.click(screen.getByRole("button", { name: "Show the book list" }));
+      await user.click(await screen.findByRole("button", { name: "Set up sync" }));
+      expect(screen.getByRole("dialog", { name: "Sync your notes" })).toBeInTheDocument();
+    });
+
     it("turns to the notes when a note is started", async () => {
       serveModule();
       useStudy.setState({ tool: "commentary" });
