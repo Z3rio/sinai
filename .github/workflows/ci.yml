@@ -70,6 +70,53 @@ jobs:
           path: apps/desktop/dist-web
           retention-days: 7
 
+  # The build the browser check opened goes online at read.sinaibible.com (Vercel project
+  # sinai-read), from main only, once the repository has a VERCEL_TOKEN secret.
+  deploy-web:
+    name: Put Sinai on the web
+    needs: [lint, web]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL: vercel@48.2.9
+    steps:
+      - name: No token yet
+        if: env.VERCEL_TOKEN == ''
+        run: echo "::notice::There is no VERCEL_TOKEN secret, so Sinai on the web was not put online."
+      - name: The Vercel project
+        if: env.VERCEL_TOKEN != ''
+        run: npx --yes "$VERCEL" link --yes --project sinai-read --scope zerioab --token "$VERCEL_TOKEN"
+      - uses: actions/download-artifact@v5
+        if: env.VERCEL_TOKEN != ''
+        with:
+          name: sinai-web
+          path: .vercel/output/static
+      - name: Put it online
+        if: env.VERCEL_TOKEN != ''
+        run: |
+          # Every file under assets, engine and modules is named by what it holds, so a
+          # browser may keep it for good; the service worker must be asked for each time.
+          cat > .vercel/output/config.json <<'END'
+          {
+            "version": 3,
+            "routes": [
+              {
+                "src": "/(assets|engine|modules)/.*",
+                "headers": { "cache-control": "public, max-age=31536000, immutable" },
+                "continue": true
+              },
+              {
+                "src": "/service-worker\\.js",
+                "headers": { "cache-control": "no-cache" },
+                "continue": true
+              },
+              { "handle": "filesystem" }
+            ]
+          }
+          END
+          npx --yes "$VERCEL" deploy --prebuilt --prod --scope zerioab --token "$VERCEL_TOKEN"
+
   build:
     name: Build and test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
