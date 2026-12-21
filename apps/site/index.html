@@ -238,41 +238,42 @@
         <p class="caps">Download</p>
         <h2 id="download-title">Get Sinai.</h2>
         <p class="lede" data-release>Free, on every device. The installers are on GitHub.</p>
-        <div class="grid downloads">
-          <article data-os="windows">
+        <ul class="downloads">
+          <li data-os="windows">
             <h3>Windows</h3>
-            <p class="caps">Windows 10 and 11</p>
-            <a class="button" href="https://github.com/Z3rio/sinai/releases/latest" data-asset="windows">Installer</a>
-            <p class="note">Updates itself.</p>
-          </article>
-          <article data-os="mac">
+            <p class="line">Windows 10 and 11. Updates itself.</p>
+            <div class="gets">
+              <a class="button quiet" href="https://github.com/Z3rio/sinai/releases/latest" data-asset="windows">Installer</a>
+            </div>
+          </li>
+          <li data-os="mac">
             <h3>Mac</h3>
-            <p class="caps">Apple silicon and Intel</p>
-            <a class="button" href="https://github.com/Z3rio/sinai/releases/latest" data-asset="mac">Disk image</a>
-            <p class="note">Updates itself.</p>
-          </article>
-          <article data-os="linux">
+            <p class="line">Apple silicon and Intel. Updates itself.</p>
+            <div class="gets">
+              <a class="button quiet" href="https://github.com/Z3rio/sinai/releases/latest" data-asset="mac">Disk image</a>
+            </div>
+          </li>
+          <li data-os="linux">
             <h3>Linux</h3>
-            <p class="caps">AppImage or .deb</p>
-            <div class="pair">
-              <a class="button" href="https://github.com/Z3rio/sinai/releases/latest" data-asset="appimage">AppImage</a>
+            <p class="line">An AppImage, which updates itself, or a .deb.</p>
+            <div class="gets">
+              <a class="button quiet" href="https://github.com/Z3rio/sinai/releases/latest" data-asset="appimage">AppImage</a>
               <a class="button quiet" href="https://github.com/Z3rio/sinai/releases/latest" data-asset="deb">.deb</a>
             </div>
-            <p class="note">The AppImage updates itself.</p>
-          </article>
-          <article data-os="android">
+          </li>
+          <li data-os="android">
             <h3>Android</h3>
-            <p class="caps">An APK to install</p>
-            <a class="button" href="https://github.com/Z3rio/sinai/releases/latest" data-asset="android">APK</a>
-            <p class="note">Google Play later.</p>
-          </article>
-          <article data-os="iphone">
+            <p class="line">An APK to install yourself, until it is on Google Play.</p>
+            <div class="gets">
+              <a class="button quiet" href="https://github.com/Z3rio/sinai/releases/latest" data-asset="android">APK</a>
+            </div>
+          </li>
+          <li data-os="iphone">
             <h3>iPhone</h3>
-            <p class="caps">TestFlight, then the App Store</p>
-            <span class="button disabled" aria-disabled="true">Soon</span>
-            <p class="note">Being tested now.</p>
-          </article>
-        </div>
+            <p class="line">Being tested now, then on the App Store.</p>
+            <div class="gets"><span class="soon">Soon</span></div>
+          </li>
+        </ul>
         <p class="source">
           Or build it yourself: <code>pnpm install</code> and <code>pnpm dev</code>, as the
           <a href="https://github.com/Z3rio/sinai#build-it-yourself">README</a> says.

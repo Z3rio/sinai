@@ -34,7 +34,15 @@ const device = thisDevice();
 const primary = document.querySelector("[data-primary]");
 if (device !== null && device !== "iphone") {
   primary.textContent = `Download for ${NAMES[device]}`;
-  document.querySelector(`[data-os="${device}"]`)?.classList.add("yours");
+  const row = document.querySelector(`[data-os="${device}"]`);
+  if (row !== null) {
+    row.classList.add("yours");
+    row.querySelector(".button")?.classList.remove("quiet");
+    const here = document.createElement("span");
+    here.className = "caps here";
+    here.textContent = "This device";
+    row.querySelector("h3").append(here);
+  }
 }
 
 // The newest published release, from GitHub's API: the buttons point at its files. Without one
@@ -47,10 +55,10 @@ fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
     const status = document.querySelector("[data-release]");
     if (release === null) {
       status.textContent =
-        "The first release is on its way. Until then, the buttons lead to the releases page on GitHub, and you can build it yourself.";
+        "The first release is almost out. Until it is, each download opens the releases page on GitHub.";
       return;
     }
-    status.textContent = `Version ${release.tag_name.replace(/^v/, "")}, free on every device.`;
+    status.textContent = `Version ${release.tag_name.replace(/^v/, "")}. Free, on every device.`;
     for (const link of document.querySelectorAll("[data-asset]")) {
       const patterns = ASSETS[link.dataset.asset];
       const asset = patterns
