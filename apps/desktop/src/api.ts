@@ -1,5 +1,6 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import type {
+  AvailableUpdate,
   Book,
   Chapter,
   ChapterGuide,
@@ -288,6 +289,20 @@ export function removeVoice(id: string): Promise<NaturalVoice[]> {
 /** `text` read aloud by natural voice `id` at `speed`, as the bytes of a WAV file. */
 export function synthesize(id: string, text: string, speed: number): Promise<ArrayBuffer> {
   return invoke<ArrayBuffer>("synthesize", { id, text, speed });
+}
+
+/** Whether this copy updates itself: a release on a computer. */
+export function updatesHere(): Promise<boolean> {
+  return invoke<boolean>("updates_here");
+}
+
+export function checkUpdate(): Promise<AvailableUpdate | null> {
+  return invoke<AvailableUpdate | null>("check_update");
+}
+
+/** Installs the newer version and starts it; the app closes on the way. */
+export function installUpdate(): Promise<void> {
+  return invoke<void>("install_update");
 }
 
 /** Commands reject with a plain string; anything else is turned into one. */

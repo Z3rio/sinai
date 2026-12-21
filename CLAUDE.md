@@ -42,9 +42,10 @@ Write commits and pull request descriptions with the human author only: leave ou
   are never deleted: a removal clears the content and keeps the id as a marker. Every change
   sets `dirty` and `updated`, and times come in from the caller (WebAssembly has no clock the
   core can read). Keep to that when adding anything the reader writes; sync depends on it.
-- **Offline unless the reader turns sync on.** Fonts are bundled and there is no telemetry.
-  The only network requests are to the reader's own sync server, and only once they have set it
-  up. The server (`apps/sync`) must never see a note in the clear: everything is sealed in
+- **Offline, except sync and updates.** Fonts are bundled and there is no telemetry. The only
+  network requests are to the reader's own sync server, once they have set it up, and, on a
+  computer, a look at GitHub for a new version at most once a day (`apps/desktop/src/updates.ts`;
+  the reader can turn it off in About Sinai, and it sends nothing about them). The server (`apps/sync`) must never see a note in the clear: everything is sealed in
   `crates/core/src/sync.rs` first. The protocol is [docs/sync.md](docs/sync.md); change the
   server, the core and that page together.
 - **The core must run everywhere.** `crates/core` and `crates/import` take no dependency on

@@ -201,8 +201,9 @@ read. There are no accounts; a **sync key** made on your first device lets the o
 3. On each other device, enter the same address and choose **Use a key I have**.
 
 The app then syncs by itself: when it opens, a few seconds after you write something, every
-few minutes, and when you come back to the window. Until sync is turned on, the app makes no
-network requests at all.
+few minutes, and when you come back to the window. Until sync is turned on, the only request
+the app makes is, on a computer, a look at GitHub for a new version once a day; it sends nothing
+about you, and About Sinai turns it off.
 
 The sliders button at the top right sets how the text is laid out (verse by verse or in
 paragraphs), how wide it may run, the theme and the window style.
@@ -310,7 +311,7 @@ for Mark, in English and Swedish, so far; the rest of the Bible is to follow, a 
   the texts you have installed. Optional.
 - **iPhone widgets** with a verse of the day.
 
-Not decided yet: automatic updates, code signing on Windows.
+Not decided yet: code signing on Windows.
 
 ## The bundled text
 

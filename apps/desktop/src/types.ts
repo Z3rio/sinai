@@ -353,3 +353,8 @@ export interface ChapterOutline {
   name: string;
   parts: OutlinePart[];
 }
+
+/** A newer version of Sinai, ready to install. */
+export interface AvailableUpdate {
+  version: string;
+}

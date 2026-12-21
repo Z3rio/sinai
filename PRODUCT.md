@@ -46,12 +46,14 @@ file format for texts. Runs on every desktop system, with phone and web planned.
 - Today: opens a chapter of the King James Version (with Apocrypha) from a module file. The
   text carries paragraphs, poetry lines, psalm titles, words added by the translators, the
   divine name, the words of Jesus, footnotes and Strong's numbers.
-- The app makes no network requests. Fonts and all other assets are bundled.
+- The app makes no network requests besides sync, which the reader sets up, and, on a
+  computer, a look at GitHub for a new version at most once a day, which the reader can turn
+  off. Fonts and all other assets are bundled.
 - Light and dark appearance, following the system.
 - The interface language is English and will be translatable; Bible texts come in many
   languages (Swedish 1917 is next), so type must hold up beyond English.
 - Sync runs on a small hosted service and is end-to-end encrypted: the service only ever holds
-  data it cannot read. Undecided: the logo, automatic updates.
+  data it cannot read. Undecided: the logo.
 
 ## Brand Commitments
 

@@ -17,6 +17,7 @@ import { sectionOf } from "./sections";
 import { useReader } from "./store";
 import { TOOLS, useStudy } from "./study";
 import { keepInSync } from "./sync";
+import { lookForUpdates } from "./updates";
 import { registerBuiltins } from "./workspace/builtins";
 import { commandFor } from "./workspace/registry";
 
@@ -41,6 +42,9 @@ export function App() {
   }, [start]);
 
   useEffect(() => keepInSync(), []);
+  useEffect(() => {
+    void lookForUpdates();
+  }, []);
 
   // On a phone the books and the study tools are drawers over the page: one at a time.
   const compact = useCompact();

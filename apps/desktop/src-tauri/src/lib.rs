@@ -2,7 +2,10 @@
 
 #[cfg(desktop)]
 mod adding;
+#[cfg(target_os = "android")]
+mod android;
 mod sync;
+mod updates;
 mod voices;
 
 use std::path::{Path, PathBuf};
@@ -968,6 +971,18 @@ fn warm_index(app: &tauri::AppHandle) {
     });
 }
 
+/// On a computer, the file picker for adding a Bible, and updates; on Android, reading the
+/// bundled modules out of the app package.
+fn with_plugins(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
+    #[cfg(desktop)]
+    let builder = builder
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build());
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(tauri_plugin_fs::init());
+    builder
+}
+
 /// Starts the app.
 ///
 /// # Panics
@@ -975,14 +990,13 @@ fn warm_index(app: &tauri::AppHandle) {
 /// Panics if Tauri cannot create the app, for example when the web view is missing.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let builder = tauri::Builder::default();
-    #[cfg(desktop)]
-    let builder = builder.plugin(tauri_plugin_dialog::init());
-    builder
+    with_plugins(tauri::Builder::default())
         .setup(|app| {
             let data = app.path().app_data_dir();
             let added = data.as_ref().ok().map(|folder| folder.join(ADDED_MODULES));
             let folder = app.path().resolve(MODULES_PATH, BaseDirectory::Resource);
+            #[cfg(target_os = "android")]
+            let folder = folder.and_then(|assets| android::unpack(app, &assets));
             let library = match &folder {
                 Ok(folder) => Library::open(folder, added.as_deref()),
                 Err(error) => Library(Err(format!(
@@ -1064,6 +1078,11 @@ pub fn run() {
             voices::commands::cancel_voice_download,
             voices::commands::remove_voice,
             voices::commands::synthesize,
+            updates::updates_here,
+            #[cfg(desktop)]
+            updates::check_update,
+            #[cfg(desktop)]
+            updates::install_update,
             #[cfg(desktop)]
             adding::add_bible,
             #[cfg(desktop)]

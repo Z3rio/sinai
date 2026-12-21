@@ -16,6 +16,7 @@ import { bookName } from "../navigation";
 import { sectionOf } from "../sections";
 import { useReader } from "../store";
 import { useSync } from "../sync";
+import { useUpdates } from "../updates";
 import { runCommand } from "../workspace/registry";
 import { AppearanceMenu } from "./AppearanceMenu";
 import { ReadAloudButton } from "./ReadAloud";
@@ -104,6 +105,7 @@ export function WindowBar() {
         </div>
         <span className="bar-rule" aria-hidden="true" />
         <ArrangeMenu />
+        <UpdateButton />
         <SyncButton />
         <AppearanceMenu />
       </div>
@@ -206,6 +208,25 @@ function ArrangeMenu() {
         </div>
       ) : null}
     </div>
+  );
+}
+
+/** A newer version, found on start: one press installs it and starts it again. */
+function UpdateButton() {
+  const available = useUpdates((state) => state.available);
+  const installing = useUpdates((state) => state.installing);
+  const message = useUpdates((state) => state.message);
+  if (available === null) return null;
+  return (
+    <button
+      type="button"
+      className="update-button"
+      title={message ?? `Install Sinai ${available.version} and start it again`}
+      disabled={installing}
+      onClick={() => void useUpdates.getState().install()}
+    >
+      {installing ? "Updating…" : `Update to ${available.version}`}
+    </button>
   );
 }
 

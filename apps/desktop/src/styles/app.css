@@ -491,6 +491,23 @@ button.note-place:hover {
   text-wrap: pretty;
 }
 
+/* A newer version, in the window bar: the one quiet call to act. */
+.update-button {
+  height: 26px;
+  padding: 0 10px;
+  margin-right: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 13px;
+  transition: filter 120ms;
+}
+
+.update-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
 /* The foot of the book list: the mark and the name, which open About Sinai; on a phone, sync. */
 .sidebar-foot {
   display: flex;

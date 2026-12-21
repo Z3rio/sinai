@@ -20,8 +20,10 @@ The checks are strict on purpose:
 `crates/core` must stay free of interface code and of anything that only works on the desktop.
 A change to the module file layout must update [docs/module-format.md](docs/module-format.md).
 
-The app makes no network requests and collects nothing about its users. A change that adds
-either needs an issue and agreement first.
+The app collects nothing about its users, and its only network requests are to the reader's
+own sync server and, on a computer, a daily look at GitHub for a new version, which the reader
+can turn off. A change that adds a request or collects anything needs an issue and agreement
+first.
 
 ## Bible texts
 

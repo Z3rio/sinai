@@ -2,6 +2,7 @@ import { getVersion } from "@tauri-apps/api/app";
 import { useEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import { useReader } from "../store";
+import { useUpdates } from "../updates";
 import { SinaiMark } from "./SinaiMark";
 
 /** Whether the About Sinai card is open. */
@@ -91,10 +92,11 @@ export function AboutDialog() {
             </div>
           </div>
           <p className="mt-4 text-[13px] text-muted leading-relaxed">
-            A Bible to read and study. It works offline, with no account, and nothing leaves this
-            device unless you turn on sync. Free software under the GNU General Public License,
-            version 3 or later.
+            A Bible to read and study. It works offline, with no account, and nothing about you
+            leaves this device unless you turn on sync. Free software under the GNU General Public
+            License, version 3 or later.
           </p>
+          <Updates />
 
           <h3 className="about-heading">Translations</h3>
           {modules === null || modules.length === 0 ? (
@@ -133,6 +135,48 @@ export function AboutDialog() {
           </button>
         </footer>
       </div>
+    </div>
+  );
+}
+
+/** On a computer: whether Sinai looks for new versions, and a way to look now. */
+function Updates() {
+  const here = useUpdates((state) => state.here);
+  const auto = useUpdates((state) => state.auto);
+  const available = useUpdates((state) => state.available);
+  const checking = useUpdates((state) => state.checking);
+  const installing = useUpdates((state) => state.installing);
+  const message = useUpdates((state) => state.message);
+  const { setAuto, check, install } = useUpdates.getState();
+  if (!here) return null;
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px]">
+      <label className="flex items-center gap-2 text-muted">
+        <input type="checkbox" checked={auto} onChange={(event) => setAuto(event.target.checked)} />
+        Look for updates when Sinai starts
+      </label>
+      {available === null ? (
+        <button
+          type="button"
+          className="bar-button ml-auto px-2"
+          disabled={checking}
+          onClick={() => void check()}
+        >
+          {checking ? "Looking…" : "Check now"}
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="bar-button ml-auto px-2 text-ink"
+          disabled={installing}
+          onClick={() => void install()}
+        >
+          {installing ? "Updating…" : `Update to ${available.version}`}
+        </button>
+      )}
+      <p aria-live="polite" className="w-full text-faint">
+        {message}
+      </p>
     </div>
   );
 }

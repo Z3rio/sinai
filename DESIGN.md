@@ -547,6 +547,19 @@ On a phone the chapter cells grow to 42px by 40px and the plan buttons to 36px.
   field (dots until shown, shown at once when just made), Show and Copy, and Turn off sync,
   which asks once more.
 
+### Updates
+
+Computers only: a phone updates through its store, and a copy built by hand never looks.
+
+- **Update button:** when the daily look finds a newer version, a 26px pill in the window bar
+  before the sync cloud: "Update to 0.2.0" in the accent, 12px medium, on the soft accent. One
+  press installs it and starts Sinai again ("Updating…" meanwhile). Nothing else announces an
+  update: no dialog, no badge.
+- **In About Sinai:** under the paragraph, "Look for updates when Sinai starts" with a checkbox
+  (on by default), and Check now at the right (the update itself, once found). What a check came
+  to ("Sinai is up to date.", or why it failed) in faint 12.5px under it. A look on its own says
+  nothing when there is no update or the network is down.
+
 ### Window controls
 
 Windows and Linux only. Three 46px buttons the full 44px height of the bar, in the Windows 11

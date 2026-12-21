@@ -21,6 +21,7 @@ import type {
   ReadingPlan,
   SearchResults,
 } from "./types";
+import { updatesInitialState, useUpdates } from "./updates";
 import { MAIN, useWorkspace, workspaceInitialState } from "./workspace/store";
 import { tabsOf } from "./workspace/tree";
 
@@ -372,6 +373,7 @@ describe("App", () => {
     useNotes.setState(notesInitialState);
     useStudy.setState(studyInitialState);
     useSync.setState(syncInitialState);
+    useUpdates.setState(updatesInitialState);
     forgetPlans();
     notebook = {
       notes: [],
@@ -603,6 +605,22 @@ describe("App", () => {
     await user.click(within(card).getByRole("button", { name: "jn 1:2" }));
     const page = within(screen.getByRole("main"));
     expect(page.getByText("The same").closest(".verse")).toHaveAttribute("data-focus");
+  });
+
+  it("offers a newer version on start, and installs it at a press", async () => {
+    serveModule();
+    const served = mockedInvoke.getMockImplementation();
+    mockedInvoke.mockImplementation(async (command, args) => {
+      if (command === "updates_here") return true;
+      if (command === "check_update") return { version: "0.2.0" };
+      if (command === "install_update") return null;
+      return served?.(command, args);
+    });
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(await screen.findByRole("button", { name: "Update to 0.2.0" }));
+    expect(mockedInvoke).toHaveBeenCalledWith("install_update");
   });
 
   it("sets up sync with a new key and shows the key to write down", async () => {
