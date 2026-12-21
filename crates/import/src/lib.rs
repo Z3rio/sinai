@@ -70,8 +70,14 @@ pub struct Summary {
 /// Builds a module at `output` from a folder of USFM files, one book per file.
 ///
 /// Files that are not a book of the Bible, such as a preface or a glossary, are left out and
-/// listed in the summary.
-pub fn import_usfm_dir(dir: &Path, output: &Path, info: &ModuleInfo) -> Result<Summary, Error> {
+/// listed in the summary. With `strong` false the text's Strong's numbers are left out, for a
+/// text whose numbers are not to be trusted.
+pub fn import_usfm_dir(
+    dir: &Path,
+    output: &Path,
+    info: &ModuleInfo,
+    strong: bool,
+) -> Result<Summary, Error> {
     let read_error = |path: &Path| {
         let path = path.to_owned();
         move |source| Error::Read { path, source }
@@ -99,7 +105,7 @@ pub fn import_usfm_dir(dir: &Path, output: &Path, info: &ModuleInfo) -> Result<S
             .unwrap_or_default();
         sources.push((name, source));
     }
-    write_module(dir, &sources, output, info, &Names::new())
+    write_module(dir, &sources, output, info, &Names::new(), strong)
 }
 
 /// A module id made from a name or abbreviation: lower-case letters and digits, with hyphens
@@ -172,7 +178,7 @@ pub fn import_sword(
             (code, book)
         })
         .collect();
-    write_module(root, &sources, output, info, names)
+    write_module(root, &sources, output, info, names, true)
 }
 
 /// What a commentary import produced.
@@ -236,6 +242,7 @@ fn write_module(
     output: &Path,
     info: &ModuleInfo,
     names: &Names,
+    strong: bool,
 ) -> Result<Summary, Error> {
     let read_error = |path: &Path| {
         let path = path.to_owned();
@@ -245,6 +252,11 @@ fn write_module(
     let mut skipped = Vec::new();
     for (name, source) in sources {
         let mut book = usfm::parse(source);
+        if !strong {
+            for verse in &mut book.verses {
+                verse.nodes = usfm::without_strong(std::mem::take(&mut verse.nodes));
+            }
+        }
         if let Some(name) = names.get(&book.code) {
             book.name.clone_from(name);
         }

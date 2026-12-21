@@ -33,6 +33,11 @@ enum Command {
             conflicts_with_all = ["sword", "esword", "sword_commentary"]
         )]
         usfm: Option<PathBuf>,
+        /// Leave out the USFM's Strong's numbers, where they are not to be trusted (eBible.org's
+        /// Berean Standard Bible has them matched by machine, often to the wrong word). The
+        /// app then finds the text's names by their words.
+        #[arg(long, requires = "usfm")]
+        no_strong: bool,
         /// An unpacked SWORD Bible module: the folder holding `mods.d` and `modules`.
         #[arg(long, conflicts_with_all = ["esword", "sword_commentary"])]
         sword: Option<PathBuf>,
@@ -226,6 +231,7 @@ fn import(
     book_names: Option<&std::path::Path>,
     out: &std::path::Path,
     info: &ModuleInfo,
+    strong: bool,
 ) -> Result<bible_import::Summary> {
     let names = match book_names {
         Some(path) => bible_import::read_names(path)
@@ -233,7 +239,7 @@ fn import(
         None => bible_import::Names::new(),
     };
     let (path, built) = match source {
-        Source::Usfm(path) => (path, bible_import::import_usfm_dir(path, out, info)),
+        Source::Usfm(path) => (path, bible_import::import_usfm_dir(path, out, info, strong)),
         Source::Sword(path) => (path, bible_import::import_sword(path, out, info, &names)),
         Source::Esword(path) => (path, bible_import::import_esword(path, out, info, &names)),
         Source::SwordCommentary(path) => {
@@ -282,6 +288,7 @@ fn main() -> Result<()> {
     match Cli::parse().command {
         Command::BuildModule {
             usfm,
+            no_strong,
             sword,
             esword,
             sword_commentary,
@@ -307,7 +314,7 @@ fn main() -> Result<()> {
             if let Source::SwordCommentary(root) = &from {
                 return build_commentary(root, &out, &info);
             }
-            let summary = import(&from, book_names.as_deref(), &out, &info)?;
+            let summary = import(&from, book_names.as_deref(), &out, &info, !no_strong)?;
             println!(
                 "Wrote {}: {} books, {} verses.",
                 out.display(),

@@ -58,8 +58,8 @@ commentaries, highlights and notes.
 - **Panes on a computer.** Two translations side by side, notes, commentary and the map,
   arranged the way you like. **A dock on a phone** goes between home, the text, the books and
   the study tools, and folds away as you read.
-- **Your own Bibles.** The King James Version and Svenska 1917 come with it; on a computer, add
-  more from e-Sword or CrossWire's SWORD modules.
+- **Your own Bibles.** The King James Version, the Berean Standard Bible and Svenska 1917 come
+  with it; on a computer, add more from e-Sword or CrossWire's SWORD modules.
 - **Sync** between your devices through a small server you run. Everything is encrypted on your
   device first; there are no accounts.
 
@@ -153,9 +153,9 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
    put on the phone from Windows; the App Store and the Mac come later). How:
    [docs/apple.md](docs/apple.md).
 7. **Parallel translations**, a **module catalogue and importers** (including e-Sword Bibles).
-   Done so far: a second bundled translation, Swedish 1917, a switcher in the top bar,
-   importers for CrossWire's SWORD Bible modules and for e-Sword Bibles, and adding a Bible
-   from a file in the app.
+   Done so far: two more bundled translations, Swedish 1917 and the Berean Standard Bible, a
+   switcher in the top bar, importers for CrossWire's SWORD Bible modules and for e-Sword
+   Bibles, and adding a Bible from a file in the app.
 8. **Workspace** on the computer (done): panes you arrange and resize freely, with tabs, so
    two translations, notes, search and later the study tools sit side by side, as in e-Sword. The
    text width set by dragging its margins, as on a ruler. A phone keeps one pane at a time.
@@ -191,6 +191,15 @@ The King James Version (1769 standardised text, with Apocrypha and Strong's numb
 Society. It is in the public domain in most of the world. In the United Kingdom the Crown holds
 letters patent over printing it; see
 [`data/sources/eng-kjv/usfm/copr.htm`](data/sources/eng-kjv/usfm/copr.htm).
+
+The Berean Standard Bible comes from [eBible.org](https://ebible.org/details.php?id=engbsb),
+from the Berean Bible's text, which its publisher placed in the public domain on 30 April 2023
+([terms](https://berean.bible/terms.htm)). The Berean Bible asks that a changed text not carry its
+name; the words are as published. The USFM is in
+[`data/sources/eng-bsb/usfm`](data/sources/eng-bsb/usfm). eBible.org's Strong's numbers for it are
+matched by machine and often sit on the wrong word, so they are left out and its people and
+places are found by their words. It does not mark the words of Jesus. Its verses are numbered
+as the KJV's, less 16 that it gives as footnotes (Matthew 17:21, John 5:4, Acts 8:37 and others).
 
 The Swedish 1917 translation (_Gamla och Nya Testamentet_, the Church of Sweden's 1917 Bible,
 with the Apocrypha it has) comes from the CrossWire Bible Society's

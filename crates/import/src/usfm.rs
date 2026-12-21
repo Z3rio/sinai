@@ -138,6 +138,9 @@ struct Parser {
     nodes: Vec<Node>,
     /// Breaks and headings waiting for the text they introduce.
     pending: Vec<Node>,
+    /// Footnotes met inside a heading, which has no place for them: they wait for the first
+    /// words after it (the BSB's notes on a psalm's title).
+    heading_notes: Vec<Node>,
     marks: Vec<Mark>,
     sink: Sink,
     argument: Option<Argument>,
@@ -179,6 +182,7 @@ impl Parser {
                 self.end_heading();
                 self.end_verse();
                 self.pending.clear();
+                self.heading_notes.clear();
                 self.sink = Sink::Body;
                 self.argument = Some(Argument::Chapter);
             }
@@ -236,12 +240,16 @@ impl Parser {
                 }
             }
             "f" | "fe" | "ef" => {
-                if let Some(note) = self.note.take() {
-                    let text = collapse(&note.text);
-                    if !text.is_empty() && self.verse.is_some() && matches!(self.sink, Sink::Body) {
-                        self.nodes.append(&mut self.pending);
-                        self.nodes.push(Node::Note(Note { note: text }));
-                    }
+                let text = self.note.take().map(|note| collapse(&note.text));
+                let Some(note) = text.filter(|text| !text.is_empty()) else {
+                    return;
+                };
+                let note = Node::Note(Note { note });
+                if matches!(self.sink, Sink::Heading(..)) {
+                    self.heading_notes.push(note);
+                } else if self.verse.is_some() && matches!(self.sink, Sink::Body) {
+                    self.nodes.append(&mut self.pending);
+                    self.nodes.push(note);
                 }
             }
             "add" => self.unmark(Mark::Added),
@@ -311,6 +319,7 @@ impl Parser {
                     return;
                 }
                 self.nodes.append(&mut self.pending);
+                self.nodes.append(&mut self.heading_notes);
                 self.nodes.push(Node::Text(Text {
                     text: text.to_owned(),
                     strong,
@@ -505,6 +514,16 @@ pub(crate) fn tidy(nodes: Vec<Node>) -> Vec<Node> {
     tidied
 }
 
+/// A verse without its Strong's numbers, its runs of text joined again.
+pub(crate) fn without_strong(mut nodes: Vec<Node>) -> Vec<Node> {
+    for node in &mut nodes {
+        if let Node::Text(run) = node {
+            run.strong.clear();
+        }
+    }
+    tidy(nodes)
+}
+
 /// Removes white space from the end of the last run of text, looking past any footnotes.
 fn trim_end(nodes: &mut Vec<Node>) {
     let mut index = nodes.len();
@@ -577,6 +596,27 @@ mod tests {
                 Node::text(" the "),
                 word("Word", &["G3056"]),
                 Node::text("."),
+            ]
+        );
+    }
+
+    #[test]
+    fn strong_numbers_can_be_left_out() {
+        let book = parse(concat!(
+            "\\id MAT\n\\c 1\n\\p\n\\v 1 This \\w is|strong=\"G5547\"\\w* \\w the|strong=\"G2424\"\\w* ",
+            "record of \\w Jesus|strong=\"G2424\"\\w*, \\wj \\+w Truly|strong=\"G281\"\\+w*\\wj*.",
+            "\\f + \\fr 1:1 \\ft A note\\f*\n",
+        ));
+        assert_eq!(
+            without_strong(book.verses[0].nodes.clone()),
+            vec![
+                Node::paragraph(),
+                Node::text("This is the record of Jesus, "),
+                marked("Truly", &[Mark::WordsOfJesus]),
+                Node::text("."),
+                Node::Note(Note {
+                    note: "A note".into()
+                }),
             ]
         );
     }
@@ -657,6 +697,28 @@ mod tests {
                 }),
                 Node::line(1),
                 Node::text("LORD, how are they increased"),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_note_in_a_title_comes_before_the_first_words() {
+        let book = parse(concat!(
+            "\\id PSA\n\\c 32\n\\d Of David. A Maskil.\\f + \\fr 32:0 \\ft A musical term.\\f*\n",
+            "\\q1\n\\v 1 Blessed is he\n",
+        ));
+        assert_eq!(
+            book.verses[0].nodes,
+            vec![
+                Node::Heading(Heading {
+                    heading: HeadingKind::Title,
+                    text: "Of David. A Maskil.".into()
+                }),
+                Node::line(1),
+                Node::Note(Note {
+                    note: "A musical term.".into()
+                }),
+                Node::text("Blessed is he"),
             ]
         );
     }

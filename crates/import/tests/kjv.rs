@@ -38,7 +38,7 @@ fn imported() -> &'static Imported {
             license: "Public Domain".into(),
             source: None,
         };
-        let summary = import_usfm_dir(&source, &path, &info).unwrap();
+        let summary = import_usfm_dir(&source, &path, &info, true).unwrap();
         Imported {
             _dir: dir,
             path,

@@ -21,9 +21,10 @@ Each field below says where it goes. The limits are Apple's; every text here kee
 "Sinai" alone is taken on the App Store, by an unrelated app. On the phone the app is still
 called Sinai, under its icon.
 
-The texts in the app are in the public domain (the King James Version, Svenska 1917, Matthew
-Henry, Jamieson-Fausset-Brown, Easton, Hitchcock) or written for Sinai, so the answer to "does it
-contain, show or access third-party content" is no rights needed. The credits are in the
+The texts in the app are in the public domain (the King James Version, the Berean Standard
+Bible, Svenska 1917, Matthew Henry, Jamieson-Fausset-Brown, Easton, Hitchcock) or written for
+Sinai, so the answer to "does it contain, show or access third-party content" is no rights
+needed. The credits are in the
 [README](../README.md#credits).
 
 ## The addresses
@@ -71,8 +72,8 @@ The one text that can change without a new version.
 > • Reading plans, from the Gospels in 30 days to the Bible in a year, and your progress through
 >   every book
 >
-> TWO TRANSLATIONS
-> • The King James Version and Svenska 1917 come with it
+> THREE TRANSLATIONS
+> • The King James Version, the Berean Standard Bible and Svenska 1917 come with it
 >
 > YOURS ALONE
 > • Works offline: the Bibles, commentaries, map and typefaces are all in the app

@@ -247,7 +247,9 @@ impl Library {
                 }
             }
         }
-        let Some(first) = modules.first().cloned() else {
+        // A new reader starts in the KJV, though other texts sort before it by file name (bsb).
+        let first = modules.iter().find(|open| open.info.id == "kjv");
+        let Some(first) = first.or(modules.first()).cloned() else {
             return Self(Err(first_problem.unwrap_or_else(|| {
                 format!("No Bible module was found in {}.", folder.display())
             })));
@@ -1224,7 +1226,7 @@ mod tests {
     #[test]
     fn the_bundled_translations_have_every_plan() {
         let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/modules");
-        for file in ["kjv.sqlite", "swe1917.sqlite"] {
+        for file in ["kjv.sqlite", "bsb.sqlite", "swe1917.sqlite"] {
             let library = Library::open_files(&[(folder.join(file), false)], &folder);
             let lengths = library
                 .active()
@@ -1266,7 +1268,8 @@ mod tests {
             .iter()
             .map(|open| open.info.id.clone())
             .collect();
-        assert_eq!(ids, ["kjv", "swe1917"]);
+        assert_eq!(ids, ["bsb", "kjv", "swe1917"]);
+        assert_eq!(library.active().unwrap().info.id, "kjv");
 
         let commentaries = Commentaries::open(&folder);
         let ids: Vec<&str> = commentaries
