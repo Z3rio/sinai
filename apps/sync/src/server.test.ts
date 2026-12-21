@@ -10,13 +10,16 @@ const id = (n: number) => n.toString(16).padStart(32, "0");
 
 let service: Service;
 
+// Postgres starts in the hook, with time to spare on a slow runner, so a test's own limit
+// covers only what it tests.
 beforeEach(async () => {
   const database = new PGlite();
+  await database.waitReady;
   service = createService({
     sql: { query: async (text, params) => (await database.query(text, params)).rows as never },
     maxSpaces: 2,
   });
-});
+}, 30_000);
 
 function call(
   method: string,
