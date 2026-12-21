@@ -32,6 +32,12 @@ const CREDITS: { heading: string; lines: string[] }[] = [
     ],
   },
   {
+    heading: "Themes",
+    lines: [
+      "Nave's Topical Bible by Orville J. Nave, public domain, from the CrossWire Bible Society.",
+    ],
+  },
+  {
     heading: "Hebrew and Greek",
     lines: [
       "James Strong's dictionaries of the Hebrew (1894) and Greek (1890) words, public domain, in the XML of Open Scriptures, David Troidl and Ulrik Petersen.",

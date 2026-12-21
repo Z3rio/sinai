@@ -8,6 +8,7 @@ Archives (`*.zip`) are not committed; what they unpack to is, except where noted
 | `sword-commentaries/MHCC` | Matthew Henry's Concise Commentary (zCom) | crosswire.org, rawzip/MHCC.zip | Public domain |
 | `sword-commentaries/JFB` | Jamieson-Fausset-Brown (zCom4) | crosswire.org, rawzip/JFB.zip | Public domain |
 | `sword-dictionaries/Easton` | Easton's Bible Dictionary (zLD) | crosswire.org, rawzip/Easton.zip | Public domain |
+| `sword-dictionaries/Nave` | Nave's Topical Bible (zLD, TEI), version 3.0 from ccel.org | crosswire.org, rawzip/Nave.zip, 2026-12-21 | Public domain |
 | `sword-dictionaries/Hitchcock` | Hitchcock's Bible Names Dictionary (zLD) | crosswire.org, rawzip/Hitchcock.zip | Public domain |
 | `stepbible/TIPNR.txt` | Proper names with all references (not committed) | STEPBible-Data at be4191f0082aeedddb0eff0c02c966292b2bd641 | CC BY 4.0, STEP Bible (www.STEPBible.org) |
 | `openbible-geocoding` | Places with coordinates (`ancient`, `modern`, `source`) | openbibleinfo/Bible-Geocoding-Data at 7eb18a5ee62f27b9b93bd6689ea272d76dd23b8f | CC BY 4.0, OpenBible.info |

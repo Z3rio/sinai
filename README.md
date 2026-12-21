@@ -48,7 +48,8 @@ commentaries, highlights and notes.
 - **Study beside the text.** Matthew Henry's Concise Commentary and Jamieson, Fausset and Brown
   on every chapter; the passages each verse links to, from 340,000 cross-references ranked by
   readers; the Hebrew and Greek word behind each word of the King James Version, with Strong's
-  dictionaries and every verse that uses it; a card for each person and place the text names,
+  dictionaries and every verse that uses it; themes, 5,000 topics from Nave's Topical Bible, each
+  leading to its verses and each verse to its themes; a card for each person and place the text names,
   found by Strong's numbers;
   a map of the Bible lands that works offline; and a short guide at the head of chapters.
 - **Notes and highlights.** Five highlight colours, notes on a verse or a range, study notes of
@@ -255,6 +256,19 @@ definition names carry their transliteration, Strong's × and + in the rendering
 and [phrase], and the Hebrew file's TWOT numbers and sense outline are left out. The Hebrew is
 set in [Noto Serif Hebrew](https://fonts.google.com/noto/specimen/Noto+Serif+Hebrew), under the
 SIL Open Font License.
+
+### Themes
+
+Orville J. Nave's _Topical Bible_ (1896), in the public domain, from the
+[CrossWire Bible Society](https://crosswire.org/sword/modules/ModInfo.jsp?modName=Nave)'s module
+(version 3.0, text from the Christian Classics Ethereal Library), in
+[`data/sources/sword-dictionaries/Nave`](data/sources/sword-dictionaries/Nave) as it was
+downloaded. Changed: the names and headings, in capitals in the source, are set in sentence case,
+a word keeping its capital where the King James Version prints it with one; the two entries
+for Sin and for Reverence are one topic each; verses that follow on from each other are one
+passage; what a line says after its passages ("with 42:12") and 13 passages to verses the KJV
+does not have are left out; and a link to a topic Nave does not have by that name leads to the
+one it is called by ("Jesus" to "Jesus, the Christ") or is kept as words.
 
 ### People and places
 

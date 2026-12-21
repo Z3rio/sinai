@@ -5,9 +5,10 @@ database, so any SQLite tool can open it. The code that reads and writes it is i
 [`crates/core/src/module`](../crates/core/src/module).
 
 The same file format also holds study material that is not a translation. Its `meta` table says
-which kind a file is; so far there are four other kinds, the people and places the text names
+which kind a file is; so far there are five other kinds, the people and places the text names
 ([below](#study-modules-people-and-places)), guides to the chapters ([below](#guides)),
-cross-references ([below](#cross-references)) and a lexicon ([below](#lexicons)).
+cross-references ([below](#cross-references)), a lexicon ([below](#lexicons)) and a topical
+index ([below](#topical-indexes)).
 
 Nothing has been released yet, so version 1 may still change without a version bump. After the
 first release, any change to the layout below raises the version.
@@ -21,7 +22,7 @@ first release, any change to the layout below raises the version.
 
 A reader refuses a file with a different `application_id`, and refuses a `user_version` it does
 not know. The `kind` in `meta` says what the module holds: `bible`, `commentary`, `guide`,
-`cross_references`, `lexicon` or `study`. A reader opens a module only as the kind it is, so a
+`cross_references`, `lexicon`, `topics` or `study`. A reader opens a module only as the kind it is, so a
 commentary, a guide or a study module in the same folder as the translations is never offered as
 one.
 
@@ -29,7 +30,8 @@ one.
 
 Every module has `meta` and `books`. A Bible has `verses`; a commentary has
 [`entries`](#commentaries) instead, a guide [`guides`](#guides), a cross-reference module
-[`cross_references`](#cross-references), and a lexicon [`entries`](#lexicons) of its own.
+[`cross_references`](#cross-references), a lexicon [`entries`](#lexicons) of its own, and a
+topical index [`topics`](#topical-indexes).
 
 ```sql
 CREATE TABLE meta (
@@ -54,15 +56,15 @@ CREATE TABLE verses (
 
 ### `meta` keys
 
-| Key            | Required | Example                                                                  |
-| -------------- | -------- | ------------------------------------------------------------------------ |
-| `kind`         | yes      | `bible`, `commentary`, `guide`, `cross_references`, `lexicon` or `study` |
-| `id`           | yes      | `kjv`                                                                    |
-| `name`         | yes      | `King James Version`                                                     |
-| `abbreviation` | yes      | `KJV`                                                                    |
-| `language`     | yes      | `en` (a BCP 47 tag)                                                      |
-| `license`      | yes      | `Public Domain`                                                          |
-| `source`       | no       | where the text came from                                                 |
+| Key            | Required | Example                                                                            |
+| -------------- | -------- | ---------------------------------------------------------------------------------- |
+| `kind`         | yes      | `bible`, `commentary`, `guide`, `cross_references`, `lexicon`, `topics` or `study` |
+| `id`           | yes      | `kjv`                                                                              |
+| `name`         | yes      | `King James Version`                                                               |
+| `abbreviation` | yes      | `KJV`                                                                              |
+| `language`     | yes      | `en` (a BCP 47 tag)                                                                |
+| `license`      | yes      | `Public Domain`                                                                    |
+| `source`       | no       | where the text came from                                                           |
 
 A text imported from a file that does not say its language, and whose words do not make it
 plain, has `und`, BCP 47's tag for an undetermined language. One that does not state its licence
@@ -259,6 +261,48 @@ The bundled one, `strongs.sqlite`, is built by `pnpm module:lexicon` (`bible bui
 the Open Scriptures XML of Strong's dictionaries in
 [`data/sources/strongs`](../data/sources/strongs); what was changed is in
 `crates/import/src/strongs.rs`.
+
+## Topical indexes
+
+A topical index (`kind` is `topics`) says what the Bible says on each of many things
+(forgiveness, prayer, Aaron), as Nave's Topical Bible does, and leads from each to its passages
+and from each verse back to the topics. It has `meta` and an empty `books`.
+
+```sql
+CREATE TABLE topics (
+    id    INTEGER PRIMARY KEY,   -- the topic's place in the index, from 0
+    name  TEXT NOT NULL UNIQUE,  -- as it is shown: "Forgiveness", "Jesus, the Christ"
+    lines TEXT NOT NULL          -- JSON, below
+);
+CREATE TABLE topic_lines (       -- what each line that has passages is about
+    topic INTEGER NOT NULL REFERENCES topics (id),
+    line  INTEGER NOT NULL,      -- its place in the topic's lines, from 0
+    about TEXT NOT NULL,         -- the line's words as plain text; may be empty
+    PRIMARY KEY (topic, line)
+) WITHOUT ROWID;
+CREATE TABLE topic_passages (    -- each passage, once for every chapter it covers
+    book      TEXT NOT NULL,
+    chapter   INTEGER NOT NULL,
+    verse     INTEGER NOT NULL,  -- the first verse it covers in the chapter
+    end_verse INTEGER NOT NULL,  -- the last, or 65535 when it runs on into the next chapter
+    topic     INTEGER NOT NULL,
+    line      INTEGER NOT NULL,
+    PRIMARY KEY (book, chapter, verse, end_verse, topic, line),
+    FOREIGN KEY (topic, line) REFERENCES topic_lines (topic, line)
+) WITHOUT ROWID;
+```
+
+A topic's `lines` is a JSON array of lines in the index's order:
+`{"h": true, "w": [{"text": "Of enemies"}], "p": ["EXO 23:4-5", "MAT 6:12"]}`. `h` is there when
+the line heads the lines under it; `w` is its words, in runs, a run with a `topic` leading to the
+topic of that name (`{"text": "Sin", "topic": "Sin"}`); `p` is its passages in the short form a
+cross-reference uses. A line has words, passages or both. Verses are numbered as the KJV numbers
+them. The interface receives a topic in the long form (`bible_core::module::Topic`).
+
+The bundled one, `nave.sqlite`, is built by `pnpm module:topics` (`bible build-topics`) from
+CrossWire's Nave module in
+[`data/sources/sword-dictionaries/Nave`](../data/sources/sword-dictionaries/Nave), checked against
+the KJV; what was changed is in `crates/import/src/nave.rs`.
 
 ## Study modules: people and places
 

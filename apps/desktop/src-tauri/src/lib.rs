@@ -14,7 +14,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, RwLock};
 
 use bible_core::module::{
-    Chapter, Commentary, CrossReferences, Guide, Guides, Kind, Lexicon, Module, ModuleInfo, kind_of,
+    Chapter, Commentary, CrossReferences, Guide, Guides, Kind, Lexicon, Module, ModuleInfo, Topics,
+    kind_of,
 };
 use bible_core::notes::Notebook;
 use bible_core::search::SearchIndex;
@@ -213,6 +214,7 @@ fn manage_study_modules(app: &tauri::App, folder: Result<&Path, String>) {
             app.manage(Commentaries::open(folder));
             app.manage(Links::open(folder));
             app.manage(Words::open(folder));
+            app.manage(Themes::open(folder));
             app.manage(ChapterGuides::open(folder));
             app.manage(PeoplePlaces::open(&folder.join(PEOPLE_PLACES_FILE)));
         }
@@ -220,6 +222,7 @@ fn manage_study_modules(app: &tauri::App, folder: Result<&Path, String>) {
             app.manage(Commentaries(Vec::new()));
             app.manage(Links(None));
             app.manage(Words(None));
+            app.manage(Themes(None));
             app.manage(ChapterGuides(Vec::new()));
             app.manage(PeoplePlaces(Err(error)));
         }
@@ -463,6 +466,33 @@ impl Links {
     }
 }
 
+/// The topical index the app has, to lead from a theme to its verses and from a verse to its
+/// themes: the first module of the kind among its modules, if any.
+struct Themes(Option<(ModuleInfo, Mutex<Topics>)>);
+
+impl Themes {
+    fn open(folder: &Path) -> Self {
+        let opened = module_files(folder)
+            .iter()
+            .filter(|path| matches!(kind_of(path), Ok(Kind::Topics)))
+            .find_map(|path| Topics::open(path).ok())
+            .map(|topics| (topics.info().clone(), Mutex::new(topics)));
+        Self(opened)
+    }
+
+    /// The index, if the app has one.
+    fn index(&self) -> Option<(&ModuleInfo, std::sync::MutexGuard<'_, Topics>)> {
+        self.0.as_ref().map(|(info, topics)| {
+            (
+                info,
+                topics
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner),
+            )
+        })
+    }
+}
+
 /// The lexicon the app has, to say what the Hebrew and Greek words behind the text mean: the
 /// first module of the kind among its modules, if any.
 struct Words(Option<(ModuleInfo, Mutex<Lexicon>)>);
@@ -535,7 +565,8 @@ mod commands {
     use bible_core::content::Node;
     use bible_core::content::Reference;
     use bible_core::module::{
-        Book, Chapter, CrossReference, Entry, LexiconEntry, ModuleInfo, OutlinePart,
+        Book, Chapter, CrossReference, Entry, LexiconEntry, ModuleInfo, OutlinePart, Topic,
+        TopicMention,
     };
     use bible_core::notes::{
         ChapterMarks, Colour, Favourite, FollowedPlan, Highlight, Note, NoteDraft, ReadChapter,
@@ -551,7 +582,8 @@ mod commands {
 
     use super::sync::{Http, Syncing, address, check};
     use super::{
-        ChapterGuides, Commentaries, Library, Links, Notes, PeoplePlaces, Words, now, warm_index,
+        ChapterGuides, Commentaries, Library, Links, Notes, PeoplePlaces, Themes, Words, now,
+        warm_index,
     };
 
     /// A translation as the menu lists it.
@@ -981,6 +1013,52 @@ mod commands {
         }))
     }
 
+    /// The names of the topical index's themes, in its order, and the index to credit.
+    #[derive(Serialize)]
+    pub struct ThemeNames {
+        info: ModuleInfo,
+        names: Vec<String>,
+    }
+
+    /// Every theme of the topical index by name; none when the app has no index.
+    #[tauri::command]
+    pub fn theme_names(themes: State<'_, Themes>) -> Result<Option<ThemeNames>, String> {
+        let Some((info, topics)) = themes.index() else {
+            return Ok(None);
+        };
+        let names = topics.names().map_err(|error| error.to_string())?;
+        Ok(Some(ThemeNames {
+            info: info.clone(),
+            names,
+        }))
+    }
+
+    /// A theme of the topical index, with its lines and passages; none when there is no such
+    /// theme, or no index.
+    #[tauri::command]
+    pub fn theme(themes: State<'_, Themes>, name: &str) -> Result<Option<Topic>, String> {
+        let Some((_, topics)) = themes.index() else {
+            return Ok(None);
+        };
+        topics.topic(name).map_err(|error| error.to_string())
+    }
+
+    /// The themes that name verses of a chapter, as the KJV numbers them: verse by verse, those
+    /// that name a verse most narrowly first. None without an index.
+    #[tauri::command]
+    pub fn chapter_themes(
+        themes: State<'_, Themes>,
+        book: &str,
+        chapter: u16,
+    ) -> Result<Vec<TopicMention>, String> {
+        let Some((_, topics)) = themes.index() else {
+            return Ok(Vec::new());
+        };
+        topics
+            .chapter(book, chapter)
+            .map_err(|error| error.to_string())
+    }
+
     /// The lexicon's entries for Strong's numbers, in the order asked and each once, leaving out
     /// any it does not have; none when the app has no lexicon.
     #[tauri::command]
@@ -1201,6 +1279,9 @@ pub fn run() {
             commands::cross_references,
             commands::lexicon_entries,
             commands::strong_verses,
+            commands::theme_names,
+            commands::theme,
+            commands::chapter_themes,
             commands::chapter_guide,
             commands::chapter_names,
             commands::names_in_text,
@@ -1495,6 +1576,32 @@ mod tests {
         assert_eq!(sections(&psalm)[0].1, "א ALEPH.");
         let swedish = library.chapter("MAT", 4, Some("swe1917")).unwrap();
         assert!(sections(&swedish).is_empty());
+    }
+
+    #[test]
+    fn the_bundled_themes_lead_from_a_verse_and_to_it() {
+        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/modules");
+        let themes = Themes::open(&folder);
+        let Some((info, topics)) = themes.index() else {
+            panic!("no topical index among the bundled modules");
+        };
+        assert_eq!(info.id, "nave");
+        assert!(topics.names().unwrap().len() > 5000);
+        // John 3:16 is on the love of God, and the theme leads back to it.
+        let john = topics.chapter("JHN", 3).unwrap();
+        let love = john
+            .iter()
+            .find(|at| at.verse <= 16 && 16 <= at.end_verse && at.topic == "God")
+            .unwrap();
+        assert_eq!(love.about, "Love of");
+        let god = topics.topic("God").unwrap().unwrap();
+        assert!(god.lines.iter().any(|line| {
+            line.text() == "Love of"
+                && line
+                    .passages
+                    .iter()
+                    .any(|at| at.book == "JHN" && at.chapter == 3 && at.verse <= 16)
+        }));
     }
 
     #[test]

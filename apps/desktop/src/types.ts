@@ -130,6 +130,45 @@ export interface ChapterLinks {
   links: CrossReference[];
 }
 
+/** A run of a theme's line (`bible_core::module::TopicWords`); with `topic`, it leads there. */
+export interface ThemeWords {
+  text: string;
+  /** The name of the theme the words lead to: "See" then "Sin". */
+  topic?: string;
+}
+
+/** A line of a theme: what it is about, and the passages it leads to (as the KJV numbers them). */
+export interface ThemeLine {
+  /** Whether it heads the lines under it ("Instances of"). */
+  heading: boolean;
+  words: ThemeWords[];
+  passages: Reference[];
+}
+
+/** A theme of the topical index, with its lines (`bible_core::module::Topic`). */
+export interface Theme {
+  name: string;
+  lines: ThemeLine[];
+}
+
+/** A theme that names verses of a chapter (`bible_core::module::TopicMention`). */
+export interface ThemeMention {
+  /** The first verse it names in the chapter. */
+  verse: number;
+  /** The last, or 65535 when its passage runs on into the next chapter. */
+  end_verse: number;
+  /** The theme's name. */
+  topic: string;
+  /** What the line naming the passage is about ("Joseph forgives his brothers"); may be empty. */
+  about: string;
+}
+
+/** Every theme of the topical index by name, and the index, to credit it. */
+export interface ThemeNames {
+  info: ModuleInfo;
+  names: string[];
+}
+
 /** The word behind a Strong's number, from a lexicon. */
 export interface LexiconEntry {
   /** `H` for the Old Testament's Hebrew and Aramaic, `G` for the New Testament's Greek: `H1`. */

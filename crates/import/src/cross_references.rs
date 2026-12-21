@@ -77,7 +77,7 @@ pub fn import(text: &str, out: &Path, info: &ModuleInfo) -> Result<Summary, Erro
 }
 
 /// A verse written as OSIS writes it: `Gen.1.1`.
-fn verse(text: &str) -> Option<Verse> {
+pub(crate) fn verse(text: &str) -> Option<Verse> {
     let mut parts = text.trim().split('.');
     let (name, chapter, verse) = (parts.next()?, parts.next()?, parts.next()?);
     if parts.next().is_some() {
@@ -99,7 +99,7 @@ fn verse(text: &str) -> Option<Verse> {
 /// A passage: one verse, or two joined by `-`. A passage that runs on into the next book (the
 /// decree of Cyrus, which ends Second Chronicles and begins Ezra) is cut to its first verse, as
 /// a reference stays in one book.
-fn passage(text: &str) -> Option<Reference> {
+pub(crate) fn passage(text: &str) -> Option<Reference> {
     let (first, last) = text.split_once('-').unwrap_or((text, text));
     let (_, book, chapter, verse) = self::verse(first)?;
     let (_, end_book, end_chapter, end_verse) = self::verse(last)?;

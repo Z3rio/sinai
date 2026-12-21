@@ -4,6 +4,7 @@ import {
   MapIcon,
   NotebookPen,
   ScrollText,
+  Tags,
   Users,
   Waypoints,
 } from "lucide-react";
@@ -14,19 +15,21 @@ import { useWorkspace, type WorkspaceData } from "./workspace/store";
 import { groupOf, tabsOf } from "./workspace/tree";
 
 /*
- * The study tools beside the text: the notes, the commentary, the cross-references, the Hebrew
- * and Greek words, the people and places of the chapter, and the map. On a computer each is a pane of the workspace with a button of its own
+ * The study tools beside the text: the notes, the commentary, the cross-references, the themes,
+ * the Hebrew and Greek words, the people and places of the chapter, and the map. On a computer each is a pane of the workspace with a button of its own
  * in the window's bar. On a phone they share the drawer from the right edge, one at a time, and
  * the drawer opens at the one used last.
  */
 
-export type StudyTool = "notes" | "commentary" | "references" | "words" | "people" | "map";
+export type StudyTool =
+  "notes" | "commentary" | "references" | "themes" | "words" | "people" | "map";
 
 /** In the order the window's bar and the drawer show them. */
 export const STUDY_TOOLS: readonly StudyTool[] = [
   "notes",
   "commentary",
   "references",
+  "themes",
   "words",
   "people",
   "map",
@@ -56,6 +59,7 @@ export const TOOLS: Record<StudyTool, ToolInfo> = {
     the: "the cross-references",
     icon: Waypoints,
   },
+  themes: { title: "Themes", short: "Themes", the: "the themes", icon: Tags },
   words: {
     title: "Hebrew and Greek",
     short: "Words",

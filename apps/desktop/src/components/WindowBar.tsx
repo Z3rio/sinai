@@ -99,6 +99,7 @@ export function WindowBar() {
           <div className="study-wide">
             <StudyPaneButton kind="commentary" />
             <StudyPaneButton kind="references" />
+            <StudyPaneButton kind="themes" />
             <StudyPaneButton kind="words" />
             <StudyPaneButton kind="people" />
             <StudyPaneButton kind="map" />

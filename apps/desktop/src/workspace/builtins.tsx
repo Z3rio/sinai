@@ -11,6 +11,7 @@ import {
   PanelLeft,
   ScrollText,
   Search,
+  Tags,
   TextSearch,
   Users,
   Waypoints,
@@ -25,6 +26,7 @@ import {
   MapStudyPane,
   PeopleStudyPane,
   ReferencesStudyPane,
+  ThemesStudyPane,
   useBooks,
   WordsStudyPane,
 } from "../components/StudyTools";
@@ -93,6 +95,13 @@ export function registerBuiltins(): void {
     icon: TOOLS.references.icon,
     single: true,
     render: () => <ReferencesStudyPane />,
+  });
+  registerPane({
+    kind: "themes",
+    title: TOOLS.themes.title,
+    icon: TOOLS.themes.icon,
+    single: true,
+    render: () => <ThemesStudyPane />,
   });
   registerPane({
     kind: "words",
@@ -206,6 +215,17 @@ export function registerBuiltins(): void {
     when: desk,
     run: () => {
       useWorkspace.getState().show("references");
+    },
+  });
+  registerCommand({
+    id: "themes-pane",
+    title: "Show the themes",
+    words:
+      "themes topics topical index nave nave's subject concordance forgiveness prayer love faith study",
+    icon: Tags,
+    when: desk,
+    run: () => {
+      useWorkspace.getState().show("themes");
     },
   });
   registerCommand({

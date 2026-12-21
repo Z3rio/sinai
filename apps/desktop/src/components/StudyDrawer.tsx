@@ -12,6 +12,7 @@ import {
   MapStudyPane,
   PeopleStudyPane,
   ReferencesStudyPane,
+  ThemesStudyPane,
   WordsStudyPane,
 } from "./StudyTools";
 
@@ -20,7 +21,7 @@ const FADE = 24;
 
 /**
  * On a phone, Study: one of the dock's four places, with the study tools for the chapter being
- * read (the notes, the commentary, the cross-references, the Hebrew and Greek, the people and
+ * read (the notes, the commentary, the cross-references, the themes, the Hebrew and Greek, the people and
  * places and the map), one at a time under a row of tabs, as the panes beside the text are tabs on a computer. It shows while `useNotes`'s
  * `panelOpen` is (it was the notes' drawer before the other tools came), and opens at the tool
  * used last. A note opened or started elsewhere turns it to the notes.
@@ -101,6 +102,8 @@ export function StudyDrawer({ books }: { books: readonly Book[] }) {
       <CommentaryStudyPane onGo={go} />
     ) : kind === "references" ? (
       <ReferencesStudyPane onGo={go} />
+    ) : kind === "themes" ? (
+      <ThemesStudyPane onGo={go} />
     ) : kind === "words" ? (
       <WordsStudyPane onGo={go} />
     ) : kind === "people" ? (

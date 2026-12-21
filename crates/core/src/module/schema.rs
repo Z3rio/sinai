@@ -67,6 +67,33 @@ pub(super) const CREATE_CROSS_REFERENCES: &str = "
     ) WITHOUT ROWID;
 ";
 
+/// The topics of a topical index in its order, each with its lines (JSON); what each line that
+/// has passages is about; and the passages, chapter by chapter, to find the topics from a verse.
+/// It has no books.
+pub(super) const CREATE_TOPICS: &str = "
+    CREATE TABLE topics (
+        id    INTEGER PRIMARY KEY,
+        name  TEXT NOT NULL UNIQUE,
+        lines TEXT NOT NULL
+    );
+    CREATE TABLE topic_lines (
+        topic INTEGER NOT NULL REFERENCES topics (id),
+        line  INTEGER NOT NULL,
+        about TEXT NOT NULL,
+        PRIMARY KEY (topic, line)
+    ) WITHOUT ROWID;
+    CREATE TABLE topic_passages (
+        book      TEXT NOT NULL,
+        chapter   INTEGER NOT NULL,
+        verse     INTEGER NOT NULL,
+        end_verse INTEGER NOT NULL,
+        topic     INTEGER NOT NULL,
+        line      INTEGER NOT NULL,
+        PRIMARY KEY (book, chapter, verse, end_verse, topic, line),
+        FOREIGN KEY (topic, line) REFERENCES topic_lines (topic, line)
+    ) WITHOUT ROWID;
+";
+
 /// The entries of a lexicon: the word behind each Strong's number. A lexicon has no books.
 pub(super) const CREATE_LEXICON: &str = "
     CREATE TABLE entries (

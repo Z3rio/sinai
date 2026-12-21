@@ -60,7 +60,9 @@ second text can be on its book's page while the first is in a chapter. Search st
 sidebar unless the reader opens **Search in a pane**; while that pane is there, searches go to it.
 The **commentary**, the chapter's **people and places** and the **map** are kinds of pane too,
 each opened by its button in the window's bar or from the palette, and so are the
-**cross-references** (`CrossReferencePane`) and the **Hebrew and Greek** words (`WordsPane`,
+**cross-references** (`CrossReferencePane`), the **themes** (`ThemesPane`, `kind: "themes"`: the
+topics of the topical index that name the chapter's verses, `chapter_themes`; a topic opened,
+`theme`; and any found by name, `theme_names`) and the **Hebrew and Greek** words (`WordsPane`,
 `kind: "words"`): the words of the chapter in the King James Version, whose words carry Strong's
 numbers, with the lexicon's entries (`lexicon_entries`) and the verses that use each word
 (`strong_verses`).

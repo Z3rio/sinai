@@ -99,6 +99,19 @@ enum Command {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Build the topical module from Nave's Topical Bible, as `CrossWire` keeps it, checking its
+    /// passages against the King James Version, whose verses it numbers by.
+    BuildTopics {
+        /// The unpacked module: the folder that holds `mods.d` and `modules`.
+        #[arg(long)]
+        nave: PathBuf,
+        /// The King James Version module.
+        #[arg(long)]
+        bible: PathBuf,
+        /// Where to write the module.
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Join STEP Bible's TIPNR, Easton, Hitchcock and OpenBible.info into the prepared people and
     /// places (three tab-separated files), which are committed in place of the raw sources.
     PreparePeoplePlaces(Sources),
@@ -350,6 +363,7 @@ fn main() -> Result<()> {
         Command::BuildGuide(guide) => build_guide(guide)?,
         Command::BuildCrossReferences { from, out } => build_cross_references(&from, &out)?,
         Command::BuildLexicon { hebrew, greek, out } => build_lexicon(&hebrew, &greek, &out)?,
+        Command::BuildTopics { nave, bible, out } => build_topics(&nave, &bible, &out)?,
         Command::PreparePeoplePlaces(sources) => prepare_people_places(&sources)?,
         Command::BuildStudy(study) => build_study(&study)?,
         Command::CheckStudy(check) => check_study(&check.bible, &check.study, check.sample)?,
@@ -857,6 +871,39 @@ fn check_names(text: &Module, study: &Study, sample: usize) -> Result<()> {
             );
         }
     }
+    Ok(())
+}
+
+fn build_topics(
+    nave: &std::path::Path,
+    bible: &std::path::Path,
+    out: &std::path::Path,
+) -> Result<()> {
+    let entries = bible_import::zld::read_dictionary(nave)
+        .with_context(|| format!("could not read {}", nave.display()))?;
+    let info = ModuleInfo {
+        id: "nave".into(),
+        name: "Nave's Topical Bible".into(),
+        abbreviation: "Nave".into(),
+        language: "en".into(),
+        license: "Public domain".into(),
+        source: Some(
+            "Orville J. Nave's Topical Bible, from the CrossWire Bible Society (Nave), text from \
+             the Christian Classics Ethereal Library"
+                .into(),
+        ),
+    };
+    let summary = bible_import::nave::import(&entries, &open(bible)?, out, &info)
+        .context("could not build the topics")?;
+    println!(
+        "Wrote {}: {} topics, {} passages; {} passages left out as the KJV has no such verse, {} \
+         links to topics Nave does not have.",
+        out.display(),
+        summary.topics,
+        summary.passages,
+        summary.unknown,
+        summary.unlinked
+    );
     Ok(())
 }
 

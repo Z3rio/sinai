@@ -28,6 +28,9 @@ import type {
   SearchResults,
   Synced,
   SyncStatus,
+  Theme,
+  ThemeMention,
+  ThemeNames,
 } from "./types";
 
 export function moduleInfo(): Promise<ModuleInfo> {
@@ -149,6 +152,21 @@ export function commentaryOutline(
  */
 export function crossReferences(book: string, chapter: number): Promise<ChapterLinks | null> {
   return invoke<ChapterLinks | null>("cross_references", { book, chapter });
+}
+
+/** Every theme of the topical index by name; null when the app has no index. */
+export function themeNames(): Promise<ThemeNames | null> {
+  return invoke<ThemeNames | null>("theme_names");
+}
+
+/** A theme with its lines and passages; null when there is no such theme. */
+export function theme(name: string): Promise<Theme | null> {
+  return invoke<Theme | null>("theme", { name });
+}
+
+/** The themes that name verses of a chapter, verse by verse, the narrowest first. */
+export function chapterThemes(book: string, chapter: number): Promise<ThemeMention[]> {
+  return invoke<ThemeMention[]>("chapter_themes", { book, chapter });
 }
 
 /** The lexicon's entries for Strong's numbers, in the order asked; null when the app has none. */

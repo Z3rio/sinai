@@ -221,6 +221,7 @@ pub fn kind_of(path: &Path) -> Result<Kind> {
         Kind::Guide,
         Kind::CrossReferences,
         Kind::Lexicon,
+        Kind::Topics,
         Kind::Study,
     ]
     .into_iter()

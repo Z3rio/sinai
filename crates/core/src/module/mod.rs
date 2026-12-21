@@ -11,6 +11,7 @@ mod lexicon;
 mod reader;
 mod schema;
 mod stored;
+mod topics;
 mod writer;
 
 use serde::{Deserialize, Serialize};
@@ -25,6 +26,7 @@ pub use lexicon::{Lexicon, LexiconEntry, LexiconWriter, is_strong_number};
 pub use reader::{Module, kind_of};
 pub(crate) use schema::APPLICATION_ID;
 pub use schema::FORMAT_VERSION;
+pub use topics::{Topic, TopicLine, TopicMention, TopicWords, TopicWriter, Topics};
 pub use writer::ModuleWriter;
 
 /// What a module holds.
@@ -41,6 +43,8 @@ pub enum Kind {
     CrossReferences,
     /// A lexicon: the Hebrew, Aramaic or Greek word behind each Strong's number.
     Lexicon,
+    /// A topical index: what the Bible says on each of many things, with the passages.
+    Topics,
     /// A study module, such as the people and places the text names (`crate::study`).
     Study,
 }
@@ -54,6 +58,7 @@ impl Kind {
             Self::Guide => "guide",
             Self::CrossReferences => "cross_references",
             Self::Lexicon => "lexicon",
+            Self::Topics => "topics",
             Self::Study => crate::study::KIND,
         }
     }

@@ -5,6 +5,7 @@ pub mod cross_references;
 pub mod esword;
 pub mod guide;
 pub mod map;
+pub mod nave;
 pub mod openbible;
 pub mod people_places;
 pub mod strongs;

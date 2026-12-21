@@ -8,6 +8,7 @@ import { CommentaryPane } from "./CommentaryPane";
 import { CrossReferencePane } from "./CrossReferencePane";
 import { MapPane } from "./MapPane";
 import { PeoplePlacesPane } from "./PeoplePlacesPane";
+import { ThemesPane } from "./ThemesPane";
 import { WordsPane } from "./WordsPane";
 
 /*
@@ -56,6 +57,15 @@ export function ReferencesStudyPane({ onGo = goThere }: { onGo?: OnGo }) {
   return (
     <div className="study-pane">
       <CrossReferencePane place={useReadingPlace()} onGo={onGo} books={useBooks()} />
+    </div>
+  );
+}
+
+/** The themes the verses of the text being read are on, following it verse by verse. */
+export function ThemesStudyPane({ onGo = goThere }: { onGo?: OnGo }) {
+  return (
+    <div className="study-pane">
+      <ThemesPane place={useReadingPlace()} onGo={onGo} books={useBooks()} />
     </div>
   );
 }
@@ -135,10 +145,17 @@ export function StudyPaneButton({ kind }: { kind: StudyTool }) {
   );
 }
 
-const MENU_TOOLS: readonly StudyTool[] = ["commentary", "references", "words", "people", "map"];
+const MENU_TOOLS: readonly StudyTool[] = [
+  "commentary",
+  "references",
+  "themes",
+  "words",
+  "people",
+  "map",
+];
 
 /**
- * The commentary, cross-references, Hebrew and Greek, people and places and the map in one menu, for a window bar too narrow for a
+ * The commentary, cross-references, themes, Hebrew and Greek, people and places and the map in one menu, for a window bar too narrow for a
  * button each (the bar's styles choose which is shown).
  */
 export function StudyToolsMenu() {
@@ -146,10 +163,11 @@ export function StudyToolsMenu() {
   const menu = useRef<HTMLDivElement>(null);
   const commentary = useStudyPane("commentary");
   const references = useStudyPane("references");
+  const themes = useStudyPane("themes");
   const words = useStudyPane("words");
   const people = useStudyPane("people");
   const map = useStudyPane("map");
-  const states: Record<string, string> = { commentary, references, words, people, map };
+  const states: Record<string, string> = { commentary, references, themes, words, people, map };
   const any = MENU_TOOLS.some((kind) => states[kind] !== "closed");
 
   useEffect(() => {
@@ -174,7 +192,7 @@ export function StudyToolsMenu() {
         type="button"
         className="icon-button study-button"
         aria-label="More study tools"
-        title="Commentary, cross-references, Hebrew and Greek, people and places, map"
+        title="Commentary, cross-references, themes, Hebrew and Greek, people and places, map"
         aria-expanded={open}
         data-on={any ? "" : undefined}
         onClick={() => setOpen((was) => !was)}
