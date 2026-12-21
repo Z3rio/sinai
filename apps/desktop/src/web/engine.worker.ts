@@ -105,19 +105,32 @@ Object.assign(self, { sinaiRequest });
 /** Fetches a module, gzipped, and hands it to the engine unpacked; `came` hears of each part. */
 async function importModule(
   built: Built,
-  { name, file }: ModuleFile,
+  { name, file, size }: ModuleFile,
   came: (bytes: number) => void = () => {},
 ): Promise<void> {
   const response = await fetch(new URL(file, base));
   if (!response.ok || response.body === null) throw `${name} could not be fetched.`;
+  let fetched = 0;
   const counted = new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>({
     transform(part, onward) {
-      came(part.byteLength);
+      // Never past its size, which an unpacked module would go beyond.
+      const step = Math.min(part.byteLength, size - fetched);
+      fetched += step;
+      came(step);
       onward.enqueue(part);
     },
   });
-  const unpacked = response.body.pipeThrough(counted).pipeThrough(new DecompressionStream("gzip"));
-  built.importModule(name, new Uint8Array(await new Response(unpacked).arrayBuffer()));
+  const whole = await new Response(response.body.pipeThrough(counted)).arrayBuffer();
+  // A server that sends a .gz file with Content-Encoding: gzip, as some do, has the browser
+  // unpack it on the way: then it no longer starts as gzip does, and is used as it came.
+  const head = new Uint8Array(whole, 0, Math.min(2, whole.byteLength));
+  const packed = head[0] === 0x1f && head[1] === 0x8b;
+  const unpacked = packed
+    ? await new Response(
+        new Blob([whole]).stream().pipeThrough(new DecompressionStream("gzip")),
+      ).arrayBuffer()
+    : whole;
+  built.importModule(name, new Uint8Array(unpacked));
 }
 
 /** The browser's storage for the notebook: one record in IndexedDB. */

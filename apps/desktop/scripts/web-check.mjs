@@ -1,13 +1,14 @@
 // Opens the built web version (dist-web, from `pnpm web:build`) in headless Chrome and waits for
-// the first chapter to show: the engine, the modules and the worker, working in a browser. The
-// app manifest must read. Then, once the service worker has kept everything, the server goes
-// away and the page must open again. CI runs it; CHROME names the browser when it is not where this looks.
+// the first chapter to show: the engine, the modules and the worker, working in a browser, with
+// modules sent both ways a host may send a .gz file. The app manifest must read. Then, once the
+// service worker has kept everything, the server goes away and the page must open again. CI runs
+// it; CHROME names the browser when it is not where this looks.
 import { spawn } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
-import { extname, join, resolve, sep } from "node:path";
+import { basename, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const dist = fileURLToPath(new URL("../dist-web/", import.meta.url));
@@ -34,7 +35,11 @@ const server = createServer(async (request, response) => {
     if (!path.startsWith(FOLDER)) throw new Error("outside");
     if (!file.startsWith(dist.replace(/[\\/]$/, "") + sep)) throw new Error("outside");
     const body = await readFile(file);
-    response.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" });
+    const headers = { "content-type": TYPES[extname(file)] ?? "application/octet-stream" };
+    // Some hosts send a .gz file with Content-Encoding: gzip, so the browser unpacks it on the
+    // way: the KJV comes so, the other modules as they are.
+    if (basename(file).startsWith("kjv.")) headers["content-encoding"] = "gzip";
+    response.writeHead(200, headers);
     response.end(body);
   } catch {
     response.writeHead(404).end();
