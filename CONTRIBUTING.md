@@ -3,6 +3,10 @@
 Thank you for wanting to help. The project is young, so the most useful thing right now is to
 open an issue before starting anything large: the design is still moving.
 
+Everything to do, every known bug and the ideas parked for later are
+[issues](https://github.com/Z3rio/sinai/issues). Report a bug or suggest something with
+[a new issue](https://github.com/Z3rio/sinai/issues/new/choose); look for the `good first issue` label for a place to start.
+
 ## Before you send a pull request
 
 ```sh

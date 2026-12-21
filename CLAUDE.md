@@ -11,6 +11,9 @@ Write commits and pull request descriptions with the human author only: leave ou
 
 ## Things the code will not tell you
 
+- **To-dos and bugs are GitHub issues** (`gh issue list`), not lists in the docs. Open one for
+  anything left undone or found broken, and close it with the commit that settles it.
+
 - **The app is called Sinai, after Mount Sinai.** Its mark (a mountain, cream and gold on
   ink) is the app icon, made from `apps/desktop/src-tauri/icons/source` with `pnpm icons`. In
   the interface the mark (`components/SinaiMark.tsx`, in the text colour and the section's

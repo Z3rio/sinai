@@ -1,0 +1,16 @@
+name: An idea
+description: Something Sinai could do, or do better.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you would like
+      description: What you would do with it, more than how it should be built.
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Other apps that do it well, sources of data it would need, and so on.

@@ -1,0 +1,29 @@
+name: Something is wrong
+description: Sinai does something it should not, or fails to do what it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: The device and system, and the version (About Sinai shows it).
+      placeholder: Windows 11, Sinai 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: passage
+    attributes:
+      label: Passage and translation, if it is about the text
+      placeholder: John 3:16, KJV
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: A screenshot helps. Never paste your sync key.

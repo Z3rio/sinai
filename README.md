@@ -147,7 +147,7 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
 3. **Desktop reader** (done): jumping to an exact verse (`jn 3:16`), full-text search.
 4. **Notes** (done): highlights in five colours, notes on a verse or a range, study notes of
    their own, and a list of every note.
-5. **Sync** (done on the desktop): notes and highlights between your devices, end-to-end
+5. **Sync** (done): notes and highlights between your devices, end-to-end
    encrypted, through a small server you host on Vercel.
 6. **iPhone**, built from the same code with Tauri (on the phone: GitHub builds it, and it is
    put on the phone from Windows; the App Store and the Mac come later). How:
@@ -161,40 +161,26 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
    text width set by dragging its margins, as on a ruler. A phone keeps one pane at a time.
    Features are built as parts that plug into the workspace (a pane, a command, a menu entry),
    so a plugin system and themes can follow later. How it works:
-   [docs/workspace.md](docs/workspace.md). Still to come: panes in windows of their own.
-9. **Study panel**: cross-references, Strong's numbers with a lexicon, a commentary pane.
+   [docs/workspace.md](docs/workspace.md). Still to come: panes in windows of their own
+   ([#9](https://github.com/Z3rio/sinai/issues/9)).
+9. **Study panel**: cross-references ([#10](https://github.com/Z3rio/sinai/issues/10)), Strong's numbers with a lexicon
+   ([#11](https://github.com/Z3rio/sinai/issues/11)), a commentary pane.
    Done so far: Matthew Henry's Concise and Jamieson-Fausset-Brown, imported from CrossWire's
    SWORD commentary modules, and a pane that follows the verse being read.
-10. **Android** (an APK with each release; Google Play later), then **web**.
+10. **Android** (an APK with each release; Google Play later, [#3](https://github.com/Z3rio/sinai/issues/3)), then **web**
+    ([#20](https://github.com/Z3rio/sinai/issues/20)).
 
 Also done: a home screen with reading progress and favourites, a page for every book with
-an introduction written for Sinai, a guide at the head of each chapter (written for Sinai
-for Mark, in English and Swedish, so far; the rest of the Bible is to follow, a book at a time),
-and on a phone a dock that goes between home, the text, the books and the study tools.
+an introduction written for Sinai, a guide at the head of every chapter of the 66 books in
+English and Swedish (the Apocrypha's are still to write, [#12](https://github.com/Z3rio/sinai/issues/12)), and on a phone a dock that goes between home, the text, the books and the study tools.
 
-### Smaller things to do
+### Issues
 
-- **Snap layouts** on hovering the maximise button (Windows 11). The title bar is our own now,
-  and the web view cannot tell Windows that the button is a maximise button without native
-  work; Win+Z gives the same layouts meanwhile.
-- **The title bar on macOS**: the system's traffic lights over our own sidebar head
-  (`titleBarStyle: "Overlay"`), as [DESIGN.md](DESIGN.md#layout) describes.
-
-### Ideas parked for later
-
-- **Event headings in the text**, such as "The Baptism of Jesus" or "Jesus Calls the First
-  Disciples", from a public-domain set of section headings (the KJV has none of its own).
-  Belongs with the study panel.
-- **Themes**: a list of topics such as temptation or forgiveness, each leading to its verses,
-  from a public-domain topical index (Nave's or Torrey's). Belongs with the study panel.
-- **Guided reading plans** for people new to the Bible: suggestions for where to start, and
-  gentle habit-building in the spirit of Duolingo.
-- **Quizzes and recall exercises** to deepen knowledge and memory.
-- **Ask a question** ("what verses are there about this?") answered only with quotations from
-  the texts you have installed. Optional.
-- **iPhone widgets** with a verse of the day.
-
-Not decided yet: code signing on Windows.
+Everything still to do, the bugs we know of and the ideas parked for later are
+[GitHub issues](https://github.com/Z3rio/sinai/issues): see the [bugs](https://github.com/Z3rio/sinai/issues?q=is%3Aopen+label%3Abug), the
+[ideas](https://github.com/Z3rio/sinai/issues?q=is%3Aopen+label%3Aidea) and what is
+[waiting on a decision](https://github.com/Z3rio/sinai/issues?q=is%3Aopen+label%3Adecision). Found something wrong, or wish it
+did something? [Open an issue](https://github.com/Z3rio/sinai/issues/new/choose).
 
 ## Credits
 

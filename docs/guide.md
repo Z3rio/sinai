@@ -147,9 +147,9 @@ tab each, and it opens at the one you used last.
 At the head of each chapter, above the first verse, a short block says what the chapter is
 about: its point in a sentence or two, what happens in it verse by verse, why it matters, and
 words a reader today may not know. It folds away to one line and stays as you leave it. Guides
-written for Sinai cover the Gospel of Mark so far, in English and Swedish, and follow the
-translation's language. Elsewhere an English translation shows Matthew Henry's outline of the
-chapter instead. The guides are Markdown in [`data/guides`](../data/guides), built into modules
+written for Sinai cover every chapter of the 66 books, in English and Swedish, and follow the
+translation's language; the Apocrypha has none yet ([#12](https://github.com/Z3rio/sinai/issues/12)). Where there is no guide, an
+English translation shows Matthew Henry's outline of the chapter instead. The guides are Markdown in [`data/guides`](../data/guides), built into modules
 of their own ([docs/module-format.md](module-format.md#guides)).
 
 ## Sync
