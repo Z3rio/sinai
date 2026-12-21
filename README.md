@@ -168,8 +168,8 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
    text width set by dragging its margins, as on a ruler. A phone keeps one pane at a time.
    Features are built as parts that plug into the workspace (a pane, a command, a menu entry),
    so a plugin system and themes can follow later. How it works:
-   [docs/workspace.md](docs/workspace.md). Still to come: panes in windows of their own
-   ([#9](https://github.com/Z3rio/sinai/issues/9)).
+   [docs/workspace.md](docs/workspace.md). On a computer a text moves into a window of its
+   own, say for a second screen, and notes made there show in the main window at once.
 9. **Study panel** (done): Matthew Henry's Concise and Jamieson-Fausset-Brown, imported from
    CrossWire's SWORD commentary modules, OpenBible.info's cross-references, and the Hebrew and
    Greek words with Strong's dictionaries, each in a pane that follows the verse being read.

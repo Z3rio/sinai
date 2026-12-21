@@ -1,5 +1,5 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import type {
   AvailableUpdate,
   Book,
@@ -14,6 +14,7 @@ import type {
   Favourite,
   FollowedPlan,
   LexiconEntries,
+  Location,
   MapPlace,
   Mention,
   ModuleInfo,
@@ -371,5 +372,17 @@ export async function placeMaximiseButton(rect: [number, number, number, number]
 export function onMaximiseButtonPointer(
   heard: (pointer: MaximiseButtonPointer) => void,
 ): Promise<() => void> {
-  return listen<MaximiseButtonPointer>("maximise-button", ({ payload }) => heard(payload));
+  // Each window has its own stand-in, which tells only its own window.
+  return getCurrentWebviewWindow().listen<MaximiseButtonPointer>("maximise-button", ({ payload }) =>
+    heard(payload),
+  );
+}
+
+/** Opens a window of its own on a chapter in a translation, on a computer. */
+export function openWindow(translation: string, location: Location): Promise<void> {
+  return invoke<void>("open_window", {
+    translation,
+    book: location.book,
+    chapter: location.chapter,
+  });
 }

@@ -127,22 +127,25 @@ unsafe extern "system" fn stand_in_messages(
                         dwHoverTime: 0,
                     };
                     let _ = TrackMouseEvent(&raw mut leave);
-                    tell(if PRESSED.load(Ordering::Relaxed) {
-                        "press"
-                    } else {
-                        "hover"
-                    });
+                    tell(
+                        window,
+                        if PRESSED.load(Ordering::Relaxed) {
+                            "press"
+                        } else {
+                            "hover"
+                        },
+                    );
                 }
             }
             WM_NCMOUSELEAVE => {
                 TRACKING.store(false, Ordering::Relaxed);
                 PRESSED.store(false, Ordering::Relaxed);
-                tell("none");
+                tell(window, "none");
             }
             // Left to Windows, a press here would maximise this little window inside the big one.
             WM_NCLBUTTONDOWN | WM_NCLBUTTONDBLCLK => {
                 PRESSED.store(true, Ordering::Relaxed);
-                tell("press");
+                tell(window, "press");
                 return LRESULT(0);
             }
             WM_NCLBUTTONUP => {
@@ -161,7 +164,7 @@ unsafe extern "system" fn stand_in_messages(
                         LPARAM(0),
                     );
                 }
-                tell("hover");
+                tell(window, "hover");
                 return LRESULT(0);
             }
             _ => {}
@@ -175,8 +178,17 @@ fn size_u32<T>() -> u32 {
     u32::try_from(size_of::<T>()).unwrap_or(u32::MAX)
 }
 
-fn tell(pointer: &str) {
-    if let Some(app) = APP.get() {
-        let _ = app.emit(EVENT, pointer);
+/// Tells the window `stand_in` lies in where the pointer is, and no other window.
+fn tell(stand_in: HWND, pointer: &str) {
+    let Some(app) = APP.get() else { return };
+    let Ok(parent) = (unsafe { GetParent(stand_in) }) else {
+        return;
+    };
+    let owner = app
+        .webview_windows()
+        .into_values()
+        .find(|window| window.hwnd().is_ok_and(|handle| handle.0 == parent.0));
+    if let Some(window) = owner {
+        let _ = app.emit_to(window.label(), EVENT, pointer);
     }
 }

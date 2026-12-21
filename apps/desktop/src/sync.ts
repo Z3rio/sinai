@@ -2,6 +2,7 @@ import { create } from "zustand";
 import * as api from "./api";
 import { onNotebookWrite, useNotes } from "./notes";
 import type { SyncReport, SyncStatus } from "./types";
+import { tellOtherWindows } from "./windows";
 
 interface SyncState {
   /** How sync stands; null until it has been asked. */
@@ -81,7 +82,10 @@ export const useSync = create<SyncState>()((set, get) => ({
         const synced = await api.syncNow();
         report = synced.report;
         set({ status: synced.status, problem: null });
-        if (report.changed > 0) await useNotes.getState().reload();
+        if (report.changed > 0) {
+          await useNotes.getState().reload();
+          tellOtherWindows();
+        }
       } catch (error) {
         set({ problem: api.errorMessage(error) });
       } finally {

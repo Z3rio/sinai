@@ -2,7 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "window",
   "description": "The app's own title bar: minimise, maximise, close, and dragging by the heads",
-  "windows": ["main"],
+  "windows": ["main", "pane-*"],
   "platforms": ["windows", "linux", "macOS"],
   "permissions": [
     "core:window:allow-minimize",

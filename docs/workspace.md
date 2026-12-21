@@ -15,8 +15,9 @@ decisions change.
   "Open beside" and dragging a tab out are the ways to add more. A few one-click arrangements
   sit in a menu: **Study** (text, a second translation, notes), **Compare** (two translations)
   and **Just reading** (the text alone).
-- **Panes in windows of their own** (for a second screen) come later. Nothing is built in a way
-  that prevents taking a pane out into its own window.
+- **Windows of their own**, for a second screen: on a computer, a text pane's right-click menu
+  (on its tab or in the text) moves it into a new window, or opens it there if it is the only
+  text. See below.
 
 ## Following the verse
 
@@ -98,6 +99,25 @@ the map focused the arrow keys pan and `0` frames the chapter. Names are written
 into one already written, so the closer in, the more names. A place pressed opens its card
 (`PeoplePlacesCard`, without its own small map) over the map, and a verse in it goes there.
 While its tab is hidden the map draws nothing and keeps where it was.
+
+## Windows of their own
+
+A window of its own (`src-tauri/src/own_windows.rs`, `windows.ts`) is the whole app, opened on
+one text: its address names the translation and the chapter (`?window=pane-1&translation=kjv&book=JHN&chapter=3`),
+and `remember.ts` starts it from those, with a fresh workspace and the notes closed. It keeps
+nothing of its own, so it never moves the main window's text or layout; how the app looks is
+shared. The window is framed as the main one is, and its label (`pane-…`) is named in the
+capabilities next to `main`.
+
+- **One notebook.** A note, highlight or mark made in one window shows in the others: each tells
+  the others when it writes (`notebook-written`), and they read the notebook again. Only the
+  main window syncs and looks for updates; it hears the others' writes too, and tells them when
+  a sync brought changes in.
+- **One translation being read.** The Rust side keeps one translation that search and the book
+  list go by, so each window takes it back for its own text when it comes to the front, and
+  every pane names its translation when it asks for a chapter.
+- **Made off the main thread.** `open_window` is an async command: on Windows a window made from
+  a command on the main thread never loads its page.
 
 ## Built from parts
 

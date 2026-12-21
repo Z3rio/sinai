@@ -92,17 +92,26 @@ interface NotesState {
   reload: () => Promise<void>;
 }
 
-const writeListeners = new Set<() => void>();
+const writeListeners = new Set<(here: boolean) => void>();
 
-/** Calls `listener` after every change written to the notebook. Returns how to stop. */
-export function onNotebookWrite(listener: () => void): () => void {
+/**
+ * Calls `listener` after every change written to the notebook: `here`, in this window, or in
+ * another window of the app (windows.ts). Returns how to stop.
+ */
+export function onNotebookWrite(listener: (here: boolean) => void): () => void {
   writeListeners.add(listener);
   return () => writeListeners.delete(listener);
 }
 
 const wrote = () => {
-  for (const listener of writeListeners) listener();
+  for (const listener of writeListeners) listener(true);
 };
+
+/** Another window of the app wrote to the notebook: reads it again, and tells the listeners. */
+export function writtenElsewhere(): void {
+  void useNotes.getState().reload();
+  for (const listener of writeListeners) listener(false);
+}
 
 export const notesInitialState = {
   panelOpen: false,

@@ -1,4 +1,5 @@
 import {
+  AppWindow,
   BookOpen,
   BookOpenText,
   Columns2,
@@ -33,6 +34,7 @@ import {
 import { useNotes } from "../notes";
 import { useReader } from "../store";
 import { openNotes, TOOLS, toggleStudyPane, useStudy } from "../study";
+import { opensWindows, takeOut } from "../windows";
 import { type MenuAction, registerCommand, registerMenu, registerPane } from "./registry";
 import { isText, type Preset, useWorkspace } from "./store";
 import { findGroup } from "./tree";
@@ -46,6 +48,19 @@ import { setLinked, textPanes } from "./wiring";
 const ready = () => useReader.getState().library.status === "ready";
 /** The workspace is shown: on a computer, not on a phone. */
 const desk = () => ready() && !isCompact();
+
+/** The row that takes text pane `id` into a window of its own, on a computer. */
+function windowRow(id: string): MenuAction[] {
+  if (!opensWindows()) return [];
+  return [
+    {
+      key: "window",
+      label: textPanes() > 1 ? "Move to a new window" : "Open in a new window",
+      icon: AppWindow,
+      run: () => void takeOut(id),
+    },
+  ];
+}
 
 /** The translation for a second text pane: another than the lead's, if there is one. */
 function secondTranslation(): string | null {
@@ -315,6 +330,7 @@ export function registerBuiltins(): void {
             useWorkspace.getState().openBeside("text", id);
           },
         });
+        rows.push(...windowRow(id));
         if (textPanes() > 1) {
           rows.push({
             key: "link",
@@ -354,6 +370,7 @@ export function registerBuiltins(): void {
             useWorkspace.getState().openBeside("text", id);
           },
         },
+        ...windowRow(id),
       ];
     },
   });

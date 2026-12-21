@@ -14,10 +14,12 @@ import { WindowBar } from "./components/WindowBar";
 import { Workspace } from "./components/Workspace";
 import { useSwipes } from "./gestures";
 import { useNotes } from "./notes";
+import { ownWindow } from "./remember";
 import { sectionOf } from "./sections";
 import { useReader } from "./store";
-import { keepInSync } from "./sync";
+import { keepInSync, useSync } from "./sync";
 import { lookForUpdates } from "./updates";
+import { joinWindows } from "./windows";
 import { registerBuiltins } from "./workspace/builtins";
 import { commandFor } from "./workspace/registry";
 
@@ -42,10 +44,16 @@ export function App() {
     void start();
   }, [start]);
 
-  useEffect(() => keepInSync(), []);
+  // A window of its own shows how sync stands; the main window does the syncing and the
+  // looking for updates.
   useEffect(() => {
-    void lookForUpdates();
+    if (ownWindow === null) return keepInSync();
+    void useSync.getState().load();
   }, []);
+  useEffect(() => {
+    if (ownWindow === null) void lookForUpdates();
+  }, []);
+  useEffect(() => joinWindows(), []);
 
   // On a phone the books and the study tools are screens of their own: one at a time.
   const compact = useCompact();

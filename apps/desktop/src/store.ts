@@ -12,7 +12,7 @@ import {
 } from "./api";
 import { isCompact } from "./compact";
 import { changePage } from "./motion";
-import { recall, remember } from "./remember";
+import { ownWindow, recall, remember } from "./remember";
 import { type SectionId, sectionOf } from "./sections";
 import type { Book, Chapter, Location, ModuleInfo, Place, SearchResults } from "./types";
 import { isText, MAIN, useWorkspace } from "./workspace/store";
@@ -292,9 +292,9 @@ export const useReader = create<ReaderState>()((set, get) => {
     if (open) return;
 
     try {
-      // The lead reads the translation being read; another pane names its own.
-      const now = get();
-      const module = pane === now.lead ? undefined : viewOf(now, pane)?.info?.id;
+      // Every pane names its own translation: the one being read is shared by the app's
+      // windows (windows.ts), so another window may have chosen another for the moment.
+      const module = viewOf(get(), pane)?.info?.id;
       const chapter = await getChapter(location.book, location.chapter, module);
       if (request === latestRequest.get(pane)) {
         set((state) => patchView(state, pane, { reading: { status: "ready", location, chapter } }));
@@ -350,11 +350,12 @@ export const useReader = create<ReaderState>()((set, get) => {
         set({ library: { status: "error", message: errorMessage(error) } });
         return;
       }
-      // The app opens on the home screen, with the place the reader stopped ready behind it.
+      // The app opens on the home screen, with the place the reader stopped ready behind it; a
+      // window of its own opens on the text it was opened on.
       await go(
         get().lead,
         lastPlace(books) ?? get().reading.location,
-        get().page.kind === "text",
+        ownWindow !== null || get().page.kind === "text",
         true,
       );
     },

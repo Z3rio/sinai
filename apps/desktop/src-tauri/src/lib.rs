@@ -4,6 +4,8 @@
 mod adding;
 #[cfg(target_os = "android")]
 mod android;
+#[cfg(desktop)]
+mod own_windows;
 #[cfg(windows)]
 mod snap;
 mod sync;
@@ -1317,6 +1319,8 @@ pub fn run() {
             updates::install_update,
             #[cfg(desktop)]
             adding::add_bible,
+            #[cfg(desktop)]
+            own_windows::open_window,
             #[cfg(windows)]
             snap::place_maximise_button,
             #[cfg(desktop)]

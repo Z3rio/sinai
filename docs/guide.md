@@ -68,7 +68,9 @@ On a computer the window is a workspace of panes. Each pane has a slim strip of 
 translation, layout and width of the text it shows. Drag a tab to the edge of a pane to open it
 beside, onto another pane's tabs to join them, and drag the borders between panes to resize them.
 **Open beside** (on a pane's strip, in its right-click menu, in the palette or `Ctrl \`) opens
-a second text where the first one is. The arrangement button in the top bar lays the panes out in
+a second text where the first one is. On a computer, **Move to a new window** in a text's
+right-click menu takes it into a window of its own, for a second screen; with only one text
+open it is **Open in a new window**. Notes and highlights made in either window show in both. The arrangement button in the top bar lays the panes out in
 one click: **Study** (the text, a second translation and notes), **Compare** (two translations)
 or **Just reading**.
 

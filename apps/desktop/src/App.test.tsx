@@ -440,7 +440,11 @@ describe("App", () => {
     expect(screen.getByRole("button", { name: "Note: Or, from the first." })).toHaveClass(
       "footnote",
     );
-    expect(mockedInvoke).toHaveBeenCalledWith("get_chapter", { book: "JHN", chapter: 1 });
+    expect(mockedInvoke).toHaveBeenCalledWith("get_chapter", {
+      book: "JHN",
+      chapter: 1,
+      module: "kjv",
+    });
 
     const sidebar = screen.getByRole("navigation", { name: "Books" });
     expect(within(sidebar).getByText("Genesis")).toBeInTheDocument();
@@ -1183,7 +1187,10 @@ describe("App", () => {
       try {
         swipe(text, [600, 300], [200, 300]);
         expect(screen.getByRole("heading", { level: 1, name: "John 1" })).toBeInTheDocument();
-        expect(mockedInvoke).not.toHaveBeenCalledWith("get_chapter", { book: "JHN", chapter: 2 });
+        expect(mockedInvoke).not.toHaveBeenCalledWith(
+          "get_chapter",
+          expect.objectContaining({ book: "JHN", chapter: 2 }),
+        );
       } finally {
         selection?.removeAllRanges();
       }
