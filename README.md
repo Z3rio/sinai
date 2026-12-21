@@ -60,7 +60,8 @@ commentaries, highlights and notes.
 - **Read aloud** with the device's own voices, verse by verse. Nothing you read leaves it.
 - **Reading plans and progress.** The Bible in a year, the New Testament in 90 days and more,
   and for someone new to the Bible, First steps: a chapter a day for a month, starting with Mark;
-  every chapter you read fills in, part by part.
+  every chapter you read fills in, part by part. Recall asks which book a verse you read is
+  from, or gives a favourite to say by heart, with no score kept.
 - **Panes on a computer.** Two translations side by side, notes, commentary and the map,
   arranged the way you like. **A dock on a phone** goes between home, the text, the books and
   the study tools, and folds away as you read.

@@ -41,7 +41,10 @@ written for it, and nothing leaves your device.
 
 The app opens on a home screen: a large card goes back to where you stopped (or on to the next
 chapter, if you marked that one read), with how far you have read, a week of reading, the days
-in a row, progress through each part of the Bible, your favourites and your latest notes. Each
+in a row, progress through each part of the Bible, your favourites and your latest notes. Under
+them, **Recall** asks one short question at a time on what you have read: which book a verse is
+from, or one of your favourite verses to say by heart from the first letters of its words.
+Nothing is scored or kept. Each
 book has a page of its own, opened from its name in the book list: what it is about, who wrote
 it and when, how it goes, well-known passages, and every chapter, with the ones you have read
 filled in. The introductions are written for Sinai, in English for now.

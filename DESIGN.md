@@ -558,6 +558,15 @@ John" crumb). Home wears the colour of the place to go back to; a book page wear
   **Recent notes**, five rows each. Rows are flat until hovered: the reference in ink 500, the
   verse's words in the serif at 15px, muted, two lines. Empty lists say how to fill them, in a
   dashed hairline box.
+- **Recall:** a home panel under the two columns, once a chapter is read or a verse starred: one
+  question at a time on what was read, and no score. "Which book is this from?" in muted 13px,
+  a verse of a chapter read in Literata 18px, and four books as 32px hairline buttons (the
+  verse's own, those read from first, then the same testament). Answered, the right one takes
+  the soft accent fill in the accent at 600, a wrong choice is struck through in faint, the
+  others go faint, and a line says "Yes: John 3:16." or "It is John 3:16, read in its place.",
+  the place in the accent opening it. One time in three, a favourite to say by heart: "Say it by
+  heart: Psalms 23:1–2" over the first letters of its words, spaced, and "Each letter starts a
+  word. Show the words". Another (muted 12.5px) asks the next.
 - **Bible strip:** every chapter of the Bible as a 2px by 11px mark, 120 to a row, in order:
   unread ones in `--line`, read ones in the accent mark of their own part. It is the record of
   reading at a glance; it has a label for screen readers and nothing to press.

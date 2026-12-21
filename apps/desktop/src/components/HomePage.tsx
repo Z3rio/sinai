@@ -15,6 +15,7 @@ import { passageName, when } from "./NotesPanel";
 import { PageBar } from "./PageBar";
 import { PaneRoot } from "./PaneRoot";
 import { FirstSteps, PlanCard, PlanChooser } from "./ReadingPlan";
+import { RecallPanel } from "./Recall";
 
 /** How many favourites and notes the home screen shows before "show all". */
 const SHOWN = 5;
@@ -152,6 +153,15 @@ export function HomePage({
               <RecentNotes books={books} notes={notes.notes} loaded={notes.loaded} />
             </div>
           </div>
+
+          {record.loaded && record.read.length + record.favourites.length > 0 ? (
+            <RecallPanel
+              info={info}
+              books={books}
+              read={record.read}
+              favourites={record.favourites}
+            />
+          ) : null}
 
           {record.loaded ? (
             <PlanChooser plans={plans} followed={record.plan} today={today} />

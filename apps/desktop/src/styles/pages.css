@@ -416,8 +416,90 @@
 }
 
 /* Where a plan is started, changed or stopped. */
-.home-plans {
+.home-plans,
+.home-recall {
   margin-top: 20px;
+}
+
+/* Recall: a verse, the books to choose from, and what was right. */
+.home-recall-ask,
+.home-recall-said {
+  margin: -6px 0 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.home-recall-said {
+  min-height: 1.5em;
+  margin: 12px 0 0;
+}
+
+.home-recall-verse {
+  max-width: 34em;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-variation-settings: "opsz" 18;
+  line-height: 1.55;
+  color: var(--scripture-ink);
+  text-wrap: pretty;
+}
+
+/* The first letters of a verse to say by heart, spaced to be read one by one. */
+.home-recall-verse[data-initials] {
+  word-spacing: 0.3em;
+}
+
+.home-recall-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.home-recall-choice {
+  height: 32px;
+  padding: 0 13px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  transition:
+    background-color 120ms,
+    color 120ms,
+    border-color 120ms;
+}
+
+.home-recall-choice:not(:disabled):hover {
+  background: var(--hover);
+}
+
+.home-recall-choice[data-answer="right"] {
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: transparent;
+}
+
+.home-recall-choice[data-answer="wrong"] {
+  color: var(--faint);
+  text-decoration: line-through;
+}
+
+.home-recall-choice[data-answer="out"] {
+  color: var(--faint);
+}
+
+.home-recall-place {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.home-recall-place:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .home-plans-intro {

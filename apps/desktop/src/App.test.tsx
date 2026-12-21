@@ -875,6 +875,29 @@ describe("App", () => {
     expect(screen.queryByRole("region", { name: "Where to start" })).not.toBeInTheDocument();
   });
 
+  it("asks at home which book a verse read is from, and goes to it", async () => {
+    useReader.setState({ page: { kind: "home" } });
+    notebook.read.set("JHN 1", Date.now());
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    const recall = within(await screen.findByRole("region", { name: "Recall" }));
+    expect(await recall.findByText("Which book is this from?")).toBeInTheDocument();
+    // The one verse of John 1 here long enough to tell its book by.
+    expect(recall.getByText("The same was in the beginning with God.")).toBeInTheDocument();
+    const choices = within(recall.getByRole("group", { name: "Books" }));
+    expect(choices.getAllByRole("button")).toHaveLength(4);
+
+    await user.click(choices.getByRole("button", { name: "Genesis" }));
+    expect(recall.getByText(/^It is/)).toHaveTextContent("It is John 1:2, read in its place.");
+    expect(choices.getByRole("button", { name: "John" })).toHaveAttribute("data-answer", "right");
+    expect(choices.getByRole("button", { name: "Genesis" })).toBeDisabled();
+
+    await user.click(recall.getByRole("button", { name: "John 1:2" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "John 1" })).toBeInTheDocument();
+  });
+
   it("does not suggest where to start once a chapter is read", async () => {
     useReader.setState({ page: { kind: "home" } });
     notebook.read.set("JHN 1", Date.now());
