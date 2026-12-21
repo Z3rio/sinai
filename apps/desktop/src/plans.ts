@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import * as api from "./api";
-import type { PlanChapter, ReadChapter, ReadingPlan } from "./types";
+import type { FollowedPlan, PlanChapter, ReadChapter, ReadingPlan } from "./types";
 
 /**
  * The plans the app offers, as the reader sees them. Which chapters each day holds comes from
@@ -62,6 +62,7 @@ export interface PlanItem extends PlanChapter {
 /**
  * Where the reader stands in a plan. Nothing of it is stored: a day is done when every one of
  * its chapters is marked read, whenever that was, so chapters read before the plan began count.
+ * A plan read again counts only those marked read since (`countedIn`).
  */
 export interface Standing {
   /** The first day not yet read, from 0; the plan's length once every day is read. */
@@ -107,6 +108,18 @@ export function standingOf(
     behind: !finished && next < calendar,
     finished,
   };
+}
+
+/**
+ * The chapters read that count in the plan followed: all of them, or once it is read again, those
+ * marked read since.
+ */
+export function countedIn<T extends Pick<ReadChapter, "read">>(
+  followed: Pick<FollowedPlan, "since">,
+  read: readonly T[],
+): readonly T[] {
+  const since = followed.since;
+  return since === null ? read : read.filter((entry) => entry.read >= since);
 }
 
 /** The start that makes the next day of a plan today's reading. */

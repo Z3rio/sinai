@@ -278,6 +278,11 @@ export interface FollowedPlan {
   /** Its first day, as a local date such as `2026-12-20`. */
   start: string;
   updated: number;
+  /**
+   * Once the plan is read again, when that began: only chapters marked read since count.
+   * Otherwise null, and every chapter read counts, from before the plan began too.
+   */
+  since: number | null;
 }
 
 /** Whether the notebook syncs, and how it stands. */

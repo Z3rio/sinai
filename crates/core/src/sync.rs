@@ -288,6 +288,10 @@ enum Entry {
         plan: Option<String>,
         start: Option<String>,
         updated: i64,
+        /// Once the plan is read again, when that began. Left out otherwise, as it was before
+        /// plans could be read again, so such a record is the same to every version.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        since: Option<i64>,
     },
 }
 
@@ -483,13 +487,14 @@ const SELECT_NOTE: &str = "SELECT id, title, body, book, chapter, verse, end_cha
 const SELECT_HIGHLIGHT: &str =
     "SELECT book, chapter, verse, colour, updated, dirty FROM highlights";
 const SELECT_MARK: &str = "SELECT kind, book, chapter, verse, marked, updated, dirty FROM marks";
-const SELECT_PLAN: &str = "SELECT plan, start, updated, dirty FROM plan";
+const SELECT_PLAN: &str = "SELECT plan, start, updated, dirty, since FROM plan";
 
 fn plan_entry(row: &rusqlite::Row<'_>) -> rusqlite::Result<Entry> {
     Ok(Entry::Plan {
         plan: row.get(0)?,
         start: row.get(1)?,
         updated: row.get(2)?,
+        since: row.get(4)?,
     })
 }
 
@@ -677,12 +682,14 @@ fn write(transaction: &Transaction<'_>, entry: &Entry) -> Result<()> {
             plan,
             start,
             updated,
+            since,
         } => {
             transaction.execute(
-                "INSERT INTO plan (slot, plan, start, updated, dirty) VALUES (1, ?1, ?2, ?3, 0)
+                "INSERT INTO plan (slot, plan, start, since, updated, dirty)
+                 VALUES (1, ?1, ?2, ?3, ?4, 0)
                  ON CONFLICT (slot) DO UPDATE SET plan = excluded.plan, start = excluded.start,
-                     updated = excluded.updated, dirty = 0",
-                params![plan, start, updated],
+                     since = excluded.since, updated = excluded.updated, dirty = 0",
+                params![plan, start, since, updated],
             )?;
         }
     }
@@ -1075,6 +1082,14 @@ mod tests {
         assert_eq!(phone.plan().unwrap(), None);
         assert_eq!(phone.read_chapters().unwrap().len(), 1);
 
+        // Reading it again on the phone reads it again on the desk, from the same time.
+        phone
+            .restart_plan("new-testament-90", "2026-12-06", 35)
+            .unwrap();
+        run(&mut phone, &link, 106);
+        assert_eq!(run(&mut desk, &link, 107).changed, 1);
+        assert_eq!(desk.plan().unwrap().unwrap().since, Some(35));
+
         // Two devices that start plans of their own end up with the later one.
         desk.start_plan("gospels-30", "2026-12-20", 40).unwrap();
         phone
@@ -1087,6 +1102,27 @@ mod tests {
             assert_eq!(notebook.plan().unwrap().unwrap().plan, "psalms-proverbs-31");
             assert_eq!(notebook.unsent().unwrap(), 0);
         }
+    }
+
+    #[test]
+    fn a_plan_record_without_a_restart_is_written_as_before_and_read_by_every_version() {
+        let before =
+            r#"{"v":1,"kind":"plan","plan":"gospels-30","start":"2026-12-20","updated":5}"#;
+        let read: Versioned = serde_json::from_str(before).unwrap();
+        assert!(matches!(read.entry, Entry::Plan { since: None, .. }));
+        assert_eq!(read.entry.to_json().unwrap(), before);
+        let again = Entry::Plan {
+            plan: Some("gospels-30".into()),
+            start: Some("2026-12-20".into()),
+            updated: 5,
+            since: Some(4),
+        };
+        assert!(
+            again
+                .to_json()
+                .unwrap()
+                .ends_with(r#""updated":5,"since":4}"#)
+        );
     }
 
     #[test]

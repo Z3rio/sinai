@@ -43,6 +43,7 @@ pub const COMMANDS: &[&str] = &[
     "reading_plans",
     "followed_plan",
     "start_plan",
+    "restart_plan",
     "stop_plan",
     "module_info",
     "list_modules",
@@ -76,6 +77,7 @@ pub const WRITES: &[&str] = &[
     "delete_note",
     "set_highlight",
     "start_plan",
+    "restart_plan",
     "stop_plan",
     "stop_sync",
 ];
@@ -206,6 +208,14 @@ impl Service {
             "followed_plan" => json(a::followed_plan(&self.notes)),
             "start_plan" => (|| {
                 json(a::start_plan(
+                    &self.notes,
+                    &arg("plan").get::<String>()?,
+                    &arg("start").get::<String>()?,
+                    now,
+                ))
+            })(),
+            "restart_plan" => (|| {
+                json(a::restart_plan(
                     &self.notes,
                     &arg("plan").get::<String>()?,
                     &arg("start").get::<String>()?,

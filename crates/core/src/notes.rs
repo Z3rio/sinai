@@ -3,8 +3,9 @@
 //!
 //! They live in a file of their own, a [`Notebook`], kept apart from the modules: a module is a
 //! translation anyone can have, a notebook belongs to one person. A notebook is an `SQLite` file
-//! with `application_id` `0x5349_4E4E` (`SINN`) and `user_version` 3. A notebook of version 1
-//! (without marks) or 2 (without a plan) is brought up to date when it is opened.
+//! with `application_id` `0x5349_4E4E` (`SINN`) and `user_version` 4. A notebook of version 1
+//! (without marks), 2 (without a plan) or 3 (without a plan's restart) is brought up to date
+//! when it is opened.
 //!
 //! # Ready for sync
 //!
@@ -24,7 +25,7 @@ use serde::{Deserialize, Serialize};
 use crate::{Error, Result};
 
 const APPLICATION_ID: i32 = 0x5349_4E4E;
-const VERSION: i32 = 3;
+const VERSION: i32 = 4;
 
 const SCHEMA: &str = "
 CREATE TABLE meta (
@@ -76,14 +77,16 @@ CREATE TABLE marks (
 ";
 
 /// The reading plan the reader follows: one row, kept with `plan` and `start` cleared once the
-/// plan is stopped. `start` is the plan's first day as a local date, `2026-12-20`.
+/// plan is stopped. `start` is the plan's first day as a local date, `2026-12-20`; `since`, once
+/// the plan is read again, when that began.
 const PLAN: &str = "
 CREATE TABLE plan (
     slot    INTEGER PRIMARY KEY CHECK (slot = 1),
     plan    TEXT,
     start   TEXT,
     updated INTEGER NOT NULL,
-    dirty   INTEGER NOT NULL DEFAULT 1
+    dirty   INTEGER NOT NULL DEFAULT 1,
+    since   INTEGER
 );
 ";
 
@@ -228,6 +231,9 @@ pub struct FollowedPlan {
     pub start: String,
     /// When it was started or last moved, in milliseconds since the Unix epoch.
     pub updated: i64,
+    /// Once the plan is read again, when that began: only chapters marked read since count.
+    /// Otherwise every chapter read counts, from before the plan began too.
+    pub since: Option<i64>,
 }
 
 /// The reader's notes, highlights and marks, in one file.
@@ -275,15 +281,20 @@ impl Notebook {
             )?;
         } else if application_id != APPLICATION_ID {
             return Err(Error::NotANotebook);
-        } else if version == 1 || version == 2 {
-            // Marks came with version 2 and the plan with version 3. Another device may already
-            // have synced some, which this one skipped as a kind of record it did not know: so
-            // pull everything again.
+        } else if (1..VERSION).contains(&version) {
+            // Marks came with version 2, the plan with version 3 and its restart with version 4.
+            // Another device may already have synced some, which this one skipped as a kind of
+            // record, or a part of one, it did not know: so pull everything again.
             let marks = if version == 1 { MARKS } else { "" };
+            let plan = if version < 3 {
+                PLAN
+            } else {
+                "ALTER TABLE plan ADD COLUMN since INTEGER;"
+            };
             conn.execute_batch(&format!(
                 "BEGIN;
                  {marks}
-                 {PLAN}
+                 {plan}
                  DELETE FROM meta WHERE key = 'sync.cursor';
                  PRAGMA user_version = {VERSION};
                  COMMIT;"
@@ -562,7 +573,7 @@ impl Notebook {
         Ok(self
             .conn
             .query_row(
-                "SELECT plan, start, updated FROM plan
+                "SELECT plan, start, updated, since FROM plan
                  WHERE slot = 1 AND plan IS NOT NULL AND start IS NOT NULL",
                 [],
                 |row| {
@@ -570,6 +581,7 @@ impl Notebook {
                         plan: row.get(0)?,
                         start: row.get(1)?,
                         updated: row.get(2)?,
+                        since: row.get(3)?,
                     })
                 },
             )
@@ -578,25 +590,44 @@ impl Notebook {
 
     /// Follows a reading plan from its first day, `start`, a local date such as `2026-12-20`.
     /// Following another plan takes the place of the one before; starting the same plan again
-    /// moves its first day.
+    /// moves its first day, and a plan being read again goes on being read again.
     pub fn start_plan(&mut self, plan: &str, start: &str, now: i64) -> Result<()> {
         if !is_date(start) {
             return Err(Error::NotADate(start.to_owned()));
         }
-        self.write_plan(Some(plan), Some(start), now)
+        let since = self
+            .plan()?
+            .filter(|followed| followed.plan == plan)
+            .and_then(|followed| followed.since);
+        self.write_plan(Some(plan), Some(start), since, now)
+    }
+
+    /// Reads a plan again from `start`: only chapters marked read from `now` on count, so a
+    /// plan read to the end can be read once more. The chapters read before stay read.
+    pub fn restart_plan(&mut self, plan: &str, start: &str, now: i64) -> Result<()> {
+        if !is_date(start) {
+            return Err(Error::NotADate(start.to_owned()));
+        }
+        self.write_plan(Some(plan), Some(start), Some(now), now)
     }
 
     /// Stops following the reading plan. The chapters read stay read.
     pub fn stop_plan(&mut self, now: i64) -> Result<()> {
-        self.write_plan(None, None, now)
+        self.write_plan(None, None, None, now)
     }
 
-    fn write_plan(&mut self, plan: Option<&str>, start: Option<&str>, now: i64) -> Result<()> {
+    fn write_plan(
+        &mut self,
+        plan: Option<&str>,
+        start: Option<&str>,
+        since: Option<i64>,
+        now: i64,
+    ) -> Result<()> {
         self.conn.execute(
-            "INSERT INTO plan (slot, plan, start, updated, dirty) VALUES (1, ?1, ?2, ?3, 1)
+            "INSERT INTO plan (slot, plan, start, since, updated, dirty) VALUES (1, ?1, ?2, ?3, ?4, 1)
              ON CONFLICT (slot) DO UPDATE SET plan = excluded.plan, start = excluded.start,
-                 updated = excluded.updated, dirty = 1",
-            params![plan, start, now],
+                 since = excluded.since, updated = excluded.updated, dirty = 1",
+            params![plan, start, since, now],
         )?;
         Ok(())
     }
@@ -799,6 +830,93 @@ mod tests {
     }
 
     #[test]
+    fn a_plan_read_to_the_end_can_be_read_again() {
+        let mut notebook = Notebook::in_memory().unwrap();
+        notebook.start_plan("gospels-30", "2026-11-01", 1).unwrap();
+        assert_eq!(notebook.plan().unwrap().unwrap().since, None);
+        notebook.set_read("MAT", 1, true, 2).unwrap();
+
+        notebook
+            .restart_plan("gospels-30", "2026-12-20", 50)
+            .unwrap();
+        let again = notebook.plan().unwrap().unwrap();
+        assert_eq!(
+            (again.start.as_str(), again.since),
+            ("2026-12-20", Some(50))
+        );
+        // The chapters read before stay read.
+        assert_eq!(notebook.read_chapters().unwrap().len(), 1);
+        // Moving its first day goes on reading it again.
+        notebook.start_plan("gospels-30", "2026-12-22", 60).unwrap();
+        assert_eq!(notebook.plan().unwrap().unwrap().since, Some(50));
+        // Another plan counts every chapter read again, and so does one stopped.
+        notebook.start_plan("bible-year", "2026-12-22", 70).unwrap();
+        assert_eq!(notebook.plan().unwrap().unwrap().since, None);
+        notebook
+            .restart_plan("bible-year", "2026-12-23", 80)
+            .unwrap();
+        notebook.stop_plan(90).unwrap();
+        notebook
+            .start_plan("bible-year", "2026-12-24", 100)
+            .unwrap();
+        assert_eq!(notebook.plan().unwrap().unwrap().since, None);
+        assert!(matches!(
+            notebook.restart_plan("bible-year", "soon", 110),
+            Err(Error::NotADate(_))
+        ));
+    }
+
+    #[test]
+    fn a_notebook_of_version_three_learns_to_read_a_plan_again() {
+        let dir = TempDir::new().unwrap();
+        let path = dir.path().join("notes.sqlite");
+        {
+            let conn = Connection::open(&path).unwrap();
+            conn.execute_batch(&format!(
+                "{SCHEMA}
+                 {MARKS}
+                 CREATE TABLE plan (
+                     slot    INTEGER PRIMARY KEY CHECK (slot = 1),
+                     plan    TEXT,
+                     start   TEXT,
+                     updated INTEGER NOT NULL,
+                     dirty   INTEGER NOT NULL DEFAULT 1
+                 );
+                 PRAGMA application_id = {APPLICATION_ID};
+                 PRAGMA user_version = 3;
+                 INSERT INTO meta (key, value) VALUES ('device', 'old'), ('sync.cursor', '9.x');
+                 INSERT INTO plan (slot, plan, start, updated) VALUES (1, 'gospels-30', '2026-11-01', 4);"
+            ))
+            .unwrap();
+        }
+        let mut notebook = Notebook::open(&path).unwrap();
+        let kept = notebook.plan().unwrap().unwrap();
+        assert_eq!((kept.plan.as_str(), kept.since), ("gospels-30", None));
+        notebook
+            .restart_plan("gospels-30", "2026-12-20", 5)
+            .unwrap();
+        assert_eq!(notebook.plan().unwrap().unwrap().since, Some(5));
+        let version: i32 = notebook
+            .conn
+            .pragma_query_value(None, "user_version", |row| row.get(0))
+            .unwrap();
+        assert_eq!(version, VERSION);
+        // A restart another device sent may have been read without its time: pull again.
+        let cursor: Option<String> = notebook
+            .conn
+            .query_row(
+                "SELECT value FROM meta WHERE key = 'sync.cursor'",
+                [],
+                |row| row.get(0),
+            )
+            .optional()
+            .unwrap();
+        assert_eq!(cursor, None);
+        drop(notebook);
+        assert!(Notebook::open(&path).is_ok());
+    }
+
+    #[test]
     fn a_plan_is_started_moved_changed_and_stopped() {
         let mut notebook = Notebook::in_memory().unwrap();
         assert_eq!(notebook.plan().unwrap(), None);
@@ -815,6 +933,7 @@ mod tests {
                 plan: "new-testament-90".into(),
                 start: "2026-12-04".into(),
                 updated: 2,
+                since: None,
             })
         );
         notebook.start_plan("gospels-30", "2026-12-20", 3).unwrap();

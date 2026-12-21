@@ -535,8 +535,14 @@ function ChapterEnd({
   const nextBook =
     next === null ? undefined : books.find((candidate) => candidate.code === next.book);
   const record = useNotes((state) => state.progress.read);
+  const since = useNotes((state) => state.progress.plan?.since ?? null);
   // The mark for this chapter grows in only when the reader marks it, not each time it opens.
   const [marked, setMarked] = useState(false);
+  // Read before the plan was started again: it counts in the plan once it is read again.
+  const readAt = record.find(
+    (entry) => entry.book === here.book && entry.chapter === here.chapter,
+  )?.read;
+  const again = read && !marked && since !== null && readAt !== undefined && readAt < since;
   const readInBook = useMemo(() => {
     const chapters = new Set(
       record.filter((entry) => entry.book === here.book).map((e) => e.chapter),
@@ -565,21 +571,24 @@ function ChapterEnd({
         <button
           type="button"
           className="mark-read"
-          aria-pressed={read}
+          aria-pressed={read && !again}
           aria-label={
-            read
-              ? `${name(here)} ${here.chapter} is read. Mark it as not read`
-              : `Mark ${name(here)} ${here.chapter} as read`
+            again
+              ? `${name(here)} ${here.chapter} was read before. Mark it as read again`
+              : read
+                ? `${name(here)} ${here.chapter} is read. Mark it as not read`
+                : `Mark ${name(here)} ${here.chapter} as read`
           }
           onClick={() => {
-            setMarked(!read);
-            void useNotes.getState().setRead(here, !read);
+            const now = again || !read;
+            setMarked(now);
+            void useNotes.getState().setRead(here, now);
           }}
         >
           <span className="mark-read-box" aria-hidden="true">
             <Check size={13} strokeWidth={2.5} />
           </span>
-          {read ? "Read" : "Mark as read"}
+          {again ? "Read again" : read ? "Read" : "Mark as read"}
         </button>
       </div>
       {chapters.length < 2 ? null : (

@@ -57,12 +57,15 @@ A plan's `plan` is one of `first-steps-30`, `bible-year`, `new-testament-90`, `g
 `psalms-proverbs-31` (`crates/core/src/plans.rs`), and `start` is its first day as a date in
 the reader's own time, not a moment: day one is the same date on every device, wherever it
 is. How far the reader has come is not a record: a day of the plan is done when its chapters
-are marked read.
+are marked read. A plan read again has `since`, the moment that began: then only chapters
+marked read since (a mark whose `updated` is not earlier) count. Otherwise `since` is left out,
+and every chapter read counts.
 
 A client keeps a record whose `kind`, `colour`, `mark` or `plan` it does not know, without
 acting on it, and skips contents it cannot read at all. Marks came after notes and
-highlights, and the plan after marks: a client that gains either pulls everything again
-once, from no cursor, to pick up records it had skipped.
+highlights, the plan after marks, and a plan's `since` after the plan: a client that gains any
+of them pulls everything again once, from no cursor, to pick up records it had skipped or read
+only in part.
 Records are never removed from the server.
 
 Sealed, a record is `base64url(0x01 ‖ nonce (24 bytes) ‖ ciphertext and tag)`, with the

@@ -224,6 +224,13 @@ pub fn start_plan(notes: &Notes, plan: &str, start: &str, now: i64) -> Result<()
         .start_plan(plan, start, now)
         .map_err(|error| error.to_string())
 }
+/// Reads a plan again from `start`: only chapters marked read from now on count.
+pub fn restart_plan(notes: &Notes, plan: &str, start: &str, now: i64) -> Result<(), String> {
+    notes
+        .notebook()?
+        .restart_plan(plan, start, now)
+        .map_err(|error| error.to_string())
+}
 pub fn stop_plan(notes: &Notes, now: i64) -> Result<(), String> {
     notes
         .notebook()?

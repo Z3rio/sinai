@@ -68,6 +68,8 @@ interface NotesState {
   setRead: (location: Location, read: boolean) => Promise<void>;
   /** Follows a reading plan from `start`, a local date; or moves the start of the one followed. */
   startPlan: (plan: string, start: string) => Promise<void>;
+  /** Reads a plan again from `start`, counting only the chapters marked read from now on. */
+  restartPlan: (plan: string, start: string) => Promise<void>;
   /** Stops following the reading plan. The chapters read stay read. */
   stopPlan: () => Promise<void>;
   /** Stars verses `from` to `to`, or with `from` null the whole chapter; or takes the star away. */
@@ -301,12 +303,30 @@ export const useNotes = create<NotesState>()((set, get) => {
     },
 
     async startPlan(plan, start) {
-      // Shown at once; the notebook catches up.
-      set((state) => ({
-        progress: { ...state.progress, plan: { plan, start, updated: Date.now() } },
-      }));
+      // Shown at once; the notebook catches up. Moving a plan read again goes on reading it again.
+      set((state) => {
+        const before = state.progress.plan;
+        const since = before?.plan === plan ? before.since : null;
+        return {
+          progress: { ...state.progress, plan: { plan, start, updated: Date.now(), since } },
+        };
+      });
       try {
         await api.startPlan(plan, start);
+        wrote();
+      } catch (error) {
+        set({ problem: api.errorMessage(error) });
+      }
+      await get().loadProgress();
+    },
+
+    async restartPlan(plan, start) {
+      const now = Date.now();
+      set((state) => ({
+        progress: { ...state.progress, plan: { plan, start, updated: now, since: now } },
+      }));
+      try {
+        await api.restartPlan(plan, start);
         wrote();
       } catch (error) {
         set({ problem: api.errorMessage(error) });

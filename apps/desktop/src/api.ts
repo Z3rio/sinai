@@ -280,6 +280,11 @@ export function startPlan(plan: string, start: string): Promise<void> {
   return invoke<void>("start_plan", { plan, start });
 }
 
+/** Reads a plan again from `start`: only chapters marked read from now on count. */
+export function restartPlan(plan: string, start: string): Promise<void> {
+  return invoke<void>("restart_plan", { plan, start });
+}
+
 /** Stops following the plan. The chapters read stay read. */
 export function stopPlan(): Promise<void> {
   return invoke<void>("stop_plan");

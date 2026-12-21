@@ -2,7 +2,15 @@ import { ArrowRight, CalendarDays, Footprints } from "lucide-react";
 import { useState } from "react";
 import { bookName } from "../navigation";
 import { useNotes } from "../notes";
-import { byBook, FIRST_STEPS, PLAN_INFO, planInfo, standingOf, startForToday } from "../plans";
+import {
+  byBook,
+  countedIn,
+  FIRST_STEPS,
+  PLAN_INFO,
+  planInfo,
+  standingOf,
+  startForToday,
+} from "../plans";
 import { sectionOf } from "../sections";
 import { useReader } from "../store";
 import type { Book, FollowedPlan, ReadChapter, ReadingPlan } from "../types";
@@ -33,14 +41,15 @@ export function PlanCard({
 }) {
   const goTo = useReader((state) => state.goTo);
   const startPlan = useNotes((state) => state.startPlan);
-  const standing = standingOf(plan, followed.start, today, read);
+  const restartPlan = useNotes((state) => state.restartPlan);
+  const standing = standingOf(plan, followed.start, today, countedIn(followed, read));
   const name = planInfo(plan.id)?.name ?? "Reading plan";
   const target = standing.reading.find((item) => !item.read) ?? standing.reading[0];
   const section = sectionOf({ code: target?.book ?? plan.days[0]?.[0]?.book ?? "" });
   const onTrack = !standing.finished && !standing.todayDone && !standing.behind;
 
   let note: string | null = null;
-  if (standing.finished) note = "The whole plan is read. Another can start whenever you like.";
+  if (standing.finished) note = "The whole plan is read.";
   else if (standing.ahead > 0) note = `You are ${days(standing.ahead)} ahead.`;
   else if (standing.todayDone) note = "Today’s reading is done. This is the next day’s.";
   else if (standing.behind) note = "Pick up where you left off.";
@@ -78,6 +87,20 @@ export function PlanCard({
               >
                 Make today day {standing.next + 1}
               </button>
+            </>
+          ) : null}
+          {standing.finished ? (
+            <>
+              {" "}
+              <button
+                type="button"
+                className="home-plan-move"
+                title="Starts the plan again from today. The chapters read stay read."
+                onClick={() => void restartPlan(followed.plan, today)}
+              >
+                Read it again
+              </button>
+              , or start another whenever you like.
             </>
           ) : null}
         </p>

@@ -268,7 +268,14 @@ function notebookCommand(
       return { value: notebook.plan };
     case "start_plan": {
       const { plan, start } = args as { plan: string; start: string };
-      notebook.plan = { plan, start, updated: ++notebook.clock };
+      const since = notebook.plan?.plan === plan ? notebook.plan.since : null;
+      notebook.plan = { plan, start, updated: ++notebook.clock, since };
+      return { value: null };
+    }
+    case "restart_plan": {
+      const { plan, start } = args as { plan: string; start: string };
+      // A real time, as chapters are marked read with one.
+      notebook.plan = { plan, start, updated: ++notebook.clock, since: Date.now() };
       return { value: null };
     }
     case "stop_plan":
@@ -942,7 +949,7 @@ describe("App", () => {
   it("says how far ahead a reader is, and when behind offers to move the plan", async () => {
     useReader.setState({ page: { kind: "home" } });
     const today = localDate(Date.now());
-    notebook.plan = { plan: "gospels-30", start: today, updated: 1 };
+    notebook.plan = { plan: "gospels-30", start: today, updated: 1, since: null };
     for (const chapter of [1, 2, 3, 4, 5, 6]) notebook.read.set(`JHN ${chapter}`, Date.now());
     serveModule();
     const user = userEvent.setup();
@@ -954,7 +961,7 @@ describe("App", () => {
     unmount();
 
     // Ten days on, with only the first day read: no count of what was missed.
-    notebook.plan = { plan: "gospels-30", start: addDays(today, -10), updated: 1 };
+    notebook.plan = { plan: "gospels-30", start: addDays(today, -10), updated: 1, since: null };
     notebook.read = new Map([
       ["JHN 1", 1],
       ["JHN 2", 1],
@@ -978,7 +985,7 @@ describe("App", () => {
 
   it("stops a plan and keeps the chapters read", async () => {
     useReader.setState({ page: { kind: "home" } });
-    notebook.plan = { plan: "gospels-30", start: localDate(Date.now()), updated: 1 };
+    notebook.plan = { plan: "gospels-30", start: localDate(Date.now()), updated: 1, since: null };
     notebook.read.set("JHN 1", Date.now());
     serveModule();
     const user = userEvent.setup();
@@ -995,6 +1002,40 @@ describe("App", () => {
       await plans.findByRole("button", { name: "Start the Gospels in 30 days" }),
     ).toBeVisible();
     expect(screen.getByText("of 109 chapters read").previousSibling).toHaveTextContent("1");
+  });
+
+  it("reads a finished plan again, counting only the chapters read since", async () => {
+    useReader.setState({ page: { kind: "home" } });
+    const today = localDate(Date.now());
+    notebook.plan = { plan: "gospels-30", start: addDays(today, -20), updated: 1, since: null };
+    const before = Date.now() - 1000;
+    for (let chapter = 1; chapter <= 21; chapter++) notebook.read.set(`JHN ${chapter}`, before);
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    const done = within(await screen.findByRole("region", { name: "Reading plan" }));
+    expect(done.getByRole("heading", { name: "Every day is read" })).toBeInTheDocument();
+    await user.click(done.getByRole("button", { name: "Read it again" }));
+    expect(mockedInvoke).toHaveBeenCalledWith("restart_plan", { plan: "gospels-30", start: today });
+    const again = within(screen.getByRole("region", { name: "Reading plan" }));
+    expect(
+      await again.findByRole("heading", { name: "Day 1 · 2 chapters today" }),
+    ).toBeInTheDocument();
+    // The chapters read stay read.
+    expect(screen.getByText("of 109 chapters read").previousSibling).toHaveTextContent("21");
+
+    await user.click(again.getByRole("button", { name: "Read John 1" }));
+    const end = await screen.findByRole("button", {
+      name: "John 1 was read before. Mark it as read again",
+    });
+    expect(end).toHaveTextContent("Read again");
+    expect(end).toHaveAttribute("aria-pressed", "false");
+    await user.click(end);
+    expect(mockedInvoke).toHaveBeenCalledWith("set_read", { book: "JHN", chapter: 1, read: true });
+    expect(
+      await screen.findByRole("button", { name: "John 1 is read. Mark it as not read" }),
+    ).toHaveAttribute("aria-pressed", "true");
   });
 
   it("stars verses and whole chapters, and gathers them at home", async () => {
