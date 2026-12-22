@@ -106,10 +106,13 @@ function Syncing({ fresh }: { fresh: boolean }) {
   const problem = useSync((state) => state.problem);
   const syncNow = useSync((state) => state.syncNow);
   const stop = useSync((state) => state.stop);
+  const deleteSynced = useSync((state) => state.deleteSynced);
   const [key, setKey] = useState<string | null>(null);
   const [shown, setShown] = useState(fresh);
   const [copied, setCopied] = useState(false);
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<"stop" | "delete" | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [undeleted, setUndeleted] = useState<string | null>(null);
 
   useEffect(() => {
     void api.syncKey().then(setKey);
@@ -203,18 +206,50 @@ function Syncing({ fresh }: { fresh: boolean }) {
         <p aria-live="polite" className="mt-1 min-h-[1lh] text-[12px] text-faint">
           {copied ? "Copied." : ""}
         </p>
+        {/* No room is kept for this: it moves the buttons from under a second click. */}
+        <p role="alert" className="text-[12.5px] leading-relaxed text-muted">
+          {confirming === "delete"
+            ? "This deletes the copy of your notes on the server, for good. Your notes stay on every device, but none of them sync any more."
+            : undeleted}
+        </p>
       </div>
       <footer className="sync-foot">
         <button
           type="button"
-          className={`bar-button px-3 ${confirming ? "text-ink" : ""}`}
-          onBlur={() => setConfirming(false)}
+          className={`bar-button px-3 ${confirming === "delete" ? "text-ink" : ""}`}
+          disabled={running || deleting}
+          onBlur={() => setConfirming(null)}
           onClick={() => {
-            if (confirming) void stop();
-            else setConfirming(true);
+            if (confirming !== "delete") {
+              setUndeleted(null);
+              setConfirming("delete");
+              return;
+            }
+            setConfirming(null);
+            setDeleting(true);
+            void deleteSynced().then((failed) => {
+              setDeleting(false);
+              setUndeleted(failed);
+            });
           }}
         >
-          {confirming ? "Turn off sync on this device?" : "Turn off sync"}
+          {deleting
+            ? "Deleting…"
+            : confirming === "delete"
+              ? "Delete it for good?"
+              : "Delete from the server"}
+        </button>
+        <button
+          type="button"
+          className={`bar-button px-3 ${confirming === "stop" ? "text-ink" : ""}`}
+          disabled={deleting}
+          onBlur={() => setConfirming(null)}
+          onClick={() => {
+            if (confirming === "stop") void stop();
+            else setConfirming("stop");
+          }}
+        >
+          {confirming === "stop" ? "Turn off sync here?" : "Turn off sync"}
         </button>
       </footer>
     </>

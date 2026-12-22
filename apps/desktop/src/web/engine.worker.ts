@@ -89,9 +89,14 @@ const base = new URL(import.meta.env.BASE_URL, self.location.origin);
  * Sends one of sync's requests and waits for the answer, for the engine, which syncs start to
  * end as it does everything else. Only a worker may wait like this.
  */
-function sinaiRequest(url: string, headers: string, body?: string): string {
+function sinaiRequest(
+  url: string,
+  headers: string,
+  body: string | undefined,
+  method: string,
+): string {
   const request = new XMLHttpRequest();
-  request.open(body === undefined ? "GET" : "POST", url, false);
+  request.open(method, url, false);
   request.timeout = 30_000;
   for (const [name, value] of JSON.parse(headers) as [string, string][]) {
     request.setRequestHeader(name, value);

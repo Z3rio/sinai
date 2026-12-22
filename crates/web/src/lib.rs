@@ -9,7 +9,7 @@
 use std::path::{Path, PathBuf};
 
 use bible_service::answers::status;
-use bible_service::sync::{Request, Requests, Synced, start_sync, sync};
+use bible_service::sync::{Request, Requests, Synced, delete_synced, start_sync, sync};
 use bible_service::{
     ChapterGuides, Commentaries, Links, Notes, PEOPLE_PLACES_FILE, PeoplePlaces, Service, Themes,
     Words,
@@ -24,7 +24,12 @@ extern "C" {
     /// Sends one of sync's requests and waits for the answer, `{ status, body }` as JSON:
     /// `sinaiRequest` in engine.worker.ts. Throws why, when no answer came.
     #[wasm_bindgen(js_name = sinaiRequest, catch)]
-    fn send_request(url: &str, headers: &str, body: Option<String>) -> Result<String, JsValue>;
+    fn send_request(
+        url: &str,
+        headers: &str,
+        body: Option<String>,
+        method: &str,
+    ) -> Result<String, JsValue>;
 }
 
 /// Sync's requests, sent by the browser.
@@ -33,11 +38,13 @@ struct Browser;
 impl Requests for Browser {
     fn send(&mut self, request: Request) -> Result<(u16, String), String> {
         let headers = serde_json::to_string(&request.headers).map_err(|error| error.to_string())?;
-        let answer = send_request(&request.url, &headers, request.body).map_err(|error| {
-            error
-                .as_string()
-                .unwrap_or_else(|| "the sync server could not be reached".to_owned())
-        })?;
+        let answer = send_request(&request.url, &headers, request.body, request.method).map_err(
+            |error| {
+                error
+                    .as_string()
+                    .unwrap_or_else(|| "the sync server could not be reached".to_owned())
+            },
+        )?;
         let answer: Value = serde_json::from_str(&answer).map_err(|error| error.to_string())?;
         let status = answer["status"]
             .as_u64()
@@ -88,7 +95,8 @@ pub fn import_module(name: &str, bytes: &[u8]) -> Result<(), String> {
 #[wasm_bindgen]
 #[must_use]
 pub fn writes(command: &str) -> bool {
-    bible_service::WRITES.contains(&command) || matches!(command, "start_sync" | "sync_now")
+    bible_service::WRITES.contains(&command)
+        || matches!(command, "start_sync" | "sync_now" | "delete_synced")
 }
 
 fn json<T: serde::Serialize>(answer: Result<T, String>) -> Result<Value, String> {
@@ -187,6 +195,7 @@ impl Engine {
                 let server = args["server"].as_str().ok_or("server: missing")?;
                 json(start_sync(notes, Browser, server, args["key"].as_str()))
             }
+            "delete_synced" => json(delete_synced(notes, Browser)),
             "sync_now" => {
                 // The notebook is let go before its status is read, which takes it again.
                 let report = {

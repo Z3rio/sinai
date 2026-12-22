@@ -11,13 +11,15 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
 use crate::Notes;
-use crate::answers::{SyncStatus, status};
+use crate::answers::{SyncStatus, status, stop_sync};
 
 /// The protocol version this build speaks.
 pub const VERSION: u32 = 1;
 
-/// One request to the server: a GET, or a POST of `body` as JSON.
+/// One request to the server, with `body` as JSON.
 pub struct Request {
+    /// `GET`, `POST` or `DELETE`.
+    pub method: &'static str,
     pub url: String,
     pub headers: Vec<(&'static str, String)>,
     pub body: Option<String>,
@@ -55,6 +57,36 @@ impl<R: Requests> Server<R> {
             ("Authorization", self.authorization.clone()),
         ]
     }
+
+    /// Deletes everything the server keeps for the space, for good. A device that still syncs
+    /// with it is told so by the server.
+    ///
+    /// # Errors
+    ///
+    /// When the server cannot be reached or refuses, or is from before it could delete.
+    pub fn delete(&mut self) -> Result<()> {
+        #[derive(Deserialize)]
+        struct Done {
+            ok: bool,
+        }
+        let headers = self.headers();
+        let sent = self.requests.send(Request {
+            method: "DELETE",
+            url: format!("{}/api/v1/records", self.base),
+            headers,
+            body: None,
+        });
+        if matches!(sent, Ok((405, _))) {
+            return Err(Error::Sync(
+                "this sync server is too old to delete what it keeps: put its newest version online first".into(),
+            ));
+        }
+        if answer::<Done>(sent)?.ok {
+            Ok(())
+        } else {
+            Err(Error::Sync("the sync server did not delete it".into()))
+        }
+    }
 }
 
 impl<R: Requests> Transport for Server<R> {
@@ -66,6 +98,7 @@ impl<R: Requests> Transport for Server<R> {
         }
         let headers = self.headers();
         answer(self.requests.send(Request {
+            method: "GET",
             url,
             headers,
             body: None,
@@ -81,6 +114,7 @@ impl<R: Requests> Transport for Server<R> {
             .map_err(|error| Error::Sync(error.to_string()))?;
         let headers = self.headers();
         let sent = self.requests.send(Request {
+            method: "POST",
             url: format!("{}/api/v1/records", self.base),
             headers,
             body: Some(body),
@@ -161,6 +195,7 @@ pub fn check(requests: &mut impl Requests, address: &str) -> std::result::Result
         version: u32,
     }
     let health = answer::<Health>(requests.send(Request {
+        method: "GET",
         url: format!("{address}/api/v1/health"),
         headers: Vec::new(),
         body: None,
@@ -207,6 +242,29 @@ pub fn start_sync(
     status(notes)
 }
 
+/// Deletes what the server keeps, and stops syncing. The notes stay here, and on every other
+/// device.
+///
+/// # Errors
+///
+/// When sync is off, or the server cannot be reached or refuses, in a sentence to show. Sync
+/// then goes on as before.
+pub fn delete_synced(
+    notes: &Notes,
+    requests: impl Requests,
+) -> std::result::Result<SyncStatus, String> {
+    // The notebook is let go while the server is asked, so the reader can write.
+    let setup = notes
+        .notebook()?
+        .sync_setup()
+        .map_err(|error| error.to_string())?
+        .ok_or("Sync is off.")?;
+    Server::new(requests, &setup.server, &setup.key.keys())
+        .delete()
+        .map_err(|error| sentence(&error))?;
+    stop_sync(notes)
+}
+
 /// What a sync did, and how things stand after it.
 #[derive(Serialize)]
 pub struct Synced {
@@ -230,17 +288,20 @@ pub fn sync(
         .ok_or("Sync is off.")?;
     let keys = setup.key.keys();
     let mut server = Server::new(requests, &setup.server, &keys);
-    bible_core::sync::sync(notebook, &keys, &mut server, now).map_err(|error| {
-        let text = error.to_string();
-        let text = text.strip_prefix("sync failed: ").unwrap_or(&text);
-        let mut chars = text.chars();
-        chars.next().map_or_else(String::new, |first| {
-            format!(
-                "{}{}.",
-                first.to_uppercase(),
-                chars.as_str().trim_end_matches('.')
-            )
-        })
+    bible_core::sync::sync(notebook, &keys, &mut server, now).map_err(|error| sentence(&error))
+}
+
+/// What went wrong, as a sentence to show the reader.
+fn sentence(error: &Error) -> String {
+    let text = error.to_string();
+    let text = text.strip_prefix("sync failed: ").unwrap_or(&text);
+    let mut chars = text.chars();
+    chars.next().map_or_else(String::new, |first| {
+        format!(
+            "{}{}.",
+            first.to_uppercase(),
+            chars.as_str().trim_end_matches('.')
+        )
     })
 }
 
@@ -294,6 +355,26 @@ mod tests {
                 .iter()
                 .any(|(name, value)| *name == "Sinai-Space" && value == keys.space())
         );
+
+        let mut asked = Answering(200, r#"{"ok":true}"#, vec![]);
+        Server::new(&mut asked, "https://sync.example", &keys)
+            .delete()
+            .unwrap();
+        let request = &asked.2[0];
+        assert_eq!(
+            (request.method, request.url.as_str()),
+            ("DELETE", "https://sync.example/api/v1/records")
+        );
+        // Only a server that says it did has done it: not one that is too old, nor one that took
+        // it for another request.
+        for (status, body) in [
+            (405, ""),
+            (200, r#"{"records":[],"cursor":"","more":false}"#),
+        ] {
+            let mut asked = Answering(status, body, vec![]);
+            let failed = Server::new(&mut asked, "https://sync.example", &keys).delete();
+            assert!(failed.is_err());
+        }
 
         let mut asked = Answering(200, r#"{"ok":true,"version":2}"#, vec![]);
         let other = check(&mut &mut asked, "https://sync.example").unwrap_err();

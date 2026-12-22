@@ -30,11 +30,15 @@ impl Requests for Https {
     fn send(&mut self, request: Request) -> Result<(u16, String), String> {
         let sent = match request.body {
             None => {
-                let mut get = self.0.get(&request.url);
+                let mut bare = if request.method == "DELETE" {
+                    self.0.delete(&request.url)
+                } else {
+                    self.0.get(&request.url)
+                };
                 for (name, value) in &request.headers {
-                    get = get.header(*name, value);
+                    bare = bare.header(*name, value);
                 }
-                get.call()
+                bare.call()
             }
             Some(body) => {
                 let mut post = self.0.post(&request.url);
@@ -180,5 +184,18 @@ mod tests {
             .pull(None)
             .unwrap();
         assert!(page.records.is_empty());
+
+        // Deleted from one device, it is gone for the other too, which is told and sends nothing.
+        Server::new(Https::new(), &server, &keys).delete().unwrap();
+        desk.set_highlight("PSA", 23, 1..=1, None, 30).unwrap();
+        let told = sync(
+            &mut desk,
+            &keys,
+            &mut Server::new(Https::new(), &server, &keys),
+            104,
+        )
+        .unwrap_err();
+        assert!(told.to_string().contains("was deleted"), "{told}");
+        assert_eq!(desk.highlights("PSA", 23).unwrap().len(), 5);
     }
 }

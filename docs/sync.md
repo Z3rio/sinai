@@ -66,7 +66,7 @@ acting on it, and skips contents it cannot read at all. Marks came after notes a
 highlights, the plan after marks, and a plan's `since` after the plan: a client that gains any
 of them pulls everything again once, from no cursor, to pick up records it had skipped or read
 only in part.
-Records are never removed from the server.
+Single records are never removed from the server; the reader can delete the whole space (below).
 
 Sealed, a record is `base64url(0x01 ‖ nonce (24 bytes) ‖ ciphertext and tag)`, with the
 record's id as associated data, so a record cannot be moved to another id unnoticed.
@@ -88,7 +88,7 @@ A pushed record is only marked sent if it has not changed again while the sync w
 
 ## The server
 
-Two endpoints under `/api/v1`. Both take the space id in a `Sinai-Space` header and the
+Two endpoints under `/api/v1`. `records` takes the space id in a `Sinai-Space` header and the
 password as `Authorization: Bearer <password>`. The first request with a new space id
 creates the space; after that the password must match.
 
@@ -101,10 +101,18 @@ opaque to the device.
 64 KiB a record, and answers `{ "ok": true }`. Every record in one push gets the same place in
 the order, after everything already stored.
 
+`DELETE /api/v1/records` deletes the space's records for good and answers `{ "ok": true }`, also
+when asked again. Only the space's id, the hash of its password and when it was deleted stay, so
+that a device still syncing with the key is told (410) and does not quietly make the space again
+and send everything back. A deleted space no longer counts towards `SINAI_MAX_SPACES`, and its key
+cannot be used on that server again. The device that asked turns off sync; the others keep their
+notes, and show what the server said until sync is turned off there too.
+
 `GET /api/v1/health` answers `{ "ok": true, "version": 1 }` and needs no headers.
 
 Errors answer `{ "error": "…" }` with 400 (bad request), 401 (wrong password), 403 (the server
-takes no new spaces), 413 (too large) or 500.
+takes no new spaces), 405 (a server from before `DELETE`), 410 (the space was deleted), 413 (too
+large) or 500.
 
 Every answer allows any origin (`Access-Control-Allow-Origin: *`), and `OPTIONS` answers a
 browser's preflight, so Sinai on the web can sync from its own address. That gives another page
@@ -131,7 +139,8 @@ stays out of git and out of uploads), then `vercel deploy --prod`. `vercel.json`
 deploy up: no build, and only `public/` served as files besides the two functions.
 
 `SINAI_MAX_SPACES` (default 10) caps how many sync keys the server takes, so a stranger who
-finds the address cannot fill your database.
+finds the address cannot fill your database. For the same reason it takes no new ones once 1,000
+have been deleted.
 
 To try sync without a hosted server, run `pnpm --filter sync dev`. It serves on
 `http://localhost:8787` from an embedded Postgres held in memory, or in the folder named by

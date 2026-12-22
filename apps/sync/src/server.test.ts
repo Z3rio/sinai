@@ -1,6 +1,6 @@
 import { PGlite } from "@electric-sql/pglite";
 import { beforeEach, describe, expect, it } from "vitest";
-import { createService, PAGE, type Service } from "./server";
+import { createService, MAX_DELETED, PAGE, type Service } from "./server";
 
 const SPACE = "0123456789abcdef0123456789abcdef";
 const OTHER = "fedcba9876543210fedcba9876543210";
@@ -8,17 +8,21 @@ const PASSWORD = "c2VjcmV0LXBhc3N3b3JkLWZvci10ZXN0cw";
 
 const id = (n: number) => n.toString(16).padStart(32, "0");
 
+let database: PGlite;
 let service: Service;
+
+const serve = () =>
+  createService({
+    sql: { query: async (text, params) => (await database.query(text, params)).rows as never },
+    maxSpaces: 2,
+  });
 
 // Postgres starts in the hook, with time to spare on a slow runner, so a test's own limit
 // covers only what it tests.
 beforeEach(async () => {
-  const database = new PGlite();
+  database = new PGlite();
   await database.waitReady;
-  service = createService({
-    sql: { query: async (text, params) => (await database.query(text, params)).rows as never },
-    maxSpaces: 2,
-  });
+  service = serve();
 }, 30_000);
 
 function call(
@@ -69,6 +73,7 @@ describe("the sync server", () => {
     expect(asked.status).toBe(204);
     expect(asked.headers.get("access-control-allow-origin")).toBe("*");
     expect(asked.headers.get("access-control-allow-headers")).toContain("sinai-space");
+    expect(asked.headers.get("access-control-allow-methods")).toContain("DELETE");
     const answered = await service.handle(new Request("https://sync.example/api/v1/health"));
     expect(answered.headers.get("access-control-allow-origin")).toBe("*");
   });
@@ -136,5 +141,51 @@ describe("the sync server", () => {
     await pull(undefined, { space: OTHER });
     const third = await call("GET", "/api/v1/records", { space: id(3) });
     expect(third.status).toBe(403);
+  });
+
+  it("deletes a space for good, and nobody else's", async () => {
+    await push([{ id: id(1), data: "mine" }]);
+    await push([{ id: id(1), data: "theirs" }], { space: OTHER });
+    const { cursor } = await pull();
+
+    const wrong = await call("DELETE", "/api/v1/records", { password: `${PASSWORD}x` });
+    expect(wrong.status).toBe(401);
+    expect((await pull()).records).toHaveLength(1);
+
+    expect((await call("DELETE", "/api/v1/records")).status).toBe(200);
+    // Its answer may have been lost on the way: asking again is no error.
+    expect((await call("DELETE", "/api/v1/records")).status).toBe(200);
+    const left = await database.query("select space, data from records");
+    expect(left.rows).toEqual([{ space: OTHER, data: "theirs" }]);
+
+    // A device that still syncs is told, and brings nothing back, from the start or from its place.
+    for (const path of ["/api/v1/records", `/api/v1/records?after=${cursor}`]) {
+      const told = await call("GET", path);
+      expect(told.status).toBe(410);
+      expect(((await told.json()) as { error: string }).error).toContain("was deleted");
+    }
+    expect((await push([{ id: id(2), data: "again" }])).status).toBe(410);
+    expect((await database.query("select 1 from records")).rows).toHaveLength(1);
+
+    // Its place is free again: this server takes two spaces.
+    expect((await pull(undefined, { space: id(3) })).records).toEqual([]);
+  });
+
+  it("cannot be filled by making spaces and deleting them", async () => {
+    await pull();
+    await database.query(
+      `insert into spaces (id, password, deleted)
+       select 'gone' || n, 'x', now() from generate_series(1, $1::int) as n`,
+      [MAX_DELETED],
+    );
+    expect((await call("DELETE", "/api/v1/records", { space: OTHER })).status).toBe(403);
+    expect((await pull()).records).toEqual([]);
+  });
+
+  it("takes a database from before spaces could be deleted", async () => {
+    await push([{ id: id(1), data: "kept" }]);
+    await database.query("alter table spaces drop column deleted");
+    service = serve();
+    expect((await pull()).records).toEqual([{ id: id(1), data: "kept" }]);
   });
 });

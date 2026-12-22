@@ -306,6 +306,11 @@ export function stopSync(): Promise<SyncStatus> {
   return invoke<SyncStatus>("stop_sync");
 }
 
+/** Deletes what the server keeps, and stops syncing. The notes stay here. */
+export function deleteSynced(): Promise<SyncStatus> {
+  return invoke<SyncStatus>("delete_synced");
+}
+
 export function syncNow(): Promise<Synced> {
   return invoke<Synced>("sync_now");
 }

@@ -19,6 +19,8 @@ export const VERSION = 1;
 export const PAGE = 500;
 /** A sealed record of 64 KiB, in base64url. */
 const MAX_DATA = Math.ceil((64 * 1024 * 4) / 3) + 4;
+/** Deleted spaces remembered, so that making and deleting them cannot fill the database. */
+export const MAX_DELETED = 1000;
 /** Vercel takes bodies up to 4.5 MB. */
 const MAX_BODY = 4_400_000;
 
@@ -37,6 +39,9 @@ const SCHEMA = [
      primary key (space, id)
    )`,
   "create index if not exists records_in_order on records (space, seq, id)",
+  // When the reader deleted it. The row stays, so that a device still syncing is told, and does
+  // not make the space again by asking for it.
+  "alter table spaces add column if not exists deleted timestamptz",
 ];
 
 const ID = /^[0-9a-f]{32}$/;
@@ -69,8 +74,11 @@ export function createService({ sql, maxSpaces }: Options): Service {
     return ready;
   };
 
-  /** The space a request is for, once its password checks out. A new space is made here. */
-  async function enter(request: Request): Promise<string> {
+  /**
+   * The space a request is for, once its password checks out, and whether it was deleted. A new
+   * space is made here.
+   */
+  async function enter(request: Request): Promise<{ space: string; deleted: boolean }> {
     const space = request.headers.get("sinai-space") ?? "";
     const password = /^Bearer (.+)$/.exec(request.headers.get("authorization") ?? "")?.[1] ?? "";
     if (!ID.test(space) || !PASSWORD.test(password)) {
@@ -80,18 +88,34 @@ export function createService({ sql, maxSpaces }: Options): Service {
     await prepare();
     await sql.query(
       `insert into spaces (id, password)
-       select $1, $2 where (select count(*) from spaces) < $3
+       select $1, $2 where (select count(*) from spaces where deleted is null) < $3
+         and (select count(*) from spaces where deleted is not null) < $4
        on conflict (id) do nothing`,
-      [space, hash, maxSpaces],
+      [space, hash, maxSpaces, MAX_DELETED],
     );
-    const [row] = await sql.query("select password from spaces where id = $1", [space]);
+    const [row] = await sql.query(
+      "select password, deleted is not null as deleted from spaces where id = $1",
+      [space],
+    );
     if (row === undefined) throw new Refusal(403, "This server takes no new spaces.");
     if (!same(String(row.password), hash)) throw new Refusal(401, "Wrong password for this space.");
+    return { space, deleted: row.deleted === true };
+  }
+
+  /** The space of a request that needs it to be there still. */
+  async function enterKept(request: Request): Promise<string> {
+    const { space, deleted } = await enter(request);
+    if (deleted) {
+      throw new Refusal(
+        410,
+        "The copy on the server was deleted. Your notes are still on this device. To sync again, turn off sync and start with a new key.",
+      );
+    }
     return space;
   }
 
   async function pull(request: Request): Promise<Response> {
-    const space = await enter(request);
+    const space = await enterKept(request);
     const after = new URL(request.url).searchParams.get("after");
     let seq = "0";
     let id = "";
@@ -118,13 +142,15 @@ export function createService({ sql, maxSpaces }: Options): Service {
   }
 
   async function push(request: Request): Promise<Response> {
-    const space = await enter(request);
+    const space = await enterKept(request);
     const text = await request.text();
     if (text.length > MAX_BODY) throw new Refusal(413, "Send fewer records at a time.");
     const records = parseRecords(text);
     if (records.length > 0) {
       await sql.query(
-        `with bump as (update spaces set seq = seq + 1 where id = $1 returning seq)
+        `with bump as (
+           update spaces set seq = seq + 1 where id = $1 and deleted is null returning seq
+         )
          insert into records (space, id, seq, data)
          select $1, r.id, bump.seq, r.data
          from bump, json_to_recordset($2::json) as r (id text, data text)
@@ -132,6 +158,15 @@ export function createService({ sql, maxSpaces }: Options): Service {
         [space, JSON.stringify(records)],
       );
     }
+    return json({ ok: true });
+  }
+
+  /** Deletes a space and all it holds, for good. Asked again, it does the same. */
+  async function remove(request: Request): Promise<Response> {
+    const { space } = await enter(request);
+    // First marked, then emptied: a push under way is waited for, and a later one writes nothing.
+    await sql.query("update spaces set deleted = now() where id = $1", [space]);
+    await sql.query("delete from records where space = $1", [space]);
     return json({ ok: true });
   }
 
@@ -144,7 +179,7 @@ export function createService({ sql, maxSpaces }: Options): Service {
           status: 204,
           headers: {
             ...ANYWHERE,
-            "access-control-allow-methods": "GET, POST",
+            "access-control-allow-methods": "GET, POST, DELETE",
             "access-control-allow-headers": "authorization, content-type, sinai-space",
             "access-control-max-age": "86400",
           },
@@ -157,7 +192,8 @@ export function createService({ sql, maxSpaces }: Options): Service {
         if (path.endsWith("/v1/records")) {
           if (request.method === "GET") return await pull(request);
           if (request.method === "POST") return await push(request);
-          return json({ error: "Use GET or POST." }, 405);
+          if (request.method === "DELETE") return await remove(request);
+          return json({ error: "Use GET, POST or DELETE." }, 405);
         }
         return json({ error: "Nothing here." }, 404);
       } catch (error) {

@@ -14,6 +14,8 @@ interface SyncState {
   /** Starts syncing with a server. Returns why it could not, or null. */
   start: (server: string, key: string | null) => Promise<string | null>;
   stop: () => Promise<void>;
+  /** Deletes what the server keeps, and stops. Returns why it could not, or null. */
+  deleteSynced: () => Promise<string | null>;
   /** Syncs now, or right after the sync that is running. */
   syncNow: () => Promise<SyncReport | null>;
 }
@@ -61,6 +63,15 @@ export const useSync = create<SyncState>()((set, get) => ({
       set({ status: await api.stopSync(), problem: null });
     } catch (error) {
       set({ problem: api.errorMessage(error) });
+    }
+  },
+
+  async deleteSynced() {
+    try {
+      set({ status: await api.deleteSynced(), problem: null });
+      return null;
+    } catch (error) {
+      return api.errorMessage(error);
     }
   },
 

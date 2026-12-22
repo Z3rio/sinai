@@ -225,6 +225,10 @@ few minutes, and when you come back to the window. Until sync is turned on, the 
 the app makes is, on a computer, a look at GitHub for a new version once a day; it sends nothing
 about you, and Settings, About Sinai turns it off.
 
+To stop, **Turn off sync** stops it on that device and leaves the sealed copy on the server.
+**Delete from the server** deletes that copy for good and stops sync everywhere; your notes stay on
+every device.
+
 ## Settings
 
 Everything you can choose is in **Settings**: `Ctrl ,` (`⌘ ,` on a Mac), or the gear at the foot of

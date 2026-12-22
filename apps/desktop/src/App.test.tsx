@@ -295,6 +295,10 @@ function notebookCommand(
     case "stop_sync":
       notebook.server = null;
       return { value: syncStatus() };
+    case "delete_synced":
+      if (notebook.server === "https://down.example") throw "The sync server could not be reached.";
+      notebook.server = null;
+      return { value: syncStatus() };
     case "sync_now": {
       const changed = notebook.elsewhere.length;
       notebook.notes.push(...notebook.elsewhere);
@@ -754,6 +758,30 @@ describe("App", () => {
     await user.click(dialog.getByRole("button", { name: "Close settings" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(panel.getByText(/^Synced /)).toBeInTheDocument();
+  });
+
+  it("deletes what the sync server keeps, once it is asked twice", async () => {
+    serveModule();
+    notebook.server = "https://down.example";
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("In");
+    act(() => useSettings.getState().show("sync"));
+    const dialog = within(screen.getByRole("dialog", { name: "Settings" }));
+
+    await user.click(await dialog.findByRole("button", { name: "Delete from the server" }));
+    expect(dialog.getByRole("alert")).toHaveTextContent("Your notes stay on every device");
+    expect(mockedInvoke).not.toHaveBeenCalledWith("delete_synced");
+
+    // A server that cannot be reached has deleted nothing: sync stays on, and says why.
+    await user.click(dialog.getByRole("button", { name: "Delete it for good?" }));
+    expect(await dialog.findByText("The sync server could not be reached.")).toBeInTheDocument();
+    expect(dialog.getByRole("button", { name: "Turn off sync" })).toBeInTheDocument();
+
+    notebook.server = "https://sync.example";
+    await user.click(dialog.getByRole("button", { name: "Delete from the server" }));
+    await user.click(dialog.getByRole("button", { name: "Delete it for good?" }));
+    expect(await dialog.findByRole("button", { name: "Start syncing" })).toBeInTheDocument();
   });
 
   it("shows notes that arrive from another device", async () => {

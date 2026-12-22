@@ -75,8 +75,8 @@ fn notebook_path(folder: &Path, opened: &Notes) -> Option<PathBuf> {
     opened.0.is_ok().then(|| folder.join(NOTEBOOK_FILE))
 }
 
-/// Starting a sync and syncing go over the network, which the shell does: the service answers
-/// the rest of the commands about sync.
+/// Starting a sync, syncing and deleting what was synced go over the network, which the shell
+/// does: the service answers the rest of the commands about sync.
 #[allow(
     clippy::needless_pass_by_value,
     reason = "Tauri hands managed state to commands by value"
@@ -84,7 +84,7 @@ fn notebook_path(folder: &Path, opened: &Notes) -> Option<PathBuf> {
 mod commands {
     use bible_service::Service;
     use bible_service::answers::{SyncStatus, status};
-    use bible_service::sync::{Synced, start_sync as start, sync};
+    use bible_service::sync::{Synced, delete_synced as delete, start_sync as start, sync};
     use tauri::State;
 
     use super::now;
@@ -98,6 +98,12 @@ mod commands {
         key: Option<&str>,
     ) -> Result<SyncStatus, String> {
         start(&service.notes, Https::new(), server, key)
+    }
+
+    /// Deletes what the server keeps, and stops syncing.
+    #[tauri::command(async)]
+    pub fn delete_synced(service: State<'_, Service>) -> Result<SyncStatus, String> {
+        delete(&service.notes, Https::new())
     }
 
     /// Syncs now. Runs away from the main thread, on a connection of its own.
@@ -177,6 +183,7 @@ fn shell(invoke: Invoke) -> bool {
     let handler: fn(Invoke) -> bool = tauri::generate_handler![
         commands::start_sync,
         commands::sync_now,
+        commands::delete_synced,
         voices::commands::natural_voices,
         voices::commands::download_voice,
         voices::commands::cancel_voice_download,

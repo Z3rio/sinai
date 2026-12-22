@@ -702,7 +702,8 @@ and line (at Sync) and Sinai's name (at About Sinai).
   cannot read it, the server address, a segmented New sync key / Use a key I have, and Start
   syncing as the one accent-filled button. Syncing: the server and its state in a hairline box
   with Sync now, the key in a monospace field (dots until shown, shown at once when just made),
-  Show and Copy, and Turn off sync, which asks once more.
+  Show and Copy, and at the foot Delete from the server and Turn off sync. Each asks once more in
+  its own words; deleting first says above it what goes and what stays.
 
 ### Updates
 
