@@ -1,0 +1,73 @@
+/* Sinai on the web: the page as the server sends it, ready-made (crates/cli/src/pages.rs), so a
+   chapter can be read, and found by a search engine, before the app has loaded. It wears the
+   reading surface's own classes and lies over the app until the app shows the same place
+   (address.ts). */
+
+.ahead {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--grain), var(--pane);
+}
+
+/* Links take the colour of the words around them, unless a class of the reading surface's
+   gives them one. */
+:where(.ahead) a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Where the page is: the way up to the book and to the start. */
+.ahead-where {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 28px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
+.ahead-where a:hover,
+.ahead-ways a:hover,
+.ahead-list a:hover {
+  color: var(--ink);
+}
+
+/* The chapters before and after, and the other translations. */
+.ahead-ways {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin: 56px 0 0;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.ahead-credit {
+  margin: 28px 0 0;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--faint);
+}
+
+/* The books of a translation, on the first page. */
+.ahead-list {
+  columns: 9rem;
+  column-gap: 24px;
+  margin: 0;
+  padding: 0;
+  font-size: 13.5px;
+  line-height: 1.9;
+  color: var(--muted);
+  list-style: none;
+}
+
+/* A chapter of a book's page is a link here, where the app has a button. */
+.ahead .book-cell {
+  display: grid;
+  place-items: center;
+}

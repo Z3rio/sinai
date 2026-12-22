@@ -5,7 +5,9 @@
 //
 // Every file but the page itself and files.json is named by what it holds, so a kept one is
 // never stale: it is used as it is. The page and files.json are asked for each time, and the
-// kept ones are used only when there is no connection.
+// kept ones are used only when there is no connection. Every chapter has an address of its own
+// (kjv/john/3), which comes ready-made from the server; without a connection the kept page
+// opens in its place, and the app goes to the chapter the address names.
 
 const BUILD = "__BUILD__";
 const PAGE = "__PAGE__".split("\n");
@@ -62,7 +64,7 @@ self.addEventListener("fetch", (event) => {
   // Sync goes to the reader's own server, past this.
   if (request.method !== "GET" || !request.url.startsWith(self.registration.scope)) return;
   const path = request.url.slice(self.registration.scope.length).split(/[?#]/)[0];
-  if (path === "" || path === "index.html" || path === "files.json") {
+  if (request.mode === "navigate" || path === "index.html" || path === "files.json") {
     const offline = async () =>
       (await caches.match(path === "files.json" ? request : here(""))) ?? Response.error();
     event.respondWith(fetch(request).catch(offline));

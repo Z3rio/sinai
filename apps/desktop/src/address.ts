@@ -1,0 +1,123 @@
+// Sinai on the web gives every place an address of its own under the folder it is served from:
+// /read/ is the home screen, /read/kjv/john a book's page and /read/kjv/john/3 a chapter, with
+// #v16 for a verse. The app opens where the address says and keeps the address at what is being
+// read, so a chapter can be shared as a link. The server has a ready-made page at each of them
+// (crates/cli/src/pages.rs), which spells the books and the titles the same way: change them
+// together.
+
+import type { Page } from "./store";
+import type { Book, Location, ModuleInfo } from "./types";
+
+/** A book's name as an address spells it: "1 Samuel" is 1-samuel, "Höga visan" hoga-visan. */
+export function slugOf(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[åä]/g, "a")
+    .replace(/ö/g, "o")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/** What an address asks for. */
+export interface Asked {
+  translation: string;
+  /** The book, as the address spells it. */
+  book: string | null;
+  chapter: number | null;
+  verse: number | null;
+}
+
+/** Reads an address: its path under `base` and the part after `#`. Null at the top. */
+export function askedBy(base: string, path: string, hash: string): Asked | null {
+  if (!path.startsWith(base)) return null;
+  const [translation, book, chapter, ...more] = path
+    .slice(base.length)
+    .split("/")
+    .filter((part) => part !== "");
+  if (translation === undefined || more.length > 0) return null;
+  const number = (text: string | undefined) =>
+    text !== undefined && /^[1-9]\d*$/.test(text) ? Number(text) : null;
+  return {
+    translation,
+    book: book ?? null,
+    chapter: number(chapter),
+    verse: number(/^#v(\d+)$/.exec(hash)?.[1]),
+  };
+}
+
+/** The address this page was opened at. Null at the top, and anywhere but on the web. */
+export const asked: Asked | null =
+  import.meta.env.MODE === "web" && typeof location !== "undefined"
+    ? askedBy(import.meta.env.BASE_URL, location.pathname, location.hash)
+    : null;
+
+/**
+ * The place an address asks for among a translation's books: a book, and a chapter of it if
+ * the address names one the book has. Null when the translation has no such book.
+ */
+export function placeAsked(
+  books: readonly Book[],
+  address: Asked,
+): { book: string; chapter: number | null; verse: number | null } | null {
+  const book = books.find((candidate) => slugOf(candidate.name) === address.book);
+  if (book === undefined) return null;
+  const chapter =
+    address.chapter !== null && book.chapters.includes(address.chapter) ? address.chapter : null;
+  return { book: book.code, chapter, verse: chapter === null ? null : address.verse };
+}
+
+/** What the leading pane shows, as its address and the tab's title say it. */
+export interface Showing {
+  info: ModuleInfo;
+  books: readonly Book[];
+  page: Page;
+  location: Location;
+}
+
+/** The book being shown: the one whose page it is, or the one being read. Null at home. */
+function bookOf({ books, page, location }: Showing): Book | null {
+  if (page.kind === "home") return null;
+  const code = page.kind === "book" ? page.book : location.book;
+  return books.find((candidate) => candidate.code === code) ?? null;
+}
+
+export function addressOf(base: string, showing: Showing): string {
+  const book = bookOf(showing);
+  if (book === null) return base;
+  const chapter = showing.page.kind === "text" ? `/${showing.location.chapter}` : "";
+  return `${base}${showing.info.id}/${slugOf(book.name)}${chapter}`;
+}
+
+export function titleOf(showing: Showing): string {
+  const book = bookOf(showing);
+  if (book === null) return "Read the Bible online · Sinai";
+  const chapter = showing.page.kind === "text" ? ` ${showing.location.chapter}` : "";
+  const { name, abbreviation } = showing.info;
+  return `${book.name}${chapter} · ${name} (${abbreviation}) · Sinai`;
+}
+
+/** Keeps the address and the tab's title at what is being shown, without adding to the history. */
+export function showAddress(showing: Showing): void {
+  const address = addressOf(import.meta.env.BASE_URL, showing);
+  if (address !== location.pathname) history.replaceState(history.state, "", address);
+  document.title = titleOf(showing);
+}
+
+/**
+ * The page as the server sent it lies over the app until the app shows the same place, so a
+ * reader who came for a chapter reads it at once. Takes it away, and says which verse the
+ * reader had reached in it, if they had read on into the verses.
+ */
+export function leaveAhead(): number | null {
+  const ahead = document.getElementById("ahead");
+  if (ahead === null) return null;
+  const reached =
+    ahead.scrollTop === 0
+      ? undefined
+      : [...ahead.querySelectorAll<HTMLElement>(".verse[id]")].find(
+          (verse) => verse.getBoundingClientRect().bottom > 0,
+        );
+  const seen = reached !== undefined && reached.getBoundingClientRect().top < innerHeight;
+  ahead.remove();
+  return seen ? Number(reached.id.slice(1)) : null;
+}

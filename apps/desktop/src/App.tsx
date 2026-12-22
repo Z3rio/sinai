@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { leaveAhead, showAddress } from "./address";
 import { useCompact } from "./compact";
 import { AboutDialog } from "./components/AboutDialog";
 import { BookPage } from "./components/BookPage";
@@ -25,6 +26,16 @@ import { commandFor } from "./workspace/registry";
 
 registerBuiltins();
 
+/**
+ * On the web the address follows what the leading pane shows, once it is there to show. While
+ * the ready-made page lies over the app, the address is that page's own.
+ */
+function followAddress({ library, page, reading }: ReturnType<typeof useReader.getState>): void {
+  if (import.meta.env.MODE !== "web" || document.getElementById("ahead") !== null) return;
+  if (library.status !== "ready" || reading.status === "loading") return;
+  showAddress({ info: library.info, books: library.books, page, location: reading.location });
+}
+
 export function App() {
   const library = useReader((state) => state.library);
   const start = useReader((state) => state.start);
@@ -41,8 +52,20 @@ export function App() {
   );
 
   useEffect(() => {
-    void start();
+    void start().then(() => {
+      // On the web the page came ready-made and lies over the app (address.ts). Now the app
+      // shows the same place it goes, and the verse the reader had reached comes into view.
+      // Without the Bible text it stays: it can still be read.
+      const state = useReader.getState();
+      if (state.library.status !== "ready") return;
+      const verse = leaveAhead();
+      if (verse !== null && state.page.kind === "text") {
+        void state.goTo({ ...state.reading.location, verse });
+      }
+      followAddress(state);
+    });
   }, [start]);
+  useEffect(() => useReader.subscribe(followAddress), []);
 
   // A window of its own shows how sync stands; the main window does the syncing and the
   // looking for updates.

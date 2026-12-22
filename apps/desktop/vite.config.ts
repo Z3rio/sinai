@@ -13,9 +13,13 @@ const host = process.env.TAURI_DEV_HOST;
  * Sinai on the web (`--mode web`): the same interface, with the engine in a worker in place of
  * Tauri (src/web), and the files scripts/web.mjs prepares served beside it.
  */
+/** Where Sinai on the web is served: www.sinaibible.com/read, beside the site. */
+const WEB_BASE = "/read/";
+
 const web: UserConfig = {
-  // Relative, so the built page works wherever it is served: at a domain's top or in a folder.
-  base: "./",
+  // From the top, not relative: every chapter has an address of its own under it
+  // (/read/kjv/john/3), and the page's files are found from all of them.
+  base: WEB_BASE,
   publicDir: "web-files",
   build: { outDir: "dist-web" },
   server: { port: 1440 },
@@ -35,9 +39,17 @@ const web: UserConfig = {
 const webHead: Plugin = {
   name: "sinai-web-head",
   transformIndexHtml: () => [
-    { tag: "link", attrs: { rel: "icon", href: "icon.png" }, injectTo: "head" },
-    { tag: "link", attrs: { rel: "apple-touch-icon", href: "icon-512.png" }, injectTo: "head" },
-    { tag: "link", attrs: { rel: "manifest", href: "manifest.webmanifest" }, injectTo: "head" },
+    { tag: "link", attrs: { rel: "icon", href: `${WEB_BASE}icon.png` }, injectTo: "head" },
+    {
+      tag: "link",
+      attrs: { rel: "apple-touch-icon", href: `${WEB_BASE}icon-512.png` },
+      injectTo: "head",
+    },
+    {
+      tag: "link",
+      attrs: { rel: "manifest", href: `${WEB_BASE}manifest.webmanifest` },
+      injectTo: "head",
+    },
     {
       tag: "meta",
       attrs: {

@@ -73,11 +73,8 @@ const STUDY = new Set([
   "places_on_map",
 ]);
 
-// The page's folder. Built, the page may be served from any address, and the worker sits in
-// its assets folder; the development server serves both from the top.
-const base = import.meta.env.DEV
-  ? new URL("/", self.location.origin)
-  : new URL("../", self.location.href);
+// The folder Sinai on the web is served from (vite.config.ts), where its files are.
+const base = new URL(import.meta.env.BASE_URL, self.location.origin);
 
 /**
  * Sends one of sync's requests and waits for the answer, for the engine, which syncs start to

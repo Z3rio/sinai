@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { asked, placeAsked } from "./address";
 import {
   addBible,
   chooseModule,
@@ -331,11 +332,15 @@ export const useReader = create<ReaderState>()((set, get) => {
       const leading = workspace.tabs[workspace.lead];
       set({ library: { status: "loading" }, lead: workspace.lead });
       let books: Book[];
+      let info: ModuleInfo;
       try {
         const modules = await listModules();
-        let info = await moduleInfo();
+        info = await moduleInfo();
+        // On the web the address names a translation (address.ts), which comes first.
         const wanted =
-          (isText(leading) ? leading.translation : null) ?? recall<string>("translation");
+          asked?.translation ??
+          (isText(leading) ? leading.translation : null) ??
+          recall<string>("translation");
         if (
           wanted !== null &&
           wanted !== info.id &&
@@ -350,6 +355,17 @@ export const useReader = create<ReaderState>()((set, get) => {
         set({ library: { status: "error", message: errorMessage(error) } });
         return;
       }
+      // An address opens on the place it names, in its translation, which the pane keeps.
+      const named = asked?.translation === info.id ? placeAsked(books, asked) : null;
+      if (asked?.translation === info.id) {
+        remember("translation", info.id);
+        useWorkspace.getState().setText(get().lead, { translation: info.id });
+      }
+      if (named !== null && named.chapter !== null) {
+        const { book, chapter, verse } = named;
+        await go(get().lead, { book, chapter, ...(verse === null ? {} : { verse }) }, true, true);
+        return;
+      }
       // The app opens on the home screen, with the place the reader stopped ready behind it; a
       // window of its own opens on the text it was opened on.
       await go(
@@ -358,6 +374,7 @@ export const useReader = create<ReaderState>()((set, get) => {
         ownWindow !== null || get().page.kind === "text",
         true,
       );
+      if (named !== null) get().showBook(named.book);
     },
 
     async chooseTranslation(id, pane = get().lead) {

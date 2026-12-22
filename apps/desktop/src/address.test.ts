@@ -1,0 +1,107 @@
+import { describe, expect, it } from "vitest";
+import { addressOf, askedBy, placeAsked, type Showing, slugOf, titleOf } from "./address";
+import type { Book, ModuleInfo } from "./types";
+
+const kjv: ModuleInfo = {
+  id: "kjv",
+  name: "King James Version",
+  abbreviation: "KJV",
+  language: "en",
+  license: "Public Domain",
+  source: null,
+};
+const books: Book[] = [
+  { code: "1SA", name: "1 Samuel", group: "old_testament", chapters: [1, 2, 3] },
+  { code: "JHN", name: "John", group: "new_testament", chapters: [1, 2, 3] },
+  { code: "ESG", name: "Esther (Greek)", group: "deuterocanon", chapters: [10, 11] },
+];
+const showing = (page: Showing["page"], book = "JHN", chapter = 3): Showing => ({
+  info: kjv,
+  books,
+  page,
+  location: { book, chapter },
+});
+
+describe("a book's name in an address", () => {
+  // The same names and spellings as crates/cli/src/pages.rs tests: the two must agree.
+  it.each([
+    ["John", "john"],
+    ["1 Samuel", "1-samuel"],
+    ["Song of Solomon", "song-of-solomon"],
+    ["Esther (Greek)", "esther-greek"],
+    ["Första Moseboken", "forsta-moseboken"],
+    ["Höga visan", "hoga-visan"],
+    ["Asarjas bön och de tre männens lovsång", "asarjas-bon-och-de-tre-mannens-lovsang"],
+    ["Tillägg till Ester", "tillagg-till-ester"],
+  ])("spells %s as %s", (name, slug) => {
+    expect(slugOf(name)).toBe(slug);
+  });
+});
+
+describe("reading an address", () => {
+  it("asks for nothing at the top, or outside the folder", () => {
+    expect(askedBy("/read/", "/read/", "")).toBeNull();
+    expect(askedBy("/read/", "/privacy", "")).toBeNull();
+    expect(askedBy("/read/", "/read/kjv/john/3/more", "")).toBeNull();
+  });
+
+  it("reads a chapter, a verse and a book's page", () => {
+    expect(askedBy("/read/", "/read/kjv/john/3", "#v16")).toEqual({
+      translation: "kjv",
+      book: "john",
+      chapter: 3,
+      verse: 16,
+    });
+    expect(askedBy("/read/", "/read/kjv/john/", "")).toEqual({
+      translation: "kjv",
+      book: "john",
+      chapter: null,
+      verse: null,
+    });
+    expect(askedBy("/read/", "/read/kjv/john/three", "#top")?.chapter).toBeNull();
+  });
+
+  it("finds the place among the books, and drops a chapter the book lacks", () => {
+    const ask = (path: string, hash = "") => {
+      const address = askedBy("/read/", path, hash);
+      return address === null ? null : placeAsked(books, address);
+    };
+    expect(ask("/read/kjv/1-samuel/2", "#v5")).toEqual({ book: "1SA", chapter: 2, verse: 5 });
+    expect(ask("/read/kjv/esther-greek/1", "#v5")).toEqual({
+      book: "ESG",
+      chapter: null,
+      verse: null,
+    });
+    expect(ask("/read/kjv/enoch/1")).toBeNull();
+    expect(ask("/read/kjv")).toBeNull();
+  });
+});
+
+describe("the address of what is shown", () => {
+  it("is the folder at home, the book for its page and the chapter for the text", () => {
+    expect(addressOf("/read/", showing({ kind: "home" }))).toBe("/read/");
+    expect(addressOf("/read/", showing({ kind: "book", book: "1SA" }))).toBe("/read/kjv/1-samuel");
+    expect(addressOf("/read/", showing({ kind: "text" }))).toBe("/read/kjv/john/3");
+  });
+
+  it("is read back as the same place", () => {
+    const address = askedBy(
+      "/read/",
+      addressOf("/read/", showing({ kind: "text" }, "ESG", 11)),
+      "",
+    );
+    expect(address === null ? null : placeAsked(books, address)).toEqual({
+      book: "ESG",
+      chapter: 11,
+      verse: null,
+    });
+  });
+
+  it("titles the tab as the ready-made page is titled", () => {
+    expect(titleOf(showing({ kind: "home" }))).toBe("Read the Bible online · Sinai");
+    expect(titleOf(showing({ kind: "book", book: "JHN" }))).toBe(
+      "John · King James Version (KJV) · Sinai",
+    );
+    expect(titleOf(showing({ kind: "text" }))).toBe("John 3 · King James Version (KJV) · Sinai");
+  });
+});
