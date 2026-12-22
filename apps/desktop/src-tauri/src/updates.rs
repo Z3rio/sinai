@@ -50,6 +50,18 @@ pub async fn install_update(app: AppHandle) -> Result<(), String> {
         .download_and_install(|_, _| {}, || {})
         .await
         .map_err(|error| format!("The update could not be installed: {error}."))?;
+    // An AppImage runs with its own libraries ahead of the system's, and a plain restart hands
+    // them on: the new one then dies in the system's `env`, which is newer than they are.
+    #[cfg(target_os = "linux")]
+    if let Some(appimage) = tauri::Manager::env(&app).appimage
+        && std::process::Command::new(appimage)
+            .env_remove("LD_LIBRARY_PATH")
+            .spawn()
+            .is_ok()
+    {
+        app.exit(0);
+        return Ok(());
+    }
     app.restart();
 }
 
