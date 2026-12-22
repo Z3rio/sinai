@@ -56,14 +56,14 @@ The one text that can change without a new version.
 > • A dock at the foot goes between home, the text, the books and study, and folds away as you read
 >
 > STUDY BESIDE THE TEXT
-> • Matthew Henry's Concise Commentary and Jamieson, Fausset and Brown on every chapter
+> • Matthew Henry's Concise Commentary and Jamieson, Fausset and Brown, from Genesis to Revelation
 > • The passages each verse links to, from 340,000 cross-references
 > • The Hebrew and Greek word behind each word of the King James Version, with Strong's dictionaries
 > • 5,000 themes from Nave's Topical Bible, each leading to its verses
 > • A card for each person and place the text names
 > • A map of the Bible lands that works offline
-> • A short guide at the head of every chapter: what it says, what happens, and words a reader today
->   may not know
+> • A short guide at the head of every chapter from Genesis to Revelation: what it says, what
+>   happens, and words a reader today may not know
 >
 > NOTES AND HIGHLIGHTS
 > • Five highlight colours, notes on a verse or a passage, and favourites
@@ -118,20 +118,21 @@ it counts is in [apple.md](apple.md#testflight-from-github), step 7.
 
 ## Screenshots
 
-Apple needs two sets, because the app runs on iPhone and iPad: **6.9-inch iPhone** (1320 × 2868)
-and **13-inch iPad** (2752 × 2064, landscape). The smaller sizes are made from these by Apple.
+Apple needs two sets, because the app runs on iPhone and iPad: **6.3-inch iPhone** (1206 × 2622)
+and **13-inch iPad** (2752 × 2064, landscape). The other sizes are made from these by Apple.
 
-Upload them in this order:
+Upload them in this order (Media Manager, linked from the version's screenshots):
 
-| iPhone                                | iPad                           |
-| ------------------------------------- | ------------------------------ |
-| 1. Home: where you left off, progress | 1. John 3 beside the book list |
-| 2. John 3                             | 2. Isaiah 40, dark             |
-| 3. The books, with progress           | 3. Home                        |
-| 4. Choosing a chapter                 |                                |
-| 5. Isaiah 40, dark                    |                                |
-| 6. John 3:16 highlighted, dock folded |                                |
+| iPhone                                | iPad                              |
+| ------------------------------------- | --------------------------------- |
+| 1. Home: where you left off, progress | 1. John 3 beside the commentary   |
+| 2. John 3 with its guide              | 2. Isaiah 40 beside the map, dark |
+| 3. Study: the commentary              | 3. Home                           |
+| 4. The books, with progress           |                                   |
+| 5. Isaiah 40, dark                    |                                   |
+| 6. John 3:16 highlighted, dock folded |                                   |
 
-They are made from the interface with the preview stand-in, not kept in the repository (they
-weigh about 12 MB, and each version wants new ones). The current set is in
-`docs/app-store/screenshots/`, which git ignores.
+They are taken from the built web version (`pnpm --filter desktop web:build`), which is the same
+interface with the real texts, in headless Chrome at those sizes with the phone's safe area set
+and some reading marked. They are not kept in the repository (they weigh about 12 MB, and each
+version wants new ones). The current set is in `docs/app-store/screenshots/`, which git ignores.

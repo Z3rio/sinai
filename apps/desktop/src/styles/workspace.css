@@ -25,6 +25,12 @@
   border-left-color: transparent;
 }
 
+/* On an iPad the clock and battery lie over the window, and beside them on a phone held sideways;
+   a computer's window has no such edges. */
+.shell[data-workspace] {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+
 /* As tall as the sidebar's head, so the two make one line across the window. */
 .windowbar {
   container: windowbar / inline-size;
