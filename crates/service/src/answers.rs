@@ -3,7 +3,7 @@
 
 use bible_core::content::{Node, Reference};
 use bible_core::module::{
-    Book, Chapter, CrossReference, Entry, LexiconEntry, ModuleInfo, OutlinePart, Topic,
+    Book, Chapter, CrossReference, Entry, LexiconEntry, ModuleInfo, OutlinePart, Topic, TopicGroup,
     TopicMention,
 };
 use bible_core::notes::{
@@ -346,6 +346,8 @@ pub fn cross_references(
 pub struct ThemeNames {
     info: ModuleInfo,
     names: Vec<String>,
+    /// Those most readers look for, which the index puts first.
+    groups: Vec<TopicGroup>,
 }
 
 /// Every theme of the topical index by name; none when the app has no index.
@@ -354,9 +356,11 @@ pub fn theme_names(themes: &Themes) -> Result<Option<ThemeNames>, String> {
         return Ok(None);
     };
     let names = topics.names().map_err(|error| error.to_string())?;
+    let groups = topics.picked().map_err(|error| error.to_string())?;
     Ok(Some(ThemeNames {
         info: info.clone(),
         names,
+        groups,
     }))
 }
 

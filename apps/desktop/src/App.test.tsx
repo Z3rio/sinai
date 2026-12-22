@@ -357,6 +357,10 @@ const marriage: Theme = {
       passages: [{ book: "JHN", chapter: 1, verse: 1, end_chapter: 1, end_verse: 5 }],
     },
   ],
+  best: [
+    { book: "JHN", chapter: 2, verse: 1, end_chapter: 2, end_verse: 1 },
+    { book: "JHN", chapter: 1, verse: 1, end_chapter: 1, end_verse: 5 },
+  ],
 };
 
 function serveModule({ translations = [info] }: { translations?: ModuleInfo[] } = {}) {
@@ -384,7 +388,8 @@ function serveModule({ translations = [info] }: { translations?: ModuleInfo[] } 
       return found;
     }
     if (command === "theme_names") {
-      return { info: { ...info, id: "nave", name: "Nave's Topical Bible" }, names: ["Marriage"] };
+      const nave = { ...info, id: "nave", name: "Nave's Topical Bible" };
+      return { info: nave, names: ["Marriage"], groups: [] };
     }
     if (command === "theme")
       return (args as { name: string }).name === "Marriage" ? marriage : null;
@@ -604,7 +609,7 @@ describe("App", () => {
     await user.click(answer.getByRole("button", { name: "All of Marriage, in Themes" }));
     // The themes pane opens at it.
     expect(await screen.findByRole("heading", { name: "Marriage" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Themes of John 1" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "All themes" })).toBeInTheDocument();
 
     await user.click(answer.getByRole("button", { name: "John 2:1" }));
     expect(await screen.findByRole("heading", { level: 1, name: "John 2" })).toBeInTheDocument();

@@ -1,0 +1,123 @@
+# The themes the Themes pane shows first, in the order it shows them: a heading in brackets, then
+# a theme a line, with its name, the topic of Nave's Topical Bible it opens (a topic of its own
+# when Nave has none by that name) and the verses to show first, as the King James Version numbers
+# them. `bible build-topics` checks every topic and verse. The rest of a theme's verses are Nave's.
+[God and faith]
+God's love	God's love	JHN 3:16; ROM 5:8; 1JN 4:9-10; ROM 8:38-39; JER 31:3; EPH 2:4-5; ZEP 3:17; 1JN 3:1; GAL 2:20; EPH 3:17-19; LAM 3:22-23; PSA 136:26; PSA 86:15; JHN 15:9
+Faith	Faith	HEB 11:1; HEB 11:6; ROM 10:17; EPH 2:8-9; MRK 11:22-24; 2CO 5:7; JAS 2:17; GAL 2:20
+Trust	Trust	PRO 3:5-6; PSA 56:3-4; ISA 26:3-4; PSA 37:5; JER 17:7-8; PSA 118:8; NAM 1:7; PSA 9:10; PSA 20:7; ISA 12:2; PSA 62:8; ROM 8:28
+Grace	Grace of God	EPH 2:8-9; 2CO 12:9; TIT 2:11-12; ROM 5:20-21; HEB 4:16; ROM 3:23-24; JHN 1:16-17
+Salvation	Salvation	JHN 3:16-17; ROM 10:9-10; ACT 4:12; EPH 2:8-9; ACT 16:30-31; ROM 1:16; TIT 3:5
+Prayer	Prayer	MAT 6:9-13; PHP 4:6-7; 1TH 5:17; JAS 5:16; MAT 7:7-8; MRK 11:24; JER 33:3; 1JN 5:14-15
+God's word	Word of God	2TI 3:16-17; HEB 4:12; PSA 119:105; ISA 40:8; MAT 4:4; JOS 1:8; PSA 119:11
+The Holy Spirit	Holy Spirit	JHN 14:26; ACT 1:8; GAL 5:22-23; ROM 8:26-27; 1CO 6:19; EPH 1:13-14; ACT 2:38
+Sin	Sin	ROM 3:23; ROM 6:23; 1JN 1:8-9; ISA 59:2; JAS 4:17; PSA 51:1-4; ISA 1:18; GEN 4:7
+Repentance	Repentance	ACT 3:19; 2CH 7:14; 1JN 1:9; LUK 15:7; 2PE 3:9; ISA 55:7; MAT 4:17; 2CO 7:10
+Forgiveness	Forgiveness	EPH 4:32; COL 3:13; MAT 6:14-15; MAT 18:21-22; 1JN 1:9; PSA 103:12; LUK 6:37; LUK 23:34
+The cross	Cross	ISA 53:5; 1PE 2:24; 1CO 1:18; COL 2:13-14; PHP 2:8; GAL 6:14; MAT 16:24; HEB 12:2
+Obedience	Obedience	JHN 14:15; 1SA 15:22; JAS 1:22; ACT 5:29; LUK 6:46; 1JN 5:3; DEU 11:26-28
+The commandments	Commandments	EXO 20:1-17; MAT 22:37-40; DEU 6:4-7; JHN 13:34; ECC 12:13; ROM 13:9-10
+Holiness	Holiness	1PE 1:15-16; HEB 12:14; ROM 12:1-2; 2CO 7:1; 1TH 4:7; LEV 19:2
+Worship	Worship	JHN 4:23-24; PSA 95:6; ROM 12:1; PSA 100:1-5; PSA 29:2; REV 4:11
+Praise	Praise	PSA 150:6; HEB 13:15; PSA 34:1; PSA 100:4; PSA 145:3; PSA 103:1-2
+Baptism	Baptism	MAT 28:19; ACT 2:38; ROM 6:3-4; GAL 3:27; MRK 16:16; 1PE 3:21; MAT 3:16-17
+The Lord's supper	Eucharist (the Lord's supper)	1CO 11:23-26; LUK 22:19-20; MAT 26:26-28; 1CO 10:16-17; JHN 6:53-56
+Fasting	Fasting	MAT 6:16-18; ISA 58:6-7; JOL 2:12-13; ACT 13:2-3; EZR 8:23; MAT 4:2
+Creation	Creation	GEN 1:1; GEN 1:26-27; COL 1:16-17; PSA 19:1; JHN 1:3; HEB 11:3; ROM 1:20; PSA 104:24; PSA 33:6-9; REV 4:11; NEH 9:6; PSA 8:3-6
+[A good heart]
+Love	Love	1CO 13:4-7; JHN 13:34-35; 1JN 4:7-8; MAT 22:37-39; JHN 3:16; 1PE 4:8; MAT 5:44; ROM 13:10; 1JN 3:18
+Joy	Joy	NEH 8:10; PHP 4:4; PSA 16:11; JHN 15:11; JAS 1:2-3; PSA 30:5; HAB 3:17-18
+Peace	Peace	JHN 14:27; PHP 4:6-7; ISA 26:3; JHN 16:33; ROM 5:1; COL 3:15; MAT 5:9; ROM 12:18
+Hope	Hope	JER 29:11; ROM 15:13; ISA 40:31; LAM 3:22-24; ROM 5:3-5; HEB 6:19; 1PE 1:3; PSA 42:11
+Patience	Patience	JAS 5:7-8; ROM 12:12; GAL 6:9; ECC 7:8; PSA 37:7; HEB 10:36; COL 3:12
+Kindness	Kindness	EPH 4:32; LUK 6:35; COL 3:12; PRO 31:26; LUK 10:33-37; GAL 5:22-23
+Humility	Humility	PHP 2:3-8; JAS 4:10; 1PE 5:5-6; MIC 6:8; PRO 22:4; LUK 14:11; MAT 18:4
+Self-control	Self-control	PRO 25:28; GAL 5:22-23; 2TI 1:7; PRO 16:32; TIT 2:11-12; 1CO 9:25-27; 2PE 1:5-7; 1CO 10:13
+Righteousness	Righteousness	MAT 5:6; MAT 6:33; 2CO 5:21; ROM 3:21-22; PRO 21:21; ISA 64:6; GEN 15:6; PRO 14:34
+Justice	Justice	MIC 6:8; AMO 5:24; ISA 1:17; PRO 21:3; PSA 82:3-4; DEU 16:20; PRO 21:15
+Mercy	Mercy	LUK 6:36; MAT 5:7; LAM 3:22-23; MIC 6:8; JAS 2:13; HEB 4:16; PSA 103:8
+Honesty	Honesty	PRO 12:22; LEV 19:35-36; PRO 11:1; 2CO 8:21; EPH 4:25; LUK 16:10; HEB 13:18
+Truth	Truth	JHN 14:6; JHN 8:31-32; JHN 17:17; EPH 4:15; PSA 25:5; PSA 145:18; 1JN 3:18
+Wisdom	Wisdom	JAS 1:5; PRO 9:10; PRO 3:5-7; JAS 3:17; PRO 4:7; PRO 2:6; PSA 90:12; 1CO 1:25
+Courage	Courage	JOS 1:9; DEU 31:6; ISA 41:10; PSA 27:1; 1CO 16:13; PSA 31:24; 2TI 1:7
+Contentment	Contentment	PHP 4:11-13; 1TI 6:6-8; HEB 13:5; PRO 15:16; PRO 30:8-9; PSA 23:1; LUK 12:15
+Thankfulness	Thankfulness	1TH 5:18; PSA 107:1; COL 3:15-17; PSA 100:4; EPH 5:20; PHP 4:6; LUK 17:15-18
+Perseverance	Perseverance	JAS 1:12; GAL 6:9; HEB 12:1-2; PHP 3:13-14; ROM 5:3-4; MAT 24:13; 2TI 4:7
+[Sins and struggles]
+Pride	Pride	PRO 16:18; JAS 4:6; PRO 11:2; GAL 6:3; ROM 12:16; PRO 8:13; 1JN 2:16; PRO 29:23; JER 9:23-24
+Lust	Lust	MAT 5:27-28; 1TH 4:3-5; 2TI 2:22; JAS 1:14-15; 1JN 2:16-17; GAL 5:16; 1CO 6:18-20; JOB 31:1; COL 3:5
+Sexual sin	Lasciviousness	1CO 6:18-20; 1TH 4:3-5; HEB 13:4; EPH 5:3; GAL 5:19-21; ROM 13:13-14; MRK 7:21-23
+Adultery	Adultery	EXO 20:14; MAT 5:27-28; PRO 6:32; HEB 13:4; JHN 8:3-11; 1CO 6:9-10
+Anger	Anger	EPH 4:26-27; JAS 1:19-20; PRO 15:1; PRO 29:11; ECC 7:9; PRO 16:32; PSA 37:8; MAT 5:22
+Envy	Envy	PRO 14:30; JAS 3:16; 1CO 13:4; GAL 5:26; PSA 37:1; PRO 23:17; 1PE 2:1
+Greed	Covetousness	LUK 12:15; 1TI 6:9-10; HEB 13:5; ECC 5:10; MAT 6:24; COL 3:5; EXO 20:17; PRO 15:27
+Lying	Falsehood	PRO 12:22; EXO 20:16; COL 3:9-10; EPH 4:25; JHN 8:44; PRO 6:16-19; PSA 101:7; PRO 19:9
+Gossip	Slander	PRO 16:28; PRO 11:13; PRO 20:19; JAS 4:11; EPH 4:29; LEV 19:16; PRO 26:20; PSA 101:5
+Hypocrisy	Hypocrisy	MAT 7:3-5; MAT 23:27-28; ISA 29:13; MAT 6:5; 1JN 4:20; TIT 1:16; LUK 12:1
+Judging others	Uncharitableness	MAT 7:1-5; LUK 6:37; ROM 14:10-13; JAS 4:12; ROM 2:1; JHN 8:7; JHN 7:24; 1SA 16:7
+Hatred	Hatred	1JN 4:20; 1JN 3:15; PRO 10:12; LEV 19:17-18; MAT 5:43-44; 1JN 2:9-11; TIT 3:3
+Revenge	Revenge	ROM 12:19-21; LEV 19:18; MAT 5:38-39; PRO 20:22; 1TH 5:15; 1PE 3:9; PRO 24:29
+Selfishness	Selfishness	PHP 2:3-4; 1CO 10:24; ROM 15:1-3; LUK 9:23; 1JN 3:17; 2TI 3:1-2; GAL 6:2
+Laziness	Slothfulness	PRO 6:6-11; 2TH 3:10-12; PRO 13:4; COL 3:23; PRO 10:4; PRO 24:30-34; ROM 12:11
+Drunkenness	Drunkenness	EPH 5:18; PRO 20:1; PRO 23:29-32; GAL 5:19-21; ROM 13:13; ISA 5:11; LUK 21:34
+Stealing	Theft and thieves	EXO 20:15; EPH 4:28; LEV 19:11; PRO 10:2; LUK 19:8; MAT 6:19-20; 1CO 6:10
+Murder	Homicide	EXO 20:13; GEN 9:6; MAT 5:21-22; 1JN 3:15; GEN 4:8-10; PRO 6:16-17
+Idolatry	Idolatry	EXO 20:3-5; 1JN 5:21; 1CO 10:14; PSA 115:4-8; ROM 1:23-25; COL 3:5; JON 2:8
+Worldliness	Worldliness	1JN 2:15-17; ROM 12:2; JAS 4:4; MAT 16:26; COL 3:2; MAT 6:24
+Temptation	Temptation	1CO 10:13; JAS 1:13-15; MAT 26:41; HEB 4:15-16; HEB 2:18; JAS 4:7; MAT 4:1-11; EPH 6:11
+Doubt	Doubting	JAS 1:6-8; MRK 9:24; MAT 14:31; JHN 20:27-29; MAT 21:21; PRO 3:5-6
+Unbelief	Unbelief	HEB 3:12; JHN 3:18; HEB 11:6; MRK 6:5-6; JHN 3:36; MAT 13:58
+[Hard times]
+Worry	Care	MAT 6:25-34; PHP 4:6-7; 1PE 5:6-7; PSA 55:22; PSA 94:19; LUK 12:25-26; JHN 14:1; PRO 12:25
+Fear	Cowardice	ISA 41:10; 2TI 1:7; PSA 23:4; PSA 27:1; PSA 56:3-4; JOS 1:9; 1JN 4:18; PRO 29:25; PSA 34:4; MAT 10:28
+Suffering	Afflictions and adversities	ROM 8:18; 2CO 4:16-18; JAS 1:2-4; ROM 8:28; 1PE 4:12-13; PSA 34:19; JHN 16:33; 2CO 1:3-4; JOB 1:21
+Grief	Sorrow	PSA 34:18; MAT 5:4; PSA 147:3; JHN 11:35; REV 21:4; 1TH 4:13-14; PSA 30:5; ISA 53:3-4
+Discouragement	Despondency	PSA 42:11; 2CO 4:8-9; ISA 40:29-31; PSA 34:17-18; MAT 11:28-30; LAM 3:19-24; PSA 40:1-2; GAL 6:9
+Loneliness	Loneliness	PSA 25:16; DEU 31:6; ISA 41:10; PSA 68:5-6; JHN 14:18; HEB 13:5; MAT 28:20; PSA 27:10; PSA 23:4; GEN 2:18; 2TI 4:16-17; PSA 139:7-10; ECC 4:9-10
+Comfort	Comfort	2CO 1:3-4; PSA 23:1-4; ISA 40:1; ISA 66:13; JHN 14:1; MAT 11:28-30; PSA 119:50; 2TH 2:16-17; PSA 46:1; JHN 14:16; REV 21:4
+Strength	Strength	ISA 40:29-31; PHP 4:13; PSA 46:1; EPH 6:10; 2CO 12:9-10; PSA 28:7; NEH 8:10; PSA 73:26; HAB 3:19; EXO 15:2; 1CH 16:11
+Guidance	Guidance	PRO 3:5-6; PSA 32:8; PSA 119:105; ISA 30:21; PSA 25:4-5; JHN 16:13; JAS 1:5; PRO 16:9; PSA 48:14; ISA 58:11; PSA 37:23; PRO 11:14
+Sickness and healing	Disease	JAS 5:14-15; PSA 103:2-3; ISA 53:4-5; EXO 15:26; MAT 8:16-17; JER 17:14; PSA 41:3; 2CO 12:7-9
+Persecution	Persecution	MAT 5:10-12; 2TI 3:12; ROM 8:35-39; JHN 15:18-20; 1PE 4:14-16; ACT 5:41; 2CO 4:8-9
+Death	Death	JHN 11:25-26; PSA 23:4; 1CO 15:54-57; ROM 14:8; PHP 1:21; HEB 9:27; ECC 12:7; ROM 6:23
+[Family and others]
+Marriage	Marriage	GEN 2:24; MAT 19:4-6; EPH 5:31-33; HEB 13:4; 1CO 7:2-4; PRO 18:22; ECC 4:9-12
+Husbands	Husband	EPH 5:25-28; COL 3:19; 1PE 3:7; 1CO 7:3; GEN 2:23-24
+Wives	Wife	PRO 31:10-12; EPH 5:22-24; 1PE 3:1-4; COL 3:18; PRO 12:4; PRO 31:30; TIT 2:4-5
+Divorce	Divorce	MAT 19:3-9; MAL 2:16; MAT 5:31-32; 1CO 7:10-15; DEU 24:1-4; MRK 10:11-12
+Children	Children	PSA 127:3-5; MAT 19:14; EPH 6:1-3; PRO 22:6; MAT 18:2-6; COL 3:20; MRK 10:14-16
+Parents	Parents	EXO 20:12; EPH 6:4; PRO 22:6; DEU 6:6-7; PRO 1:8-9; COL 3:21; PRO 23:22
+Friendship	Friendship	PRO 17:17; PRO 18:24; JHN 15:13-15; PRO 27:17; ECC 4:9-10; PRO 27:6; PRO 13:20; 1SA 18:1-3
+Neighbours	Neighbor	LUK 10:27-37; LEV 19:18; ROM 13:8-10; MAT 7:12; GAL 5:14; ROM 15:2; PRO 3:28-29
+Enemies	Enemy	MAT 5:43-45; LUK 6:27-28; ROM 12:20-21; PRO 25:21-22; PRO 24:17-18; EXO 23:4-5
+Unity	Unity	PSA 133:1; EPH 4:1-6; JHN 17:20-23; 1CO 1:10; PHP 2:1-2; COL 3:13-14; ROM 15:5-6
+The church	Church	MAT 16:18; ACT 2:42-47; HEB 10:24-25; 1CO 12:12-14; EPH 4:11-13; MAT 18:20; EPH 5:25-27
+Hospitality	Hospitality	HEB 13:1-2; ROM 12:13; 1PE 4:9; LUK 14:12-14; MAT 25:35-36; GEN 18:2-5
+Strangers	Strangers	LEV 19:33-34; DEU 10:18-19; MAT 25:35; EXO 22:21; HEB 13:2; EPH 2:19
+Widows	Widow	JAS 1:27; PSA 68:5; EXO 22:22-24; DEU 10:18; 1TI 5:3-5; PSA 146:9
+Orphans	Orphan	JAS 1:27; PSA 68:5; PSA 10:14; ISA 1:17; DEU 24:19-21; JHN 14:18
+Old age	Old age	ISA 46:4; PRO 16:31; PSA 71:9; PSA 71:18; LEV 19:32; PSA 92:14; 2CO 4:16; PRO 20:29
+[Everyday life]
+Money	Money	1TI 6:10; MAT 6:24; ECC 5:10; HEB 13:5; PRO 22:7; MAT 6:19-21; LUK 16:10-13; PRO 13:11
+Riches	Riches	1TI 6:17-19; MAT 19:23-24; PRO 11:28; MRK 8:36; PRO 23:4-5; LUK 12:15-21; PRO 22:1
+The poor	Poor	PRO 19:17; MAT 25:35-40; PRO 14:31; DEU 15:11; PRO 31:8-9; JAS 2:5; PSA 41:1; LUK 14:13-14
+Giving	Liberality	2CO 9:6-7; ACT 20:35; LUK 6:38; MAT 6:1-4; PRO 11:24-25; MRK 12:41-44; MAL 3:10; HEB 13:16
+Work	Industry	COL 3:23-24; PRO 14:23; 2TH 3:10; GEN 2:15; ECC 9:10; PRO 12:24; EPH 4:28; 1TH 4:11-12
+Rest	Rest	MAT 11:28-30; EXO 33:14; HEB 4:9-11; MRK 6:31; EXO 20:8-11; PSA 4:8; PSA 23:2
+What we say	Speaking	PRO 18:21; EPH 4:29; JAS 3:5-10; PRO 15:1; MAT 12:36-37; COL 4:6; PSA 19:14; PSA 141:3; PRO 10:19
+The heart	Heart	PRO 4:23; JER 17:9-10; EZK 36:26; PSA 51:10; MAT 5:8; 1SA 16:7; MAT 15:18-19; PSA 139:23-24
+Conscience	Conscience	ACT 24:16; 1TI 1:5; ROM 2:14-15; HEB 9:14; HEB 10:22; 1PE 3:16
+Time	Time	ECC 3:1-8; EPH 5:15-16; PSA 90:12; JAS 4:13-15; COL 4:5; PSA 31:15; 2PE 3:8
+Government	Government	ROM 13:1-7; 1PE 2:13-17; MAT 22:21; 1TI 2:1-2; ACT 5:29; TIT 3:1; DAN 2:21
+War	War	ISA 2:4; PSA 46:9; ECC 3:8; MAT 24:6; JAS 4:1-2; MAT 26:52; EPH 6:12; PSA 144:1
+[What is to come]
+The return of Jesus	The return of Jesus	ACT 1:11; MAT 24:30-31; 1TH 4:16-17; MAT 24:36; JHN 14:3; REV 1:7; MAT 24:42-44; HEB 9:28; TIT 2:13; REV 22:12; 2PE 3:10; LUK 21:27-28; 1JN 3:2; PHP 3:20-21; REV 22:20
+Resurrection	Resurrection	JHN 11:25-26; 1CO 15:20-22; 1TH 4:14; ROM 8:11; JHN 5:28-29; 1CO 15:51-55; PHP 3:10-11
+Judgment	Judgment	HEB 9:27; 2CO 5:10; ECC 12:14; ROM 14:10-12; REV 20:11-12; JHN 5:24; ACT 17:31
+Eternal life	Life	JHN 3:16; JHN 17:3; JHN 5:24; ROM 6:23; 1JN 5:11-13; JHN 10:27-28; TIT 1:2
+Heaven	Heaven	JHN 14:2-3; REV 21:1-4; PHP 3:20-21; 1CO 2:9; 2CO 5:1; MAT 6:19-20; LUK 23:43
+Hell	Hell	MAT 10:28; MAT 25:41-46; 2TH 1:8-9; REV 20:12-15; MRK 9:43-48; LUK 16:22-26
+The kingdom of God	Kingdom of heaven	MAT 6:33; MRK 1:15; LUK 17:20-21; JHN 3:3-5; ROM 14:17; MAT 13:31-33; JHN 18:36; MAT 5:3
+Angels	Angel (a spirit)	PSA 91:11; HEB 1:14; PSA 34:7; HEB 13:2; LUK 15:10; MAT 18:10; LUK 2:9-14; REV 5:11-12
+The devil	Satan	1PE 5:8-9; JAS 4:7; EPH 6:11-12; JHN 8:44; 2CO 11:14; GEN 3:1-5; REV 12:9; 1JN 3:8; REV 20:10
+Prophecy	Prophecy	2PE 1:20-21; AMO 3:7; DEU 18:20-22; 1CO 14:3; 1TH 5:20-21; JOL 2:28; MAT 7:15

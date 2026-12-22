@@ -18,10 +18,10 @@ import { sectionOf } from "../sections";
 import { useReader } from "../store";
 import { openTheme } from "../study";
 import { smallCapitals } from "../text";
-import type { Book, FoundVerse, SearchResults, SearchSegment, Theme } from "../types";
+import type { Book, FoundVerse, SearchResults, SearchSegment, Theme, ThemeNames } from "../types";
 import { excerptOf } from "./CrossReferencePane";
 import { passageName } from "./NotesPanel";
-import { keyPassages, themeFor } from "./ThemesPane";
+import { keyPassages, pickedThemes, themeFor } from "./ThemesPane";
 
 /** How long typing must pause before the search runs. */
 const TYPING_PAUSE = 150;
@@ -233,8 +233,8 @@ function Help() {
 }
 
 /**
- * What the Bible says on the theme a search asks about, if it asks about one: the theme's first
- * passages from the topical index, quoted, and the way to the whole theme. Nothing is said in
+ * What the Bible says on the theme a search asks about, if it asks about one: the passages that
+ * say most of it, from the topical index, quoted, and the way to the whole theme. Nothing is said in
  * words of the app's own; it is the index and the text.
  */
 function ThemeAnswer({ query, books }: { query: string; books: readonly Book[] }) {
@@ -242,19 +242,24 @@ function ThemeAnswer({ query, books }: { query: string; books: readonly Book[] }
   const translation = useReader((state) =>
     state.library.status === "ready" ? state.library.info.id : "",
   );
-  const [names, setNames] = useState<readonly string[]>([]);
+  const [index, setIndex] = useState<ThemeNames | null>(null);
   const [found, setFound] = useState<Theme | null>(null);
   useEffect(() => {
     let current = true;
     themeNames().then(
-      (index) => current && setNames(index?.names ?? []),
+      (found) => current && setIndex(found),
       () => {},
     );
     return () => {
       current = false;
     };
   }, []);
-  const name = useMemo(() => themeFor(names, query), [names, query]);
+  // By the names readers know first: "greed" is a name of the theme Covetousness.
+  const [called, name] = useMemo(() => {
+    const picked = pickedThemes(index?.groups ?? []);
+    const called = themeFor([...picked.keys()], query) ?? themeFor(index?.names ?? [], query);
+    return [called ?? "", called === null ? null : (picked.get(called) ?? called)] as const;
+  }, [index, query]);
   useEffect(() => {
     if (name === null) return;
     let current = true;
@@ -282,10 +287,10 @@ function ThemeAnswer({ query, books }: { query: string; books: readonly Book[] }
   if (theme === null || quoted.length === 0) return null;
 
   return (
-    <section className="mt-1 mb-4" aria-label={`The theme ${theme.name}`}>
+    <section className="mt-1 mb-4" aria-label={`The theme ${called}`}>
       <h3 className="flex h-7 items-center gap-2 px-2 font-medium text-[11.5px] text-muted">
         <Tags size={12} strokeWidth={2} aria-hidden="true" className="flex-none text-accent" />
-        <span className="flex-1 truncate">{theme.name}, in Nave’s Topical Bible</span>
+        <span className="flex-1 truncate">{called}: key verses</span>
       </h3>
       {quoted.map(({ passage, about }, at) => {
         const shown = excerpts[at];
@@ -319,7 +324,7 @@ function ThemeAnswer({ query, books }: { query: string; books: readonly Book[] }
         onClick={() => openTheme(theme.name)}
         className="group mx-2 mt-1 inline-flex items-center gap-1.5 rounded-md text-[12px] text-muted transition-colors hover:text-ink"
       >
-        All of {theme.name}, in Themes
+        All of {called}, in Themes
         <ArrowRight
           size={13}
           strokeWidth={1.75}

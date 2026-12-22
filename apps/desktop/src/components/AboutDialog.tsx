@@ -35,6 +35,7 @@ const CREDITS: { heading: string; lines: string[] }[] = [
     heading: "Themes",
     lines: [
       "Nave's Topical Bible by Orville J. Nave, public domain, from the CrossWire Bible Society.",
+      "Which verses come first was chosen for Sinai, with the votes for OpenBible.info's cross-references (CC BY 4.0).",
     ],
   },
   {

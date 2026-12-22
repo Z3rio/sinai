@@ -56,6 +56,20 @@ const forgiveness: Theme = {
       passages: [passage("GEN 45:5-15")],
     },
   ],
+  best: ["MAT 6:14-15", "GEN 45:5-15", "MAT 5:7"].map(passage),
+};
+
+/** A name Nave has only to lead to another. */
+const pardon: Theme = {
+  name: "Pardon",
+  lines: [
+    {
+      heading: true,
+      words: [{ text: "See " }, { text: "Forgiveness", topic: "Forgiveness" }],
+      passages: [],
+    },
+  ],
+  best: [],
 };
 
 const index: ThemeNames = {
@@ -67,7 +81,20 @@ const index: ThemeNames = {
     license: "Public domain",
     source: "Orville J. Nave's Topical Bible",
   },
-  names: ["Enemy", "Forgiveness", "Forgetting God", "Prayer", "Sermon", "Unforgiving"],
+  names: [
+    "Covetousness",
+    "Enemy",
+    "Forgetting God",
+    "Forgiveness",
+    "Pardon",
+    "Prayer",
+    "Sermon",
+    "Unforgiving",
+  ],
+  groups: [
+    { heading: "A good heart", topics: [{ name: "Forgiveness", topic: "Forgiveness" }] },
+    { heading: "Sins and struggles", topics: [{ name: "Greed", topic: "Covetousness" }] },
+  ],
 };
 
 beforeEach(() => {
@@ -76,17 +103,37 @@ beforeEach(() => {
     const asked = args as Record<string, unknown>;
     if (command === "chapter_themes") return asked.chapter === 6 ? matthew6 : [];
     if (command === "theme_names") return index;
-    if (command === "theme") return asked.name === "Forgiveness" ? forgiveness : null;
+    if (command === "theme") {
+      return asked.name === "Forgiveness" ? forgiveness : asked.name === "Pardon" ? pardon : null;
+    }
     throw new Error(`unexpected command ${command}`);
   });
 });
 
 describe("ThemesPane", () => {
+  it("opens at the whole Bible's themes, by the names readers know, and leads to them all", async () => {
+    const user = userEvent.setup();
+    render(<ThemesPane place={{ book: "MAT", chapter: 6 }} onGo={() => {}} books={books} />);
+
+    expect(await screen.findByRole("heading", { name: "Sins and struggles" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "All 8 themes, A to Z" }));
+    expect(screen.getByRole("button", { name: "Covetousness" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "F" }));
+    const names = screen.getAllByRole("listitem").map((item) => item.textContent);
+    expect(names).toEqual(["Forgetting God", "Forgiveness"]);
+    await user.click(screen.getByRole("button", { name: "Most looked for" }));
+
+    await user.click(screen.getByRole("button", { name: "Greed" }));
+    expect(await screen.findByRole("heading", { name: "Greed" })).toBeInTheDocument();
+    expect(invoke).toHaveBeenCalledWith("theme", { name: "Covetousness" });
+  });
+
   it("opens the verse being read with the themes that name it, the narrowest first", async () => {
     render(
       <ThemesPane place={{ book: "MAT", chapter: 6, verse: 12 }} onGo={() => {}} books={books} />,
     );
 
+    await userEvent.click(await screen.findByRole("button", { name: "Matthew 6" }));
     const open = await screen.findByRole("button", { name: "Verse 12", expanded: true });
     const entry = open.closest("article") as HTMLElement;
     const names = within(entry)
@@ -100,14 +147,51 @@ describe("ThemesPane", () => {
     expect(screen.getByText(/Orville J. Nave/)).toBeInTheDocument();
   });
 
-  it("opens a theme in its lines, goes to its passages, and comes back", async () => {
+  it("opens a theme at its key verses, goes to them, and leads on to other themes", async () => {
+    const onGo = vi.fn();
+    const user = userEvent.setup();
+    render(<ThemesPane place={{ book: "MAT", chapter: 5, verse: 7 }} onGo={onGo} books={books} />);
+
+    await user.click(await screen.findByRole("button", { name: "Forgiveness" }));
+    const verses = await screen.findAllByRole("button", { name: /^(Matthew|Genesis) / });
+    expect(verses.map((verse) => verse.querySelector(".passage-name")?.textContent)).toEqual([
+      "Matthew 6:14–15",
+      "Genesis 45:5–15",
+      "Matthew 5:7",
+    ]);
+    // The one being read is marked.
+    expect(verses[2]).toHaveAttribute("aria-current", "location");
+    await user.click(verses[1] as HTMLElement);
+    expect(onGo).toHaveBeenCalledWith({ book: "GEN", chapter: 45, verse: 5, to: 15 });
+
+    await user.click(screen.getByRole("button", { name: "Enemy" }));
+    expect(await screen.findByRole("heading", { name: "Enemy" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Forgiveness" }));
+    expect(await screen.findByRole("heading", { name: "Forgiveness" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "All themes" }));
+    expect(await screen.findByRole("button", { name: "Greed" })).toBeInTheDocument();
+  });
+
+  it("goes on to the theme that one is only another name for", async () => {
+    const user = userEvent.setup();
+    render(<ThemesPane place={{ book: "MAT", chapter: 6 }} onGo={() => {}} books={books} />);
+    await user.type(await screen.findByRole("searchbox", { name: "Find a theme" }), "pard");
+    await user.click(screen.getByRole("button", { name: "Pardon" }));
+    expect(await screen.findByRole("heading", { name: "Forgiveness" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "All themes" }));
+    expect(await screen.findByRole("button", { name: "Greed" })).toBeInTheDocument();
+  });
+
+  it("shows a theme by subject, goes to its passages, and comes back to the chapter", async () => {
     const onGo = vi.fn();
     const user = userEvent.setup();
     render(<ThemesPane place={{ book: "MAT", chapter: 6, verse: 12 }} onGo={onGo} books={books} />);
 
+    await user.click(await screen.findByRole("button", { name: "Matthew 6" }));
     const [named] = await screen.findAllByRole("button", { name: "Forgiveness" });
     await user.click(named as HTMLElement);
     expect(await screen.findByRole("heading", { name: "Forgiveness" })).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "By subject" }));
     expect(screen.getByText("Joseph forgives his brothers")).toBeInTheDocument();
     // The book is named once in a run of its passages.
     const run = screen.getByRole("button", { name: "Matthew 5:7" }).closest(".theme-book");
@@ -116,17 +200,18 @@ describe("ThemesPane", () => {
     await user.click(screen.getByRole("button", { name: "Matthew 6:14–15" }));
     expect(onGo).toHaveBeenCalledWith({ book: "MAT", chapter: 6, verse: 14, to: 15 });
 
-    await user.click(screen.getByRole("button", { name: "Themes of Matthew 6" }));
+    await user.click(screen.getByRole("button", { name: "Themes in Matthew 6" }));
     expect(await screen.findByRole("button", { name: "Verse 12" })).toBeInTheDocument();
   });
 
-  it("finds a theme by name, those that start with what was typed first", async () => {
+  it("finds a theme by name, those most looked for first", async () => {
     const user = userEvent.setup();
     render(<ThemesPane place={{ book: "MAT", chapter: 6 }} onGo={() => {}} books={books} />);
 
     await user.type(await screen.findByRole("searchbox", { name: "Find a theme" }), "forg");
     const found = screen.getAllByRole("listitem").map((item) => item.textContent);
     expect(found).toEqual(["Forgiveness", "Forgetting God", "Unforgiving"]);
+    expect(screen.queryByRole("button", { name: "Covetousness" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Forgiveness" }));
     expect(await screen.findByRole("heading", { name: "Forgiveness" })).toBeInTheDocument();
     expect(screen.getByRole("searchbox", { name: "Find a theme" })).toHaveValue("");
@@ -197,15 +282,11 @@ describe("themeFor", () => {
 });
 
 describe("keyPassages", () => {
-  it("takes at most two passages from a line, in the index's order", () => {
-    const found = keyPassages(forgiveness, 3).map(
+  it("takes the best passages, each with what a line says of it", () => {
+    const found = keyPassages(forgiveness, 2).map(
       ({ passage, about }) => `${passage.book} ${passage.chapter}:${passage.verse} ${about}`,
     );
-    expect(found).toEqual([
-      "MAT 5:7 Of enemies",
-      "MAT 6:12 Of enemies",
-      "GEN 45:5 Joseph forgives his brothers",
-    ]);
+    expect(found).toEqual(["MAT 6:14 Of enemies", "GEN 45:5 Joseph forgives his brothers"]);
   });
 });
 

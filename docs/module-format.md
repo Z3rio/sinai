@@ -272,7 +272,14 @@ and from each verse back to the topics. It has `meta` and an empty `books`.
 CREATE TABLE topics (
     id    INTEGER PRIMARY KEY,   -- the topic's place in the index, from 0
     name  TEXT NOT NULL UNIQUE,  -- as it is shown: "Forgiveness", "Jesus, the Christ"
-    lines TEXT NOT NULL          -- JSON, below
+    lines TEXT NOT NULL,         -- JSON, below
+    best  TEXT NOT NULL          -- JSON: the passages to show first, the best first
+);
+CREATE TABLE picked_topics (     -- the topics to show before the others, in order
+    place   INTEGER PRIMARY KEY, -- from 0
+    heading TEXT NOT NULL,       -- what it stands under: "Hard times"
+    name    TEXT NOT NULL,       -- what it is called there: "Greed"
+    topic   INTEGER NOT NULL REFERENCES topics (id)  -- the topic it opens: Covetousness
 );
 CREATE TABLE topic_lines (       -- what each line that has passages is about
     topic INTEGER NOT NULL REFERENCES topics (id),
@@ -297,12 +304,15 @@ A topic's `lines` is a JSON array of lines in the index's order:
 the line heads the lines under it; `w` is its words, in runs, a run with a `topic` leading to the
 topic of that name (`{"text": "Sin", "topic": "Sin"}`); `p` is its passages in the short form a
 cross-reference uses. A line has words, passages or both. Verses are numbered as the KJV numbers
-them. The interface receives a topic in the long form (`bible_core::module::Topic`).
+them. The interface receives a topic in the long form (`bible_core::module::Topic`). `best` is an
+array of passages in the same short form, at most 60, taken from all its lines.
 
 The bundled one, `nave.sqlite`, is built by `pnpm module:topics` (`bible build-topics`) from
 CrossWire's Nave module in
 [`data/sources/sword-dictionaries/Nave`](../data/sources/sword-dictionaries/Nave), checked against
-the KJV; what was changed is in `crates/import/src/nave.rs`.
+the KJV; what was changed is in `crates/import/src/nave.rs`. The topics put first, with the verses
+to show first for each, are [`data/themes/en.tsv`](../data/themes/en.tsv), written for Sinai; the
+rest of `best` is ranked by `crates/import/src/themes.rs`, from the votes for the cross-references.
 
 ## Study modules: people and places
 

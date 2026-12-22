@@ -14,6 +14,7 @@ import { useCompact } from "../compact";
 import { isText, useWorkspace } from "../workspace/store";
 import { nameOf, widthOf } from "../workspace/width";
 import { stepped, useZoom, zoomsWindow } from "../zoom";
+import { Segments } from "./Segments";
 
 const THEMES: { value: Theme; label: string }[] = [
   { value: "system", label: "System" },
@@ -230,23 +231,7 @@ export function Choice<T extends string>({
   return (
     <fieldset>
       <legend className="mb-1.5 font-medium text-[11.5px] text-faint">{label}</legend>
-      <div className="flex rounded-lg bg-hover p-0.5">
-        {options.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            aria-pressed={option.value === value}
-            onClick={() => onChange(option.value)}
-            className={`h-7 flex-1 rounded-md text-[12.5px] transition-colors ${
-              option.value === value
-                ? "bg-raised font-medium text-ink shadow-[var(--shadow-chip)]"
-                : "text-muted hover:text-ink"
-            }`}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
+      <Segments options={options} value={value} onChange={onChange} />
     </fieldset>
   );
 }

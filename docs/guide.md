@@ -32,11 +32,10 @@ Search runs as you type and lists the verses found book by book, in the order of
 
 Headings and footnotes are not searched. Accents count: `får` is not `far`.
 
-A search can also be a question. When it names a theme of Nave's Topical Bible, such as
-`forgiveness`, `what does the Bible say about anger?` or `verses on the word of God`, the first
-passages of that theme are quoted above the verses found, each under what Nave says of it, with a
-way to the whole theme in Themes. The answer is only ever the index and the text: nothing is
-written for it, and nothing leaves your device.
+A search can also be a question. When it names a theme, such as `forgiveness`, `what does the
+Bible say about anger?` or `verses on the word of God`, the key verses of that theme are quoted
+above the verses found, with a way to the whole theme in Themes. The answer is only ever the
+index and the text: nothing is written for it, and nothing leaves your device.
 
 ## Home, books, favourites and reading
 
@@ -159,6 +158,23 @@ The notes, commentary, people and places and map each have a button in the windo
 one another; a button is lit while its pane is open. On a phone they share Study, one of the four
 places in the dock at the foot of the screen (Home, the chapter being read, Books and Study), one
 tab each, and it opens at the one you used last.
+
+## Themes
+
+**Themes** answers "what does the Bible say about…?" for the whole Bible. It opens at about a
+hundred themes most people look for, from God's love, prayer and forgiveness to pride, lust,
+worry, marriage and money. Press one and its key verses come up, best first, with their words in
+the translation you are reading; press a verse and the text goes there, with the theme still
+beside it. **By subject** shows everything the index has on the theme, sorted under headings, and
+**See also** leads to the themes next to it.
+
+**Find a theme** looks through all 5,300 of them by name, and **All themes, A to Z** lists them.
+The other half of the switch, with the chapter you are reading on it, shows the themes of that
+chapter verse by verse.
+
+The themes are Nave's Topical Bible. Which verses come first was chosen for Sinai: by hand for the
+themes on the front list, and otherwise by how many readers have found a verse useful as a
+cross-reference (OpenBible.info) and whether it names the theme itself.
 
 ## About this chapter
 

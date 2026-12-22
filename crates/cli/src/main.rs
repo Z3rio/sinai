@@ -8,7 +8,9 @@ use std::time::Instant;
 
 use anyhow::{Context, Result};
 use bible_core::content::{Node, plain_text};
-use bible_core::module::{Commentary, Guides, Kind, Module, ModuleInfo, ModuleWriter, kind_of};
+use bible_core::module::{
+    Commentary, CrossReferences, Guides, Kind, Module, ModuleInfo, ModuleWriter, kind_of,
+};
 use bible_core::search::SearchIndex;
 use bible_core::study::names::TextNames;
 use bible_core::study::{Reference, Study, StudyInfo};
@@ -108,17 +110,7 @@ enum Command {
     },
     /// Build the topical module from Nave's Topical Bible, as `CrossWire` keeps it, checking its
     /// passages against the King James Version, whose verses it numbers by.
-    BuildTopics {
-        /// The unpacked module: the folder that holds `mods.d` and `modules`.
-        #[arg(long)]
-        nave: PathBuf,
-        /// The King James Version module.
-        #[arg(long)]
-        bible: PathBuf,
-        /// Where to write the module.
-        #[arg(long)]
-        out: PathBuf,
-    },
+    BuildTopics(BuildTopics),
     /// Join STEP Bible's TIPNR, Easton, Hitchcock and OpenBible.info into the prepared people and
     /// places (three tab-separated files), which are committed in place of the raw sources.
     PreparePeoplePlaces(Sources),
@@ -181,6 +173,26 @@ enum Command {
         #[arg(long, default_value_t = 10)]
         limit: usize,
     },
+}
+
+/// How to build the topical module.
+#[derive(clap::Args)]
+struct BuildTopics {
+    /// The unpacked module: the folder that holds `mods.d` and `modules`.
+    #[arg(long)]
+    nave: PathBuf,
+    /// The King James Version module.
+    #[arg(long)]
+    bible: PathBuf,
+    /// The cross-reference module, which says which verses readers find most useful.
+    #[arg(long)]
+    links: PathBuf,
+    /// The themes to put first, with their verses (`data/themes/en.tsv`).
+    #[arg(long)]
+    picked: PathBuf,
+    /// Where to write the module.
+    #[arg(long)]
+    out: PathBuf,
 }
 
 /// How to build the people and places study module.
@@ -421,7 +433,7 @@ fn main() -> Result<()> {
         Command::BuildGuide(guide) => build_guide(guide)?,
         Command::BuildCrossReferences { from, out } => build_cross_references(&from, &out)?,
         Command::BuildLexicon { hebrew, greek, out } => build_lexicon(&hebrew, &greek, &out)?,
-        Command::BuildTopics { nave, bible, out } => build_topics(&nave, &bible, &out)?,
+        Command::BuildTopics(topics) => build_topics(&topics)?,
         Command::PreparePeoplePlaces(sources) => prepare_people_places(&sources)?,
         Command::BuildStudy(study) => build_study(&study)?,
         Command::CheckStudy(check) => check_study(&check.bible, &check.study, check.sample)?,
@@ -939,10 +951,19 @@ fn check_names(text: &Module, study: &Study, sample: usize) -> Result<()> {
 }
 
 fn build_topics(
-    nave: &std::path::Path,
-    bible: &std::path::Path,
-    out: &std::path::Path,
+    BuildTopics {
+        nave,
+        bible,
+        links,
+        picked,
+        out,
+    }: &BuildTopics,
 ) -> Result<()> {
+    let picked = std::fs::read_to_string(picked)
+        .with_context(|| format!("could not read {}", picked.display()))?;
+    let picked = bible_import::themes::read_picked(&picked)?;
+    let links = CrossReferences::open(links)
+        .with_context(|| format!("could not open {}", links.display()))?;
     let entries = bible_import::zld::read_dictionary(nave)
         .with_context(|| format!("could not read {}", nave.display()))?;
     let info = ModuleInfo {
@@ -953,11 +974,12 @@ fn build_topics(
         license: "Public domain".into(),
         source: Some(
             "Orville J. Nave's Topical Bible, from the CrossWire Bible Society (Nave), text from \
-             the Christian Classics Ethereal Library"
+             the Christian Classics Ethereal Library. Which verses come first was chosen for \
+             Sinai, with the votes for OpenBible.info's cross-references (CC BY 4.0)"
                 .into(),
         ),
     };
-    let summary = bible_import::nave::import(&entries, &open(bible)?, out, &info)
+    let summary = bible_import::nave::import(&entries, &open(bible)?, &links, &picked, out, &info)
         .context("could not build the topics")?;
     println!(
         "Wrote {}: {} topics, {} passages; {} passages left out as the KJV has no such verse, {} \

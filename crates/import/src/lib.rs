@@ -10,6 +10,7 @@ pub mod openbible;
 pub mod people_places;
 pub mod strongs;
 pub mod sword;
+pub mod themes;
 pub mod tipnr;
 pub mod usfm;
 mod versification;

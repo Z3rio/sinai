@@ -20,6 +20,26 @@ pub struct Topic {
     pub name: String,
     /// Its lines, in the index's order.
     pub lines: Vec<TopicLine>,
+    /// The passages to show first: those that say most of it, from all its lines, the best
+    /// first.
+    pub best: Vec<Reference>,
+}
+
+/// Topics most readers look for, under one heading, as the module puts them first.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TopicGroup {
+    /// What they have in common: "Hard times".
+    pub heading: String,
+    pub topics: Vec<PickedTopic>,
+}
+
+/// A topic among those put first.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PickedTopic {
+    /// What it is called there, in the words of today: "Greed".
+    pub name: String,
+    /// The topic's own name: "Covetousness".
+    pub topic: String,
 }
 
 /// A line of a topic: what it is about, and the passages it leads to.
@@ -79,6 +99,7 @@ struct StoredLine {
 pub struct TopicWriter {
     conn: Connection,
     topics: u32,
+    picked: u32,
 }
 
 impl TopicWriter {
@@ -87,7 +108,25 @@ impl TopicWriter {
         Ok(Self {
             conn: start(path, info, Kind::Topics)?,
             topics: 0,
+            picked: 0,
         })
+    }
+
+    /// Puts a topic already added among those shown first, after those put there before it. The
+    /// topics of one heading are given one after another.
+    pub fn pick(&mut self, heading: &str, picked: &PickedTopic) -> Result<()> {
+        let written = self
+            .conn
+            .prepare_cached(
+                "INSERT INTO picked_topics (place, heading, name, topic)
+                 SELECT ?1, ?2, ?3, id FROM topics WHERE name = ?4",
+            )?
+            .execute(params![self.picked, heading, picked.name, picked.topic])?;
+        if written == 0 {
+            return Err(Error::Incomplete("a topic was picked that is not there"));
+        }
+        self.picked += 1;
+        Ok(())
     }
 
     /// Adds a topic, after those added before it. A name is used once. Each passage is indexed
@@ -105,10 +144,16 @@ impl TopicWriter {
                 passages: line.passages.iter().map(ToString::to_string).collect(),
             })
             .collect();
+        let best: Vec<String> = topic.best.iter().map(ToString::to_string).collect();
         let id = self.topics;
         self.conn
-            .prepare_cached("INSERT INTO topics (id, name, lines) VALUES (?1, ?2, ?3)")?
-            .execute(params![id, topic.name, serde_json::to_string(&stored)?])?;
+            .prepare_cached("INSERT INTO topics (id, name, lines, best) VALUES (?1, ?2, ?3, ?4)")?
+            .execute(params![
+                id,
+                topic.name,
+                serde_json::to_string(&stored)?,
+                serde_json::to_string(&best)?
+            ])?;
         self.topics += 1;
         let mut about = self
             .conn
@@ -183,33 +228,63 @@ impl Topics {
         Ok(names.collect::<rusqlite::Result<_>>()?)
     }
 
+    /// The topics the module puts first, under their headings, in its order.
+    pub fn picked(&self) -> Result<Vec<TopicGroup>> {
+        let mut statement = self.conn.prepare_cached(
+            "SELECT heading, picked_topics.name, topics.name FROM picked_topics
+             JOIN topics ON topics.id = picked_topics.topic
+             ORDER BY place",
+        )?;
+        let mut rows = statement.query([])?;
+        let mut groups: Vec<TopicGroup> = Vec::new();
+        while let Some(row) = rows.next()? {
+            let heading: String = row.get(0)?;
+            let picked = PickedTopic {
+                name: row.get(1)?,
+                topic: row.get(2)?,
+            };
+            match groups.last_mut() {
+                Some(group) if group.heading == heading => group.topics.push(picked),
+                _ => groups.push(TopicGroup {
+                    heading,
+                    topics: vec![picked],
+                }),
+            }
+        }
+        Ok(groups)
+    }
+
     /// The topic with this name, if there is one.
     pub fn topic(&self, name: &str) -> Result<Option<Topic>> {
-        let lines: Option<String> = self
+        let found: Option<(String, String)> = self
             .conn
-            .prepare_cached("SELECT lines FROM topics WHERE name = ?1")?
-            .query_row([name], |row| row.get(0))
+            .prepare_cached("SELECT lines, best FROM topics WHERE name = ?1")?
+            .query_row([name], |row| Ok((row.get(0)?, row.get(1)?)))
             .optional()?;
-        let Some(lines) = lines else {
+        let Some((lines, best)) = found else {
             return Ok(None);
+        };
+        let passages = |said: &[String]| -> Result<Vec<Reference>> {
+            said.iter()
+                .map(|at| at.parse())
+                .collect::<std::result::Result<_, _>>()
+                .map_err(|_| Error::Incomplete("a topic's passage leads nowhere"))
         };
         let stored: Vec<StoredLine> = serde_json::from_str(&lines)?;
         let lines = stored
             .into_iter()
             .map(|line| {
-                let passages: std::result::Result<Vec<Reference>, _> =
-                    line.passages.iter().map(|at| at.parse()).collect();
                 Ok(TopicLine {
                     heading: line.heading,
                     words: line.words,
-                    passages: passages
-                        .map_err(|_| Error::Incomplete("a topic's passage leads nowhere"))?,
+                    passages: passages(&line.passages)?,
                 })
             })
             .collect::<Result<_>>()?;
         Ok(Some(Topic {
             name: name.to_owned(),
             lines,
+            best: passages(&serde_json::from_str::<Vec<String>>(&best)?)?,
         }))
     }
 
@@ -297,6 +372,10 @@ mod tests {
                     passages: vec![],
                 },
             ],
+            best: vec![
+                "MAT 6:14-15".parse().unwrap(),
+                "GEN 50:19-21".parse().unwrap(),
+            ],
         };
         let prayer = Topic {
             name: "Prayer".into(),
@@ -304,10 +383,26 @@ mod tests {
                 line(true, "", &["MAT 6:5-7:11"]),
                 line(false, "Of Jesus", &["MAT 6:9-13"]),
             ],
+            best: vec![],
         };
         let mut writer = TopicWriter::create(&path, &info()).unwrap();
         writer.add(&forgiveness).unwrap();
         writer.add(&prayer).unwrap();
+        let picked = |name: &str, topic: &str| PickedTopic {
+            name: name.into(),
+            topic: topic.into(),
+        };
+        let (forgiving, praying) = (
+            picked("Forgiving", "Forgiveness"),
+            picked("Prayer", "Prayer"),
+        );
+        writer.pick("A good heart", &forgiving).unwrap();
+        writer.pick("God and faith", &praying).unwrap();
+        assert!(
+            writer
+                .pick("God and faith", &picked("Grace", "Grace"))
+                .is_err()
+        );
         writer.finish().unwrap();
 
         assert_eq!(kind_of(&path).unwrap(), Kind::Topics);
@@ -316,6 +411,19 @@ mod tests {
         assert_eq!(topics.names().unwrap(), ["Forgiveness", "Prayer"]);
         assert_eq!(topics.topic("Forgiveness").unwrap(), Some(forgiveness));
         assert_eq!(topics.topic("Grace").unwrap(), None);
+        assert_eq!(
+            topics.picked().unwrap(),
+            [
+                TopicGroup {
+                    heading: "A good heart".into(),
+                    topics: vec![forgiving],
+                },
+                TopicGroup {
+                    heading: "God and faith".into(),
+                    topics: vec![praying],
+                },
+            ]
+        );
 
         let named = |book, chapter| -> Vec<(u16, u16, String, String)> {
             topics

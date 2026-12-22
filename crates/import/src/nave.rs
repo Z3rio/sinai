@@ -12,10 +12,13 @@ use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 use bible_core::content::{Node as Content, Reference};
-use bible_core::module::{Module, ModuleInfo, Topic, TopicLine, TopicWords, TopicWriter};
+use bible_core::module::{
+    CrossReferences, Module, ModuleInfo, PickedTopic, Topic, TopicLine, TopicWords, TopicWriter,
+};
 use roxmltree::{Document, Node};
 
 use crate::cross_references::passage;
+use crate::themes::{Picked, Weights};
 use crate::{Error, sword, zld};
 
 /// What was imported.
@@ -35,10 +38,14 @@ pub struct Summary {
 const CAPITALISED: &[&str] = &["god", "jesus", "christ", "lord", "messiah", "jehovah"];
 
 /// Imports the entries of Nave's Topical Bible, checking and casing them against `bible`, the
-/// King James Version, whose verse numbers Nave follows.
+/// King James Version, whose verse numbers Nave follows. The cross-`references` say which of a topic's
+/// verses to show first, after those chosen for the `picked` topics, which the module puts
+/// first; a picked topic Nave does not have becomes one, of the verses chosen for it.
 pub fn import(
     entries: &[zld::Entry],
     bible: &Module,
+    references: &CrossReferences,
+    picked: &[Picked],
     out: &Path,
     info: &ModuleInfo,
 ) -> Result<Summary, Error> {
@@ -75,12 +82,55 @@ pub fn import(
             None => topics.push(Topic {
                 name: name.clone(),
                 lines,
+                best: Vec::new(),
             }),
         }
     }
+    let weights = Weights::from(bible, references)?;
+    for theme in picked {
+        if let Some(verse) = theme.verses.iter().find(|verse| !weights.has(verse)) {
+            return Err(Error::Damaged(format!("{}: no {verse}", theme.name)));
+        }
+        if topics.iter().any(|topic| topic.name == theme.topic) {
+            continue;
+        }
+        if theme.topic != theme.name {
+            let Picked { name, topic, .. } = theme;
+            return Err(Error::Damaged(format!("{name}: no topic {topic:?}")));
+        }
+        let place = theme.name.to_lowercase();
+        let place = topics
+            .iter()
+            .position(|topic| topic.name.to_lowercase() > place)
+            .unwrap_or(topics.len());
+        topics.insert(
+            place,
+            Topic {
+                name: theme.name.clone(),
+                lines: vec![TopicLine {
+                    heading: true,
+                    words: Vec::new(),
+                    passages: theme.verses.clone(),
+                }],
+                best: Vec::new(),
+            },
+        );
+    }
     let mut writer = TopicWriter::create(out, info)?;
-    for topic in &topics {
+    for topic in &mut topics {
+        let chosen = picked.iter().find(|theme| theme.topic == topic.name);
+        topic.best = weights.best(topic, chosen.map_or(&[], |theme| &theme.verses));
         writer.add(topic)?;
+    }
+    for Picked {
+        heading,
+        name,
+        topic,
+        ..
+    } in picked
+    {
+        let (name, topic) = (name.clone(), topic.clone());
+        writer.pick(heading, &PickedTopic { name, topic })?;
     }
     writer.finish()?;
     summary.topics = topics.len();
@@ -411,10 +461,11 @@ impl Words {
 
 #[cfg(test)]
 mod tests {
-    use bible_core::module::{ModuleWriter, Topics};
+    use bible_core::module::{CrossReferenceWriter, ModuleWriter, Topics};
     use tempfile::TempDir;
 
     use super::*;
+    use crate::themes::read_picked;
 
     fn info(id: &str) -> ModuleInfo {
         ModuleInfo {
@@ -494,11 +545,22 @@ mod tests {
             entry("FORGIVENESS", "<lb/>→ OF SINS"),
         ];
         let out = dir.path().join("topics.sqlite");
-        let summary = import(&entries, &bible, &out, &info("nave")).unwrap();
+        let references = dir.path().join("references.sqlite");
+        let mut writer = CrossReferenceWriter::create(&references, &info("references")).unwrap();
+        writer.add_book("GEN", "Genesis").unwrap();
+        let to = "2JN 1:6".parse().unwrap();
+        writer.add("GEN", 33, 1, &to, 90).unwrap();
+        writer.finish().unwrap();
+        let references = CrossReferences::open(&references).unwrap();
+        let picked = read_picked(
+            "[Family]\nFoes\tEnemies and foes\tGEN 33:4\nEsau\tEsau\tGEN 33:4; GEN 33:9\n",
+        )
+        .unwrap();
+        let summary = import(&entries, &bible, &references, &picked, &out, &info("nave")).unwrap();
         assert_eq!(
             summary,
             Summary {
-                topics: 2,
+                topics: 3,
                 passages: 4,
                 unknown: 1,
                 unlinked: 1
@@ -507,7 +569,22 @@ mod tests {
 
         let topics = Topics::open(&out).unwrap();
         // Capitals become small letters but where the KJV keeps them.
-        assert_eq!(topics.names().unwrap(), ["Forgiveness", "Enemies and foes"]);
+        assert_eq!(
+            topics.names().unwrap(),
+            ["Esau", "Forgiveness", "Enemies and foes"]
+        );
+        // The themes picked, the one Nave has not made of its verses, and the verses chosen first.
+        let best = |name| {
+            let best = topics.topic(name).unwrap().unwrap().best;
+            best.iter().map(ToString::to_string).collect::<Vec<_>>()
+        };
+        assert_eq!(best("Esau"), ["GEN 33:4", "GEN 33:9"]);
+        assert_eq!(best("Enemies and foes"), ["GEN 33:4", "GEN 33:1"]);
+        assert_eq!(best("Forgiveness")[0], "2JN 1:6");
+        assert_eq!(topics.picked().unwrap()[0].topics[0].name, "Foes");
+        let astray = read_picked("[Family]\nFoes\tNo such\tGEN 33:4").unwrap();
+        let out = dir.path().join("astray.sqlite");
+        assert!(import(&entries, &bible, &references, &astray, &out, &info("nave")).is_err());
         let topic = topics.topic("Forgiveness").unwrap().unwrap();
         let lines: Vec<(bool, String, Vec<String>)> = topic
             .lines
@@ -539,6 +616,6 @@ mod tests {
         let see = &topic.lines[3].words;
         assert_eq!(see[1].topic.as_deref(), Some("Enemies and foes"));
         assert_eq!(see[3].topic, None);
-        assert_eq!(topics.chapter("GEN", 33).unwrap().len(), 3);
+        assert_eq!(topics.chapter("GEN", 33).unwrap().len(), 5);
     }
 }

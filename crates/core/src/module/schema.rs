@@ -74,7 +74,14 @@ pub(super) const CREATE_TOPICS: &str = "
     CREATE TABLE topics (
         id    INTEGER PRIMARY KEY,
         name  TEXT NOT NULL UNIQUE,
-        lines TEXT NOT NULL
+        lines TEXT NOT NULL,
+        best  TEXT NOT NULL
+    );
+    CREATE TABLE picked_topics (
+        place   INTEGER PRIMARY KEY,
+        heading TEXT NOT NULL,
+        name    TEXT NOT NULL,
+        topic   INTEGER NOT NULL REFERENCES topics (id)
     );
     CREATE TABLE topic_lines (
         topic INTEGER NOT NULL REFERENCES topics (id),

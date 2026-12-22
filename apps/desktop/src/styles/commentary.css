@@ -376,22 +376,245 @@
 }
 
 /*
- * Themes (components/ThemesPane.tsx), in the same look. A field finds a theme by name. The open
- * verse lists its themes, each name over what the index says of the verse; other verses name a
- * few. A theme opens in the pane as an index prints it: its headings set apart, its lines under
- * them, the passages after each line with the book named once in a run.
+ * Passages to go to (components/PassageList.tsx), in the themes, the cross-references and the
+ * Hebrew and Greek: a row each, the name in the colour of its part of the Bible over its words
+ * in the serif. The whole row is pressed.
  */
+.passages {
+  margin: 0 -10px;
+  padding: 0;
+  list-style: none;
+}
+
+.passage {
+  display: block;
+  width: 100%;
+  padding: 9px 10px 10px;
+  text-align: start;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: background-color 0.15s;
+}
+
+.passage:hover {
+  background: var(--hover);
+}
+
+.passage[aria-current] {
+  background: var(--accent-soft);
+}
+
+.passage-name {
+  display: block;
+  margin-bottom: 1px;
+  font-family: var(--font-sans);
+  font-size: calc(12px * var(--text-size));
+  font-weight: 600;
+  font-feature-settings: "tnum";
+  line-height: 1.5;
+  color: var(--accent);
+}
+
+/* Room is kept for a line until the words are in. */
+.passage-words {
+  display: -webkit-box;
+  min-height: 1.55em;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 8;
+  line-clamp: 8;
+  font-family: var(--font-serif);
+  font-size: calc(14.5px * var(--text-size));
+  line-height: 1.55;
+  color: var(--scripture-ink);
+  overflow-wrap: break-word;
+}
+
+.pane-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 36px;
+  margin-top: 10px;
+  padding: 0 12px;
+  font-family: var(--font-sans);
+  font-size: calc(12.5px * var(--text-size));
+  font-weight: 500;
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  transition: border-color 0.15s;
+}
+
+.pane-more:hover {
+  border-color: var(--line-strong);
+}
+
+.pane-more-rest {
+  font-weight: 400;
+  font-feature-settings: "tnum";
+  color: var(--faint);
+}
+
+/*
+ * Themes (components/ThemesPane.tsx). A field finds a theme by name. Under it the themes most
+ * readers look for, in two columns under their headings, and the way to the whole index by
+ * letter; or, as the commentary shows its verses, the themes of the chapter being read. A theme
+ * opens in the pane at its key verses, or as an index prints it: its headings set apart, its
+ * lines under them, the passages after each line with the book named once in a run.
+ */
+.commentary-body.themes {
+  padding-top: 14px;
+}
+
+.theme-lists {
+  margin-bottom: 14px;
+}
+
+.theme-group {
+  margin-top: 18px;
+}
+
+.theme-group-name {
+  padding-bottom: 5px;
+  margin-bottom: 3px;
+  font-family: var(--font-sans);
+  font-size: calc(11.5px * var(--text-size));
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--faint);
+  border-bottom: 1px solid var(--line);
+}
+
+.theme-names {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(128px * var(--text-size)), 1fr));
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.theme-pick {
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 8px;
+  font-family: var(--font-sans);
+  font-size: calc(13px * var(--text-size));
+  line-height: 1.4;
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background-color 0.15s;
+}
+
+.theme-pick:hover {
+  background: var(--hover);
+}
+
+.theme-all {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 22px;
+  padding: 0 12px;
+  font-family: var(--font-sans);
+  font-size: calc(13px * var(--text-size));
+  font-weight: 500;
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  transition: border-color 0.15s;
+}
+
+.theme-all:hover {
+  border-color: var(--line-strong);
+}
+
+.theme-letters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(28px, 1fr));
+  gap: 2px;
+  margin: 10px -6px 8px;
+  padding: 0;
+  border: 0;
+}
+
+.theme-letters button {
+  height: 28px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.theme-letters button:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+.theme-letters button[aria-pressed="true"] {
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.theme-also {
+  margin-top: 24px;
+}
+
+.theme-also ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.theme-chip {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  min-height: 28px;
+  padding: 3px 8px 3px 11px;
+  font-family: var(--font-sans);
+  font-size: calc(12.5px * var(--text-size));
+  color: var(--muted);
+  text-align: start;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+
+.theme-chip:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
 .theme-find {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 32px;
-  margin: -4px 0 10px;
+  height: 34px;
+  margin: 0 0 10px;
   padding: 0 10px;
   font-family: var(--font-sans);
   font-size: calc(13px * var(--text-size));
   color: var(--faint);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: 8px;
   transition: border-color 0.15s;
 }
@@ -478,9 +701,9 @@
 }
 
 .theme-name {
-  margin: 8px 0 10px;
+  margin: 8px 0 12px;
   font-family: var(--font-serif);
-  font-size: calc(19px * var(--text-size));
+  font-size: calc(24px * var(--text-size));
   font-weight: 500;
   line-height: 1.25;
   color: var(--ink);
@@ -528,12 +751,6 @@
 
 .theme-heading:first-of-type {
   margin-top: 0;
-}
-
-.theme-more {
-  margin-top: 14px;
-  font-family: var(--font-sans);
-  font-size: calc(12px * var(--text-size));
 }
 
 @media (prefers-reduced-motion: reduce) {

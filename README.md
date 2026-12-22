@@ -48,8 +48,8 @@ commentaries, highlights and notes.
 - **Study beside the text.** Matthew Henry's Concise Commentary and Jamieson, Fausset and Brown
   on every chapter; the passages each verse links to, from 340,000 cross-references ranked by
   readers; the Hebrew and Greek word behind each word of the King James Version, with Strong's
-  dictionaries and every verse that uses it; themes, 5,000 topics from Nave's Topical Bible, each
-  leading to its verses and each verse to its themes; a card for each person and place the text names,
+  dictionaries and every verse that uses it; themes, what the Bible says on 5,300
+  topics, each with its key verses first and each verse leading to its themes; a card for each person and place the text names,
   found by Strong's numbers;
   a map of the Bible lands that works offline; and a short guide at the head of chapters.
 - **Notes and highlights.** Five highlight colours, notes on a verse or a range, study notes of
@@ -160,6 +160,7 @@ apps/sync       The sync server: stores sealed notes it cannot read. Runs on Ver
 apps/site       The landing page: plain HTML and CSS, built with Vite.
 data/sources    Source texts the bundled modules are built from.
 data/derived    Study data prepared from sources that are not kept as they are.
+data/themes     The themes shown first, and the verses chosen for each, written for Sinai.
 data/guides     The chapter guides written for Sinai, as Markdown, one folder a language.
 docs            The module format and other documentation.
 ```
@@ -294,7 +295,10 @@ a word keeping its capital where the King James Version prints it with one; the 
 for Sin and for Reverence are one topic each; verses that follow on from each other are one
 passage; what a line says after its passages ("with 42:12") and 13 passages to verses the KJV
 does not have are left out; and a link to a topic Nave does not have by that name leads to the
-one it is called by ("Jesus" to "Jesus, the Christ") or is kept as words.
+one it is called by ("Jesus" to "Jesus, the Christ") or is kept as words. Added: the hundred
+themes shown first, with the verses chosen for each, in
+[`data/themes`](data/themes/en.tsv), a few of them topics of their own, and an order for the
+verses of every topic, from OpenBible.info's votes for the cross-references (CC BY 4.0).
 
 ### Who said it
 

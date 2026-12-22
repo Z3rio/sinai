@@ -506,12 +506,23 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   that was opened keeps the soft accent fill. Before anything is typed, the panel lists what a
   search can say.
 - **A theme, quoted:** above the books, when a search asks about a theme ("about forgiveness"):
-  a heading row like a book's, a tag icon in the accent and "Forgiveness, in Nave's Topical
-  Bible"; then up to five passages, two at most from one line of the theme, each the passage in
+  a heading row like a book's, a tag icon in the accent and "Forgiveness: key verses"; then its
+  five best passages, each the passage in
   the accent at 11px semibold and, faint after a dot, what the line says ("Of enemies"), over its
   words in Literata 13.5px cut to three lines (three verses at most, "…" where it is cut). Last,
   "All of Forgiveness, in Themes" in muted 12px with an arrow that moves on hover, which opens
   the themes at it (the drawer on a phone).
+
+- **Passages in a study pane** (`PassageList`): one row a passage, all of it pressed, pulled 10px
+  out on either side so the words line up with the pane. The name (12px semibold) wears the colour
+  of its own part of the Bible, over its words in Literata 14.5px (eight lines at most). The one
+  being read keeps its soft accent. Ten show at first; "Show 20 more", a hairline button with "10
+  of 58" in faint at its end, brings the rest.
+- **Themes pane:** a field, then Whole Bible / John 3 as a segmented control. The whole Bible is the
+  hundred themes most looked for, plain names in Inter 13px in two columns under faint headings on
+  hairlines, then a hairline button "All 5,323 themes, A to Z" (a grid of letters over the names).
+  A theme opens in the pane: the way back, its name in Literata 24px, Key verses / By subject, the
+  passages, and "See also" as hairline pills. The way back leads to where the list was left.
 
 ### Notes and highlights
 

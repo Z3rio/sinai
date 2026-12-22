@@ -149,6 +149,15 @@ export interface ThemeLine {
 export interface Theme {
   name: string;
   lines: ThemeLine[];
+  /** The passages that say most of it, the best first. */
+  best: Reference[];
+}
+
+/** Themes most readers look for, under one heading (`bible_core::module::TopicGroup`). */
+export interface ThemeGroup {
+  heading: string;
+  /** What each is called there ("Greed"), and the theme it opens ("Covetousness"). */
+  topics: { name: string; topic: string }[];
 }
 
 /** A theme that names verses of a chapter (`bible_core::module::TopicMention`). */
@@ -167,6 +176,8 @@ export interface ThemeMention {
 export interface ThemeNames {
   info: ModuleInfo;
   names: string[];
+  /** Those most readers look for, which come first. */
+  groups: ThemeGroup[];
 }
 
 /** The word behind a Strong's number, from a lexicon. */

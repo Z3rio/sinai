@@ -26,7 +26,9 @@ pub use lexicon::{Lexicon, LexiconEntry, LexiconWriter, is_strong_number};
 pub use reader::{Module, kind_of};
 pub(crate) use schema::APPLICATION_ID;
 pub use schema::FORMAT_VERSION;
-pub use topics::{Topic, TopicLine, TopicMention, TopicWords, TopicWriter, Topics};
+pub use topics::{
+    PickedTopic, Topic, TopicGroup, TopicLine, TopicMention, TopicWords, TopicWriter, Topics,
+};
 pub use writer::ModuleWriter;
 
 /// What a module holds.

@@ -15,6 +15,7 @@ import { sectionOf } from "../sections";
 import { useReader } from "../store";
 import { useSync } from "../sync";
 import type { Book, Location, Note, Passage } from "../types";
+import { Segments } from "./Segments";
 
 /** `John 3:16`, `John 3:16–18`, `John 2:23–3:2`; without the book when `short`. */
 export function passageName(books: readonly Book[], passage: Passage, short = false): string {
@@ -113,28 +114,16 @@ export function NotesPanel({
   return (
     <Wrapper className={docked ? "notes-panel" : "drawer-notes"} aria-label="Notes">
       <div className="notes-head">
-        <fieldset className="m-0 flex min-w-0 flex-1 rounded-lg border-0 bg-hover p-0.5">
+        <fieldset className="m-0 min-w-0 flex-1 border-0 p-0">
           <legend className="sr-only">Which notes</legend>
-          {(
-            [
-              ["chapter", "This chapter"],
-              ["all", "All notes"],
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={view === value}
-              onClick={() => setView(value)}
-              className={`h-7 flex-1 rounded-md text-[12.5px] transition-colors ${
-                view === value
-                  ? "bg-raised font-medium text-ink shadow-[var(--shadow-chip)]"
-                  : "text-muted hover:text-ink"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+          <Segments
+            options={[
+              { value: "chapter", label: "This chapter" },
+              { value: "all", label: "All notes" },
+            ]}
+            value={view}
+            onChange={setView}
+          />
         </fieldset>
         <button
           type="button"
