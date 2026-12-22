@@ -23,6 +23,7 @@ import { lookForUpdates } from "./updates";
 import { joinWindows } from "./windows";
 import { registerBuiltins } from "./workspace/builtins";
 import { commandFor } from "./workspace/registry";
+import { listenForZoom } from "./zoom";
 
 registerBuiltins();
 
@@ -138,6 +139,23 @@ export function App() {
 
   // On a phone the books and the study tools are screens of their own: one at a time.
   const compact = useCompact();
+  // A window made narrow, or zoomed in as far, goes over to that layout at the page. Wide again,
+  // what stood beside the page is back.
+  const wasCompact = useRef(compact);
+  const beside = useRef({ books: false, notes: false });
+  useEffect(() => {
+    if (wasCompact.current === compact) return;
+    wasCompact.current = compact;
+    if (compact) {
+      beside.current = {
+        books: useReader.getState().sidebarOpen,
+        notes: useNotes.getState().panelOpen,
+      };
+    }
+    const { books, notes } = compact ? { books: false, notes: false } : beside.current;
+    useReader.setState({ sidebarOpen: books });
+    if (useNotes.getState().panelOpen !== notes) useNotes.getState().setPanelOpen(notes);
+  }, [compact]);
   useEffect(() => {
     if (compact && notesOpen) useReader.setState({ sidebarOpen: false });
   }, [compact, notesOpen]);
@@ -163,6 +181,8 @@ export function App() {
     style.setProperty("--accent-h", String(from + turn));
     style.setProperty("--accent-c", String(section.chroma));
   }, [book, ahead]);
+
+  useEffect(() => listenForZoom(), []);
 
   // The keys of every command registered (see workspace/builtins.tsx).
   useEffect(() => {

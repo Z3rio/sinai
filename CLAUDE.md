@@ -70,4 +70,6 @@ Write commits and pull request descriptions with the human author only: leave ou
   [DESIGN.md](DESIGN.md) and [PRODUCT.md](PRODUCT.md) before changing how anything looks.
 - **How the text is laid out is the reader's choice** (`apps/desktop/src/appearance.ts`): verse
   by verse or paragraphs, four text widths, two window looks, the words of Jesus in red or not,
-  section headings shown or hidden. Anything on the reading surface has to work in every combination, in light and dark.
+  section headings shown or hidden. So is its size (`apps/desktop/src/zoom.ts`): a computer's app
+  zooms its whole window; everywhere else the text to read grows alone, so a font size there is
+  written `calc(… * var(--text-size))`. Anything on the reading surface has to work in every combination, in light and dark.

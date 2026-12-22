@@ -104,17 +104,19 @@
     padding-right var(--slide) var(--ease-out);
 }
 
-:root[data-frame="own"] .shell[data-notes="closed"] .topbar {
-  padding-right: calc(var(--caption-width) + 6px);
-}
+@media (min-width: 720.02px) {
+  :root[data-frame="own"] .shell[data-notes="closed"] .topbar {
+    padding-right: calc(var(--caption-width) + 6px);
+  }
 
-/*
- * With the notes open the controls sit over the notes instead, which have no room for them
- * beside their own head: the head steps down a line, and the line above it is title bar.
- */
-:root[data-frame="own"] .notes-head {
-  height: 88px;
-  padding-top: 44px;
+  /*
+   * With the notes open the controls sit over the notes instead, which have no room for them
+   * beside their own head: the head steps down a line, and the line above it is title bar.
+   */
+  :root[data-frame="own"] .notes-head {
+    height: 88px;
+    padding-top: 44px;
+  }
 }
 
 /* ---------- The system's buttons over our heads (macOS) ---------- */
@@ -127,45 +129,47 @@
  * and the lights sit on that line. Keep the two in step.
  */
 :root[data-frame="overlay"] {
-  --traffic-lights: 84px;
+  --traffic-lights: calc(84px / var(--window-zoom, 1));
 }
 
-:root[data-frame="overlay"][data-look] .sidebar-head,
-:root[data-frame="overlay"][data-look] .windowbar {
-  height: 53px;
-  margin-top: 0;
-  padding-top: 9px;
-}
+@media (min-width: 720.02px) {
+  :root[data-frame="overlay"][data-look] .sidebar-head,
+  :root[data-frame="overlay"][data-look] .windowbar {
+    height: 53px;
+    margin-top: 0;
+    padding-top: 9px;
+  }
 
-:root[data-frame="overlay"][data-look] .sidebar-head {
-  padding-left: var(--traffic-lights);
-}
+  :root[data-frame="overlay"][data-look] .sidebar-head {
+    padding-left: var(--traffic-lights);
+  }
 
-/* Beside the lights the Go to field keeps its words and lets the shortcut go (⌘K still works). */
-:root[data-frame="overlay"] .sidebar-head .kbd {
-  display: none;
-}
+  /* Beside the lights the Go to field keeps its words and lets the shortcut go (⌘K still works). */
+  :root[data-frame="overlay"] .sidebar-head .kbd {
+    display: none;
+  }
 
-/* With the books put away, the window's bar starts after the lights instead. */
-:root[data-frame="overlay"][data-look] .windowbar {
-  transition: padding-left var(--slide) var(--ease-out);
-}
+  /* With the books put away, the window's bar starts after the lights instead. */
+  :root[data-frame="overlay"][data-look] .windowbar {
+    transition: padding-left var(--slide) var(--ease-out);
+  }
 
-:root[data-frame="overlay"][data-look] .shell[data-sidebar="closed"] .windowbar {
-  padding-left: calc(var(--traffic-lights) - 4px);
-}
+  :root[data-frame="overlay"][data-look] .shell[data-sidebar="closed"] .windowbar {
+    padding-left: calc(var(--traffic-lights) - 4px);
+  }
 
-/* Inset's gap above the heads is part of them, so it drags the window too. */
-:root[data-frame="own"][data-look="inset"] .notes-head {
-  height: 97px;
-  margin-top: 0;
-  padding-top: 53px;
-}
+  /* Inset's gap above the heads is part of them, so it drags the window too. */
+  :root[data-frame="own"][data-look="inset"] .notes-head {
+    height: 97px;
+    margin-top: 0;
+    padding-top: 53px;
+  }
 
-:root[data-frame="own"][data-look="inset"] .sidebar-head {
-  height: 53px;
-  margin-top: 0;
-  padding-top: 9px;
+  :root[data-frame="own"][data-look="inset"] .sidebar-head {
+    height: 53px;
+    margin-top: 0;
+    padding-top: 9px;
+  }
 }
 
 /* ---------- Right-click menu ---------- */

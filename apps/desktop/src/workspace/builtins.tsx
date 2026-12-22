@@ -17,6 +17,8 @@ import {
   Users,
   Waypoints,
   X,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import { isCompact } from "../compact";
 import { useAbout } from "../components/AboutDialog";
@@ -35,6 +37,7 @@ import { useNotes } from "../notes";
 import { useReader } from "../store";
 import { openNotes, TOOLS, toggleStudyPane, useStudy } from "../study";
 import { opensWindows, takeOut } from "../windows";
+import { useZoom, zoomsWindow } from "../zoom";
 import { type MenuAction, registerCommand, registerMenu, registerPane } from "./registry";
 import { isText, type Preset, useWorkspace } from "./store";
 import { findGroup } from "./tree";
@@ -297,6 +300,31 @@ export function registerBuiltins(): void {
     icon: BookOpen,
     when: desk,
     run: () => arrange("reading"),
+  });
+  // Their keys are in zoom.ts: + is written in more than one way.
+  registerCommand({
+    id: "zoom-in",
+    title: "Zoom in",
+    words: "larger bigger text size",
+    icon: ZoomIn,
+    when: zoomsWindow,
+    run: () => useZoom.getState().step(1),
+  });
+  registerCommand({
+    id: "zoom-out",
+    title: "Zoom out",
+    words: "smaller text size",
+    icon: ZoomOut,
+    when: zoomsWindow,
+    run: () => useZoom.getState().step(-1),
+  });
+  registerCommand({
+    id: "zoom-reset",
+    title: "Zoom back to 100%",
+    words: "actual normal text size reset",
+    icon: Search,
+    when: () => zoomsWindow() && useZoom.getState().level !== 1,
+    run: () => useZoom.getState().set(1),
   });
   registerCommand({
     id: "about",

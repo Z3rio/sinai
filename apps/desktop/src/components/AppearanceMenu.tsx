@@ -1,4 +1,4 @@
-import { SlidersHorizontal } from "lucide-react";
+import { Minus, Plus, SlidersHorizontal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   type Headings,
@@ -12,6 +12,7 @@ import {
 import { useCompact } from "../compact";
 import { isText, useWorkspace } from "../workspace/store";
 import { nameOf, widthOf } from "../workspace/width";
+import { stepped, useZoom, zoomsWindow } from "../zoom";
 
 const THEMES: { value: Theme; label: string }[] = [
   { value: "system", label: "System" },
@@ -112,6 +113,7 @@ export function AppearanceOptions() {
 
   return (
     <>
+      <Zoom />
       <Choice
         label="Text"
         options={LAYOUTS}
@@ -153,6 +155,51 @@ export function AppearanceOptions() {
         />
       )}
     </>
+  );
+}
+
+/** Smaller, larger, and back to where it was: the whole window on a computer, else the text. */
+function Zoom() {
+  const { level, set, step } = useZoom();
+  const percent = `${Math.round(level * 100)}%`;
+  const button =
+    "grid h-7 w-11 flex-none place-items-center rounded-md text-muted transition-colors hover:text-ink disabled:opacity-35";
+  return (
+    <fieldset>
+      <legend className="mb-1.5 font-medium text-[11.5px] text-faint">
+        {zoomsWindow() ? "Zoom" : "Text size"}
+      </legend>
+      <div className="flex rounded-lg bg-hover p-0.5">
+        <button
+          type="button"
+          className={button}
+          aria-label="Smaller"
+          disabled={stepped(level, -1) === level}
+          onClick={() => step(-1)}
+        >
+          <Minus size={14} strokeWidth={2} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          aria-live="polite"
+          aria-label={level === 1 ? percent : `${percent}. Back to 100%`}
+          title={level === 1 ? undefined : "Back to 100%"}
+          onClick={() => set(1)}
+          className="h-7 flex-1 rounded-md font-medium text-[12.5px] text-ink tabular-nums"
+        >
+          {percent}
+        </button>
+        <button
+          type="button"
+          className={button}
+          aria-label="Larger"
+          disabled={stepped(level, 1) === level}
+          onClick={() => step(1)}
+        >
+          <Plus size={14} strokeWidth={2} aria-hidden="true" />
+        </button>
+      </div>
+    </fieldset>
   );
 }
 

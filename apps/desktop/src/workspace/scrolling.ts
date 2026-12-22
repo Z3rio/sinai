@@ -68,8 +68,8 @@ const driven = new WeakMap<HTMLElement, number>();
 /** Scrolls that arrive this soon after the box was moved here are its own echo. */
 const ECHO = 120;
 
-/** The bar floating over the top of the text. */
-const coveredOf = (box: HTMLElement) =>
+/** How much of the top of the text the bar floating over it covers, in px. */
+export const coveredOf = (box: HTMLElement) =>
   box.parentElement?.querySelector<HTMLElement>(":scope > .pane-strip, :scope > .topbar")
     ?.offsetHeight ?? 0;
 

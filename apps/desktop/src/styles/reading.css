@@ -7,6 +7,12 @@
   padding: 108px 56px 120px;
 }
 
+/* A pinch on the page makes the text larger (zoom.ts), where the window is not zoomed whole. */
+:root[data-frame="system"] .page,
+:root[data-frame="system"] .page * {
+  touch-action: pan-x pan-y;
+}
+
 /* The title, with the star that makes the whole chapter a favourite beside it. */
 .chapter-head {
   display: flex;
@@ -79,14 +85,14 @@
 .chapter-key {
   margin: -28px 0 32px;
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-size));
   line-height: 1.4;
   color: var(--faint);
 }
 
 .scripture {
   font-family: var(--font-serif);
-  font-size: 19px;
+  font-size: calc(19px * var(--text-size));
   font-variation-settings: "opsz" 15;
   font-weight: var(--scripture-weight);
   line-height: 1.72;
@@ -128,7 +134,7 @@
 .scripture-section {
   margin: 2.1em 0 0.7em;
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-size));
   font-weight: 600;
   line-height: 1.4;
   color: var(--muted);
@@ -173,7 +179,7 @@
 .verse-number {
   margin-right: 0.28em;
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--number-size));
   font-weight: 600;
   font-feature-settings: "tnum";
   line-height: 0;
@@ -187,7 +193,7 @@
   margin: 0 0.05em 0 0.12em;
   padding: 0 3px;
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--number-size));
   font-weight: 600;
   line-height: 1.5;
   color: var(--faint);
@@ -211,7 +217,7 @@
   width: 300px;
   padding: 11px 13px;
   font-family: var(--font-serif);
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--text-size));
   line-height: 1.5;
   color: var(--ink);
   background: var(--raised);
@@ -255,9 +261,9 @@
 /* Each verse starts on its own line, with its number standing in the margin beside it. */
 .verse {
   display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr);
+  grid-template-columns: calc(2.25rem * var(--number-size)) minmax(0, 1fr);
   align-items: baseline;
-  margin: 0.5em 0 0 -2.25rem;
+  margin: 0.5em 0 0 calc(-2.25rem * var(--number-size));
 }
 
 /* The verse that opens a paragraph or stanza stands a little apart. */
@@ -278,7 +284,7 @@
 .verse-label {
   padding-right: 0.8rem;
   font-family: var(--font-sans);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--number-size));
   font-weight: 600;
   font-feature-settings: "tnum";
   line-height: 1;
@@ -820,7 +826,7 @@
 /* In a narrow window the margins give way first, then the type, so the lines stay readable. */
 @container reading (max-width: 600px) {
   .verse {
-    grid-template-columns: 1.9rem minmax(0, 1fr);
+    grid-template-columns: calc(1.9rem * var(--number-size)) minmax(0, 1fr);
     margin-left: 0;
   }
 
@@ -855,7 +861,7 @@
   }
 
   .scripture {
-    font-size: 17.5px;
+    font-size: calc(17.5px * var(--text-size));
   }
 }
 
@@ -890,7 +896,7 @@
   display: grid;
   gap: 10px;
   padding: 12px 14px 12px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-size));
   line-height: 1.5;
 }
 
@@ -908,14 +914,14 @@
 .name-card-status {
   flex: 1;
   margin: 3px 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-size));
   color: var(--faint);
 }
 
 .name-card-name {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 21px;
+  font-size: calc(21px * var(--text-size));
   font-weight: 560;
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -923,7 +929,7 @@
 
 .name-card-kind {
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-size));
   color: var(--faint);
 }
 
@@ -946,7 +952,7 @@
 .name-card-description {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--text-size));
   color: var(--ink);
 }
 
@@ -956,7 +962,7 @@
 
 .name-card-credit {
   font-family: var(--font-sans);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--text-size));
   color: var(--faint);
 }
 
@@ -966,7 +972,7 @@
 
 .name-card-caption {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-size));
   color: var(--faint);
 }
 
@@ -1069,7 +1075,7 @@
 .name-card-sources {
   margin: 0;
   padding-top: 8px;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--text-size));
   color: var(--faint);
   border-top: 1px solid var(--line);
 }
@@ -1078,12 +1084,12 @@
 .names-pane {
   display: grid;
   gap: 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-size));
 }
 
 .names-pane-title {
   margin: 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-size));
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--muted);
@@ -1116,7 +1122,7 @@
 
 .names-pane-name > span:first-child {
   font-family: var(--font-serif);
-  font-size: 15px;
+  font-size: calc(15px * var(--text-size));
 }
 
 .names-pane-name:hover,
@@ -1126,7 +1132,7 @@
 
 .names-pane-verses {
   flex: none;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--text-size));
   color: var(--faint);
 }
 
@@ -1189,7 +1195,7 @@
   width: 100%;
   min-height: 40px;
   padding: 8px 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-size));
   line-height: 1.4;
   text-align: left;
   color: var(--muted);
@@ -1261,7 +1267,7 @@
 .chapter-about-content {
   max-width: 44rem;
   padding: 2px 0 18px;
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--text-size));
   line-height: 1.62;
   color: var(--ink);
   text-wrap: pretty;
@@ -1273,7 +1279,7 @@
 
 .chapter-about-inner .chapter-about-point {
   margin-bottom: 0.2em;
-  font-size: 16px;
+  font-size: calc(16px * var(--text-size));
   font-weight: 500;
   line-height: 1.55;
   letter-spacing: -0.006em;
@@ -1281,7 +1287,7 @@
 
 .chapter-about-heading {
   margin: 18px 0 6px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--text-size));
   font-weight: 600;
   line-height: 1.4;
   color: var(--muted);
@@ -1298,7 +1304,7 @@
 /* A step: the verses in the section's colour, then what happens in them. */
 .chapter-about-step {
   display: grid;
-  grid-template-columns: 3.4rem minmax(0, 1fr);
+  grid-template-columns: calc(3.4rem * var(--number-size)) minmax(0, 1fr);
   gap: 10px;
   align-items: baseline;
 }
@@ -1307,7 +1313,7 @@
   justify-self: start;
   padding: 0 4px;
   margin-left: -4px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--number-size));
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: inherit;
@@ -1332,7 +1338,7 @@ button.chapter-about-verses:hover,
 
 .chapter-about-inner .chapter-about-credit {
   margin: 14px 0 0;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--text-size));
   line-height: 1.4;
   color: var(--faint);
 }
@@ -1347,11 +1353,11 @@ button.chapter-about-verses:hover,
   }
 
   .chapter-about-content {
-    font-size: 14px;
+    font-size: calc(14px * var(--text-size));
   }
 
   .chapter-about-inner .chapter-about-point {
-    font-size: 15px;
+    font-size: calc(15px * var(--text-size));
   }
 
   .chapter-about-step {

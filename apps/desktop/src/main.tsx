@@ -18,9 +18,11 @@ import { App } from "./App";
 import { applyAppearance, useAppearance } from "./appearance";
 import { ContextMenu } from "./components/ContextMenu";
 import { drawsOwnTitleBar, overlaysTitleBar, WindowControls } from "./components/WindowControls";
+import { applyZoom, useZoom } from "./zoom";
 
 // Before the first paint, so the window never flashes in the wrong theme.
 applyAppearance(useAppearance.getState());
+applyZoom(useZoom.getState().level);
 const ownTitleBar = drawsOwnTitleBar();
 document.documentElement.dataset.frame = ownTitleBar
   ? "own"

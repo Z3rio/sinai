@@ -1158,6 +1158,42 @@ describe("App", () => {
     }
   });
 
+  it("shows the page when the window turns narrow, and what stood beside it when wide again", async () => {
+    let narrow = false;
+    const told = new Set<() => void>();
+    const matchMedia = vi.spyOn(window, "matchMedia").mockImplementation(
+      (query: string) =>
+        ({
+          matches: query.includes("max-width") && narrow,
+          media: query,
+          addEventListener: (_: string, tell: () => void) => told.add(tell),
+          removeEventListener: (_: string, tell: () => void) => told.delete(tell),
+        }) as unknown as MediaQueryList,
+    );
+    const turn = (to: boolean) =>
+      act(() => {
+        narrow = to;
+        for (const tell of [...told]) tell();
+      });
+    try {
+      serveModule();
+      useReader.setState({ sidebarOpen: true });
+      useNotes.setState({ panelOpen: true });
+      render(<App />);
+      await screen.findByText("In");
+
+      turn(true);
+      expect(useReader.getState().sidebarOpen).toBe(false);
+      expect(useNotes.getState().panelOpen).toBe(false);
+
+      turn(false);
+      expect(useReader.getState().sidebarOpen).toBe(true);
+      expect(useNotes.getState().panelOpen).toBe(true);
+    } finally {
+      matchMedia.mockRestore();
+    }
+  });
+
   it("on a touch screen, keeps the selection bar at the foot, clear of the system's menu", async () => {
     const matchMedia = vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({
       matches: query === "(pointer: coarse)",

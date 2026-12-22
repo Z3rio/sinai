@@ -113,6 +113,17 @@
     touch-action: pan-y pinch-zoom;
   }
 
+  /* A computer's window zoomed far in is this narrow too: its title bar is then the top edge. */
+  :root[data-frame="own"][data-look] {
+    --caption-top: 0px;
+    --caption-right: 0px;
+    --top-edge: 44px;
+  }
+
+  :root[data-frame="overlay"] {
+    --top-edge: calc(50px / var(--window-zoom, 1));
+  }
+
   /* Except on the map, which a finger drags and pinches itself (MapPane.tsx). */
   .shell .map-surface,
   .shell .map-surface * {
@@ -137,7 +148,7 @@
     z-index: 30;
     width: auto;
     margin: 0;
-    padding-top: env(safe-area-inset-top);
+    padding-top: var(--top-edge);
     padding-bottom: calc(var(--dock-room) + env(safe-area-inset-bottom));
     background: var(--grain), var(--pane);
     transition:
@@ -189,8 +200,8 @@
   /* The bar sits below the status bar and the notch. While the reader reads on down the text
      it steps aside with the dock. */
   .topbar {
-    height: calc(44px + env(safe-area-inset-top));
-    padding: env(safe-area-inset-top) max(6px, env(safe-area-inset-right)) 0
+    height: calc(44px + var(--top-edge));
+    padding: var(--top-edge) max(6px, env(safe-area-inset-right)) 0
       max(6px, env(safe-area-inset-left));
     transition:
       border-color 200ms,
@@ -218,7 +229,7 @@
   .page,
   .home,
   .book {
-    padding-top: calc(84px + env(safe-area-inset-top));
+    padding-top: calc(84px + var(--top-edge));
     padding-bottom: calc(var(--dock-room) + 28px + env(safe-area-inset-bottom));
   }
 
@@ -497,7 +508,7 @@
   bottom: 0;
   left: 0;
   z-index: 51;
-  max-height: calc(100% - 48px - env(safe-area-inset-top));
+  max-height: calc(100% - 48px - var(--top-edge));
   padding: 0 max(22px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom))
     max(22px, env(safe-area-inset-left));
   overflow-y: auto;

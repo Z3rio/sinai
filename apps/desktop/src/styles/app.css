@@ -52,6 +52,12 @@
   --scripture-weight: 400;
   /* How wide the column of text may grow: the reader's choice, see appearance.ts. */
   --measure: 52rem;
+  /* How large the reader has the text to read (zoom.ts). The verse numbers grow half as much, so
+     that they still fit beside it. */
+  --text-size: 1;
+  --number-size: calc((1 + var(--text-size)) / 2);
+  /* What the system keeps for itself at the top of the screen, as a phone's status bar. */
+  --top-edge: env(safe-area-inset-top, 0px);
 
   --shadow-pane-tone: light-dark(oklch(0.35 0.02 85 / 0.12), oklch(0 0 0 / 0.45));
   --shadow-pane: 0 1px 2px var(--shadow-pane-tone), 0 18px 44px -22px var(--shadow-pane-tone);
@@ -343,7 +349,7 @@ button.note-place:hover {
 
 .note-title {
   font-family: var(--font-serif);
-  font-size: 15px;
+  font-size: calc(15px * var(--text-size));
   font-weight: 600;
   color: var(--ink);
 }
@@ -375,7 +381,7 @@ button.note-place:hover {
 .note-body,
 .note-input {
   font-family: var(--font-serif);
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--text-size));
   line-height: 1.55;
   color: var(--scripture-ink);
   overflow-wrap: anywhere;

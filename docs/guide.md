@@ -14,6 +14,7 @@ in the [README](../README.md).
 | `Ctrl Shift U`            | Read the chapter aloud; pause and go on                         |
 | `Ctrl \`                  | Open the text beside, in a pane of its own                      |
 | `Alt ←` and `Alt →`       | Previous and next chapter                                       |
+| `Ctrl +` and `Ctrl −`     | Zoom in and out; `Ctrl 0` goes back to 100%                     |
 
 The app opens where you stopped reading. A number alone (`12`, `3:16`) is a place in the book
 you are reading; in a book of one chapter, such as Jude, `jude 5` is verse 5.
@@ -188,6 +189,18 @@ about you, and About Sinai turns it off.
 
 The sliders button at the top right sets how the text is laid out (verse by verse or in
 paragraphs), how wide it may run, the theme and the window style.
+
+## Zooming
+
+In the app on a computer, `Ctrl +` and `Ctrl −` (`⌘` on a Mac), or `Ctrl` with the mouse wheel,
+make everything in the window larger or smaller, from 80% to 200%. **Zoom** under the sliders
+button does the same, and pressing the number there goes back to 100%. Zoomed in far enough, the
+window takes the phone's layout, as a narrow window does.
+
+On a phone or a tablet, pinch the page to make the text larger or smaller, or use **Text size** in
+Settings. Only what you read grows, the Bible, the notes and the commentaries, so the lines still
+fit the screen, and your place in the chapter is kept. On the web, a computer's browser zooms with
+its own keys. The size is remembered on each device.
 
 ## Adding a Bible
 

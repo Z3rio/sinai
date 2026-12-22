@@ -410,6 +410,12 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   stroke 1.75.
 - **Segmented control** (appearance menu): options sit in a hover-tinted track; the chosen one is
   a raised chip with medium weight.
+- **Zoom** (the appearance menu's first row; "Text size" on a phone): the same track with minus, the size
+  in per cent and plus; pressing the per cent goes back to 100%, and an end that is reached sits at 35%
+  opacity. 80 to 200%, in eight steps. In the app on a computer it zooms the whole window. Elsewhere
+  only the text to read grows (scripture, the chapter's guide, notes, commentary and the other study
+  text), never the chrome or a title; verse numbers grow half as much. A window zoomed in until it
+  is as narrow as a phone takes the phone's layout, its title bar standing where a notch would.
 - **Study tool button** (window bar): the tool's own icon (notebook, scroll, waypoints, people, map), the
   same as its pane's tab. Pressed while its pane is in the workspace, and then in the accent,
   pointed at or not. A press closes a pane in sight, brings one that is behind another tab of
@@ -480,7 +486,7 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   part in caps, the book in Literata 30px and "2 of 21 read", then the chapter grid, then
   "Either side" with the books before and after as index rows (a press shows their chapters)
   and an "All books" row to the Books screen. Settings heads "Settings" with Done, then the
-  appearance options a phone uses (verse by verse or paragraphs, the words of Jesus, headings, and the theme; the text width and window look
+  appearance options a phone uses (the text size, verse by verse or paragraphs, the words of Jesus, headings, and the theme; the text width and window look
   are a computer's), then Sync ("On" or "Set up") and About Sinai with the mark, as 50px rows on
   hairlines.
 - **Translation menu:** the abbreviation in faint 12px medium with a small chevron; hover or open
