@@ -1,0 +1,123 @@
+name: Try the installers
+
+# A build that finishes is not yet an app that opens. This installs what an Installers run made on
+# clean machines of GitHub's, opens it, fails if it does not stay open, and keeps pictures of it
+# as artifacts to look at. A release does this before its draft is made; by hand:
+# gh workflow run try.yml -f run=<the Installers run's number>
+
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: The number of the Installers run to try
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      run:
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - run: gh run download ${{ inputs.run }} --repo $env:GITHUB_REPOSITORY --pattern "Sinai-Windows-*" --dir installers
+      - name: Install it and open it
+        run: |
+          New-Item -ItemType Directory pictures | Out-Null
+          $setup = Get-ChildItem installers -Recurse -Filter *-setup.exe | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList /S -Wait
+          $app = Get-ChildItem "$env:LOCALAPPDATA\Sinai" -Filter *.exe | Where-Object Name -ne uninstall.exe | Select-Object -First 1
+          $running = Start-Process $app.FullName -PassThru
+          Start-Sleep 25
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $picture = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
+          [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
+          $picture.Save("$PWD\pictures\windows.png")
+          $running.Refresh()
+          if ($running.HasExited) { throw "Sinai closed by itself, with code $($running.ExitCode)" }
+          "Open: $($running.MainWindowTitle)"
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: Pictures-Windows
+          path: pictures
+
+  mac:
+    name: Mac
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - run: gh run download ${{ inputs.run }} --repo "$GITHUB_REPOSITORY" --pattern 'Sinai-Mac-*' --dir installers
+      - name: Install it and open it
+        run: |
+          mkdir pictures
+          hdiutil attach -nobrowse -mountpoint /tmp/sinai "$(find installers -name '*.dmg' | head -n 1)"
+          cp -R /tmp/sinai/Sinai.app /Applications/
+          # An app whose signature does not hold is "damaged" to a Mac that downloaded it.
+          codesign --display --verbose=2 /Applications/Sinai.app || true
+          codesign --verify --deep --strict --verbose=2 /Applications/Sinai.app || echo "::warning::The app's signature does not hold"
+          spctl --assess --verbose=2 /Applications/Sinai.app || echo "::warning::Gatekeeper stops the app the first time"
+          open /Applications/Sinai.app
+          sleep 25
+          screencapture -x pictures/mac.png
+          pgrep -fl /Applications/Sinai.app
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: Pictures-Mac
+          path: pictures
+
+  linux:
+    name: Linux
+    # Newer than the Ubuntu it is built on, as most readers' will be.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: gh run download ${{ inputs.run }} --repo "$GITHUB_REPOSITORY" --pattern 'Sinai-Linux-*' --dir installers
+      - name: Install the .deb, and open it and the AppImage
+        run: |
+          mkdir pictures
+          sudo apt-get update
+          sudo apt-get install -y xvfb openbox dbus-x11 imagemagick libfuse2t64 "$(find "$PWD/installers" -name '*.deb' | head -n 1)"
+          appimage=$(find "$PWD/installers" -name '*.AppImage' | head -n 1)
+          chmod +x "$appimage"
+          Xvfb :9 -screen 0 1400x900x24 &
+          export DISPLAY=:9
+          sleep 2
+          openbox &
+          failed=0
+          try() {
+            dbus-run-session -- "$2" > "pictures/$1.log" 2>&1 &
+            local app=$!
+            sleep 25
+            import -window root "pictures/$1.png"
+            cat "pictures/$1.log"
+            if kill -0 "$app" 2>/dev/null; then
+              echo "$1: open"
+              kill "$app"
+              sleep 3
+            else
+              echo "::error::$1 closed by itself"
+              failed=1
+            fi
+          }
+          try deb "$(dpkg -L sinai | grep '^/usr/bin/.')"
+          try appimage "$appimage"
+          exit $failed
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: Pictures-Linux
+          path: pictures
