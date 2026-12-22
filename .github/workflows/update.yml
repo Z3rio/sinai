@@ -1,0 +1,121 @@
+name: Try the update
+
+# An installed copy that cannot update itself stays behind for good, and nobody hears of it. This
+# installs an older release on clean machines of GitHub's, presses its Update button as a reader
+# would, and fails unless the newest published release takes its place and opens. By hand, once a
+# release is published: gh workflow run update.yml -f from=v0.2.0
+
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: The release to update from, such as v0.2.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  FROM: ${{ inputs.from }}
+
+jobs:
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Install the older release and press Update
+        run: |
+          New-Item -ItemType Directory pictures | Out-Null
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
+          function Save-Screen($name) {
+            $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $picture = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
+            [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
+            $picture.Save("$PWD\pictures\$name.png")
+          }
+          $newest = (gh release view --json tagName -q .tagName).TrimStart("v")
+          gh release download $env:FROM --pattern "*-setup.exe" --dir old
+          Start-Process (Get-ChildItem old -Filter *.exe).FullName -ArgumentList /S -Wait
+          $app = Get-ChildItem "$env:LOCALAPPDATA\Sinai" -Filter *.exe | Where-Object Name -ne uninstall.exe | Select-Object -First 1
+          "Installed: $($app.VersionInfo.ProductVersion). Newest: $newest"
+          Start-Process $app.FullName
+
+          $named = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), "Update to $newest"
+          $button = $null
+          foreach ($try in 1..30) {
+            Start-Sleep 3
+            $button = [System.Windows.Automation.AutomationElement]::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $named)
+            if ($button) { break }
+          }
+          Save-Screen before
+          if (-not $button) { throw "Sinai did not offer the update" }
+          $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+
+          foreach ($try in 1..60) {
+            Start-Sleep 3
+            $version = (Get-Item $app.FullName -ErrorAction SilentlyContinue).VersionInfo.ProductVersion
+            if ($version -eq $newest -and (Get-Process $app.BaseName -ErrorAction SilentlyContinue)) { break }
+          }
+          Start-Sleep 20
+          Save-Screen after
+          "Installed: $version"
+          if ($version -ne $newest) { throw "Sinai is still $version" }
+          if (-not (Get-Process $app.BaseName -ErrorAction SilentlyContinue)) { throw "Sinai did not open again" }
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: Pictures-Windows
+          path: pictures
+
+  linux:
+    name: Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Open the older AppImage and press Update
+        run: |
+          mkdir pictures
+          sudo apt-get update
+          sudo apt-get install -y xvfb openbox dbus-x11 imagemagick libfuse2t64 tesseract-ocr xdotool
+          gh release download "$FROM" --pattern '*.AppImage' --output Sinai.AppImage
+          gh release download --pattern '*.AppImage' --output newest.AppImage
+          chmod +x Sinai.AppImage
+          Xvfb :9 -screen 0 1400x900x24 &
+          export DISPLAY=:9
+          sleep 2
+          openbox &
+          dbus-run-session -- "$PWD/Sinai.AppImage" > pictures/sinai.log 2>&1 &
+
+          # The button is found by reading the screen, enlarged so the small letters can be read.
+          at=""
+          for _ in $(seq 20); do
+            sleep 3
+            import -window root pictures/before.png
+            convert pictures/before.png -crop 1400x120+0+0 -resize 300% bar.png
+            at=$(tesseract bar.png - --psm 11 tsv 2> /dev/null | awk -F '\t' '$12 == "Update" { print int(($7 + $9 / 2) / 3), int(($8 + $10 / 2) / 3); exit }')
+            if [ -n "$at" ]; then break; fi
+          done
+          if [ -z "$at" ]; then echo "::error::Sinai did not offer the update"; exit 1; fi
+          echo "Update is at $at"
+          # shellcheck disable=SC2086
+          xdotool mousemove $at click 1
+
+          for _ in $(seq 60); do
+            sleep 3
+            if cmp -s Sinai.AppImage newest.AppImage; then break; fi
+          done
+          sleep 25
+          import -window root pictures/after.png
+          cat pictures/sinai.log
+          cmp Sinai.AppImage newest.AppImage || { echo "::error::The AppImage was not replaced"; exit 1; }
+          pgrep bible-desktop > /dev/null || { echo "::error::Sinai did not open again"; exit 1; }
+          [ "$(convert pictures/after.png -format '%k' info:)" -gt 1000 ] || { echo "::error::Sinai opened an empty window"; exit 1; }
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: Pictures-Linux
+          path: pictures
