@@ -73,6 +73,7 @@ if (device === "iphone") {
   // Until the iPhone app is out, the web version is the one to use there.
   primary.textContent = "Read in your browser";
   primary.href = "https://read.sinaibible.com/";
+  document.querySelector("[data-web]")?.remove();
   yours("web");
 } else if (device !== null) {
   primary.textContent = `Download for ${NAMES[device]}`;
