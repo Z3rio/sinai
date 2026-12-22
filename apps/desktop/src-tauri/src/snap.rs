@@ -7,27 +7,24 @@
 //! Tauri lays a window of the same kind along the edges for resizing (`TAURI_DRAG_RESIZE_BORDERS`).
 //! Ours goes just under it, so the thin strip at the top still resizes.
 //!
-//! Here too is a window's icon in the taskbar, which Tauri leaves out.
-//!
 //! The only unsafe code in Sinai: every call into Windows is unsafe.
 #![allow(unsafe_code)]
 
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use tauri::{AppHandle, Emitter, Manager, Runtime, WebviewWindow, Window};
+use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     TME_LEAVE, TME_NONCLIENT, TRACKMOUSEEVENT, TrackMouseEvent,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, FindWindowExW, GetParent, HTMAXBUTTON, HWND_TOP, ICON_BIG,
-    IDC_ARROW, IDI_APPLICATION, IsZoomed, LoadCursorW, LoadIconW, PostMessageW, RegisterClassExW,
-    SC_MAXIMIZE, SC_RESTORE, SW_HIDE, SWP_NOACTIVATE, SWP_SHOWWINDOW, SendMessageW, SetWindowPos,
-    ShowWindow, WINDOW_EX_STYLE, WM_NCHITTEST, WM_NCLBUTTONDBLCLK, WM_NCLBUTTONDOWN,
-    WM_NCLBUTTONUP, WM_NCMOUSELEAVE, WM_NCMOUSEMOVE, WM_SETICON, WM_SYSCOMMAND, WNDCLASSEXW,
-    WS_CHILD, WS_CLIPSIBLINGS,
+    CreateWindowExW, DefWindowProcW, FindWindowExW, GetParent, HTMAXBUTTON, HWND_TOP, IDC_ARROW,
+    IsZoomed, LoadCursorW, PostMessageW, RegisterClassExW, SC_MAXIMIZE, SC_RESTORE, SW_HIDE,
+    SWP_NOACTIVATE, SWP_SHOWWINDOW, SetWindowPos, ShowWindow, WINDOW_EX_STYLE, WM_NCHITTEST,
+    WM_NCLBUTTONDBLCLK, WM_NCLBUTTONDOWN, WM_NCLBUTTONUP, WM_NCMOUSELEAVE, WM_NCMOUSEMOVE,
+    WM_SYSCOMMAND, WNDCLASSEXW, WS_CHILD, WS_CLIPSIBLINGS,
 };
 use windows::core::{PCWSTR, w};
 
@@ -39,26 +36,6 @@ const EVENT: &str = "maximise-button";
 static APP: OnceLock<AppHandle> = OnceLock::new();
 static TRACKING: AtomicBool = AtomicBool::new(false);
 static PRESSED: AtomicBool = AtomicBool::new(false);
-
-/// Gives a window its large icon, which the taskbar shows. Tauri sets only the small one, and
-/// Windows then guesses: straight after an install the taskbar had a blank icon.
-pub fn show_in_taskbar<R: Runtime>(window: &Window<R>) {
-    let Ok(handle) = window.hwnd() else { return };
-    unsafe {
-        let Ok(program) = GetModuleHandleW(None) else {
-            return;
-        };
-        // Tauri's build files the app's own icon in the program under this number.
-        if let Ok(icon) = LoadIconW(Some(program.into()), IDI_APPLICATION) {
-            SendMessageW(
-                handle,
-                WM_SETICON,
-                Some(WPARAM(ICON_BIG as usize)),
-                Some(LPARAM(icon.0 as isize)),
-            );
-        }
-    }
-}
 
 /// Lays the maximise button's stand-in over it: `rect` is the button's x, y, width and height in
 /// physical pixels from the window's top left corner, or `None` to take it away.
