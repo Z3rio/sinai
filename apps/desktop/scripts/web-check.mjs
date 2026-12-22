@@ -35,6 +35,8 @@ const TYPES = {
 // Served from the folder it is in online, where an address without an ending is a page
 // (.github/workflows/ci.yml): kjv/john/3 is the file kjv/john/3.html.
 const FOLDER = "/read/";
+// The first Bible asked for stops halfway, as downloads do on a train: the app begins it again.
+let stalled = false;
 const server = createServer(async (request, response) => {
   const path = decodeURIComponent(new URL(request.url ?? "/", "http://here").pathname);
   const name = path.slice(FOLDER.length) || "index.html";
@@ -48,6 +50,11 @@ const server = createServer(async (request, response) => {
     // way: the KJV comes so, the other modules as they are.
     if (basename(file).startsWith("kjv.")) headers["content-encoding"] = "gzip";
     response.writeHead(200, headers);
+    if (basename(file).startsWith("kjv.") && !stalled) {
+      stalled = true;
+      response.write(body.subarray(0, body.length / 2));
+      return;
+    }
     response.end(body);
   } catch {
     response.writeHead(404).end();

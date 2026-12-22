@@ -118,24 +118,49 @@ const program: Promise<Built> = files.then(async ({ engine }) => {
   return built;
 });
 
+/** How long a download may stand still, in milliseconds, before it is begun again. */
+const STILL = 10_000;
+
+/** Fetches a module's file; `came` hears of each part. One that stops is begun again, twice. */
+async function download(
+  module: ModuleFile,
+  came: (bytes: number) => void,
+  again = 2,
+): Promise<ArrayBuffer> {
+  const { name, file, size } = module;
+  const stop = new AbortController();
+  let still = setTimeout(() => stop.abort(), STILL);
+  let fetched = 0;
+  try {
+    const response = await fetch(new URL(file, base), { signal: stop.signal });
+    if (!response.ok || response.body === null) throw `${name} could not be fetched.`;
+    const counted = new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>({
+      transform(part, onward) {
+        clearTimeout(still);
+        still = setTimeout(() => stop.abort(), STILL);
+        // Never past its size, which an unpacked module would go beyond.
+        const step = Math.min(part.byteLength, size - fetched);
+        fetched += step;
+        came(step);
+        onward.enqueue(part);
+      },
+    });
+    return await new Response(response.body.pipeThrough(counted)).arrayBuffer();
+  } catch (error) {
+    if (again === 0) throw error;
+    came(-fetched);
+    return download(module, came, again - 1);
+  } finally {
+    clearTimeout(still);
+  }
+}
+
 /** Fetches a module, gzipped, and hands it to the engine unpacked; `came` hears of each part. */
 async function importModule(
-  { name, file, size }: ModuleFile,
+  module: ModuleFile,
   came: (bytes: number) => void = () => {},
 ): Promise<void> {
-  const response = await fetch(new URL(file, base));
-  if (!response.ok || response.body === null) throw `${name} could not be fetched.`;
-  let fetched = 0;
-  const counted = new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>({
-    transform(part, onward) {
-      // Never past its size, which an unpacked module would go beyond.
-      const step = Math.min(part.byteLength, size - fetched);
-      fetched += step;
-      came(step);
-      onward.enqueue(part);
-    },
-  });
-  const whole = await new Response(response.body.pipeThrough(counted)).arrayBuffer();
+  const whole = await download(module, came);
   // A server that sends a .gz file with Content-Encoding: gzip, as some do, has the browser
   // unpack it on the way: then it no longer starts as gzip does, and is used as it came.
   const head = new Uint8Array(whole, 0, Math.min(2, whole.byteLength));
@@ -145,7 +170,7 @@ async function importModule(
         new Blob([whole]).stream().pipeThrough(new DecompressionStream("gzip")),
       ).arrayBuffer()
     : whole;
-  (await program).importModule(name, new Uint8Array(unpacked));
+  (await program).importModule(module.name, new Uint8Array(unpacked));
 }
 
 /** Fetches modules at the same time, and gives their names once all are in. */
