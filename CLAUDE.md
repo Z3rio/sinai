@@ -59,6 +59,12 @@ Write commits and pull request descriptions with the human author only: leave ou
   them over; only what needs the shell (the network, threads, files the reader picks, windows,
   voices, updates) is a Tauri command in `apps/desktop/src-tauri`. A new command the web needs
   goes in the service, listed in `COMMANDS`.
+- **On the web every chapter has an address and a ready-made page.** The app reads and writes
+  the address (`apps/desktop/src/address.ts`); `bible build-pages` (`crates/cli/src/pages.rs`)
+  writes a page with the chapter's text and guide for each one into the web build, in the
+  reading surface's own classes, and the app loads over it. The two spell addresses and titles
+  alike and are tested with the same names: change them together. It is served at
+  www.sinaibible.com/read, so everything in the web build is under `/read/`.
 - **The look is designed, not a placeholder.** The window takes the colour of the part of the
   Bible being read (`apps/desktop/src/sections.ts`; tokens in `styles/app.css`). Read
   [DESIGN.md](DESIGN.md) and [PRODUCT.md](PRODUCT.md) before changing how anything looks.

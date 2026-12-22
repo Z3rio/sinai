@@ -169,15 +169,24 @@ See [TestFlight from GitHub](apple.md#testflight-from-github).
 ### Sinai on the web
 
 Not a release: every push to `main` that passes CI puts the web version online, as the Vercel
-project `sinai-read`, served at read.sinaibible.com. It needs a Vercel token. On vercel.com,
-Account Settings, Tokens: make one whose scope is the team that owns the project (ZerioAB), then:
+project `sinai-read`. Readers find it at www.sinaibible.com/read: the site's own project passes
+that folder on to `sinai-read` (`rewrites` in `apps/site/vercel.json`), so the reader and the
+site share one address, which is what search engines rank best. The build therefore sits in a
+folder called `read` in `sinai-read` too, and every address in it starts with `/read/`. It needs
+a Vercel token. On vercel.com, Account Settings, Tokens: make one whose scope is the team that
+owns the project (ZerioAB), then:
 
 ```powershell
 gh secret set VERCEL_TOKEN
 ```
 
-Without it the job only notes that there is no token. The first deploy creates the project; then
-add read.sinaibible.com to it in its settings, under Domains.
+Without it the job only notes that there is no token. The first deploy creates the project.
+read.sinaibible.com, where Sinai on the web was first, is still one of its domains, and only
+sends on to www.sinaibible.com/read.
+
+A page for every book and chapter is written into the build (`bible build-pages`, the last step
+of `web:build`), with `sitemap.xml` beside them. Search engines are told of both sitemaps in
+`apps/site/public/robots.txt`.
 
 ## Not covered yet
 
