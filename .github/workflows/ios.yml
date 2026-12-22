@@ -60,6 +60,13 @@ jobs:
       # The toolchain is pinned in rust-toolchain.toml; the target is added to that one.
       - name: Rust for the iPhone
         run: rustup target add aarch64-apple-ios
+      # Cargo.toml asks for three forms of the library, each put together on its own; an iPhone uses one.
+      # Before the cache, which is named by Cargo.toml too: the crates are compiled differently for each.
+      - name: Only the form of the library an iPhone uses
+        shell: bash
+        run: |
+          perl -pi -e 's/^crate-type = .*/crate-type = ["staticlib"]/' apps/desktop/src-tauri/Cargo.toml
+          grep '^crate-type = \["staticlib"\]' apps/desktop/src-tauri/Cargo.toml
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: ". -> target"
@@ -67,12 +74,6 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: pnpm install --frozen-lockfile
       - uses: ./.github/actions/modules
-      # Cargo.toml asks for three forms of the library, each put together on its own; an iPhone uses one.
-      - name: Only the form of the library an iPhone uses
-        shell: bash
-        run: |
-          perl -pi -e 's/^crate-type = .*/crate-type = ["staticlib"]/' apps/desktop/src-tauri/Cargo.toml
-          grep '^crate-type = \["staticlib"\]' apps/desktop/src-tauri/Cargo.toml
       - name: Make the Xcode project
         working-directory: apps/desktop
         # init draws Tauri's own icon; pnpm icons puts Sinai's mountain in its place, as

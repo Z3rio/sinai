@@ -82,6 +82,13 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      # Cargo.toml asks for three forms of the library, each put together on its own; a computer uses one.
+      # Before the cache, which is named by Cargo.toml too: the crates are compiled differently for each.
+      - name: Only the form of the library a computer uses
+        shell: bash
+        run: |
+          perl -pi -e 's/^crate-type = .*/crate-type = ["rlib"]/' apps/desktop/src-tauri/Cargo.toml
+          grep '^crate-type = \["rlib"\]' apps/desktop/src-tauri/Cargo.toml
       # A cache of its own: CI's job is also called "build" and runs on a newer Ubuntu, and its
       # compiled crates do not fit this one.
       - uses: Swatinem/rust-cache@v2
@@ -91,12 +98,6 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: pnpm install --frozen-lockfile
       - uses: ./.github/actions/modules
-      # Cargo.toml asks for three forms of the library, each put together on its own; a computer uses one.
-      - name: Only the form of the library a computer uses
-        shell: bash
-        run: |
-          perl -pi -e 's/^crate-type = .*/crate-type = ["rlib"]/' apps/desktop/src-tauri/Cargo.toml
-          grep '^crate-type = \["rlib"\]' apps/desktop/src-tauri/Cargo.toml
       # Each secret is handed on only when it is set: Tauri takes an empty one as a key or
       # certificate that is broken, not as one that is missing.
       - name: Build the installers
