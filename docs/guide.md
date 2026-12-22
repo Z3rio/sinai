@@ -188,7 +188,8 @@ the app makes is, on a computer, a look at GitHub for a new version once a day; 
 about you, and About Sinai turns it off.
 
 The sliders button at the top right sets how the text is laid out (verse by verse or in
-paragraphs), how wide it may run, the theme and the window style.
+paragraphs), how wide it may run, the theme, the paper grain (on or off) and the window style. On a
+phone these are in **Settings**.
 
 ## Zooming
 

@@ -409,6 +409,7 @@ describe("App", () => {
       width: "medium",
       wordsOfJesus: "red",
       headings: "shown",
+      grain: "on",
     });
     // Back to one pane with nothing remembered. A change of lead remembers its place, so the
     // storage is cleared after it too.
@@ -803,6 +804,11 @@ describe("App", () => {
     await user.click(screen.getByRole("button", { name: "Wide" }));
     expect(document.documentElement).toHaveAttribute("data-width", "wide");
     expect(localStorage.getItem("bible.appearance")).toContain('"layout":"paragraphs"');
+
+    const grain = screen.getByRole("group", { name: "Paper grain" });
+    expect(document.documentElement).toHaveAttribute("data-grain", "on");
+    await user.click(within(grain).getByRole("button", { name: "Off" }));
+    expect(document.documentElement).toHaveAttribute("data-grain", "off");
   });
 
   it("says what the red means where Jesus speaks, and can set his words like the rest", async () => {

@@ -18,6 +18,8 @@ export type WordsOfJesus = "red" | "plain";
  * translation without headings of its own, as the KJV, shows the Berean Standard Bible's.
  */
 export type Headings = "shown" | "hidden";
+/** The fine grain over the page and the ground, as of paper, or plain colour. */
+export type Grain = "on" | "off";
 
 interface Appearance {
   theme: Theme;
@@ -26,6 +28,7 @@ interface Appearance {
   width: Width;
   wordsOfJesus: WordsOfJesus;
   headings: Headings;
+  grain: Grain;
 }
 
 interface AppearanceState extends Appearance {
@@ -40,6 +43,7 @@ const OPTIONS: { [K in keyof Appearance]: readonly Appearance[K][] } = {
   width: ["medium", "narrow", "wide", "full"],
   wordsOfJesus: ["red", "plain"],
   headings: ["shown", "hidden"],
+  grain: ["on", "off"],
 };
 
 function pick<K extends keyof Appearance>(name: K, stored: unknown): Appearance[K] {
@@ -56,25 +60,27 @@ function saved(): Appearance {
     width: pick("width", stored.width),
     wordsOfJesus: pick("wordsOfJesus", stored.wordsOfJesus),
     headings: pick("headings", stored.headings),
+    grain: pick("grain", stored.grain),
   };
 }
 
 /** Puts the choices on the page, where the style sheets read them. */
-export function applyAppearance({ theme, look, width, wordsOfJesus }: Appearance): void {
+export function applyAppearance({ theme, look, width, wordsOfJesus, grain }: Appearance): void {
   const root = document.documentElement;
   if (theme === "system") delete root.dataset.theme;
   else root.dataset.theme = theme;
   root.dataset.look = look;
   root.dataset.width = width;
   root.dataset.wordsOfJesus = wordsOfJesus;
+  root.dataset.grain = grain;
 }
 
 export const useAppearance = create<AppearanceState>()((set, get) => ({
   ...saved(),
   set(change) {
     set(change);
-    const { theme, look, layout, width, wordsOfJesus, headings } = get();
-    const appearance = { theme, look, layout, width, wordsOfJesus, headings };
+    const { theme, look, layout, width, wordsOfJesus, headings, grain } = get();
+    const appearance = { theme, look, layout, width, wordsOfJesus, headings, grain };
     applyAppearance(appearance);
     remember("appearance", appearance);
   },

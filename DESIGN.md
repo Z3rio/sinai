@@ -228,7 +228,7 @@ One live accent per screen, drawn from the section, laid over warm paper and ink
   being read; in Edge it is the plain paper.
 - **Pane** (`--pane`): the reading page, a lighter paper, and the base for the translucent top
   bar.
-- **Grain** (`--grain`): a fine noise (an SVG turbulence as a data URI, dark specks in light,
+- **Grain** (`--grain`; the reader can turn it off, "Paper grain"): a fine noise (an SVG turbulence as a data URI, dark specks in light,
   light ones in dark) laid over the ground and the page as the first background layer. It is
   felt, not seen; never stronger, never on floating surfaces or under text that is small.
 - **Raised** (`--raised`): anything floating above the page: palette, menu, footnote card, the
@@ -486,7 +486,7 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   part in caps, the book in Literata 30px and "2 of 21 read", then the chapter grid, then
   "Either side" with the books before and after as index rows (a press shows their chapters)
   and an "All books" row to the Books screen. Settings heads "Settings" with Done, then the
-  appearance options a phone uses (the text size, verse by verse or paragraphs, the words of Jesus, headings, and the theme; the text width and window look
+  appearance options a phone uses (the text size, verse by verse or paragraphs, the words of Jesus, headings, the theme and the paper grain; the text width and window look
   are a computer's), then Sync ("On" or "Set up") and About Sinai with the mark, as 50px rows on
   hairlines.
 - **Translation menu:** the abbreviation in faint 12px medium with a small chevron; hover or open
