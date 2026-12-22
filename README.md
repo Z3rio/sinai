@@ -94,7 +94,7 @@ then go to System Settings, Privacy & Security, and choose **Open Anyway**.
 
 Sinai works offline: the Bibles, commentaries, map and typefaces are all in the app. It has no
 account and no analytics. The only requests it makes are, on a computer, a look at GitHub for a
-new version once a day (About Sinai turns it off; it sends nothing about you), and, if you set
+new version once a day (Settings, About Sinai turns it off; it sends nothing about you), and, if you set
 it up, sync with your own server, which only ever receives what it cannot read.
 
 ## Build it yourself

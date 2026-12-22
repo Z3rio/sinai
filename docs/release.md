@@ -6,7 +6,7 @@ How a new version of Sinai gets from `main` to people's computers and phones. On
 
 | Where   | What the reader gets                    | How it updates                                          |
 | ------- | --------------------------------------- | ------------------------------------------------------- |
-| Windows | `Sinai_<version>_x64-setup.exe` or .msi | By itself: About Sinai, or the window bar's Update      |
+| Windows | `Sinai_<version>_x64-setup.exe` or .msi | By itself: the window bar's Update, or Settings, About  |
 | Mac     | `Sinai_<version>_universal.dmg`         | By itself, the same way                                 |
 | Linux   | `.AppImage` or `.deb`                   | The AppImage by itself; the .deb by installing the next |
 | Android | `Sinai_<version>_android.apk`           | By installing the next APK over it (Google Play later)  |
@@ -30,7 +30,7 @@ How a new version of Sinai gets from `main` to people's computers and phones. On
    TestFlight by itself, and the draft does not wait for it.
 4. Look the draft over on GitHub (Releases), write a few lines on what changed, and press
    **Publish**. Only then do installed copies see it: a computer looks once a day, or at once
-   with About Sinai, Check now.
+   with Settings, About Sinai, Check now.
 5. See that installed copies really get it: `gh workflow run update.yml -f from=v0.2.0`, with the
    release before this one. It installs that one on a clean Windows and a clean Linux, presses its
    Update button, and keeps pictures from before and after. A Mac is not covered: try that by hand.
