@@ -80,7 +80,8 @@ jobs:
         run: |
           mkdir pictures
           sudo apt-get update
-          sudo apt-get install -y xvfb openbox dbus-x11 imagemagick libfuse2t64 tesseract-ocr xdotool
+          # An AppImage takes the graphics driver from the system, and a machine with no screen has none.
+          sudo apt-get install -y xvfb openbox dbus-x11 imagemagick libfuse2t64 tesseract-ocr xdotool libegl1 libgles2 libgl1-mesa-dri
           gh release download "$FROM" --pattern '*.AppImage' --output Sinai.AppImage
           gh release download --pattern '*.AppImage' --output newest.AppImage
           chmod +x Sinai.AppImage
@@ -99,7 +100,7 @@ jobs:
             at=$(tesseract bar.png - --psm 11 tsv 2> /dev/null | awk -F '\t' '$12 == "Update" { print int(($7 + $9 / 2) / 3), int(($8 + $10 / 2) / 3); exit }')
             if [ -n "$at" ]; then break; fi
           done
-          if [ -z "$at" ]; then echo "::error::Sinai did not offer the update"; exit 1; fi
+          if [ -z "$at" ]; then cat pictures/sinai.log; echo "::error::Sinai did not offer the update"; exit 1; fi
           echo "Update is at $at"
           # shellcheck disable=SC2086
           xdotool mousemove $at click 1
