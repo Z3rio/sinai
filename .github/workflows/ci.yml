@@ -70,8 +70,10 @@ jobs:
           path: apps/desktop/dist-web
           retention-days: 7
 
-  # The build the browser check opened goes online at read.sinaibible.com (Vercel project
-  # sinai-read), from main only, once the repository has a VERCEL_TOKEN secret.
+  # The build the browser check opened goes online (Vercel project sinai-read), from main only,
+  # once the repository has a VERCEL_TOKEN secret. Readers find it at www.sinaibible.com/read:
+  # the site (apps/site/vercel.json) passes that folder on to this project, which is why the
+  # build sits in a folder of the same name here.
   deploy-web:
     name: Put Sinai on the web
     needs: [lint, web]
@@ -91,26 +93,37 @@ jobs:
         if: env.VERCEL_TOKEN != ''
         with:
           name: sinai-web
-          path: .vercel/output/static
+          path: .vercel/output/static/read
       - name: Put it online
         if: env.VERCEL_TOKEN != ''
         run: |
           # Every file under assets, engine and modules is named by what it holds, so a
-          # browser may keep it for good; the service worker must be asked for each time.
+          # browser may keep it for good; the service worker must be asked for each time. A
+          # book's and a chapter's address has no ending: /read/kjv/john/3 is the page
+          # kjv/john/3.html. The address Sinai on the web had first goes on to the new one.
           cat > .vercel/output/config.json <<'END'
           {
             "version": 3,
             "routes": [
               {
-                "src": "/(assets|engine|modules)/.*",
+                "src": "/(.*)",
+                "has": [{ "type": "host", "value": "read.sinaibible.com" }],
+                "status": 308,
+                "headers": { "Location": "https://www.sinaibible.com/read/$1" }
+              },
+              {
+                "src": "/read/(assets|engine|modules)/.*",
                 "headers": { "cache-control": "public, max-age=31536000, immutable" },
                 "continue": true
               },
               {
-                "src": "/service-worker\\.js",
+                "src": "/read/service-worker\\.js",
                 "headers": { "cache-control": "no-cache" },
                 "continue": true
               },
+              { "src": "/read/?", "dest": "/read/index.html" },
+              { "src": "/read/([a-z0-9]+)/([a-z0-9-]+)/([0-9]+)", "dest": "/read/$1/$2/$3.html" },
+              { "src": "/read/([a-z0-9]+)/([a-z0-9-]+)", "dest": "/read/$1/$2.html" },
               { "handle": "filesystem" }
             ]
           }
