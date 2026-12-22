@@ -14,18 +14,32 @@ Each field below says where it goes. The limits are Apple's; every text here kee
 | Subtitle (30)      | `Read and study, offline`                                   |
 | Primary category   | Reference                                                   |
 | Secondary category | Books                                                       |
-| Content rights     | No third-party content that needs rights (see below)        |
-| Age rating         | Answer **None** or **No** to every question: it comes to 4+ |
-| Price              | Free, in every country                                      |
+| Content rights     | Yes, it has third-party content, with the rights (below)    |
+| Age rating         | The owner's to answer (see below)                           |
+| Price              | Free                                                        |
+| Countries          | All but France, China mainland and the United Kingdom       |
 
 "Sinai" alone is taken on the App Store, by an unrelated app. On the phone the app is still
 called Sinai, under its icon.
 
-The texts in the app are in the public domain (the King James Version, the Berean Standard
-Bible, Svenska 1917, Matthew Henry, Jamieson-Fausset-Brown, Easton, Hitchcock) or written for
-Sinai, so the answer to "does it contain, show or access third-party content" is no rights
-needed. The credits are in the
-[README](../README.md#credits).
+**Content rights.** The texts are in the public domain (the King James Version, the Berean
+Standard Bible, Svenska 1917, Matthew Henry, Jamieson-Fausset-Brown, Easton, Hitchcock), written
+for Sinai, or under licences that allow this use and ask for credit (CC BY 4.0 for the
+cross-references, people and places; MIT for who speaks). That is still content by others, so the
+answer is Yes, with the rights. The credits are in the [README](../README.md#credits) and in
+About Sinai.
+
+**Countries.** France wants an encryption declaration of its own ([apple.md](apple.md), step 7).
+China mainland wants a security assessment and a filing for the app. In the United Kingdom the
+Crown holds the right to print the King James Version, which Cambridge University Press
+administers: ask them before offering it there.
+
+**Age rating.** Other Bible apps answer differently (December 2026): YouVersion 13+, with
+infrequent violence and mature themes; Bible Gateway 9+; Blue Letter Bible 4+, with none. For the
+rest Sinai has nothing to declare: no web access, no advertising, no chat, nothing shared
+between readers.
+
+**On a Mac** the iPhone app is not offered: Sinai has an app of its own there.
 
 ## The addresses
 
