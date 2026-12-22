@@ -8,7 +8,7 @@ use std::time::Instant;
 
 use anyhow::{Context, Result};
 use bible_core::content::{Node, plain_text};
-use bible_core::module::{Commentary, Guides, Kind, Module, ModuleInfo, kind_of};
+use bible_core::module::{Commentary, Guides, Kind, Module, ModuleInfo, ModuleWriter, kind_of};
 use bible_core::search::SearchIndex;
 use bible_core::study::names::TextNames;
 use bible_core::study::{Reference, Study, StudyInfo};
@@ -53,6 +53,11 @@ enum Command {
         /// Book names to use with --sword or --esword, one `CODE<tab>Name` a line.
         #[arg(long, conflicts_with_all = ["usfm", "sword_commentary"])]
         book_names: Option<PathBuf>,
+        /// A Bible module whose section headings stand over the chapters that have none, at the
+        /// same verses (the King James Version takes the Berean Standard Bible's). With its own
+        /// headings in it, the module can be read alone.
+        #[arg(long, conflicts_with = "sword_commentary")]
+        headings_from: Option<PathBuf>,
         /// Where to write the module.
         #[arg(long)]
         out: PathBuf,
@@ -303,6 +308,36 @@ fn import(
     built.with_context(|| format!("could not build a module from {}", path.display()))
 }
 
+/// Writes the module at `path` again with the section headings of the one at `lender` over the
+/// chapters that have none.
+fn take_headings(path: &std::path::Path, lender: &std::path::Path) -> Result<()> {
+    let bare = path.with_extension("bare");
+    std::fs::rename(path, &bare)?;
+    let from = open(lender)?;
+    let own = open(&bare)?;
+    let lent: Vec<_> = from.books()?;
+    let mut writer = ModuleWriter::create(path, own.info())?;
+    for book in own.books()? {
+        writer.add_book(&book.code, &book.name)?;
+        for number in book.chapters {
+            let mut chapter = own.chapter(&book.code, number)?;
+            if lent
+                .iter()
+                .any(|lent| lent.code == book.code && lent.chapters.contains(&number))
+            {
+                chapter.borrow_headings(&from.chapter(&book.code, number)?);
+            }
+            for verse in chapter.verses {
+                writer.add_verse(&book.code, number, verse.number, &verse.nodes)?;
+            }
+        }
+    }
+    writer.finish()?;
+    drop(own);
+    std::fs::remove_file(&bare)?;
+    Ok(())
+}
+
 /// The module's description: the flags given, and for an e-Sword Bible what the file says
 /// where a flag is not given.
 #[allow(clippy::too_many_arguments, reason = "one argument per flag")]
@@ -347,6 +382,7 @@ fn main() -> Result<()> {
             esword,
             sword_commentary,
             book_names,
+            headings_from,
             out,
             id,
             name,
@@ -369,6 +405,9 @@ fn main() -> Result<()> {
                 return build_commentary(root, &out, &info);
             }
             let summary = import(&from, book_names.as_deref(), &out, &info, !no_strong)?;
+            if let Some(lender) = headings_from {
+                take_headings(&out, &lender)?;
+            }
             println!(
                 "Wrote {}: {} books, {} verses.",
                 out.display(),

@@ -242,6 +242,13 @@ fn the_kjv_takes_the_bsbs_headings_and_svenska_1917_does_not() {
     assert_eq!(sections(&psalm)[0].1, "א ALEPH.");
     let swedish = library.chapter("MAT", 4, Some("swe1917")).unwrap();
     assert!(sections(&swedish).is_empty());
+
+    // The web opens with one translation and takes the others in after: the KJV has them alone.
+    let alone = Library::open_files(&[(folder.join("kjv.sqlite"), false)], &folder);
+    assert_eq!(alone.chapter("MAT", 4, None).unwrap(), kjv);
+    assert!(alone.chapter("MAT", 4, Some("bsb")).is_err());
+    alone.add(&folder.join("bsb.sqlite"), false).unwrap();
+    assert_eq!(alone.chapter("MAT", 4, Some("bsb")).unwrap(), bsb);
 }
 
 #[test]

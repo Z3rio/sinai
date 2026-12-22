@@ -1,7 +1,9 @@
 name: CI
 
 on:
+  # Not on a tag: its commit was checked when it was pushed, and GitHub has few Macs to share.
   push:
+    branches: ["**"]
   pull_request:
 
 concurrency:

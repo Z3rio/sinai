@@ -135,6 +135,24 @@ impl Engine {
         }
     }
 
+    /// Opens more translations, by name: the engine starts with the one being read, and the
+    /// others come in after it.
+    ///
+    /// # Errors
+    ///
+    /// When one does not open.
+    #[wasm_bindgen(js_name = openBibles)]
+    #[allow(
+        clippy::needless_pass_by_value,
+        reason = "wasm-bindgen hands a list from JavaScript over by value"
+    )]
+    pub fn open_bibles(&self, modules: Vec<String>) -> Result<(), String> {
+        for name in &modules {
+            self.service.library.add(&module_path(name), false)?;
+        }
+        Ok(())
+    }
+
     /// Opens the study modules among those named: they come after the translations, so
     /// reading can start before they are fetched.
     #[wasm_bindgen(js_name = openStudy)]

@@ -39,7 +39,7 @@ pub fn add_bible(
         .map(|open| open.info.clone())
         .collect();
     let module = import(&path, &folder, &known)?;
-    library.add(&module).inspect_err(|_| {
+    library.add(&module, true).inspect_err(|_| {
         std::fs::remove_file(&module).ok();
     })
 }
@@ -367,7 +367,7 @@ mod tests {
         let bundled = Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/modules");
         let library = Library::open(&bundled, Some(&modules));
         let written = import(&source, &modules, &[]).unwrap();
-        let info = library.add(&written).unwrap();
+        let info = library.add(&written, true).unwrap();
         assert_eq!(info.id, "tb");
         assert!(
             library

@@ -1,6 +1,7 @@
 // Prepares Sinai on the web: builds the engine (crates/web) for WebAssembly, and puts it in
 // web-files/ with the bundled modules gzipped, under names that carry a hash of what they hold,
-// and files.json, which names them, the translations apart. The web build (`vite --mode web`)
+// and files.json, which names them, the translations apart and each with what it is, so all can be
+// offered before they are fetched. The web build (`vite --mode web`)
 // serves that folder as it is. A file's name changes whenever it does, so a browser may keep
 // any of them for good; only files.json is asked for again. Needs clang, which compiles SQLite for the
 // browser, and wasm-bindgen's command (`cargo install wasm-bindgen-cli`, at the version in
@@ -56,18 +57,21 @@ const built = readdirSync(`${out}engine/new`).sort();
 const engine = `engine/${hash(...built.map((file) => readFileSync(`${out}engine/new/${file}`)))}/`;
 renameSync(`${out}engine/new`, `${out}${engine}`);
 
-// The translations are fetched first, so reading can start before the study modules are in.
+// The translation asked for is fetched first, then the others, then the study modules.
 const files = { engine, bibles: [], study: [] };
 for (const name of readdirSync(modules)
   .filter((name) => name.endsWith(".sqlite"))
   .sort()) {
   const database = new DatabaseSync(`${modules}${name}`, { readOnly: true });
-  const kind = database.prepare("SELECT value FROM meta WHERE key = 'kind'").get()?.value;
+  const rows = database.prepare("SELECT key, value FROM meta").all();
   database.close();
+  const { kind, ...info } = Object.fromEntries(rows.map(({ key, value }) => [key, value]));
   const packed = gzipSync(readFileSync(`${modules}${name}`), { level: 9 });
   const file = `modules/${name.replace(/\.sqlite$/, "")}.${hash(packed)}.sqlite.gz`;
   writeFileSync(`${out}${file}`, packed);
-  (kind === "bible" ? files.bibles : files.study).push({ name, file, size: packed.length });
+  const fetched = { name, file, size: packed.length };
+  if (kind === "bible") files.bibles.push({ ...fetched, info: { ...info, added: false } });
+  else files.study.push(fetched);
 }
 writeFileSync(`${out}files.json`, JSON.stringify(files));
 const icons = `${root}apps/desktop/src-tauri/icons/`;

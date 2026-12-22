@@ -335,19 +335,16 @@ export const useReader = create<ReaderState>()((set, get) => {
       let info: ModuleInfo;
       try {
         const modules = await listModules();
-        info = await moduleInfo();
         // On the web the address names a translation (address.ts), which comes first.
         const wanted =
           asked?.translation ??
           (isText(leading) ? leading.translation : null) ??
           recall<string>("translation");
-        if (
-          wanted !== null &&
-          wanted !== info.id &&
-          modules.some((module) => module.id === wanted)
-        ) {
-          info = await chooseModule(wanted);
-        }
+        // Said first, before anything else is asked: the web fetches that one and opens with it.
+        info =
+          wanted !== null && modules.some((module) => module.id === wanted)
+            ? await chooseModule(wanted)
+            : await moduleInfo();
         books = await listBooks();
         bookLists.set(info.id, books);
         set({ library: { status: "ready", info, books, modules } });

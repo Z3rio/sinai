@@ -1,7 +1,9 @@
 // Sinai on the web: runs the engine (crates/web, built by scripts/web.mjs into web-files) in a
-// worker, away from the page. It fetches the modules, the translations first so reading can
-// start, and answers the interface's commands (core.ts). The reader's notebook is kept in the
-// browser's own storage and saved after every command that writes it.
+// worker, away from the page. It fetches the modules, the translation the page asks for first so
+// reading can start, and answers the interface's commands (core.ts). The reader's notebook is kept
+// in the browser's own storage and saved after every command that writes it.
+
+import type { ModuleInfo } from "../types";
 
 /** A command, as core.ts sends it. */
 export interface Question {
@@ -20,7 +22,7 @@ export type Answer =
   | { ready: true }
   | Fetching;
 
-/** How much of the translations has come in, while it does: the reader waits for them. */
+/** How much of the first translation has come in, while it does: the reader waits for it. */
 export interface Fetching {
   fetched: number;
   total: number;
@@ -35,6 +37,7 @@ interface Built {
 }
 
 interface Engine {
+  openBibles(modules: string[]): void;
   openStudy(modules: string[]): void;
   call(command: string, args: string, now: bigint): string;
   notebook(): Uint8Array;
@@ -48,10 +51,15 @@ interface ModuleFile {
   size: number;
 }
 
+/** A translation's file, with what the interface lists it by. */
+interface BibleFile extends ModuleFile {
+  info: ModuleInfo;
+}
+
 /** What the build put beside the page (scripts/web.mjs): the engine's folder, and the modules. */
 interface Files {
   engine: string;
-  bibles: ModuleFile[];
+  bibles: BibleFile[];
   study: ModuleFile[];
 }
 
@@ -99,9 +107,18 @@ function sinaiRequest(url: string, headers: string, body?: string): string {
 }
 Object.assign(self, { sinaiRequest });
 
+// Asked for each time: it is what names a new engine or module.
+const files: Promise<Files> = fetch(new URL("files.json", base), { cache: "no-cache" }).then(
+  (response) => response.json(),
+);
+const program: Promise<Built> = files.then(async ({ engine }) => {
+  const built: Built = await import(/* @vite-ignore */ new URL(`${engine}bible_web.js`, base).href);
+  await built.default();
+  return built;
+});
+
 /** Fetches a module, gzipped, and hands it to the engine unpacked; `came` hears of each part. */
 async function importModule(
-  built: Built,
   { name, file, size }: ModuleFile,
   came: (bytes: number) => void = () => {},
 ): Promise<void> {
@@ -127,7 +144,13 @@ async function importModule(
         new Blob([whole]).stream().pipeThrough(new DecompressionStream("gzip")),
       ).arrayBuffer()
     : whole;
-  built.importModule(name, new Uint8Array(unpacked));
+  (await program).importModule(name, new Uint8Array(unpacked));
+}
+
+/** Fetches modules at the same time, and gives their names once all are in. */
+async function importModules(modules: ModuleFile[]): Promise<string[]> {
+  await Promise.all(modules.map((module) => importModule(module)));
+  return modules.map((module) => module.name);
 }
 
 /** The browser's storage for the notebook: one record in IndexedDB. */
@@ -161,46 +184,64 @@ function saveNotebook(files: IDBDatabase, bytes: Uint8Array): Promise<void> {
   });
 }
 
+/** The translation a new reader starts in, as it is on a computer (`Library::open_files`). */
+const FIRST = "kjv";
+/** Says which translation the page reads first; only the first call counts. */
+let choose: (id: string) => void = () => {};
+const chosen = new Promise<string>((resolve) => {
+  choose = resolve;
+});
+
+/**
+ * Opens the engine with the translation being read, so the reader waits for that one alone. The
+ * others come in behind it, and the study modules last.
+ */
 async function start() {
-  // Asked for each time: it is what names a new engine or module.
-  const files: Files = await (
-    await fetch(new URL("files.json", base), { cache: "no-cache" })
-  ).json();
-  const built: Built = await import(
-    /* @vite-ignore */ new URL(`${files.engine}bible_web.js`, base).href
-  );
-  await built.default();
+  const { bibles, study } = await files;
+  const id = await chosen;
+  const first = bibles.find(({ info }) => info.id === id) ?? bibles[0];
+  if (first === undefined) throw "No Bible module was found.";
   const kept = await storage();
-  const total = files.bibles.reduce((sum, module) => sum + module.size, 0);
   let fetched = 0;
-  const came = (bytes: number) => {
-    fetched += bytes;
-    self.postMessage({ fetched, total } satisfies Answer);
-  };
   const [notebook] = await Promise.all([
     savedNotebook(kept),
-    ...files.bibles.map((module) => importModule(built, module, came)),
+    importModule(first, (bytes) => {
+      fetched += bytes;
+      self.postMessage({ fetched, total: first.size } satisfies Answer);
+    }),
   ]);
-  const names = (modules: ModuleFile[]) => modules.map((module) => module.name);
-  const engine = new built.Engine(names(files.bibles), notebook ?? new Uint8Array());
-  const study = Promise.all(files.study.map((module) => importModule(built, module))).then(() =>
-    engine.openStudy(names(files.study)),
+  const built = await program;
+  const engine = new built.Engine([first.name], notebook);
+  const others = importModules(bibles.filter((bible) => bible !== first)).then((names) =>
+    engine.openBibles(names),
   );
-  return { built, engine, files: kept, study };
+  const studied = others
+    .catch(() => {})
+    .then(() => importModules(study))
+    .then((names) => engine.openStudy(names));
+  return { built, engine, files: kept, first: first.info.id, others, study: studied };
 }
 
 const started = start();
 started
-  .then(({ study }) => study)
+  .then(({ others, study }) => Promise.all([others, study]))
   .then(() => self.postMessage({ ready: true } satisfies Answer))
   .catch(() => {});
 
 async function answer({ command, args }: Question): Promise<{ value: unknown; wrote: boolean }> {
-  const { built, engine, files, study } = await started;
+  if (command === "list_modules") {
+    return { value: (await files).bibles.map(({ info }) => info), wrote: false };
+  }
+  /** The translation the command is for, when it names one. */
+  const named = command === "use_module" ? args.id : args.module;
+  if (command === "module_info") choose(FIRST);
+  else if (typeof named === "string") choose(named);
+  const { built, engine, files: kept, first, others, study } = await started;
   if (STUDY.has(command)) await study;
+  if (typeof named === "string" && named !== first) await others;
   const value: unknown = JSON.parse(engine.call(command, JSON.stringify(args), BigInt(Date.now())));
   const wrote = built.writes(command);
-  if (wrote) await saveNotebook(files, engine.notebook());
+  if (wrote) await saveNotebook(kept, engine.notebook());
   return { value, wrote };
 }
 

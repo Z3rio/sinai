@@ -255,9 +255,10 @@ impl Library {
         Ok(())
     }
 
-    /// Opens a module the reader has just added and puts it at the end of the list.
-    pub fn add(&self, path: &Path) -> Result<ModuleInfo, String> {
-        let open = Open::read(path, true)
+    /// Opens one more module and puts it at the end of the list: one the reader has just added
+    /// (`added`), or a bundled one that comes in after the first (the web fetches them).
+    pub fn add(&self, path: &Path, added: bool) -> Result<ModuleInfo, String> {
+        let open = Open::read(path, added)
             .map_err(|error| format!("The new Bible could not be opened: {error}."))?;
         let info = open.info.clone();
         let mut modules = self
