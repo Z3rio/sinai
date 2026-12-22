@@ -463,19 +463,24 @@ describe("App", () => {
     );
   });
 
-  it("keeps the ready-made page's colour until the app shows the place", async () => {
+  it("keeps the ready-made page's colour and place until the app shows the text", async () => {
     serveModule();
     const { style } = document.documentElement;
     style.setProperty("--accent-h", "305");
     const ahead = document.createElement("div");
     ahead.id = "ahead";
     document.body.append(ahead);
+    ahead.scrollTop = 300;
     render(<App />);
     expect(ahead).toBeInTheDocument();
     expect(style.getPropertyValue("--accent-h")).toBe("305");
     // John's colour, once the page is gone.
     await waitFor(() => expect(ahead).not.toBeInTheDocument());
     await waitFor(() => expect(style.getPropertyValue("--accent-h")).toBe("258"));
+    // The text was there by then, as far down as the reader had scrolled.
+    const text = document.querySelector(".chapter-enter-late");
+    expect(text).toHaveTextContent("In the beginning");
+    expect(text?.closest(".scroller")?.scrollTop).toBe(300);
   });
 
   it("moves to the next chapter and offers the previous book's last chapter", async () => {

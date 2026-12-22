@@ -153,8 +153,27 @@ async function check() {
         document.body.innerText.includes(${JSON.stringify(CHAPTER_WORDS)}) &&
         location.pathname === ${JSON.stringify(FOLDER + CHAPTER)}`,
     );
+  // In the moment it does, the text is there with its guide above it, so nothing moves.
+  await send("Page.enable");
+  await send("Page.addScriptToEvaluateOnNewDocument", {
+    source: `(() => {
+      let ahead = false;
+      const look = () => {
+        if (document.getElementById("ahead") !== null) ahead = true;
+        else if (ahead) {
+          window.whole = [".chapter-about", ".verse"].every((part) => document.querySelector(part));
+          return;
+        }
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    })()`,
+  });
   await send("Page.navigate", { url: address });
   const opened = await until(showsChapter, `The app did not open on ${CHAPTER}.`);
+  if (!(await evaluate("window.whole"))) {
+    throw new Error("The app took the page's place before its chapter and guide were there.");
+  }
   console.log(`The app opens on ${CHAPTER} after ${opened} ms.`);
   // The browser's Back goes to the chapter before, not out of Sinai.
   await evaluate(`document.querySelector('[aria-label^="Next chapter"]').click()`);

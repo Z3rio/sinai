@@ -60,7 +60,8 @@ interface BibleFile extends ModuleFile {
 interface Files {
   engine: string;
   bibles: BibleFile[];
-  study: ModuleFile[];
+  /** A module of chapter guides says in which language. */
+  study: (ModuleFile & { guides?: string })[];
 }
 
 /** Commands that need a study module, which come after the translations. */
@@ -193,33 +194,47 @@ const chosen = new Promise<string>((resolve) => {
 });
 
 /**
- * Opens the engine with the translation being read, so the reader waits for that one alone. The
- * others come in behind it, and the study modules last.
+ * Opens the engine with the translation being read and the guides in its language, so the reader
+ * waits for those alone and no guide comes in late above the text. The other translations come
+ * in behind them, and the study modules last.
  */
 async function start() {
   const { bibles, study } = await files;
   const id = await chosen;
   const first = bibles.find(({ info }) => info.id === id) ?? bibles[0];
   if (first === undefined) throw "No Bible module was found.";
+  const guide = study.find(({ guides }) => guides === first.info.language);
   const kept = await storage();
   let fetched = 0;
+  const total = first.size + (guide?.size ?? 0);
+  const came = (bytes: number) => {
+    fetched += bytes;
+    self.postMessage({ fetched, total } satisfies Answer);
+  };
   const [notebook] = await Promise.all([
     savedNotebook(kept),
-    importModule(first, (bytes) => {
-      fetched += bytes;
-      self.postMessage({ fetched, total: first.size } satisfies Answer);
-    }),
+    importModule(first, came),
+    guide && importModule(guide, came),
   ]);
   const built = await program;
   const engine = new built.Engine([first.name], notebook);
+  if (guide !== undefined) engine.openStudy([guide.name]);
   const others = importModules(bibles.filter((bible) => bible !== first)).then((names) =>
     engine.openBibles(names),
   );
   const studied = others
     .catch(() => {})
-    .then(() => importModules(study))
-    .then((names) => engine.openStudy(names));
-  return { built, engine, files: kept, first: first.info.id, others, study: studied };
+    .then(() => importModules(study.filter((module) => module !== guide)))
+    .then(() => engine.openStudy(study.map(({ name }) => name)));
+  return {
+    built,
+    engine,
+    files: kept,
+    first: first.info.id,
+    guides: guide?.guides,
+    others,
+    study: studied,
+  };
 }
 
 const started = start();
@@ -236,8 +251,9 @@ async function answer({ command, args }: Question): Promise<{ value: unknown; wr
   const named = command === "use_module" ? args.id : args.module;
   if (command === "module_info") choose(FIRST);
   else if (typeof named === "string") choose(named);
-  const { built, engine, files: kept, first, others, study } = await started;
-  if (STUDY.has(command)) await study;
+  const { built, engine, files: kept, first, guides, others, study } = await started;
+  const guided = command === "chapter_guide" && args.language === guides;
+  if (STUDY.has(command) && !guided) await study;
   if (typeof named === "string" && named !== first) await others;
   const value: unknown = JSON.parse(engine.call(command, JSON.stringify(args), BigInt(Date.now())));
   const wrote = built.writes(command);

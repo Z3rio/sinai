@@ -57,7 +57,8 @@ const built = readdirSync(`${out}engine/new`).sort();
 const engine = `engine/${hash(...built.map((file) => readFileSync(`${out}engine/new/${file}`)))}/`;
 renameSync(`${out}engine/new`, `${out}${engine}`);
 
-// The translation asked for is fetched first, then the others, then the study modules.
+// The translation asked for is fetched first, with the chapter guides in its language, then the
+// others, then the study modules.
 const files = { engine, bibles: [], study: [] };
 for (const name of readdirSync(modules)
   .filter((name) => name.endsWith(".sqlite"))
@@ -71,7 +72,7 @@ for (const name of readdirSync(modules)
   writeFileSync(`${out}${file}`, packed);
   const fetched = { name, file, size: packed.length };
   if (kind === "bible") files.bibles.push({ ...fetched, info: { ...info, added: false } });
-  else files.study.push(fetched);
+  else files.study.push(kind === "guide" ? { ...fetched, guides: info.language } : fetched);
 }
 writeFileSync(`${out}files.json`, JSON.stringify(files));
 const icons = `${root}apps/desktop/src-tauri/icons/`;

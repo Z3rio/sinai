@@ -26,6 +26,20 @@ import { commandFor } from "./workspace/registry";
 
 registerBuiltins();
 
+/**
+ * On the web, waits until a chapter is drawn under the ready-made page: its text comes a moment
+ * after the app is ready, with the guide above it.
+ */
+async function drawn(): Promise<void> {
+  while (
+    document.getElementById("ahead") !== null &&
+    useReader.getState().page.kind === "text" &&
+    document.querySelector(".chapter-enter-late, .page [role=alert]") === null
+  ) {
+    await new Promise(requestAnimationFrame);
+  }
+}
+
 /** How many of the browser's steps back or forward are being followed: the address leads then. */
 let returning = 0;
 
@@ -89,12 +103,13 @@ export function App() {
   // The ready-made page of the web lies over the app until the app shows the same place.
   const [ahead, setAhead] = useState(() => document.getElementById("ahead") !== null);
   useEffect(() => {
-    void start().then(() => {
+    void start().then(async () => {
       // On the web the page came ready-made and lies over the app (address.ts). Now the app
       // shows the same place it goes, and the verse the reader had reached comes into view.
       // Without the Bible text it stays: it can still be read.
+      if (useReader.getState().library.status !== "ready") return;
+      await drawn();
       const state = useReader.getState();
-      if (state.library.status !== "ready") return;
       const verse = leaveAhead();
       setAhead(false);
       if (verse !== null && state.page.kind === "text") {

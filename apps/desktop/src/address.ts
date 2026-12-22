@@ -117,7 +117,8 @@ export function showAddress(showing: Showing, replace: boolean): void {
 /**
  * The page as the server sent it lies over the app until the app shows the same place, so a
  * reader who came for a chapter reads it at once. Takes it away, and says which verse the
- * reader had reached in it, if they had read on into the verses.
+ * reader had reached in it, if they had read on into the verses; above them the app is scrolled
+ * as far as the page was. The app's text stands still: it does not enter as a new chapter does.
  */
 export function leaveAhead(): number | null {
   const ahead = document.getElementById("ahead");
@@ -128,7 +129,17 @@ export function leaveAhead(): number | null {
       : [...ahead.querySelectorAll<HTMLElement>(".verse[id]")].find(
           (verse) => verse.getBoundingClientRect().bottom > 0,
         );
-  const seen = reached !== undefined && reached.getBoundingClientRect().top < innerHeight;
+  const seen = reached !== undefined && reached.getBoundingClientRect().top < innerHeight / 3;
+  const { scrollTop } = ahead;
   ahead.remove();
-  return seen ? Number(reached.id.slice(1)) : null;
+  // Tests have no animations to ask for.
+  for (const animation of document.getAnimations?.() ?? []) {
+    if (animation instanceof CSSAnimation && /^(chapter|text)-in$/.test(animation.animationName)) {
+      animation.finish();
+    }
+  }
+  if (seen) return Number(reached.id.slice(1));
+  const scroller = document.querySelector(".page, .book")?.closest(".scroller");
+  if (scroller) scroller.scrollTop = scrollTop;
+  return null;
 }
