@@ -356,7 +356,7 @@ On macOS the system's traffic lights stay, over our own heads (`tauri.macos.conf
 decorations back on with `titleBarStyle: "Overlay"` and `hiddenTitle: true`, and repeats the
 window, since Tauri replaces the list: keep the two in step). `main.tsx` sets
 `data-frame="overlay"`. The lights sit at the left of the sidebar head, placed by
-`trafficLightPosition` (x 18, y 26), which Tauri fixes when the window is made; so in both looks
+`trafficLightPosition` (x 18, y 33), which Tauri fixes when the window is made; so in both looks
 the sidebar head and the window's bar are 53px, a 9px band over the 44px line, and the lights
 sit on that line. The head gives them 84px: the Go to field starts after them and drops its ⌘K
 hint, and with the sidebar closed the window bar's toggle starts after them instead. The heads

@@ -55,7 +55,7 @@ pub fn open_window(
     let builder = builder
         .title_bar_style(tauri::TitleBarStyle::Overlay)
         .hidden_title(true)
-        .traffic_light_position(tauri::LogicalPosition::new(18.0, 26.0));
+        .traffic_light_position(tauri::LogicalPosition::new(18.0, 33.0));
     #[cfg(not(target_os = "macos"))]
     let builder = builder.decorations(false).shadow(true);
     builder
