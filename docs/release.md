@@ -24,8 +24,10 @@ How a new version of Sinai gets from `main` to people's computers and phones. On
    git push origin main v0.2.0
    ```
 
-3. Wait for **Installers** to finish (Actions tab). It puts every installer, the APK and
-   `latest.json` on a **draft** release, and sends the iPhone build to TestFlight.
+3. Wait for **Installers** to finish (Actions tab). It opens each computer's installer on a clean
+   machine (`try.yml`) and keeps pictures of the app as artifacts of the run (**Pictures-…**), puts
+   every installer, the APK and `latest.json` on a **draft** release, and sends the iPhone build to
+   TestFlight.
 4. Look the draft over on GitHub (Releases), write a few lines on what changed, and press
    **Publish**. Only then do installed copies see it: a computer looks once a day, or at once
    with About Sinai, Check now.
@@ -86,8 +88,10 @@ password in a password manager as well; never commit them.
 
 ### The Mac (Developer ID)
 
-Without these the Mac app is unsigned and opened the first time with right-click, Open. With
-them it is signed with a Developer ID and notarized by Apple, and opens like any other app.
+Without these the Mac app is signed with no name on it: the first time, the Mac refuses to open it
+until the reader chooses **Open Anyway** in System Settings, Privacy & Security. With them it is
+signed with a Developer ID and notarized by Apple, and opens like any other app; then take the
+note about it out of the README and the site's downloads.
 
 1. On [developer.apple.com](https://developer.apple.com/account/resources/certificates/list),
    Certificates, **+**, **Developer ID Application** (only the account holder can make one). It
@@ -195,4 +199,4 @@ and the same two sitemaps; there the proof is the `msvalidate.01` tag in `apps/s
 
 - Windows is not signed: SmartScreen says "unknown publisher" the first time.
 - An Android APK does not look for updates; a newer one is installed from the release page.
-- Linux builds are made but not tried by hand before a release.
+- Linux builds are opened on GitHub's Ubuntu before a release, but not tried by hand on a desktop.

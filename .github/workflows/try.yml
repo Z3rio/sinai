@@ -39,8 +39,9 @@ jobs:
           Start-Process $setup.FullName -ArgumentList /S -Wait
           $app = Get-ChildItem "$env:LOCALAPPDATA\Sinai" -Filter *.exe | Where-Object Name -ne uninstall.exe | Select-Object -First 1
           $running = Start-Process $app.FullName -PassThru
-          Start-Sleep 25
+          Start-Sleep 40
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          [System.Drawing.Icon]::ExtractAssociatedIcon($app.FullName).ToBitmap().Save("$PWD\pictures\windows-icon.png")
           $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
           $picture = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
           [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
@@ -100,18 +101,22 @@ jobs:
           failed=0
           try() {
             dbus-run-session -- "$2" > "pictures/$1.log" 2>&1 &
-            local app=$!
-            sleep 25
+            # Until its window is there, the screen is black.
+            for second in $(seq 60); do
+              sleep 1
+              if [ "$(import -window root -format '%[fx:mean > 0.2]' info:)" = 1 ]; then break; fi
+            done
+            sleep 5
             import -window root "pictures/$1.png"
             cat "pictures/$1.log"
-            if kill -0 "$app" 2>/dev/null; then
-              echo "$1: open"
-              kill "$app"
-              sleep 3
+            if [ "$second" -lt 60 ] && pgrep bible-desktop > /dev/null; then
+              echo "$1: open after $second s"
             else
-              echo "::error::$1 closed by itself"
+              echo "::error::$1 did not open"
               failed=1
             fi
+            pkill bible-desktop || true
+            sleep 3
           }
           try deb "$(dpkg -L sinai | grep '^/usr/bin/.')"
           try appimage "$appimage"

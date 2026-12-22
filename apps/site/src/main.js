@@ -87,12 +87,8 @@ fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
 })
   .then((response) => (response.ok ? response.json() : null))
   .then((release) => {
+    if (release === null) return;
     const status = document.querySelector("[data-release]");
-    if (release === null) {
-      status.textContent =
-        "The first release is almost out. Until it is, each download opens the releases page on GitHub.";
-      return;
-    }
     status.textContent = `Version ${release.tag_name.replace(/^v/, "")}. Free, on every device.`;
     for (const link of document.querySelectorAll("[data-asset]")) {
       const patterns = ASSETS[link.dataset.asset];

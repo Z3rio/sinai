@@ -7,8 +7,8 @@ name: Installers
 # the update. How to cut a release, and the secrets each part needs: docs/release.md.
 #
 # Every secret is optional. Without the update key the installers cannot update themselves;
-# without the Mac certificate the Mac app is opened the first time with right-click, Open; Windows
-# is not signed yet and shows SmartScreen's "unknown publisher" once.
+# without the Mac certificate the Mac app is opened the first time from System Settings, Privacy &
+# Security, Open Anyway; Windows is not signed yet and shows SmartScreen's "unknown publisher" once.
 
 on:
   workflow_dispatch:
@@ -124,7 +124,10 @@ jobs:
                 echo "::warning::No App Store Connect key: the Mac app is signed but not notarized"
               fi
             else
-              echo "::warning::No Developer ID certificate: the Mac app is not signed"
+              # Signed with no name on it. Without any signature a downloaded app is "damaged" to
+              # an Apple silicon Mac, with no way to open it.
+              export APPLE_SIGNING_IDENTITY="-"
+              echo "::warning::No Developer ID certificate: the Mac asks before it opens the app"
             fi
           fi
           pnpm tauri build ${{ matrix.args }} "${config[@]}"
@@ -145,10 +148,20 @@ jobs:
     uses: ./.github/workflows/ios.yml
     secrets: inherit
 
+  try:
+    name: Try
+    needs: build
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/try.yml
+    with:
+      run: ${{ github.run_id }}
+
   release:
     name: Draft release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build, android, iphone]
+    needs: [build, try, android, iphone]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -159,6 +172,7 @@ jobs:
       - uses: actions/download-artifact@v5
         with:
           path: installers
+          pattern: Sinai-*
           merge-multiple: true
       # Each build keeps the folders its files came from (nsis/, msi/, appimage/, deb/, dmg/,
       # macos/); a release takes files, side by side.

@@ -83,12 +83,12 @@ How each part works, with the keys, is in the [guide](docs/guide.md).
 | iPhone            | TestFlight for now, then the App Store                       | Through TestFlight and the App Store |
 | Any browser       | Open [sinaibible.com/read](https://www.sinaibible.com/read/) | Each time it is opened online        |
 
-All but the browser are on the **[releases page](https://github.com/Z3rio/sinai/releases/latest)**. If it
-is still empty, the first release is on its way: until then, [build it yourself](#build-it-yourself).
+All but the browser and the iPhone are on the
+**[releases page](https://github.com/Z3rio/sinai/releases/latest)**.
 
-The Windows installer is not signed yet, so the first time SmartScreen warns about an unknown
-publisher (**More info**, then **Run anyway**). The Linux builds are made on GitHub but not yet
-tried on a real Linux desktop.
+The installers are not signed yet, so the first time the system asks. On Windows, SmartScreen warns
+about an unknown publisher: **More info**, then **Run anyway**. On a Mac, try to open Sinai once,
+then go to System Settings, Privacy & Security, and choose **Open Anyway**.
 
 ## Your reading stays yours
 
