@@ -38,7 +38,8 @@ jobs:
               target/release/bundle/msi/*.msi
               target/release/bundle/msi/*.msi.sig
           - name: Mac
-            os: macos-latest
+            # An Intel one: it builds for both kinds of Mac, and GitHub is often out of the others.
+            os: macos-26-intel
             args: --target universal-apple-darwin
             bundles: |
               target/universal-apple-darwin/release/bundle/dmg/*.dmg
