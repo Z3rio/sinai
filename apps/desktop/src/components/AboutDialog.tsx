@@ -126,6 +126,18 @@ export function AboutDialog() {
             leaves this device unless you turn on sync. Free software under the GNU General Public
             License, version 3 or later.
           </p>
+          {/* The address itself, so it can be typed where the system cannot open it. */}
+          <p className="mt-2 text-[13px] text-muted leading-relaxed">
+            Help and questions:{" "}
+            <a
+              className="about-link"
+              href="https://www.sinaibible.com/support"
+              target="_blank"
+              rel="noreferrer"
+            >
+              www.sinaibible.com/support
+            </a>
+          </p>
           <Updates />
 
           <h3 className="about-heading">Translations</h3>

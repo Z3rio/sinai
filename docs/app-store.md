@@ -45,11 +45,11 @@ declare: no web access, no advertising, no chat, nothing shared between readers.
 
 ## The addresses
 
-| Field              | Value                                   |
-| ------------------ | --------------------------------------- |
-| Privacy policy URL | `https://www.sinaibible.com/privacy`    |
-| Support URL        | `https://github.com/Z3rio/sinai/issues` |
-| Marketing URL      | `https://www.sinaibible.com`            |
+| Field              | Value                                |
+| ------------------ | ------------------------------------ |
+| Privacy policy URL | `https://www.sinaibible.com/privacy` |
+| Support URL        | `https://www.sinaibible.com/support` |
+| Marketing URL      | `https://www.sinaibible.com`         |
 
 ## Promotional text (170)
 

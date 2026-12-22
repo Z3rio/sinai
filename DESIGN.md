@@ -874,7 +874,8 @@ It appears in three places, and nowhere else:
   Bible opens, the mark at 40px stands above the message.
 - **About Sinai:** a 440px raised card over the scrim, like the sync dialog, opened from the foot
   (Settings on a phone) or the palette ("About Sinai"). The mark at 46px in ink beside "Sinai" (17px semibold) and the
-  version in faint tabular figures, one paragraph on what the app is and its licence, then the
+  version in faint tabular figures, one paragraph on what the app is and its licence, the address
+  of the help page (a link like the ones in notes, opened in the browser), then the
   credits as quiet lines under 12px medium headings: each translation with its licence and
   source (from the modules), the commentaries, the people and places data, the map, the
   typefaces and the icons. The CC BY sources must stay credited here. Done is the one

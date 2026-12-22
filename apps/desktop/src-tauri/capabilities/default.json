@@ -1,7 +1,10 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Capability for the main window",
+  "description": "Capability for the main window, and opening Sinai's own site in the browser",
   "windows": ["main", "pane-*"],
-  "permissions": ["core:default"]
+  "permissions": [
+    "core:default",
+    { "identifier": "opener:allow-open-url", "allow": [{ "url": "https://www.sinaibible.com/*" }] }
+  ]
 }

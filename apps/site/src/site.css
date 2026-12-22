@@ -132,7 +132,7 @@ h3 {
   text-wrap: pretty;
 }
 
-/* ---------- A page of prose: the privacy page ---------- */
+/* ---------- A page of prose: privacy, help ---------- */
 
 .prose {
   max-width: 720px;
@@ -146,6 +146,10 @@ h3 {
 .prose h2 {
   margin-top: 52px;
   font-size: 28px;
+}
+
+.prose h3 {
+  margin-top: 28px;
 }
 
 .prose p,

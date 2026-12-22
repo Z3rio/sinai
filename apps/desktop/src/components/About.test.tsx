@@ -74,6 +74,10 @@ describe("About Sinai", () => {
     expect(about).toHaveTextContent("King James Version, public domain. eBible.org (eng-kjv).");
     expect(about).toHaveTextContent("www.STEPBible.org");
     expect(about).toHaveTextContent("OpenBible.info (CC BY 4.0)");
+    // The way to help. Only a link that asks for a new window is handed to the browser.
+    const help = screen.getByRole("link", { name: "www.sinaibible.com/support" });
+    expect(help).toHaveAttribute("href", "https://www.sinaibible.com/support");
+    expect(help).toHaveAttribute("target", "_blank");
   });
 
   it("closes on Escape and on Done", async () => {

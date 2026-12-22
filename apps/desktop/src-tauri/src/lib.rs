@@ -159,9 +159,10 @@ fn answer(invoke: Invoke) {
     });
 }
 
-/// On a computer, the file picker for adding a Bible, and updates; on Android, reading the
-/// bundled modules out of the app package.
+/// Everywhere, opening a link in the reader's own browser; on a computer, the file picker for
+/// adding a Bible, and updates; on Android, reading the bundled modules out of the app package.
 fn with_plugins(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
+    let builder = builder.plugin(tauri_plugin_opener::init());
     #[cfg(desktop)]
     let builder = builder
         .plugin(tauri_plugin_dialog::init())

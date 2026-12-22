@@ -29,6 +29,7 @@ Each chapter page opens with a guide written for Sinai: one paragraph on the poi
 
 - [What Sinai does, and downloads](https://www.sinaibible.com/): reading set like a book, the commentaries of Matthew Henry and of Jamieson, Fausset and Brown, cross-references, the Hebrew and Greek behind every word, people and places, a map of the Bible lands, highlights and notes, search across the whole Bible, reading aloud, reading plans, and sync between devices through a server the reader runs, where notes are encrypted before they leave the device.
 - [Privacy](https://www.sinaibible.com/privacy): what Sinai keeps, sends and never sees.
+- [Help and questions](https://www.sinaibible.com/support): getting in touch, notes, sync, reading aloud, installing and updating.
 - [Source code](https://github.com/Z3rio/sinai): the code, the credits for every text and data set, and how to build it.
 
 ## Using this

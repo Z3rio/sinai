@@ -4,5 +4,5 @@ import { defineConfig } from "vite";
 export default defineConfig({
   base: "./",
   server: { port: 1440 },
-  build: { rollupOptions: { input: ["index.html", "privacy.html"] } },
+  build: { rollupOptions: { input: ["index.html", "privacy.html", "support.html"] } },
 });

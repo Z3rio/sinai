@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Help and questions · Sinai</title>
+    <meta
+      name="description"
+      content="Help with Sinai, the Bible reader: how to get in touch, where your notes are, setting up sync, reading aloud, updates and the warnings when you install it."
+    />
+    <link rel="canonical" href="https://www.sinaibible.com/support" />
+    <meta property="og:site_name" content="Sinai" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Help and questions · Sinai" />
+    <meta property="og:url" content="https://www.sinaibible.com/support" />
+    <meta property="og:image" content="https://www.sinaibible.com/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#eeebe4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="icon.png" />
+    <script type="module" src="/src/page.js"></script>
+  </head>
+  <body>
+    <header class="bar wrap">
+      <a class="brand" href="./" aria-label="Sinai, the front page">
+        <svg class="mark" viewBox="0 0 100 53" width="34" height="18" aria-hidden="true">
+          <path fill="currentColor" d="M0 53 7 44.5 18.5 39 25 28.5 42 23 51.5 12 69 0 72 21 67.5 32 80.5 53Z" />
+          <path fill="var(--accent)" d="M69 0 82.5 22.5 91 30 100 53 88.5 53 73.5 32 75.5 22Z" />
+        </svg>
+        Sinai
+      </a>
+      <nav aria-label="Sinai">
+        <a href="./#features">What it does</a>
+        <a href="./#download">Download</a>
+        <a href="https://github.com/Z3rio/sinai">GitHub</a>
+      </nav>
+    </header>
+
+    <main class="prose wrap">
+      <p class="caps">Help and questions</p>
+      <h1>Something not right, or not clear?</h1>
+      <p class="lede">
+        The questions people have most are answered here. If yours is not among them, or Sinai does
+        something it should not, please write.
+      </p>
+
+      <h2>Getting in touch</h2>
+      <p>
+        Write <a href="https://github.com/Z3rio/sinai/issues/new">an issue on GitHub</a>. It takes a
+        free account there, and everyone can read what you write, so leave out anything private.
+        Questions and wishes are as welcome as faults.
+      </p>
+      <p>
+        For something that went wrong, say what you did, what happened, which device you have, and
+        which version of Sinai. The version is in About Sinai: at the foot of the book list on a
+        computer, in Settings on the home screen on a phone.
+      </p>
+
+      <h2>Your notes</h2>
+      <h3>Where are my notes kept?</h3>
+      <p>
+        On your device, in the app's own folder. Nobody else has a copy, so if you remove the app
+        from a phone, or clear the site's data in a browser, they are gone unless you sync.
+      </p>
+      <h3>How do I move them to another device?</h3>
+      <p>
+        With sync, below. Between two computers you can also close Sinai on both and copy its folder,
+        <code>dev.sinai.bible</code>. It is in <code>%APPDATA%</code> on Windows, in
+        <code>~/Library/Application Support</code> on a Mac and in <code>~/.local/share</code> on
+        Linux. The copy takes the place of what is on the other computer.
+      </p>
+
+      <h2>Sync</h2>
+      <h3>How do I set it up?</h3>
+      <p>
+        Sync goes through a small server of your own, which is free to run for one person.
+        <a href="https://github.com/Z3rio/sinai/blob/main/docs/sync.md#running-a-sync-server">How to
+        put one online</a> is described step by step. Then choose Sync in Sinai, enter the server's
+        address and make a sync key. On your other devices, enter the same address and key.
+      </p>
+      <h3>I have lost my sync key.</h3>
+      <p>
+        Any device that still syncs can show it, under Sync. If none does, the notes on the server
+        cannot be opened again, by us or anyone else: only the key opens them. Your devices still have
+        their own copies.
+      </p>
+      <h3>How do I delete what is on the server?</h3>
+      <p>
+        Turning off sync stops it on that device and leaves the sealed copy where it is. Whoever runs
+        the server deletes it by emptying or removing its database.
+      </p>
+
+      <h2>Reading</h2>
+      <h3>How do I change how the text looks?</h3>
+      <p>
+        On a computer, with the sliders button at the top right. On a phone, in Settings on the home
+        screen. There you choose verse by verse or paragraphs, how wide the text runs, light or dark,
+        and whether the words of Jesus are in red.
+      </p>
+      <h3>Reading aloud is missing, or says there is no voice.</h3>
+      <p>
+        Sinai reads with the voices your device has. Add one for the language in the device's speech
+        settings, then open Sinai again. Many Linux systems have no voices at all, and there the button
+        is not shown.
+      </p>
+      <h3>Can I add a Bible of my own?</h3>
+      <p>
+        On a computer, yes: choose Add a Bible in the translation menu. It takes e-Sword Bibles that
+        are not locked, and Bibles from CrossWire's SWORD library.
+        <a href="https://github.com/Z3rio/sinai/blob/main/docs/guide.md#adding-a-bible">Which files
+        work</a> is in the guide.
+      </p>
+
+      <h2>Installing and updating</h2>
+      <h3>My computer warns me about Sinai.</h3>
+      <p>
+        It does so the first time, about any app it does not know yet. On Windows, choose More info,
+        then Run anyway. On a Mac, open Sinai once, then choose Open Anyway in System Settings,
+        Privacy &amp; Security. Take Sinai only from <a href="./#download">this site</a> or its
+        <a href="https://github.com/Z3rio/sinai/releases">releases on GitHub</a>.
+      </p>
+      <h3>How do I get the newest version?</h3>
+      <p>
+        On Windows, a Mac and the Linux AppImage, Sinai says when there is one: press Update at the top
+        of the window. If the AppImage closes and does not come back, open it again; it has been
+        updated. An iPhone or iPad gets it from the App Store or TestFlight. For the .deb and the
+        Android app, install the new one over the old. Your notes stay in every case.
+      </p>
+
+      <h2>More</h2>
+      <p>
+        <a href="https://github.com/Z3rio/sinai/blob/main/docs/guide.md">The guide</a> goes through
+        every part of Sinai, with the keys. What the app keeps and sends is on the
+        <a href="privacy">privacy page</a>.
+      </p>
+    </main>
+
+    <footer class="foot wrap">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 100 53" width="30" height="16" aria-hidden="true">
+          <path fill="currentColor" d="M0 53 7 44.5 18.5 39 25 28.5 42 23 51.5 12 69 0 72 21 67.5 32 80.5 53Z" />
+          <path fill="var(--accent)" d="M69 0 82.5 22.5 91 30 100 53 88.5 53 73.5 32 75.5 22Z" />
+        </svg>
+        Sinai
+      </div>
+      <p class="foot-line">Named after Mount Sinai. Made in the open, under the GPL.</p>
+      <nav aria-label="More">
+        <a href="https://github.com/Z3rio/sinai">GitHub</a>
+        <a href="https://github.com/Z3rio/sinai/releases">Releases</a>
+        <a href="support">Help</a>
+        <a href="privacy">Privacy</a>
+        <a href="https://github.com/Z3rio/sinai/blob/main/LICENSE">Licence</a>
+      </nav>
+    </footer>
+  </body>
+</html>

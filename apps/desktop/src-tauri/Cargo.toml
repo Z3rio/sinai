@@ -37,6 +37,8 @@ serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 sha2 = "0.11.3"
 tauri = { version = "2", features = [] }
+# Opens the help page in the reader's own browser, from About Sinai.
+tauri-plugin-opener = "2"
 ureq = { version = "3.6.0", default-features = false, features = ["json", "rustls"] }
 
 # Adding a Bible from a file is offered on the desktop only: a file picker is awkward on a phone.

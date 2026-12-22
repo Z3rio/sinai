@@ -402,14 +402,16 @@ button.note-place:hover {
   color: var(--faint);
 }
 
-.note-link {
+.note-link,
+.about-link {
   color: var(--accent);
   text-decoration: underline;
   text-decoration-color: color-mix(in oklch, var(--accent) 40%, transparent);
   text-underline-offset: 2px;
 }
 
-.note-link:hover {
+.note-link:hover,
+.about-link:hover {
   text-decoration-color: currentcolor;
 }
 
