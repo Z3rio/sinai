@@ -48,7 +48,7 @@ A job that failed on its own is not tried again: read its log.
 ## What keeps it quick
 
 - The compiled crates are kept between runs. A tag can read only what a run on `main` kept, so
-  **Installers** also runs on `main` when `Cargo.lock` or the Rust version changes. GitHub throws away
+  **Installers** also runs on `main` when `Cargo.lock`, a `Cargo.toml` or the Rust version changes. GitHub throws away
   what nobody has used for a week: the first release after a quiet spell takes longer.
 - The Bible modules are made once for all systems, and only when what they are made from has changed
   (`.github/actions/modules`).

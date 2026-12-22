@@ -15,9 +15,9 @@ on:
   push:
     tags: ["v*"]
     branches: [main]
-    # The last two so that what main keeps of the compiled crates, which a release starts from,
+    # The others so that what main keeps of the compiled crates, which a release starts from,
     # is there before the release is.
-    paths: [".github/workflows/release.yml", "Cargo.lock", "rust-toolchain.toml"]
+    paths: [".github/workflows/release.yml", "Cargo.lock", "**/Cargo.toml", "rust-toolchain.toml"]
 
 env:
   CARGO_TERM_COLOR: always

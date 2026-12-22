@@ -18,7 +18,11 @@ module_name_repetitions = "allow"
 missing_errors_doc = "allow"
 must_use_candidate = "allow"
 
+# No optimising across crates (lto): Sinai's own part took a third longer to compile with it, for an
+# app no smaller that started 10 ms sooner. The core, which builds the search index as the app
+# opens, is compiled with more care instead.
 [profile.release]
-lto = "thin"
-codegen-units = 4
 strip = true
+
+[profile.release.package.bible-core]
+codegen-units = 1
