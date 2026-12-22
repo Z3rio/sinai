@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { addressOf, askedBy, placeAsked, type Showing, slugOf, titleOf } from "./address";
+import {
+  addressOf,
+  askedBy,
+  askedNow,
+  placeAsked,
+  type Showing,
+  showAddress,
+  slugOf,
+  titleOf,
+} from "./address";
 import type { Book, ModuleInfo } from "./types";
 
 const kjv: ModuleInfo = {
@@ -103,5 +112,17 @@ describe("the address of what is shown", () => {
       "John · King James Version (KJV) · Sinai",
     );
     expect(titleOf(showing({ kind: "text" }))).toBe("John 3 · King James Version (KJV) · Sinai");
+  });
+
+  it("adds a step for Back at each new place, but not to put the first address right", () => {
+    const steps = history.length;
+    showAddress(showing({ kind: "text" }), true);
+    expect(location.pathname).toBe("/kjv/john/3");
+    expect(history.length).toBe(steps);
+    showAddress(showing({ kind: "text" }), false);
+    expect(history.length).toBe(steps);
+    showAddress(showing({ kind: "text" }, "JHN", 2), false);
+    expect(history.length).toBe(steps + 1);
+    expect(askedNow()).toEqual({ translation: "kjv", book: "john", chapter: 2, verse: null });
   });
 });

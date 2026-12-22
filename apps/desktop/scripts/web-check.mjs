@@ -20,6 +20,7 @@ const EXPECTED = "In the beginning was the Word";
 // A chapter's own address, in a translation that is not the one the app starts in.
 const CHAPTER = "bsb/john/3";
 const CHAPTER_WORDS = "one and only Son";
+const NEXT = "bsb/john/4";
 const TYPES = {
   ".html": "text/html",
   ".js": "text/javascript",
@@ -147,6 +148,15 @@ async function check() {
   await send("Page.navigate", { url: address });
   const opened = await until(showsChapter, `The app did not open on ${CHAPTER}.`);
   console.log(`The app opens on ${CHAPTER} after ${opened} ms.`);
+  // The browser's Back goes to the chapter before, not out of Sinai.
+  await evaluate(`document.querySelector('[aria-label^="Next chapter"]').click()`);
+  await until(
+    () => evaluate(`location.pathname === ${JSON.stringify(FOLDER + NEXT)}`),
+    `The address did not go on to ${NEXT}.`,
+  );
+  await evaluate("history.back()");
+  await until(showsChapter, `Back did not return to ${CHAPTER}.`);
+  console.log(`Back returns from ${NEXT}.`);
 
   server.closeAllConnections();
   server.close();

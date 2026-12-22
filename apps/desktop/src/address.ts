@@ -96,10 +96,21 @@ export function titleOf(showing: Showing): string {
   return `${book.name}${chapter} · ${name} (${abbreviation}) · Sinai`;
 }
 
-/** Keeps the address and the tab's title at what is being shown, without adding to the history. */
-export function showAddress(showing: Showing): void {
+/** The address the page is at now. */
+export function askedNow(): Asked | null {
+  return askedBy(import.meta.env.BASE_URL, location.pathname, location.hash);
+}
+
+/**
+ * Keeps the address and the tab's title at what is being shown. Each place the reader goes on to
+ * is a step the browser's Back returns from; `replace` puts the address right without one.
+ */
+export function showAddress(showing: Showing, replace: boolean): void {
   const address = addressOf(import.meta.env.BASE_URL, showing);
-  if (address !== location.pathname) history.replaceState(history.state, "", address);
+  if (address !== location.pathname) {
+    if (replace) history.replaceState(null, "", address);
+    else history.pushState(null, "", address);
+  }
   document.title = titleOf(showing);
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { leaveAhead, showAddress } from "./address";
+import { askedNow, leaveAhead, placeAsked, showAddress } from "./address";
 import { useCompact } from "./compact";
 import { AboutDialog } from "./components/AboutDialog";
 import { BookPage } from "./components/BookPage";
@@ -26,14 +26,49 @@ import { commandFor } from "./workspace/registry";
 
 registerBuiltins();
 
+/** How many of the browser's steps back or forward are being followed: the address leads then. */
+let returning = 0;
+
 /**
  * On the web the address follows what the leading pane shows, once it is there to show. While
  * the ready-made page lies over the app, the address is that page's own.
  */
-function followAddress({ library, page, reading }: ReturnType<typeof useReader.getState>): void {
+function followAddress(
+  { library, page, reading }: ReturnType<typeof useReader.getState>,
+  replace = false,
+): void {
   if (import.meta.env.MODE !== "web" || document.getElementById("ahead") !== null) return;
-  if (library.status !== "ready" || reading.status === "loading") return;
-  showAddress({ info: library.info, books: library.books, page, location: reading.location });
+  if (library.status !== "ready" || reading.status === "loading" || returning > 0) return;
+  showAddress(
+    { info: library.info, books: library.books, page, location: reading.location },
+    replace,
+  );
+}
+
+/** Shows what the address says, after the browser's Back or Forward. */
+async function returnToAddress(): Promise<void> {
+  const reader = useReader.getState;
+  const before = reader().library;
+  if (import.meta.env.MODE !== "web" || before.status !== "ready") return;
+  const asked = askedNow();
+  returning++;
+  try {
+    if (asked !== null && before.modules.some((module) => module.id === asked.translation)) {
+      await reader().chooseTranslation(asked.translation);
+    }
+    const { library } = reader();
+    const place =
+      asked === null || library.status !== "ready" ? null : placeAsked(library.books, asked);
+    if (place === null) reader().showHome();
+    else if (place.chapter === null) reader().showBook(place.book);
+    else {
+      const { book, chapter, verse } = place;
+      await reader().goTo({ book, chapter, ...(verse === null ? {} : { verse }) });
+    }
+  } finally {
+    returning--;
+  }
+  followAddress(reader(), true);
 }
 
 export function App() {
@@ -62,10 +97,15 @@ export function App() {
       if (verse !== null && state.page.kind === "text") {
         void state.goTo({ ...state.reading.location, verse });
       }
-      followAddress(state);
+      followAddress(state, true);
     });
   }, [start]);
-  useEffect(() => useReader.subscribe(followAddress), []);
+  useEffect(() => useReader.subscribe((state) => followAddress(state)), []);
+  useEffect(() => {
+    const back = () => void returnToAddress();
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
 
   // A window of its own shows how sync stands; the main window does the syncing and the
   // looking for updates.
