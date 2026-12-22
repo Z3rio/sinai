@@ -41,7 +41,6 @@ jobs:
           $running = Start-Process $app.FullName -PassThru
           Start-Sleep 40
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          [System.Drawing.Icon]::ExtractAssociatedIcon($app.FullName).ToBitmap().Save("$PWD\pictures\windows-icon.png")
           $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
           $picture = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
           [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
@@ -49,18 +48,6 @@ jobs:
           $running.Refresh()
           if ($running.HasExited) { throw "Sinai closed by itself, with code $($running.ExitCode)" }
           "Open: $($running.MainWindowTitle)"
-          # The taskbar draws the window's own icon, not the program's.
-          Add-Type -Namespace Try -Name Window -MemberDefinition '[DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr window, uint message, IntPtr which, IntPtr dpi);'
-          foreach ($which in 0, 1, 2) {
-            $icon = [Try.Window]::SendMessage($running.MainWindowHandle, 0x7F, $which, 0)
-            "Window icon ${which}: $icon"
-            if ($icon -ne 0) { [System.Drawing.Icon]::FromHandle($icon).ToBitmap().Save("$PWD\pictures\window-icon-$which.png") }
-          }
-          Get-StartApps | Where-Object Name -like "*Sinai*" | Format-List
-          Stop-Process -Name explorer -Force
-          Start-Sleep 8
-          [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
-          $picture.Save("$PWD\pictures\windows-again.png")
       - uses: actions/upload-artifact@v5
         if: always()
         with:

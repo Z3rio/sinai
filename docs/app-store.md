@@ -31,16 +31,16 @@ needed. The credits are in the
 
 | Field              | Value                                   |
 | ------------------ | --------------------------------------- |
-| Privacy policy URL | `https://sinaibible.com/privacy`        |
+| Privacy policy URL | `https://www.sinaibible.com/privacy`    |
 | Support URL        | `https://github.com/Z3rio/sinai/issues` |
-| Marketing URL      | `https://sinaibible.com`                |
+| Marketing URL      | `https://www.sinaibible.com`            |
 
 ## Promotional text (170)
 
 The one text that can change without a new version.
 
-> The King James Version and Svenska 1917, with commentaries, a map of the Bible lands and the
-> people and places of the text. Free, offline, and no account.
+> The King James Version, the Berean Standard Bible and Svenska 1917, with the Hebrew and Greek,
+> commentaries, cross-references and a map. Free, offline, and no account.
 
 ## Description (4000)
 
@@ -57,6 +57,9 @@ The one text that can change without a new version.
 >
 > STUDY BESIDE THE TEXT
 > • Matthew Henry's Concise Commentary and Jamieson, Fausset and Brown on every chapter
+> • The passages each verse links to, from 340,000 cross-references
+> • The Hebrew and Greek word behind each word of the King James Version, with Strong's dictionaries
+> • 5,000 themes from Nave's Topical Bible, each leading to its verses
 > • A card for each person and place the text names
 > • A map of the Bible lands that works offline
 > • A short guide at the head of every chapter: what it says, what happens, and words a reader today
@@ -67,10 +70,12 @@ The one text that can change without a new version.
 > • Everything saved as you type
 >
 > SEARCH, READ ALOUD AND PLANS
-> • Search the whole Bible as you type, with phrases in quotes
+> • Search the whole Bible as you type, with phrases in quotes, or ask what the Bible says about
+>   something and read the verses on it
 > • Read aloud with your device's own voices
 > • Reading plans, from a first month for newcomers to the Bible in a year, and your progress through
 >   every book
+> • Recall: one short question at a time on what you have read, with no score kept
 >
 > THREE TRANSLATIONS
 > • The King James Version, the Berean Standard Bible and Svenska 1917 come with it
