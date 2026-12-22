@@ -30,7 +30,9 @@ answer is Yes, with the rights. The credits are in the [README](../README.md#cre
 About Sinai.
 
 **Countries.** France wants an encryption declaration of its own ([apple.md](apple.md), step 7).
-China mainland wants a security assessment and a filing for the app. In the United Kingdom the
+China mainland wants a filing for every app, and permits for books and religious texts; its two
+questions under App Compliance (a security assessment, AI services) are answered No. The EU's
+trader status is declared: Zerio AB is a trader. In the United Kingdom the
 Crown holds the right to print the King James Version, which Cambridge University Press
 administers: ask them before offering it there.
 
