@@ -74,15 +74,16 @@ How each part works, with the keys, is in the [guide](docs/guide.md).
 
 ## Download
 
-| Device            | What to get                                     | How it updates                       |
-| ----------------- | ----------------------------------------------- | ------------------------------------ |
-| Windows 10 and 11 | `Sinai_<version>_x64-setup.exe` (or the `.msi`) | By itself                            |
-| Mac               | `Sinai_<version>_universal.dmg`                 | By itself                            |
-| Linux             | the `.AppImage`, or the `.deb`                  | The AppImage by itself               |
-| Android           | `Sinai_<version>_android.apk`                   | Install the next APK over it         |
-| iPhone            | TestFlight for now, then the App Store          | Through TestFlight and the App Store |
+| Device            | What to get                                             | How it updates                       |
+| ----------------- | ------------------------------------------------------- | ------------------------------------ |
+| Windows 10 and 11 | `Sinai_<version>_x64-setup.exe` (or the `.msi`)         | By itself                            |
+| Mac               | `Sinai_<version>_universal.dmg`                         | By itself                            |
+| Linux             | the `.AppImage`, or the `.deb`                          | The AppImage by itself               |
+| Android           | `Sinai_<version>_android.apk`                           | Install the next APK over it         |
+| iPhone            | TestFlight for now, then the App Store                  | Through TestFlight and the App Store |
+| Any browser       | Open [read.sinaibible.com](https://read.sinaibible.com) | Each time it is opened online        |
 
-All of them are on the **[releases page](https://github.com/Z3rio/sinai/releases/latest)**. If it
+All but the browser are on the **[releases page](https://github.com/Z3rio/sinai/releases/latest)**. If it
 is still empty, the first release is on its way: until then, [build it yourself](#build-it-yourself).
 
 The Windows installer is not signed yet, so the first time SmartScreen warns about an unknown
@@ -118,13 +119,14 @@ starts the app.
 | `pnpm check`   | Everything CI checks: lint, formatting, type check and tests |
 | `pnpm format`  | Fix formatting                                               |
 
-Sinai on the web (still being built, [#20](https://github.com/Z3rio/sinai/issues/20)) is the
+Sinai on the web, at [read.sinaibible.com](https://read.sinaibible.com), is the
 same interface with the app's Rust compiled to WebAssembly and run in a worker. After
 `pnpm modules`, `pnpm --filter desktop web` serves it at `http://localhost:1440`, and
 `pnpm --filter desktop web:build` builds it into `apps/desktop/dist-web`. It needs clang, which
 compiles SQLite for the browser, and `cargo install wasm-bindgen-cli` at the version in
 `Cargo.lock`. The built version opens without a connection once it has been opened with one,
-which `node apps/desktop/scripts/web-check.mjs` checks in headless Chrome, as CI does.
+which `node apps/desktop/scripts/web-check.mjs` checks in headless Chrome, as CI does. CI puts
+each push to `main` online on Vercel ([docs/release.md](docs/release.md)).
 
 The installers are built on GitHub by the **Installers** workflow; how a release is made, and
 the keys it signs with, are in [docs/release.md](docs/release.md). The landing page is
@@ -185,8 +187,8 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
 9. **Study panel** (done): Matthew Henry's Concise and Jamieson-Fausset-Brown, imported from
    CrossWire's SWORD commentary modules, OpenBible.info's cross-references, and the Hebrew and
    Greek words with Strong's dictionaries, each in a pane that follows the verse being read.
-10. **Android** (an APK with each release; Google Play later, [#3](https://github.com/Z3rio/sinai/issues/3)), then **web**
-    ([#20](https://github.com/Z3rio/sinai/issues/20)).
+10. **Android** (an APK with each release; Google Play later, [#3](https://github.com/Z3rio/sinai/issues/3)), and **the web**
+    (done: [read.sinaibible.com](https://read.sinaibible.com)).
 
 Also done: a home screen with reading progress and favourites, a page for every book with
 an introduction written for Sinai, a guide at the head of every chapter of the 66 books in
