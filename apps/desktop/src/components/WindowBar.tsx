@@ -14,6 +14,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { bookName } from "../navigation";
 import { sectionOf } from "../sections";
+import { useSettings } from "../settings";
 import { useReader } from "../store";
 import { useSync } from "../sync";
 import { useUpdates } from "../updates";
@@ -254,7 +255,7 @@ function SyncButton() {
       aria-label={label}
       title={label}
       data-problem={on && problem !== null ? "" : undefined}
-      onClick={() => useSync.getState().setDialogOpen(true)}
+      onClick={() => useSettings.getState().show("sync")}
     >
       <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
     </button>

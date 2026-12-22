@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { askedNow, leaveAhead, placeAsked, showAddress } from "./address";
 import { useCompact } from "./compact";
-import { AboutDialog } from "./components/AboutDialog";
 import { BookPage } from "./components/BookPage";
 import { Dock, DockSheets, useDock } from "./components/Dock";
 import { HomePage } from "./components/HomePage";
 import { Palette } from "./components/Palette";
 import { Reader } from "./components/Reader";
+import { Settings } from "./components/Settings";
 import { Sidebar } from "./components/Sidebar";
 import { SinaiMark } from "./components/SinaiMark";
 import { StudyDrawer } from "./components/StudyDrawer";
-import { SyncDialog } from "./components/SyncDialog";
 import { WindowBar } from "./components/WindowBar";
 import { Workspace } from "./components/Workspace";
 import { useSwipes } from "./gestures";
@@ -220,8 +219,7 @@ export function App() {
             <Workspace />
           </div>
           <Palette books={library.books} />
-          <SyncDialog />
-          <AboutDialog />
+          <Settings />
         </>
       ) : library.status === "ready" ? (
         <>
@@ -238,8 +236,7 @@ export function App() {
           <Dock books={library.books} />
           <DockSheets books={library.books} />
           <Palette books={library.books} />
-          <SyncDialog />
-          <AboutDialog />
+          <Settings />
         </>
       ) : (
         <>

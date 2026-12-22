@@ -1,21 +1,17 @@
-import { BookOpenText, ChevronDown, ChevronRight, Cloud, House, Library } from "lucide-react";
+import { BookOpenText, ChevronDown, ChevronRight, House, Library } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { create } from "zustand";
 import { bookName } from "../navigation";
 import { useNotes } from "../notes";
 import { sectionOf } from "../sections";
 import { useReader } from "../store";
-import { useSync } from "../sync";
 import type { Book, Chapter } from "../types";
-import { useAbout } from "./AboutDialog";
-import { AppearanceOptions } from "./AppearanceMenu";
 import { sectionColour } from "./HomePage";
-import { SinaiMark } from "./SinaiMark";
 
 /*
  * A phone's way round the app: an ink dock at the foot with its four places (home, the text,
- * the books and the study tools), the sheet for choosing a chapter that the place in it opens,
- * and the settings sheet from home. While the reader reads on down a chapter, the dock folds to
+ * the books and the study tools), and the sheet for choosing a chapter that the place in it
+ * opens. While the reader reads on down a chapter, the dock folds to
  * the place and how far through it they are; scrolling back up brings it out again.
  */
 
@@ -26,7 +22,7 @@ interface DockState {
   folded: boolean;
   /** How far down the chapter the text is scrolled, from 0 to 1. */
   progress: number;
-  sheet: "place" | "settings" | null;
+  sheet: "place" | null;
   setSheet: (sheet: DockState["sheet"]) => void;
   setFolded: (folded: boolean) => void;
   /** The text was scrolled: `top` of a scroller `height` tall showing `view` of it. */
@@ -168,13 +164,16 @@ export function Dock({ books }: { books: readonly Book[] }) {
 }
 
 /** A sheet from the foot of the screen over a scrim; Escape or the scrim puts it away. */
-function Sheet({
+export function Sheet({
   label,
   onClose,
+  tall = false,
   children,
 }: {
   label: string;
   onClose: () => void;
+  /** As high as a sheet gets, however little is on it. */
+  tall?: boolean;
   children: ReactNode;
 }) {
   const sheet = useRef<HTMLDivElement>(null);
@@ -201,6 +200,7 @@ function Sheet({
         aria-label={label}
         tabIndex={-1}
         className="sheet"
+        data-tall={tall ? "" : undefined}
       >
         <span className="sheet-grabber" aria-hidden="true" />
         {children}
@@ -295,54 +295,10 @@ function PlaceSheet({ books, onClose }: { books: readonly Book[]; onClose: () =>
   );
 }
 
-/** Settings, from home: how the text looks, sync, and about Sinai. */
-function SettingsSheet({ onClose }: { onClose: () => void }) {
-  const syncing = useSync((state) => state.status?.server != null);
-  return (
-    <Sheet label="Settings" onClose={onClose}>
-      <div className="sheet-head">
-        <h2 className="sheet-title">Settings</h2>
-        <button type="button" className="sheet-done" onClick={onClose}>
-          Done
-        </button>
-      </div>
-      <div className="sheet-options">
-        <AppearanceOptions />
-      </div>
-      <button
-        type="button"
-        className="sheet-row"
-        onClick={() => {
-          onClose();
-          useSync.getState().setDialogOpen(true);
-        }}
-      >
-        <Cloud size={18} strokeWidth={1.6} aria-hidden="true" />
-        <span className="flex-1">Sync</span>
-        <span className="text-faint">{syncing ? "On" : "Set up"}</span>
-        <ChevronRight size={16} strokeWidth={2} aria-hidden="true" className="text-faint" />
-      </button>
-      <button
-        type="button"
-        className="sheet-row"
-        onClick={() => {
-          onClose();
-          useAbout.getState().setOpen(true);
-        }}
-      >
-        <SinaiMark width={22} />
-        <span className="flex-1">About Sinai</span>
-        <ChevronRight size={16} strokeWidth={2} aria-hidden="true" className="text-faint" />
-      </button>
-    </Sheet>
-  );
-}
-
 /** Whichever sheet is open. */
 export function DockSheets({ books }: { books: readonly Book[] }) {
   const sheet = useDock((state) => state.sheet);
   const close = useMemo(() => () => useDock.getState().setSheet(null), []);
   if (sheet === "place") return <PlaceSheet books={books} onClose={close} />;
-  if (sheet === "settings") return <SettingsSheet onClose={close} />;
   return null;
 }

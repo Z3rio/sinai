@@ -15,6 +15,7 @@ in the [README](../README.md).
 | `Ctrl \`                  | Open the text beside, in a pane of its own                      |
 | `Alt ←` and `Alt →`       | Previous and next chapter                                       |
 | `Ctrl +` and `Ctrl −`     | Zoom in and out; `Ctrl 0` goes back to 100%                     |
+| `Ctrl ,` (`⌘ ,`)          | Settings                                                        |
 
 The app opens where you stopped reading. A number alone (`12`, `3:16`) is a place in the book
 you are reading; in a book of one chapter, such as Jude, `jude 5` is verse 5.
@@ -193,35 +194,53 @@ own. Everything is encrypted on your device first: the server only ever holds wh
 read. There are no accounts; a **sync key** made on your first device lets the others in.
 
 1. Put the server online (once): see [Running a sync server](sync.md#running-a-sync-server).
-2. In the app, open the notes (`Ctrl Shift N`) and choose **Set up sync** at the bottom (on a
-   phone: Settings on the home screen, then **Sync**). Enter the server's address and choose
+2. In the app, open **Settings** and choose **Sync** (on a computer the cloud at the top right goes
+   straight there). Enter the server's address and choose
    **New sync key**. Write the key down.
 3. On each other device, enter the same address and choose **Use a key I have**.
 
 The app then syncs by itself: when it opens, a few seconds after you write something, every
 few minutes, and when you come back to the window. Until sync is turned on, the only request
 the app makes is, on a computer, a look at GitHub for a new version once a day; it sends nothing
-about you, and About Sinai turns it off.
+about you, and Settings, About Sinai turns it off.
 
-The sliders button at the top right sets how the text is laid out (verse by verse or in
-paragraphs), how wide it may run, the theme, the paper grain (on or off) and the window style. On a
-phone these are in **Settings**.
+## Settings
+
+Everything you can choose is in **Settings**: `Ctrl ,` (`⌘ ,` on a Mac), or the gear at the foot of
+the book list; on a phone, the button at the top right of the home screen.
+
+- **Reading:** the size, verse by verse or in paragraphs, how wide the text may run, the words of
+  Jesus in red or not, and the headings over the text.
+- **Appearance:** light or dark, the paper grain, and the window's look.
+- **Bibles:** the translations you have, and adding your own.
+- **Read aloud:** the speed and the voice.
+- **Sync:** your notes on every device.
+- **About Sinai:** the version, updates, help, and what Sinai is made from.
+
+The sliders button at the top right has the few you change while reading.
+
+### Updates
+
+On a computer Sinai looks for a new version when it starts, once a day at most. When there is one,
+**Update to …** shows at the top of the window. Press it, and Sinai downloads it, installs it and
+opens again; until you do, nothing changes. **Settings, About Sinai** has **Check now**, and turns
+the daily look off. A phone gets its updates from its app store.
 
 ## Zooming
 
 In the app on a computer, `Ctrl +` and `Ctrl −` (`⌘` on a Mac), or `Ctrl` with the mouse wheel,
-make everything in the window larger or smaller, from 80% to 200%. **Zoom** under the sliders
-button does the same, and pressing the number there goes back to 100%. Zoomed in far enough, the
+make everything in the window larger or smaller, from 80% to 200%. **Zoom** in the settings does the same, and pressing the number there goes back to 100%. Zoomed in far enough, the
 window takes the phone's layout, as a narrow window does.
 
 On a phone or a tablet, pinch the page to make the text larger or smaller, or use **Text size** in
-Settings. Only what you read grows, the Bible, the notes and the commentaries, so the lines still
+the settings. Only what you read grows, the Bible, the notes and the commentaries, so the lines still
 fit the screen, and your place in the chapter is kept. On the web, a computer's browser zooms with
 its own keys. The size is remembered on each device.
 
 ## Adding a Bible
 
-On the desktop, the translation menu in the top bar has **Add a Bible…**. It takes:
+On the desktop, the translation menu in the top bar has **Add a Bible…**, and so has Settings,
+**Bibles**. It takes:
 
 - an **e-Sword** Bible: a `.bblx` file (e-Sword 9 and later) or a `.bbli` file made with e-Sword's
   tools;

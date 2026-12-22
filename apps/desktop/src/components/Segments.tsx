@@ -1,5 +1,5 @@
 /** A choice between a few things, one of them always taken: a row of buttons in one field. */
-export function Segments<T extends string>({
+export function Segments<T extends string | number>({
   options,
   value,
   onChange,
@@ -19,7 +19,7 @@ export function Segments<T extends string>({
           type="button"
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
-          className={`h-7 min-w-0 flex-1 truncate rounded-md px-2 text-[12.5px] transition-colors ${
+          className={`h-7 min-w-0 flex-1 truncate rounded-md px-1 text-[12.5px] transition-colors ${
             option.value === value
               ? "bg-raised font-medium text-ink shadow-[var(--shadow-chip)]"
               : "text-muted hover:text-ink"

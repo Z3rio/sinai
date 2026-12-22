@@ -8,6 +8,7 @@ import { useDock } from "./components/Dock";
 import { notesInitialState, useNotes } from "./notes";
 import { addDays, forgetPlans } from "./plans";
 import { localDate } from "./progress";
+import { useSettings } from "./settings";
 import { initialState, useReader } from "./store";
 import { studyInitialState, useStudy } from "./study";
 import { syncInitialState, useSync } from "./sync";
@@ -426,6 +427,7 @@ describe("App", () => {
     useNotes.setState(notesInitialState);
     useStudy.setState(studyInitialState);
     useSync.setState(syncInitialState);
+    useSettings.setState({ open: false, page: null });
     useUpdates.setState(updatesInitialState);
     useDock.setState({ sheet: null, folded: false, progress: 0 });
     forgetPlans();
@@ -736,7 +738,8 @@ describe("App", () => {
     expect(await panel.findByText("Only on this device")).toBeInTheDocument();
 
     await user.click(panel.getByRole("button", { name: /Set up sync/ }));
-    const dialog = within(screen.getByRole("dialog", { name: "Sync your notes" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Settings" }));
+    expect(dialog.getByRole("heading", { name: "Sync" })).toBeInTheDocument();
     await user.type(dialog.getByRole("textbox", { name: "Server address" }), "nowhere");
     await user.click(dialog.getByRole("button", { name: "Start syncing" }));
     expect(dialog.getByRole("alert")).toHaveTextContent("No Sinai sync server answered");
@@ -744,12 +747,11 @@ describe("App", () => {
     await user.clear(dialog.getByRole("textbox", { name: "Server address" }));
     await user.type(dialog.getByRole("textbox", { name: "Server address" }), "sync.example");
     await user.click(dialog.getByRole("button", { name: "Start syncing" }));
-    const syncing = within(await screen.findByRole("dialog", { name: "Sync" }));
-    expect(await syncing.findByText(KEY)).toBeInTheDocument();
-    expect(syncing.getByText(/Write this key down/)).toBeInTheDocument();
-    expect(await syncing.findByText(/^Synced /)).toBeInTheDocument();
+    expect(await dialog.findByText(KEY)).toBeInTheDocument();
+    expect(dialog.getByText(/Write this key down/)).toBeInTheDocument();
+    expect(await dialog.findByText(/^Synced /)).toBeInTheDocument();
 
-    await user.click(syncing.getByRole("button", { name: "Done" }));
+    await user.click(dialog.getByRole("button", { name: "Close settings" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(panel.getByText(/^Synced /)).toBeInTheDocument();
   });
@@ -810,9 +812,12 @@ describe("App", () => {
     expect(document.documentElement).toHaveAttribute("data-width", "wide");
     expect(localStorage.getItem("bible.appearance")).toContain('"layout":"paragraphs"');
 
-    const grain = screen.getByRole("group", { name: "Paper grain" });
+    // The menu has the few choices made while reading, and leads to the rest.
+    await user.click(screen.getByRole("button", { name: /All settings/ }));
+    const settings = within(screen.getByRole("dialog", { name: "Settings" }));
+    await user.click(settings.getByRole("button", { name: "Appearance" }));
     expect(document.documentElement).toHaveAttribute("data-grain", "on");
-    await user.click(within(grain).getByRole("button", { name: "Off" }));
+    await user.click(settings.getByRole("switch", { name: "Paper grain" }));
     expect(document.documentElement).toHaveAttribute("data-grain", "off");
   });
 
@@ -829,8 +834,8 @@ describe("App", () => {
     expect(words).toHaveClass("mark-words-of-jesus");
     expect(screen.getByText(/are in red/)).toHaveTextContent("The words of Jesus are in red.");
 
-    await user.click(screen.getByRole("button", { name: "Appearance" }));
-    await user.click(screen.getByRole("button", { name: "Like the text" }));
+    await user.keyboard("{Control>},{/Control}");
+    await user.click(screen.getByRole("switch", { name: "Words of Jesus in red" }));
     expect(document.documentElement).toHaveAttribute("data-words-of-jesus", "plain");
     expect(screen.queryByText(/are in red/)).not.toBeInTheDocument();
     expect(localStorage.getItem("bible.appearance")).toContain('"wordsOfJesus":"plain"');
@@ -1370,8 +1375,12 @@ describe("App", () => {
       await user.click(await screen.findByRole("button", { name: "Settings" }));
       const settings = within(screen.getByRole("dialog", { name: "Settings" }));
       await user.click(settings.getByRole("button", { name: /^Sync/ }));
-      expect(screen.queryByRole("dialog", { name: "Settings" })).not.toBeInTheDocument();
-      expect(screen.getByRole("dialog", { name: "Sync your notes" })).toBeInTheDocument();
+      const page = within(screen.getByRole("dialog", { name: "Settings" }));
+      expect(page.getByRole("textbox", { name: "Server address" })).toBeInTheDocument();
+      await user.click(page.getByRole("button", { name: "Settings" }));
+      expect(screen.getByRole("button", { name: "About Sinai" })).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Done" }));
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
 
     it("turns to the notes when a note is started", async () => {

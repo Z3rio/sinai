@@ -500,10 +500,8 @@ button.note-place:hover {
 .sync-foot {
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: flex-end;
   margin-top: 8px;
-  padding: 10px 12px;
-  border-top: 1px solid var(--line);
 }
 
 .sync-primary {
@@ -718,6 +716,10 @@ button.note-place:hover {
   transition:
     background-color 120ms,
     color 120ms;
+}
+
+.sidebar-foot .sidebar-settings {
+  margin-left: auto;
 }
 
 .sidebar-foot button:hover {

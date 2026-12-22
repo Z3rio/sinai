@@ -3,56 +3,26 @@ import { type FormEvent, useEffect, useState } from "react";
 import * as api from "../api";
 import { useSync } from "../sync";
 import { when } from "./NotesPanel";
+import { Segments } from "./Segments";
 
 /** Setting up sync, and seeing how it stands. */
-export function SyncDialog() {
-  const open = useSync((state) => state.dialogOpen);
-  const setDialogOpen = useSync((state) => state.setDialogOpen);
+export function SyncPage() {
   const syncing = useSync((state) => state.status?.server != null);
   // A key made a moment ago is shown straight away, so it can be written down.
   const [fresh, setFresh] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    const before = document.activeElement;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setDialogOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      setFresh(false);
-      if (before instanceof HTMLElement) before.focus();
-    };
-  }, [open, setDialogOpen]);
-
-  if (!open) return null;
-  return (
-    <div className="fixed inset-0 z-30 flex items-start justify-center px-4 pt-[14vh]">
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-label="Close"
-        onClick={() => setDialogOpen(false)}
-        className="scrim absolute inset-0 bg-[var(--scrim)] backdrop-blur-[3px]"
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="sync-title"
-        className="sync-dialog pop relative w-full max-w-[460px] rounded-2xl border border-line-strong bg-raised shadow-[var(--shadow-pop)]"
-      >
-        {syncing ? <Syncing fresh={fresh} /> : <SetUp onMade={() => setFresh(true)} />}
-      </div>
-    </div>
-  );
+  return syncing ? <Syncing fresh={fresh} /> : <SetUp onMade={() => setFresh(true)} />;
 }
+
+const KEYS = [
+  { value: "new", label: "New sync key" },
+  { value: "mine", label: "Use a key I have" },
+] as const;
 
 function SetUp({ onMade }: { onMade: () => void }) {
   const start = useSync((state) => state.start);
-  const setDialogOpen = useSync((state) => state.setDialogOpen);
   const [server, setServer] = useState("");
-  const [haveKey, setHaveKey] = useState(false);
+  const [kind, setKind] = useState<"new" | "mine">("new");
+  const haveKey = kind === "mine";
   const [key, setKey] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -70,11 +40,8 @@ function SetUp({ onMade }: { onMade: () => void }) {
 
   return (
     <form onSubmit={(event) => void submit(event)}>
-      <div className="px-6 pt-5">
-        <h2 id="sync-title" className="text-[15px] font-semibold text-ink">
-          Sync your notes
-        </h2>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
+      <div>
+        <p className="settings-words">
           Keep your notes and highlights the same on every device. They are locked before they leave
           this one, so the sync server only ever holds what it cannot read.
         </p>
@@ -84,8 +51,6 @@ function SetUp({ onMade }: { onMade: () => void }) {
         </label>
         <input
           id="sync-server"
-          // biome-ignore lint/a11y/noAutofocus: the dialog exists to fill this in
-          autoFocus
           className="sync-field"
           placeholder="your-sync.vercel.app"
           spellCheck={false}
@@ -94,28 +59,8 @@ function SetUp({ onMade }: { onMade: () => void }) {
           onChange={(event) => setServer(event.target.value)}
         />
 
-        <fieldset className="m-0 mt-4 flex rounded-lg border-0 bg-hover p-0.5">
-          <legend className="sr-only">Sync key</legend>
-          {(
-            [
-              [false, "New sync key"],
-              [true, "Use a key I have"],
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              key={label}
-              type="button"
-              aria-pressed={haveKey === value}
-              onClick={() => setHaveKey(value)}
-              className={`h-7 flex-1 rounded-md text-[12.5px] transition-colors ${
-                haveKey === value
-                  ? "bg-raised font-medium text-ink shadow-[var(--shadow-chip)]"
-                  : "text-muted hover:text-ink"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+        <fieldset className="mt-4" aria-label="Sync key">
+          <Segments options={KEYS} value={kind} onChange={setKind} />
         </fieldset>
         {haveKey ? (
           <>
@@ -144,13 +89,6 @@ function SetUp({ onMade }: { onMade: () => void }) {
       </div>
       <footer className="sync-foot">
         <button
-          type="button"
-          className="bar-button ml-auto px-3"
-          onClick={() => setDialogOpen(false)}
-        >
-          Cancel
-        </button>
-        <button
           type="submit"
           className="sync-primary"
           disabled={busy || server.trim() === "" || (haveKey && key.trim() === "")}
@@ -168,7 +106,6 @@ function Syncing({ fresh }: { fresh: boolean }) {
   const problem = useSync((state) => state.problem);
   const syncNow = useSync((state) => state.syncNow);
   const stop = useSync((state) => state.stop);
-  const setDialogOpen = useSync((state) => state.setDialogOpen);
   const [key, setKey] = useState<string | null>(null);
   const [shown, setShown] = useState(fresh);
   const [copied, setCopied] = useState(false);
@@ -193,11 +130,8 @@ function Syncing({ fresh }: { fresh: boolean }) {
 
   return (
     <>
-      <div className="px-6 pt-5">
-        <h2 id="sync-title" className="text-[15px] font-semibold text-ink">
-          Sync
-        </h2>
-        <div className="mt-3 flex items-center gap-3 rounded-xl border border-line px-3.5 py-2.5">
+      <div>
+        <div className="mt-1 flex items-center gap-3 rounded-xl border border-line px-3.5 py-2.5">
           <span
             aria-hidden="true"
             className={`size-2 flex-none rounded-full ${problem === null ? "bg-accent" : "bg-faint"}`}
@@ -281,9 +215,6 @@ function Syncing({ fresh }: { fresh: boolean }) {
           }}
         >
           {confirming ? "Turn off sync on this device?" : "Turn off sync"}
-        </button>
-        <button type="button" className="sync-primary ml-auto" onClick={() => setDialogOpen(false)}>
-          Done
         </button>
       </footer>
     </>

@@ -1,0 +1,104 @@
+import { invoke } from "@tauri-apps/api/core";
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useSettings } from "../settings";
+import { initialState, useReader } from "../store";
+import type { ModuleInfo } from "../types";
+import { updatesInitialState, useUpdates } from "../updates";
+import { Settings } from "./Settings";
+
+vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
+vi.mock("@tauri-apps/api/app", () => ({ getVersion: async () => "0.2.1" }));
+
+const bible = (id: string, name: string): ModuleInfo => ({
+  id,
+  name,
+  abbreviation: id.toUpperCase(),
+  language: "en",
+  license: "Public Domain",
+  source: null,
+});
+const kjv = bible("kjv", "King James Version");
+
+describe("Settings", () => {
+  beforeEach(() => {
+    vi.mocked(invoke).mockResolvedValue([]);
+    useReader.setState({
+      ...initialState,
+      library: {
+        status: "ready",
+        info: kjv,
+        books: [],
+        modules: [kjv, bible("bsb", "Berean Standard Bible")],
+      },
+    });
+    useSettings.setState({ open: false, page: null });
+  });
+  afterEach(() => useUpdates.setState(updatesInitialState));
+
+  it("opens at the first page, turns to the others, and gives the focus back", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">Before</button>
+        <Settings />
+      </>,
+    );
+    screen.getByRole("button", { name: "Before" }).focus();
+    act(() => useSettings.getState().show());
+
+    const settings = within(screen.getByRole("dialog", { name: "Settings" }));
+    expect(settings.getByRole("heading", { name: "Reading" })).toBeInTheDocument();
+    for (const page of ["Appearance", "Bibles", "Read aloud", "Sync", "About Sinai"]) {
+      await user.click(settings.getByRole("button", { name: page }));
+      expect(settings.getByRole("heading", { name: page })).toBeInTheDocument();
+      expect(settings.getByRole("button", { name: page })).toHaveAttribute("aria-current", "page");
+    }
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Before" })).toHaveFocus();
+  });
+
+  it("lists the Bibles, with the one being read marked", () => {
+    render(<Settings />);
+    act(() => useSettings.getState().show("bibles"));
+    expect(screen.getByRole("button", { name: /King James Version/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: /Berean Standard Bible/ })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  });
+
+  it("says where voices come from on a device without any", () => {
+    render(<Settings />);
+    act(() => useSettings.getState().show("aloud"));
+    expect(screen.getByText(/There are no voices on this device/)).toBeInTheDocument();
+  });
+
+  it("looks for an update when asked, and offers the one it finds", async () => {
+    const user = userEvent.setup();
+    vi.mocked(invoke).mockImplementation(async (command) =>
+      command === "check_update" ? null : [],
+    );
+    useUpdates.setState({ here: true });
+    render(<Settings />);
+    act(() => useSettings.getState().show("about"));
+
+    await user.click(screen.getByRole("button", { name: "Check now" }));
+    expect(await screen.findByText("Sinai is up to date.")).toBeInTheDocument();
+    await user.click(screen.getByRole("switch", { name: "Look for updates" }));
+    expect(localStorage.getItem("bible.update-check")).toBe("false");
+
+    vi.mocked(invoke).mockImplementation(async (command) =>
+      command === "check_update" ? { version: "0.3.0" } : [],
+    );
+    await user.click(screen.getByRole("button", { name: "Check now" }));
+    await user.click(await screen.findByRole("button", { name: "Update to 0.3.0" }));
+    expect(invoke).toHaveBeenCalledWith("install_update");
+  });
+});

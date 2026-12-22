@@ -485,10 +485,7 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   a 36px grabber; Escape, the scrim and a choice close it. The chapter sheet heads with the
   part in caps, the book in Literata 30px and "2 of 21 read", then the chapter grid, then
   "Either side" with the books before and after as index rows (a press shows their chapters)
-  and an "All books" row to the Books screen. Settings heads "Settings" with Done, then the
-  appearance options a phone uses (the text size, verse by verse or paragraphs, the words of Jesus, headings, the theme and the paper grain; the text width and window look
-  are a computer's), then Sync ("On" or "Set up") and About Sinai with the mark, as 50px rows on
-  hairlines.
+  and an "All books" row to the Books screen. The settings are a sheet of full height (below).
 - **Translation menu:** the abbreviation in faint 12px medium with a small chevron; hover or open
   inks it on the hover tint. It opens a 248px raised list headed "Translation": each row is the
   full name in ink over the abbreviation and language in faint, 44px tall; the one being read
@@ -664,18 +661,36 @@ On a phone the chapter cells grow to 42px by 40px and the plan buttons to 36px.
 - **Favourite verses** carry their number in the full accent and a 7px star (`--star`, a mask)
   just left of it; in paragraphs a 6px star before the raised number.
 
+### Settings
+
+One window for everything the reader can choose, so that no menu has to grow. Opened by the gear at
+the foot of the book list, `Ctrl ,` (`⌘ ,`), "All settings" in the appearance menu, the sync cloud
+and line (at Sync) and Sinai's name (at About Sinai).
+
+- **Window:** 760 by 580px, raised, 16px radius, over the scrim. Down the left, 184px on the hover
+  tint: "Settings" and the pages, 32px rows with an icon (Reading, Appearance, Bibles, Read aloud,
+  Sync, About Sinai), the one open on the active tint. At the right the page: its name in Inter 17px
+  semibold, then its settings. A close button at the top right, no Done: a choice holds at once.
+- **A setting** is a row on a hairline: its name (13.5px medium) over one line saying what it does
+  (12.5px muted), and at its end the control: a segmented control, or a switch for what is on or off.
+  The line says what the choice changes for the reader, not how it works.
+- **Switch:** 36 by 21px, in the accent when on. The whole row turns it.
+- **On a phone:** a sheet of full height: the pages as 50px rows, each opening in place with
+  "‹ Settings" above its name; a control takes the full width under its line, a switch stays at the end.
+- **The appearance menu** keeps only what is chosen while reading: the size, verse by verse or
+  paragraphs, the text width, and the theme. A new setting goes in the window, not there.
+
 ### Sync
 
 - **Sync line:** the foot of the notes panel, 36px under a hairline, 12px faint: a cloud and
   "Synced 14:05" (or "Only on this device", "Syncing…", "Not synced"), with "Sync" or "Set up
-  sync" at the right in `--muted`. The whole line opens the sync dialog; a failed sync lifts it
+  sync" at the right in `--muted`. The whole line opens the sync page; a failed sync lifts it
   to `--muted` and puts the reason in its tooltip.
-- **Sync dialog:** a 460px raised card over the scrim, like the palette. Setting up: a
-  sentence on what sync does and that the server cannot read it, the server address, a
-  segmented New sync key / Use a key I have, and Start syncing as the one accent-filled button.
-  Syncing: the server and its state in a hairline box with Sync now, the key in a monospace
-  field (dots until shown, shown at once when just made), Show and Copy, and Turn off sync,
-  which asks once more.
+- **Sync page** (in the settings). Setting up: a sentence on what sync does and that the server
+  cannot read it, the server address, a segmented New sync key / Use a key I have, and Start
+  syncing as the one accent-filled button. Syncing: the server and its state in a hairline box
+  with Sync now, the key in a monospace field (dots until shown, shown at once when just made),
+  Show and Copy, and Turn off sync, which asks once more.
 
 ### Updates
 
@@ -685,10 +700,10 @@ Computers only: a phone updates through its store, and a copy built by hand neve
   before the sync cloud: "Update to 0.2.0" in the accent, 12px medium, on the soft accent. One
   press installs it and starts Sinai again ("Updating…" meanwhile). Nothing else announces an
   update: no dialog, no badge.
-- **In About Sinai:** under the paragraph, "Look for updates when Sinai starts" with a checkbox
-  (on by default), and Check now at the right (the update itself, once found). What a check came
-  to ("Sinai is up to date.", or why it failed) in faint 12.5px under it. A look on its own says
-  nothing when there is no update or the network is down.
+- **In About Sinai:** under the paragraph, two settings: Look for updates (a switch, on by
+  default), and Updates with Check now, or the update itself once found. What a check came to
+  ("Sinai is up to date.", or why it failed) takes the place of the second one's line. A look on
+  its own says nothing when there is no update or the network is down.
 
 ### Window controls
 
@@ -884,19 +899,18 @@ It appears in three places, and nowhere else:
   Inset page: the mark at 24px in `--muted`, seated on the text's baseline, then "Sinai" in
   Inter 12.5px medium. Hover inks both on the hover tint. It opens About Sinai. The books fade
   out under it as they do under the Go to field. The search panel, which takes the sidebar's
-  place, has no foot. A phone's Books screen has none either: there the mark is at 22px beside
-  About Sinai in Settings, and sync is the row above it.
+  place, has no foot. A gear at the right end of the foot opens the settings. A phone's Books
+  screen has no foot either: there the settings are on home.
 - **Starting up:** while the books load, the mark at 56px in `--muted` over "Loading…" (12.5px
   faint), centred in the page, after the same 250ms wait as the loading text always had. When no
   Bible opens, the mark at 40px stands above the message.
-- **About Sinai:** a 440px raised card over the scrim, like the sync dialog, opened from the foot
-  (Settings on a phone) or the palette ("About Sinai"). The mark at 46px in ink beside "Sinai" (17px semibold) and the
+- **About Sinai:** the last page of the settings, opened from the foot or the palette ("About
+  Sinai") too, and beside its name in the list of pages (18px, 22px on a phone). The mark at 46px in ink beside "Sinai" (17px semibold) and the
   version in faint tabular figures, one paragraph on what the app is and its licence, the address
   of the help page (a link like the ones in notes, opened in the browser), then the
   credits as quiet lines under 12px medium headings: each translation with its licence and
   source (from the modules), the commentaries, the people and places data, the map, the
-  typefaces and the icons. The CC BY sources must stay credited here. Done is the one
-  accent-filled button.
+  typefaces and the icons. The CC BY sources must stay credited here.
 
 The name is not written anywhere else in the chrome, and the mark is never a watermark, a
 background or a decoration of the reading surface.

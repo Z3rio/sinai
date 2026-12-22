@@ -21,6 +21,7 @@ import {
 } from "../speech";
 import { useReader } from "../store";
 import type { Book } from "../types";
+import { Segments } from "./Segments";
 import { commandKey } from "./Shortcut";
 
 /** The top bar's height, which hides what lies under it. */
@@ -240,21 +241,6 @@ function SpeechSettings() {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const rate = useSpeech((state) => state.rate);
-  const deviceVoices = useSpeech((state) => state.deviceVoices);
-  const saved = useSpeech((state) => state.voices);
-  const packs = useNaturalVoices((state) => state.packs);
-  const language = useReader((state) =>
-    state.library.status === "ready" ? state.library.info.language : null,
-  );
-  const voices = useMemo(
-    () => (language === null ? [] : voicesFor(deviceVoices, language, languages())),
-    [deviceVoices, language],
-  );
-  const reader =
-    language === null
-      ? null
-      : pickReader(deviceVoices, packs, language, saved[language], languages());
-  const natural = language === null ? null : installedFor(packs, language);
 
   useEffect(() => {
     if (!open) return;
@@ -288,85 +274,107 @@ function SpeechSettings() {
         <div className="pop absolute right-0 bottom-full mb-2.5 flex w-[256px] origin-bottom-right flex-col gap-3 whitespace-normal rounded-xl border border-line-strong bg-raised p-3 shadow-[var(--shadow-pop)]">
           <fieldset>
             <legend className="mb-1.5 font-medium text-[11.5px] text-faint">Speed</legend>
-            <div className="flex rounded-lg bg-hover p-0.5">
-              {RATES.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={option === rate}
-                  onClick={() => useSpeech.getState().setRate(option)}
-                  className={`h-7 flex-1 rounded-md text-[12.5px] tabular-nums transition-colors ${
-                    option === rate
-                      ? "bg-raised font-medium text-ink shadow-[var(--shadow-chip)]"
-                      : "text-muted hover:text-ink"
-                  }`}
-                >
-                  {rateLabel(option)}
-                </button>
-              ))}
-            </div>
+            <SpeedChoice />
           </fieldset>
-          <fieldset className="min-w-0">
-            <legend className="mb-1 font-medium text-[11.5px] text-faint">
-              Voice{language === null ? "" : ` for ${languageName(language)}`}
-            </legend>
-            <div className="-mx-1.5 flex max-h-[232px] flex-col gap-0.5 overflow-y-auto">
-              {natural === null ? null : (
-                <button
-                  type="button"
-                  aria-pressed={reader?.kind === "natural"}
-                  onClick={() => useSpeech.getState().setVoice(naturalUri(natural.id))}
-                  className="translation-row min-h-10"
-                >
-                  <span className="flex min-w-0 flex-col items-start">
-                    <span className="truncate text-[13px] text-ink">Natural voice</span>
-                    <span className="text-[11.5px] text-faint">{natural.name}, in Sinai</span>
-                  </span>
-                  {reader?.kind === "natural" ? (
-                    <Check
-                      size={14}
-                      strokeWidth={2}
-                      aria-hidden="true"
-                      className="ml-auto flex-none text-accent"
-                    />
-                  ) : null}
-                </button>
-              )}
-              {voices.map((voice) => {
-                const chosen =
-                  reader?.kind === "system" && voice.voiceURI === reader.voice.voiceURI;
-                const region = voiceRegion(voice);
-                return (
-                  <button
-                    key={voice.voiceURI}
-                    type="button"
-                    aria-pressed={chosen}
-                    onClick={() => useSpeech.getState().setVoice(voice.voiceURI)}
-                    className="translation-row min-h-10"
-                  >
-                    <span className="flex min-w-0 flex-col items-start">
-                      <span className="truncate text-[13px] text-ink">{voiceName(voice)}</span>
-                      {region === null ? null : (
-                        <span className="text-[11.5px] text-faint">{region}</span>
-                      )}
-                    </span>
-                    {chosen ? (
-                      <Check
-                        size={14}
-                        strokeWidth={2}
-                        aria-hidden="true"
-                        className="ml-auto flex-none text-accent"
-                      />
-                    ) : null}
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-          {language === null ? null : <NaturalVoiceDownload language={language} />}
+          <VoiceChoice />
         </div>
       ) : null}
     </div>
+  );
+}
+
+const SPEEDS = RATES.map((rate) => ({ value: rate, label: rateLabel(rate) }));
+
+/** How fast the voice reads. */
+export function SpeedChoice() {
+  const rate = useSpeech((state) => state.rate);
+  return <Segments options={SPEEDS} value={rate} onChange={useSpeech.getState().setRate} />;
+}
+
+/** The voices for the language being read, and the natural one to download where there is one. */
+export function VoiceChoice() {
+  const deviceVoices = useSpeech((state) => state.deviceVoices);
+  const saved = useSpeech((state) => state.voices);
+  const packs = useNaturalVoices((state) => state.packs);
+  const language = useReader((state) =>
+    state.library.status === "ready" ? state.library.info.language : null,
+  );
+  const voices = useMemo(
+    () => (language === null ? [] : voicesFor(deviceVoices, language, languages())),
+    [deviceVoices, language],
+  );
+  const reader =
+    language === null
+      ? null
+      : pickReader(deviceVoices, packs, language, saved[language], languages());
+  const natural = language === null ? null : installedFor(packs, language);
+
+  return (
+    <>
+      <fieldset className="min-w-0">
+        <legend className="mb-1 font-medium text-[11.5px] text-faint">
+          Voice{language === null ? "" : ` for ${languageName(language)}`}
+        </legend>
+        {voices.length === 0 && natural === null ? (
+          <p className="voice-none text-[12.5px] text-muted leading-[1.5]">
+            There is no voice for it on this device. Voices are added in the system's speech
+            settings.
+          </p>
+        ) : null}
+        <div className="voice-list -mx-1.5 flex flex-col gap-0.5">
+          {natural === null ? null : (
+            <button
+              type="button"
+              aria-pressed={reader?.kind === "natural"}
+              onClick={() => useSpeech.getState().setVoice(naturalUri(natural.id))}
+              className="translation-row min-h-10"
+            >
+              <span className="flex min-w-0 flex-col items-start">
+                <span className="truncate text-[13px] text-ink">Natural voice</span>
+                <span className="text-[11.5px] text-faint">{natural.name}, in Sinai</span>
+              </span>
+              {reader?.kind === "natural" ? (
+                <Check
+                  size={14}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                  className="ml-auto flex-none text-accent"
+                />
+              ) : null}
+            </button>
+          )}
+          {voices.map((voice) => {
+            const chosen = reader?.kind === "system" && voice.voiceURI === reader.voice.voiceURI;
+            const region = voiceRegion(voice);
+            return (
+              <button
+                key={voice.voiceURI}
+                type="button"
+                aria-pressed={chosen}
+                onClick={() => useSpeech.getState().setVoice(voice.voiceURI)}
+                className="translation-row min-h-10"
+              >
+                <span className="flex min-w-0 flex-col items-start">
+                  <span className="truncate text-[13px] text-ink">{voiceName(voice)}</span>
+                  {region === null ? null : (
+                    <span className="text-[11.5px] text-faint">{region}</span>
+                  )}
+                </span>
+                {chosen ? (
+                  <Check
+                    size={14}
+                    strokeWidth={2}
+                    aria-hidden="true"
+                    className="ml-auto flex-none text-accent"
+                  />
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+      {language === null ? null : <NaturalVoiceDownload language={language} />}
+    </>
   );
 }
 

@@ -1,10 +1,11 @@
 import { ChevronLeft, PanelLeft, Settings2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useCompact } from "../compact";
+import { useSettings } from "../settings";
 import { useReader } from "../store";
 import type { ModuleInfo } from "../types";
 import { AppearanceMenu } from "./AppearanceMenu";
-import { goToPlace, useDock } from "./Dock";
+import { goToPlace } from "./Dock";
 import { StudyButton } from "./StudyTools";
 import { TranslationMenu } from "./TranslationMenu";
 
@@ -35,7 +36,7 @@ export function PageBar({ info, children }: { info: ModuleInfo; children: ReactN
             type="button"
             className="icon-button ml-auto"
             aria-label="Settings"
-            onClick={() => useDock.getState().setSheet("settings")}
+            onClick={() => useSettings.getState().show()}
           >
             <Settings2 size={18} strokeWidth={1.75} aria-hidden="true" />
           </button>

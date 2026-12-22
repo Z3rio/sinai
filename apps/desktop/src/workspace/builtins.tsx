@@ -12,6 +12,7 @@ import {
   PanelLeft,
   ScrollText,
   Search,
+  Settings,
   Tags,
   TextSearch,
   Users,
@@ -21,7 +22,6 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { isCompact } from "../compact";
-import { useAbout } from "../components/AboutDialog";
 import { NotesPanel } from "../components/NotesPanel";
 import { SearchPanel } from "../components/SearchPanel";
 import {
@@ -34,6 +34,7 @@ import {
   WordsStudyPane,
 } from "../components/StudyTools";
 import { useNotes } from "../notes";
+import { useSettings } from "../settings";
 import { useReader } from "../store";
 import { openNotes, TOOLS, toggleStudyPane, useStudy } from "../study";
 import { opensWindows, takeOut } from "../windows";
@@ -334,7 +335,19 @@ export function registerBuiltins(): void {
     when: ready,
     run: () => {
       useReader.getState().setPaletteOpen(false);
-      useAbout.getState().setOpen(true);
+      useSettings.getState().show("about");
+    },
+  });
+  registerCommand({
+    id: "settings",
+    title: "Settings",
+    words: "preferences options appearance theme dark reading voice",
+    icon: Settings,
+    keys: { key: ",", mod: true },
+    when: ready,
+    run: () => {
+      useReader.getState().setPaletteOpen(false);
+      useSettings.getState().show();
     },
   });
 

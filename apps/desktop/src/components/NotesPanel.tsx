@@ -12,6 +12,7 @@ import { scrollBehaviour } from "../motion";
 import { bookName } from "../navigation";
 import { type Editing, useNotes } from "../notes";
 import { sectionOf } from "../sections";
+import { useSettings } from "../settings";
 import { useReader } from "../store";
 import { useSync } from "../sync";
 import type { Book, Location, Note, Passage } from "../types";
@@ -151,7 +152,6 @@ function SyncLine() {
   const status = useSync((state) => state.status);
   const running = useSync((state) => state.running);
   const problem = useSync((state) => state.problem);
-  const setDialogOpen = useSync((state) => state.setDialogOpen);
   if (status === null) return null;
 
   const on = status.server !== null;
@@ -172,7 +172,7 @@ function SyncLine() {
       className="notes-sync"
       data-problem={on && problem !== null ? "" : undefined}
       title={problem ?? undefined}
-      onClick={() => setDialogOpen(true)}
+      onClick={() => useSettings.getState().show("sync")}
     >
       <Icon size={13} strokeWidth={1.9} aria-hidden="true" />
       <span aria-live="polite">{text}</span>

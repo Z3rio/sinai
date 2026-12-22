@@ -4,11 +4,12 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
+import { useSettings } from "../settings";
 import { initialState, useReader } from "../store";
 import type { Book, ModuleInfo } from "../types";
 import { registerBuiltins } from "../workspace/builtins";
 import { findCommands, runCommand } from "../workspace/registry";
-import { AboutDialog, useAbout } from "./AboutDialog";
+import { Settings } from "./Settings";
 import { Sidebar } from "./Sidebar";
 import { SinaiMark } from "./SinaiMark";
 
@@ -49,7 +50,7 @@ describe("Sinai's mark", () => {
 describe("About Sinai", () => {
   beforeEach(() => {
     vi.mocked(getVersion).mockResolvedValue("0.1.0");
-    useAbout.setState({ open: false });
+    useSettings.setState({ open: false, page: null });
     useReader.setState({
       ...initialState,
       library: { status: "ready", info: kjv, books, modules: [kjv] },
@@ -61,13 +62,14 @@ describe("About Sinai", () => {
     render(
       <>
         <Sidebar books={books} />
-        <AboutDialog />
+        <Settings />
       </>,
     );
 
     await user.click(screen.getByRole("button", { name: "About Sinai" }));
 
-    const about = screen.getByRole("dialog", { name: "Sinai" });
+    const about = screen.getByRole("dialog", { name: "Settings" });
+    expect(screen.getByRole("heading", { name: "About Sinai" })).toBeInTheDocument();
     expect(await screen.findByText("Version 0.1.0")).toBeInTheDocument();
     expect(about).toHaveTextContent("GNU General Public License");
     // The translations it has, with their licence and source, and the credits it owes.
@@ -80,27 +82,12 @@ describe("About Sinai", () => {
     expect(help).toHaveAttribute("target", "_blank");
   });
 
-  it("closes on Escape and on Done", async () => {
-    const user = userEvent.setup();
-    render(<AboutDialog />);
-
-    act(() => useAbout.getState().setOpen(true));
-    expect(await screen.findByRole("dialog", { name: "Sinai" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Done" })).toHaveFocus();
-    await user.keyboard("{Escape}");
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-
-    act(() => useAbout.getState().setOpen(true));
-    await user.click(await screen.findByRole("button", { name: "Done" }));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-
   it("leaves the version out where there is none to ask for", async () => {
     vi.mocked(getVersion).mockRejectedValue(new Error("not in Tauri"));
-    render(<AboutDialog />);
+    render(<Settings />);
 
-    act(() => useAbout.getState().setOpen(true));
-    expect(await screen.findByRole("dialog", { name: "Sinai" })).toBeInTheDocument();
+    act(() => useSettings.getState().show("about"));
+    expect(await screen.findByRole("heading", { name: "About Sinai" })).toBeInTheDocument();
     expect(screen.queryByText(/^Version/)).not.toBeInTheDocument();
   });
 
@@ -110,7 +97,7 @@ describe("About Sinai", () => {
 
     expect(findCommands("about").map((command) => command.id)).toContain("about");
     expect(runCommand("about")).toBe(true);
-    expect(useAbout.getState().open).toBe(true);
+    expect(useSettings.getState()).toMatchObject({ open: true, page: "about" });
     expect(useReader.getState().paletteOpen).toBe(false);
   });
 });

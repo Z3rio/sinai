@@ -1,0 +1,289 @@
+import {
+  BookOpenText,
+  ChevronLeft,
+  ChevronRight,
+  Cloud,
+  Headphones,
+  Library,
+  type LucideIcon,
+  Palette,
+  X,
+} from "lucide-react";
+import { type ComponentType, useEffect, useRef } from "react";
+import { canAddBibles } from "../api";
+import { useAppearance } from "../appearance";
+import { useCompact } from "../compact";
+import { useNaturalVoices } from "../naturalVoices";
+import { type SettingsPage, useSettings } from "../settings";
+import { useSpeech, watchVoices } from "../speech";
+import { useReader } from "../store";
+import { useSync } from "../sync";
+import { zoomsWindow } from "../zoom";
+import { AboutPage } from "./AboutPage";
+import { LAYOUTS, LOOKS, THEMES, useTextShape, WIDTHS, ZoomSteps } from "./AppearanceMenu";
+import { Sheet } from "./Dock";
+import { SpeedChoice, VoiceChoice } from "./ReadAloud";
+import { Segments } from "./Segments";
+import { Setting, Toggle } from "./Setting";
+import { SinaiMark } from "./SinaiMark";
+import { SyncPage } from "./SyncPage";
+import { TranslationList } from "./TranslationMenu";
+
+const PAGES: { id: SettingsPage; label: string; icon?: LucideIcon; Page: ComponentType }[] = [
+  { id: "reading", label: "Reading", icon: BookOpenText, Page: ReadingPage },
+  { id: "look", label: "Appearance", icon: Palette, Page: LookPage },
+  { id: "bibles", label: "Bibles", icon: Library, Page: BiblesPage },
+  { id: "aloud", label: "Read aloud", icon: Headphones, Page: AloudPage },
+  { id: "sync", label: "Sync", icon: Cloud, Page: SyncPage },
+  { id: "about", label: "About Sinai", Page: AboutPage },
+];
+
+/** Everything the reader can choose: a window on a computer, a sheet on a phone. */
+export function Settings() {
+  const open = useSettings((state) => state.open);
+  const compact = useCompact();
+  if (!open) return null;
+  return compact ? <SettingsSheet /> : <SettingsWindow />;
+}
+
+/** The pages down the left, the one chosen at the right. */
+function SettingsWindow() {
+  const chosen = useSettings((state) => state.page);
+  const { show, close } = useSettings.getState();
+  const page = PAGES.find(({ id }) => id === chosen) ?? PAGES[0];
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const before = document.activeElement;
+    box.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") useSettings.getState().close();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      if (before instanceof HTMLElement) before.focus();
+    };
+  }, []);
+
+  if (page === undefined) return null;
+  return (
+    <div className="fixed inset-0 z-30 grid place-items-center p-6">
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Close"
+        onClick={close}
+        className="scrim absolute inset-0 bg-[var(--scrim)] backdrop-blur-[3px]"
+      />
+      <div
+        ref={box}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Settings"
+        tabIndex={-1}
+        className="settings pop"
+      >
+        <nav className="settings-pages" aria-label="Settings">
+          <h2>Settings</h2>
+          {PAGES.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              aria-current={id === page.id ? "page" : undefined}
+              onClick={() => show(id)}
+            >
+              <span className="settings-icon">
+                {Icon === undefined ? (
+                  <SinaiMark width={18} />
+                ) : (
+                  <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
+                )}
+              </span>
+              {label}
+            </button>
+          ))}
+        </nav>
+        {/* Each page opens at its top, not where the last one was scrolled to. */}
+        <section key={page.id} className="settings-page" aria-labelledby="settings-title">
+          <h3 id="settings-title">{page.label}</h3>
+          <page.Page />
+        </section>
+        <button
+          type="button"
+          className="icon-button settings-close"
+          aria-label="Close settings"
+          title="Close"
+          onClick={close}
+        >
+          <X size={16} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** The list of pages first; each opens in its place, with the way back above it. */
+function SettingsSheet() {
+  const chosen = useSettings((state) => state.page);
+  const syncing = useSync((state) => state.status?.server != null);
+  const { show, close } = useSettings.getState();
+  const page = PAGES.find(({ id }) => id === chosen);
+  return (
+    <Sheet key={chosen} label="Settings" onClose={close} tall>
+      {page === undefined ? null : (
+        <button type="button" className="settings-back" onClick={() => show()}>
+          <ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" />
+          Settings
+        </button>
+      )}
+      <div className="sheet-head">
+        <h2 className="sheet-title">{page?.label ?? "Settings"}</h2>
+        <button type="button" className="sheet-done" onClick={close}>
+          Done
+        </button>
+      </div>
+      <div className="settings-sheet">
+        {page === undefined ? (
+          PAGES.map(({ id, label, icon: Icon }) => (
+            <button key={id} type="button" className="sheet-row" onClick={() => show(id)}>
+              <span className="settings-icon">
+                {Icon === undefined ? (
+                  <SinaiMark width={22} />
+                ) : (
+                  <Icon size={18} strokeWidth={1.6} aria-hidden="true" />
+                )}
+              </span>
+              <span className="flex-1">{label}</span>
+              {id === "sync" ? (
+                <span className="text-faint">{syncing ? "On" : "Set up"}</span>
+              ) : null}
+              <ChevronRight size={16} strokeWidth={2} aria-hidden="true" className="text-faint" />
+            </button>
+          ))
+        ) : (
+          <page.Page />
+        )}
+      </div>
+    </Sheet>
+  );
+}
+
+function ReadingPage() {
+  const compact = useCompact();
+  const { wordsOfJesus, headings, set } = useAppearance();
+  const { layout, width, setText } = useTextShape();
+  const whole = zoomsWindow();
+  return (
+    <>
+      <Setting
+        title={whole ? "Zoom" : "Text size"}
+        detail={
+          whole
+            ? "Everything in the window, larger or smaller."
+            : "What you read: the Bible, your notes and the commentaries."
+        }
+      >
+        <ZoomSteps />
+      </Setting>
+      <Setting title="Text" detail="Each verse on a line of its own, or as in a printed book.">
+        <Segments
+          options={LAYOUTS}
+          value={layout}
+          onChange={(value) => setText({ layout: value })}
+        />
+      </Setting>
+      {/* A phone has no room to choose. */}
+      {compact ? null : (
+        <Setting title="Text width" detail="How far across the page the lines may run.">
+          <Segments
+            options={WIDTHS}
+            value={width}
+            onChange={(value) => setText({ width: value })}
+          />
+        </Setting>
+      )}
+      <Toggle
+        title="Words of Jesus in red"
+        detail="As in a red-letter Bible: red marks what he says, and nothing else."
+        on={wordsOfJesus === "red"}
+        onChange={(on) => set({ wordsOfJesus: on ? "red" : "plain" })}
+      />
+      <Toggle
+        title="Section headings"
+        detail="What each part is about, over the text: “The Baptism of Jesus”."
+        on={headings === "shown"}
+        onChange={(on) => set({ headings: on ? "shown" : "hidden" })}
+      />
+    </>
+  );
+}
+
+function LookPage() {
+  const compact = useCompact();
+  const { theme, look, grain, set } = useAppearance();
+  return (
+    <>
+      <Setting title="Theme" detail="Light, dark, or as the device is set.">
+        <Segments options={THEMES} value={theme} onChange={(value) => set({ theme: value })} />
+      </Setting>
+      <Toggle
+        title="Paper grain"
+        detail="A fine texture over the page, as of paper."
+        on={grain === "on"}
+        onChange={(on) => set({ grain: on ? "on" : "off" })}
+      />
+      {compact ? null : (
+        <Setting title="Window" detail="The page as a card on tinted ground, or out to the edges.">
+          <Segments options={LOOKS} value={look} onChange={(value) => set({ look: value })} />
+        </Setting>
+      )}
+    </>
+  );
+}
+
+function BiblesPage() {
+  const library = useReader((state) => state.library);
+  const lead = useReader((state) => state.lead);
+  if (library.status !== "ready") return null;
+  return (
+    <>
+      <p className="settings-words">
+        Press a Bible to read it.
+        {canAddBibles()
+          ? " You can add your own from a file: an e-Sword Bible (.bblx or .bbli) or a SWORD module (.zip)."
+          : null}
+      </p>
+      <div className="settings-list">
+        <TranslationList info={library.info} modules={library.modules} pane={lead} />
+      </div>
+    </>
+  );
+}
+
+function AloudPage() {
+  const available = useSpeech((state) => state.available);
+  // The reader keeps the voices current, but it may not be on screen: a phone's home has none.
+  useEffect(() => {
+    void useNaturalVoices.getState().load();
+    return watchVoices();
+  }, []);
+  if (!available) {
+    return (
+      <p className="settings-words">
+        There are no voices on this device that speak without the internet. They are added in the
+        system's speech settings; then open Sinai again.
+      </p>
+    );
+  }
+  return (
+    <>
+      <Setting title="Speed" detail="How fast the chapter is read.">
+        <SpeedChoice />
+      </Setting>
+      <div className="settings-list">
+        <VoiceChoice />
+      </div>
+    </>
+  );
+}

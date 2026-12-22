@@ -1,11 +1,11 @@
-import { Check, ChevronRight, House, Search } from "lucide-react";
+import { Check, ChevronRight, House, Search, Settings } from "lucide-react";
 import { type CSSProperties, useEffect, useMemo, useRef } from "react";
 import { useCompact } from "../compact";
 import { useNotes } from "../notes";
 import { SECTIONS, type Section, sectionOf } from "../sections";
+import { useSettings } from "../settings";
 import { useReader } from "../store";
 import type { Book } from "../types";
-import { useAbout } from "./AboutDialog";
 import { SearchPanel } from "./SearchPanel";
 import { Shortcut } from "./Shortcut";
 import { SinaiMark } from "./SinaiMark";
@@ -64,10 +64,19 @@ export function Sidebar({ books }: { books: readonly Book[] }) {
             type="button"
             aria-label="About Sinai"
             title="About Sinai"
-            onClick={() => useAbout.getState().setOpen(true)}
+            onClick={() => useSettings.getState().show("about")}
           >
             <SinaiMark width={24} className="-translate-y-0.5" />
             Sinai
+          </button>
+          <button
+            type="button"
+            className="sidebar-settings"
+            aria-label="Settings"
+            title="Settings"
+            onClick={() => useSettings.getState().show()}
+          >
+            <Settings size={16} strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
       )}

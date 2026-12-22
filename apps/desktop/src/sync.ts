@@ -10,8 +10,6 @@ interface SyncState {
   running: boolean;
   /** Why the last sync failed, if it did. */
   problem: string | null;
-  dialogOpen: boolean;
-  setDialogOpen: (open: boolean) => void;
   load: () => Promise<void>;
   /** Starts syncing with a server. Returns why it could not, or null. */
   start: (server: string, key: string | null) => Promise<string | null>;
@@ -24,7 +22,6 @@ export const syncInitialState = {
   status: null,
   running: false,
   problem: null,
-  dialogOpen: false,
 } satisfies Partial<SyncState>;
 
 /** After a change, sync waits this long for more changes before it sends them. */
@@ -39,8 +36,6 @@ let again = false;
 
 export const useSync = create<SyncState>()((set, get) => ({
   ...syncInitialState,
-
-  setDialogOpen: (open) => set({ dialogOpen: open }),
 
   async load() {
     try {
