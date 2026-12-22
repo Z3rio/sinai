@@ -105,8 +105,9 @@ export function App() {
   const [ahead, setAhead] = useState(() => document.getElementById("ahead") !== null);
   useEffect(() => {
     void start().then(async () => {
-      // On the web the page came ready-made and lies over the app (address.ts). Now the app
-      // shows the same place it goes, and the verse the reader had reached comes into view.
+      // On the web the page came ready-made and lies over the app (address.ts), unseen unless
+      // the app was long in coming. Now the app shows the same place it goes, and the verse the
+      // reader had reached comes into view.
       // Without the Bible text it stays: it can still be read.
       if (useReader.getState().library.status !== "ready") return;
       await drawn();

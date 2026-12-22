@@ -19,6 +19,25 @@ const waiting = new Map<
 let next = 0;
 let keeping = false;
 
+/** A question's arguments, alike however they are ordered. */
+const asSaid = (args: Record<string, unknown>) => JSON.stringify(Object.entries(args).sort());
+
+/**
+ * The page comes with the answers to what the app asks first (crates/cli/src/pages.rs), so it
+ * opens at once, while the engine and its modules are still being fetched.
+ */
+const answers = new Map<string, unknown>(
+  (
+    JSON.parse(document.getElementById("answers")?.textContent ?? "[]") as [
+      command: string,
+      args: Record<string, unknown>,
+      answer: unknown,
+    ][]
+  ).map(([command, args, answer]) => [`${command} ${asSaid(args)}`, answer]),
+);
+/** The engine must hear these all the same: they say which translation it opens with. */
+const HEARD = new Set(["use_module", "module_info"]);
+
 engine.onmessage = ({ data }: MessageEvent<Answer>) => {
   // Every module is in: the service worker keeps them, from what the browser has just fetched.
   if ("fetched" in data) {
@@ -47,6 +66,15 @@ engine.onmessage = ({ data }: MessageEvent<Answer>) => {
 
 export function invoke<T>(command: string, args: Record<string, unknown> = {}): Promise<T> {
   if (command in HERE) return Promise.resolve(HERE[command] as T);
+  const answer = answers.get(`${command} ${asSaid(args)}`);
+  if (answer !== undefined) {
+    if (HEARD.has(command)) void ask(command, args).catch(() => {});
+    return Promise.resolve(answer as T);
+  }
+  return ask<T>(command, args);
+}
+
+function ask<T>(command: string, args: Record<string, unknown>): Promise<T> {
   const id = next++;
   return new Promise<T>((resolve, reject) => {
     waiting.set(id, { resolve: resolve as (value: unknown) => void, reject });

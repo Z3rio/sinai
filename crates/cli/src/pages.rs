@@ -1,5 +1,5 @@
-//! A web page for every chapter: Sinai on the web as a search engine sees it, and as a reader
-//! sees it before the app has loaded.
+//! A web page for every chapter: Sinai on the web as a search engine reads it, and what the app
+//! needs to open on it at once.
 //!
 //! The web build (`apps/desktop/dist-web`) is one page, empty until the app is in. This writes
 //! a ready-made page beside it for every chapter of every Bible in a folder of modules
@@ -8,9 +8,11 @@
 //! into the first page; and `sitemap.xml`, which lists them.
 //!
 //! Each is the web build's own page with a title, a description and the text put in, wearing
-//! the reading surface's classes, so the app loads over it and takes its place. The app reads
-//! and writes the same addresses and titles (`apps/desktop/src/address.ts`): change them
-//! together.
+//! the reading surface's classes. A reader does not see it: it carries the engine's answers to
+//! the first questions the app asks ([`Site::answers`]), so the app opens on the chapter as soon
+//! as its script is in, and takes the page's place. Only where that takes seconds is the page
+//! shown (`apps/desktop/src/styles/ahead.css`). The app reads and writes the same addresses and
+//! titles (`apps/desktop/src/address.ts`): change them together.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -20,8 +22,9 @@ use std::path::Path;
 use anyhow::{Context, Result, ensure};
 use bible_core::content::{BreakKind, Heading, HeadingKind, Mark, Node, Reference, Text};
 use bible_core::module::{Book, Guides, Kind, Module, ModuleInfo, kind_of};
+use bible_service::{Notes, Service};
 use serde::Deserialize;
-use serde_json::json;
+use serde_json::{Value, json};
 
 /// The colour of each part of the canon, a hue and a strength, and its books: the app's own
 /// (`apps/desktop/src/sections.ts`), which a test holds these to.
@@ -134,6 +137,8 @@ struct Head<'a> {
     path: &'a str,
     /// The way down to it from the site's first page: names and addresses.
     trail: &'a [(String, String)],
+    /// What the app will ask first on this page, with the answers.
+    answers: Vec<Value>,
 }
 
 impl Mould {
@@ -182,6 +187,8 @@ struct Site {
     guides: HashMap<String, Guides>,
     introductions: HashMap<String, Introduction>,
     mould: Mould,
+    /// The app's own engine, to answer as it does.
+    engine: Service,
 }
 
 /// Writes the pages, and says what was written.
@@ -308,7 +315,50 @@ impl Site {
             guides,
             introductions: read,
             mould: Mould::new(page)?,
+            engine: Service::open(Ok(modules), None, Notes::open_file(Path::new(":memory:"))),
         })
+    }
+
+    /// A question of the app's with the engine's answer, as `apps/desktop/src/web/core.ts` looks
+    /// for it.
+    #[allow(
+        clippy::needless_pass_by_value,
+        reason = "written as `json!` at every call"
+    )]
+    fn answer(&self, command: &str, args: Value) -> Result<Value> {
+        let answer = self
+            .engine
+            .call(command, &args, 0)
+            .with_context(|| format!("the engine has no {command}"))?
+            .map_err(anyhow::Error::msg)?;
+        Ok(json!([command, args, answer]))
+    }
+
+    /// What the app asks before it can show `bibles` (the one the address names, or any the
+    /// reader may have read last), with the answers. Choosing one starts its search index, so
+    /// that is answered here.
+    fn answers(&self, bibles: &[Bible]) -> Result<Vec<Value>> {
+        let mut answers = vec![self.answer("list_modules", json!({}))?];
+        for Bible { info, .. } in bibles {
+            answers.push(json!(["use_module", { "id": info.id }, info]));
+            answers.push(self.answer("list_books", json!({ "module": info.id }))?);
+        }
+        Ok(answers)
+    }
+
+    /// What it asks to show a chapter.
+    fn chapter_answers(&self, bible: &Bible, book: &Book, chapter: u16) -> Result<Vec<Value>> {
+        let mut answers = self.answers(std::slice::from_ref(bible))?;
+        let (book, language) = (&book.code, &bible.info.language);
+        answers.push(self.answer(
+            "get_chapter",
+            json!({ "book": book, "chapter": chapter, "module": bible.info.id }),
+        )?);
+        answers.push(self.answer(
+            "chapter_guide",
+            json!({ "book": book, "chapter": chapter, "language": language }),
+        )?);
+        Ok(answers)
     }
 
     fn book_path(&self, bible: &Bible, slug: &str) -> String {
@@ -360,6 +410,7 @@ impl Site {
         }))?
         // Nothing in the data may end the script it is in.
         .replace("</", "<\\/");
+        let answers = serde_json::to_string(&head.answers)?.replace("</", "<\\/");
 
         let mut page = String::with_capacity(self.mould.parts.iter().map(String::len).sum());
         page.push_str(language);
@@ -390,7 +441,8 @@ impl Site {
         page.push_str(above);
         let _ = write!(
             page,
-            "<div id=\"ahead\" class=\"ahead scroller\">{ahead}</div>\n    "
+            "<div id=\"ahead\" class=\"ahead scroller\">{ahead}</div>\n    \
+             <script id=\"answers\" type=\"application/json\">{answers}</script>\n    "
         );
         page.push_str(root);
         Ok(page)
@@ -434,6 +486,11 @@ impl Site {
                 description: None,
                 path: &self.base,
                 trail: &self.trail(&[]),
+                answers: {
+                    let mut answers = self.answers(&self.bibles)?;
+                    answers.push(self.answer("module_info", json!({}))?);
+                    answers
+                },
             },
             &ahead,
         )
@@ -514,6 +571,7 @@ impl Site {
                 ),
                 path: &path,
                 trail: &self.trail(&[(book.name.clone(), path.clone())]),
+                answers: self.answers(std::slice::from_ref(bible))?,
             },
             &ahead,
         )
@@ -690,6 +748,7 @@ impl Site {
                     (book.name.clone(), above.clone()),
                     (format!("{} {chapter}", book.name), path.clone()),
                 ]),
+                answers: self.chapter_answers(bible, book, chapter)?,
             },
             &ahead,
         )
@@ -1226,7 +1285,30 @@ mod tests {
         );
         // The app's own page is still all there, around what was put in.
         assert!(page.contains("<script type=\"module\" src=\"/read/assets/index.js\"></script>"));
-        assert!(page.contains("</div>\n    <div id=\"root\"></div>"));
+        // What the app needs to open on it, and then the app's own place.
+        let (_, rest) = page
+            .split_once("</div>\n    <script id=\"answers\" type=\"application/json\">")
+            .unwrap();
+        let (answers, rest) = rest.split_once("</script>").unwrap();
+        assert!(rest.starts_with("\n    <div id=\"root\"></div>"));
+        let answers: Vec<(String, Value, Value)> = serde_json::from_str(answers).unwrap();
+        let asked: Vec<&str> = answers.iter().map(|(asked, ..)| asked.as_str()).collect();
+        assert_eq!(
+            asked,
+            [
+                "list_modules",
+                "use_module",
+                "list_books",
+                "get_chapter",
+                "chapter_guide"
+            ]
+        );
+        let (_, args, chapter) = &answers[3];
+        assert_eq!(
+            *args,
+            json!({ "book": "JHN", "chapter": 3, "module": "kjv" })
+        );
+        assert_eq!(chapter["verses"][0]["number"], 1);
         // The text, with what must not be read as markup made safe, and Jesus' words marked.
         assert!(page.contains(
             "<div class=\"verse\" id=\"v1\" data-opens><span class=\"verse-label\">1</span>\

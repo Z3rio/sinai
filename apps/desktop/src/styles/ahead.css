@@ -1,13 +1,22 @@
 /* Sinai on the web: the page as the server sends it, ready-made (crates/cli/src/pages.rs), so a
-   chapter can be read, and found by a search engine, before the app has loaded. It wears the
-   reading surface's own classes and lies over the app until the app shows the same place
-   (address.ts). */
+   chapter can be found by a search engine. It wears the reading surface's own classes and lies
+   over the app until the app shows the same place (address.ts), which is at once: the page has
+   what the app needs to open. So it is not seen, unless the app is long in coming (a slow
+   connection) or never comes (no scripts). */
 
 .ahead {
   position: fixed;
   inset: 0;
   z-index: 60;
   background: var(--grain), var(--pane);
+  visibility: hidden;
+  animation: ahead 0s 3s forwards;
+}
+
+@keyframes ahead {
+  to {
+    visibility: visible;
+  }
 }
 
 /* Links take the colour of the words around them, unless a class of the reading surface's

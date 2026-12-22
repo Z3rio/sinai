@@ -314,6 +314,7 @@ dependencies = [
  "anyhow",
  "bible-core",
  "bible-import",
+ "bible-service",
  "clap",
  "serde",
  "serde_json",

@@ -345,7 +345,7 @@ export const useReader = create<ReaderState>()((set, get) => {
           wanted !== null && modules.some((module) => module.id === wanted)
             ? await chooseModule(wanted)
             : await moduleInfo();
-        books = await listBooks();
+        books = await listBooks(info.id);
         bookLists.set(info.id, books);
         set({ library: { status: "ready", info, books, modules } });
       } catch (error) {
@@ -363,15 +363,12 @@ export const useReader = create<ReaderState>()((set, get) => {
         await go(get().lead, { book, chapter, ...(verse === null ? {} : { verse }) }, true, true);
         return;
       }
-      // The app opens on the home screen, with the place the reader stopped ready behind it; a
-      // window of its own opens on the text it was opened on.
-      await go(
-        get().lead,
-        lastPlace(books) ?? get().reading.location,
-        ownWindow !== null || get().page.kind === "text",
-        true,
-      );
       if (named !== null) get().showBook(named.book);
+      // The app opens on the home screen, with the place the reader stopped made ready behind it,
+      // which nothing waits for; a window of its own opens on the text it was opened on.
+      const text = ownWindow !== null || get().page.kind === "text";
+      const opened = go(get().lead, lastPlace(books) ?? get().reading.location, text, true);
+      if (text) await opened;
     },
 
     async chooseTranslation(id, pane = get().lead) {

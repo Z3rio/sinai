@@ -39,6 +39,13 @@ const web: UserConfig = {
 const webHead: Plugin = {
   name: "sinai-web-head",
   transformIndexHtml: () => [
+    // The reader's own theme, before anything is drawn (appearance.ts).
+    {
+      tag: "script",
+      children:
+        'try{const{theme:t}=JSON.parse(localStorage["bible.appearance"]);if(t!=="system")document.documentElement.dataset.theme=t}catch{}',
+      injectTo: "head-prepend",
+    },
     { tag: "link", attrs: { rel: "icon", href: `${WEB_BASE}icon.png` }, injectTo: "head" },
     {
       tag: "link",

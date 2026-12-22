@@ -61,8 +61,11 @@ Write commits and pull request descriptions with the human author only: leave ou
   goes in the service, listed in `COMMANDS`.
 - **On the web every chapter has an address and a ready-made page.** The app reads and writes
   the address (`apps/desktop/src/address.ts`); `bible build-pages` (`crates/cli/src/pages.rs`)
-  writes a page with the chapter's text and guide for each one into the web build, in the
-  reading surface's own classes, and the app loads over it. The two spell addresses and titles
+  writes a page with the chapter's text and guide for each one into the web build. Readers do not
+  see that text (it is for search engines, and shows only after three seconds without the app):
+  the page also carries the engine's answers to what the app asks first, which
+  `src/web/core.ts` uses, so the app opens at once. A new question asked before the first chapter
+  shows belongs among them (`Site::answers`). The two spell addresses and titles
   alike and are tested with the same names: change them together. It is served at
   www.sinaibible.com/read, so everything in the web build is under `/read/`.
 - **The look is designed, not a placeholder.** The window takes the colour of the part of the

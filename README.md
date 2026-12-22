@@ -129,10 +129,11 @@ which `node apps/desktop/scripts/web-check.mjs` checks in headless Chrome, as CI
 each push to `main` online on Vercel ([docs/release.md](docs/release.md)).
 
 Every book and chapter has an address there (`/read/kjv/john/3`, and `#v16` for a verse), and
-the address follows the reading. So that a search engine, an assistant or a reader on a slow
-line gets the text at once, the build also writes a ready-made page for each of them, with the
-chapter and its guide (`bible build-pages`, `crates/cli/src/pages.rs`); the app loads over it
-and takes its place. `robots.txt`, `llms.txt` and the site's own sitemap are in
+the address follows the reading. The build writes a page for each of them (`bible build-pages`,
+`crates/cli/src/pages.rs`), with the chapter and its guide twice over: as text, for a search
+engine or an assistant, and as the answers the app asks for first, so the app itself opens at
+once while the engine and the modules are still being fetched. A reader sees only the app,
+unless it takes more than three seconds. `robots.txt`, `llms.txt` and the site's own sitemap are in
 `apps/site/public`; the sitemap of the chapters is written with the pages.
 
 The installers are built on GitHub by the **Installers** workflow; how a release is made, and
