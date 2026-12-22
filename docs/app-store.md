@@ -8,16 +8,16 @@ Each field below says where it goes. The limits are Apple's; every text here kee
 
 ## App information
 
-| Field              | Value                                                       |
-| ------------------ | ----------------------------------------------------------- |
-| Name (30)          | `Sinai Bible`                                               |
-| Subtitle (30)      | `Read and study, offline`                                   |
-| Primary category   | Reference                                                   |
-| Secondary category | Books                                                       |
-| Content rights     | Yes, it has third-party content, with the rights (below)    |
-| Age rating         | The owner's to answer (see below)                           |
-| Price              | Free                                                        |
-| Countries          | All but France, China mainland and the United Kingdom       |
+| Field              | Value                                                    |
+| ------------------ | -------------------------------------------------------- |
+| Name (30)          | `Sinai Bible`                                            |
+| Subtitle (30)      | `Read and study, offline`                                |
+| Primary category   | Reference                                                |
+| Secondary category | Books                                                    |
+| Content rights     | Yes, it has third-party content, with the rights (below) |
+| Age rating         | Infrequent violence and mature themes (see below)        |
+| Price              | Free                                                     |
+| Countries          | All but France, China mainland and the United Kingdom    |
 
 "Sinai" alone is taken on the App Store, by an unrelated app. On the phone the app is still
 called Sinai, under its icon.
@@ -34,10 +34,10 @@ China mainland wants a security assessment and a filing for the app. In the Unit
 Crown holds the right to print the King James Version, which Cambridge University Press
 administers: ask them before offering it there.
 
-**Age rating.** Other Bible apps answer differently (December 2026): YouVersion 13+, with
-infrequent violence and mature themes; Bible Gateway 9+; Blue Letter Bible 4+, with none. For the
-rest Sinai has nothing to declare: no web access, no advertising, no chat, nothing shared
-between readers.
+**Age rating.** The Bible's text has violence and mature themes here and there, so both are
+answered Infrequent, as YouVersion does (13+). Other Bible apps answer differently (December
+2026): Bible Gateway 9+; Blue Letter Bible 4+, with none. For the rest Sinai has nothing to
+declare: no web access, no advertising, no chat, nothing shared between readers.
 
 **On a Mac** the iPhone app is not offered: Sinai has an app of its own there.
 
