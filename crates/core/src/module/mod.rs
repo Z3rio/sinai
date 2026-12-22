@@ -23,7 +23,7 @@ pub use commentary::{Commentary, CommentaryWriter, Entry, OutlinePart};
 pub use cross_references::{CrossReference, CrossReferenceWriter, CrossReferences};
 pub use guide::{Guide, GuideWriter, Guides};
 pub use lexicon::{Lexicon, LexiconEntry, LexiconWriter, is_strong_number};
-pub use reader::{Module, kind_of};
+pub use reader::{Module, WordUse, kind_of};
 pub(crate) use schema::APPLICATION_ID;
 pub use schema::FORMAT_VERSION;
 pub use topics::{

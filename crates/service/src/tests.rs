@@ -311,8 +311,10 @@ fn the_bundled_lexicon_explains_the_words_of_the_kjv() {
     // As Strong's Greek writes it, with the accent of the extended Greek letters.
     assert_eq!(word.lemma, "\u{3bb}\u{1f79}\u{3b3}\u{3bf}\u{3c2}");
     // And Beth-el is found where Jacob named it.
-    let bethel = kjv.verses_with_strong("H1008").unwrap();
-    assert!(bethel.iter().any(|at| at.to_string() == "GEN 28:19"));
+    let bethel = kjv.uses_of("H1008").unwrap();
+    assert!(bethel.iter().any(|at| {
+        (at.book.as_str(), at.chapter, at.verse) == ("GEN", 28, 19) && at.words == ["Beth-el"]
+    }));
     assert!(bethel.len() > 50, "{} verses", bethel.len());
 }
 

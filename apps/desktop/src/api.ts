@@ -25,13 +25,13 @@ import type {
   PersonOrPlace,
   ReadChapter,
   ReadingPlan,
-  Reference,
   SearchResults,
   Synced,
   SyncStatus,
   Theme,
   ThemeMention,
   ThemeNames,
+  WordStudy,
 } from "./types";
 
 export function moduleInfo(): Promise<ModuleInfo> {
@@ -176,12 +176,9 @@ export function lexiconEntries(numbers: readonly string[]): Promise<LexiconEntri
   return invoke<LexiconEntries | null>("lexicon_entries", { numbers });
 }
 
-/** Every verse of a Bible with a word that carries the Strong's number, in canonical order. */
-export function strongVerses(number: string, module?: string): Promise<Reference[]> {
-  return invoke<Reference[]>(
-    "strong_verses",
-    module === undefined ? { number } : { number, module },
-  );
+/** A word of the original, the words akin to it and its uses in a Bible; null when there is none. */
+export function wordStudy(number: string, module: string): Promise<WordStudy | null> {
+  return invoke<WordStudy | null>("word_study", { number, module });
 }
 
 /** The people and places a chapter names, verse by verse, in the King James Version's numbering. */

@@ -1,10 +1,10 @@
 //! The answers to the interface's commands, one function each, over the holders the shell
 //! keeps. A function that writes takes the time from the caller, as the core does.
 
-use bible_core::content::{Node, Reference};
+use bible_core::content::Node;
 use bible_core::module::{
     Book, Chapter, CrossReference, Entry, LexiconEntry, ModuleInfo, OutlinePart, Topic, TopicGroup,
-    TopicMention,
+    TopicMention, WordUse,
 };
 use bible_core::notes::{
     ChapterMarks, Colour, Favourite, FollowedPlan, Highlight, Note, NoteDraft, ReadChapter,
@@ -55,6 +55,18 @@ pub struct LexiconEntries {
     info: ModuleInfo,
     /// The entries found, in the order asked.
     entries: Vec<LexiconEntry>,
+}
+
+/// All there is on one word of the original.
+#[derive(Serialize)]
+pub struct WordStudy {
+    /// The lexicon, to credit it.
+    info: ModuleInfo,
+    entry: LexiconEntry,
+    /// The words its origin and its meaning name, then those whose origin names it.
+    related: Vec<LexiconEntry>,
+    /// Where it is used, in canonical order.
+    uses: Vec<WordUse>,
 }
 
 /// A commentary's outline of a chapter.
@@ -408,18 +420,39 @@ pub fn lexicon_entries(
     }))
 }
 
-/// Every verse of a Bible (the one being read, unless another is named) with a word that
-/// carries the Strong's number, in canonical order.
-pub fn strong_verses(
+/// A word of the original to study: its entry, the words akin to it, and every use of it in a
+/// Bible (the one being read, unless another is named) with what it is called there. None when
+/// the app has no lexicon, or the lexicon no such word.
+pub fn word_study(
     library: &Library,
+    words: &Words,
     number: &str,
     module: Option<&str>,
-) -> Result<Vec<Reference>, String> {
-    library
+) -> Result<Option<WordStudy>, String> {
+    let Some((info, lexicon)) = &words.0 else {
+        return Ok(None);
+    };
+    let (entry, related) = {
+        let lexicon = lexicon
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let Some(entry) = lexicon.entry(number).map_err(|error| error.to_string())? else {
+            return Ok(None);
+        };
+        let related = lexicon.related(&entry).map_err(|error| error.to_string())?;
+        (entry, related)
+    };
+    let uses = library
         .open_or_active(module)?
         .module()
-        .verses_with_strong(number)
-        .map_err(|error| error.to_string())
+        .uses_of(number)
+        .map_err(|error| error.to_string())?;
+    Ok(Some(WordStudy {
+        info: info.clone(),
+        entry,
+        related,
+        uses,
+    }))
 }
 
 /// The guide to a chapter in the language of the translation being read, or in English when

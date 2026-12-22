@@ -1,8 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Book, Chapter, ChapterLinks, CrossReference } from "../types";
+import type { Book, Chapter, ChapterLinks, CrossReference, Place } from "../types";
 import { CrossReferencePane } from "./CrossReferencePane";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
@@ -91,67 +91,62 @@ beforeEach(() => {
 });
 
 describe("CrossReferencePane", () => {
-  it("names a few passages for each verse, the most useful first, and opens a verse in full", async () => {
-    const user = userEvent.setup();
-    render(<CrossReferencePane place={{ book: "GEN", chapter: 1 }} onGo={vi.fn()} books={books} />);
-
-    const first = (await screen.findByRole("button", { name: "Verse 1" })).closest("article");
-    expect(first).not.toBeNull();
-    const names = within(first as HTMLElement)
-      .getAllByRole("button")
-      .slice(1)
-      .map((button) => button.textContent);
-    expect(names).toEqual(["Hebrews 11:3", "Jeremiah 51:15", "Proverbs 8:22–30"]);
-    // Nothing is open, so no passage's words are fetched yet.
-    expect(screen.queryByText(/worlds were framed/)).toBeNull();
-
-    // Verse 2 has eight: six by name, and the rest behind "2 more", which opens it.
-    const second = screen.getByRole("button", { name: "Verse 2" }).closest("article");
-    expect(within(second as HTMLElement).getAllByRole("button", { name: /^Hebrews/ })).toHaveLength(
-      6,
-    );
-    await user.click(within(second as HTMLElement).getByRole("button", { name: "2 more" }));
-    expect(screen.getByRole("button", { name: "Verse 2" })).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
-    expect(await screen.findByText("Hebrews one, verse 8.")).toBeInTheDocument();
-    expect(within(second as HTMLElement).getAllByRole("listitem")).toHaveLength(8);
+  const verse = (number?: number) => ({
+    book: "GEN",
+    chapter: 1,
+    ...(number === undefined ? {} : { verse: number }),
   });
 
-  it("opens the verse being read, with the words of each passage, and goes to one when pressed", async () => {
+  it("lists the passages of the verse being read, the most useful first, with their words", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <CrossReferencePane place={verse()} onGo={vi.fn()} books={books} />,
+    );
+    // No verse gone to yet: the chapter's first, and how to get to another.
+    expect(await screen.findByText("3 places on the same thing")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Genesis 1:1" })).toBeInTheDocument();
+    expect(screen.getByText(/press its number in the text/)).toBeInTheDocument();
+    expect(await screen.findByText(/worlds were framed/)).toBeInTheDocument();
+    const rows = screen.getAllByRole("listitem").map((row) => row.textContent);
+    expect(rows.map((row) => row?.split(" ")[0])).toEqual(["Hebrews", "Jeremiah", "Proverbs"]);
+
+    rerender(<CrossReferencePane place={verse(2)} onGo={vi.fn()} books={books} />);
+    expect(screen.getByText("8 places on the same thing")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Previous verse" }));
+    expect(screen.getByRole("heading", { name: "Genesis 1:1" })).toBeInTheDocument();
+
+    rerender(<CrossReferencePane place={verse(5)} onGo={vi.fn()} books={books} />);
+    expect(screen.getByText("No cross-references from this verse.")).toBeInTheDocument();
+  });
+
+  it("keeps the list while the reader goes through it, with the way back and the way on", async () => {
     const user = userEvent.setup();
     const onGo = vi.fn();
-    const { rerender } = render(
-      <CrossReferencePane place={{ book: "GEN", chapter: 1 }} onGo={onGo} books={books} />,
-    );
-    await screen.findByRole("button", { name: "Verse 1" });
-    rerender(
-      <CrossReferencePane
-        place={{ book: "GEN", chapter: 1, verse: 1 }}
-        onGo={onGo}
-        books={books}
-      />,
-    );
-    expect(screen.getByRole("button", { name: "Verse 1" })).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
-    expect(
-      await screen.findByText("Through faith we understand that the worlds were framed."),
-    ).toBeInTheDocument();
-    expect(screen.getByText("He hath made the earth by his power.")).toBeInTheDocument();
+    const pane = (place: Place) => <CrossReferencePane place={place} onGo={onGo} books={books} />;
+    const { rerender } = render(pane(verse(1)));
+    await user.click(await screen.findByRole("button", { name: /^Hebrews 11:3/ }));
+    const hebrews = { book: "HEB", chapter: 11, verse: 3 };
+    expect(onGo).toHaveBeenCalledWith(hebrews);
 
-    await user.click(screen.getByRole("button", { name: "Proverbs 8:22–30" }));
-    expect(onGo).toHaveBeenCalledWith({ book: "PRO", chapter: 8, verse: 22, to: 30 });
-
-    // A press on the open verse closes it.
-    await user.click(screen.getByRole("button", { name: "Verse 1" }));
-    expect(screen.getByRole("button", { name: "Verse 1" })).toHaveAttribute(
-      "aria-expanded",
-      "false",
+    rerender(pane(hebrews));
+    expect(screen.getByRole("heading", { name: "Genesis 1:1" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Hebrews 11:3/ })).toHaveAttribute(
+      "aria-current",
+      "location",
     );
-    expect(screen.queryByText(/worlds were framed/)).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Back to Genesis 1:1" }));
+    expect(onGo).toHaveBeenLastCalledWith(verse(1));
+    rerender(pane(verse(1)));
+    expect(screen.queryByRole("button", { name: /^Back to/ })).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: /^Hebrews 11:3/ }));
+    rerender(pane(hebrews));
+    await user.click(screen.getByRole("button", { name: "Turn to Hebrews 11:3" }));
+    expect(screen.getByRole("heading", { name: "Hebrews 11:3" })).toBeInTheDocument();
+
+    // Any other move of the text is followed.
+    rerender(pane(verse(2)));
+    expect(screen.getByRole("heading", { name: "Genesis 1:2" })).toBeInTheDocument();
   });
 
   it("credits where the links come from, and says when there are none", async () => {

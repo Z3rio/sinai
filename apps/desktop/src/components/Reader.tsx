@@ -28,6 +28,7 @@ import { sectionOf } from "../sections";
 import { useVerseSelection, versesAsText } from "../selection";
 import { useSpeech } from "../speech";
 import { useReader } from "../store";
+import { useStudy } from "../study";
 import type { Book, Chapter, ChapterMarks, Colour, Location, ModuleInfo, Place } from "../types";
 import { useIsLead, usePane, useTextTab, useView } from "../workspace/pane";
 import { registerCommand } from "../workspace/registry";
@@ -111,6 +112,15 @@ export function Reader({
     useSpeech.getState().start(from);
   };
   useReadAloud(scroller, speaking, readAloud, lead);
+
+  // The study tools turn to the verse picked in the text being read.
+  const picked = lead ? (selection?.from ?? null) : null;
+  const { book: atBook, chapter: atChapter } = reading.location;
+  useEffect(() => {
+    if (picked === null) return;
+    useStudy.setState({ picked: { book: atBook, chapter: atChapter, verse: picked } });
+    return () => useStudy.setState({ picked: null });
+  }, [picked, atBook, atChapter]);
   const reader = useRef(readAloud);
   reader.current = readAloud;
   // The window's bar reads the leading pane aloud.

@@ -12,6 +12,7 @@ import { create } from "zustand";
 import { isCompact } from "./compact";
 import { useNotes } from "./notes";
 import { recall, remember } from "./remember";
+import type { Place } from "./types";
 import { useWorkspace, type WorkspaceData } from "./workspace/store";
 import { groupOf, tabsOf } from "./workspace/tree";
 
@@ -75,6 +76,8 @@ const readTool = (value: unknown): StudyTool =>
   STUDY_TOOLS.find((tool) => tool === value) ?? "notes";
 
 interface StudyState {
+  /** The verse picked in the text being read, for the tools to turn to. */
+  picked: Place | null;
   /** The tool the phone's drawer shows, and opens at next time. */
   tool: StudyTool;
   setTool: (tool: StudyTool) => void;
@@ -85,6 +88,7 @@ interface StudyState {
 export const studyInitialState = { tool: "notes", asked: null } satisfies Partial<StudyState>;
 
 export const useStudy = create<StudyState>()((set) => ({
+  picked: null,
   tool: readTool(recall("study-tool")),
   asked: null,
   setTool(tool) {

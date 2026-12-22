@@ -280,7 +280,8 @@ Dictionary of the Words in the Greek Testament_ (1890), in the public domain, fr
 the Greek by Ulrik Petersen, both public domain. The files are in
 [`data/sources/strongs`](data/sources/strongs) as they were downloaded. Changed: the numbers a
 definition names carry their transliteration, Strong's × and + in the renderings read [idiom]
-and [phrase], and the Hebrew file's TWOT numbers and sense outline are left out. The Hebrew is
+and [phrase], a meaning the files begin in the origin is put back together, five misprinted
+numbers are corrected, and the Hebrew file's TWOT numbers and sense outline are left out. The Hebrew is
 set in [Noto Serif Hebrew](https://fonts.google.com/noto/specimen/Noto+Serif+Hebrew), under the
 SIL Open Font License.
 

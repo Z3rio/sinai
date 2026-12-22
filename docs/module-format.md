@@ -254,8 +254,8 @@ CREATE TABLE entries (
   his +).
 - The lemmas are as the sources give them, not normalized: Unicode normalization would reorder
   the points of the Hebrew.
-- The verses that use a word are not in the lexicon: `Module::verses_with_strong` finds them in
-  the Bible.
+- The verses that use a word are not in the lexicon: `Module::uses_of` finds them in the
+  Bible, with the words that put it into English there.
 
 The bundled one, `strongs.sqlite`, is built by `pnpm module:lexicon` (`bible build-lexicon`) from
 the Open Scriptures XML of Strong's dictionaries in

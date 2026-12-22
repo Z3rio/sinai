@@ -69,3 +69,56 @@ export function useExcerpts(
 
   return texts;
 }
+
+/** A stretch of a verse's text, and whether it is what the verse is shown for. */
+export interface Piece {
+  text: string;
+  hit: boolean;
+}
+
+const tagged = new Map<string, Promise<Chapter>>();
+
+/**
+ * The text of each verse in the Bible whose words carry Strong's numbers, as it arrives, in
+ * pieces: those that put the word `strong` into English, and the rest.
+ */
+export function useMarkedVerses(
+  verses: readonly ExcerptOf[],
+  module: string,
+  strong: string | undefined,
+): ReadonlyMap<string, Piece[]> {
+  const [found, setFound] = useState<ReadonlyMap<string, Piece[]>>(new Map());
+  const wanted = strong === undefined ? "" : `${strong} ${verses.map(excerptKey).join("|")}`;
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `wanted` stands for the verses
+  useEffect(() => {
+    if (strong === undefined) return;
+    let current = true;
+    void Promise.all(
+      verses.map(async (verse) => {
+        const key = `${module} ${verse.book} ${verse.chapter}`;
+        let chapter = tagged.get(key);
+        if (chapter === undefined) {
+          chapter = getChapter(verse.book, verse.chapter, module);
+          chapter.catch(() => tagged.delete(key));
+          tagged.set(key, chapter);
+        }
+        const text = await chapter.catch(() => null);
+        const nodes = text?.verses.find((at) => at.number === verse.from)?.nodes ?? [];
+        const pieces = nodes.map((node) =>
+          "text" in node && !("heading" in node)
+            ? { text: node.text, hit: "strong" in node && node.strong?.includes(strong) === true }
+            : { text: " ", hit: false },
+        );
+        return [excerptKey(verse), pieces] as const;
+      }),
+    ).then((entries) => {
+      if (current) setFound(new Map(entries));
+    });
+    return () => {
+      current = false;
+    };
+  }, [wanted, module]);
+
+  return found;
+}

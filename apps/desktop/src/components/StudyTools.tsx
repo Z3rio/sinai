@@ -22,18 +22,21 @@ const NO_BOOKS: Book[] = [];
 export const useBooks = () =>
   useReader((state) => (state.library.status === "ready" ? state.library.books : NO_BOOKS));
 
-/** Where the text being read is: its chapter, and the verse gone to in it, if any. */
+/** Where the text being read is: its chapter, and the verse picked or gone to in it, if any. */
 function useReadingPlace(): Place {
   const book = useReader((state) => state.reading.location.book);
   const chapter = useReader((state) => state.reading.location.chapter);
-  const verse = useReader((state) =>
+  const picked = useStudy(({ picked: at }) =>
+    at !== null && at.book === book && at.chapter === chapter ? at.verse : undefined,
+  );
+  const gone = useReader((state) =>
     state.focus !== null &&
     state.focus.book === state.reading.location.book &&
     state.focus.chapter === state.reading.location.chapter
       ? state.focus.from
       : undefined,
   );
-  return { book, chapter, verse };
+  return { book, chapter, verse: picked ?? gone };
 }
 
 const goThere = (place: Place) => {

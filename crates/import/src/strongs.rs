@@ -18,6 +18,16 @@ use roxmltree::{Document, Node, ParsingOptions};
 
 use crate::Error;
 
+/// Words the Greek file names by a number no word has, and the numbers meant: Hebrew words taken
+/// for Greek ones, and slips of a digit ("little-spirited" is from the word for spirit, G5590).
+const MISPRINTS: &[(&str, &str)] = &[
+    ("G3203", "G3303"),
+    ("G5689", "H5689"),
+    ("G5869", "H5869"),
+    ("G6590", "G5590"),
+    ("G7343", "H7343"),
+];
+
 /// What was kept of the two dictionaries, and what was not.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Summary {
@@ -226,6 +236,10 @@ fn greek_text<'a, 'input: 'a>(
                 .unwrap_or_default()
                 .trim_start_matches('0');
             let number = format!("{letter}{digits}");
+            let number = MISPRINTS
+                .iter()
+                .find(|(wrong, _)| *wrong == number)
+                .map_or(number, |(_, right)| (*right).to_owned());
             match spelled.get(&number).filter(|spelling| !spelling.is_empty()) {
                 Some(spelling) => {
                     let _ = write!(text, "{number} {spelling}");
@@ -280,8 +294,49 @@ fn tidy(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+/// Some entries begin their meaning in the origin and leave only what follows from it as the
+/// meaning: "God" would say "figuratively, a magistrate". Gives such a meaning its beginning back.
+fn with_whole_meaning(mut entry: LexiconEntry) -> LexiconEntry {
+    if !["figuratively", "by implication", "by extension"]
+        .iter()
+        .any(|start| entry.definition.starts_with(start))
+    {
+        return entry;
+    }
+    let mut depth = 0;
+    let mut clause = 0;
+    let mut meaning = None;
+    for (at, c) in entry.derivation.char_indices() {
+        if at == clause
+            && depth == 0
+            && ["a ", "to ", "properly"]
+                .iter()
+                .any(|start| entry.derivation[at..].starts_with(start))
+            && !entry.derivation[at..].starts_with("a primitive")
+        {
+            meaning = Some(at);
+            break;
+        }
+        match c {
+            '(' => depth += 1,
+            ')' => depth -= 1,
+            ';' | ' ' if clause == at => clause = at + 1,
+            ';' => clause = at + 1,
+            _ => {}
+        }
+    }
+    if let Some(at) = meaning {
+        let begun = entry.derivation.split_off(at);
+        let begun = begun.trim_end_matches([';', ' ']);
+        entry.definition = format!("{begun}; {}", entry.definition);
+        entry.derivation.truncate(entry.derivation.trim_end().len());
+    }
+    entry
+}
+
 /// An entry as the module takes it, or what is wrong with it.
 fn checked(entry: LexiconEntry) -> Result<LexiconEntry, Error> {
+    let entry = with_whole_meaning(entry);
     if !is_strong_number(&entry.strong) || entry.lemma.is_empty() || entry.definition.is_empty() {
         return Err(Error::Damaged(format!(
             "an entry without its number, word or meaning: {entry:?}"
@@ -405,5 +460,47 @@ mod tests {
         assert_eq!(particle.renderings, "(what-, who-)soever.");
 
         assert_eq!(lexicon.entry("G2717").unwrap(), None);
+    }
+
+    #[test]
+    fn a_meaning_begun_in_the_origin_is_made_whole() {
+        let whole = |origin: &str, meaning: &str| {
+            let entry = with_whole_meaning(LexiconEntry {
+                strong: "G1".into(),
+                lemma: "α".into(),
+                transliteration: String::new(),
+                pronunciation: String::new(),
+                derivation: origin.into(),
+                definition: meaning.into(),
+                renderings: String::new(),
+            });
+            (entry.derivation, entry.definition)
+        };
+        let pair = |a: &str, b: &str| (a.to_owned(), b.to_owned());
+        assert_eq!(
+            whole(
+                "of uncertain affinity; a deity, the supreme Divinity;",
+                "figuratively, a magistrate"
+            ),
+            pair(
+                "of uncertain affinity;",
+                "a deity, the supreme Divinity; figuratively, a magistrate"
+            )
+        );
+        assert_eq!(
+            whole("properly, to distinguish;", "by implication, to try"),
+            pair("", "properly, to distinguish; by implication, to try")
+        );
+        // Only an origin, and a meaning whole already.
+        for (origin, meaning) in [
+            (
+                "from G303 aná (to; a thing) and G4579;",
+                "figuratively, to excite",
+            ),
+            ("a primitive root;", "figuratively, to stop"),
+            ("from G1; a deity;", "a magistrate"),
+        ] {
+            assert_eq!(whole(origin, meaning), pair(origin, meaning));
+        }
     }
 }

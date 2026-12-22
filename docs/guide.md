@@ -160,6 +160,27 @@ one another; a button is lit while its pane is open. On a phone they share Study
 places in the dock at the foot of the screen (Home, the chapter being read, Books and Study), one
 tab each, and it opens at the one you used last.
 
+## Cross-references
+
+**Cross-references** shows the other places in the Bible that speak of the same thing as a verse,
+the most useful first, with their words. It is on the verse you are reading: press a verse's
+number in the text to turn it to that verse, or step with the arrows beside its name. Press a
+passage and the text goes there, while the list stays, so you can go through one after another.
+**Back to John 3:16** at the top takes the text back; **Turn to Romans 5:8** beside it shows what
+that verse links to instead.
+
+## Hebrew and Greek
+
+**Hebrew and Greek** lays the verse out word by word: each word of the original in its own
+letters, how it is said, and the English for it, in the order of the English. The words are in
+their dictionary form, not as they are inflected in the verse. The English is the King James
+Version's, whatever you are reading, since its words are the ones with Strong's numbers.
+
+Press a word to study it: what it means, where it comes from, the words related to it, every way
+the King James Version puts it with how often, the books that use it most, and every verse with
+it, the word marked. Press a way of putting it or a book to see only those verses. A word named in
+a meaning or an origin opens in turn, and the way back leads through the words you came by.
+
 ## Themes
 
 **Themes** answers "what does the Bible say about…?" for the whole Bible. It opens at about a

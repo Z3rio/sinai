@@ -59,7 +59,7 @@ pub const COMMANDS: &[&str] = &[
     "theme",
     "chapter_themes",
     "lexicon_entries",
-    "strong_verses",
+    "word_study",
     "chapter_guide",
     "chapter_names",
     "names_in_text",
@@ -288,9 +288,10 @@ impl Service {
                     &arg("numbers").get::<Vec<String>>()?,
                 ))
             })(),
-            "strong_verses" => (|| {
-                json(a::strong_verses(
+            "word_study" => (|| {
+                json(a::word_study(
                     &self.library,
+                    &self.words,
                     &arg("number").get::<String>()?,
                     arg("module").get::<Option<String>>()?.as_deref(),
                 ))

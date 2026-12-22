@@ -158,6 +158,33 @@ impl Lexicon {
         }
         Ok(found)
     }
+
+    /// The words an entry is akin to: those its origin and its meaning name, then those whose
+    /// origin names it.
+    pub fn related(&self, entry: &LexiconEntry) -> Result<Vec<LexiconEntry>> {
+        let mut statement = self.conn.prepare_cached(
+            "SELECT strong, derivation FROM entries
+             WHERE derivation LIKE '%' || ?1 || '%' ORDER BY length(strong), strong",
+        )?;
+        let naming = statement
+            .query_map([&entry.strong], |row| Ok((row.get(0)?, row.get(1)?)))?
+            .collect::<rusqlite::Result<Vec<(String, String)>>>()?;
+        let numbers = named(&entry.derivation)
+            .chain(named(&entry.definition))
+            .chain(
+                naming
+                    .iter()
+                    .filter(|(_, origin)| named(origin).any(|number| number == entry.strong))
+                    .map(|(strong, _)| strong.as_str()),
+            );
+        self.entries(numbers.filter(|number| *number != entry.strong))
+    }
+}
+
+/// The Strong's numbers a text names.
+fn named(text: &str) -> impl Iterator<Item = &str> {
+    text.split(|c: char| !c.is_ascii_alphanumeric())
+        .filter(|word| is_strong_number(word))
 }
 
 #[cfg(test)]
@@ -215,6 +242,36 @@ mod tests {
         assert_eq!(found, ["G3056", "H1"]);
         // Nor is it a Bible, though it sits in the same folder.
         assert!(Module::open(&path).is_err());
+    }
+
+    #[test]
+    fn a_word_is_akin_to_those_its_origin_names_and_those_that_name_it() {
+        let dir = TempDir::new().unwrap();
+        let path = dir.path().join("strongs.sqlite");
+        let mut writer = LexiconWriter::create(&path, &info()).unwrap();
+        for (strong, lemma, derivation) in [
+            ("G2", "Ἀαρών", "from G250;"),
+            ("G25", "ἀγαπάω", "perhaps from ἄγαν (or compare G5689);"),
+            ("G26", "ἀγάπη", "from G25 agapáō;"),
+            ("G5368", "φιλέω", "from G5384;"),
+            ("G5689", "ἐφοράω", "from G25 and G26;"),
+        ] {
+            writer
+                .add(&LexiconEntry {
+                    derivation: derivation.into(),
+                    ..entry(strong, lemma, "to love. Compare G5368 philéō.")
+                })
+                .unwrap();
+        }
+        writer.finish().unwrap();
+        let lexicon = Lexicon::open(&path).unwrap();
+        let love = lexicon.entry("G25").unwrap().unwrap();
+        let akin = lexicon.related(&love).unwrap();
+        // Each once, and not the one whose number only starts the same.
+        assert_eq!(
+            akin.iter().map(|at| at.strong.as_str()).collect::<Vec<_>>(),
+            ["G5689", "G5368", "G26"]
+        );
     }
 
     #[test]

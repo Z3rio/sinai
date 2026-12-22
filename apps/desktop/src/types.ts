@@ -203,6 +203,25 @@ export interface LexiconEntries {
   entries: LexiconEntry[];
 }
 
+/** A verse that uses a word of the original, and what the word is called there, each time. */
+export interface WordUse {
+  book: string;
+  chapter: number;
+  verse: number;
+  words: string[];
+}
+
+/** All there is on one word of the original. */
+export interface WordStudy {
+  /** The lexicon, to credit it. */
+  info: ModuleInfo;
+  entry: LexiconEntry;
+  /** The words its origin and its meaning name, then those whose origin names it. */
+  related: LexiconEntry[];
+  /** Where a Bible uses it, in canonical order. */
+  uses: WordUse[];
+}
+
 /** The verses a note is about, from one verse to another in one book. */
 export interface Passage {
   book: string;

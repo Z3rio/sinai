@@ -3,11 +3,12 @@
 use std::path::Path;
 
 use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
+use serde::Serialize;
 
 use super::schema::{APPLICATION_ID, FORMAT_VERSION};
 use super::stored;
 use super::{Book, Chapter, ChapterLength, Kind, ModuleInfo, Verse};
-use crate::content::{Node, Reference};
+use crate::content::Node;
 use crate::{Error, Result, canon};
 
 /// An open module file.
@@ -134,33 +135,33 @@ impl Module {
         stored::decode(&content)
     }
 
-    /// Every verse with a word that carries the Strong's number, in canonical order. None for a
-    /// number written otherwise than [`super::is_strong_number`] says, or a Bible without them.
-    pub fn verses_with_strong(&self, number: &str) -> Result<Vec<Reference>> {
+    /// Every verse with a word that carries the Strong's number, in canonical order, each with the
+    /// words that put it into the Bible's language there. None for a number written otherwise than
+    /// [`super::is_strong_number`] says, or a Bible without them.
+    pub fn uses_of(&self, number: &str) -> Result<Vec<WordUse>> {
         if !super::is_strong_number(number) {
             return Ok(Vec::new());
         }
         // The stored form writes each number in quotes (`"s":["H1008"]`), and text never holds a
         // bare quote, so this finds the number and no longer one that starts with it.
         let mut statement = self.conn.prepare_cached(
-            "SELECT verses.book, verses.chapter, verses.verse
+            "SELECT verses.book, verses.chapter, verses.verse, verses.content
              FROM verses JOIN books ON books.code = verses.book
              WHERE verses.content LIKE '%\"' || ?1 || '\"%'
              ORDER BY books.position, verses.chapter, verses.verse",
         )?;
-        let verses = statement
-            .query_map([number], |row| {
-                let (chapter, verse) = (row.get(1)?, row.get(2)?);
-                Ok(Reference {
-                    book: row.get(0)?,
-                    chapter,
-                    verse,
-                    end_chapter: chapter,
-                    end_verse: verse,
-                })
-            })?
-            .collect::<rusqlite::Result<_>>()?;
-        Ok(verses)
+        let mut rows = statement.query([number])?;
+        let mut uses = Vec::new();
+        while let Some(row) = rows.next()? {
+            let content: String = row.get(3)?;
+            uses.push(WordUse {
+                book: row.get(0)?,
+                chapter: row.get(1)?,
+                verse: row.get(2)?,
+                words: renderings(&stored::decode(&content)?, number),
+            });
+        }
+        Ok(uses)
     }
 
     /// Hands every verse of the module to `visit`, in canonical order: book code, chapter, verse
@@ -179,6 +180,61 @@ impl Module {
         }
         Ok(())
     }
+}
+
+/// A verse that uses a word of the original, and what the word is called there: once for each
+/// time it stands in the verse.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct WordUse {
+    pub book: String,
+    pub chapter: u16,
+    pub verse: u16,
+    pub words: Vec<String>,
+}
+
+/// English words that only carry the grammar of the word they stand with: "that he *gave*",
+/// "thou shalt *love*".
+const HELPERS: &[&str] = &[
+    "a", "am", "an", "and", "are", "art", "as", "at", "be", "been", "being", "but", "by", "did",
+    "didst", "do", "dost", "doth", "for", "from", "had", "hadst", "hast", "hath", "have", "he",
+    "her", "him", "his", "i", "if", "in", "into", "is", "it", "its", "let", "may", "me", "might",
+    "my", "of", "on", "our", "shall", "shalt", "she", "should", "so", "that", "the", "thee",
+    "their", "them", "then", "they", "thine", "thou", "thy", "to", "unto", "upon", "us", "was",
+    "wast", "we", "were", "when", "which", "who", "whom", "will", "wilt", "with", "would", "ye",
+    "you", "your",
+];
+
+/// How `number` is put into words in a verse, without the helpers around it. A word that is
+/// nothing but helpers stays whole ("him"), unless the number has better in the same verse:
+/// "should not perish" is one word, `perish`.
+fn renderings(nodes: &[Node], number: &str) -> Vec<String> {
+    let mut found: Vec<(String, bool)> = Vec::new();
+    for node in nodes {
+        let Node::Text(text) = node else { continue };
+        if !text.strong.iter().any(|strong| strong == number) {
+            continue;
+        }
+        let words: Vec<&str> = text
+            .text
+            .split_whitespace()
+            .map(|word| word.trim_matches(|c: char| !c.is_alphanumeric()))
+            .filter(|word| !word.is_empty())
+            .collect();
+        let helper = |word: &&str| HELPERS.contains(&word.to_lowercase().as_str());
+        let first = words.iter().position(|word| !helper(word));
+        let last = words.iter().rposition(|word| !helper(word));
+        match (first, last) {
+            (Some(first), Some(last)) => found.push((words[first..=last].join(" "), true)),
+            _ if words.is_empty() => {}
+            _ => found.push((words.join(" "), false)),
+        }
+    }
+    let better = found.iter().any(|(_, says)| *says);
+    found
+        .into_iter()
+        .filter(|(_, says)| *says || !better)
+        .map(|(words, _)| words)
+        .collect()
 }
 
 /// Opens a module file read-only and checks that it is a module of the expected kind, in a
@@ -318,7 +374,7 @@ mod tests {
     }
 
     #[test]
-    fn the_verses_with_a_strong_number_come_in_canon_order_and_only_for_that_number() {
+    fn the_uses_of_a_word_come_in_canon_order_and_only_for_its_number() {
         let dir = TempDir::new().unwrap();
         let path = dir.path().join("tagged.sqlite");
         let tagged = |text: &str, strong: &str| {
@@ -358,10 +414,10 @@ mod tests {
         let module = Module::open(&path).unwrap();
         let found = |number: &str| -> Vec<String> {
             module
-                .verses_with_strong(number)
+                .uses_of(number)
                 .unwrap()
                 .iter()
-                .map(ToString::to_string)
+                .map(|at| format!("{} {}:{}", at.book, at.chapter, at.verse))
                 .collect()
         };
         assert_eq!(found("H1008"), ["GEN 12:8", "GEN 28:19"]);
@@ -371,6 +427,32 @@ mod tests {
             "no number that only starts the same"
         );
         assert!(found("%").is_empty() && found("H1008\"").is_empty());
+    }
+
+    #[test]
+    fn a_word_is_called_what_the_text_says_without_the_grammar_around_it() {
+        let said = |parts: &[(&str, &str)]| -> Vec<String> {
+            let nodes: Vec<Node> = parts
+                .iter()
+                .map(|(text, strong)| {
+                    Node::Text(crate::content::Text {
+                        text: (*text).into(),
+                        strong: vec![(*strong).into()],
+                        ..Default::default()
+                    })
+                })
+                .collect();
+            renderings(&nodes, "G1")
+        };
+        assert_eq!(said(&[("that he gave", "G1"), ("his", "G2")]), ["gave"]);
+        assert_eq!(said(&[("Lovest thou,", "G1")]), ["Lovest"]);
+        assert_eq!(
+            said(&[("love of the brethren", "G1")]),
+            ["love of the brethren"]
+        );
+        assert_eq!(said(&[("his", "G1"), ("him", "G1")]), ["his", "him"]);
+        assert_eq!(said(&[("should", "G1"), ("perish", "G1")]), ["perish"]);
+        assert_eq!(said(&[(" ", "G1"), ("word", "G2")]), [] as [&str; 0]);
     }
 
     #[test]

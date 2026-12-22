@@ -515,6 +515,18 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   of its own part of the Bible, over its words in Literata 14.5px (eight lines at most). The one
   being read keeps its soft accent. Ten show at first; "Show 20 more", a hairline button with "10
   of 58" in faint at its end, brings the rest.
+- **The verse a pane is on** (`VerseHead`), in the cross-references and the Hebrew and Greek: its
+  name in Literata 22px with ‹ › at the end of the line. While the text is elsewhere, a soft accent
+  band over it holds the way back (semibold ink) and the way on (muted).
+- **Cross-references pane:** the verse and its words in Literata 15.5px, "23 places on the same
+  thing" with one muted line on how to use the list, then the passages.
+- **Hebrew and Greek pane:** the verse as tiles that wrap, each the original (Literata or Noto Serif
+  Hebrew, 21px), how it is said (italic 12px, muted) and the English (14.5px, in the accent). Words
+  with nothing behind them stand on the English's line in faint. A word's page has the word at 38px,
+  then Inter 13px semibold headings over what it means, where it comes from and how it is used: the
+  ways the KJV puts it as hairline pills with their counts, and its books as rows with a 6px bar in
+  the accent, their names and counts beside it in text colours. A pill or a book pressed takes the
+  soft accent and narrows the verses, in which the word is semibold ink.
 - **Themes pane:** a field, then Whole Bible / John 3 as a segmented control. The whole Bible is the
   hundred themes most looked for, plain names in Inter 13px in two columns under faint headings on
   hairlines, then a hairline button "All 5,323 themes, A to Z" (a grid of letters over the names).

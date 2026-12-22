@@ -64,9 +64,11 @@ each opened by its button in the window's bar or from the palette, and so are th
 **cross-references** (`CrossReferencePane`), the **themes** (`ThemesPane`, `kind: "themes"`: the
 topics of the topical index, those most looked for first, `theme_names`; a topic opened at its key
 verses, `theme`; and those that name the chapter's verses, `chapter_themes`) and the **Hebrew and Greek** words (`WordsPane`,
-`kind: "words"`): the words of the chapter in the King James Version, whose words carry Strong's
-numbers, with the lexicon's entries (`lexicon_entries`) and the verses that use each word
-(`strong_verses`).
+`kind: "words"`): a verse of the King James Version, whose words carry Strong's numbers, word by
+word with the lexicon's entries (`lexicon_entries`), and all there is on one word: its entry, the
+words related to it and every use of it with its English there (`WordPage`, `word_study`). The
+cross-references and the words show one verse at a time (`useStudiedVerse` in `VerseHead.tsx`): the
+one picked or gone to in the text, until a passage opened from the pane sends the text elsewhere.
 
 **Commentary** (`kind: "commentary"`):
 `CommentaryPane` in `apps/desktop/src/components/CommentaryPane.tsx`. It takes the place to

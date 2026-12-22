@@ -19,8 +19,8 @@ import { useReader } from "../store";
 import { openTheme } from "../study";
 import { smallCapitals } from "../text";
 import type { Book, FoundVerse, SearchResults, SearchSegment, Theme, ThemeNames } from "../types";
-import { excerptOf } from "./CrossReferencePane";
 import { passageName } from "./NotesPanel";
+import { excerptOf } from "./PassageList";
 import { keyPassages, pickedThemes, themeFor } from "./ThemesPane";
 
 /** How long typing must pause before the search runs. */
