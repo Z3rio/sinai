@@ -100,10 +100,10 @@ jobs:
           failed=0
           try() {
             dbus-run-session -- "$2" > "pictures/$1.log" 2>&1 &
-            # Until its window is there, the screen is black.
+            # A black screen has one colour, and an empty window two; the app drawn has thousands.
             for second in $(seq 60); do
               sleep 1
-              if [ "$(import -window root -format '%[fx:mean > 0.2]' info:)" = 1 ]; then break; fi
+              if [ "$(import -window root -format '%k' info:)" -gt 1000 ]; then break; fi
             done
             sleep 5
             import -window root "pictures/$1.png"
