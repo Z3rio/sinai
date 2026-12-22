@@ -196,6 +196,9 @@ dependencies = [
  "bible-core",
  "bible-import",
  "clap",
+ "serde",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]

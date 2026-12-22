@@ -1,8 +1,10 @@
 // Opens the built web version (dist-web, from `pnpm web:build`) in headless Chrome and waits for
 // the first chapter to show: the engine, the modules and the worker, working in a browser, with
-// modules sent both ways a host may send a .gz file. The app manifest must read. Then, once the
-// service worker has kept everything, the server goes away and the page must open again. CI runs
-// it; CHROME names the browser when it is not where this looks.
+// modules sent both ways a host may send a .gz file. The app manifest must read. A chapter's own
+// address must come ready-made, with its text and its guide, before any script runs, and the
+// app must then open on that chapter in that translation. Then, once the service worker has
+// kept everything, the server goes away and the chapter's address must open again. CI runs it;
+// CHROME names the browser when it is not where this looks.
 import { spawn } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -15,6 +17,9 @@ const dist = fileURLToPath(new URL("../dist-web/", import.meta.url));
 const PORT = 4173;
 const DEBUG = 9229;
 const EXPECTED = "In the beginning was the Word";
+// A chapter's own address, in a translation that is not the one the app starts in.
+const CHAPTER = "bsb/john/3";
+const CHAPTER_WORDS = "one and only Son";
 const TYPES = {
   ".html": "text/html",
   ".js": "text/javascript",
@@ -26,11 +31,13 @@ const TYPES = {
   ".woff2": "font/woff2",
 };
 
-// Served from a folder, not the top, as it may be once it is online.
-const FOLDER = "/sinai/";
+// Served from the folder it is in online, where an address without an ending is a page
+// (.github/workflows/ci.yml): kjv/john/3 is the file kjv/john/3.html.
+const FOLDER = "/read/";
 const server = createServer(async (request, response) => {
   const path = decodeURIComponent(new URL(request.url ?? "/", "http://here").pathname);
-  const file = resolve(dist, `./${path.slice(FOLDER.length) || "index.html"}`);
+  const name = path.slice(FOLDER.length) || "index.html";
+  const file = resolve(dist, `./${extname(name) === "" ? `${name}.html` : name}`);
   try {
     if (!path.startsWith(FOLDER)) throw new Error("outside");
     if (!file.startsWith(dist.replace(/[\\/]$/, "") + sep)) throw new Error("outside");
@@ -119,13 +126,36 @@ async function check() {
     () => evaluate("navigator.serviceWorker.controller !== null"),
     "The service worker did not take over.",
   );
+
+  // The chapter's page as the server sends it: what a search engine reads.
+  const address = `http://localhost:${PORT}${FOLDER}${CHAPTER}`;
+  const sent = await (await fetch(address)).text();
+  for (const part of [
+    CHAPTER_WORDS,
+    'class="chapter-about-point"',
+    `<link rel="canonical" href="https://www.sinaibible.com${FOLDER}${CHAPTER}">`,
+  ]) {
+    if (!sent.includes(part)) throw new Error(`The page at ${CHAPTER} comes without ${part}`);
+  }
+  // The app opens on it, takes the ready-made page's place, and keeps the address.
+  const showsChapter = () =>
+    evaluate(
+      `document.getElementById("ahead") === null &&
+        document.body.innerText.includes(${JSON.stringify(CHAPTER_WORDS)}) &&
+        location.pathname === ${JSON.stringify(FOLDER + CHAPTER)}`,
+    );
+  await send("Page.navigate", { url: address });
+  const opened = await until(showsChapter, `The app did not open on ${CHAPTER}.`);
+  console.log(`The app opens on ${CHAPTER} after ${opened} ms.`);
+
   server.closeAllConnections();
   server.close();
-  // The old page shows John too, until the new one replaces it.
+  // The old page shows the chapter too, until the new one replaces it.
   await evaluate("window.before = true");
   await send("Page.reload");
-  const reloaded = async () => (await evaluate("window.before === undefined")) && showsJohn();
-  const offline = await until(reloaded, "Without the server, the page did not open.");
+  const reloaded = async () =>
+    (await evaluate("window.before === undefined")) && (await showsChapter());
+  const offline = await until(reloaded, "Without the server, the chapter did not open.");
   console.log(`Without the server, it opens again after ${offline} ms.`);
 }
 

@@ -1,5 +1,7 @@
 //! Command-line tool for building and inspecting module files.
 
+mod pages;
+
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::time::Instant;
@@ -132,6 +134,23 @@ enum Command {
         /// Where to write the map's JSON.
         #[arg(long)]
         out: PathBuf,
+    },
+    /// Write a web page for every chapter and book of the Bibles in a folder of modules, into
+    /// the built web version, which loads over them.
+    BuildPages {
+        /// The folder of modules: every Bible in it gets pages, with the guide in its language.
+        #[arg(long)]
+        modules: PathBuf,
+        /// A folder of the app's introductions to the books (JSON), for the books' own pages.
+        #[arg(long)]
+        introductions: Option<PathBuf>,
+        /// The built web version: its index.html is the page they are made from, and they are
+        /// written beside it, with a sitemap.
+        #[arg(long)]
+        site: PathBuf,
+        /// The address the web version is served at.
+        #[arg(long, default_value = "https://www.sinaibible.com/read/")]
+        address: String,
     },
     /// Describe a module, a Bible or a commentary: what it is and which books it holds.
     Info {
@@ -369,6 +388,12 @@ fn main() -> Result<()> {
         Command::CheckStudy(check) => check_study(&check.bible, &check.study, check.sample)?,
         Command::BuildMap { natural_earth, out } => build_map(&natural_earth, &out)?,
         Command::Info { module } => print_info(&module)?,
+        Command::BuildPages {
+            modules,
+            introductions,
+            site,
+            address,
+        } => pages::write(&modules, introductions.as_deref(), &site, &address)?,
         Command::Show {
             module,
             book,
