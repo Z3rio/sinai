@@ -7,6 +7,7 @@
   "cleanUrls": true,
   "redirects": [{ "source": "/read", "destination": "/read/", "permanent": true }],
   "rewrites": [
+    { "source": "/read/", "destination": "https://sinai-read.vercel.app/read/" },
     { "source": "/read/:path*", "destination": "https://sinai-read.vercel.app/read/:path*" }
   ]
 }
