@@ -159,13 +159,19 @@ fn answer(invoke: Invoke) {
     });
 }
 
-/// On a computer, the file picker for adding a Bible, and updates; on Android, reading the
-/// bundled modules out of the app package.
+/// On a computer, the file picker for adding a Bible, and updates; on Windows, each window's
+/// icon in the taskbar; on Android, reading the bundled modules out of the app package.
 fn with_plugins(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
     #[cfg(desktop)]
     let builder = builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build());
+    #[cfg(windows)]
+    let builder = builder.plugin(
+        tauri::plugin::Builder::<_, ()>::new("taskbar-icon")
+            .on_window_ready(|window| snap::show_in_taskbar(&window))
+            .build(),
+    );
     #[cfg(target_os = "android")]
     let builder = builder.plugin(tauri_plugin_fs::init());
     builder
