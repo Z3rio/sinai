@@ -12,6 +12,8 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  # Nobody debugs here, and it halves what is kept: past 10 GB GitHub throws the oldest away.
+  CARGO_PROFILE_DEV_DEBUG: 0
 
 jobs:
   lint:
@@ -46,6 +48,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: wasm
+          # Only main's: a tag or a branch cannot read what another one kept.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Clippy for WebAssembly
         run: cargo clippy -p bible-core -p bible-import -p bible-service -p bible-web --target wasm32-unknown-unknown -- -D warnings
       - name: wasm-bindgen at the version in Cargo.lock
@@ -60,8 +64,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Build the modules
-        run: pnpm modules
+      - uses: ./.github/actions/modules
       - name: Build Sinai on the web
         run: pnpm --filter desktop web:build
       - name: Open it in a browser
@@ -153,11 +156,13 @@ jobs:
           node-version: 22
           cache: pnpm
       - uses: Swatinem/rust-cache@v2
+        with:
+          # Only main's: a tag or a branch cannot read what another one kept.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: pnpm install --frozen-lockfile
       # The desktop crate embeds the module and the built frontend, so both must exist
       # before anything compiles it.
-      - name: Build the KJV module
-        run: pnpm modules
+      - uses: ./.github/actions/modules
       - name: Build the frontend
         run: pnpm --filter desktop build
       - name: Clippy

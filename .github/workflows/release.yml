@@ -15,7 +15,9 @@ on:
   push:
     tags: ["v*"]
     branches: [main]
-    paths: [".github/workflows/release.yml"]
+    # The last two so that what main keeps of the compiled crates, which a release starts from,
+    # is there before the release is.
+    paths: [".github/workflows/release.yml", "Cargo.lock", "rust-toolchain.toml"]
 
 env:
   CARGO_TERM_COLOR: always
@@ -48,7 +50,7 @@ jobs:
           - name: Linux
             # The oldest supported Ubuntu, so the AppImage runs on older systems too.
             os: ubuntu-22.04
-            args: ""
+            args: --bundles deb,appimage
             bundles: |
               target/release/bundle/appimage/*.AppImage
               target/release/bundle/appimage/*.AppImage.sig
@@ -85,9 +87,16 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: installers-${{ matrix.os }}
+          # Only main's: a tag or a branch cannot read what another one kept.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: pnpm install --frozen-lockfile
-      - name: Build the Bible modules
-        run: pnpm modules
+      - uses: ./.github/actions/modules
+      # Cargo.toml asks for three forms of the library, each put together on its own; a computer uses one.
+      - name: Only the form of the library a computer uses
+        shell: bash
+        run: |
+          perl -pi -e 's/^crate-type = .*/crate-type = ["rlib"]/' apps/desktop/src-tauri/Cargo.toml
+          grep '^crate-type = \["rlib"\]' apps/desktop/src-tauri/Cargo.toml
       # Each secret is handed on only when it is set: Tauri takes an empty one as a key or
       # certificate that is broken, not as one that is missing.
       - name: Build the installers
@@ -162,8 +171,9 @@ jobs:
   release:
     name: Draft release
     if: startsWith(github.ref, 'refs/tags/v')
-    # Not iphone: that build goes to TestFlight by itself, and can wait long for one of GitHub's Macs.
-    needs: [build, try, android]
+    # Not iphone, which goes to TestFlight by itself, nor try, whose pictures are looked at before
+    # the draft is published: both can wait long for one of GitHub's Macs.
+    needs: [build, android]
     runs-on: ubuntu-latest
     permissions:
       contents: write

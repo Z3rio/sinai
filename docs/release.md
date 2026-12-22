@@ -24,12 +24,14 @@ How a new version of Sinai gets from `main` to people's computers and phones. On
    git push origin main v0.2.0
    ```
 
-3. Wait for **Installers** to finish (Actions tab). It opens each computer's installer on a clean
-   machine (`try.yml`) and keeps pictures of the app as artifacts of the run (**Pictures-…**), and
-   puts every installer, the APK and `latest.json` on a **draft** release. The iPhone build goes to
-   TestFlight by itself, and the draft does not wait for it.
-4. Look the draft over on GitHub (Releases), write a few lines on what changed, and press
-   **Publish**. Only then do installed copies see it: a computer looks once a day, or at once
+3. Wait for **Installers** to put every installer, the APK and `latest.json` on a **draft** release
+   (Actions tab). It also opens each computer's installer on a clean machine (`try.yml`) and keeps
+   pictures of the app as artifacts of the run (**Pictures-…**). The iPhone build goes to
+   TestFlight by itself. The draft waits for neither.
+4. Look the draft over on GitHub (Releases), and the pictures: a job under **Try** that failed is an
+   app that did not open. The Mac is tried on an Intel one and an Apple silicon one, and one of them
+   is enough when GitHub has no machine for the other. Then write a few lines on what changed, and
+   press **Publish**. Only then do installed copies see it: a computer looks once a day, or at once
    with Settings, About Sinai, Check now.
 5. See that installed copies really get it: `gh workflow run update.yml -f from=v0.2.0`, with the
    release before this one. It installs that one on a clean Windows and a clean Linux, presses its
@@ -42,6 +44,18 @@ GitHub has few Macs, and when they are all busy it can drop a Mac or iPhone job 
 starting it ("The job was not acquired by Runner"). The **Try again** workflow notices and runs
 the dropped jobs again, twice at most; a draft that waited for a Mac job follows once it passes.
 A job that failed on its own is not tried again: read its log.
+
+## What keeps it quick
+
+- The compiled crates are kept between runs. A tag can read only what a run on `main` kept, so
+  **Installers** also runs on `main` when `Cargo.lock` or the Rust version changes. GitHub throws away
+  what nobody has used for a week: the first release after a quiet spell takes longer.
+- The Bible modules are made once for all systems, and only when what they are made from has changed
+  (`.github/actions/modules`).
+- Each build puts the library together in the one form its system uses, not all three.
+- The Mac's installers are built on an Intel Mac, for both kinds of Mac. It is slower than an Apple
+  silicon one, but GitHub has them to spare. The iPhone app needs an Xcode that GitHub has on Apple
+  silicon only.
 
 ## What the updater checks
 

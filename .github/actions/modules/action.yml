@@ -1,0 +1,23 @@
+name: Bible modules
+description: >-
+  The modules `pnpm modules` makes, taken from the last run that made them from the same sources.
+  They are the same on every system, so one job's serve them all. Needs the checkout and pnpm.
+
+runs:
+  using: composite
+  steps:
+    # Git's own names for what the modules are made from: unlike hashFiles, the same on Windows.
+    - id: sources
+      shell: bash
+      run: |
+        names=$(git rev-parse HEAD:data HEAD:crates/core HEAD:crates/import HEAD:crates/cli HEAD:Cargo.lock HEAD:package.json)
+        echo "key=modules-$(echo "$names" | git hash-object --stdin)" >> "$GITHUB_OUTPUT"
+    - id: kept
+      uses: actions/cache@v6
+      with:
+        path: apps/desktop/src-tauri/resources/modules
+        key: ${{ steps.sources.outputs.key }}
+        enableCrossOsArchive: true
+    - if: steps.kept.outputs.cache-hit != 'true'
+      shell: bash
+      run: pnpm modules

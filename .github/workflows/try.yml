@@ -55,8 +55,17 @@ jobs:
           path: pictures
 
   mac:
-    name: Mac
-    runs-on: macos-latest
+    name: Mac (${{ matrix.name }})
+    # GitHub is often out of the Apple silicon ones, so the other answers first.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Intel
+            os: macos-26-intel
+          - name: Apple silicon
+            os: macos-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - run: gh run download ${{ inputs.run }} --repo "$GITHUB_REPOSITORY" --pattern 'Sinai-Mac-*' --dir installers
@@ -76,7 +85,7 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: Pictures-Mac
+          name: Pictures-Mac-${{ matrix.name }}
           path: pictures
 
   linux:

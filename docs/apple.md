@@ -278,7 +278,8 @@ cp /tmp/sinai-macos/icon.icns src-tauri/icons/macos/icon.icns
 
 GitHub builds Sinai for the iPhone on one of its own Macs: the **iPhone** workflow
 (`.github/workflows/ios.yml`). It runs when started by hand (Actions, iPhone, Run workflow, or
-`gh workflow run ios.yml`), when the workflow itself changes, and for each release. Until the
+`gh workflow run ios.yml`), when the workflow itself changes, for each release, and with the
+installers on `main` (docs/release.md). Until the
 Apple secrets of [TestFlight from GitHub](#testflight-from-github) are set, it makes
 **Sinai.ipa**, an unsigned app, kept for 90 days as the run's artifact.
 
@@ -306,8 +307,8 @@ or Windows tool is needed at all. That is the next section.
 ## TestFlight from GitHub
 
 With the paid Apple Developer Program, the iPhone workflow signs Sinai for the App Store and
-sends it to TestFlight by itself, on every run: no Mac, no certificate to export, no cable. All
-it needs is one App Store Connect API key. On GitHub's Mac, Xcode uses that key to make the
+sends it to TestFlight by itself, for a release and when run by hand (a push to `main` only builds
+it): no Mac, no certificate to export, no cable. All it needs is one App Store Connect API key. On GitHub's Mac, Xcode uses that key to make the
 distribution certificate and provisioning profile it signs with (Apple keeps the certificate
 for you, in the cloud), and `altool` uses the same key to upload.
 
