@@ -1,0 +1,36 @@
+# Sinai
+
+> Sinai is a free, open-source Bible reader and study app for Windows, Mac, Linux, Android and the browser. It works offline, needs no account, shows no advertising and collects nothing about its readers. The whole Bible can be read on this site, chapter by chapter, each with a short guide to what happens in it and why it matters.
+
+Sinai is named after Mount Sinai. Its code is on GitHub under the GPL (version 3 or later). The same app runs on a computer, on a phone and in a browser, at https://www.sinaibible.com/read/.
+
+## Reading the Bible here
+
+Every book and chapter has an address of its own, and the page at that address holds the full text without any script having to run:
+
+- A chapter: `https://www.sinaibible.com/read/{translation}/{book}/{chapter}`, for example https://www.sinaibible.com/read/kjv/john/3
+- A verse in it: add `#v{verse}`, for example https://www.sinaibible.com/read/kjv/john/3#v16
+- A book, with an introduction and its chapters: `https://www.sinaibible.com/read/{translation}/{book}`, for example https://www.sinaibible.com/read/bsb/romans
+- Every address there is: https://www.sinaibible.com/read/sitemap.xml
+
+The book is the translation's own name for it, in lower case with hyphens: `1-samuel`, `song-of-solomon`, and in Swedish `forsta-moseboken`.
+
+## Translations
+
+- [King James Version](https://www.sinaibible.com/read/kjv/genesis/1): `kjv`, English, with the Apocrypha. Public domain.
+- [Berean Standard Bible](https://www.sinaibible.com/read/bsb/genesis/1): `bsb`, modern English. Public domain.
+- [Svenska 1917](https://www.sinaibible.com/read/swe1917/forsta-moseboken/1): `swe1917`, Swedish, with the Apocrypha. Public domain.
+
+## The guides
+
+Each chapter page opens with a guide written for Sinai: one paragraph on the point of the chapter, the chapter step by step with verse ranges, and why it matters. Where Christians read a passage differently, the guide says so. English chapters have English guides and Swedish chapters Swedish ones. Each book's page has an introduction: what the book is about, who wrote it and when, how it goes, and its best-known passages.
+
+## The app
+
+- [What Sinai does, and downloads](https://www.sinaibible.com/): reading set like a book, the commentaries of Matthew Henry and of Jamieson, Fausset and Brown, cross-references, the Hebrew and Greek behind every word, people and places, a map of the Bible lands, highlights and notes, search across the whole Bible, reading aloud, reading plans, and sync between devices through a server the reader runs, where notes are encrypted before they leave the device.
+- [Privacy](https://www.sinaibible.com/privacy): what Sinai keeps, sends and never sees.
+- [Source code](https://github.com/Z3rio/sinai): the code, the credits for every text and data set, and how to build it.
+
+## Using this
+
+The Bible texts are in the public domain and may be quoted freely. When citing a guide or an introduction, credit Sinai and link to the page.
