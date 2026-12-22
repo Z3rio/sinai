@@ -86,6 +86,8 @@ export function App() {
     state.page.kind === "book" ? state.page.book : state.reading.location.book,
   );
 
+  // The ready-made page of the web lies over the app until the app shows the same place.
+  const [ahead, setAhead] = useState(() => document.getElementById("ahead") !== null);
   useEffect(() => {
     void start().then(() => {
       // On the web the page came ready-made and lies over the app (address.ts). Now the app
@@ -94,6 +96,7 @@ export function App() {
       const state = useReader.getState();
       if (state.library.status !== "ready") return;
       const verse = leaveAhead();
+      setAhead(false);
       if (verse !== null && state.page.kind === "text") {
         void state.goTo({ ...state.reading.location, verse });
       }
@@ -134,17 +137,17 @@ export function App() {
 
   // The whole app wears the colour of the part of the Bible being read. The hue turns the
   // short way round the colour wheel, so going from one section to another never flashes
-  // through the colours between them; it may therefore run past 360 or below 0.
-  const hue = useRef<number | null>(null);
+  // through the colours between them; it may therefore run past 360 or below 0. A ready-made
+  // page comes in its own colour, which stays until the app has found the place.
   useEffect(() => {
+    if (ahead) return;
     const section = sectionOf({ code: book });
-    const root = document.documentElement;
-    const from = hue.current;
-    const turn = from === null ? 0 : ((((section.hue - from) % 360) + 540) % 360) - 180;
-    hue.current = from === null ? section.hue : from + turn;
-    root.style.setProperty("--accent-h", String(hue.current));
-    root.style.setProperty("--accent-c", String(section.chroma));
-  }, [book]);
+    const { style } = document.documentElement;
+    const from = Number(style.getPropertyValue("--accent-h") || section.hue);
+    const turn = ((((section.hue - from) % 360) + 540) % 360) - 180;
+    style.setProperty("--accent-h", String(from + turn));
+    style.setProperty("--accent-c", String(section.chroma));
+  }, [book, ahead]);
 
   // The keys of every command registered (see workspace/builtins.tsx).
   useEffect(() => {

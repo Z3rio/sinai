@@ -68,12 +68,20 @@ const browser = spawn(chrome, [
   "--no-first-run",
   "about:blank",
 ]);
+let said = "";
+browser.stderr.on("data", (part) => {
+  said += part;
+});
+browser.on("error", (error) => {
+  said += error.message;
+});
 
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 async function check() {
   let page;
-  for (let tries = 0; page === undefined && tries < 50; tries++) {
+  // Up to a minute: on a machine just made, Chrome's first start can be slow.
+  for (let tries = 0; page === undefined && tries < 300; tries++) {
     await wait(200);
     page = await fetch(`http://127.0.0.1:${DEBUG}/json/new?http://localhost:${PORT}${FOLDER}`, {
       method: "PUT",
@@ -81,7 +89,7 @@ async function check() {
       .then((answer) => answer.json())
       .catch(() => undefined);
   }
-  if (page === undefined) throw new Error(`${chrome} did not start.`);
+  if (page === undefined) throw new Error(`${chrome} did not start. It said:\n${said}`);
   const socket = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((open) => socket.addEventListener("open", open, { once: true }));
   const problems = [];

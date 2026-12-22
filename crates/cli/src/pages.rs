@@ -23,6 +23,40 @@ use bible_core::module::{Book, Guides, Kind, Module, ModuleInfo, kind_of};
 use serde::Deserialize;
 use serde_json::json;
 
+/// The colour of each part of the canon, a hue and a strength, and its books: the app's own
+/// (`apps/desktop/src/sections.ts`), which a test holds these to.
+const SECTIONS: [(&str, &str, &str); 7] = [
+    ("155", "0.12", "GEN EXO LEV NUM DEU"),
+    (
+        "80",
+        "0.12",
+        "JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST",
+    ),
+    ("305", "0.12", "JOB PSA PRO ECC SNG"),
+    (
+        "38",
+        "0.13",
+        "ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL",
+    ),
+    ("258", "0.13", "MAT MRK LUK JHN ACT"),
+    (
+        "200",
+        "0.1",
+        "ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD",
+    ),
+    ("352", "0.13", "REV"),
+];
+/// Every other book is Apocrypha.
+const APOCRYPHA: (&str, &str) = ("270", "0.065");
+
+/// The colour of the part of the canon a book belongs to.
+fn colour(book: &str) -> (&'static str, &'static str) {
+    SECTIONS
+        .iter()
+        .find(|(_, _, books)| books.split(' ').any(|code| code == book))
+        .map_or(APOCRYPHA, |&(hue, chroma, _)| (hue, chroma))
+}
+
 /// The longest description a search engine shows whole.
 const DESCRIPTION: usize = 160;
 
@@ -91,6 +125,8 @@ struct Mould {
 /// What a page says of itself in its head.
 struct Head<'a> {
     language: &'a str,
+    /// The book whose colour the page wears. None keeps the app's first colour.
+    book: Option<&'a str>,
     title: &'a str,
     /// None keeps the web build's own.
     description: Option<&'a str>,
@@ -328,6 +364,10 @@ impl Site {
         let mut page = String::with_capacity(self.mould.parts.iter().map(String::len).sum());
         page.push_str(language);
         page.push_str(head.language);
+        if let Some(book) = head.book {
+            let (hue, chroma) = colour(book);
+            let _ = write!(page, "\" style=\"--accent-h:{hue};--accent-c:{chroma}");
+        }
         page.push_str(title);
         page.push_str(&escape(head.title));
         page.push_str(description);
@@ -389,6 +429,7 @@ impl Site {
         self.page(
             &Head {
                 language: "en",
+                book: None,
                 title: "Read the Bible online · Sinai",
                 description: None,
                 path: &self.base,
@@ -463,6 +504,7 @@ impl Site {
         self.page(
             &Head {
                 language: &bible.info.language,
+                book: Some(&book.code),
                 title: &format!(
                     "{} · {} ({}) · Sinai",
                     book.name, bible.info.name, bible.info.abbreviation
@@ -637,6 +679,7 @@ impl Site {
         self.page(
             &Head {
                 language: &bible.info.language,
+                book: Some(&book.code),
                 title: &format!(
                     "{} {chapter} · {} ({}) · Sinai",
                     book.name, bible.info.name, bible.info.abbreviation
@@ -1146,6 +1189,26 @@ mod tests {
     }
 
     #[test]
+    fn colours_books_as_the_app_does() {
+        let app = include_str!("../../../apps/desktop/src/sections.ts");
+        for (hue, chroma, books) in SECTIONS {
+            let colour = format!("hue: {hue}, chroma: {chroma} }}");
+            let id = app
+                .lines()
+                .find(|line| line.contains(&colour))
+                .and_then(|line| line.split('"').nth(1))
+                .unwrap();
+            assert!(app.contains(&format!("  {id}: \"{books}\",")), "{id}");
+        }
+        let (hue, chroma) = APOCRYPHA;
+        assert!(app.contains(&format!(
+            "id: \"apocrypha\", label: \"Apocrypha\", hue: {hue}, chroma: {chroma} }}"
+        )));
+        assert_eq!(colour("PSA"), ("305", "0.12"));
+        assert_eq!(colour("TOB"), APOCRYPHA);
+    }
+
+    #[test]
     fn a_chapter_has_a_page_with_its_text_its_guide_and_the_ways_on() {
         let (_dir, modules, built) = site();
         let written = build(&modules, None, &built, "https://example.org/read/").unwrap();
@@ -1155,6 +1218,7 @@ mod tests {
         );
 
         let page = fs::read_to_string(built.join("kjv/john/3.html")).unwrap();
+        assert!(page.contains("<html lang=\"en\" style=\"--accent-h:258;--accent-c:0.13\""));
         assert!(page.contains("<title>John 3 · King James Version (KJV) · Sinai</title>"));
         assert!(page.contains("content=\"Nicodemus comes to Jesus by night.\""));
         assert!(

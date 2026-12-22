@@ -463,6 +463,21 @@ describe("App", () => {
     );
   });
 
+  it("keeps the ready-made page's colour until the app shows the place", async () => {
+    serveModule();
+    const { style } = document.documentElement;
+    style.setProperty("--accent-h", "305");
+    const ahead = document.createElement("div");
+    ahead.id = "ahead";
+    document.body.append(ahead);
+    render(<App />);
+    expect(ahead).toBeInTheDocument();
+    expect(style.getPropertyValue("--accent-h")).toBe("305");
+    // John's colour, once the page is gone.
+    await waitFor(() => expect(ahead).not.toBeInTheDocument());
+    await waitFor(() => expect(style.getPropertyValue("--accent-h")).toBe("258"));
+  });
+
   it("moves to the next chapter and offers the previous book's last chapter", async () => {
     serveModule();
     const user = userEvent.setup();
