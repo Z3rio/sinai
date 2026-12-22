@@ -25,9 +25,9 @@ How a new version of Sinai gets from `main` to people's computers and phones. On
    ```
 
 3. Wait for **Installers** to finish (Actions tab). It opens each computer's installer on a clean
-   machine (`try.yml`) and keeps pictures of the app as artifacts of the run (**Pictures-…**), puts
-   every installer, the APK and `latest.json` on a **draft** release, and sends the iPhone build to
-   TestFlight.
+   machine (`try.yml`) and keeps pictures of the app as artifacts of the run (**Pictures-…**), and
+   puts every installer, the APK and `latest.json` on a **draft** release. The iPhone build goes to
+   TestFlight by itself, and the draft does not wait for it.
 4. Look the draft over on GitHub (Releases), write a few lines on what changed, and press
    **Publish**. Only then do installed copies see it: a computer looks once a day, or at once
    with About Sinai, Check now.
@@ -37,8 +37,8 @@ nothing: the installers stay on the run as artifacts for 90 days, to try before 
 
 GitHub has few Macs, and when they are all busy it can drop a Mac or iPhone job without ever
 starting it ("The job was not acquired by Runner"). The **Try again** workflow notices and runs
-the dropped jobs again, twice at most, and the draft release follows once they pass. A job that
-failed on its own is not tried again: read its log.
+the dropped jobs again, twice at most; a draft that waited for a Mac job follows once it passes.
+A job that failed on its own is not tried again: read its log.
 
 ## What the updater checks
 
