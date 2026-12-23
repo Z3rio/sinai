@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and later. The notes alone: the Bibles and voices would fill the 25 MB there is, and
+     then nothing is kept. Their file holds the sync key too, so to the cloud only when the phone
+     seals the backup itself, which it does once it has a screen lock. -->
+<data-extraction-rules>
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
+        <include domain="root" path="notes.sqlite" />
+        <include domain="root" path="notes.sqlite-wal" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="root" path="notes.sqlite" />
+        <include domain="root" path="notes.sqlite-wal" />
+    </device-transfer>
+</data-extraction-rules>

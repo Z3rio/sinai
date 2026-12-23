@@ -69,15 +69,13 @@ jobs:
       - uses: ./.github/actions/modules
       - name: Make the Android project
         working-directory: apps/desktop
-        # init draws Tauri's own icon; pnpm icons puts Sinai's mountain in its place, as
-        # pnpm android:init does. The permission, which Android gives without asking, lets Sinai
-        # know when the phone is on mobile data, so the voices wait for Wi-Fi.
+        # As pnpm android:init does: init draws Tauri's own icon, and pnpm icons puts Sinai's
+        # mountain in its place.
         run: |
           pnpm tauri android init --ci --skip-targets-install
           pnpm icons
-          manifest=src-tauri/gen/android/app/src/main/AndroidManifest.xml
-          sed -i 's|<uses-permission android:name="android.permission.INTERNET" */>|&\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />|' "$manifest"
-          grep ACCESS_NETWORK_STATE "$manifest"
+          node scripts/android.mjs
+          cat src-tauri/gen/android/app/src/main/AndroidManifest.xml
           ls src-tauri/gen/android/app/src/main/res/mipmap-anydpi-v26
       # Gradle leaves the APK unsigned; it is signed in the next step, so the project Tauri
       # made need not know the key.

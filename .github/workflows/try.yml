@@ -274,6 +274,36 @@ jobs:
             adb logcat -d > pictures/logcat.txt
             adb shell pidof dev.sinai.bible && ! grep -A 1 'panicked at' pictures/logcat.txt
           ) || echo "::warning::Sinai did not read aloud on the phone: see its pictures"
+      # The phone's own backup, with Android's stand-in for Google's: it takes the notes and nothing
+      # else, only when the phone can seal it, and gives them back when Sinai is installed afresh.
+      - name: Notes come back from the phone's backup
+        run: |
+          data=/data/data/dev.sinai.bible
+          kept=/data/data/com.android.localtransport/files/1/_full/dev.sinai.bible
+          adb shell am force-stop dev.sinai.bible
+          adb root && sleep 5 && adb wait-for-device
+          notes() { adb shell "cd $data && sha256sum notes.sqlite notes.sqlite-wal"; }
+          before=$(notes)
+          echo "$before"
+          adb shell bmgr enable true
+          adb shell bmgr transport com.android.localtransport/.LocalTransport
+          adb shell settings put secure backup_local_transport_parameters fake_encryption_flag=false
+          adb shell bmgr backupnow dev.sinai.bible
+          if adb exec-out "cat $kept 2> /dev/null" | tar -t | grep notes; then
+            echo "::error::The notes went into a backup that is not sealed"; exit 1
+          fi
+          adb shell settings put secure backup_local_transport_parameters fake_encryption_flag=true
+          adb shell bmgr backupnow dev.sinai.bible
+          adb exec-out "cat $kept" > backup.tar
+          tar -tvf backup.tar | tee pictures/backup.txt
+          if [ "$(tar -tf backup.tar | grep -vc -E '(_manifest|/notes\.sqlite(-wal)?)$')" != 0 ]; then
+            echo "::error::The backup takes more than the notes"; exit 1
+          fi
+          adb uninstall dev.sinai.bible
+          adb install "$(find installers -name '*.apk' | head -n 1)"
+          after=$(notes)
+          echo "$after"
+          [ "$before" = "$after" ] || { echo "::error::The notes did not come back"; exit 1; }
       - uses: actions/upload-artifact@v5
         if: always()
         with:

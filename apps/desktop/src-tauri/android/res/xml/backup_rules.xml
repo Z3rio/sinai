@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 9 to 11: the same as data_extraction_rules.xml. -->
+<full-backup-content>
+    <include domain="root" path="notes.sqlite" requireFlags="clientSideEncryption" />
+    <include domain="root" path="notes.sqlite-wal" requireFlags="clientSideEncryption" />
+</full-backup-content>
