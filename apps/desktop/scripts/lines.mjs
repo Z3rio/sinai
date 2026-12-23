@@ -259,6 +259,11 @@ const SAID = {
   "ZEC 1:21": ["Zechariah the prophet, son of Berechiah", "God"],
   "ZEC 3:4": ["Yahweh's angel", "Yahweh's angel"],
 };
+// What the King James tells in the middle of a speech where the Berean tells nothing.
+const TOLD = {
+  "EXO 3:14": "and he said, ",
+  "JDG 9:29": "And he said to Abimelech, ",
+};
 
 /** Gives each quoted stretch of a verse one of its speakers. */
 function assign(place, here, spans, ids, before, last, like) {
@@ -628,6 +633,15 @@ function jamesTurns(book, chapter, verse, { text, red }) {
   return print;
 }
 
+/** A verse's turns, with the words of TOLD given to the narrator. */
+function interrupted(told, text, turns) {
+  if (told === undefined) return turns;
+  const at = text.indexOf(told);
+  if (at < 0) throw new Error(`The King James no longer says "${told}" there.`);
+  const [, id] = turns.findLast(([start]) => start <= at);
+  return [...turns, [at, ""], [at + told.length, id]].sort(([a], [b]) => a - b);
+}
+
 const out = { bsb: new Map(), kjv: new Map() };
 for (const [book, chapters] of berean)
   for (const [chapter, verses] of chapters)
@@ -636,7 +650,14 @@ for (const [book, chapters] of berean)
 for (const [book, chapters] of james)
   for (const [chapter, verses] of chapters)
     for (const [verse, here] of verses)
-      out.kjv.set([book, chapter, verse], jamesTurns(book, chapter, verse, here));
+      out.kjv.set(
+        [book, chapter, verse],
+        interrupted(
+          TOLD[`${book} ${chapter}:${verse}`],
+          here.text,
+          jamesTurns(book, chapter, verse, here),
+        ),
+      );
 
 // ---------- The cast, and the files ----------
 
