@@ -291,13 +291,16 @@ read. There are no accounts; a **sync key** made on your first device lets the o
 3. On each other device, enter the same address and choose **Use a key I have**.
 
 The app then syncs by itself: when it opens, a few seconds after you write something, every
-few minutes, and when you come back to the window. Until sync is turned on, the only request
-the app makes is, on a computer, a look at GitHub for a new version once a day; it sends nothing
-about you, and Settings, About Sinai turns it off.
+few minutes, and when you come back to the window. Until sync is turned on, the app only fetches
+its natural voices, once, and on a computer looks at GitHub for a new version once a day; that sends
+nothing about you, and Settings, About Sinai turns it off.
 
 To stop, **Turn off sync** stops it on that device and leaves the sealed copy on the server.
 **Delete from the server** deletes that copy for good and stops sync everywhere; your notes stay on
 every device.
+
+Without sync, a phone's own backup still brings your notes to a new phone, if you have it on: iCloud
+on an iPhone; on Android, Google's, from Android 9 and with a screen lock, so that it is sealed.
 
 ## Settings
 
@@ -316,7 +319,7 @@ the book list; on a phone, the button at the top right of the home screen.
 
 ### Updates
 
-On a computer Sinai looks for a new version when it starts, once a day at most. When there is one,
+On a computer Sinai looks for a new version once a day at most, while it is open. When there is one,
 **Update to …** shows at the top of the window. Press it, and Sinai downloads it, installs it and
 opens again; until you do, nothing changes. **Settings, About Sinai** has **Check now**, and turns
 the daily look off. A phone gets its updates from its app store.
