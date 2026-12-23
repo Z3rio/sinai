@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { useAppearance } from "./appearance";
+import { COMPACT } from "./compact";
 import { useDock } from "./components/Dock";
 import { notesInitialState, useNotes } from "./notes";
 import { addDays, forgetPlans } from "./plans";
@@ -1227,7 +1228,7 @@ describe("App", () => {
 
   it("on a phone, goes between home, the text, the books and Study by the dock", async () => {
     const matchMedia = vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({
-      matches: query === "(max-width: 720px)",
+      matches: query === COMPACT,
       media: query,
       onchange: null,
       addEventListener: () => {},
@@ -1339,7 +1340,7 @@ describe("App", () => {
     let matchMedia: { mockRestore: () => void };
     beforeEach(() => {
       matchMedia = vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({
-        matches: query === "(max-width: 720px)",
+        matches: query === COMPACT,
         media: query,
         onchange: null,
         addEventListener: () => {},
@@ -1412,7 +1413,7 @@ describe("App", () => {
     let matchMedia: { mockRestore: () => void };
     beforeEach(() => {
       matchMedia = vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({
-        matches: query === "(max-width: 720px)",
+        matches: query === COMPACT,
         media: query,
         onchange: null,
         addEventListener: () => {},

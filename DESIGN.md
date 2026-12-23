@@ -456,7 +456,8 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   translation, previous, next, read aloud, the study button and the appearance menu. The study
   tools share one button: it opens them at the tool used last and wears that tool's icon and
   name ("Show the map").
-- **Dock** (a phone; `components/Dock.tsx`): a phone has no sidebar. An ink slab floats 14px
+- **Dock** (a phone; `components/Dock.tsx`): a phone has no sidebar. It stays a phone on its side.
+  An ink slab floats 14px
   from the sides and the foot (above the home indicator): 60px tall, 8px radius, `--ink` with
   its words and icons in `--pane`, so it is paper on ink in light and ink on paper in dark.
   It goes between four places: Home, the place being read, Books and Study. Home, Books and

@@ -100,16 +100,27 @@ export function pointAt(box: HTMLElement, at: number): Anchor | null {
 
 /** Scrolls have stopped once none has come for this long, in ms. */
 const STILL = 100;
+/** Where the text drawn last was held, for one that takes its place within this long, in ms. */
+let left: { what: string; held: Held | null; when: number } | null = null;
+const SOON = 2000;
+
+/** A point of the text, and how far below the top of its box it is, in px. */
+interface Held {
+  point: Anchor;
+  at: number;
+}
 
 /**
  * Keeps the reader's place when `page`, the text in `box`, is set anew at another width, as when
  * a pane opens beside it or a phone is turned: the verse last pressed stays where it is on the
- * screen or, once the text has been scrolled, the one at the top. Returns how to stop.
+ * screen or, once the text has been scrolled, the one at the top. So it does when the same text
+ * (`what`) is drawn anew in another box, as when the window becomes too narrow for panes.
+ * Returns how to stop.
  */
-export function keepPlace(box: HTMLElement, page: HTMLElement): () => void {
+export function keepPlace(box: HTMLElement, page: HTMLElement, what: string): () => void {
   if (typeof ResizeObserver === "undefined") return () => {};
   let width = page.clientWidth;
-  let held: { point: Anchor; at: number } | null = null;
+  let held: Held | null = null;
   let put: number | null = null;
   let timer = 0;
   const hold = (at: number) => {
@@ -127,18 +138,26 @@ export function keepPlace(box: HTMLElement, page: HTMLElement): () => void {
     window.clearTimeout(timer);
     hold(event.clientY - box.getBoundingClientRect().top);
   };
-  const watcher = new ResizeObserver(() => {
-    if (page.clientWidth === width) return;
-    width = page.clientWidth;
+  const putBack = () => {
     const line = held === null ? null : lineOf(spansOf(box), held.point);
     if (held === null || line === null) return;
     box.scrollTop = Math.max(0, Math.round(line - held.at));
     put = box.scrollTop;
+  };
+  if (left?.what === what && performance.now() - left.when < SOON) {
+    held = left.held;
+    putBack();
+  }
+  const watcher = new ResizeObserver(() => {
+    if (page.clientWidth === width) return;
+    width = page.clientWidth;
+    putBack();
   });
   watcher.observe(page);
   box.addEventListener("scroll", onScroll, { passive: true });
   box.addEventListener("pointerdown", onPress);
   return () => {
+    left = { what, held, when: performance.now() };
     window.clearTimeout(timer);
     watcher.disconnect();
     box.removeEventListener("scroll", onScroll);

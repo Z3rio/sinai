@@ -80,7 +80,7 @@ describe("keepPlace", () => {
 
   it("keeps the verse at the top there when the text is set narrower", () => {
     const { box, page, scroll, narrow } = text();
-    const stop = keepPlace(box, page);
+    const stop = keepPlace(box, page, "JHN 3");
     scroll(100); // Halfway into verse 3.
     narrow();
     expect(box.scrollTop).toBe(200);
@@ -89,7 +89,7 @@ describe("keepPlace", () => {
 
   it("keeps the verse last pressed where it is on the screen", () => {
     const { box, page, scroll, narrow } = text();
-    const stop = keepPlace(box, page);
+    const stop = keepPlace(box, page, "JHN 3");
     scroll(100);
     // The top of verse 7, 140px down the screen.
     box.dispatchEvent(new MouseEvent("pointerdown", { clientY: 140 }));
@@ -98,9 +98,26 @@ describe("keepPlace", () => {
     stop();
   });
 
+  it("finds the place again where the same text is drawn anew in another box", () => {
+    const { box, page, scroll } = text();
+    const stop = keepPlace(box, page, "JHN 3");
+    scroll(100);
+    box.scrollTop = 0;
+    stop();
+    keepPlace(box, page, "JHN 4")();
+    expect(box.scrollTop).toBe(0);
+
+    const again = keepPlace(box, page, "JHN 3");
+    scroll(100);
+    again();
+    box.scrollTop = 0;
+    keepPlace(box, page, "JHN 3")();
+    expect(box.scrollTop).toBe(100);
+  });
+
   it("leaves a chapter at its top there", () => {
     const { box, page, narrow } = text();
-    const stop = keepPlace(box, page);
+    const stop = keepPlace(box, page, "JHN 5");
     narrow();
     expect(box.scrollTop).toBe(0);
     stop();

@@ -1,7 +1,11 @@
 import { useSyncExternalStore } from "react";
 
-/** A phone, or a window too narrow for the books beside the page. The same query is in compact.css. */
-export const COMPACT = "(max-width: 720px)";
+/**
+ * A phone, also on its side, or a window too narrow for the books beside the page. A tablet that
+ * is short only while its keyboard is up is wider. The same query is in compact.css.
+ */
+export const COMPACT =
+  "(max-width: 720px), (max-width: 959px) and (max-height: 500px) and (pointer: coarse)";
 
 export function isCompact(): boolean {
   return typeof window !== "undefined" && (window.matchMedia?.(COMPACT).matches ?? false);

@@ -195,11 +195,12 @@ export function Reader({
     else box.scrollTop = top;
   }, [ready, place, focus]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new chapter has a place of its own
-  useEffect(() => {
+  // Before it is drawn, after a verse gone to has been brought into sight.
+  const what = `${place}:${focus?.from ?? ""}`;
+  useLayoutEffect(() => {
     if (!ready || scroller.current === null || page.current === null) return;
-    return keepPlace(scroller.current, page.current);
-  }, [ready, place]);
+    return keepPlace(scroller.current, page.current, what);
+  }, [ready, what]);
 
   useKeyboardScroll(scroller, leading);
 
