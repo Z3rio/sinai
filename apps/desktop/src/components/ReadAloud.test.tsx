@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FakeAudioContext, wave } from "../fakeAudio";
 import { FakeSynth, FakeUtterance, voice } from "../fakeSpeech";
 import { resetNaturalVoices, useNaturalVoices } from "../naturalVoices";
 import { resetSpeech, useSpeech, watchVoices } from "../speech";
@@ -165,6 +166,7 @@ describe("the natural voice download", () => {
         });
       }
       if (command === "remove_voice") return [nst];
+      if (command === "synthesize") return wave(1);
       return null;
     });
     return download;
@@ -205,6 +207,43 @@ describe("the natural voice download", () => {
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Remove" })));
     expect(invoke).toHaveBeenCalledWith("remove_voice", { id: "piper-sv-nst" });
     expect(screen.getByRole("button", { name: "Download" })).toBeInTheDocument();
+  });
+
+  it("is offered at the first press where the web view has no voice, and reads once it is here", async () => {
+    vi.stubGlobal("speechSynthesis", undefined);
+    vi.stubGlobal("SpeechSynthesisUtterance", undefined);
+    vi.stubGlobal("AudioContext", FakeAudioContext);
+    const download = app([nst]);
+    await act(() => useNaturalVoices.getState().load());
+    render(
+      <>
+        <ReadAloudButton onStart={() => useSpeech.getState().start()} />
+        <ReadAloudBar books={books} />
+      </>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Read aloud" }));
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "There is no Swedish voice on this device yet.",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Download" }));
+    await act(async () => download.finish?.([{ ...nst, installed: true }]));
+    expect(useSpeech.getState()).toMatchObject({ status: "playing", verse: 1 });
+    expect(invoke).toHaveBeenCalledWith(
+      "synthesize",
+      expect.objectContaining({ id: "piper-sv-nst", text: "I begynnelsen var Ordet." }),
+    );
+  });
+
+  it("says that only English is read where the web view has no voice and none is to be had", () => {
+    vi.stubGlobal("speechSynthesis", undefined);
+    resetNaturalVoices([{ ...nst, id: "phonon-en", language: "en" }]);
+    render(<ReadAloudBar books={books} />);
+    act(() => useSpeech.getState().start());
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "There is no Swedish voice on this device. Here Sinai reads aloud in English only.",
+    );
+    expect(screen.queryByRole("button", { name: "Download" })).toBeNull();
   });
 
   it("can be cancelled, and says why a download failed", async () => {

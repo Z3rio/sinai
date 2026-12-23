@@ -24,6 +24,7 @@ import {
   pickReader,
   RATES,
   rateLabel,
+  readsWithSystem,
   useSpeech,
   voiceName,
   voiceRegion,
@@ -159,6 +160,12 @@ export function ReadAloudButton({
   );
 }
 
+/** Where a voice for a language Sinai has none for is to be had. */
+const moreVoices = () =>
+  readsWithSystem()
+    ? "Voices are added in the system's speech settings."
+    : "Here Sinai reads aloud in English only.";
+
 /** The controls at the foot of the page while the chapter is read aloud and followed there. */
 export function ReadAloudBar({ books }: { books: readonly Book[] }) {
   const status = useSpeech((state) => state.status);
@@ -167,21 +174,25 @@ export function ReadAloudBar({ books }: { books: readonly Book[] }) {
   const missing = useSpeech((state) => state.missing);
   const problem = useSpeech((state) => state.problem);
   const onPage = useSpeech((state) => state.onPage);
+  const offered = useNaturalVoices((state) => offeredFor(state.packs, missing ?? "") !== null);
   if (status === "idle" || (!onPage && status !== "novoice")) return null;
   const { toggle, step, stop, setOnPage } = useSpeech.getState();
 
   if (status === "novoice") {
     return (
       <div role="status" className="speech-bar speech-bar-note pop">
-        <p className="min-w-0 flex-1 px-2 py-1.5 text-[12.5px] text-muted leading-[1.4]">
-          <span className="font-medium text-ink">
-            There is no {languageName(missing ?? "")} voice on this device.
-          </span>{" "}
-          Voices are added in the system's speech settings.
-        </p>
+        <div className="flex min-w-0 flex-1 flex-col gap-2 px-2 py-1.5">
+          <p className="text-[12.5px] text-muted leading-[1.4]">
+            <span className="font-medium text-ink">
+              There is no {languageName(missing ?? "")} voice on this device{offered ? " yet" : ""}.
+            </span>{" "}
+            {offered ? null : moreVoices()}
+          </p>
+          <NaturalVoiceDownload language={missing ?? ""} offer />
+        </div>
         <button
           type="button"
-          className="bar-button size-7 flex-none justify-center"
+          className="bar-button size-7 flex-none justify-center self-start"
           aria-label="Close"
           title="Close"
           onClick={stop}
@@ -331,6 +342,7 @@ export function VoiceChoice() {
       ? null
       : pickReader(deviceVoices, packs, language, saved[language], languages());
   const natural = language === null ? null : installedFor(packs, language);
+  const offered = language !== null && offeredFor(packs, language) !== null;
 
   return (
     <>
@@ -340,8 +352,8 @@ export function VoiceChoice() {
         </legend>
         {voices.length === 0 && natural === null ? (
           <p className="voice-none text-[12.5px] text-muted leading-[1.5]">
-            There is no voice for it on this device. Voices are added in the system's speech
-            settings.
+            There is no voice for it on this device{offered ? " yet" : ""}.{" "}
+            {offered ? null : moreVoices()}
           </p>
         ) : null}
         <div className="voice-list -mx-1.5 flex flex-col gap-0.5">

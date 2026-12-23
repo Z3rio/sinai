@@ -402,13 +402,15 @@ describe("reading with a natural voice", () => {
     expect(useSpeech.getState().problem).toBe("The voice is broken. Press play to try again.");
   });
 
-  it("is available with no voice of the system's own once one is downloaded", () => {
+  it("is available with no voice of the system's own where one is here or to be downloaded", () => {
     resetNaturalVoices();
     synth.voices = [];
     watchVoices()();
     expect(useSpeech.getState().available).toBe(false);
-    resetNaturalVoices([phonon]);
+    resetNaturalVoices([{ ...phonon, installed: false }]);
     expect(useSpeech.getState().available).toBe(true);
+    resetNaturalVoices([{ ...phonon, usable: false }]);
+    expect(useSpeech.getState().available).toBe(false);
   });
 
   it("keeps to the system's voice the reader picked", () => {

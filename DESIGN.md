@@ -842,8 +842,8 @@ text to a server are never used. The logic is in `apps/desktop/src/speech.ts`. I
 the listening view, or on the page: the reader's choice, kept, with the listening view first.
 
 - **Button:** headphones in the top bar, before the notes. It is in the accent while reading,
-  and a second press stops. Where the system has no voices it is not drawn at all. It also
-  answers Ctrl+Shift+U (pause and go on while reading), and the right-click menu on a verse
+  and a second press stops. Where there is nothing to read with, neither a voice of the
+  system's nor natural ones to download, it is not drawn at all. It also answers Ctrl+Shift+U (pause and go on while reading), and the right-click menu on a verse
   offers Read aloud from here.
 - **Where it starts:** at the verse picked, or the first verse on screen below the top bar.
 - **Controls on the page:** a 44px raised pill centred 16px above the foot of the page (above the dock on
@@ -855,7 +855,8 @@ the listening view, or on the page: the reader's choice, kept, with the listenin
   region in faint, an accent check). Speed and voice (per language) are remembered.
 - **No voice:** when the device has none for the translation's language, the pill says so in a
   sentence ("There is no Swedish voice on this device.") instead of reading in another
-  language.
+  language. Where Sinai has natural voices for it, the pill offers them under a hairline, and
+  reading starts once they are here. That is how it begins on Android, whose web view has no voice.
 - **The verse being read:** verse by verse, a 2px rule in the accent stands in the gap between
   the number and the text, drawn in over 240ms, and the number takes the accent. In paragraphs
   the words carry a 2px underline at 55% of the accent, 0.3em below. Both lie over highlights

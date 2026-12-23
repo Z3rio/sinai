@@ -199,7 +199,7 @@ interface Saved {
 interface SpeechState extends Saved {
   /**
    * This device can read aloud: it has the Web Speech API and at least one voice of its own,
-   * or a natural voice has been downloaded.
+   * or there are natural voices, here or to be downloaded.
    */
   available: boolean;
   /** The device's own voices, in every language. */
@@ -507,7 +507,6 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       const reader = readerFor(language);
       // Woken inside the press that started reading: on the iPhone sound may only start so.
       if (reader?.kind === "natural") audio().wake();
-      else if (engine() === null || Utterance() === null) return;
       const about = { place: reading.location, module: library.info.id };
       const queue = queueOf(about);
       const started: Session = {
@@ -623,7 +622,11 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       set((state) => ({ voices: { ...state.voices, [language]: uri } }));
       keep();
       if (session !== null) session.systemOnly = false;
-      if (get().status === "playing") speakCurrent();
+      if (get().status === "novoice") {
+        // The voice this was waiting for has come.
+        if (uri.startsWith(NATURAL)) audio().wake();
+        speakCurrent();
+      } else if (get().status === "playing") speakCurrent();
     },
 
     setOnPage(onPage) {
@@ -668,13 +671,13 @@ export function currentLanguage(): string | null {
   return library.status === "ready" ? library.info.language : null;
 }
 
-/** Whether anything can read: a voice of the system's own, or a downloaded natural voice. */
+/** Whether the web view can read with the system's voices. Android's cannot. */
+export const readsWithSystem = () => engine() !== null && Utterance() !== null;
+
+/** Whether anything can read: a voice of the system's own, or natural voices, here or offered. */
 function canRead(voices: readonly SpeechSynthesisVoice[]): boolean {
-  const system = voices.length > 0 && engine() !== null && Utterance() !== null;
-  const downloaded = useNaturalVoices
-    .getState()
-    .packs.some((pack) => pack.usable && pack.installed);
-  return system || downloaded;
+  const natural = useNaturalVoices.getState().packs.some((pack) => pack.usable);
+  return natural || (voices.length > 0 && readsWithSystem());
 }
 
 /** Takes the device's own voices as they are now. */

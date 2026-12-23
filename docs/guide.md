@@ -199,8 +199,8 @@ the apps only, not in the browser.
 Without them, your system's own voice reads, in the translation's language: English for the King
 James, Swedish for Svenska 1917. Only voices that work on the device are used, never the online
 ones some systems offer, so nothing you read leaves it. If there is no voice for the language, the app says so (voices
-are added in the system's speech settings); where the system has no voices at all, as on many
-Linux systems, the button is not shown.
+are added in the system's speech settings). On Android, and on a computer without voices, as many
+with Linux, **Read aloud** offers the natural voices the first time, and reads in English only.
 
 ## Commentaries
 
