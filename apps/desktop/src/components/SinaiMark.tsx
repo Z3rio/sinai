@@ -1,3 +1,9 @@
+/** The mountain's two faces, in a box of 100 by 53. */
+export const MARK_FACES = {
+  light: "M0 53 7 44.5 18.5 39 25 28.5 42 23 51.5 12 69 0 72 21 67.5 32 80.5 53Z",
+  shadow: "M69 0 82.5 22.5 91 30 100 53 88.5 53 73.5 32 75.5 22Z",
+};
+
 /**
  * Sinai's mark: the mountain from the app icon (`src-tauri/icons/source/app-icon.svg`) without
  * its tile, for the interface. The face towards the light takes the text colour (`currentColor`)
@@ -18,11 +24,8 @@ export function SinaiMark({
 }) {
   const faces = (
     <>
-      <path
-        fill="currentColor"
-        d="M0 53 7 44.5 18.5 39 25 28.5 42 23 51.5 12 69 0 72 21 67.5 32 80.5 53Z"
-      />
-      <path fill="var(--accent)" d="M69 0 82.5 22.5 91 30 100 53 88.5 53 73.5 32 75.5 22Z" />
+      <path fill="currentColor" d={MARK_FACES.light} />
+      <path fill="var(--accent)" d={MARK_FACES.shadow} />
     </>
   );
   const box = {

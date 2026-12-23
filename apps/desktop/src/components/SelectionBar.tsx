@@ -1,4 +1,4 @@
-import { Copy, Eraser, NotebookPen, Share2, Star } from "lucide-react";
+import { Copy, Eraser, Image, NotebookPen, Share2, Star } from "lucide-react";
 import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { Colour } from "../types";
@@ -30,10 +30,10 @@ const isTouch = () =>
   typeof window !== "undefined" && (window.matchMedia?.(TOUCH).matches ?? false);
 
 /**
- * On a touch screen the bar sits at the foot of the screen. The system draws its own menu (Copy,
+ * Whether the screen is touched. There the bar sits at the foot of the screen. The system draws its own menu (Copy,
  * Look Up) beside selected text there, and a bar beside the text would be under it.
  */
-function useDocked(): boolean {
+export function useTouch(): boolean {
   return useSyncExternalStore(subscribe, isTouch, () => false);
 }
 
@@ -51,7 +51,8 @@ interface Position {
 }
 
 /**
- * The small bar over selected verses: colour them, write a note on them, or copy or share them.
+ * The small bar over selected verses: colour them, write a note on them, copy or share them, or make a
+ * picture of them.
  *
  * `measure` says where the selection is on screen now. The bar follows it as the text scrolls,
  * and steps aside while it is out of view. On a touch screen it is docked at the foot instead,
@@ -65,6 +66,7 @@ export function SelectionBar({
   onHighlight,
   onNote,
   onCopy,
+  onPicture,
   onShare,
   favourite,
   onFavourite,
@@ -79,13 +81,15 @@ export function SelectionBar({
   onHighlight: (colour: Colour | null) => void;
   onNote: () => void;
   onCopy: () => void;
+  /** Makes a picture of the verses. */
+  onPicture: () => void;
   /** Hands the verses to the system to send on, where it can: offered on a touch screen. */
   onShare?: (() => void) | undefined;
   /** Every selected verse is already a favourite. */
   favourite: boolean;
   onFavourite: () => void;
 }) {
-  const docked = useDocked();
+  const docked = useTouch();
   const [position, setPosition] = useState<Position | null>(null);
 
   useLayoutEffect(() => {
@@ -188,6 +192,16 @@ export function SelectionBar({
         >
           <Copy size={15} strokeWidth={1.75} aria-hidden="true" />
           {docked ? "Copy" : null}
+        </button>
+        <button
+          type="button"
+          className={action}
+          aria-label="Make a picture"
+          title="Make a picture"
+          onClick={onPicture}
+        >
+          <Image size={15} strokeWidth={1.75} aria-hidden="true" />
+          {docked ? "Picture" : null}
         </button>
         {docked && onShare !== undefined ? (
           <button type="button" className={action} aria-label="Share verses" onClick={onShare}>

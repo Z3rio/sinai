@@ -172,6 +172,8 @@ describe("ContextMenu", () => {
     const menu = within(screen.getByRole("menu", { name: "John 1:2" }));
     expect(menu.getByRole("menuitem", { name: "Copy John 1:2" })).toHaveFocus();
     await user.keyboard("{ArrowDown}");
+    expect(menu.getByRole("menuitem", { name: "Make a picture" })).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
     expect(menu.getByRole("menuitemradio", { name: "Highlight yellow" })).toHaveFocus();
     await user.keyboard("{ArrowRight}");
     expect(menu.getByRole("menuitemradio", { name: "Highlight green" })).toHaveFocus();

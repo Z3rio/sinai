@@ -185,7 +185,7 @@ jobs:
           if grep -A 1 'panicked at' pictures/logcat.txt; then echo "::error::Part of Sinai crashed"; exit 1; fi
           if [ "$second" -ge 120 ]; then echo "::error::Sinai showed nothing"; exit 1; fi
           echo "Open after $second s"
-      - name: Read a chapter and share a verse
+      - name: Read a chapter, share a verse and a picture of one
         run: |
           # Presses what goes by a name (a pattern) on the screen: of several, the one nearest the
           # middle. What is not in view has no size; then the page is scrolled on.
@@ -216,11 +216,22 @@ jobs:
           adb exec-out screencap -p > pictures/android-chapter.png
           press 'Select verse \d+'
           adb exec-out screencap -p > pictures/android-verse.png
+          # The share sheet is another app's window, over Sinai.
+          shared() {
+            adb exec-out screencap -p > "pictures/$1.png"
+            adb logcat -d > pictures/logcat.txt
+            adb shell dumpsys activity activities | grep -i 'ResumedActivity' | tee pictures/front.txt
+            grep -q -i 'chooser\|resolver' pictures/front.txt || { echo "::error::The share sheet did not open"; exit 1; }
+          }
           press 'Share verses'
-          adb exec-out screencap -p > pictures/android-share.png
-          adb logcat -d > pictures/logcat.txt
-          adb shell dumpsys activity activities | grep -i 'ResumedActivity' | tee pictures/front.txt
-          grep -q -i 'chooser\|resolver' pictures/front.txt || { echo "::error::The share sheet did not open"; exit 1; }
+          shared android-share
+          adb shell input keyevent KEYCODE_BACK
+          sleep 2
+          press 'Select verse \d+'
+          press 'Make a picture'
+          adb exec-out screencap -p > pictures/android-picture.png
+          press 'Share'
+          shared android-share-picture
       - uses: actions/upload-artifact@v5
         if: always()
         with:

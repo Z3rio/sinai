@@ -28,7 +28,7 @@ import { chapterBook, neighbours } from "../navigation";
 import { useNotes } from "../notes";
 import { countedIn, planInfo, stepFrom, usePlans } from "../plans";
 import { sectionOf } from "../sections";
-import { useVerseSelection, versesAsText } from "../selection";
+import { useVerseSelection, versesAsText, versesIn } from "../selection";
 import { useSpeech } from "../speech";
 import { useReader } from "../store";
 import { useStudy } from "../study";
@@ -47,6 +47,7 @@ import { ReadAloudBar, ReadAloudButton, useReadAloud } from "./ReadAloud";
 import { behindBar, SelectionBar } from "./SelectionBar";
 import { StudyButton } from "./StudyTools";
 import { TranslationMenu } from "./TranslationMenu";
+import { usePicture } from "./VersePicture";
 import { WidthHandles } from "./WidthHandles";
 
 const NO_HIGHLIGHTS: Readonly<Record<number, Colour>> = {};
@@ -393,6 +394,15 @@ export function Reader({
           }}
           onCopy={() => {
             void navigator.clipboard?.writeText(selected(selection).text);
+            clear();
+          }}
+          onPicture={() => {
+            usePicture.getState().show({
+              ...location,
+              reference: selected(selection).reference,
+              translation: info.name,
+              verses: versesIn(reading.chapter.verses, selection.from, selection.to),
+            });
             clear();
           }}
           onShare={

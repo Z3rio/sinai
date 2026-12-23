@@ -3,6 +3,7 @@ import {
   Copy,
   Eraser,
   Headphones,
+  Image,
   type LucideIcon,
   NotebookPen,
   TextQuote,
@@ -12,13 +13,14 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { chapterBook } from "../navigation";
 import { useNotes } from "../notes";
-import { clearVerseSelection, verseAt, verseLabel, versesAsText } from "../selection";
+import { clearVerseSelection, verseAt, verseLabel, versesAsText, versesIn } from "../selection";
 import { readAloudFrom, useSpeech } from "../speech";
 import { useReader } from "../store";
 import type { Colour } from "../types";
 import { type MenuAction, menuEntries } from "../workspace/registry";
 import { COLOURS } from "./SelectionBar";
 import { APPLE } from "./Shortcut";
+import { usePicture } from "./VersePicture";
 
 /*
  * The app's own right-click menu, in place of the web view's (Back, Refresh, Save as, Print,
@@ -156,6 +158,21 @@ function verseMenu(range: Range, text: string | null): Pick<Menu, "label" | "ent
       run: () => {
         const copied = versesAsText(reading.chapter.verses, from, to, reference);
         void navigator.clipboard?.writeText(copied);
+        clearVerseSelection();
+      },
+    },
+    {
+      kind: "action",
+      key: "picture",
+      label: "Make a picture",
+      icon: Image,
+      run: () => {
+        usePicture.getState().show({
+          ...location,
+          reference,
+          translation: library.info.name,
+          verses: versesIn(reading.chapter.verses, from, to),
+        });
         clearVerseSelection();
       },
     },

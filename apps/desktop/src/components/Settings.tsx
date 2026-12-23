@@ -7,9 +7,8 @@ import {
   Library,
   type LucideIcon,
   Palette,
-  X,
 } from "lucide-react";
-import { type ComponentType, useEffect, useRef } from "react";
+import { type ComponentType, useEffect } from "react";
 import { canAddBibles } from "../api";
 import { useAppearance } from "../appearance";
 import { useCompact } from "../compact";
@@ -22,6 +21,7 @@ import { zoomsWindow } from "../zoom";
 import { AboutPage } from "./AboutPage";
 import { LAYOUTS, LOOKS, THEMES, useTextShape, WIDTHS, ZoomSteps } from "./AppearanceMenu";
 import { Sheet } from "./Dock";
+import { Modal } from "./Modal";
 import { SpeedChoice, VoiceChoice } from "./ReadAloud";
 import { Segments } from "./Segments";
 import { Setting, Toggle } from "./Setting";
@@ -51,75 +51,36 @@ function SettingsWindow() {
   const chosen = useSettings((state) => state.page);
   const { show, close } = useSettings.getState();
   const page = PAGES.find(({ id }) => id === chosen) ?? PAGES[0];
-  const box = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const before = document.activeElement;
-    box.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") useSettings.getState().close();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      if (before instanceof HTMLElement) before.focus();
-    };
-  }, []);
 
   if (page === undefined) return null;
   return (
-    <div className="fixed inset-0 z-30 grid place-items-center p-6">
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-label="Close"
-        onClick={close}
-        className="scrim absolute inset-0 bg-[var(--scrim)] backdrop-blur-[3px]"
-      />
-      <div
-        ref={box}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Settings"
-        tabIndex={-1}
-        className="settings pop"
-      >
-        <nav className="settings-pages" aria-label="Settings">
-          <h2>Settings</h2>
-          {PAGES.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              aria-current={id === page.id ? "page" : undefined}
-              onClick={() => show(id)}
-            >
-              <span className="settings-icon">
-                {Icon === undefined ? (
-                  <SinaiMark width={18} />
-                ) : (
-                  <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
-                )}
-              </span>
-              {label}
-            </button>
-          ))}
-        </nav>
-        {/* Each page opens at its top, not where the last one was scrolled to. */}
-        <section key={page.id} className="settings-page" aria-labelledby="settings-title">
-          <h3 id="settings-title">{page.label}</h3>
-          <page.Page />
-        </section>
-        <button
-          type="button"
-          className="icon-button settings-close"
-          aria-label="Close settings"
-          title="Close"
-          onClick={close}
-        >
-          <X size={16} strokeWidth={1.75} aria-hidden="true" />
-        </button>
-      </div>
-    </div>
+    <Modal label="Settings" className="settings" onClose={close}>
+      <nav className="settings-pages" aria-label="Settings">
+        <h2>Settings</h2>
+        {PAGES.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            aria-current={id === page.id ? "page" : undefined}
+            onClick={() => show(id)}
+          >
+            <span className="settings-icon">
+              {Icon === undefined ? (
+                <SinaiMark width={18} />
+              ) : (
+                <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
+              )}
+            </span>
+            {label}
+          </button>
+        ))}
+      </nav>
+      {/* Each page opens at its top, not where the last one was scrolled to. */}
+      <section key={page.id} className="settings-page" aria-labelledby="settings-title">
+        <h3 id="settings-title">{page.label}</h3>
+        <page.Page />
+      </section>
+    </Modal>
   );
 }
 

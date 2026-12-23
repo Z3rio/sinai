@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  Added by Tauri to the iPhone app's own Info.plist. The answer to App Store Connect's encryption
+  Added by Tauri to the iPhone app's own Info.plist. Why Sinai would add to the reader's photos,
+  asked when they choose Save Image for a verse's picture: without the words iOS closes the app.
+  And the answer to App Store Connect's encryption
   questions, so a new build does not wait as "Missing Compliance": standard algorithms only, and
   not distributed in France. See docs/apple.md, step 7, before offering the app in France.
 -->
@@ -9,5 +11,7 @@
 <dict>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Sinai saves the pictures you make of verses to your photos.</string>
 </dict>
 </plist>

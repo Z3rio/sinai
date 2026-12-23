@@ -6,6 +6,8 @@ mod adding;
 mod android;
 #[cfg(desktop)]
 mod own_windows;
+#[cfg(desktop)]
+mod pictures;
 #[cfg(windows)]
 mod snap;
 mod sync;
@@ -198,6 +200,8 @@ fn shell(invoke: Invoke) -> bool {
         updates::updates_here,
         #[cfg(target_os = "android")]
         android::share,
+        #[cfg(target_os = "android")]
+        android::share_picture,
         #[cfg(desktop)]
         updates::check_update,
         #[cfg(desktop)]
@@ -206,6 +210,8 @@ fn shell(invoke: Invoke) -> bool {
         adding::add_bible,
         #[cfg(desktop)]
         own_windows::open_window,
+        #[cfg(desktop)]
+        pictures::save_picture,
         #[cfg(windows)]
         snap::place_maximise_button,
         #[cfg(desktop)]

@@ -117,7 +117,14 @@ text. A small bar offers five highlight colours, a note, a star, and copying the
 right-clicking a verse (or the context-menu key, or Shift F10), which also searches for the words
 you selected. Notes sit beside the text: the notes of the chapter you are reading, or all of them,
 newest first, with a filter. On a phone or tablet the bar also has **Share**, wherever the system
-can send things on: the verses, with a link that opens at them. A study note stands on its own with
+can send things on: the verses, with a link that opens at them.
+
+**Make a picture** in the same bar or menu sets the verses you picked beside their book's print, on
+light paper, dark paper or the colour of that part of the Bible. Save it, copy it, or on a phone
+share it. It is drawn on your device, so it works offline. A long passage gets the chapter's
+number in place of the print; one too long for that too has to be made shorter.
+
+A study note stands on its own with
 a title; references in it such as `jn 3:16` become links. Everything saves as you type.
 
 Your notes, highlights, favourites, chapters read and reading plan live in `notes.sqlite` in the app's data

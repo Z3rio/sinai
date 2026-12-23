@@ -554,12 +554,13 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   verses wait in an 11% wash of the section's colour and their numbers take the accent.
 - **Selection bar:** a 40px raised pill above the selection (below it near the top bar): the
   verse numbers in faint tabular figures, five 20px swatches (the current colour gets a ring),
-  an eraser when something is highlighted, a hairline, then Note, the star and Copy. It follows
-  the text as it scrolls and keeps the text selection when pressed. On a touch screen it lies
-  across the foot of the screen, clear of the system's own menu, with 26px swatches and 36px
-  buttons that say what they do: Note, Favourite, Copy and, where the system can send things on,
-  Share (the verses, their reference and a link to them on the web). They go on a second row
-  where one is too narrow, as on every phone held upright.
+  an eraser when something is highlighted, a hairline, then Note, the star, Copy and Picture. It
+  follows the text as it scrolls and keeps the text selection when pressed. On a touch screen it
+  lies across the foot of the screen, clear of the system's own menu, with 26px swatches and 44px
+  buttons that say what they do, an 11px word under each icon: Note, Favourite, Copy, Picture and,
+  where the system can send things on, Share (the verses, their reference and a link to them on the
+  web). They go on a second row where one is too narrow, as on every phone held upright, and all
+  five fit a phone 320px wide.
 - **Note marker:** a 13px sticky-note icon in the accent after the verse a note starts at, at
   75% opacity, opening the note in the panel.
 - **Notes panel:** 340px on the ground to the right of the page, the mirror of the sidebar; the
@@ -653,6 +654,30 @@ hidden from screen readers.
   block is turned over, and what was cut away glows.
 - **Making one:** `scripts/prints.py` cuts them from black-and-white drawings, and holds the
   words that keep a new one in the same hand.
+
+### A verse as a picture
+
+Picked verses can be made a picture to keep or send on: 1080 by 1350, drawn on the device
+(`versePicture.ts`), never fetched. The verse is set in Literata, flush left with 88px margins,
+from 92px down to 46px as it needs; LORD in small capitals and added words in italics, as on the
+page. Under it the reference (40px semibold) and the translation (23px Inter), with the mark
+across from them. The reader's grain lies over it, unless they have turned it off. Three looks,
+the last one chosen kept:
+
+- **Paper:** the page's own paper and ink. The book's print at the top, a little wider than the
+  words, in its part's colour; the reference in it too.
+- **Night:** the same on the dark page.
+- **Ink:** the part's colour fills it, with the words in cream at the top and the print nearly
+  the full width below them, in a light tint.
+
+Verses too long to stand beside a print, and books without one, get the chapter's number instead,
+760px and just off the paper's tone, behind the words. It is cut by the top edge, and the words
+stand at the foot, down to 28px. Verses too long even for that are not drawn; the window says to
+choose fewer.
+
+It opens over the app as the settings do: a 420px window with the picture, Paper, Night and Ink
+under it, then Save (in the accent) and Copy. On a phone it is a sheet, and the button is Share;
+the system's share sheet also keeps and copies it.
 
 ### Reading plans
 
@@ -788,10 +813,10 @@ the window (8px in), and closes on Escape, a choice, a click elsewhere, scrollin
 leaving the window.
 
 - **On a verse, or on selected verses:** Copy (when text is selected: the text as it is), Copy
-  with the reference ("Copy John 3:16–18", as the selection bar copies), a row of the five
-  highlight swatches (Left and Right move along it, the current colour has its ring, the active
-  one an accent outline), Remove highlight when there is one, Write a note, and Search for the
-  selected words (a phrase when there are several, verse numbers left out). A right-click on
+  with the reference ("Copy John 3:16–18", as the selection bar copies), Make a picture, a row of
+  the five highlight swatches (Left and Right move along it, the current colour has its ring, the
+  active one an accent outline), Remove highlight when there is one, Write a note, and Search for
+  the selected words (a phrase when there are several, verse numbers left out). A right-click on
   picked verses keeps them picked; on another verse, the menu is about that verse alone.
 - **Anywhere else:** Copy when text is selected, and Go to a passage… (the palette).
 - **Text fields keep the web view's menu:** cut, copy, paste, select all and spelling, which a
@@ -951,7 +976,7 @@ belong to the icon alone; in the interface there is no fixed brand colour. Where
 written beside it, the mark is hidden from screen readers; on its own it is an image named
 "Sinai".
 
-It appears in three places, and nowhere else:
+It appears in four places, and nowhere else:
 
 - **The foot of the book list:** a 30px row under the books, 8px from the bottom like the
   Inset page: the mark at 24px in `--muted`, seated on the text's baseline, then "Sinai" in
@@ -969,6 +994,8 @@ It appears in three places, and nowhere else:
   credits as quiet lines under 12px medium headings: each translation with its licence and
   source (from the modules), the commentaries, the people and places data, the map, the
   typefaces and the icons. The CC BY sources must stay credited here.
+- **A verse's picture:** at its bottom right, across from the reference, as a printer's mark. It
+  is all that says where a picture sent on comes from: no name, no address.
 
 The name is not written anywhere else in the chrome, and the mark is never a watermark, a
 background or a decoration of the reading surface.

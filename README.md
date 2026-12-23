@@ -52,6 +52,8 @@ commentaries, highlights and notes.
   topics, each with its key verses first and each verse leading to its themes; a card for each person and place the text names,
   found by Strong's numbers;
   a map of the Bible lands that works offline; and a short guide at the head of chapters.
+- **Verses as pictures.** Pick a verse and make a picture of it to save or share: its words beside
+  the book's block print, on light paper, dark paper or the colour of its part of the Bible.
 - **Notes and highlights.** Five highlight colours, notes on a verse or a range, study notes of
   their own and favourites, saved as you type.
 - **Search.** The whole Bible as you type: words, `"phrases in quotes"` and `start*`, listed in

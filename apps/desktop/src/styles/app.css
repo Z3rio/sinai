@@ -859,10 +859,15 @@ button.note-place:hover {
   gap: 12px;
 }
 
+/* The word under its icon: beside it, five are too wide for a small phone. */
 .selection-bar[data-docked] .bar-button {
+  flex-direction: column;
+  gap: 3px;
+  justify-content: center;
   min-width: 36px;
-  height: 36px;
-  padding-inline: 6px;
+  height: 44px;
+  padding-inline: 4px;
+  font-size: 11px;
 }
 
 /* ---------- Read aloud ---------- */

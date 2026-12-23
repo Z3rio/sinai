@@ -70,6 +70,86 @@ export function wayToShare(): Share | null {
   return null;
 }
 
+/** Something to do with a picture: true once done, false when the reader turned back. */
+interface PictureWay {
+  label: string;
+  /** What to say when it is done; nothing where the system shows it. */
+  done: string;
+  run: (picture: File) => Promise<boolean>;
+}
+
+const shell = async (command: string, picture: File) =>
+  invoke<boolean | null>(command, {
+    name: picture.name,
+    picture: new Uint8Array(await picture.arrayBuffer()),
+  });
+
+/**
+ * What can be done with a picture here, the likeliest first. On a touch screen it is shared, and
+ * the system's share sheet is also where it is kept or copied; elsewhere it is saved or copied.
+ */
+export function waysWithPictures(touch: boolean): PictureWay[] {
+  const web = import.meta.env.MODE === "web";
+  const ways: PictureWay[] = [];
+  const example = new File([], "picture.png", { type: "image/png" });
+  if (touch && navigator.canShare?.({ files: [example] })) {
+    ways.push({
+      label: "Share",
+      done: "",
+      run: async (picture) => {
+        try {
+          await navigator.share({ files: [picture] });
+          return true;
+        } catch (error) {
+          if (error instanceof DOMException && error.name === "AbortError") return false;
+          throw error;
+        }
+      },
+    });
+  } else if (!web && /Android/.test(navigator.userAgent)) {
+    ways.push({
+      label: "Share",
+      done: "",
+      run: async (picture) => {
+        await shell("share_picture", picture);
+        return true;
+      },
+    });
+  }
+  if (web) {
+    ways.push({
+      label: "Save",
+      done: "Saved with your downloads.",
+      run: async (picture) => {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(picture);
+        link.download = picture.name;
+        link.click();
+        // The browser fetches it after the press, so it is let go a while later.
+        setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+        return true;
+      },
+    });
+  } else if (canAddBibles()) {
+    ways.push({
+      label: "Save",
+      done: "Saved.",
+      run: async (picture) => (await shell("save_picture", picture)) === true,
+    });
+  }
+  if (!touch && typeof ClipboardItem !== "undefined") {
+    ways.push({
+      label: "Copy",
+      done: "Copied.",
+      run: async (picture) => {
+        await navigator.clipboard.write([new ClipboardItem({ [picture.type]: picture })]);
+        return true;
+      },
+    });
+  }
+  return ways;
+}
+
 /**
  * Imports a Bible from a file (an e-Sword `.bblx` or `.bbli`, or a SWORD module's `.zip`) into
  * the app, and returns it. It is listed from then on, but not yet chosen.

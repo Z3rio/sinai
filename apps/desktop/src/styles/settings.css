@@ -82,7 +82,7 @@
   color: var(--ink);
 }
 
-.settings-close {
+.modal-close {
   position: absolute;
   top: 14px;
   right: 14px;
@@ -280,4 +280,73 @@ label.setting {
   .switch::before {
     transition: none;
   }
+}
+
+/* ---------- A verse as a picture ---------- */
+
+.picture-window {
+  position: relative;
+  width: min(420px, 100%);
+  max-height: 100%;
+  padding: 18px 24px 20px;
+  overflow-y: auto;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  outline: none;
+  box-shadow: var(--shadow-pop);
+}
+
+.picture-title {
+  margin-bottom: 14px;
+  padding-right: 32px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.picture {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+
+.sheet .picture {
+  margin-top: 16px;
+}
+
+.picture > :not(canvas) {
+  width: 100%;
+}
+
+/* Whole at once, whatever is left of the window's height by what stands under it. */
+.picture-canvas {
+  width: auto;
+  max-width: 100%;
+  height: min(465px, 100dvh - 260px);
+  min-height: 200px;
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--shadow-chip);
+}
+
+.picture-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.picture-ways > * {
+  flex: 1 1 0;
+  height: 36px;
+}
+
+.picture-said {
+  min-height: 1.4em;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted);
+  text-align: center;
 }

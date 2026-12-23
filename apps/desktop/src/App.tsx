@@ -10,6 +10,7 @@ import { Settings } from "./components/Settings";
 import { Sidebar } from "./components/Sidebar";
 import { SinaiMark } from "./components/SinaiMark";
 import { StudyDrawer } from "./components/StudyDrawer";
+import { VersePicture } from "./components/VersePicture";
 import { WindowBar } from "./components/WindowBar";
 import { Workspace } from "./components/Workspace";
 import { useSwipes } from "./gestures";
@@ -220,6 +221,7 @@ export function App() {
           </div>
           <Palette books={library.books} />
           <Settings />
+          <VersePicture />
         </>
       ) : library.status === "ready" ? (
         <>
@@ -237,6 +239,7 @@ export function App() {
           <DockSheets books={library.books} />
           <Palette books={library.books} />
           <Settings />
+          <VersePicture />
         </>
       ) : (
         <>

@@ -159,6 +159,10 @@ export function useVerseSelection(page: RefObject<HTMLElement | null>, place: st
 export const verseLabel = (from: number, to: number) =>
   from === to ? `${from}` : `${from}\u2013${to}`;
 
+/** The verses from one to another, both included. */
+export const versesIn = (verses: readonly Verse[], from: number, to: number) =>
+  verses.filter((verse) => verse.number >= from && verse.number <= to);
+
 /** Verses as text to paste elsewhere: the reference, then each verse with its number. */
 export function versesAsText(
   verses: readonly Verse[],
@@ -166,15 +170,13 @@ export function versesAsText(
   to: number,
   reference: string,
 ): string {
-  const lines = verses
-    .filter((verse) => verse.number >= from && verse.number <= to)
-    .map((verse) => {
-      const text = verse.nodes
-        .map((node) => ("text" in node && !("heading" in node) ? node.text : " "))
-        .join("")
-        .replace(/\s+/g, " ")
-        .trim();
-      return from === to ? text : `${verse.number} ${text}`;
-    });
+  const lines = versesIn(verses, from, to).map((verse) => {
+    const text = verse.nodes
+      .map((node) => ("text" in node && !("heading" in node) ? node.text : " "))
+      .join("")
+      .replace(/\s+/g, " ")
+      .trim();
+    return from === to ? text : `${verse.number} ${text}`;
+  });
   return `${reference}\n${lines.join("\n")}`;
 }
