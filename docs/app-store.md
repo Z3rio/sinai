@@ -83,6 +83,7 @@ The one text that can change without a new version.
 >
 > NOTES AND HIGHLIGHTS
 > • Five highlight colours, notes on a verse or a passage, and favourites
+> • Any verse as a picture to save or send, beside its book's block print
 > • Everything saved as you type
 >
 > SEARCH, READ ALOUD AND PLANS
