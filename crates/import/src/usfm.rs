@@ -483,6 +483,15 @@ pub(crate) fn tidy(nodes: Vec<Node>) -> Vec<Node> {
             Node::Text(mut run) => {
                 run.text = squeeze(&run.text);
                 let follows_text = matches!(tidied.last(), Some(Node::Text(_) | Node::Note(_)));
+                // Some print a space before a footnote's mark, which must not part a word from the
+                // sign that closes it: "Sivan [note])".
+                if matches!(tidied.last(), Some(Node::Note(_)))
+                    && run
+                        .text
+                        .starts_with([')', '”', '?', '!', '.', ',', ';', ':', '—'])
+                {
+                    trim_end(&mut tidied);
+                }
                 if !follows_text {
                     let leading = run.text.len() - run.text.trim_start().len();
                     run.text.drain(..leading);
@@ -755,6 +764,18 @@ mod tests {
                 }),
                 Node::text(" it not."),
             ]
+        );
+    }
+
+    #[test]
+    fn a_space_before_a_footnote_goes_when_a_closing_sign_follows() {
+        let book = parse(concat!(
+            "\\id EST\n\\c 8\n\\v 9 the month of Sivan \\f + \\ft May or June\\f*), they wrote ",
+            "\\f + \\ft in ink\\f*all.\n",
+        ));
+        assert_eq!(
+            plain_text(&book.verses[0].nodes),
+            "the month of Sivan), they wrote all."
         );
     }
 
