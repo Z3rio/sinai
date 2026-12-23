@@ -126,8 +126,9 @@ fn hebrew_entry(entry: Node) -> Result<LexiconEntry, Error> {
         transliteration: attribute("xlit"),
         pronunciation: attribute("POS"),
         derivation: note("exegesis"),
-        definition: note("explanation"),
-        renderings: note("translation"),
+        // Braces are the editors' mark for a meaning they supplied: nothing to the reader.
+        definition: note("explanation").replace(['{', '}'], ""),
+        renderings: note("translation").replace(['{', '}'], ""),
     };
     checked(found)
 }
@@ -188,7 +189,8 @@ fn greek_entry(
     );
     if let Some(kjv) = child(entry, "kjv_def") {
         let after = greek_text(kjv.next_siblings().skip(1), spelled);
-        if !after.is_empty() {
+        // A bare number is a page's, left in by mistake.
+        if after.contains(|c: char| !c.is_ascii_digit()) {
             // The renderings ended a sentence the meaning had left open.
             if !definition.ends_with(['.', ':', ';', ',', '!', '?']) {
                 definition.push('.');
@@ -334,9 +336,62 @@ fn with_whole_meaning(mut entry: LexiconEntry) -> LexiconEntry {
     entry
 }
 
+/// The files end the origin at its first semicolon, even one within brackets: "from ὤψ (the
+/// countenance;" and then "from G3700); man-faced" as the meaning. Gives such a bracket back whole
+/// to the origin, or to the meaning where that is what it explains, and closes a meaning's
+/// bracket that was left open at its end.
+fn with_whole_brackets(mut entry: LexiconEntry) -> LexiconEntry {
+    let step = |c: char| match c {
+        '(' => 1,
+        ')' => -1,
+        _ => 0,
+    };
+    // After the first `end` in `text` that stands outside brackets, `depth` deep at the start.
+    let after = |text: &str, mut depth: i32, end: char| {
+        text.char_indices().find_map(|(at, c)| {
+            depth += step(c);
+            (c == end && depth == 0).then_some(at + 1)
+        })
+    };
+    let open: i32 = entry.derivation.chars().map(step).sum();
+    if open > 0
+        && let Some(closed) = after(&entry.definition, open, ')')
+    {
+        let mut clause = 0;
+        while let Some(next) = after(&entry.derivation[clause..], 0, ';') {
+            clause += next;
+        }
+        let begun = &entry.derivation[clause..];
+        let meaning = if ["to ", "properly"]
+            .iter()
+            .any(|start| begun.trim_start().starts_with(start))
+        {
+            Some(clause)
+        } else {
+            begun
+                .find("preposition denoting")
+                .map(|at| clause + at + "preposition".len())
+        };
+        if let Some(at) = meaning {
+            let begun = entry.derivation.split_off(at);
+            entry.definition = format!("{} {}", begun.trim_start(), entry.definition);
+        } else if let Some(end) = after(&entry.definition[closed..], 0, ';')
+            && !entry.definition[closed + end..].trim().is_empty()
+        {
+            let meaning = entry.definition.split_off(closed + end);
+            entry.derivation = format!("{} {}", entry.derivation, entry.definition);
+            meaning.trim_start().clone_into(&mut entry.definition);
+        }
+    }
+    if entry.definition.chars().map(step).sum::<i32>() == 1 && !entry.definition.ends_with('.') {
+        entry.definition.push(')');
+    }
+    entry
+}
+
 /// An entry as the module takes it, or what is wrong with it.
 fn checked(entry: LexiconEntry) -> Result<LexiconEntry, Error> {
-    let entry = with_whole_meaning(entry);
+    let entry = with_whole_meaning(with_whole_brackets(entry));
     if !is_strong_number(&entry.strong) || entry.lemma.is_empty() || entry.definition.is_empty() {
         return Err(Error::Damaged(format!(
             "an entry without its number, word or meaning: {entry:?}"
@@ -462,18 +517,72 @@ mod tests {
         assert_eq!(lexicon.entry("G2717").unwrap(), None);
     }
 
+    fn entry_of(origin: &str, meaning: &str) -> LexiconEntry {
+        LexiconEntry {
+            strong: "G1".into(),
+            lemma: "α".into(),
+            transliteration: String::new(),
+            pronunciation: String::new(),
+            derivation: origin.into(),
+            definition: meaning.into(),
+            renderings: String::new(),
+        }
+    }
+
+    #[test]
+    fn a_bracket_cut_in_two_is_made_whole() {
+        for (origin, meaning, whole_origin, whole_meaning) in [
+            // The bracket belongs to the origin.
+            (
+                "from G435 anḗr and ὤψ (the countenance;",
+                "from G3700 optánomai); man-faced, i.e. a human being",
+                "from G435 anḗr and ὤψ (the countenance; from G3700 optánomai);",
+                "man-faced, i.e. a human being",
+            ),
+            (
+                "a primary verb, δόκω (used only in certain tenses;",
+                "compare G1166 deiknýō) of the same meaning; to think",
+                "a primary verb, δόκω (used only in certain tenses; compare G1166 deiknýō) of the same \
+                 meaning;",
+                "to think",
+            ),
+            // It belongs to a meaning the origin began.
+            (
+                "a primary verb; to take (in many ways;",
+                "while G138 is more violent)",
+                "a primary verb;",
+                "to take (in many ways; while G138 is more violent)",
+            ),
+            (
+                "a primary preposition denoting origin (the point), from, out (of place;",
+                "literal or figurative). Often used in composition; often of completion.",
+                "a primary preposition",
+                "denoting origin (the point), from, out (of place; literal or figurative). Often used \
+                 in composition; often of completion.",
+            ),
+            // The end of a meaning's bracket is lost.
+            (
+                "from G2857 Kolossaí;",
+                "a Colossæan, (i.e. inhabitant of Colossæ",
+                "from G2857 Kolossaí;",
+                "a Colossæan, (i.e. inhabitant of Colossæ)",
+            ),
+            // Nothing to mend, and nothing to mend it with.
+            ("from G1 (a; b);", "a (c)", "from G1 (a; b);", "a (c)"),
+            ("from G1 (a;", "a beach", "from G1 (a;", "a beach"),
+        ] {
+            let entry = with_whole_brackets(entry_of(origin, meaning));
+            assert_eq!(
+                (entry.derivation.as_str(), entry.definition.as_str()),
+                (whole_origin, whole_meaning)
+            );
+        }
+    }
+
     #[test]
     fn a_meaning_begun_in_the_origin_is_made_whole() {
         let whole = |origin: &str, meaning: &str| {
-            let entry = with_whole_meaning(LexiconEntry {
-                strong: "G1".into(),
-                lemma: "α".into(),
-                transliteration: String::new(),
-                pronunciation: String::new(),
-                derivation: origin.into(),
-                definition: meaning.into(),
-                renderings: String::new(),
-            });
+            let entry = with_whole_meaning(entry_of(origin, meaning));
             (entry.derivation, entry.definition)
         };
         let pair = |a: &str, b: &str| (a.to_owned(), b.to_owned());
