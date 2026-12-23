@@ -192,6 +192,8 @@ Standard Bible. Press it to see who speaks in the chapter instead. Sinai remembe
 the page follows it when it runs off the screen. The controls there step verse by verse, and
 **Listening view** opens the script again. Sinai remembers which of the two you like.
 
+On an iPhone Sinai goes on reading when you leave it for another app.
+
 ### The natural voices
 
 In English, Sinai has voices of its own: a narrator, and others for Jesus, for God and for

@@ -369,8 +369,8 @@ Written into `apps/desktop/src-tauri/src/voices/mod.rs`, address, size and SHA-2
 - **Sound.**
   - Web Audio plays the verses. The audio context is woken inside the press that starts
     reading, as the system voice already has to be on the iPhone.
-  - Reading with the screen locked is not covered by this change. It needs an audio session
-    set to playback, and is worth a separate look.
+  - It goes on when Sinai is no longer in front (tried on an iPhone with 0.3.10), as the page's
+    audio session is set to playback.
 
 ## What is built now
 
