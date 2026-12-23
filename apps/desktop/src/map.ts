@@ -36,6 +36,8 @@ export interface Bounds {
 export interface Spot extends MapPlace {
   /** Where it falls on the map, in map units. */
   at: [number, number];
+  /** Which of two places of one name in the chapter this is. */
+  about?: string;
 }
 
 /** A name written on the map, in screen units: `x` and `y` are where the text starts. */

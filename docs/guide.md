@@ -125,7 +125,7 @@ measures it for any Bible module, and with `--sample 100` prints names it found 
 How it works is in [`crates/core/src/study/names.rs`](../crates/core/src/study/names.rs).
 
 The chapter's people and places can also be listed beside the text: press the people button in
-the window's bar.
+the window's bar. Where a chapter names two people called John, the list says which is which.
 
 The map button in the window's bar (or **Show the map** in the palette) opens a map of the Bible
 lands as a pane of its own: every

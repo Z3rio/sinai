@@ -375,6 +375,8 @@ export interface Mention {
   id: string;
   name: string;
   kind: NameKind;
+  /** Where the chapter names two of one name, which this is: "Apostle, son of Zebedee". */
+  about?: string;
 }
 
 /**

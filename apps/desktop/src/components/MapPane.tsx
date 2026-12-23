@@ -146,7 +146,8 @@ export function MapPane({
     const found = new Map<string, Spot>();
     for (const mention of mentions) {
       const spot = mention.kind === "place" ? byId.get(mention.id) : undefined;
-      if (spot !== undefined && !found.has(spot.id)) found.set(spot.id, spot);
+      if (spot === undefined || found.has(spot.id)) continue;
+      found.set(spot.id, mention.about ? { ...spot, about: mention.about } : spot);
     }
     return [...found.values()];
   }, [mentions, spots]);
@@ -562,6 +563,7 @@ export function MapPane({
                     >
                       <span className="map-legend-dot" aria-hidden="true" />
                       {spot.name}
+                      {spot.about ? <span className="map-legend-about">{spot.about}</span> : null}
                     </button>
                   </li>
                 ))}

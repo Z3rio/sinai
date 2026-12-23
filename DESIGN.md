@@ -898,13 +898,16 @@ the accent on hover or when open.
   after a 7px accent dot with its halo), or "John 3 names no place on the map." in faint; a
   pressed place's card takes its place, at most 330px wide; at the bottom right a column of
   icon buttons (zoom in, zoom out, a hairline, show the chapter's places, a hairline, today's
-  countries). The map is a
+  countries). On a phone the list is one row along the top, without its title, that a finger
+  slides sideways: a column would cover the places it names. The map is a
   grab hand, a pointer over a place, grabbing while dragged; focused, it carries a 2px accent
   ring inside its edge. It moves by itself only to bring a new chapter's places into sight, in
   650ms on the app's ease (drawing back on a long way); under reduced motion it jumps.
 - **Chapter list** (for a translation without Strong's numbers): the chapter's names in the
   serif, one row each, with "Person, verses 16, 18" faint on the right; a row opens its card
-  in place, inset on the raised surface.
+  in place, inset on the raised surface. Where a chapter names two of one name, the row says
+  which: "Apostle, son of Zebedee, verses 19, 29" (Mark 1's two Johns), or for a place its modern
+  name, there and in the map's list (Acts 13's two Antiochs).
 
 ### The mark
 

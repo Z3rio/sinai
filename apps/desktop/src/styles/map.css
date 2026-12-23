@@ -264,6 +264,12 @@
   box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 22%, transparent);
 }
 
+.map-legend-about {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
 .map-card {
   width: min(330px, calc(100% - 72px));
 }

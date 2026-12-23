@@ -38,7 +38,10 @@ export function PeoplePlacesPane({
               >
                 <span>{name.name}</span>
                 <span className="names-pane-verses">
-                  {name.kind === "person" ? "Person" : "Place"}, verse
+                  {name.kind === "person"
+                    ? (name.about ?? "Person")
+                    : ["Place", name.about].filter(Boolean).join(", ")}
+                  , verse
                   {name.verses.length === 1 ? " " : "s "}
                   {name.verses.join(", ")}
                 </span>

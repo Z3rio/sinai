@@ -35,7 +35,6 @@
   color: var(--ink);
 }
 
-/* Five tabs in a row on a phone 375 pixels wide, with room to spare. */
 /* Wider than a small phone, the row scrolls; its end fades, and the last tab scrolls clear of it. */
 .drawer-tabs {
   display: flex;
@@ -128,6 +127,36 @@
   .shell .map-surface,
   .shell .map-surface * {
     touch-action: none;
+  }
+
+  /* And except in the rows that scroll sideways. */
+  .shell .drawer-tabs,
+  .shell .drawer-tabs *,
+  .shell .map-legend,
+  .shell .map-legend * {
+    touch-action: pan-x;
+  }
+
+  /* The chapter's places in one row along the top: a list would cover the places it names. */
+  .shell .map-legend:has(.map-legend-list) {
+    max-width: calc(100% - 24px);
+    padding: 3px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .shell .map-legend-title {
+    display: none;
+  }
+
+  .shell .map-legend-list {
+    display: flex;
+    width: max-content;
+  }
+
+  .shell .map-legend-place {
+    min-height: 38px;
+    white-space: nowrap;
   }
 
   /* The page runs edge to edge in both looks: margins round a card waste a phone's width. */

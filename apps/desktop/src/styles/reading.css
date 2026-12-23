@@ -1131,7 +1131,7 @@
 }
 
 .names-pane-verses {
-  flex: none;
+  text-align: end;
   font-size: calc(11.5px * var(--text-size));
   color: var(--faint);
 }

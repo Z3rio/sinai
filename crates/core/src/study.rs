@@ -185,6 +185,10 @@ pub struct Mention {
     pub name: String,
     /// Person or place.
     pub kind: Kind,
+    /// Where the chapter names another person (or place) of the same name, what tells this one
+    /// from them: "Apostle, son of Zebedee", or a place's modern name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub about: Option<String>,
 }
 
 /// A relative of a person, as a card lists them.
@@ -458,7 +462,8 @@ impl Study {
 
     /// Every person and place named in a chapter, verse by verse. Where a verse names someone
     /// with two different words, each word is its own mention. Within a verse, as in
-    /// [`Study::named`], the one named most often in the Bible comes first.
+    /// [`Study::named`], the one named most often in the Bible comes first. Two of one name, such
+    /// as the two Johns of Mark 1, also say which is which.
     pub fn chapter(&self, book: &str, chapter: u16) -> Result<Vec<Mention>> {
         let mut statement = self.conn.prepare_cached(
             "SELECT mentions.verse, mentions.strong, entries.key, entries.name, entries.kind
@@ -486,7 +491,20 @@ impl Study {
                 id,
                 name,
                 kind: Kind::parse(&kind).ok_or(Error::Incomplete("an entry of an unknown kind"))?,
+                about: None,
             });
+        }
+        let mut about = BTreeMap::new();
+        for one in &found {
+            let shared = found.iter().any(|other| {
+                other.name == one.name && other.kind == one.kind && other.id != one.id
+            });
+            if shared && !about.contains_key(&one.id) {
+                about.insert(one.id.clone(), known_by(&self.card(&one.id)?));
+            }
+        }
+        for one in &mut found {
+            one.about = about.get(&one.id).cloned().flatten();
         }
         Ok(found)
     }
@@ -683,6 +701,49 @@ impl Study {
     }
 }
 
+/// What tells a person or place from others of the same name, in a few words: what they were and
+/// their nearest relative, or the place's modern name. None when nothing is known.
+fn known_by(card: &Card) -> Option<String> {
+    let entry = &card.entry;
+    if entry.kind == Kind::Place {
+        return entry.point.as_ref()?.site.clone();
+    }
+    // The summary goes "Apostle living at the time of the New Testament".
+    let summary = entry.summary.as_deref().unwrap_or_default();
+    let role = summary.split(" living ").next().unwrap_or_default();
+    // "Jesus' mother", "Jacob's son": enough by itself.
+    if role.contains('\'') {
+        return Some(role.to_owned());
+    }
+    let woman = matches!(role, "Woman" | "Queen" | "Prophetess");
+    let relative = [
+        (Relation::Father, "son", "daughter"),
+        (Relation::Mother, "son", "daughter"),
+        (Relation::Partner, "husband", "wife"),
+        (Relation::Child, "father", "mother"),
+        (Relation::Sibling, "brother", "sister"),
+    ]
+    .into_iter()
+    .find_map(|(relation, his, hers)| {
+        // One with no name of their own ("a wife of Simeon") tells the reader nothing.
+        let named = card.relatives.iter().find(|other| {
+            other.relation == relation && other.name.starts_with(char::is_uppercase)
+        })?;
+        Some(format!(
+            "{} of {}",
+            if woman { hers } else { his },
+            named.name
+        ))
+    });
+    let role = (!matches!(role, "" | "Man" | "Woman") && !role.contains(" of ")).then_some(role);
+    match (role, relative) {
+        (Some(role), Some(relative)) => Some(format!("{role}, {relative}")),
+        (Some(role), None) => Some(role.to_owned()),
+        (None, Some(relative)) => Some(relative[..1].to_uppercase() + &relative[1..]),
+        (None, None) => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use tempfile::TempDir;
@@ -827,6 +888,60 @@ mod tests {
             [(1, "Bethlehem", Kind::Place), (13, "Joseph", Kind::Person)]
         );
         assert!(study.chapter("REV", 22).unwrap().is_empty());
+    }
+
+    #[test]
+    fn two_of_one_name_in_a_chapter_say_which_is_which() {
+        let dir = TempDir::new().unwrap();
+        let path = dir.path().join("study.sqlite");
+        let info = StudyInfo {
+            id: "people-places".into(),
+            name: "People and places".into(),
+            license: "CC BY 4.0".into(),
+            source: None,
+        };
+        let mut writer = StudyWriter::create(&path, &info).unwrap();
+        let nt = "living at the time of the New Testament";
+        for (id, name, what) in [
+            ("John@Mat.3.1", "John", "Prophet"),
+            ("John@Mat.4.21", "John", "Apostle"),
+            ("John@Mat.16.17", "John", "Man"),
+            ("John@Act.13.5", "John", "Man"),
+            ("Mary@Mat.1.16", "Mary", "Jesus' mother"),
+            ("Mary@Mat.27.56", "Mary", "Woman"),
+            ("Zebedee@Mat.4.21", "Zebedee", "Man"),
+            ("wife@Mat.8.14", "wife of Peter", "Woman"),
+        ] {
+            writer
+                .add_entry(&person(id, name, &format!("{what} {nt}")))
+                .unwrap();
+            writer.add_mention(id, "G1", &at("MRK", 1, 1)).unwrap();
+        }
+        for (one, relation, other) in [
+            ("John@Mat.4.21", Relation::Father, "Zebedee@Mat.4.21"),
+            ("John@Mat.3.1", Relation::Mother, "wife@Mat.8.14"),
+            ("John@Mat.16.17", Relation::Child, "John@Mat.3.1"),
+            ("Mary@Mat.27.56", Relation::Partner, "Zebedee@Mat.4.21"),
+        ] {
+            writer.add_relation(one, relation, other).unwrap();
+        }
+        writer
+            .add_mention("John@Mat.4.21", "G1", &at("MRK", 2, 1))
+            .unwrap();
+        writer.finish().unwrap();
+        let study = Study::open(&path).unwrap();
+
+        let found = study.chapter("MRK", 1).unwrap();
+        let about = |id: &str| found.iter().find(|m| m.id == id).unwrap().about.as_deref();
+        assert_eq!(about("John@Mat.3.1"), Some("Prophet"));
+        assert_eq!(about("John@Mat.4.21"), Some("Apostle, son of Zebedee"));
+        assert_eq!(about("John@Mat.16.17"), Some("Father of John"));
+        assert_eq!(about("John@Act.13.5"), None);
+        assert_eq!(about("Mary@Mat.1.16"), Some("Jesus' mother"));
+        assert_eq!(about("Mary@Mat.27.56"), Some("Wife of Zebedee"));
+        assert_eq!(about("Zebedee@Mat.4.21"), None);
+        // The only John of his chapter needs no telling apart.
+        assert_eq!(study.chapter("MRK", 2).unwrap()[0].about, None);
     }
 
     #[test]

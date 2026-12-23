@@ -128,6 +128,7 @@ export interface Named {
   id: string;
   name: string;
   kind: Mention["kind"];
+  about?: string | undefined;
   verses: number[];
 }
 
@@ -140,6 +141,7 @@ export function namedInChapter(mentions: readonly Mention[]): Named[] {
         id: mention.id,
         name: mention.name,
         kind: mention.kind,
+        about: mention.about,
         verses: [mention.verse],
       });
     } else if (!known.verses.includes(mention.verse)) {

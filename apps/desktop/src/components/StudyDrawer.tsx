@@ -16,9 +16,6 @@ import {
   WordsStudyPane,
 } from "./StudyTools";
 
-/** How far the end of the row of tabs fades, in pixels (`.drawer-tabs` in compact.css). */
-const FADE = 24;
-
 /**
  * On a phone, Study: one of the dock's four places, with the study tools for the chapter being
  * read (the notes, the commentary, the cross-references, the themes, the Hebrew and Greek, the people and
@@ -50,17 +47,16 @@ export function StudyDrawer({ books }: { books: readonly Book[] }) {
     [],
   );
 
-  // Six tools are wider than a small phone: the row of tabs scrolls, and keeps the one shown in
-  // sight, clear of the row's faded end. Only the row moves, never the page.
+  // The tools are wider than a phone: the row of tabs scrolls, and keeps the one shown in its
+  // middle, so the ones on either side are in sight. Only the row moves, never the page.
   useEffect(() => {
     const tab = open ? document.getElementById(`${ids}-tab-${tool}`) : null;
     const row = tab?.parentElement;
     if (tab == null || row == null || typeof row.scrollBy !== "function") return;
     const edge = row.getBoundingClientRect();
     const at = tab.getBoundingClientRect();
-    const by =
-      at.left < edge.left ? at.left - edge.left : Math.max(0, at.right - edge.right + FADE);
-    if (by !== 0) row.scrollBy({ left: by, behavior: scrollBehaviour() });
+    const by = (at.left + at.right - edge.left - edge.right) / 2;
+    row.scrollBy({ left: by, behavior: scrollBehaviour() });
   }, [open, tool, ids]);
 
   const close = () => useNotes.getState().setPanelOpen(false);

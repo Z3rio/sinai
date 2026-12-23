@@ -345,6 +345,21 @@ describe("the people and places in a chapter", () => {
     expect(screen.queryByRole("heading", { name: "Joseph" })).not.toBeInTheDocument();
   });
 
+  it("tells two of one name apart", async () => {
+    mockedInvoke.mockResolvedValueOnce([
+      { verse: 4, strong: "G2491", id: "a", name: "John", kind: "person", about: "Prophet" },
+      { verse: 19, strong: "G2491", id: "b", name: "John", kind: "person", about: "Apostle" },
+      { verse: 20, strong: "G490", id: "c", name: "Antioch", kind: "place", about: "In Pisidia" },
+    ] satisfies Mention[]);
+    render(<PeoplePlacesPane place={{ book: "MRK", chapter: 1 }} onGo={() => {}} />);
+    const names = within(await screen.findByRole("list")).getAllByRole("button");
+    expect(names.map((name) => name.textContent)).toEqual([
+      "JohnProphet, verse 4",
+      "JohnApostle, verse 19",
+      "AntiochPlace, In Pisidia, verse 20",
+    ]);
+  });
+
   it("says so when a chapter names no one", async () => {
     render(<PeoplePlacesPane place={{ book: "GEN", chapter: 1 }} onGo={() => {}} />);
     expect(
