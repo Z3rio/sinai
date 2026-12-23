@@ -497,8 +497,15 @@ h3 {
 /* ---------- Features: an index of short entries on hairlines ---------- */
 
 .features,
+.listen,
 .promise {
   padding: 0 0 112px;
+}
+
+.listen img {
+  margin-top: 44px;
+  border-radius: 10px;
+  box-shadow: 0 40px 80px -36px oklch(0.25 0.02 85 / 0.45);
 }
 
 .grid {
