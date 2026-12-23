@@ -292,12 +292,12 @@ jobs:
           echo "$before"
           adb shell bmgr enable true
           adb shell bmgr transport com.android.localtransport/.LocalTransport
-          adb shell settings put secure backup_local_transport_parameters fake_encryption_flag=false
+          adb shell settings put secure backup_local_transport_parameters is_encrypted=false
           adb shell bmgr backupnow dev.sinai.bible
           if adb exec-out "cat $kept 2> /dev/null" | tar -t | grep notes; then
             echo "::error::The notes went into a backup that is not sealed"; exit 1
           fi
-          adb shell settings put secure backup_local_transport_parameters fake_encryption_flag=true
+          adb shell settings put secure backup_local_transport_parameters is_encrypted=true
           adb shell bmgr backupnow dev.sinai.bible
           adb exec-out "cat $kept" > backup.tar
           tar -tvf backup.tar | tee pictures/backup.txt
