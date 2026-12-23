@@ -7,8 +7,9 @@
     reason = "lengths of a few seconds of samples, and factors near 1"
 )]
 
-/// Quieter than this, on average over 10 ms, is silence.
-const SILENCE: f32 = 0.006;
+/// Quieter than this, on average over 10 ms, is silence. A last `d` or `t`, or the ring of a deep
+/// voice, is no louder than 0.002; between lines the voices are at 0.0002.
+const SILENCE: f32 = 0.0006;
 /// How loud every voice is made, as the root mean square of where it speaks.
 const LOUDNESS: f32 = 0.11;
 
@@ -142,6 +143,17 @@ mod tests {
         let trimmed = trim(&sound, RATE);
         let seconds = trimmed.len() as f32 / RATE as f32;
         assert!((2.5..2.6).contains(&seconds), "{seconds}");
+        // A last sound far softer than the words, as in "field", is not silence.
+        let soft: Vec<f32> = hum(0.1).iter().map(|sample| sample * 0.01).collect();
+        sound.truncate(sound.len() - RATE as usize);
+        sound.extend(vec![0.0; RATE as usize / 10]);
+        sound.extend(soft);
+        sound.extend(vec![0.0; RATE as usize]);
+        let longer = trim(&sound, RATE).len() - trimmed.len();
+        assert!(
+            longer.abs_diff(RATE as usize / 5) <= RATE as usize / 100,
+            "{longer}"
+        );
         assert!(trim(&[], RATE).is_empty());
     }
 
