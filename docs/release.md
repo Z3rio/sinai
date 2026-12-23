@@ -25,9 +25,9 @@ How a new version of Sinai gets from `main` to people's computers and phones. On
    ```
 
 3. Wait for **Installers** to put every installer, the APK and `latest.json` on a **draft** release
-   (Actions tab). It also opens each computer's installer on a clean machine (`try.yml`) and keeps
-   pictures of the app as artifacts of the run (**Pictures-…**). The iPhone build goes to
-   TestFlight by itself. The draft waits for neither.
+   (Actions tab). It also opens each computer's installer on a clean machine, and the APK on an
+   emulated phone (`try.yml`), and keeps pictures of the app as artifacts of the run
+   (**Pictures-…**). The iPhone build goes to TestFlight by itself. The draft waits for neither.
 4. Look the draft over on GitHub (Releases), and the pictures: a job under **Try** that failed is an
    app that did not open. The Mac is tried on an Intel one and an Apple silicon one, and one of them
    is enough when GitHub has no machine for the other. Then write a few lines on what changed, and
@@ -217,3 +217,5 @@ and the same two sitemaps; there the proof is the `msvalidate.01` tag in `apps/s
 - Windows is not signed: SmartScreen says "unknown publisher" the first time.
 - An Android APK does not look for updates; a newer one is installed from the release page.
 - Linux builds are opened on GitHub's Ubuntu before a release, but not tried by hand on a desktop.
+- The APK is opened on an emulated Pixel with Android 15 before a release, but not tried by hand on
+  a phone.
