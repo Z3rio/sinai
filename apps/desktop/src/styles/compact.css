@@ -244,6 +244,25 @@
     transform: translateY(-100%);
   }
 
+  /* What stays when it has gone: a strip behind the clock and the battery, which the text would
+     otherwise run through. */
+  .shell::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 3;
+    height: var(--top-edge);
+    pointer-events: none;
+    background: color-mix(in oklch, var(--pane) 72%, transparent);
+    backdrop-filter: blur(16px);
+    opacity: 0;
+    transition: opacity 200ms var(--ease-out);
+  }
+
+  .shell[data-folded]::before {
+    opacity: 1;
+  }
+
   .topbar-back {
     display: flex;
     align-items: center;

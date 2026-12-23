@@ -471,9 +471,10 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
 - **Folded dock:** reading on down the text (24px of travel), the dock folds to a 42px ink
   pill centred at the foot: the square, the place in Literata 15px and "· 4 min left" (from
   the words left at 220 a minute) in 12px at 60%, over a 2px line in `--accent-mark` as far
-  through the chapter as the reader is. The top bar slides up out of the way with it. Going
-  back up, the top of the chapter, the last 160px and a new chapter bring both back; a press on
-  the pill does too. They cross-fade in 220ms; under reduced motion they snap.
+  through the chapter as the reader is. The top bar slides up out of the way with it, and leaves
+  a strip of its own glass behind the clock and the battery, so the text never runs through
+  them. Going back up, the top of the chapter, the last 160px and a new chapter bring both back;
+  a press on the pill does too. They cross-fade in 220ms; under reduced motion they snap.
 - **Selecting verses on a phone:** the selection bar takes the dock's place at the foot of the
   screen until the verses are let go; read aloud's controls stay above it, where the dock was.
 - **The phone's top bars:** over the text, read aloud on the left and the translation and
