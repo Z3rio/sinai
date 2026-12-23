@@ -17,7 +17,7 @@ if (!still && "IntersectionObserver" in window) {
     { rootMargin: "0px 0px -8% 0px" },
   );
   const parts = document.querySelectorAll(
-    "main section:not(.hero) :is(p.caps, h2, .lede, .source):not(article *, li *), .strip > li, .grid article, .phones figure, .downloads > li",
+    "main section:not(.hero) :is(p.caps, h2, .lede, .source):not(article *, li *), .strip > li, .prints > li, .grid article, .phones figure, .downloads > li",
   );
   for (const part of parts) {
     if (part.getBoundingClientRect().top < innerHeight) continue;

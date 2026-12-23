@@ -390,6 +390,110 @@ h3 {
   }
 }
 
+/*
+ * The app's own block prints (apps/desktop/src/art), one from each part: three over four. A print
+ * is two masks, the ink for light paper and the paper left around it for dark, filled with its
+ * part's colour as in the app.
+ */
+.colours .lede {
+  margin-top: 72px;
+}
+
+.prints {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 28px 24px;
+  margin: 28px 0 0;
+  padding: 0;
+  font-family: var(--serif);
+  font-size: 15px;
+  color: var(--muted);
+  list-style: none;
+}
+
+.prints li {
+  grid-column: span 3;
+}
+
+.prints > :nth-child(-n + 3) {
+  grid-column: span 4;
+}
+
+.prints span {
+  display: block;
+  aspect-ratio: 1600 / 768;
+  margin-bottom: 10px;
+  background: linear-gradient(
+    172deg,
+    light-dark(
+        oklch(0.33 calc(var(--c) * 0.9) var(--h)),
+        oklch(0.86 calc(var(--c) * 0.7) calc(var(--h) - 14))
+      )
+      22%,
+    light-dark(oklch(0.55 calc(var(--c) * 1.15) calc(var(--h) - 14)), oklch(0.64 var(--c) var(--h)))
+  );
+  mask: var(--ink-mask) center / 100% 100% no-repeat;
+}
+
+@media (prefers-color-scheme: dark) {
+  .prints span {
+    mask-image: var(--paper-mask);
+  }
+}
+
+.prints .exodus {
+  --ink-mask: url("../../desktop/src/art/EXO.webp");
+  --paper-mask: url("../../desktop/src/art/EXO-dark.webp");
+}
+
+.prints .ruth {
+  --ink-mask: url("../../desktop/src/art/RUT.webp");
+  --paper-mask: url("../../desktop/src/art/RUT-dark.webp");
+}
+
+.prints .psalms {
+  --ink-mask: url("../../desktop/src/art/PSA.webp");
+  --paper-mask: url("../../desktop/src/art/PSA-dark.webp");
+}
+
+.prints .jonah {
+  --ink-mask: url("../../desktop/src/art/JON.webp");
+  --paper-mask: url("../../desktop/src/art/JON-dark.webp");
+}
+
+.prints .matthew {
+  --ink-mask: url("../../desktop/src/art/MAT.webp");
+  --paper-mask: url("../../desktop/src/art/MAT-dark.webp");
+}
+
+.prints .philippians {
+  --ink-mask: url("../../desktop/src/art/PHP.webp");
+  --paper-mask: url("../../desktop/src/art/PHP-dark.webp");
+}
+
+.prints .revelation {
+  --ink-mask: url("../../desktop/src/art/REV.webp");
+  --paper-mask: url("../../desktop/src/art/REV-dark.webp");
+}
+
+@media (max-width: 760px) {
+  .colours .lede {
+    margin-top: 48px;
+  }
+
+  .prints {
+    gap: 20px 16px;
+  }
+
+  .prints > :nth-child(n) {
+    grid-column: span 6;
+  }
+
+  .prints > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
 /* ---------- Features: an index of short entries on hairlines ---------- */
 
 .features,
@@ -607,7 +711,8 @@ code {
 
 .foot nav {
   display: flex;
-  gap: 22px;
+  flex-wrap: wrap;
+  gap: 8px 22px;
 }
 
 @media (max-width: 760px) {
