@@ -12,6 +12,7 @@ mod sync;
 mod updates;
 mod voices;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 
 use bible_service::{NOTEBOOK_FILE, Notes, Service};
 use tauri::Manager;
@@ -135,6 +136,10 @@ fn warm_index(app: &tauri::AppHandle) {
     });
 }
 
+/// Set when the setup is done and all that a command needs is in place. The page is up and asking
+/// before that on a phone, where Android copies the Bibles out of the app package first.
+static READY: OnceLock<()> = OnceLock::new();
+
 /// Answers a command of the service's (`bible-service`) with it, on a thread away from the
 /// window's.
 fn answer(invoke: Invoke) {
@@ -150,6 +155,7 @@ fn answer(invoke: Invoke) {
     };
     let app = invoke.message.webview().app_handle().clone();
     tauri::async_runtime::spawn_blocking(move || {
+        READY.wait();
         let answer = app.state::<Service>().call(&command, &args, now());
         // A new translation being read wants its search index ready by the first search.
         if command == "use_module" && matches!(answer, Some(Ok(_))) {
@@ -244,6 +250,7 @@ pub fn run() {
             app.manage(voices::Voices::new(
                 app.path().app_data_dir().ok().as_deref(),
             ));
+            READY.set(()).ok();
             warm_index(app.handle());
             Ok(())
         })

@@ -181,6 +181,8 @@ jobs:
           adb exec-out screencap -p > pictures/android.png
           adb logcat -d > pictures/logcat.txt
           adb shell pidof dev.sinai.bible || { echo "::error::Sinai closed by itself"; exit 1; }
+          # A thread that crashes leaves the app open, waiting for an answer that never comes.
+          if grep -A 1 'panicked at' pictures/logcat.txt; then echo "::error::Part of Sinai crashed"; exit 1; fi
           if [ "$second" -ge 120 ]; then echo "::error::Sinai showed nothing"; exit 1; fi
           echo "Open after $second s"
       - uses: actions/upload-artifact@v5
