@@ -89,10 +89,9 @@ export function standingOf(
   plan: ReadingPlan,
   start: string,
   today: string,
-  read: readonly Pick<ReadChapter, "book" | "chapter">[],
+  read: readonly PlanChapter[],
 ): Standing {
-  const readHere = new Set(read.map((entry) => `${entry.book} ${entry.chapter}`));
-  const isRead = (chapter: PlanChapter) => readHere.has(`${chapter.book} ${chapter.chapter}`);
+  const isRead = among(read);
   const dayDone = plan.days.map((day) => day.every(isRead));
   const found = dayDone.indexOf(false);
   const next = found === -1 ? plan.days.length : found;
@@ -108,6 +107,41 @@ export function standingOf(
     behind: !finished && next < calendar,
     finished,
   };
+}
+
+const among = (read: readonly PlanChapter[]) => {
+  const chapters = new Set(read.map((entry) => `${entry.book} ${entry.chapter}`));
+  return (chapter: PlanChapter) => chapters.has(`${chapter.book} ${chapter.chapter}`);
+};
+
+/** Where a plan goes on from a chapter of its day. */
+export interface PlanStep {
+  /** The chapter's day, from 0. */
+  day: number;
+  dayRead: boolean;
+  /** The next chapter of the plan not yet read, which need not be the next in the book. */
+  next: PlanChapter | null;
+}
+
+/**
+ * The way on in a plan from `here`, a chapter of the day the reader has come to or of the one just
+ * finished. Null anywhere else: a chapter read for its own sake is not pulled back into the plan.
+ */
+export function stepFrom(
+  plan: ReadingPlan,
+  read: readonly PlanChapter[],
+  here: PlanChapter,
+): PlanStep | null {
+  const isRead = among(read);
+  const isHere = (chapter: PlanChapter) =>
+    chapter.book === here.book && chapter.chapter === here.chapter;
+  const unread = plan.days.findIndex((day) => !day.every(isRead));
+  const current = unread === -1 ? plan.days.length : unread;
+  const day = [current, current - 1].find((at) => plan.days[at]?.some(isHere));
+  if (day === undefined) return null;
+  const rest = plan.days.slice(day).flat();
+  const next = rest.slice(rest.findIndex(isHere) + 1).find((chapter) => !isRead(chapter));
+  return { day, dayRead: day < current, next: next ?? null };
 }
 
 /**
@@ -149,11 +183,12 @@ export function forgetPlans() {
 
 /**
  * The plans made for a translation, once it is the one being read. Made once per translation
- * and kept: they only change with the text.
+ * and kept: they only change with the text. None are made for null.
  */
-export function usePlans(translation: string): ReadingPlan[] | null {
+export function usePlans(translation: string | null): ReadingPlan[] | null {
   const [plans, setPlans] = useState<{ translation: string; plans: ReadingPlan[] } | null>(null);
   useEffect(() => {
+    if (translation === null) return;
     let live = true;
     let making = made.get(translation);
     if (making === undefined) {

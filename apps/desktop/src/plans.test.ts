@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, byBook, daysBetween, standingOf, startForToday } from "./plans";
+import { addDays, byBook, daysBetween, standingOf, startForToday, stepFrom } from "./plans";
 import type { ReadingPlan } from "./types";
 
 /** Five days of John, two or three chapters a day. */
@@ -79,6 +79,39 @@ describe("standing in a plan", () => {
       today: 0,
       behind: false,
     });
+  });
+});
+
+describe("the way on from a chapter", () => {
+  const at = (chapter: number) => ({ book: "JHN", chapter });
+
+  it("goes through the day and on to the next one", () => {
+    expect(stepFrom(john, read(1, 2), at(3))).toEqual({ day: 1, dayRead: false, next: at(4) });
+    // A chapter passed by unmarked is not gone back to, and one already read is passed over.
+    expect(stepFrom(john, read(1, 2, 5), at(4))).toEqual({ day: 1, dayRead: false, next: at(6) });
+    expect(stepFrom(john, read(1, 2, 3, 4, 5), at(5))).toEqual({
+      day: 1,
+      dayRead: true,
+      next: at(6),
+    });
+  });
+
+  it("goes where the plan goes, not on in the book", () => {
+    const steps: ReadingPlan = {
+      id: "steps",
+      days: [[{ book: "MRK", chapter: 16 }], [{ book: "GEN", chapter: 1 }]],
+    };
+    expect(stepFrom(steps, [], { book: "MRK", chapter: 16 })?.next).toEqual({
+      book: "GEN",
+      chapter: 1,
+    });
+  });
+
+  it("leaves a chapter from another day to the book's own order, and ends with the plan", () => {
+    expect(stepFrom(john, read(1, 2), at(8))).toBeNull();
+    expect(stepFrom(john, read(1, 2, 3, 4, 5), at(1))).toBeNull();
+    const all = read(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11);
+    expect(stepFrom(john, all, at(11))).toEqual({ day: 4, dayRead: true, next: null });
   });
 });
 

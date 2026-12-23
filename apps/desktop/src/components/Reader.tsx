@@ -24,6 +24,7 @@ import { excerptKey, useExcerpts } from "../excerpts";
 import { glide, topWithin, useKeyboardScroll } from "../motion";
 import { bookName, neighbours } from "../navigation";
 import { useNotes } from "../notes";
+import { countedIn, planInfo, stepFrom, usePlans } from "../plans";
 import { sectionOf } from "../sections";
 import { useVerseSelection, versesAsText } from "../selection";
 import { useSpeech } from "../speech";
@@ -533,7 +534,7 @@ function TopBar({
 function ChapterEnd({
   here,
   read,
-  next,
+  next: following,
   books,
   module,
   language,
@@ -549,10 +550,26 @@ function ChapterEnd({
 }) {
   const name = (target: Location) => bookName(books, target.book);
   const book = books.find((candidate) => candidate.code === here.book);
+  const { read: record, plan: followed } = useNotes((state) => state.progress);
+  const since = followed?.since ?? null;
+  // The plan's way on, where it is the plan's reading that ends here.
+  const active = useReader((state) =>
+    state.library.status === "ready" ? state.library.info.id : null,
+  );
+  const plan = usePlans(followed === null ? null : active)?.find(
+    (candidate) => candidate.id === followed?.plan,
+  );
+  const step =
+    plan === undefined || followed === null
+      ? null
+      : stepFrom(plan, countedIn(followed, record), here);
+  const planned = step?.next ?? null;
+  const plannedBook = books.find((candidate) => candidate.code === planned?.book);
+  const next = plannedBook === undefined ? following : planned;
   const nextBook =
     next === null ? undefined : books.find((candidate) => candidate.code === next.book);
-  const record = useNotes((state) => state.progress.read);
-  const since = useNotes((state) => state.progress.plan?.since ?? null);
+  const elsewhere = next?.book !== following?.book || next?.chapter !== following?.chapter;
+  const planName = planInfo(plan?.id ?? "")?.name ?? "Reading plan";
   // The mark for this chapter grows in only when the reader marks it, not each time it opens.
   const [marked, setMarked] = useState(false);
   // Read before the plan was started again: it counts in the plan once it is read again.
@@ -629,18 +646,24 @@ function ChapterEnd({
           {tally} of {chapters.length} read in {book.name}
         </p>
       )}
+      {step?.dayRead ? (
+        <p className="chapter-tally">
+          {planName}: {step.day + 1 === plan?.days.length ? "every day" : `day ${step.day + 1}`} is
+          read
+        </p>
+      ) : null}
       {next === null ? null : (
         <button
           type="button"
           className="continue tint"
           style={nextBook === undefined ? undefined : sectionColour(sectionOf(nextBook))}
-          aria-label={`Continue to ${name(next)} ${next.chapter}`}
+          aria-label={`Continue to ${name(next)} ${next.chapter}${elsewhere ? `, next in ${planName}` : ""}`}
           onClick={() => void onGo(next)}
         >
           <span className="continue-numeral" aria-hidden="true">
             {next.chapter}
           </span>
-          <span className="continue-label caps">Next</span>
+          <span className="continue-label caps">Next{elsewhere ? ` · ${planName}` : ""}</span>
           <span className="continue-title">
             {name(next)} {next.chapter}
             <span className="continue-go" aria-hidden="true">

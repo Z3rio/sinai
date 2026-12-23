@@ -64,7 +64,7 @@ Bible? First steps is a chapter a day for a month: Mark, the shortest account of
 Jesus, then the chapters the whole story turns on, from Genesis 1 to Revelation 21. Until you
 have read a chapter, home offers it beside the way into the text. Start any plan from
 the bottom of the home screen; its reading for the day then sits beside the way back into the
-text, one press from the next chapter. A day is done when its chapters are marked read, so
+text, one press from the next chapter, and the end of each chapter leads on to the plan's next. A day is done when its chapters are marked read, so
 chapters read before you started count. Fall behind and the app offers to move the plan on, so
 the next day is today's; stopping a plan keeps everything you read. Once every day of a plan
 is read, **Read it again** starts it over from today: from then on only chapters marked read

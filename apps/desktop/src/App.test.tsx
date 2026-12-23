@@ -1173,6 +1173,29 @@ describe("App", () => {
     ).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("goes on at the end of a chapter where the plan goes, and says when its day is read", async () => {
+    notebook.plan = { plan: "bible-year", start: localDate(Date.now()), updated: 1, since: null };
+    // All before John is read, and of the day John 1 is on, all but John 1; John 2 to 4 follow.
+    const days = plansFor(books).find((plan) => plan.id === "bible-year")?.days ?? [];
+    const flat = days.flat();
+    const here = flat.findIndex((entry) => entry.book === "JHN" && entry.chapter === 1);
+    for (const entry of [...flat.slice(0, here), { book: "JHN", chapter: 2 }]) {
+      notebook.read.set(`${entry.book} ${entry.chapter}`, 1);
+    }
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("In");
+
+    // John 2 is read already: the plan goes on to John 3.
+    const on = await screen.findByRole("button", {
+      name: "Continue to John 3, next in The Bible in a year",
+    });
+    expect(on).toHaveTextContent("Next · The Bible in a year");
+    await user.click(on);
+    expect(await screen.findByRole("heading", { level: 1, name: "John 3" })).toBeInTheDocument();
+  });
+
   it("stars verses and whole chapters, and gathers them at home", async () => {
     serveModule();
     const user = userEvent.setup();

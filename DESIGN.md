@@ -666,14 +666,16 @@ On a phone the chapter cells grow to 42px by 40px and the plan buttons to 36px.
   the soft accent, the box turns solid with a check, and it says "Read". It is the only way a
   chapter counts; opening one does not. Then, in a book of two chapters or more, every chapter
   of the book as a mark in a 28px row (read ones in the accent mark, the one being read ringed
-  in the accent; a chapter just marked grows up into place) and "2 of 21 read in John".
+  in the accent; a chapter just marked grows up into place) and "2 of 21 read in John". Once the
+  day of a plan ends here, a line like it says so: "First steps: day 1 is read".
 - **Next chapter:** the one large fill in the app, 36px below: a block in the next chapter's
   own section's deep colour (`--accent-deep`), 4px radius, its words in `--on-deep`. "Next" in
   caps, the chapter in the serif at 36px (30px in a narrow pane) with a 44px round arrow in
   paper on the right, and the chapter's first verse in the serif italic at 16px, three lines.
   Its number is set at 240px in `--accent-echo` behind the words, bleeding off the corner. On a
   phone it runs to the screen's sides and bottom with no radius. The whole block is one
-  button.
+  button. After a chapter of the plan's current day it goes where the plan goes; where that is
+  not the next in the book, it says "Next · First steps".
 - **Chapter star:** a 34px button beside the chapter title, faint and hidden until the title is
   hovered (always shown on touch), solid accent when the chapter is a favourite.
 - **Verse star:** in the selection bar between Note and Copy; filled in the accent when every
@@ -792,7 +794,7 @@ send the text to a server are never used. The logic is in `apps/desktop/src/spee
   and picked verses without hiding them. The page scrolls (smoothly, the verse at about a fifth
   of the way down) only when the verse leaves the screen, and not for a few seconds after the
   reader has scrolled by hand.
-- **Going on:** at the end of a chapter reading turns to the next as the continue link does.
+- **Going on:** at the end of a chapter reading turns to the next in the book.
   Going anywhere else, or to another translation, stops it.
 - **Natural voices:** where Sinai has a voice of its own for the language, the speed card ends
   with a section under a hairline: "Natural voice (about 65 MB)" in muted with a Download
