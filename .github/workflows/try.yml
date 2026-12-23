@@ -185,6 +185,40 @@ jobs:
           if grep -A 1 'panicked at' pictures/logcat.txt; then echo "::error::Part of Sinai crashed"; exit 1; fi
           if [ "$second" -ge 120 ]; then echo "::error::Sinai showed nothing"; exit 1; fi
           echo "Open after $second s"
+      - name: Read a chapter and share a verse
+        run: |
+          # Presses what goes by a name on the screen, once it is there.
+          press() {
+            for _ in $(seq 10); do
+              at=$(adb exec-out uiautomator dump /dev/tty | tee pictures/screen.xml | python3 -c '
+          import re, sys
+          named = r"(?:text|content-desc)=\"%s\"[^>]*?bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]" % re.escape(sys.argv[1])
+          found = re.search(named, sys.stdin.read())
+          if found:
+              left, top, right, bottom = map(int, found.groups())
+              print((left + right) // 2, (top + bottom) // 2)
+          ' "$1")
+              if [ -n "$at" ]; then
+                echo "$1: $at"
+                adb shell input tap $at
+                sleep 4
+                return
+              fi
+              sleep 2
+            done
+            adb exec-out screencap -p > pictures/android-stuck.png
+            echo "::error::There is no \"$1\" on the screen"
+            exit 1
+          }
+          press 'Start reading'
+          adb exec-out screencap -p > pictures/android-chapter.png
+          press 'Select verse 1'
+          adb exec-out screencap -p > pictures/android-verse.png
+          press 'Share verses'
+          adb exec-out screencap -p > pictures/android-share.png
+          adb logcat -d > pictures/logcat.txt
+          adb shell dumpsys activity activities | grep -i 'ResumedActivity' | tee pictures/front.txt
+          grep -q -i 'chooser\|resolver' pictures/front.txt || { echo "::error::The share sheet did not open"; exit 1; }
       - uses: actions/upload-artifact@v5
         if: always()
         with:

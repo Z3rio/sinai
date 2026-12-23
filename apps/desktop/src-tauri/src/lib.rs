@@ -196,6 +196,8 @@ fn shell(invoke: Invoke) -> bool {
         voices::commands::remove_voice,
         voices::commands::synthesize,
         updates::updates_here,
+        #[cfg(target_os = "android")]
+        android::share,
         #[cfg(desktop)]
         updates::check_update,
         #[cfg(desktop)]

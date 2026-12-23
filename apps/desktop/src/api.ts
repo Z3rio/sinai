@@ -56,6 +56,20 @@ export function canAddBibles(): boolean {
   return !(/Macintosh/.test(agent) && navigator.maxTouchPoints > 1);
 }
 
+/** Hands verses to the system for the reader to send on. */
+type Share = (what: { title: string; text: string; url?: string }) => Promise<void>;
+
+/** The way to share here, or null where there is none. */
+export function wayToShare(): Share | null {
+  if (navigator.share !== undefined) return (what) => navigator.share(what);
+  // Android's web view lacks it, so the app opens the share sheet itself.
+  if (import.meta.env.MODE !== "web" && /Android/.test(navigator.userAgent)) {
+    return ({ text, url }) =>
+      invoke<void>("share", { text: url === undefined ? text : `${text}\n${url}` });
+  }
+  return null;
+}
+
 /**
  * Imports a Bible from a file (an e-Sword `.bblx` or `.bbli`, or a SWORD module's `.zip`) into
  * the app, and returns it. It is listed from then on, but not yet chosen.

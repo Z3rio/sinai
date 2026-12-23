@@ -18,6 +18,7 @@ import {
   useState,
 } from "react";
 import { verseLink } from "../address";
+import { wayToShare } from "../api";
 import { useAppearance } from "../appearance";
 import { useChapterAbout } from "../chapterAbout";
 import { useCompact } from "../compact";
@@ -227,6 +228,7 @@ export function Reader({
     return () => window.removeEventListener("keydown", onKey);
   }, [previous, next, goTo]);
 
+  const share = wayToShare();
   /** Selected verses to pass on: their reference, and it over their text. */
   const selected = ({ from, to }: { from: number; to: number }) => {
     const reference = `${name} ${location.chapter}:${verseLabel(from, to)}`;
@@ -383,15 +385,15 @@ export function Reader({
             clear();
           }}
           onShare={
-            "share" in navigator
-              ? () => {
+            share === null
+              ? undefined
+              : () => {
                   const { reference, text } = selected(selection);
                   const url = verseLink(info, books, location, selection.from);
                   // Turned back from the system's sheet: nothing was sent, and nothing is wrong.
-                  navigator.share({ title: reference, text, ...(url && { url }) }).catch(() => {});
+                  share({ title: reference, text, ...(url && { url }) }).catch(() => {});
                   clear();
                 }
-              : undefined
           }
         />
       )}

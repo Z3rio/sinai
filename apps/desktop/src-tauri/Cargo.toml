@@ -49,9 +49,11 @@ tauri-plugin-dialog = "2"
 tauri-plugin-updater = "2"
 zip = { version = "9", default-features = false, features = ["deflate"] }
 
-# On Android the bundled modules are assets inside the app package, read only through this.
+# On Android the bundled modules are assets inside the app package, read only through the first.
+# The second calls Android itself, in the version the web view (wry) hands over.
 [target.'cfg(target_os = "android")'.dependencies]
 tauri-plugin-fs = "2"
+jni = "0.21"
 
 # Windows 11's snap layouts on our own maximise button (src/snap.rs). The version Tauri uses.
 [target.'cfg(windows)'.dependencies]

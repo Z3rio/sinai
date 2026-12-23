@@ -345,6 +345,7 @@ dependencies = [
  "bible-core",
  "bible-import",
  "bible-service",
+ "jni 0.21.1",
  "rusqlite",
  "serde",
  "serde_json",
