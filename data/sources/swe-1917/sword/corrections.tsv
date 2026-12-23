@@ -2,7 +2,11 @@
 # (crates/import/src/corrections.rs): the verse, the words as the module's import gives them (USFM,
 # in one line) and as they should be, with a tab between them. Verse 0 is what stands before verse 1.
 #
-# They were found by comparing the Apocrypha with Swedish Wikisource's transcription of the edition
+# In the Old and New Testaments they were found by comparing every word with what is read from
+# Projekt Runeberg's scans of a printed edition (https://runeberg.org/bibeln/): only what the page
+# clearly has, with a full stop lost at the end of a verse put back. Commas are as the module has them.
+#
+# In the Apocrypha they were found by comparing it with Swedish Wikisource's transcription of the edition
 # of 1921 (https://sv.wikisource.org/wiki/De_apokryfiska_böckerna_(1921)), and by looking for
 # misread letters. What was still in doubt was looked up in Projekt Runeberg's scans of that edition
 # (https://runeberg.org/apokryf/). A verse the print sets under the next chapter's heading with the
@@ -107,6 +111,7 @@ BEL 1:0	\cd Daniel förgör draken. Han kastas därför i lejongropen, men rädd
 1MA 8:7	avträdaland åt dem ,’	avträda land åt dem,
 1MA 8:30	till-lägga	tillägga
 1MA 10:44	konungens inkomster.	konungens inkomster. \v 45 Likaså skola kostnaderna för att återställa Jerusalems murar och befästa det runt omkring betalas av konungens inkomster; detsamma skall gälla i fråga om kostnaderna för att återställa fästningsmurarna på andra orter i Judeen.»
+1MA 9:10	fläck ,på vår	fläck på vår
 1MA 10:46	Likaså skola kostnaderna för att återställa Jerusalems murar och befästa det runt omkring betalas av konungens inkomster; detsamma skall gälla i fråga om kostnaderna för att återställa fästningsmurarna på andra orter i Judeen.» \p När Jonatan	När Jonatan
 1MA 11:18	nedgjor-des	nedgjordes
 1MA 11:30	folket. En avskrift av det brevst som	folket. \v 31 En avskrift av det brev som
@@ -126,3 +131,798 @@ BEL 1:0	\cd Daniel förgör draken. Han kastas därför i lejongropen, men rädd
 2MA 14:14	Nikanor ,! hopp	Nikanor, i hopp
 2MA 15:34	obesmittadl»	obesmittad!»
 2MA 15:37	hebreerna	hebréerna
+GEN 14:14	till Dan	till Dan.
+GEN 29:13	fick höras	fick höra
+GEN 29:20	och det tycktes	och de tycktes
+GEN 30:6	namnet Dan	namnet Dan.
+GEN 37:32	»Denna har	»Denna hava
+GEN 42:34	i landet.	i landet.'»
+GEN 44:26	icke är med oss.	icke är med oss.'
+GEN 45:11	skall lida nöd.	skall lida nöd.'
+GEN 49:25	dig. genom	dig, genom
+EXO 1:14	dem utföra	dem utföra.
+EXO 1:22	gossebarn- skolen	gossebarn skolen
+EXO 1:22	men all	men alla
+EXO 3:10	ur Egypten»	ur Egypten.»
+EXO 3:18	till honom: HERREN,	till honom: 'HERREN,
+EXO 8:21	de, då	se,, då
+EXO 8:31	Mose sade begärt:	Mose hade begärt:
+EXO 9:7	icke folket	icke folket.
+EXO 9:15	min land	min hand
+EXO 10:6	dina faders fäder	dina fäders fäder
+EXO 12:19	en son	en som
+EXO 12:23	när ha ser	när han ser
+EXO 12:23	komma i i edra	komma in i edra
+EXO 12:44	du ha	du har
+EXO 25:24	runt omkring	runt omkring.
+EXO 25:33	sex arma	sex armar
+EXO 25:35	under del första	under det första
+EXO 26:10	skall satta	skall sätta
+EXO 26:32	hava bakar	hava hakar
+EXO 27:13	femtio alnar	femtio alnar.
+EXO 28:1	träd fram	träda fram
+EXO 28:1	bliva plåster	bliva präster
+EXO 28:3	har må	han må
+EXO 28:7	den hållen	den hålles
+EXO 28:12	skall satta	skall sätta
+EXO 28:32	icke slitas	icke må slitas
+EXO 29:12	altarets hörn;	altarets horn;
+EXO 29:12	det övriga	det övriga blodet
+EXO 29:20	det stänka	du stänka
+EXO 29:33	får ta därav	får äta därav
+EXO 30:20	på del att	på det att
+EXO 34:20	du läsa.	du lösa.
+EXO 34:35	ansiktes by	ansiktes hy
+EXO 35:5	denna gård åt	denna gärd åt
+EXO 35:33	smida stenar	snida stenar
+EXO 36:14	gjorde och	gjorde ock
+EXO 37:19	från ljusstaken	från ljusstaken.
+EXO 37:27	att män	att man
+EXO 38:9	tvinnat sitt	tvinnat vitt
+EXO 39:43	välsignade dem	välsignade dem.
+EXO 40:13	Aron del heliga	Aron de heliga
+EXO 40:13	åt mig	åt mig.
+LEV 2:14	förstlingsfrukter böra	förstlingsfrukter bära
+LEV 7:8	brännoffer for någon	brännoffer för någon
+LEV 7:16	fram år	fram är
+LEV 10:4	fören den	fören dem
+LEV 11:5	gälla for eder	gälla för eder
+LEV 13:52	det år	det är
+LEV 14:7	han slappa	han släppa
+LEV 14:46	den tid det	den tid då det
+LEV 16:15	skall tänka	skall stänka
+LEV 16:16	göra ned	göra med
+LEV 16:17	stund på	stund då
+LEV 18:6	som år hans	som är hans
+LEV 18:23	beblanda där	beblanda dig
+LEV 21:6	skola de heliga.	skola de vara heliga.
+LEV 21:6	åt sin Guds och	åt sin Gud och
+LEV 22:21	far att	för att
+LEV 25:32	i städerna	i städerna.
+LEV 27:9	de lag	de slag
+LEV 27:26	redan HERREN	redan HERREN.
+NUM 1:29	stam son inmönstrades	stam som inmönstrades
+NUM 2:28	hans har,	hans här,
+NUM 4:28	Arons son	Arons son.
+NUM 6:5	och låte	och låta
+NUM 7:12	Juda stam	Juda stam.
+NUM 8:9	hela menighet	hela menighet.
+NUM 9:5	i först månaden	i första månaden
+NUM 9:5	bjudit Mose	bjudit Mose.
+NUM 9:7	på bestämd?»	på bestämd tid?»
+NUM 9:8	»Stannen så	»Stannen här, så
+NUM 10:24	anförare for den	anförare för den
+NUM 11:1	förtärde de	förtärde dem
+NUM 11:5	vi åt	vi åto
+NUM 13:21	voro mogna	voro mogna.
+NUM 14:16	ed hade lovat	ed har lovat
+NUM 14:29	som haren blivit	som haven blivit
+NUM 15:7	till er välbehaglig	till en välbehaglig
+NUM 15:9	halv in olja	halv hin olja
+NUM 15:23	HERRENS har	HERREN har
+NUM 18:11	detta är rad som	detta är vad som
+NUM 20:3	våra broder	våra bröder
+NUM 20:10	I gensträvige;	I gensträviga;
+NUM 20:20	och ned stor	och med stor
+NUM 20:23	till Aron	till Mose och Aron
+NUM 21:22	taga genom	tåga genom
+NUM 21:33	annat hål.	annat håll.
+NUM 22:19	kvar har	kvar här
+NUM 22:33	for mig.	för mig.
+NUM 23:2	vart altare	vart altare.
+NUM 23:7	Då hör han	Då hov han
+NUM 23:10	tallös såsom	tallöst såsom
+NUM 23:15	kvar har	kvar här
+NUM 24:23	han lov	han hov
+NUM 25:4	alla huvudman,	alla huvudmän,
+NUM 26:36	eraniternas släkt	eraniternas släkt.
+NUM 27:11	några broder,	några bröder,
+NUM 29:24	föreskrivet satt,	föreskrivet sätt,
+NUM 30:17	av Mose	gav Mose
+NUM 31:36	del om tillföll	del som tillföll
+NUM 31:50	en del	en det
+NUM 32:32	arvsbesittning har	arvsbesittning här
+NUM 34:24	Efraims barn	Efraims barns
+NUM 35:15	var och er	var och en
+NUM 35:21	på honom	på honom.
+DEU 1:19	sett vandrande	sett vandrade
+DEU 1:39	byte, och skola	byte, och edra söner, som ännu icke förstå vare sig gott eller ont, de skola
+DEU 2:12	bosatte sig på det land	bosatte sig i deras land, på samma sätt som Israel gjorde med det land
+DEU 2:27	skall gå,	skall jag gå,
+DEU 2:28	för penningar; jag	för penningar, och vatten att dricka må du giva mig för penningar; jag
+DEU 3:2	allt hans folk och honom	allt hans folk och hans land; och du skall göra med honom
+DEU 3:17	ända till Pisgas	ända till Hedmarkshavet, Salthavet, nedanför Pisgas
+DEU 3:24	låta sin	låta din
+DEU 4:6	skola säga:	skola de säga:
+DEU 4:9	låter vika	låter det vika
+DEU 4:9	all dina	alla dina
+DEU 4:16	någon beläte,	något beläte,
+DEU 4:16	något bild	någon bild
+DEU 4:21	de goda	det goda
+DEU 4:34	eder Guds,	eder Gud,
+DEU 5:8	av det som är i vattnet	av det som är nere på jorden, eller av det som är i vattnet
+DEU 5:9	sin Gud,	din Gud,
+DEU 5:14	eller sin	eller din
+DEU 5:15	varit träl	varit en träl
+DEU 5:20	falsk vittnesbörd	falskt vittnesbörd
+DEU 5:21	något som	något annat som
+DEU 5:26	kan, såsom vi	kan, som vi
+DEU 5:31	skall förkunna	skall jag förkunna
+DEU 6:1	taga de	taga det
+DEU 6:2	din som och	din son och
+DEU 6:2	i all	i alla
+DEU 6:17	han hat givit	han har givit
+DEU 6:19	dig all	dig alla
+DEU 6:24	efter all	efter alla
+DEU 7:1	land di du	land dit du
+DEU 7:1	taga i	taga det i
+DEU 7:8	svurit fäder,	svurit edra fäder,
+DEU 7:13	välsigna sitt	välsigna och föröka dig; han skall välsigna ditt
+DEU 7:18	med all	med alla
+DEU 7:25	gudabeläten skola	gudabeläten skolen
+DEU 8:1	I hållen,	I hålla,
+DEU 8:1	för att I mån komma	för att I mån leva och föröka eder, och för att I mån komma
+DEU 8:2	fyrtio åt har	fyrtio år har
+DEU 8:15	intet vatten åt	intet vatten fanns, och som där lät vatten åt
+DEU 8:18	såsom och	såsom ock
+DEU 9:18	synds skulle	synds skull
+DEU 10:5	Sedan vända	Sedan vände
+DEU 10:6	som Eleasar	son Eleasar
+DEU 10:10	fördärva mig.	fördärva dig.
+DEU 10:12	var är	vad är
+DEU 10:16	icke länge	icke längre
+DEU 11:19	hus och när du står	hus och när du går på vägen, när du lägger dig och när du står
+DEU 12:10	då att	så att
+DEU 12:13	falla din	falla dig
+DEU 12:21	av din lyster.	dig lyster.
+DEU 12:22	äta på	äta det på
+DEU 12:28	var gott	vad gott
+DEU 13:17	låda vi din	låda vid din
+DEU 14:21	helgat HERREN,	helgat åt HERREN,
+DEU 14:23	din förstfödda	det förstfödda
+DEU 14:29	då skola	de skola
+DEU 16:6	då den drog	då du drog
+DEU 17:8	du-stå	du stå
+DEU 19:21	for öga,	för öga,
+DEU 20:9	tillsättas övar	tillsättas över
+DEU 20:20	den faller	den faller.
+DEU 21:16	den älskar,	den han älskar,
+DEU 24:14	en dina	en av dina
+DEU 26:1	När du du kommer	När du nu kommer
+DEU 29:16	haven lämnat	haven lämnat.
+DEU 32:29	skulle första	skulle förstå
+DEU 33:2	man kom	han kom
+DEU 33:4	arvedel for Jakobs	arvedel för Jakobs
+JOS 1:4	över hetiternas	över hela hetiternas
+JOS 2:12	barmhärtighet med min	barmhärtighet med eder, så skolen ock I göra barmhärtighet med min
+JOS 3:13	i Jordans vatten, det	i Jordans vatten, skall Jordans vatten, det
+JOS 6:8	sju präster	sju prästerna
+JOS 6:8	buro jubelbasunerna	buro de sju jubelbasunerna
+JOS 7:7	giva i	giva oss i
+JOS 7:21	fick begärelse	fick jag begärelse
+JOS 8:6	'De flyr	'De fly
+JOS 8:13	norr om staden, gick	norr om staden, som ock den del därav, som låg i försåt väster om staden, gick
+JOS 9:19	till menigheten:	till hela menigheten:
+JOS 9:27	vattenbärare och	vattenbärare åt menigheten och
+JOS 10:6	hava församlat	hava alla församlat
+JOS 10:26	de fingo på	de fingo hänga på
+JOS 10:40	vad andra	vad anda
+JOS 11:3	så och	så ock
+JOS 12:2	landet Aroer	landet från Aroer
+JOS 14:3	men leviterna	men åt leviterna
+JOS 14:5	utskiftade landet	utskiftade landet.
+JOS 18:9	och satte upp	och satte i en skrivelse upp
+JOS 20:6	till sin stad från	till sin stad och sitt hus igen, till den stad från
+JOS 21:3	HERRES befallning	HERRENS befallning
+JOS 22:27	mellan bådas	mellan bådas våra
+JOS 23:2	domare och tillsyningsmän	domare och dess tillsyningsmän
+JOS 24:11	så och	så ock
+JOS 24:18	ty an är	ty han är
+JDG 1:25	staden, slog	staden, slogo
+JDG 3:4	deras fäder.	deras fäder genom Mose.
+JDG 4:5	for att	för att
+JDG 4:19	mjölk- kärlet	mjölkkärlet
+JDG 4:21	gick därefter	och gick därefter
+JDG 6:16	såsom voro	såsom vore
+JDG 6:27	HERREN sade	HERREN hade
+JDG 6:28	fingo mannen	fingo männen
+JDG 8:32	abiesritiska Ofra	abiesritiska Ofra.
+JDG 9:8	över oss'	över oss.'
+JDG 9:47	berättat for Abimelek	berättat för Abimelek
+JDG 11:5	landet Tob	landet Tob.
+JDG 11:20	in- lät	inlät
+JDG 11:25	Sippors sons	Sippors son
+JDG 13:14	som ha vuxit	som har vuxit
+JDG 13:20	sitt ansikte	sitt ansikte.
+JDG 19:29	bi- hustru	bihustru
+JDG 20:39	Israels man,	Israels män,
+JDG 21:8	då frågade	de frågade
+JDG 21:19	En HERREN högtid	En HERRENS högtid
+RUT 1:4	andra Rut	andra Rut.
+RUT 3:5	Hon svarade:	Hon svarade henne:
+RUT 4:4	Därefter tänkte	Därför tänkte
+RUT 4:4	efter bördesrätt, så säg	efter bördesrätt, så gör det; men om du icke vill taga det efter bördesrätt, så säg
+RUT 4:9	allt vad som har tillhört Kiljon	allt vad som har tillhört Eli-Melek och allt vad som har tillhört Kiljon
+1SA 3:14	någon annat	någon annan
+1SA 3:15	ända tills	ända till
+1SA 3:15	synen for	synen för
+1SA 3:17	döljer for	döljer för
+1SA 8:1	över Israel	över Israel.
+1SA 8:6	konung, for	konung, för
+1SA 10:15	om for	om för
+1SA 10:20	träffades Benjamin	träffades Benjamins
+1SA 10:23	och hämtad honom	och hämtade honom
+1SA 11:5	vad mannen	vad männen
+1SA 12:3	har står jag	här står jag
+1SA 17:26	de man	de män
+1SA 18:4	sitt bälte	sitt bälte.
+1SA 23:3	skulla vi	skulle vi
+1SA 23:8	hans man.	hans män.
+1SA 24:14	skall hand	skall min hand
+1SA 25:12	de for honom	de för honom
+1SA 25:21	men har har vedergällt	men han har vedergällt
+1SA 26:5	lägrat runt	lägrat runt omkring honom.
+1SA 28:22	dina tjänarinnas	din tjänarinnas
+1SA 29:4	draga med med oss	draga ned med oss
+1SA 30:10	sade blivit	hade blivit
+2SA 1:10	jag bar	jag bär
+2SA 3:19	åstad for	åstad för
+2SA 3:27	detta for	detta för
+2SA 6:8	till sinne	till sinnes
+2SA 6:10	David stad,	Davids stad,
+2SA 6:11	blev HERRES	blev HERRENS
+2SA 7:28	och du du har	och du har
+2SA 8:2	han låt	han lät
+2SA 8:4	av han	av hans
+2SA 9:7	din faders	din fader
+2SA 14:25	på honom	på honom.
+2SA 15:30	huvud ock bara	huvud och bara
+2SA 17:12	äro med honom	äro med honom.
+2SA 18:30	stående där	stående där.
+2SA 19:6	intet for dig	intet för dig
+2SA 19:9	från vara fienders	från våra fienders
+2SA 19:16	män for	män för
+2SA 20:12	såg allt	såg att allt
+2SA 22:11	vindens vingar	vindens vingar.
+1KI 1:2	konungen varm»	konungen varm.»
+1KI 1:7	med prästens Ebjatar	med prästen Ebjatar
+1KI 1:33	med till Gihon.	ned till Gihon.
+1KI 4:23	hundra far,	hundra får,
+1KI 5:3	hans fötter	hans fötter.
+1KI 6:27	de innersta	det innersta
+1KI 7:37	samma form	samma form.
+1KI 9:22	och hövitsman	och hövitsmän
+1KI 11:2	hade lagt	hade sagt
+1KI 12:29	i Dan	i Dan.
+1KI 13:14	begav dig	begav sig
+1KI 13:33	allahanda man	allahanda män
+1KI 15:11	hade gjort	hade gjort.
+1KI 15:29	i enighet med	i enlighet med
+1KI 15:32	varandra, länge	varandra, så länge
+1KI 18:20	bland Israels	bland alla Israels
+1KI 18:38	HERRENS ed ned	HERRENS eld ned
+1KI 20:16	sade kommit	hade kommit
+1KI 22:41	Asas sons	Asas son
+2KI 1:15	till konungen	till konungen.
+2KI 2:11	vagn eld,	vagn av eld,
+2KI 5:19	när hän hade	när han hade
+2KI 6:3	dina tjänaren	dina tjänare
+2KI 6:3	Han varade	Han svarade
+2KI 6:22	herre igen»	herre igen.»
+2KI 8:21	och hövitsmannen	och hövitsmännen
+2KI 9:8	av Ahab	av Ahabs
+2KI 9:9	med Ahab	med Ahabs
+2KI 10:5	oss villa	oss vilja
+2KI 10:29	och Dan	och Dan.
+2KI 12:21	efter honom	efter honom.
+2KI 13:19	skulle slagit	skulle hava slagit
+2KI 14:22	Elat; ock	Elat; och
+2KI 15:10	hans ställe	hans ställe.
+2KI 15:14	hans ställe	hans ställe.
+2KI 17:2	före honom	före honom.
+2KI 17:22	synder son	synder som
+2KI 17:23	såsom har hade	såsom han hade
+2KI 18:21	förtröstar val nu	förtröstar väl nu
+2KI 18:29	min hand	min hand.
+2KI 19:20	och låt	och lät
+2KI 19:35	där överallt	där överallt.
+2KI 21:7	evig tid	evig tid.
+2KI 21:15	deras fader	deras fäder
+2KI 21:16	särskilda syns	särskilda synd
+2KI 22:18	säger HERRES,	säger HERREN,
+2KI 23:2	funnen i HERRENS hus	funnen i HERRENS hus.
+2KI 24:20	ifrån sitt ansikte.	ifrån sitt ansikte. \p Och Sidkia avföll från konungen i Babel.
+2KI 25:1	Och Sidkia avföll från konungen i Babel. \p Då,	Då,
+1CH 1:27	är Abraham	är Abraham.
+1CH 1:36	och Amalek	och Amalek.
+1CH 1:49	efter honom	efter honom.
+1CH 2:18	voro henne	voro hennes
+1CH 7:9	efter huvudmannen	efter huvudmännen
+1CH 8:28	vore huvudman	voro huvudmän
+1CH 8:40	Benjamins barn	Benjamins barn.
+1CH 9:6	deras broder,	deras bröder,
+1CH 9:14	Semaja, som	Semaja, son
+1CH 9:34	familjerna, huvudman	familjerna, huvudmän
+1CH 9:36	Ner, Nadab	Ner, Nadab,
+1CH 9:44	Asels söner	Asels söner.
+1CH 11:5	Davids stad	Davids stad.
+1CH 11:9	med honom	med honom.
+1CH 11:23	ur egyptiern hand	ur egyptierns hand
+1CH 17:17	människosätt, for	människosätt, för
+1CH 17:22	deras Gud	deras Gud.
+1CH 21:2	andra hövitsman:	andra hövitsmän:
+1CH 25:10	med sin	med sina
+1CH 25:15	med sin	med sina
+1CH 25:18	med sin	med sina
+1CH 26:21	släkt, huvudmannen	släkt, huvudmännen
+1CH 26:32	män, vore	män, voro
+1CH 27:7	tjugufyra tusen	tjugufyra tusen.
+1CH 29:17	står har,	står här,
+2CH 9:9	så och	så ock
+2CH 11:7	Soko, Adullam	Soko, Adullam,
+2CH 12:13	alla Israel stammar	alla Israels stammar
+2CH 13:9	vädurar for	vädurar för
+2CH 15:16	krossade de	krossade den
+2CH 17:11	sju undra	sju hundra
+2CH 20:16	vid andan	vid ändan
+2CH 20:25	togo for	togo för
+2CH 21:5	är han	när han
+2CH 22:2	är han	när han
+2CH 22:2	konung, ock	konung, och
+2CH 22:9	ingen dom förmådde	ingen som förmådde
+2CH 24:7	Gud hus;	Guds hus;
+2CH 24:8	HERREN hus.	HERRENS hus.
+2CH 25:5	under- hövitsmän	underhövitsmän
+2CH 29:3	i stånd	i stånd.
+2CH 30:22	sina faders	sina fäders
+2CH 31:6	åt HERRENS,	åt HERREN,
+2CH 34:14	genom Mose	genom Mose.
+2CH 34:18	därur för konungen	därur för konungen.
+2CH 35:27	Juda konungar	Juda konungar.
+2CH 36:15	deras faders	deras fäders
+EZR 1:8	den åt	dem åt
+EZR 6:9	så och	så ock
+EZR 8:33	Binnuis som	Binnuis son
+NEH 1:3	kvar i	kvar där i
+NEH 9:22	i Basan	i Basan.
+NEH 9:32	präster, våra fäder	präster, våra profeter, våra fäder
+NEH 10:33	dagliga brännoffret,	dagliga spisoffret och det dagliga brännoffret,
+NEH 11:30	Beer- Seba	Beer-Seba
+JOB 9:35	min själv	mig själv
+JOB 18:4	att dör	att för
+JOB 22:12	himmelens höjde	himmelens höjd
+JOB 23:2	min klaga	min klagan
+JOB 30:5	samkväm drives	samkväm drivas
+JOB 32:3	vederlägga Job	vederlägga Job.
+JOB 40:27	föra så mer	göra så mer
+PSA 7:5	ned som	den som
+PSA 22:30	sin själv vid	sin själ vid
+PSA 25:3	skam kommer	skam komma
+PSA 29:1	Guds sönder,	Guds söner,
+PSA 34:1	David, här	David, när
+PSA 44:11	ovånnen	ovännen
+PSA 46:12	är men oss	är med oss
+PSA 49:4	Hin mun	Min mun
+PSA 56:1	David, når	David, när
+PSA 78:21	Jakob, jag,	Jakob, ja,
+PSA 89:20	hjältes hans	hjältes hand
+PSA 94:18	din når	din nåd
+PSA 104:25	ock vida	och vida
+PSA 145:21	uttala HERREN lov	uttala HERRENS lov
+PSA 150:2	stora härlighet	stora härlighet.
+PRO 2:15	krokiga stiga	krokiga stigar
+PRO 5:19	du ständig	du ständigt
+PRO 7:9	mörker rådde	mörker rådde.
+PRO 7:15	nu ha jag	nu har jag
+PRO 8:4	I man,	I män,
+PRO 8:24	med vatten	med vatten.
+PRO 9:2	sitt bord	sitt bord.
+PRO 10:22	intet därtill	intet därtill.
+PRO 10:24	önska, del	önska, det
+PRO 11:15	En som	Den som
+PRO 11:27	den son	den som
+PRO 12:13	ur nöden	ur nöden.
+PRO 12:15	med den	men den
+PRO 12:16	sin skam	sin skam.
+PRO 12:22	låppar	läppar
+PRO 13:3	i olycka	i olycka.
+PRO 13:8	icke av något	icke av något hot
+PRO 14:27	genom dem	genom den
+PRO 14:27	dödens snaror	dödens snaror.
+PRO 14:32	de ogudaktige	den ogudaktige
+PRO 14:35	tjänare behaga	tjänare behagar
+PRO 15:24	Då att	Så att
+PRO 17:19	Men som	Den som
+PRO 18:7	en snara	en snara för
+PRO 19:3	hjärta vredgas	hjärta vredgas.
+PRO 19:8	finner lycka	finner lycka.
+PRO 20:7	det val	det väl
+PRO 21:8	handla redligt	handla redligt.
+PRO 23:7	han val säga	han väl säga
+PRO 23:35	men åt	men det
+PRO 26:11	till i sina spyor dåre	till sina spyor är en dåre
+PRO 27:10	än broder	än en broder
+PRO 27:22	ändå gå	ändå icke gå
+PRO 28:6	i ostrafflighet	i ostrafflighet än en
+PRO 28:8	De som	Den som
+PRO 28:20	kan bliver	han bliver
+PRO 29:4	har fördärvar	han fördärvar
+PRO 29:5	han fötter.	hans fötter.
+PRO 30:9	alltför matt,	alltför mätt,
+ECC 2:15	har då	har jag då
+ECC 3:20	Alla går	Alla gå
+ECC 3:20	alla have	alla hava
+ECC 5:5	fördärvar sina	fördärvar dina
+ECC 7:12	för dom	för dem
+ECC 8:10	Ock likaledes	Och likaledes
+ECC 8:15	äter ock	äter och
+ECC 9:5	vet alls	veta alls
+ECC 10:20	fåglar böra	fåglar bära
+SNG 5:13	kinder liknar	kinder likna
+ISA 9:1	har har han	har han
+ISA 23:13	stadens platser	stadens palatser
+ISA 24:8	larm ha	larm har
+ISA 26:9	domar drabbar	domar drabba
+ISA 27:3	dess vaktar,	dess väktare,
+ISA 27:7	Har man	Har han
+ISA 28:2	med mat.	med makt.
+ISA 28:18	då solen	då skolen
+ISA 29:18	för de,	för dem,
+ISA 30:11	Israel Helige.»	Israels Helige.»
+ISA 30:14	den krossa,	den krossas,
+ISA 30:21	på en.»	på den.»
+ISA 30:24	om man	som man
+ISA 30:28	når ändå	når ända
+ISA 33:1	till härjande	ditt härjande
+ISA 36:6	går den i i hans	går den in i hans
+ISA 37:35	för min tjänare	för min och min tjänare
+ISA 38:8	den reda hade	den redan hade
+ISA 38:13	alla bin	alla ben
+ISA 40:2	all sina	alla sina
+ISA 40:7	blåser därpå.	blåser därpå. Ja, folket är gräs!
+ISA 40:9	Juda stöder:	Juda städer:
+ISA 40:26	Det har han	Det är han
+ISA 41:25	vore de	vore det
+ISA 42:19	sänder åstad?	sänder åstad? Vem är så blind som min legosven, så blind som HERRENS tjänare?
+ISA 43:17	härskara och och	härskara och
+ISA 44:3	din barn	dina barn
+ISA 44:24	som för allt,	som gör allt,
+ISA 45:15	du frälsare	du frälsare.
+ISA 46:11	Vad jag har bestämt,	Vad jag har talat, det låter jag ock inträffa; vad jag har bestämt,
+ISA 50:10	Vem bland	Vem är bland
+ISA 63:19	om om vi	som om vi
+ISA 65:25	HERREN. \p Se Lustgård i Ordförkl.	HERREN.
+JER 4:18	egna varningar	egna gärningar
+JER 5:22	for mig	för mig
+JER 5:22	for havet,	för havet,
+JER 6:6	idel förtryck	idel förtryck.
+JER 8:11	icke allt väl	icke allt väl till.
+JER 8:12	på skam, övade	på skam, ty de övade
+JER 8:15	V bida	Vi bida
+JER 8:19	Är dennes	Är hennes
+JER 9:14	deras fader	deras fäder
+JER 9:21	genom vara	genom våra
+JER 11:4	edra fader	edra fäder
+JER 12:4	vår undergång»	vår undergång»?
+JER 13:22	vet: for din	vet: för din
+JER 14:5	grönt finnes	grönt finnes.
+JER 15:9	säger HERREN	säger HERREN.
+JER 15:15	din skull	din skull.
+JER 16:4	djur. I	djur.
+JER 16:9	för brud. I	för brud.
+JER 16:13	land son	land som
+JER 17:8	att bara	att bära
+JER 17:14	HERRE, så varde	HERRE, så varder
+JER 17:21	eder val	eder väl
+JER 17:25	Juda man	Juda män
+JER 18:1	HERREN; han sade	HERREN; han sade:
+JER 18:4	som krukmakare	som krukmakaren
+JER 18:6	är Israels	av Israels
+JER 18:12	följa vara	följa våra
+JER 18:12	var och er	var och en
+JER 18:18	med vara	med våra
+JER 18:19	hör rad	hör vad
+JER 19:8	där från	där fram
+JER 20:11	varda förgäten	varda förgäten.
+JER 20:13	fattiges själv	fattiges själ
+JER 21:4	skall famla	skall samla
+JER 22:7	i elden	i elden.
+JER 23:12	hemsökelses är kommer	hemsökelses år kommer
+JER 23:17	skall komna	skall komma
+JER 23:23	Ar jag	Är jag
+JER 23:28	som bar	som har
+JER 23:36	HERRENS Sebaots,	HERREN Sebaots,
+JER 24:1	furstar, jämt	furstar, jämte
+JER 24:9	riken jorden,	riken på jorden,
+JER 27:9	och spåman,	och spåmän,
+JER 27:18	till Babel	till Babel.
+JER 29:7	eder val.	eder väl.
+JER 29:8	edra spåman,	edra spåmän,
+JER 29:14	de arter	de orter
+JER 29:23	är ens	är en
+JER 31:20	Efraim for	Efraim för
+JER 32:3	stad i de	stad i den
+JER 32:37	bo bär	bo här
+JER 35:1	tid; han sade	tid; han sade:
+JER 37:2	landet hörda	landet hörde
+JER 37:11	Faraos har,	Faraos här,
+JER 38:4	allt det övrig	allt det övriga
+JER 38:4	sådan: ord	sådana: ord
+JER 38:6	och kastad honom	och kastade honom
+JER 38:22	sig undan'	sig undan.'
+JER 39:5	på Jeriko hedmarker	på Jerikos hedmarker
+JER 41:18	över landet	över landet.
+JER 43:10	in har,	in här,
+JER 44:17	våra fader,	våra fäder,
+JER 45:5	all kött,	allt kött,
+JER 46:26	de mans	de mäns
+JER 47:2	jämra sig	jämra sig.
+JER 50:20	på den tider	på den tiden
+JER 50:30	unga man	unga män
+JER 50:33	hava fart	hava fört
+JER 50:34	förvisso utföras	förvisso utföra
+JER 51:31	stad år intagen	stad är intagen
+JER 52:22	med fina	med sina
+LAM 1:7	hjälpare nu	hjälpare, nu
+LAM 1:8	försynda sig	försyndat sig
+LAM 1:9	på anden	på änden
+LAM 1:21	skull ty	skull; ty
+LAM 1:21	mig. Låt all	mig. \v 22 Låt all
+LAM 3:2	och genom	och ej genom
+LAM 3:55	har underst	här underst
+LAM 4:18	på vara steg	på våra steg
+LAM 4:18	vara dagar	våra dagar
+EZK 1:28	som talade	som talade.
+EZK 2:4	Herren, HERREN'	Herren, HERREN.'
+EZK 3:6	på dig	på dig.
+EZK 4:5	du bara på	du bära på
+EZK 4:10	nästa dag	nästa dag.
+EZK 6:13	oländiga	eländiga
+EZK 7:27	med den	med dem
+EZK 15:4	varit livet	varit givet
+EZK 16:5	han villa göra	han ville göra
+EZK 16:25	skönhet skända	skönhet skändas
+EZK 16:52	nu bara	nu bära
+EZK 17:13	honom anlägga	honom avlägga
+EZK 19:8	deras grop	deras grop.
+EZK 20:19	och håller	och hållen
+EZK 21:28	Och såg:	Och säg:
+EZK 22:21	I man	I mån
+EZK 23:7	eländiga avgudar	eländiga avgudar.
+EZK 23:45	rättfärdiga man	rättfärdiga män
+EZK 26:21	en ande	en ände
+EZK 30:24	sätta milt	sätta mitt
+EZK 31:8	i skönhet	i skönhet.
+EZK 32:23	de man	de män
+EZK 32:31	hans har	hans här
+EZK 33:4	basunljudet ända	basunljudet ändå
+EZK 37:14	har tala	har talat
+EZK 37:14	har fullborda	har fullbordat
+EZK 40:28	de andra	de andra.
+EZK 40:40	porten förhus	portens förhus
+EZK 40:48	porten bredd:	portens bredd:
+EZK 43:7	mitt eviga	mitt heliga
+EZK 43:13	längre an en	längre än en
+EZK 44:1	den kom	den som
+EZK 46:2	stängas förren	stängas förrän
+EZK 46:18	kränka den	kränka dem
+EZK 47:12	träden bara	träden bära
+EZK 47:14	edra fader;	edra fäder;
+EZK 48:28	skall gränser	skall gränsen
+DAN 1:18	inför Nebukadnessar	inför Nebukadnessar.
+DAN 5:7	kaldéerna ock	kaldéerna och
+DAN 5:26	på det	på det.
+DAN 9:7	Juda man	Juda män
+DAN 9:9	avfälliga från	avfälliga från honom
+DAN 9:14	men hörde	men vi hörde
+DAN 9:16	våra faders	våra fäders
+DAN 10:6	han armar	hans armar
+DAN 11:4	himmelens förra	himmelens fyra
+DAN 11:12	än han	än har
+DAN 11:44	och kan	och han
+HOS 4:8	deras begår.	deras begär.
+HOS 4:16	vida öknen	vida öknen?
+JOL 1:8	ungdoms brudgum	ungdoms brudgum.
+JOL 1:13	Gud hus	Guds hus
+JOL 1:13	och drickoffer	och drickoffer.
+JOL 1:16	ifrån var	ifrån vår
+JOL 2:21	sig för	sig för.
+JOL 2:24	fyllas mod säd	fyllas med säd
+AMO 2:8	Guds hus	Guds hus.
+NAM 1:6	vrede glöd?	vredes glöd?
+NAM 1:13	de ok	det ok
+NAM 2:13	sändebuds röst	sändebuds röst.
+NAM 3:3	hopar; igen	hopar; ingen
+NAM 3:10	med kedjor	med kedjor.
+NAM 3:19	beständigt? \p Delvis alfabetisk sång; se Poesi i Ordförkl.	beständigt?
+NAM 3:19	skada oläkligt	skada, oläkligt
+HAB 1:8	sitt rov	sitt rov.
+HAB 1:17	någon förskoning	någon förskoning?
+HAB 2:13	elden- och	elden, och
+ZEP 3:8	Därför man	Därför mån
+HAG 1:1	profeten Haggai	profeten Haggai till
+HAG 1:6	han far	han får
+ZEC 1:7	Darejeves	Darejaves
+ZEC 2:3	talade ned	talade med
+ZEC 2:10	för att aga	för att taga
+ZEC 3:3	inför ängeln	inför ängeln.
+ZEC 9:2	och Sion,	och Sidon,
+ZEC 9:5	obebodd plats	obebodd plats.
+ZEC 11:7	så fåren	så fåren.
+ZEC 12:2	an berusningens	en berusningens
+MAT 1:19	henne for	henne för
+MAT 2:19	ängel for	ängel för
+MAT 13:46	säljer vad	säljer allt vad
+MAT 17:27	dem for	dem för
+MAT 18:20	tre är församlade	tre äro församlade
+MAT 18:25	då denna	då denne
+MAT 25:46	skola då då bort	skola då gå bort
+MAT 27:47	där borde	där hörde
+MRK 2:28	Så år då	Så är då
+MRK 3:11	och och ropade	och ropade
+MRK 4:15	Satan ock	Satan och
+MRK 6:16	Han bar uppstått	Han har uppstått
+MRK 6:19	nu Herodes	nu Herodias
+MRK 8:6	Ock han	Och han
+MRK 13:17	ve de	ve dem
+MRK 14:23	Gud ock	Gud och
+MRK 16:7	han bar sagt	han har sagt
+LUK 1:2	som själva	som från begynnelsen själva
+LUK 2:24	par duvor eller två unga turturduvor»,	par turturduvor eller två unga duvor»,
+LUK 3:11	och en som	och den som
+LUK 4:18	har satt	har sänt
+LUK 5:31	»De är	»Det är
+LUK 6:23	samma satt	samma sätt
+LUK 6:26	deras fader	deras fäder
+LUK 6:42	kan tala	kan taga
+LUK 6:48	så byggt.	så väl byggt.
+LUK 7:16	Den stor	En stor
+LUK 7:20	När mannen	När männen
+LUK 7:43	dömde du»	dömde du.»
+LUK 8:20	dina broder	dina bröder
+LUK 8:44	hennes blodgång	hennes blodgång.
+LUK 9:10	De tog	Då tog
+LUK 9:18	i byn,	i bön,
+LUK 9:33	»Mästare, har	»Mästare, här
+LUK 9:49	»Mästare, sågo	»Mästare, vi sågo
+LUK 9:59	han: »Föl;	han: »Följ;
+LUK 10:1	tänkte komma	tänkte komma.
+LUK 10:20	att änglarna	att andarna
+LUK 11:7	och göra	och giva
+LUK 11:11	i stallet	i stället
+LUK 11:27	kvinna in folkhopen	kvinna i folkhopen
+LUK 11:28	är de	äro de
+LUK 11:31	se, har	se, här
+LUK 12:48	val slag	var slag
+LUK 13:9	nästa å bära	nästa år bära
+LUK 13:35	tid kommen,	tid kommer,
+LUK 14:22	har är	här är
+LUK 14:24	smaka sin	smaka min
+LUK 15:14	en svär hungersnöd	en svår hungersnöd
+LUK 15:23	och gör	och göra
+LUK 15:28	talade vanligt	talade vänligt
+LUK 15:31	och all mitt	och allt mitt
+LUK 17:16	på mitt	på sitt
+LUK 17:24	på hand	på hans
+LUK 18:14	mer an	mer än
+LUK 18:30	skall mångfaldigt	skall få mångfaldigt
+LUK 19:13	tio sin	tio sina
+LUK 20:2	som har rivit	som har givit
+LUK 20:14	när vingårdsmannen	när vingårdsmännen
+LUK 20:23	lovligt?» Men han	lovligt?» \v 23 Men han
+LUK 20:23	\v 23 Är det	\v 22 Är det
+LUK 20:28	till akta	till äkta
+LUK 20:35	män tag	män taga
+LUK 20:47	Del skola	De skola
+LUK 20:47	långa baner.	långa böner.
+LUK 22:7	osyrad brödets	osyrade brödets
+LUK 22:37	i fullbordan»	i fullbordan.»
+LUK 22:58	av mannen,	av männen,
+LUK 23:7	dessa dalar	dessa dagar
+LUK 23:16	lös, medan	lös, sedan
+LUK 23:50	vi namn	vid namn
+LUK 24:4	två man	två män
+JHN 1:40	var Johannes	vad Johannes
+JHN 5:23	ära Faderns.	ära Fadern.
+JHN 5:25	inne, så	inne, då
+JHN 6:10	folket lägga	folket lägra
+JHN 6:14	människorna hade det tecken	människorna hade sett det tecken
+JHN 7:46	människa talat,	människa så talat,
+JHN 8:21	Dig jag går	Dit jag går
+JHN 8:28	I första	I förstå
+JHN 8:54	I säger	I sägen
+JHN 9:8	som att	som satt
+JHN 11:20	Då nu Maria	Då nu Marta
+JHN 11:56	i helgedom:	i helgedomen:
+JHN 12:42	fariséernas skulle	fariséernas skull
+JHN 13:13	I säger	I sägen
+JHN 16:20	I skolen bliva	I skolen komma att gråta och jämra eder, men världen skall glädja sig; I skolen bliva
+JHN 16:32	kommen, så	kommen, då
+JHN 17:3	den enda	den ende
+JHN 17:13	till tid;	till dig;
+JHN 19:34	han sida	hans sida
+JHN 20:1	på första veckodagen, medan	på första veckodagen om morgonen, medan
+JHN 20:5	så han	såg han
+JHN 20:26	ibland de,	ibland dem,
+JHN 20:27	hit dit	hit ditt
+ACT 2:41	hans ort	hans ord
+ACT 2:47	folket vad	folket var
+ACT 3:21	tider nå	tider då
+ACT 4:32	utan du	utan de
+ACT 5:24	detta, visst	detta, visste
+ACT 5:25	för den:	för dem:
+ACT 7:4	efter han faders	efter hans faders
+ACT 7:30	är äter	år åter
+ACT 9:39	hade gjord,	hade gjort,
+ACT 9:41	framför den.	framför dem.
+ACT 13:25	han fötter.'	hans fötter.'
+ACT 13:38	veta, mena	veta, mina
+ACT 13:42	bad men	bad man
+ACT 16:17	Denne följde	Denna följde
+ACT 16:20	dem tid	dem dit
+ACT 18:2	lämna Rom)	lämna Rom.)
+ACT 18:25	Denne sade	Denne hade
+ACT 19:3	Johannes' döpelse»	Johannes' döpelse.»
+ACT 19:21	se Rom»	se Rom.»
+ACT 19:29	Paulus' följeslagare	Paulus' följeslagare.
+ACT 20:9	han död	han död.
+ACT 20:23	den ene	den ena
+ACT 21:32	slå Paulus	slå Paulus.
+ACT 21:38	fyra tusens	fyra tusen
+ACT 22:12	fram man,	from man,
+ACT 22:30	judarna, låt	judarna, lät
+ACT 23:11	i Rom»	i Rom.»
+ACT 26:24	detta satt	detta sätt
+ACT 28:14	till Rom	till Rom.
+ACT 28:27	av mig'	av mig.'
+ACT 28:28	hedningarna bar	hedningarna har
+ROM 1:15	i Rom	i Rom.
+1CO 9:20	för dom	för dem
+1CO 10:7	till all	till att
+1CO 11:13	en kvinnan	en kvinna
+1CO 11:16	så mån	så må
+1CO 11:22	äta ock	äta och
+1CO 15:30	varför undsätta	varför utsätta
+2CO 4:18	tid, med	tid, men
+2CO 11:1	I villen	I viljen
+GAL 4:17	nej, del	nej, de
+COL 2:17	skulla komma	skulle komma
+1TH 5:20	icke profetisk	icke profetiskt
+1TI 3:5	skulle dem	skulle den
+HEB 12:11	synes alla	synes all
+JAS 2:5	Gud utvald	Gud utvalt
+JAS 4:15	vi får	vi få
+1PE 2:20	detta välbehaglig	detta välbehagligt
+1PE 3:11	trakte därefter	trakte därefter.
+1PE 4:6	Gud lever	Gud lever.
+REV 2:14	en stötesten för	en stötesten till fall för
+REV 3:9	komma ock	komma och
+REV 5:5	och och bryta	och bryta
+REV 5:10	på jorden»	på jorden.»
+REV 12:4	den ned	dem ned
+REV 14:11	ro, vaken	ro, varken
+REV 18:7	och och sitter	och sitter
+REV 18:18	de ser	de se
+REV 20:13	dessa blev	dessa blevo
+REV 22:1	med vatten,	med levande vatten,
+REV 22:3	tjänare skall tjäna	tjänare skola tjäna

@@ -257,9 +257,13 @@ Bible's own, from [`book-names.tsv`](data/sources/swe-1917/book-names.tsv), as t
 own are uneven. Verse numbers are the 1917 Bible's where the module marks them, otherwise the
 module's own (NRSVA). The printed text's footnotes come through as footnotes; a few point to a
 glossary (_Ordförklaringar_) that is not included.
-Changed: the Apocrypha, where the module leaves out the story of Bel, runs verses together and has
-words misread from the page, is put right from Swedish Wikisource's text and Projekt Runeberg's
-scans of the edition of 1921 ([`corrections.tsv`](data/sources/swe-1917/sword/corrections.tsv)).
+Changed: words misread from the page, words and phrases left out, and verses run together are put
+right when the module is built, from the list in
+[`corrections.tsv`](data/sources/swe-1917/sword/corrections.tsv): about 670 places in the Old and New
+Testaments, found by comparing every word with Projekt Runeberg's
+[scans of a printed edition](https://runeberg.org/bibeln/), and a full stop lost at the end of 124
+verses. The Apocrypha, where the module also leaves out the story of Bel, is put right from Swedish
+Wikisource's text and the scans of the edition of 1921.
 
 ### The bundled commentaries
 

@@ -624,7 +624,7 @@ varje fråga och vänder den mot dem, tills ingen längre vågar fråga honom n�
   hörnsten. Ledarna förstår att han menar dem.
 - [20–21] Ledarna skickar ut spejare som låtsas vara uppriktiga och smickrar Jesus för att han
   undervisar rätt.
-- [23–26] De frågar om det är rätt att betala skatt till kejsaren. Jesus ber att få se ett mynt
+- [22–26] De frågar om det är rätt att betala skatt till kejsaren. Jesus ber att få se ett mynt
   med kejsarens bild och säger: ge kejsaren det som tillhör kejsaren, och Gud det som tillhör Gud.
 - [27–40] Sadducéerna, som förnekar uppståndelsen, hittar på en kvinna som har varit gift med sju
   bröder i tur och ordning. Jesus svarar att livet i uppståndelsen inte är som detta, och att Gud

@@ -20,7 +20,7 @@ olyckan kom från Gud och var förtjänt.
 - [12–16] Sion talar: är det ingenting för er, alla som går förbi? Herren har sänt eld i hennes
   ben och lämnat henne åt fienden. Hon gråter, och ingen tröstar.
 - [17] Den första rösten återkommer en stund: Sion räcker ut sina händer, men ingen tar dem.
-- [18–21] Sion erkänner att Herren är rättfärdig och att hon har varit upprorisk. Vännerna har
+- [18–22] Sion erkänner att Herren är rättfärdig och att hon har varit upprorisk. Vännerna har
   svikit henne, och hon ber Gud se hennes nöd och göra med fienderna som han har gjort med henne.
 
 ### Varför det är viktigt
