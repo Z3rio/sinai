@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { jump } from "./jump";
+import { jump, nearest } from "./jump";
 import type { Book } from "./types";
 
 const range = (first: number, last: number) =>
@@ -86,5 +86,26 @@ describe("jump", () => {
   it("finds nothing for nothing", () => {
     expect(found("")).toEqual([]);
     expect(found("xyz")).toEqual([]);
+  });
+});
+
+describe("nearest", () => {
+  const close = (query: string) => {
+    const place = nearest(books, query, here);
+    return place === null ? null : `${place.book.code} ${place.chapter}, not ${place.asked}`;
+  };
+
+  it("offers the closest chapter to one that is not there", () => {
+    expect(close("john 25")).toBe("JHN 21, not 25");
+    expect(close("jn 25:3")).toBe("JHN 21, not 25");
+    expect(close("jude 2:1")).toBe("JUD 1, not 2");
+    expect(close("esther 3")).toBe("ESG 10, not 3");
+    expect(close("99")).toBe("JHN 21, not 99");
+  });
+
+  it("does not guess at a book, nor at words", () => {
+    expect(close("jhnn 25")).toBeNull();
+    expect(close("faith 25")).toBeNull();
+    expect(close("john")).toBeNull();
   });
 });

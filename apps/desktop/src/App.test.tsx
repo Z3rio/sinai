@@ -368,6 +368,19 @@ const marriage: Theme = {
   ],
 };
 
+/** A theme that is only a way to another. */
+const wedlock: Theme = {
+  name: "Wedlock",
+  lines: [
+    {
+      heading: true,
+      words: [{ text: "See " }, { text: "Marriage", topic: "Marriage" }],
+      passages: [],
+    },
+  ],
+  best: [],
+};
+
 function serveModule({ translations = [info] }: { translations?: ModuleInfo[] } = {}) {
   let reading = translations[0] ?? info;
   mockedInvoke.mockImplementation(async (command, args) => {
@@ -394,13 +407,16 @@ function serveModule({ translations = [info] }: { translations?: ModuleInfo[] } 
     }
     if (command === "theme_names") {
       const nave = { ...info, id: "nave", name: "Nave's Topical Bible" };
-      return { info: nave, names: ["Marriage"], groups: [] };
+      return { info: nave, names: ["Marriage", "Wedlock"], groups: [] };
     }
-    if (command === "theme")
-      return (args as { name: string }).name === "Marriage" ? marriage : null;
+    if (command === "theme") {
+      const { name } = args as { name: string };
+      return name === "Marriage" ? marriage : name === "Wedlock" ? wedlock : null;
+    }
     if (command === "chapter_themes") return [];
     if (command === "search") {
       const { query, offset, limit } = args as { query: string; offset: number; limit: number };
+      if (query === "begining") return { ...nothing, suggestion: "beginning" };
       return query.toLowerCase().includes("beginning") ? beginning(offset, limit) : nothing;
     }
     const answer = notebookCommand(command, args as Record<string, unknown>);
@@ -594,6 +610,58 @@ describe("App", () => {
     expect(field).toHaveFocus();
     await user.type(field, "nowhere");
     expect(await screen.findByText("No verses have “nowhere”.")).toBeInTheDocument();
+  });
+
+  it("quotes the theme that the one asked about only points to", async () => {
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("In");
+
+    await user.keyboard("{Control>}{Shift>}f{/Shift}{/Control}");
+    const field = screen.getByRole("searchbox", { name: "Search the Bible" });
+    await user.type(field, "how should I treat wedlock");
+    const answer = within(await screen.findByRole("region", { name: "The theme Wedlock" }));
+    expect(answer.getByRole("button", { name: "John 2:1" })).toBeInTheDocument();
+  });
+
+  it("offers what may have been meant where a search finds nothing", async () => {
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("In");
+
+    await user.keyboard("{Control>}{Shift>}f{/Shift}{/Control}");
+    const field = screen.getByRole("searchbox", { name: "Search the Bible" });
+    await user.type(field, "begining");
+    await user.click(await screen.findByRole("button", { name: "beginning" }));
+    expect(field).toHaveValue("beginning");
+    expect(await screen.findByRole("region", { name: "John" })).toBeInTheDocument();
+  });
+
+  it("does not leave the search box at a dead end", async () => {
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("In");
+
+    await user.keyboard("{Control>}k{/Control}");
+    const field = screen.getByRole("combobox");
+    await user.type(field, "john 25");
+    const near = await screen.findByRole("option", { name: /There is no John 25/ });
+
+    await user.clear(field);
+    await user.type(field, "begining");
+    expect(near).not.toBeInTheDocument();
+    expect(
+      await screen.findByRole("option", { name: "Did you mean “beginning”?" }),
+    ).toBeInTheDocument();
+
+    // The words of a question that no verse has, with a theme among them.
+    await user.clear(field);
+    await user.type(field, "how do I handle marriage");
+    await user.click(await screen.findByRole("option", { name: /Verses on this theme/ }));
+    expect(await screen.findByRole("heading", { name: "Marriage" })).toBeInTheDocument();
   });
 
   it("answers a question with the verses of its theme, quoted, and opens the whole theme", async () => {
@@ -937,6 +1005,8 @@ describe("App", () => {
     const user = userEvent.setup();
     render(<App />);
 
+    // Nor is there anything to continue.
+    expect(await screen.findByRole("button", { name: "Start reading: John 1" })).toBeVisible();
     const start = within(await screen.findByRole("region", { name: "Where to start" }));
     expect(start.getByRole("heading", { name: "Start with Mark" })).toBeInTheDocument();
     await user.click(start.getByRole("button", { name: "Start First steps" }));

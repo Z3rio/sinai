@@ -19,7 +19,11 @@
 //! - `faith hope` finds verses that have both words, anywhere in the verse.
 //! - `"only begotten"` finds the words next to each other, in that order. A piece written with
 //!   punctuation inside, such as `Beth-el`, is read the same way.
+//!
+//! A search that finds nothing says what may have been meant, when a word in it is a slip or two
+//! away from one the text has: `love your enemys` suggests `love your enemies`.
 
+use std::cmp::Reverse;
 use std::collections::HashMap;
 use std::ops::Range;
 
@@ -72,6 +76,9 @@ pub struct SearchResults {
     pub books: Vec<BookCount>,
     /// The verses asked for, in canonical order.
     pub verses: Vec<FoundVerse>,
+    /// When nothing matched: the query with its misspelt words put right, if that finds something.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub suggestion: Option<String>,
 }
 
 /// How many verses of one book matched.
@@ -212,7 +219,63 @@ impl SearchIndex {
             total: found.len(),
             books,
             verses,
+            suggestion: if found.is_empty() {
+                self.suggest(query)
+            } else {
+                None
+            },
         })
+    }
+
+    /// `query` with each word the text does not have changed to a close one it has, if the whole
+    /// then finds something.
+    fn suggest(&self, query: &str) -> Option<String> {
+        let mut unknown: Vec<(Range<usize>, Vec<&str>)> = Vec::new();
+        for range in words(query) {
+            let word = query[range.clone()].to_lowercase();
+            if query[range.end..].starts_with('*') || self.vocabulary.binary_search(&word).is_ok() {
+                continue;
+            }
+            unknown.push((range, self.close_to(&word)));
+        }
+        // Each word as its closest, but for one at a time, which goes through all of its own.
+        for (at, (_, choices)) in unknown.iter().enumerate() {
+            for choice in choices {
+                let mut text = query.to_owned();
+                for (other, (range, close)) in unknown.iter().enumerate().rev() {
+                    let word = if other == at { choice } else { close.first()? };
+                    text.replace_range(range.clone(), word);
+                }
+                if !self.find(&Query::parse(&text)).is_empty() {
+                    return Some(text);
+                }
+            }
+        }
+        None
+    }
+
+    /// The words of the text that `word` may be a misspelling of, the closest and then the most
+    /// common first. The first letter is taken to be right, as it nearly always is.
+    fn close_to(&self, word: &str) -> Vec<&str> {
+        let letters: Vec<char> = word.chars().collect();
+        let allowed = match letters.len() {
+            0..=3 => return Vec::new(),
+            4..=5 => 1,
+            _ => 2,
+        };
+        let mut close: Vec<(usize, Reverse<usize>, &str)> = self
+            .vocabulary
+            .iter()
+            .zip(&self.postings)
+            .filter(|(known, _)| known.starts_with(letters[0]))
+            .filter_map(|(known, postings)| {
+                let slips = slips(&letters, &known.chars().collect::<Vec<_>>());
+                (slips <= allowed).then_some((slips, Reverse(postings.len()), known.as_str()))
+            })
+            .collect();
+        close.sort_unstable();
+        close.truncate(CHOICES);
+        close.into_iter().map(|(_, _, known)| known).collect()
     }
 
     /// Every verse that has all of the query's terms, in canonical order.
@@ -362,6 +425,30 @@ fn push_term(terms: &mut Vec<Term>, piece: &str) {
     if !words.is_empty() {
         terms.push(Term { words });
     }
+}
+
+/// How many close words are tried for a misspelt one.
+const CHOICES: usize = 12;
+
+/// How many slips of the pen turn one word into the other: a letter too many, one too few, a
+/// wrong one, or two that changed places.
+fn slips(one: &[char], other: &[char]) -> usize {
+    let mut before: Vec<usize> = Vec::new();
+    let mut last: Vec<usize> = (0..=other.len()).collect();
+    for (i, a) in one.iter().enumerate() {
+        let mut row = vec![i + 1];
+        for (j, b) in other.iter().enumerate() {
+            let mut fewest = (last[j] + usize::from(a != b))
+                .min(last[j + 1] + 1)
+                .min(row[j] + 1);
+            if i > 0 && j > 0 && *a == other[j - 1] && one[i - 1] == *b {
+                fewest = fewest.min(before[j - 1] + 1);
+            }
+            row.push(fewest);
+        }
+        before = std::mem::replace(&mut last, row);
+    }
+    last[other.len()]
 }
 
 /// Where the words of `text` are.
@@ -596,6 +683,29 @@ mod tests {
         let text = "the LORD's 12 Beth-el, får";
         let found: Vec<&str> = words(text).into_iter().map(|range| &text[range]).collect();
         assert_eq!(found, ["the", "LORD", "s", "12", "Beth", "el", "får"]);
+    }
+
+    #[test]
+    fn a_search_that_finds_nothing_says_what_may_have_been_meant() {
+        let suggested = |query: &str| search(query).suggestion;
+        assert_eq!(suggested("good shephard").as_deref(), Some("good shepherd"));
+        // Two letters that changed places are one slip, and the rest stays as it was typed.
+        assert_eq!(
+            suggested("\u{201C}olny Begotton\u{201D}").as_deref(),
+            Some("\u{201C}only begotten\u{201D}")
+        );
+        assert_eq!(
+            suggested("dhepherd"),
+            None,
+            "the first letter is taken to be right"
+        );
+        // The closest word is of no use where the whole then finds nothing.
+        assert_eq!(suggested("begotton shepherd"), None);
+        // Words the text has, words too short to tell, the start of a word, and nothing like it.
+        for query in ["shepherd world", "gud", "shephard*", "telephone", ""] {
+            assert_eq!(suggested(query), None, "{query}");
+        }
+        assert_eq!(suggested("shepherd"), None, "it found something");
     }
 
     #[test]

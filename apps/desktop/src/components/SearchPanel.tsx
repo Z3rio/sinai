@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { theme as loadTheme, themeNames } from "../api";
+import { theme as loadTheme } from "../api";
 import { excerpt } from "../excerpt";
 import { excerptKey, useExcerpts } from "../excerpts";
 import { MARK_CLASS } from "../marks";
@@ -18,10 +18,10 @@ import { sectionOf } from "../sections";
 import { useReader } from "../store";
 import { openTheme } from "../study";
 import { smallCapitals } from "../text";
-import type { Book, FoundVerse, SearchResults, SearchSegment, Theme, ThemeNames } from "../types";
+import type { Book, FoundVerse, SearchResults, SearchSegment, Theme } from "../types";
 import { passageName } from "./NotesPanel";
 import { excerptOf } from "./PassageList";
-import { keyPassages, pickedThemes, themeFor } from "./ThemesPane";
+import { keyPassages, onlyWayTo, useAskedTheme } from "./ThemesPane";
 
 /** How long typing must pause before the search runs. */
 const TYPING_PAUSE = 150;
@@ -156,7 +156,12 @@ export function SearchPanel({
       </div>
 
       <div className="flex-none px-4 pt-1 pb-2 text-[11.5px] text-faint" aria-live="polite">
-        <Summary />
+        <Summary
+          onTry={(query) => {
+            setText(query);
+            void runSearch(query);
+          }}
+        />
       </div>
 
       {/* biome-ignore lint/a11y/noStaticElementInteractions: arrow keys move between the results */}
@@ -165,7 +170,11 @@ export function SearchPanel({
         className="result-list min-h-0 flex-1 overflow-y-auto px-2 pb-6"
         onKeyDown={moveFocus}
       >
-        {search.query === "" ? <Help /> : <ThemeAnswer query={search.query} books={books} />}
+        {search.query === "" ? (
+          <Help />
+        ) : (
+          <ThemeAnswer query={search.query} foundNothing={results?.total === 0} books={books} />
+        )}
         {grouped.map((group) => (
           <BookResults key={group.code} group={group} books={books} />
         ))}
@@ -186,7 +195,7 @@ export function SearchPanel({
   );
 }
 
-function Summary() {
+function Summary({ onTry }: { onTry: (query: string) => void }) {
   const search = useReader((state) => state.search);
   const { results } = search;
   if (search.status === "error") {
@@ -201,7 +210,26 @@ function Summary() {
     return search.status === "loading" ? <span className="quiet-loading">Searching…</span> : null;
   }
   if (results.total === 0) {
-    return <span>No verses have “{search.query.trim()}”.</span>;
+    const { suggestion } = results;
+    return (
+      <span>
+        No verses have “{search.query.trim()}”.
+        {suggestion === undefined ? null : (
+          <>
+            {" "}
+            Did you mean{" "}
+            <button
+              type="button"
+              onClick={() => onTry(suggestion)}
+              className="font-medium text-accent hover:underline"
+            >
+              {suggestion}
+            </button>
+            ?
+          </>
+        )}
+      </span>
+    );
   }
   const books = results.books.length;
   return (
@@ -237,34 +265,33 @@ function Help() {
  * say most of it, from the topical index, quoted, and the way to the whole theme. Nothing is said in
  * words of the app's own; it is the index and the text.
  */
-function ThemeAnswer({ query, books }: { query: string; books: readonly Book[] }) {
+function ThemeAnswer({
+  query,
+  foundNothing,
+  books,
+}: {
+  query: string;
+  foundNothing: boolean;
+  books: readonly Book[];
+}) {
   const goTo = useReader((state) => state.goTo);
   const translation = useReader((state) =>
     state.library.status === "ready" ? state.library.info.id : "",
   );
-  const [index, setIndex] = useState<ThemeNames | null>(null);
-  const [found, setFound] = useState<Theme | null>(null);
-  useEffect(() => {
-    let current = true;
-    themeNames().then(
-      (found) => current && setIndex(found),
-      () => {},
-    );
-    return () => {
-      current = false;
-    };
-  }, []);
-  // By the names readers know first: "greed" is a name of the theme Covetousness.
-  const [called, name] = useMemo(() => {
-    const picked = pickedThemes(index?.groups ?? []);
-    const called = themeFor([...picked.keys()], query) ?? themeFor(index?.names ?? [], query);
-    return [called ?? "", called === null ? null : (picked.get(called) ?? called)] as const;
-  }, [index, query]);
+  const [found, setFound] = useState<{ name: string; theme: Theme | null } | null>(null);
+  const asked = useAskedTheme(query, foundNothing);
+  const name = asked?.topic ?? null;
+  const called = asked?.called ?? "";
   useEffect(() => {
     if (name === null) return;
     let current = true;
-    loadTheme(name).then(
-      (theme) => current && setFound(theme),
+    const load = async () => {
+      const theme = await loadTheme(name);
+      const elsewhere = theme === null ? undefined : onlyWayTo(theme);
+      return elsewhere === undefined ? theme : loadTheme(elsewhere);
+    };
+    load().then(
+      (theme) => current && setFound({ name, theme }),
       () => {},
     );
     return () => {
@@ -272,7 +299,7 @@ function ThemeAnswer({ query, books }: { query: string; books: readonly Book[] }
     };
   }, [name]);
 
-  const theme = found?.name === name ? found : null;
+  const theme = found?.name === name ? found.theme : null;
   const quoted = useMemo(() => (theme === null ? [] : keyPassages(theme, QUOTED)), [theme]);
   const excerpts = useMemo(
     () =>

@@ -101,6 +101,8 @@ export interface SearchResults {
   books: { book: string; count: number }[];
   /** The page of verses asked for, in canonical order. */
   verses: FoundVerse[];
+  /** When nothing matched: the query with its misspelt words put right, if that finds something. */
+  suggestion?: string;
 }
 
 /** A commentary's entry on verses `verse` to `end_verse`. Verse 0 is a chapter's introduction,

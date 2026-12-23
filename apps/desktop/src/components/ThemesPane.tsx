@@ -546,6 +546,44 @@ export function themeFor(names: readonly string[], query: string): string | null
   return stems.sort((a, b) => a.length - b.length)[0] ?? null;
 }
 
+/**
+ * The theme a search asks about: the name it is called by, and the topic it opens. By the names
+ * readers know first: "greed" is a name of the theme Covetousness. A search that `foundNothing`
+ * is tried word by word as well, the last first: "how do I deal with anxiety" is Anxiety.
+ */
+export function askedTheme(
+  index: ThemeNames,
+  query: string,
+  foundNothing: boolean,
+): { called: string; topic: string } | null {
+  const picked = pickedThemes(index.groups);
+  const words = query.split(/\s+/).filter((word) => word.length > 3);
+  for (const asked of [query, ...(foundNothing ? words.reverse() : [])]) {
+    const called = themeFor([...picked.keys()], asked) ?? themeFor(index.names, asked);
+    if (called !== null) return { called, topic: picked.get(called) ?? called };
+  }
+  return null;
+}
+
+/** {@link askedTheme}, once the names are loaded; null until then, and where there are none. */
+export function useAskedTheme(query: string, foundNothing: boolean) {
+  const [index, setIndex] = useState<ThemeNames | null>(null);
+  useEffect(() => {
+    let current = true;
+    themeNames().then(
+      (found) => current && setIndex(found),
+      () => {},
+    );
+    return () => {
+      current = false;
+    };
+  }, []);
+  return useMemo(
+    () => (index === null ? null : askedTheme(index, query, foundNothing)),
+    [index, query, foundNothing],
+  );
+}
+
 /** A passage of a theme to quote, with what the theme's line says of it. */
 export interface KeyPassage {
   passage: Reference;
@@ -611,8 +649,7 @@ function ThemeView({
 
   const theme = found?.status === "ready" ? found.found : null;
   const others = useMemo(() => (theme === null ? [] : seeAlso(theme)), [theme]);
-  // "Avarice: see Covetousness" is only a way there.
-  const elsewhere = theme?.best.length === 0 && others.length === 1 ? others[0] : undefined;
+  const elsewhere = theme === null ? undefined : onlyWayTo(theme);
   useEffect(() => {
     if (elsewhere !== undefined) onReplace(elsewhere);
   }, [elsewhere, onReplace]);
@@ -708,6 +745,12 @@ const seeAlso = (theme: Theme): string[] => [
     ),
   ),
 ];
+
+/** The theme that `theme` is only a way to: "Avarice: see Covetousness". */
+export function onlyWayTo(theme: Theme): string | undefined {
+  const others = seeAlso(theme);
+  return theme.best.length === 0 && others.length === 1 ? others[0] : undefined;
+}
 
 function Line({
   line,

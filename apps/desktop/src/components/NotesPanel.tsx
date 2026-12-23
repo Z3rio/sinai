@@ -206,8 +206,11 @@ function ChapterNotes({ books }: { books: readonly Book[] }) {
         <div className="px-3 pt-4 text-[12.5px] leading-relaxed text-faint">
           <p className="font-medium text-muted">Nothing written on {name} yet.</p>
           <p className="mt-1.5">
-            Select some verses, or click a verse number, and choose Note. Shift-click another number
-            to take in a range.
+            Select some verses, or press a verse number, and choose Note.
+            <span className="pointer-coarse:hidden">
+              {" "}
+              Shift-click another number to take in a range.
+            </span>
           </p>
         </div>
       ) : null}

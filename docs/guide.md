@@ -31,12 +31,16 @@ Search runs as you type and lists the verses found book by book, in the order of
 | `faith hope`     | Verses with both words, anywhere in them    |
 | `"living water"` | The words next to each other, in that order |
 
-Headings and footnotes are not searched. Accents count: `får` is not `far`.
+Headings and footnotes are not searched. Accents count: `får` is not `far`. When no verse has
+what you typed and a word in it looks misspelt, the search offers the words it may be: `love your
+enemys` asks whether you meant `love your enemies`.
 
 A search can also be a question. When it names a theme, such as `forgiveness`, `what does the
 Bible say about anger?` or `verses on the word of God`, the key verses of that theme are quoted
-above the verses found, with a way to the whole theme in Themes. The answer is only ever the
-index and the text: nothing is written for it, and nothing leaves your device.
+above the verses found, with a way to the whole theme in Themes. When no verse has the words of a
+question, such as `how do I deal with anxiety`, the theme is looked for among its words. The
+answer is only ever the index and the text: nothing is written for it, and nothing leaves your
+device.
 
 ## Home, books, favourites and reading
 

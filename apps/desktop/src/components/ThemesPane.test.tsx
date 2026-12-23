@@ -4,7 +4,14 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useStudy } from "../study";
 import type { Book, Reference, Theme, ThemeMention, ThemeNames } from "../types";
-import { findThemes, keyPassages, ThemesPane, themeFor, themesByVerse } from "./ThemesPane";
+import {
+  askedTheme,
+  findThemes,
+  keyPassages,
+  ThemesPane,
+  themeFor,
+  themesByVerse,
+} from "./ThemesPane";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
@@ -278,6 +285,21 @@ describe("themeFor", () => {
     expect(themeFor(names, "ang*")).toBeNull();
     expect(themeFor(names, "what is the")).toBeNull();
     expect(themeFor(names, "shepherd")).toBeNull();
+  });
+});
+
+describe("askedTheme", () => {
+  const index: ThemeNames = {
+    names: ["Anger", "Care", "Dealing", "Prayer"],
+    groups: [{ name: "Feelings", topics: [{ name: "Anxiety", topic: "Care" }] }],
+  } as unknown as ThemeNames;
+
+  it("looks for a theme among the words of a question no verse has", () => {
+    const anxiety = { called: "Anxiety", topic: "Care" };
+    expect(askedTheme(index, "how do I cope with anxiety?", true)).toEqual(anxiety);
+    expect(askedTheme(index, "anxiety", false)).toEqual(anxiety);
+    expect(askedTheme(index, "how do I cope with anxiety?", false)).toBeNull();
+    expect(askedTheme(index, "how do I cope", true)).toBeNull();
   });
 });
 

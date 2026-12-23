@@ -4,18 +4,21 @@ import {
   Command as CommandIcon,
   CornerDownLeft,
   Search,
+  Tags,
   TextSearch,
 } from "lucide-react";
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { errorMessage, search } from "../api";
-import { jump } from "../jump";
+import { jump, nearest } from "../jump";
 import { neighbours } from "../navigation";
 import { verseCount } from "../numbers";
 import { sectionOf } from "../sections";
 import { useReader } from "../store";
+import { openTheme } from "../study";
 import type { Book, Location } from "../types";
 import { type Command, findCommands, type Keys } from "../workspace/registry";
 import { APPLE } from "./Shortcut";
+import { useAskedTheme } from "./ThemesPane";
 
 type Row =
   | {
@@ -24,11 +27,13 @@ type Row =
       chapter: number;
       verse?: number;
       to?: number;
-      /** Why the row is offered when nothing has been typed. */
+      /** Why the row is offered when it is not the place that was typed. */
       hint?: string;
     }
   | { kind: "command"; command: Command }
-  | { kind: "search"; query: string };
+  /** `meant` is a search for what may have been meant, where the words typed found nothing. */
+  | { kind: "search"; query: string; meant?: true }
+  | { kind: "theme"; called: string; topic: string };
 
 /** A command's keys, written the way the platform writes them. */
 function keysOf(keys: Keys): string[] {
@@ -67,12 +72,19 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
   const setPaletteOpen = useReader((state) => state.setPaletteOpen);
   const openSearch = useReader((state) => state.openSearch);
   const [query, setQuery] = useState("");
-  const [count, setCount] = useState<{ query: string; total: number | string } | null>(null);
+  const [count, setCount] = useState<{
+    query: string;
+    total: number | string;
+    suggestion?: string | undefined;
+  } | null>(null);
   const words = query.trim();
   // Words with letters in them may be found in the text. Numbers alone only ever mean a place.
   const searchable = /\p{L}/u.test(words);
   const [active, setActive] = useState(0);
   const list = useRef<HTMLDivElement>(null);
+  const foundNothing = searchable && count?.query === words && count.total === 0;
+  const suggestion = foundNothing ? count.suggestion : undefined;
+  const theme = useAskedTheme(words, foundNothing);
 
   const rows = useMemo<Row[]>(() => {
     if (words !== "") {
@@ -80,13 +92,23 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
         kind: "place",
         ...target,
       }));
+      const near = places.length === 0 ? nearest(books, words, here) : null;
+      if (near !== null) {
+        const { book, chapter, asked } = near;
+        places.push({ kind: "place", book, chapter, hint: `There is no ${book.name} ${asked}` });
+      }
       // What the app can do, by its name: "open beside", "compare", "notes".
       const commands: Row[] = searchable
         ? findCommands(words, 3)
             .filter((command) => command.id !== "palette")
             .map((command) => ({ kind: "command", command }))
         : [];
-      return searchable ? [...places, ...commands, { kind: "search", query: words }] : places;
+      if (!searchable) return places;
+      const rows: Row[] = [...places, ...commands, { kind: "search", query: words }];
+      // Words no verse has are not the end: what may have been meant, and the theme they name.
+      if (suggestion !== undefined) rows.push({ kind: "search", query: suggestion, meant: true });
+      if (foundNothing && theme !== null) rows.push({ kind: "theme", ...theme });
+      return rows;
     }
     // Before anything is typed, offer the places next to where the reader is.
     const { previous, next } = neighbours(books, here);
@@ -97,7 +119,7 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
         : [{ kind: "place", book, chapter: target.chapter, hint }];
     };
     return [...beside(next, "Next chapter"), ...beside(previous, "Previous chapter")];
-  }, [books, words, searchable, here]);
+  }, [books, words, searchable, here, foundNothing, suggestion, theme]);
 
   // Count what a search would find once typing pauses, so the row can say before it is chosen.
   useEffect(() => {
@@ -105,7 +127,7 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
     let current = true;
     const timer = window.setTimeout(() => {
       search(words, 0, 0).then(
-        (results) => current && setCount({ query: words, total: results.total }),
+        ({ total, suggestion }) => current && setCount({ query: words, total, suggestion }),
         (error: unknown) => current && setCount({ query: words, total: errorMessage(error) }),
       );
     }, COUNT_DELAY);
@@ -132,6 +154,7 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
     if (row === undefined) return;
     close();
     if (row.kind === "search") openSearch(row.query);
+    else if (row.kind === "theme") openTheme(row.topic);
     else if (row.kind === "command") row.command.run();
     else void goTo({ book: row.book.code, chapter: row.chapter, verse: row.verse, to: row.to });
   };
@@ -211,7 +234,7 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
                 return (
                   // biome-ignore lint/a11y/useKeyWithClickEvents: the text field handles the keys
                   <div
-                    key="search"
+                    key={row.meant ? "meant" : "search"}
                     id={`palette-row-${index}`}
                     role="option"
                     aria-selected={index === active}
@@ -229,16 +252,46 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
                       className="-mx-[3px] flex-none text-faint"
                     />
                     <span className="truncate text-ink">
-                      Search for <span className="font-medium">“{row.query}”</span>
+                      {row.meant ? "Did you mean" : "Search for"}{" "}
+                      <span className="font-medium">“{row.query}”</span>
+                      {row.meant ? "?" : null}
                     </span>
                     <span className="ml-auto flex-none text-[12px] text-faint tabular-nums">
-                      {total === null
+                      {row.meant || total === null
                         ? null
                         : typeof total === "string"
                           ? "Search is unavailable"
                           : total === 0
                             ? "No verses"
                             : verseCount(total)}
+                    </span>
+                  </div>
+                );
+              }
+              if (row.kind === "theme") {
+                return (
+                  // biome-ignore lint/a11y/useKeyWithClickEvents: the text field handles the keys
+                  <div
+                    key="theme"
+                    id={`palette-row-${index}`}
+                    role="option"
+                    aria-selected={index === active}
+                    tabIndex={-1}
+                    onPointerMove={() => setActive(index)}
+                    onClick={() => choose(row)}
+                    className={`mt-1 flex h-10 items-center gap-3 rounded-lg px-2.5 text-[13.5px] ${
+                      index === active ? "bg-hover text-ink" : "text-muted"
+                    }`}
+                  >
+                    <Tags
+                      size={15}
+                      strokeWidth={1.9}
+                      aria-hidden="true"
+                      className="-mx-[3px] flex-none text-faint"
+                    />
+                    <span className="truncate font-medium text-ink">{row.called}</span>
+                    <span className="ml-auto flex-none text-[12px] text-faint">
+                      Verses on this theme
                     </span>
                   </div>
                 );

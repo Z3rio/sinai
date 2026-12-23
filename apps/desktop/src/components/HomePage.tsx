@@ -7,7 +7,7 @@ import { useNotes } from "../notes";
 import { FIRST_STEPS, usePlans } from "../plans";
 import { type FavouritePassage, favouritePassages, localDate, progressOf } from "../progress";
 import { type Section, sectionOf } from "../sections";
-import { useReader } from "../store";
+import { START, useReader } from "../store";
 import { openNotes } from "../study";
 import type { Book, Location, ModuleInfo, Note, Place } from "../types";
 import { useIsLead, usePane, useView } from "../workspace/pane";
@@ -271,6 +271,15 @@ function ContinueCard({
   );
   const next = neighbours(books, stopped).next;
   const target: Location = done && next !== null ? next : stopped;
+  // Where the app opens the first time is no place to continue from.
+  const untouched =
+    read.length === 0 && stopped.book === START.book && stopped.chapter === START.chapter;
+  const [label, go] =
+    target !== stopped
+      ? ["Read on", "Read on"]
+      : untouched
+        ? ["Start reading", "Start reading"]
+        : ["Continue reading", "Continue"];
   const book = books.find((candidate) => candidate.code === target.book);
   const opening = useExcerpts(
     [{ book: target.book, chapter: target.chapter, from: 1, to: 1 }],
@@ -287,10 +296,10 @@ function ContinueCard({
       className="home-continue tint"
       style={sectionColour(section)}
       onClick={() => void goTo(target)}
-      aria-label={`${target === stopped ? "Continue reading" : "Read on"}: ${book.name} ${target.chapter}`}
+      aria-label={`${label}: ${book.name} ${target.chapter}`}
     >
       <span className="home-continue-label caps">
-        {target === stopped ? "Continue reading" : "Read on"} · {section.label}
+        {label} · {section.label}
       </span>
       <span className="home-continue-title">{book.name}</span>
       <span className="home-continue-numeral" aria-hidden="true">
@@ -309,7 +318,7 @@ function ContinueCard({
         </span>
       </span>
       <span className="home-continue-go">
-        {target === stopped ? "Continue" : "Read on"}
+        {go}
         <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
       </span>
     </button>

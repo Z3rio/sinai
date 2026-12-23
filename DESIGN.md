@@ -494,14 +494,18 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   scrim. Rows are 40px with the section dot, the place in ink and the section name (or why it is
   offered) on the right; the active row gets the soft accent. A footer lists the keys. Words with
   letters in them add a "Search for “…”" row after the places, with a text-search icon and the
-  number of verses it would find; when no place matches, it is the first row.
+  number of verses it would find; when no place matches, it is the first row. A chapter the book
+  does not have offers the nearest one, with why on the right ("There is no John 25"). Words no
+  verse has are followed by a search for what may have been meant ("Did you mean “love your
+  enemies”?") and by the theme they name, with the tag icon ("Verses on this theme").
 - **Search panel:** the sidebar widens from 264px to 328px and shows a count ("312 verses in 41
   books"), then the verses found grouped under each book's section-dot heading with its count.
   A result is the chapter and verse in the section's colour (11px semibold, right-aligned in a
   2.6rem column) beside the verse in Literata 13.5px, cut to three lines and started shortly
   before the first found word. A run of found words is one soft-accent highlight. The result
   that was opened keeps the soft accent fill. Before anything is typed, the panel lists what a
-  search can say.
+  search can say. When nothing is found and a word looks misspelt, the count's line goes on "Did
+  you mean love your enemies?", with those words in the accent, to search for them.
 - **A theme, quoted:** above the books, when a search asks about a theme ("about forgiveness"):
   a heading row like a book's, a tag icon in the accent and "Forgiveness: key verses"; then its
   five best passages, each the passage in
@@ -581,7 +585,8 @@ John" crumb). Home wears the colour of the place to go back to; a book page wear
   the page's edge (200px in a narrow pane); the opening verse in the serif italic at 18px (two
   lines); a foot with a meter and "4 of 50 chapters read"; and Continue, an ink button 48px tall
   with paper-coloured words and an arrow (full width in a narrow pane). A chapter already marked
-  read makes it "Read on" to the next. Below, two columns (one under 760px): **Your reading**
+  read makes it "Read on" to the next, and before anything has been read both say "Start
+  reading". Below, two columns (one under 760px): **Your reading**
   (three figures in the serif at 34px: chapters read of all, days in a row, days of reading; the
   **Bible strip**; one sentence for the last seven days) and a column of **Favourites** and
   **Recent notes**, five rows each. Rows are flat until hovered: the reference in ink 500, the
