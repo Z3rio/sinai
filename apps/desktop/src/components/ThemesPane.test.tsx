@@ -132,7 +132,7 @@ describe("ThemesPane", () => {
 
     await user.click(screen.getByRole("button", { name: "Greed" }));
     expect(await screen.findByRole("heading", { name: "Greed" })).toBeInTheDocument();
-    expect(invoke).toHaveBeenCalledWith("theme", { name: "Covetousness" });
+    expect(invoke).toHaveBeenCalledWith("theme", { name: "Covetousness", module: "" });
   });
 
   it("opens the verse being read with the themes that name it, the narrowest first", async () => {

@@ -4,6 +4,7 @@ import { chapterThemes, errorMessage, theme as loadTheme, themeNames } from "../
 import { scrollBehaviour } from "../motion";
 import { bookName, chapterBook } from "../navigation";
 import { formatNumber } from "../numbers";
+import { translationId, useReader } from "../store";
 import { useStudy } from "../study";
 import type {
   Book,
@@ -312,7 +313,8 @@ function ChapterThemes({
   onShow: (topic: string) => void;
 }) {
   const { book, chapter, verse } = place;
-  const key = `${book} ${chapter}`;
+  const translation = useReader(translationId);
+  const key = `${translation} ${book} ${chapter}`;
   const [loaded, setLoaded] = useState<Loaded<ThemeMention[]> | null>(null);
   const here = `${key}:${verse ?? ""}`;
   const [chosen, setChosen] = useState<{ here: string; verse: number | undefined } | null>(null);
@@ -321,7 +323,7 @@ function ChapterThemes({
 
   useEffect(() => {
     let current = true;
-    chapterThemes(book, chapter).then(
+    chapterThemes(book, chapter, translation).then(
       (found) => current && setLoaded({ key, status: "ready", found }),
       (error: unknown) =>
         current && setLoaded({ key, status: "failed", problem: errorMessage(error) }),
@@ -329,7 +331,7 @@ function ChapterThemes({
     return () => {
       current = false;
     };
-  }, [key, book, chapter]);
+  }, [key, book, chapter, translation]);
 
   // What was read last stays in view until the next chapter's themes are in.
   const fresh = loaded?.key === key;
@@ -632,12 +634,13 @@ function ThemeView({
   here,
   books,
 }: ThemeViewProps) {
+  const translation = useReader(translationId);
   const [found, setFound] = useState<Loaded<Theme | null> | null>(null);
   const [by, setBy] = useState<"verses" | "subject">("verses");
   const [lines, setLines] = useState(LINES);
   useEffect(() => {
     let current = true;
-    loadTheme(topic).then(
+    loadTheme(topic, translation).then(
       (theme) => current && setFound({ key: topic, status: "ready", found: theme }),
       (error: unknown) =>
         current && setFound({ key: topic, status: "failed", problem: errorMessage(error) }),
@@ -645,7 +648,7 @@ function ThemeView({
     return () => {
       current = false;
     };
-  }, [topic]);
+  }, [topic, translation]);
 
   const theme = found?.status === "ready" ? found.found : null;
   const others = useMemo(() => (theme === null ? [] : seeAlso(theme)), [theme]);

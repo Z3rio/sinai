@@ -1,10 +1,16 @@
 //! The answers to the interface's commands, one function each, over the holders the shell
 //! keeps. A function that writes takes the time from the caller, as the core does.
+//!
+//! The study modules are kept in the King James Version's numbers. What they say is handed over in
+//! those of the translation being read (or of `module`), which may count its verses otherwise.
+
+use std::cmp::Reverse;
+use std::collections::HashSet;
 
 use bible_core::content::{Node, plain_text};
 use bible_core::module::{
     Book, Chapter, CrossReference, Entry, LexiconEntry, ModuleInfo, OutlinePart, Topic, TopicGroup,
-    TopicMention, WordUse,
+    TopicMention, Verse, WordUse,
 };
 use bible_core::notes::{
     ChapterMarks, Colour, Favourite, FollowedPlan, Highlight, Note, NoteDraft, ReadChapter,
@@ -285,13 +291,40 @@ pub fn list_books(library: &Library, module: Option<&str>) -> Result<Vec<Book>, 
 
 /// A chapter of a translation: `module`, or the one being read, with headings borrowed
 /// where it has none ([`Library::chapter`]).
+///
+/// With `counted_as`, another translation's id, it is that one's chapter, verse for verse under
+/// its numbers, in the words of `module`, which must count as the King James Version does.
 pub fn get_chapter(
     library: &Library,
     book: &str,
     chapter: u16,
     module: Option<&str>,
+    counted_as: Option<&str>,
 ) -> Result<Chapter, String> {
-    library.chapter(book, chapter, module)
+    let Some(read) = counted_as else {
+        return library.chapter(book, chapter, module);
+    };
+    let read = library.open_or_active(Some(read))?;
+    let counting = library.counting(&read);
+    let mut verses: Vec<Verse> = Vec::new();
+    for kjv in counting.kjv_chapters(book, chapter) {
+        for mut verse in library.chapter(book, kjv, module)?.verses {
+            match counting.own(book, (kjv, verse.number)) {
+                Some((own, number)) if own == chapter => verse.number = number,
+                _ => continue,
+            }
+            // Two of the King James Version's verses may be one there.
+            match verses.iter_mut().find(|one| one.number == verse.number) {
+                Some(one) => one.nodes.append(&mut verse.nodes),
+                None => verses.push(verse),
+            }
+        }
+    }
+    Ok(Chapter {
+        book: book.to_string(),
+        chapter,
+        verses,
+    })
 }
 
 /// A verse as one translation has it.
@@ -380,17 +413,54 @@ pub fn list_commentaries(commentaries: &Commentaries) -> Vec<ModuleInfo> {
 }
 
 /// A commentary's entries on a chapter: the introductions, then every entry that reaches
-/// into it. Numbered as the KJV numbers its verses.
+/// into it.
 pub fn commentary_chapter(
+    library: &Library,
     commentaries: &Commentaries,
     id: &str,
     book: &str,
     chapter: u16,
+    module: Option<&str>,
 ) -> Result<Vec<Entry>, String> {
-    commentaries
-        .get(id)?
-        .chapter(book, chapter)
-        .map_err(|error| error.to_string())
+    let read = library.open_or_active(module)?;
+    let counting = library.counting(&read);
+    let commentary = commentaries.get(id)?;
+    let mut seen = HashSet::new();
+    let mut found = Vec::new();
+    for kjv in counting.kjv_chapters(book, chapter) {
+        let entries = commentary
+            .chapter(book, kjv)
+            .map_err(|error| error.to_string())?;
+        for mut entry in entries {
+            if !seen.insert((entry.chapter, entry.verse)) {
+                continue;
+            }
+            if entry.verse == 0 {
+                if kjv != chapter {
+                    continue;
+                }
+            } else {
+                let own = |at| counting.own(book, at).unwrap_or(at);
+                // An entry on a psalm's first verse is on its title too, if that is counted.
+                if book != "PSA" || entry.verse != 1 {
+                    (entry.chapter, entry.verse) = own((entry.chapter, entry.verse));
+                }
+                (entry.end_chapter, entry.end_verse) = own((entry.end_chapter, entry.end_verse));
+                if entry.chapter > chapter || entry.end_chapter < chapter {
+                    continue;
+                }
+            }
+            for node in &mut entry.nodes {
+                if let Node::Text(text) = node
+                    && let Some(passage) = &mut text.reference
+                {
+                    counting.renumber_passage(passage);
+                }
+            }
+            found.push(entry);
+        }
+    }
+    Ok(found)
 }
 
 /// A commentary's short outline of a chapter, from its introduction to the chapter, with the
@@ -412,20 +482,41 @@ pub fn commentary_outline(
 }
 
 /// The cross-references from the verses of a chapter, verse by verse, the most useful first;
-/// none when the app has no cross-references. Verses are numbered as the KJV numbers them.
+/// none when the app has no cross-references.
 pub fn cross_references(
+    library: &Library,
     links: &Links,
     book: &str,
     chapter: u16,
+    module: Option<&str>,
 ) -> Result<Option<ChapterLinks>, String> {
-    let Some((info, module)) = &links.0 else {
+    let Some((info, references)) = &links.0 else {
         return Ok(None);
     };
-    let links = module
+    let read = library.open_or_active(module)?;
+    let counting = library.counting(&read);
+    let references = references
         .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
-        .chapter(book, chapter)
-        .map_err(|error| error.to_string())?;
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let mut links = Vec::new();
+    for kjv in counting.kjv_chapters(book, chapter) {
+        let from = references
+            .chapter(book, kjv)
+            .map_err(|error| error.to_string())?;
+        for mut link in from {
+            if let Some((own, verse)) = counting.own(book, (kjv, link.verse))
+                && own == chapter
+            {
+                link.verse = verse;
+                counting.renumber_passage(&mut link.to);
+                links.push(link);
+            }
+        }
+    }
+    links.sort_by_key(|link| (link.verse, Reverse(link.votes)));
+    // Two of the KJV's verses may be one here, and lead to the same place.
+    let mut seen = HashSet::new();
+    links.retain(|link| seen.insert((link.verse, link.to.clone())));
     Ok(Some(ChapterLinks {
         info: info.clone(),
         links,
@@ -457,26 +548,63 @@ pub fn theme_names(themes: &Themes) -> Result<Option<ThemeNames>, String> {
 
 /// A theme of the topical index, with its lines and passages; none when there is no such
 /// theme, or no index.
-pub fn theme(themes: &Themes, name: &str) -> Result<Option<Topic>, String> {
+pub fn theme(
+    library: &Library,
+    themes: &Themes,
+    name: &str,
+    module: Option<&str>,
+) -> Result<Option<Topic>, String> {
     let Some((_, topics)) = themes.index() else {
         return Ok(None);
     };
-    topics.topic(name).map_err(|error| error.to_string())
+    let read = library.open_or_active(module)?;
+    let counting = library.counting(&read);
+    let mut topic = topics.topic(name).map_err(|error| error.to_string())?;
+    if let Some(topic) = &mut topic {
+        let lines = topic.lines.iter_mut().flat_map(|line| &mut line.passages);
+        for passage in lines.chain(&mut topic.best) {
+            counting.renumber_passage(passage);
+        }
+    }
+    Ok(topic)
 }
 
-/// The themes that name verses of a chapter, as the KJV numbers them: verse by verse, those
-/// that name a verse most narrowly first. None without an index.
+/// The themes that name verses of a chapter: verse by verse, those that name a verse most
+/// narrowly first. None without an index.
 pub fn chapter_themes(
+    library: &Library,
     themes: &Themes,
     book: &str,
     chapter: u16,
+    module: Option<&str>,
 ) -> Result<Vec<TopicMention>, String> {
     let Some((_, topics)) = themes.index() else {
         return Ok(Vec::new());
     };
-    topics
-        .chapter(book, chapter)
-        .map_err(|error| error.to_string())
+    let read = library.open_or_active(module)?;
+    let counting = library.counting(&read);
+    let mut found = Vec::new();
+    for kjv in counting.kjv_chapters(book, chapter) {
+        let mentions = topics
+            .chapter(book, kjv)
+            .map_err(|error| error.to_string())?;
+        for mut mention in mentions {
+            let own = |at| counting.own(book, at).unwrap_or(at);
+            let from = own((kjv, mention.verse));
+            let to = match mention.end_verse {
+                // On into the next chapter.
+                u16::MAX => (from.0.max(chapter), u16::MAX),
+                last => own((kjv, last)),
+            };
+            if from.0 <= chapter && to.0 >= chapter {
+                mention.verse = if from.0 == chapter { from.1 } else { 1 };
+                mention.end_verse = if to.0 == chapter { to.1 } else { u16::MAX };
+                found.push(mention);
+            }
+        }
+    }
+    found.sort_by_key(|mention| mention.verse);
+    Ok(found)
 }
 
 /// The lexicon's entries for Strong's numbers, in the order asked and each once, leaving out
@@ -500,13 +628,15 @@ pub fn lexicon_entries(
 }
 
 /// A word of the original to study: its entry, the words akin to it, and every use of it in a
-/// Bible (the one being read, unless another is named) with what it is called there. None when
+/// Bible (the one being read, unless another is named) with what it is called there, under the
+/// numbers of `counted_as` as in [`get_chapter`]. None when
 /// the app has no lexicon, or the lexicon no such word.
 pub fn word_study(
     library: &Library,
     words: &Words,
     number: &str,
     module: Option<&str>,
+    counted_as: Option<&str>,
 ) -> Result<Option<WordStudy>, String> {
     let Some((info, lexicon)) = &words.0 else {
         return Ok(None);
@@ -521,11 +651,20 @@ pub fn word_study(
         let related = lexicon.related(&entry).map_err(|error| error.to_string())?;
         (entry, related)
     };
-    let uses = library
+    let mut uses = library
         .open_or_active(module)?
         .module()
         .uses_of(number)
         .map_err(|error| error.to_string())?;
+    if let Some(read) = counted_as {
+        let read = library.open_or_active(Some(read))?;
+        let counting = library.counting(&read);
+        for one in &mut uses {
+            if let Some(own) = counting.own(&one.book, (one.chapter, one.verse)) {
+                (one.chapter, one.verse) = own;
+            }
+        }
+    }
     Ok(Some(WordStudy {
         info: info.clone(),
         entry,
@@ -552,17 +691,32 @@ pub fn chapter_guide(
         }))
 }
 
-/// The people and places a chapter names, verse by verse, in the King James Version's
-/// numbering.
+/// The people and places a chapter names, verse by verse.
 pub fn chapter_names(
+    library: &Library,
     people: &PeoplePlaces,
     book: &str,
     chapter: u16,
+    module: Option<&str>,
 ) -> Result<Vec<Mention>, String> {
-    people
-        .study()?
-        .chapter(book, chapter)
-        .map_err(|error| error.to_string())
+    let read = library.open_or_active(module)?;
+    let counting = library.counting(&read);
+    let study = people.study()?;
+    let mut found = Vec::new();
+    for kjv in counting.kjv_chapters(book, chapter) {
+        let mentions = study
+            .chapter(book, kjv)
+            .map_err(|error| error.to_string())?;
+        for mut mention in mentions {
+            if let Some((own, verse)) = counting.own(book, (kjv, mention.verse))
+                && own == chapter
+            {
+                mention.verse = verse;
+                found.push(mention);
+            }
+        }
+    }
+    Ok(found)
 }
 
 /// The words of a chapter that name people and places, in a translation without Strong's
@@ -575,14 +729,14 @@ pub fn names_in_text(
     chapter: u16,
     module: Option<&str>,
 ) -> Result<Vec<NamedWord>, String> {
-    Ok(library
-        .open_or_active(module)?
-        .names(people)?
+    let read = library.open_or_active(module)?;
+    Ok(read
+        .names(people, library.counting(&read))?
         .chapter(book, chapter)
         .to_vec())
 }
 
-/// A commentary's entries that cover one verse.
+/// A commentary's entries that cover one verse, both numbered as the KJV numbers them.
 pub fn commentary_verse(
     commentaries: &Commentaries,
     id: &str,
@@ -597,8 +751,24 @@ pub fn commentary_verse(
 }
 
 /// Everything a card shows about one person or place.
-pub fn person_or_place(people: &PeoplePlaces, id: &str) -> Result<Card, String> {
-    people.study()?.card(id).map_err(|error| error.to_string())
+pub fn person_or_place(
+    library: &Library,
+    people: &PeoplePlaces,
+    id: &str,
+    module: Option<&str>,
+) -> Result<Card, String> {
+    let read = library.open_or_active(module)?;
+    let counting = library.counting(&read);
+    let mut card = people
+        .study()?
+        .card(id)
+        .map_err(|error| error.to_string())?;
+    for sample in &mut card.samples {
+        if let Some(own) = counting.own(&sample.book, (sample.chapter, sample.verse)) {
+            (sample.chapter, sample.verse) = own;
+        }
+    }
+    Ok(card)
 }
 
 /// Every place with a point, for the map of the Bible lands: the most often named first.

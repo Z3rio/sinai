@@ -3,9 +3,9 @@ import { chapterNames, namesInText } from "./api";
 import type { Location, Mention, NamedWord, Relation } from "./types";
 
 /** The people and places a chapter names, or none when they cannot be had. */
-export async function loadChapterNames(place: Location): Promise<Mention[]> {
+export async function loadChapterNames(place: Location, module?: string): Promise<Mention[]> {
   try {
-    const found = await chapterNames(place.book, place.chapter);
+    const found = await chapterNames(place.book, place.chapter, module);
     return Array.isArray(found) ? found : [];
   } catch {
     // Reading goes on without them: the module may be missing, or the chapter not in it.
@@ -52,11 +52,14 @@ function useForChapter<T>(
 }
 
 /**
- * The people and places a chapter names, fetched when the chapter changes: null until they are
- * there, and with no place given.
+ * The people and places a chapter of `module` names, fetched when either changes: null until they
+ * are there, and with no place given.
  */
-export function useChapterNames(place: Location | null): readonly Mention[] | null {
-  return useForChapter(place, "", loadChapterNames);
+export function useChapterNames(
+  place: Location | null,
+  module: string | undefined,
+): readonly Mention[] | null {
+  return useForChapter(place, module ?? "", (at) => loadChapterNames(at, module));
 }
 
 /**

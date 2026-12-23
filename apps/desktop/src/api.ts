@@ -178,13 +178,21 @@ export function listBooks(module?: string): Promise<Book[]> {
 
 /**
  * A chapter of a translation: `module`, or the one being read. Each pane of the workspace names
- * its own, so a second translation can sit beside the first.
+ * its own, so a second translation can sit beside the first. With `counted_as`, another
+ * translation's id, it is that one's chapter by its own verse numbers, in the KJV's words.
  */
-export function getChapter(book: string, chapter: number, module?: string): Promise<Chapter> {
-  return invoke<Chapter>(
-    "get_chapter",
-    module === undefined ? { book, chapter } : { book, chapter, module },
-  );
+export function getChapter(
+  book: string,
+  chapter: number,
+  module?: string,
+  counted_as?: string,
+): Promise<Chapter> {
+  return invoke<Chapter>("get_chapter", {
+    book,
+    chapter,
+    ...(module === undefined ? {} : { module }),
+    ...(counted_as === undefined ? {} : { counted_as }),
+  });
 }
 
 /** A verse of `module` in every translation that has its chapter, by each one's own number. */
@@ -212,17 +220,19 @@ export function listCommentaries(): Promise<ModuleInfo[]> {
 
 /**
  * A commentary's entries on a chapter, in order: the introductions, then every entry that
- * reaches into it. Verses are numbered as in the KJV.
+ * reaches into it. Its verses, as those of all the study material, are numbered as `module`,
+ * the translation being read, numbers them.
  */
 export function commentaryChapter(
   id: string,
   book: string,
   chapter: number,
+  module: string,
 ): Promise<CommentaryEntry[]> {
-  return invoke<CommentaryEntry[]>("commentary_chapter", { id, book, chapter });
+  return invoke<CommentaryEntry[]>("commentary_chapter", { id, book, chapter, module });
 }
 
-/** A commentary's entries that cover one verse. */
+/** A commentary's entries that cover one verse, both numbered as in the KJV. */
 export function commentaryVerse(
   id: string,
   book: string,
@@ -254,11 +264,15 @@ export function commentaryOutline(
 }
 
 /**
- * The cross-references from the verses of a chapter, verse by verse, the most useful first, in
- * the KJV's numbering; none when the app has no cross-references.
+ * The cross-references from the verses of a chapter, verse by verse, the most useful first;
+ * none when the app has no cross-references.
  */
-export function crossReferences(book: string, chapter: number): Promise<ChapterLinks | null> {
-  return invoke<ChapterLinks | null>("cross_references", { book, chapter });
+export function crossReferences(
+  book: string,
+  chapter: number,
+  module: string,
+): Promise<ChapterLinks | null> {
+  return invoke<ChapterLinks | null>("cross_references", { book, chapter, module });
 }
 
 /** Every theme of the topical index by name; null when the app has no index. */
@@ -267,13 +281,17 @@ export function themeNames(): Promise<ThemeNames | null> {
 }
 
 /** A theme with its lines and passages; null when there is no such theme. */
-export function theme(name: string): Promise<Theme | null> {
-  return invoke<Theme | null>("theme", { name });
+export function theme(name: string, module: string): Promise<Theme | null> {
+  return invoke<Theme | null>("theme", { name, module });
 }
 
 /** The themes that name verses of a chapter, verse by verse, the narrowest first. */
-export function chapterThemes(book: string, chapter: number): Promise<ThemeMention[]> {
-  return invoke<ThemeMention[]>("chapter_themes", { book, chapter });
+export function chapterThemes(
+  book: string,
+  chapter: number,
+  module: string,
+): Promise<ThemeMention[]> {
+  return invoke<ThemeMention[]>("chapter_themes", { book, chapter, module });
 }
 
 /** The lexicon's entries for Strong's numbers, in the order asked; null when the app has none. */
@@ -281,14 +299,21 @@ export function lexiconEntries(numbers: readonly string[]): Promise<LexiconEntri
   return invoke<LexiconEntries | null>("lexicon_entries", { numbers });
 }
 
-/** A word of the original, the words akin to it and its uses in a Bible; null when there is none. */
-export function wordStudy(number: string, module: string): Promise<WordStudy | null> {
-  return invoke<WordStudy | null>("word_study", { number, module });
+/**
+ * A word of the original, the words akin to it and its uses in a Bible, by the verse numbers of
+ * `counted_as`; null when there is none.
+ */
+export function wordStudy(
+  number: string,
+  module: string,
+  counted_as: string,
+): Promise<WordStudy | null> {
+  return invoke<WordStudy | null>("word_study", { number, module, counted_as });
 }
 
-/** The people and places a chapter names, verse by verse, in the King James Version's numbering. */
-export function chapterNames(book: string, chapter: number): Promise<Mention[]> {
-  return invoke<Mention[]>("chapter_names", { book, chapter });
+/** The people and places a chapter of `module`, or of the translation being read, names. */
+export function chapterNames(book: string, chapter: number, module?: string): Promise<Mention[]> {
+  return invoke<Mention[]>("chapter_names", { book, chapter, module });
 }
 
 /**
@@ -303,8 +328,8 @@ export function namesInText(book: string, chapter: number, module?: string): Pro
 }
 
 /** Everything a card shows about one person or place. */
-export function personOrPlace(id: string): Promise<PersonOrPlace> {
-  return invoke<PersonOrPlace>("person_or_place", { id });
+export function personOrPlace(id: string, module: string): Promise<PersonOrPlace> {
+  return invoke<PersonOrPlace>("person_or_place", { id, module });
 }
 
 /** Every place with a point on the map, the most often named first. */

@@ -11,6 +11,7 @@ use bible_core::content::{Node, plain_text};
 use bible_core::module::{
     Commentary, CrossReferences, Guides, Kind, Module, ModuleInfo, ModuleWriter, kind_of,
 };
+use bible_core::numbering::Counting;
 use bible_core::search::SearchIndex;
 use bible_core::study::names::TextNames;
 use bible_core::study::{Reference, Study, StudyInfo};
@@ -795,10 +796,10 @@ fn build_map(natural_earth: &std::path::Path, out: &std::path::Path) -> Result<(
 /// Counts how the names in a Bible's text and the study module's verses meet: how many words
 /// whose Strong's number names someone somewhere can be tapped where they stand, and how many of
 /// the study module's verses find their word in the text.
-fn check_study(bible: &std::path::Path, study: &std::path::Path, sample: usize) -> Result<()> {
+fn check_study(bible: &std::path::Path, study_file: &std::path::Path, sample: usize) -> Result<()> {
     let text = open(bible)?;
-    let study =
-        Study::open(study).with_context(|| format!("could not open {}", study.display()))?;
+    let study = Study::open(study_file)
+        .with_context(|| format!("could not open {}", study_file.display()))?;
     let mut numbered = false;
     text.each_verse(|_, _, _, nodes| {
         numbered = numbered
@@ -807,7 +808,10 @@ fn check_study(bible: &std::path::Path, study: &std::path::Path, sample: usize) 
                 .any(|node| matches!(node, Node::Text(run) if !run.strong.is_empty()));
     })?;
     if !numbered {
-        return check_names(&text, &study, sample);
+        // The King James Version beside the study module says how the two count their verses.
+        let counting = open(&study_file.with_file_name("kjv.sqlite"))
+            .and_then(|kjv| Ok(Counting::of(&text, &kjv)?))?;
+        return check_names(&text, &study, &counting, sample);
     }
     let mut numbers = HashSet::new();
     let mut named = HashSet::new();
@@ -893,9 +897,9 @@ fn check_study(bible: &std::path::Path, study: &std::path::Path, sample: usize) 
 
 /// Finds the names in a Bible without Strong's numbers, as the app does, and says how many of
 /// the King James Version's were found, which were missed most and how long it took.
-fn check_names(text: &Module, study: &Study, sample: usize) -> Result<()> {
+fn check_names(text: &Module, study: &Study, counting: &Counting, sample: usize) -> Result<()> {
     let started = Instant::now();
-    let names = TextNames::find(study, text)?;
+    let names = TextNames::find(study, text, counting)?;
     let took = started.elapsed();
     let (tapped, found) = names.found();
     #[allow(clippy::cast_precision_loss, reason = "counts of names")]

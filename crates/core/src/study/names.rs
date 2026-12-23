@@ -24,9 +24,10 @@
 //!    word that one name is spelled like is not given to another that merely stands beside it
 //!    (`Nebats` is Nebat's, not Jeroboam's).
 //! 3. **Each verse.** A word of a verse names whom the KJV word it is a form of names in the
-//!    same verse, exactly as tapping that word in the KJV would. Where the verse has none, the
-//!    neighbouring verses are tried, one and two either side, since translations count some
-//!    verses differently (a psalm's title as its first verse).
+//!    same verse, exactly as tapping that word in the KJV would. The same verse may have another
+//!    number there ([`Counting`]). Where the verse has none, the neighbouring verses are tried,
+//!    one and two either side, since a translation may move a name or count in a way Sinai does
+//!    not know.
 //!
 //! It favours finding too few over finding wrongly: a word is only ever linked to someone the
 //! KJV names in that verse or the next two. On Svenska 1917 it finds about 97 % of the names
@@ -40,6 +41,7 @@ use serde::{Deserialize, Serialize};
 
 use super::{Kind, Reference, Study, capitalised};
 use crate::module::Module;
+use crate::numbering::Counting;
 use crate::search::{searchable, words};
 use crate::{Error, Result};
 
@@ -88,10 +90,10 @@ pub struct TextNames {
 }
 
 impl TextNames {
-    /// Finds the people and places the KJV names in `bible`, a translation numbered as the KJV
-    /// is (as every imported Bible is), with or without some verses counted differently.
-    pub fn find(study: &Study, bible: &Module) -> Result<Self> {
-        let mut spelled = Spelled::read(study)?;
+    /// Finds the people and places the KJV names in `bible`, a translation that counts its verses
+    /// as `counting` says, with or without some more counted differently.
+    pub fn find(study: &Study, bible: &Module, counting: &Counting) -> Result<Self> {
+        let mut spelled = Spelled::read(study, counting)?;
         let text = Text::read(bible, &mut spelled.books)?;
         Ok(link(&spelled, &text))
     }
@@ -167,7 +169,8 @@ struct Head {
     mentions: u32,
 }
 
-/// What the study module says the KJV names, by which word, verse by verse.
+/// What the study module says the KJV names, by which word, verse by verse as the translation
+/// counts them.
 struct Spelled {
     /// The books, numbered in the order first seen; the translation's are numbered alike.
     books: Interner,
@@ -190,7 +193,7 @@ struct Named {
 }
 
 impl Spelled {
-    fn read(study: &Study) -> Result<Self> {
+    fn read(study: &Study, counting: &Counting) -> Result<Self> {
         let mut heads = Vec::new();
         let mut rows: HashMap<i64, u32> = HashMap::new();
         let mut statement = study.conn.prepare(
@@ -222,10 +225,12 @@ impl Spelled {
         let mut found = statement.query(params![])?;
         while let Some(row) = found.next()? {
             let book: String = row.get(0)?;
+            let at = (row.get(1)?, row.get(2)?);
+            let (chapter, verse) = counting.own(&book, at).unwrap_or(at);
             let key = (
                 u16::try_from(books.id(&book)).unwrap_or(u16::MAX),
-                row.get(1)?,
-                row.get(2)?,
+                chapter,
+                verse,
             );
             let word: String = row.get(3)?;
             let name = words.id(&word);
@@ -417,7 +422,7 @@ type Place = (u16, usize);
 
 /// Whom the words name: by the verse (as the translation numbers it) and the word, the people.
 type Links = HashMap<(Key, u32), Vec<u32>>;
-/// The KJV's names found: the verse (as the KJV numbers it) and the person.
+/// The KJV's names found: the verse (as the translation numbers it) and the person.
 type Found = HashSet<(Key, u32)>;
 
 fn link(spelled: &Spelled, text: &Text) -> TextNames {
@@ -1189,7 +1194,7 @@ mod tests {
         let kjv = bible(dir, "kjv.sqlite", &KJV);
         let study = study(dir, &PEOPLE, &kjv);
         let swedish = bible(dir, "swe.sqlite", &SWEDISH);
-        TextNames::find(&study, &swedish).unwrap()
+        TextNames::find(&study, &swedish, &Counting::default()).unwrap()
     }
 
     #[test]
@@ -1280,7 +1285,7 @@ mod tests {
                 ("PRO", 16, 33, "The lot is cast into the lap"),
             ],
         );
-        let names = TextNames::find(&study, &bsb).unwrap();
+        let names = TextNames::find(&study, &bsb, &Counting::default()).unwrap();
         assert_eq!(
             found(&names, "GEN", 13),
             [
@@ -1306,7 +1311,12 @@ mod tests {
         swedish.push(("GEN", 46, 2, "Och Gud sade till Israel i en syn om natten."));
         let kjv = bible(&dir, "kjv.sqlite", &kjv);
         let study = study(&dir, &PEOPLE, &kjv);
-        let names = TextNames::find(&study, &bible(&dir, "swe.sqlite", &swedish)).unwrap();
+        let names = TextNames::find(
+            &study,
+            &bible(&dir, "swe.sqlite", &swedish),
+            &Counting::default(),
+        )
+        .unwrap();
         assert_eq!(
             found(&names, "GEN", 46),
             [row(2, "Israel", "Israel@Gen.25.26-Rev")]
@@ -1362,7 +1372,7 @@ mod tests {
                 ("ROM", 16, 1, "Jag anbefaller åt eder Febe vår syster"),
             ],
         );
-        let names = TextNames::find(&study, &swedish).unwrap();
+        let names = TextNames::find(&study, &swedish, &Counting::default()).unwrap();
         assert_eq!(
             found(&names, "DEU", 2),
             [row(9, "moabiterna", "Moab@Gen.19.37b-Zep")]
@@ -1399,7 +1409,7 @@ mod tests {
                 "If it goes up to Beth-shemesh then it is the LORD",
             )],
         );
-        let names = TextNames::find(&study, &bsb).unwrap();
+        let names = TextNames::find(&study, &bsb, &Counting::default()).unwrap();
         assert_eq!(
             found(&names, "1SA", 6),
             [row(9, "Beth-shemesh", "Beth-shemesh@Jos.15.10-2Ch")]

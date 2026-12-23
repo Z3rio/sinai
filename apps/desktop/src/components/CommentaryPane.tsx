@@ -4,6 +4,7 @@ import { MARK_CLASS } from "../marks";
 import { scrollBehaviour } from "../motion";
 import { bookName, chapterBook } from "../navigation";
 import { recall, remember } from "../remember";
+import { translationId, useReader } from "../store";
 import type {
   Book,
   CommentaryEntry,
@@ -19,9 +20,7 @@ const FIRST_CHOICE = "mhcc";
 
 export interface CommentaryPaneProps {
   /**
-   * The place to follow: the chapter being read, and the verse being read in it, if any. The
-   * commentaries number verses as the KJV does; a translation numbered otherwise (Swedish 1917
-   * in a few places) is followed by the same numbers.
+   * The place to follow: the chapter being read, and the verse being read in it, if any.
    */
   place: Place;
   /** Goes to a passage: called when a reference in an entry is pressed. */
@@ -74,12 +73,13 @@ export function CommentaryPane({
     available?.find((info) => info.id === FIRST_CHOICE) ??
     available?.[0];
   const { book, chapter, verse } = place;
-  const key = shown === undefined ? null : `${shown.id} ${book} ${chapter}`;
+  const translation = useReader(translationId);
+  const key = shown === undefined ? null : `${shown.id} ${translation} ${book} ${chapter}`;
 
   useEffect(() => {
     if (shown === undefined || key === null) return;
     let current = true;
-    commentaryChapter(shown.id, book, chapter).then(
+    commentaryChapter(shown.id, book, chapter, translation).then(
       (entries) => current && setLoaded({ key, status: "ready", entries }),
       (error: unknown) =>
         current && setLoaded({ key, status: "failed", problem: errorMessage(error) }),
@@ -87,7 +87,7 @@ export function CommentaryPane({
     return () => {
       current = false;
     };
-  }, [shown, key, book, chapter]);
+  }, [shown, key, book, chapter, translation]);
 
   // What was read last stays in view until the next chapter's entries are in, so nothing
   // flashes empty between chapters.

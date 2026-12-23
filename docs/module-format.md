@@ -385,4 +385,6 @@ names can only be found by their numbers.
 Full-text search index, a versification mapping between translations (and
 a `versification` setting to go with it), and lexicons. Until a module can say how it numbers its
 verses, the core knows it for Svenska 1917 and works out psalms whose title is counted
-([`numbering.rs`](../crates/core/src/numbering.rs)).
+([`numbering.rs`](../crates/core/src/numbering.rs)). The study modules are in the King James
+Version's numbers, and the service hands what they say to the app in those of the translation
+being read (`Counting`).

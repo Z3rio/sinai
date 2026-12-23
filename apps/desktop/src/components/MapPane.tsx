@@ -33,6 +33,7 @@ import { reducedMotion } from "../motion";
 import { chapterBook } from "../navigation";
 import { useChapterNames } from "../people";
 import { recall, remember } from "../remember";
+import { translationId, useReader } from "../store";
 import type { Book, Location, MapPlace, VerseRef } from "../types";
 import { type Lands, loadLands } from "./BibleMap";
 import { PeoplePlacesCard } from "./PeoplePlacesCard";
@@ -139,7 +140,7 @@ export function MapPane({
     [lands, places],
   );
 
-  const mentions = useChapterNames(place);
+  const mentions = useChapterNames(place, useReader(translationId));
   // The chapter's places on the map, each once, in the order the chapter names them.
   const chapterSpots = useMemo(() => {
     if (mentions === null || spots === null) return null;

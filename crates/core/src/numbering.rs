@@ -2,6 +2,12 @@
 //! numbered as the King James Version numbers them, and some translations count otherwise: a
 //! psalm's title as its first verse, or a chapter that starts a few verses sooner or later.
 
+use std::collections::HashMap;
+
+use crate::Result;
+use crate::content::Reference;
+use crate::module::Module;
+
 /// Where Svenska 1917 differs, apart from the psalms' titles.
 const SWE1917: &str = include_str!("../data/swe1917-verses.tsv");
 
@@ -54,6 +60,74 @@ pub fn renumber(id: &str, book: &str, at: At, way: Way, kjv_last: u16, own_last:
     Numbered {
         at: Some(at),
         sure: known || kjv_last == own_last,
+    }
+}
+
+/// How a translation counts its verses beside the King James Version, by whose numbers the
+/// commentaries, the names, the cross-references and the themes are kept. The default is one
+/// that counts alike.
+#[derive(Debug, Default)]
+pub struct Counting {
+    id: String,
+    /// The last verse in the King James Version and in the translation, for each psalm where
+    /// they differ.
+    psalms: HashMap<u16, (u16, u16)>,
+}
+
+impl Counting {
+    /// How `own` counts its verses.
+    pub fn of(own: &Module, kjv: &Module) -> Result<Self> {
+        let theirs: HashMap<u16, u16> = kjv.last_verses("PSA")?.into_iter().collect();
+        let psalms = own
+            .last_verses("PSA")?
+            .into_iter()
+            .filter_map(|(psalm, last)| Some((psalm, (*theirs.get(&psalm)?, last))))
+            .filter(|(_, (kjv, own))| kjv != own)
+            .collect();
+        Ok(Self {
+            id: own.info().id.clone(),
+            psalms,
+        })
+    }
+
+    fn renumber(&self, book: &str, at: At, way: Way) -> Option<At> {
+        // Verse 0 is a commentary's introduction to the chapter.
+        if at.1 == 0 {
+            return Some(at);
+        }
+        let (kjv, own) = self.psalms.get(&at.0).copied().unwrap_or_default();
+        renumber(&self.id, book, at, way, kjv, own).at
+    }
+
+    /// Where the translation has a verse of the King James Version; none where it lacks it.
+    pub fn own(&self, book: &str, at: At) -> Option<At> {
+        self.renumber(book, at, Way::FromKjv)
+    }
+
+    /// The verse of the King James Version that a verse of the translation is.
+    pub fn kjv(&self, book: &str, at: At) -> Option<At> {
+        self.renumber(book, at, Way::ToKjv)
+    }
+
+    /// The chapters of the King James Version that a chapter of the translation has verses of.
+    pub fn kjv_chapters(&self, book: &str, chapter: u16) -> Vec<u16> {
+        let mut found: Vec<u16> = runs(&self.id, book)
+            .filter(|run| run.own.is_some_and(|own| own.0 == chapter))
+            .map(|run| run.kjv.0)
+            .chain([chapter])
+            .collect();
+        found.sort_unstable();
+        found.dedup();
+        found
+    }
+
+    /// Turns a passage of the King James Version into the translation's numbers.
+    pub fn renumber_passage(&self, passage: &mut Reference) {
+        let own = |at| self.own(&passage.book, at).unwrap_or(at);
+        let from = own((passage.chapter, passage.verse));
+        let to = own((passage.end_chapter, passage.end_verse));
+        (passage.chapter, passage.verse) = from;
+        (passage.end_chapter, passage.end_verse) = to;
     }
 }
 
@@ -122,6 +196,34 @@ mod tests {
         // Psalm 13 counts its title and then two verses as one, so its length gives nothing away.
         assert_eq!(swedish("PSA", (13, 1), (6, 6)), Some((13, 2)));
         assert_eq!(swedish("PSA", (13, 6), (6, 6)), Some((13, 6)));
+    }
+
+    #[test]
+    fn a_translations_counting_goes_both_ways() {
+        let swedish = Counting {
+            id: "swe1917".into(),
+            psalms: HashMap::from([(51, (19, 21))]),
+        };
+        assert_eq!(swedish.own("PSA", (51, 1)), Some((51, 3)));
+        assert_eq!(swedish.own("PSA", (51, 0)), Some((51, 0)));
+        assert_eq!(swedish.own("PSA", (1, 1)), Some((1, 1)));
+        assert_eq!(swedish.kjv("DAN", (4, 1)), Some((4, 4)));
+        // Job 39 there is the end of 38, all of 39 and the start of 40 here.
+        assert_eq!(swedish.kjv_chapters("JOB", 39), [38, 39, 40]);
+        assert_eq!(swedish.kjv_chapters("GEN", 1), [1]);
+
+        let mut passage = Reference {
+            book: "DAN".into(),
+            chapter: 3,
+            verse: 30,
+            end_chapter: 4,
+            end_verse: 5,
+        };
+        swedish.renumber_passage(&mut passage);
+        assert_eq!(passage.to_string(), "DAN 3:30-4:2");
+        let mut same = passage.clone();
+        Counting::default().renumber_passage(&mut same);
+        assert_eq!(same, passage);
     }
 
     #[test]

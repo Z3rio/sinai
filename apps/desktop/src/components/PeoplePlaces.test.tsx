@@ -239,7 +239,11 @@ describe("tapping a name", () => {
       <ChapterText verses={matthew} place={{ book: "MAT", chapter: 1 }} module="kjv" />,
     );
     await vi.waitFor(() => expect(container.querySelector("[data-name]")).not.toBeNull());
-    expect(mockedInvoke).toHaveBeenCalledWith("chapter_names", { book: "MAT", chapter: 1 });
+    expect(mockedInvoke).toHaveBeenCalledWith("chapter_names", {
+      book: "MAT",
+      chapter: 1,
+      module: "kjv",
+    });
     expect(mockedInvoke).not.toHaveBeenCalledWith("names_in_text", expect.anything());
   });
 });

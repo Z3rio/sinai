@@ -9,6 +9,7 @@ use bible_core::module::{
     kind_of,
 };
 use bible_core::notes::Notebook;
+use bible_core::numbering::Counting;
 use bible_core::search::SearchIndex;
 use bible_core::study::Study;
 use bible_core::study::names::TextNames;
@@ -85,8 +86,8 @@ pub struct Shelf {
     pub active: Mutex<Arc<Open>>,
 }
 
-/// A module that opened, and its search index and the names in its text once those have been
-/// built.
+/// A module that opened, and its search index, the names in its text and how it counts its verses
+/// once those have been built.
 pub struct Open {
     pub path: PathBuf,
     pub info: ModuleInfo,
@@ -95,6 +96,7 @@ pub struct Open {
     pub module: Mutex<Module>,
     pub index: OnceLock<Result<SearchIndex, String>>,
     pub names: OnceLock<Result<TextNames, String>>,
+    pub counting: OnceLock<Counting>,
 }
 
 impl Open {
@@ -107,6 +109,7 @@ impl Open {
             module: Mutex::new(module),
             index: OnceLock::new(),
             names: OnceLock::new(),
+            counting: OnceLock::new(),
         })
     }
 
@@ -135,12 +138,12 @@ impl Open {
     /// The people and places its words name, for a translation without Strong's numbers:
     /// found for the whole text on first use (a fifth of a second for Svenska 1917), through a
     /// connection of its own, as the index is.
-    pub fn names(&self, people: &PeoplePlaces) -> Result<&TextNames, String> {
+    pub fn names(&self, people: &PeoplePlaces, counting: &Counting) -> Result<&TextNames, String> {
         self.names
             .get_or_init(|| {
                 let study = people.study()?;
                 Module::open(&self.path)
-                    .and_then(|module| TextNames::find(&study, &module))
+                    .and_then(|module| TextNames::find(&study, &module, counting))
                     .map_err(|error| {
                         format!("The people and places in the text could not be found: {error}.")
                     })
@@ -310,6 +313,18 @@ impl Library {
                 .find(|open| open.info.id == id)
                 .ok_or_else(|| format!("There is no module {id}.")),
         }
+    }
+
+    /// How a translation counts its verses beside the King James Version. Without that one in the
+    /// library, all count alike.
+    pub fn counting<'a>(&self, open: &'a Open) -> &'a Counting {
+        open.counting
+            .get_or_init(|| match self.open_or_active(Some("kjv")) {
+                Ok(kjv) if kjv.info.id != open.info.id => {
+                    Counting::of(&open.module(), &kjv.module()).unwrap_or_default()
+                }
+                _ => Counting::default(),
+            })
     }
 
     /// Takes a Bible the reader added off the list, and gives its file to delete. The one being

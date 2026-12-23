@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { personOrPlace } from "../api";
 import { chapterBook } from "../navigation";
 import { RELATIONS } from "../people";
-import { useReader } from "../store";
+import { translationId, useReader } from "../store";
 import type { MapPoint, PersonOrPlace, VerseRef } from "../types";
 import { BibleMap } from "./BibleMap";
 
@@ -48,6 +48,7 @@ export function PeoplePlacesCard({
   const [loaded, setLoaded] = useState<Loaded>({ status: "loading", id });
   const label = useReferenceLabel();
   const current = trail[trail.length - 1] ?? id;
+  const translation = useReader(translationId);
 
   // A new name tapped starts the card afresh.
   useEffect(() => setTrail([id]), [id]);
@@ -55,7 +56,7 @@ export function PeoplePlacesCard({
   useEffect(() => {
     let live = true;
     setLoaded({ status: "loading", id: current });
-    personOrPlace(current).then(
+    personOrPlace(current, translation).then(
       (found) => {
         if (live)
           setLoaded(
@@ -69,7 +70,7 @@ export function PeoplePlacesCard({
     return () => {
       live = false;
     };
-  }, [current]);
+  }, [current, translation]);
 
   const back =
     trail.length > 1 ? (

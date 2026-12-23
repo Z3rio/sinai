@@ -86,6 +86,8 @@ export function useMarkedVerses(
   verses: readonly ExcerptOf[],
   module: string,
   strong: string | undefined,
+  /** The translation whose verse numbers `verses` are. */
+  counted_as: string,
 ): ReadonlyMap<string, Piece[]> {
   const [found, setFound] = useState<ReadonlyMap<string, Piece[]>>(new Map());
   const wanted = strong === undefined ? "" : `${strong} ${verses.map(excerptKey).join("|")}`;
@@ -96,10 +98,10 @@ export function useMarkedVerses(
     let current = true;
     void Promise.all(
       verses.map(async (verse) => {
-        const key = `${module} ${verse.book} ${verse.chapter}`;
+        const key = `${module} ${counted_as} ${verse.book} ${verse.chapter}`;
         let chapter = tagged.get(key);
         if (chapter === undefined) {
-          chapter = getChapter(verse.book, verse.chapter, module);
+          chapter = getChapter(verse.book, verse.chapter, module, counted_as);
           chapter.catch(() => tagged.delete(key));
           tagged.set(key, chapter);
         }
@@ -118,7 +120,7 @@ export function useMarkedVerses(
     return () => {
       current = false;
     };
-  }, [wanted, module]);
+  }, [wanted, module, counted_as]);
 
   return found;
 }

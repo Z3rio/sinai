@@ -106,7 +106,7 @@ export interface SearchResults {
 }
 
 /** A commentary's entry on verses `verse` to `end_verse`. Verse 0 is a chapter's introduction,
- * chapter 0 the book's. Numbered as the KJV numbers its verses. */
+ * chapter 0 the book's. */
 export interface CommentaryEntry {
   book: string;
   chapter: number;
@@ -118,7 +118,7 @@ export interface CommentaryEntry {
 
 /** A link from a verse to a passage on the same thing (`bible_core::module::CrossReference`). */
 export interface CrossReference {
-  /** The verse it is from, numbered as the KJV numbers it. */
+  /** The verse it is from. */
   verse: number;
   to: Reference;
   /** How many readers found it useful, less those who did not. */
@@ -139,7 +139,7 @@ export interface ThemeWords {
   topic?: string;
 }
 
-/** A line of a theme: what it is about, and the passages it leads to (as the KJV numbers them). */
+/** A line of a theme: what it is about, and the passages it leads to. */
 export interface ThemeLine {
   /** Whether it heads the lines under it ("Instances of"). */
   heading: boolean;

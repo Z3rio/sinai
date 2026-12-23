@@ -161,7 +161,7 @@ export function ChapterText({
     () => verses.some((verse) => verse.nodes.some((node) => "strong" in node)),
     [verses],
   );
-  const mentions = useChapterNames(numbered ? place : null);
+  const mentions = useChapterNames(numbered ? place : null, module);
   const words = useNamesInText(numbered ? null : place, module);
   const found = numbered ? mentions : words;
   const names = useMemo(

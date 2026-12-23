@@ -239,6 +239,7 @@ impl Service {
                     &arg("book").get::<String>()?,
                     arg("chapter").get()?,
                     arg("module").get::<Option<String>>()?.as_deref(),
+                    arg("counted_as").get::<Option<String>>()?.as_deref(),
                 ))
             })(),
             "verse_in_translations" => (|| {
@@ -253,10 +254,12 @@ impl Service {
             "list_commentaries" => json(Ok(a::list_commentaries(&self.commentaries))),
             "commentary_chapter" => (|| {
                 json(a::commentary_chapter(
+                    &self.library,
                     &self.commentaries,
                     &arg("id").get::<String>()?,
                     &arg("book").get::<String>()?,
                     arg("chapter").get()?,
+                    arg("module").get::<Option<String>>()?.as_deref(),
                 ))
             })(),
             "commentary_outline" => (|| {
@@ -278,18 +281,29 @@ impl Service {
             })(),
             "cross_references" => (|| {
                 json(a::cross_references(
+                    &self.library,
                     &self.links,
                     &arg("book").get::<String>()?,
                     arg("chapter").get()?,
+                    arg("module").get::<Option<String>>()?.as_deref(),
                 ))
             })(),
             "theme_names" => json(a::theme_names(&self.themes)),
-            "theme" => (|| json(a::theme(&self.themes, &arg("name").get::<String>()?)))(),
+            "theme" => (|| {
+                json(a::theme(
+                    &self.library,
+                    &self.themes,
+                    &arg("name").get::<String>()?,
+                    arg("module").get::<Option<String>>()?.as_deref(),
+                ))
+            })(),
             "chapter_themes" => (|| {
                 json(a::chapter_themes(
+                    &self.library,
                     &self.themes,
                     &arg("book").get::<String>()?,
                     arg("chapter").get()?,
+                    arg("module").get::<Option<String>>()?.as_deref(),
                 ))
             })(),
             "lexicon_entries" => (|| {
@@ -304,6 +318,7 @@ impl Service {
                     &self.words,
                     &arg("number").get::<String>()?,
                     arg("module").get::<Option<String>>()?.as_deref(),
+                    arg("counted_as").get::<Option<String>>()?.as_deref(),
                 ))
             })(),
             "chapter_guide" => (|| {
@@ -316,9 +331,11 @@ impl Service {
             })(),
             "chapter_names" => (|| {
                 json(a::chapter_names(
+                    &self.library,
                     &self.people,
                     &arg("book").get::<String>()?,
                     arg("chapter").get()?,
+                    arg("module").get::<Option<String>>()?.as_deref(),
                 ))
             })(),
             "names_in_text" => (|| {
@@ -332,8 +349,10 @@ impl Service {
             })(),
             "person_or_place" => (|| {
                 json(a::person_or_place(
+                    &self.library,
                     &self.people,
                     &arg("id").get::<String>()?,
+                    arg("module").get::<Option<String>>()?.as_deref(),
                 ))
             })(),
             "places_on_map" => json(a::places_on_map(&self.people)),

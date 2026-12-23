@@ -94,6 +94,17 @@ impl Module {
             .query_row(params![book, chapter], |row| row.get(0))?)
     }
 
+    /// The number of the last verse of each of a book's chapters.
+    pub fn last_verses(&self, book: &str) -> Result<Vec<(u16, u16)>> {
+        Ok(self
+            .conn
+            .prepare_cached(
+                "SELECT chapter, max(verse) FROM verses WHERE book = ?1 GROUP BY chapter",
+            )?
+            .query_map(params![book], |row| Ok((row.get(0)?, row.get(1)?)))?
+            .collect::<rusqlite::Result<_>>()?)
+    }
+
     /// One chapter with all its verses.
     pub fn chapter(&self, book: &str, chapter: u16) -> Result<Chapter> {
         let mut statement = self.conn.prepare_cached(

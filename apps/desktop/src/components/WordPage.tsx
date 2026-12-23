@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { errorMessage, wordStudy } from "../api";
 import { bookName } from "../navigation";
 import { formatNumber } from "../numbers";
+import { translationId, useReader } from "../store";
 import type { Book, LexiconEntry, Place, WordStudy, WordUse } from "../types";
 import { PassageList, TAGGED } from "./PassageList";
 import { Lemma } from "./WordsPane";
@@ -40,17 +41,18 @@ export function WordPage({
   here: Place;
   books: readonly Book[];
 }) {
+  const translation = useReader(translationId);
   const [study, setStudy] = useState<WordStudy | string | null>(null);
   useEffect(() => {
     let current = true;
-    wordStudy(entry.strong, TAGGED).then(
+    wordStudy(entry.strong, TAGGED, translation).then(
       (found) => current && setStudy(found),
       (error: unknown) => current && setStudy(errorMessage(error)),
     );
     return () => {
       current = false;
     };
-  }, [entry.strong]);
+  }, [entry.strong, translation]);
 
   const ready = study !== null && typeof study !== "string" ? study : null;
   const related = ready?.related ?? [];

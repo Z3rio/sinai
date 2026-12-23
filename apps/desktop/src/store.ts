@@ -182,6 +182,10 @@ function has(books: readonly Book[], place: Location | null): place is Location 
   return book?.chapters.includes(place.chapter) ?? false;
 }
 
+/** The id of the translation being read, for `useReader`; empty until the library is there. */
+export const translationId = ({ library }: ReaderState): string =>
+  library.status === "ready" ? library.info.id : "";
+
 /** The view of pane `id`, wherever it is kept. */
 export function viewOf(state: ReaderState, id: string): View | undefined {
   if (id === state.lead) {

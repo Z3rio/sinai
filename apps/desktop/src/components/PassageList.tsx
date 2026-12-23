@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { type ExcerptOf, excerptKey, useExcerpts, useMarkedVerses } from "../excerpts";
 import { sectionOf } from "../sections";
-import { useReader } from "../store";
+import { translationId, useReader } from "../store";
 import type { Book, Place, Reference } from "../types";
 import { placeOf, referenceName } from "./CommentaryPane";
 import { sectionColour } from "./HomePage";
@@ -48,9 +48,7 @@ export function excerptOf(to: Reference): ExcerptOf {
  */
 export function PassageList({ passages, books, onGo, here, strong }: PassageListProps) {
   const [count, setCount] = useState(FIRST);
-  const translation = useReader((state) =>
-    state.library.status === "ready" ? state.library.info.id : "",
-  );
+  const translation = useReader(translationId);
   const shown = useMemo(
     () =>
       passages.slice(0, count).map((to) => {
@@ -64,7 +62,7 @@ export function PassageList({ passages, books, onGo, here, strong }: PassageList
   );
   const quotes = useMemo(() => shown.map(({ quoted }) => quoted), [shown]);
   const texts = useExcerpts(strong === undefined ? quotes : NONE, translation);
-  const marked = useMarkedVerses(quotes, TAGGED, strong);
+  const marked = useMarkedVerses(quotes, TAGGED, strong, translation);
   const more = passages.length - shown.length;
   return (
     <>

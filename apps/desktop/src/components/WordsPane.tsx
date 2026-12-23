@@ -34,13 +34,11 @@ interface Word {
  */
 export function WordsPane({ place, onGo, books = [], translation }: WordsPaneProps) {
   const studied = useStudiedVerse(place, onGo);
-  const { at } = studied;
-  const key = `${at.book} ${at.chapter}`;
-  const verseKey = `${key}:${at.verse}`;
+  const key = `${translation} ${studied.at.book} ${studied.at.chapter}`;
   const [loaded, setLoaded] = useState<Loaded<Chapter> | null>(null);
   useEffect(() => {
     let current = true;
-    getChapter(at.book, at.chapter, TAGGED).then(
+    getChapter(studied.at.book, studied.at.chapter, TAGGED, translation).then(
       (found) => current && setLoaded({ key, status: "ready", found }),
       (error: unknown) =>
         current && setLoaded({ key, status: "failed", problem: errorMessage(error) }),
@@ -48,10 +46,14 @@ export function WordsPane({ place, onGo, books = [], translation }: WordsPanePro
     return () => {
       current = false;
     };
-  }, [key, at.book, at.chapter]);
+  }, [key, studied.at.book, studied.at.chapter, translation]);
 
   const ready = loaded?.key === key ? loaded : null;
   const verses = ready?.status === "ready" ? ready.found.verses : [];
+  // A psalm's title, which some translations count as its first verses, has no words here.
+  const first = verses[0]?.number ?? 1;
+  const at = studied.at.verse < first ? { ...studied.at, verse: first } : studied.at;
+  const verseKey = `${key}:${at.verse}`;
   const verse = verses.find((one) => one.number === at.verse);
   const words = useMemo(() => (verse === undefined ? [] : wordsOf(verse)), [verse]);
 
@@ -108,7 +110,11 @@ export function WordsPane({ place, onGo, books = [], translation }: WordsPanePro
       <div className="commentary-body" key={verseKey}>
         <VerseAway studied={studied} books={books} />
         <p className="commentary-name">{hebrew ? "Hebrew" : "Greek"} word by word</p>
-        <VerseHead studied={studied} verses={verses.map((one) => one.number)} books={books} />
+        <VerseHead
+          studied={{ ...studied, at }}
+          verses={verses.map((one) => one.number)}
+          books={books}
+        />
 
         {ready === null ? (
           <p className="commentary-quiet quiet-loading">Loading…</p>

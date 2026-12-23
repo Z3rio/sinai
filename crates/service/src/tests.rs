@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 
 use bible_core::content::{HeadingKind, Node};
 use bible_core::module::{Chapter, Module};
+use bible_core::numbering::Counting;
 
 use crate::answers::verse_in_translations;
 use crate::*;
@@ -95,8 +96,15 @@ fn the_people_and_places_open_beside_the_translations_and_are_not_one() {
 fn the_names_in_svenska_1917_are_found_by_its_own_words() {
     let folder = bundled();
     let people = PeoplePlaces::open(&folder.join(PEOPLE_PLACES_FILE));
-    let open = Open::read(&folder.join("swe1917.sqlite"), false).unwrap();
-    let names = open.names(&people).unwrap();
+    let library = Library::open(&folder, None);
+    let open = library.open_or_active(Some("swe1917")).unwrap();
+    let names = open.names(&people, library.counting(&open)).unwrap();
+    // Its Daniel 4:5 is the KJV's 4:8.
+    let has = |word: &str, verse: u16| {
+        let mut words = names.chapter("DAN", 4).iter();
+        words.any(|named| named.word == word && named.verse == verse)
+    };
+    assert!(has("Daniel", 5) && has("Beltesassar", 5));
     let john = names.chapter("JHN", 11);
     let at = |verse: u16, word: &str| {
         john.iter()
@@ -112,7 +120,7 @@ fn the_names_in_svenska_1917_are_found_by_its_own_words() {
 
     let missing = PeoplePlaces::open(Path::new("does/not/exist.sqlite"));
     let open = Open::read(&folder.join("swe1917.sqlite"), false).unwrap();
-    assert!(open.names(&missing).is_err());
+    assert!(open.names(&missing, &Counting::default()).is_err());
 }
 
 #[test]
@@ -518,4 +526,113 @@ fn every_command_listed_is_answered() {
 #[test]
 fn every_command_that_writes_is_answered() {
     assert!(WRITES.iter().all(|command| answers(command)));
+}
+
+/// What the interface gets for a chapter of Svenska 1917 from the study modules, which are kept in
+/// the King James Version's numbers.
+#[test]
+fn study_material_follows_the_translations_own_verses() {
+    let folder = bundled();
+    let notes = Notes::open(&std::env::temp_dir().join(format!("sinai-counting-{}", now())));
+    let service = Service::open(Ok(&folder), None, notes);
+    let ask = |command: &str, args: Value| service.call(command, &args, 0).unwrap().unwrap();
+    let asked = |book: &str, chapter: u16, module: &str| serde_json::json!({ "book": book, "chapter": chapter, "module": module, "id": "jfb" });
+    let verses_of = |found: &Value| -> Vec<u64> {
+        let verses = found.as_array().unwrap().iter();
+        verses.map(|one| one["number"].as_u64().unwrap()).collect()
+    };
+    let verses = |found: &Value| -> Vec<u64> {
+        let mut verses: Vec<u64> = found
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|one| one["verse"].as_u64().unwrap())
+            .collect();
+        verses.dedup();
+        verses
+    };
+
+    // Its Daniel 4 is the KJV's 4:4-37, three behind.
+    let kjv = ask("chapter_names", asked("DAN", 4, "kjv"));
+    let own = ask("chapter_names", asked("DAN", 4, "swe1917"));
+    let moved: Vec<u64> = verses(&kjv)
+        .into_iter()
+        .filter(|verse| *verse > 3)
+        .map(|verse| verse - 3)
+        .collect();
+    assert_eq!(verses(&own), moved);
+
+    // The commentary on the KJV's 3:30 comes with chapter 3, the one on its 4:4 opens chapter 4.
+    let entries = ask("commentary_chapter", asked("DAN", 4, "swe1917"));
+    let first = entries
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|entry| entry["verse"] != 0)
+        .unwrap();
+    assert_eq!(
+        (first["chapter"].as_u64(), first["verse"].as_u64()),
+        (Some(4), Some(1))
+    );
+
+    // A psalm's title is verses 1 and 2 there, and "Have mercy upon me" verse 3.
+    let links = ask("cross_references", asked("PSA", 51, "swe1917"));
+    let links = &links["links"];
+    assert_eq!(verses(links)[0], 3);
+    let there = ask("cross_references", asked("PSA", 51, "kjv"));
+    assert_eq!(verses(&there["links"])[0], 1);
+    assert_eq!(
+        links.as_array().unwrap().len(),
+        there["links"].as_array().unwrap().len()
+    );
+
+    let themes = |module: &str| verses(&ask("chapter_themes", asked("PSA", 51, module)));
+    assert_eq!(
+        themes("swe1917"),
+        themes("kjv")
+            .iter()
+            .map(|verse| verse + 2)
+            .collect::<Vec<_>>()
+    );
+
+    // The King James Version's own words, verse for verse beside the Swedish.
+    let words = |book: &str, chapter: u16| {
+        ask(
+            "get_chapter",
+            serde_json::json!({ "book": book, "chapter": chapter, "module": "kjv", "counted_as": "swe1917" }),
+        )
+    };
+    let daniel = words("DAN", 4);
+    assert_eq!(verses_of(&daniel["verses"]), (1..=34).collect::<Vec<_>>());
+    assert!(daniel["verses"][0].to_string().contains("Nebuchadnezzar"));
+    assert_eq!(verses_of(&words("PSA", 51)["verses"])[0], 3);
+    // Mercy, in the KJV's Psalm 51:1.
+    let study = ask(
+        "word_study",
+        serde_json::json!({ "number": "H2603", "module": "kjv", "counted_as": "swe1917" }),
+    );
+    let uses = study["uses"].as_array().unwrap();
+    let psalm = uses
+        .iter()
+        .find(|one| one["book"] == "PSA" && one["chapter"] == 51)
+        .unwrap();
+    assert_eq!(psalm["verse"], 3);
+
+    // Everything a chapter of another translation is given is in that chapter.
+    for (book, chapter, last) in [
+        ("JOB", 39, 38),
+        ("JON", 2, 11),
+        ("HOS", 14, 10),
+        ("PSA", 13, 6),
+    ] {
+        for command in ["chapter_names", "chapter_themes"] {
+            let found = ask(command, asked(book, chapter, "swe1917"));
+            assert!(
+                verses(&found)
+                    .iter()
+                    .all(|verse| (1..=last).contains(verse)),
+                "{command} {book} {chapter}"
+            );
+        }
+    }
 }

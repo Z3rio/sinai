@@ -15,7 +15,7 @@ import { MARK_CLASS } from "../marks";
 import { bookName, chapterBook } from "../navigation";
 import { formatNumber, verseCount } from "../numbers";
 import { sectionOf } from "../sections";
-import { useReader } from "../store";
+import { translationId, useReader } from "../store";
 import { openTheme } from "../study";
 import { smallCapitals } from "../text";
 import type { Book, FoundVerse, SearchResults, SearchSegment, Theme } from "../types";
@@ -275,9 +275,7 @@ function ThemeAnswer({
   books: readonly Book[];
 }) {
   const goTo = useReader((state) => state.goTo);
-  const translation = useReader((state) =>
-    state.library.status === "ready" ? state.library.info.id : "",
-  );
+  const translation = useReader(translationId);
   const [found, setFound] = useState<{ name: string; theme: Theme | null } | null>(null);
   const asked = useAskedTheme(query, foundNothing);
   const name = asked?.topic ?? null;
@@ -286,9 +284,9 @@ function ThemeAnswer({
     if (name === null) return;
     let current = true;
     const load = async () => {
-      const theme = await loadTheme(name);
+      const theme = await loadTheme(name, translation);
       const elsewhere = theme === null ? undefined : onlyWayTo(theme);
-      return elsewhere === undefined ? theme : loadTheme(elsewhere);
+      return elsewhere === undefined ? theme : loadTheme(elsewhere, translation);
     };
     load().then(
       (theme) => current && setFound({ name, theme }),
@@ -297,7 +295,7 @@ function ThemeAnswer({
     return () => {
       current = false;
     };
-  }, [name]);
+  }, [name, translation]);
 
   const theme = found?.name === name ? found.theme : null;
   const quoted = useMemo(() => (theme === null ? [] : keyPassages(theme, QUOTED)), [theme]);

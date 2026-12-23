@@ -2,15 +2,14 @@ import { useEffect, useMemo, useState } from "react";
 import { crossReferences, errorMessage } from "../api";
 import { excerptKey, useExcerpts } from "../excerpts";
 import { chapterBook } from "../navigation";
-import { useReader } from "../store";
+import { translationId, useReader } from "../store";
 import type { Book, ChapterLinks, Place } from "../types";
 import { PassageList } from "./PassageList";
 import { useStudiedVerse, VerseAway, VerseHead, verseName } from "./VerseHead";
 
 export interface CrossReferencePaneProps {
   /**
-   * The place to follow: the chapter being read, and the verse being read in it, if any. The
-   * links number verses as the KJV does, as the commentaries do.
+   * The place to follow: the chapter being read, and the verse being read in it, if any.
    */
   place: Place;
   /** Goes to a passage: called when a link is pressed. */
@@ -32,11 +31,12 @@ type Loaded =
 export function CrossReferencePane({ place, onGo, books = [] }: CrossReferencePaneProps) {
   const studied = useStudiedVerse(place, onGo);
   const { at } = studied;
-  const key = `${at.book} ${at.chapter}`;
+  const translation = useReader(translationId);
+  const key = `${translation} ${at.book} ${at.chapter}`;
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   useEffect(() => {
     let current = true;
-    crossReferences(at.book, at.chapter).then(
+    crossReferences(at.book, at.chapter, translation).then(
       (found) => current && setLoaded({ key, status: "ready", found }),
       (error: unknown) =>
         current && setLoaded({ key, status: "failed", problem: errorMessage(error) }),
@@ -44,7 +44,7 @@ export function CrossReferencePane({ place, onGo, books = [] }: CrossReferencePa
     return () => {
       current = false;
     };
-  }, [key, at.book, at.chapter]);
+  }, [key, at.book, at.chapter, translation]);
 
   const ready = loaded?.key === key ? loaded : null;
   const links = ready?.status === "ready" ? (ready.found?.links ?? []) : [];
@@ -54,9 +54,6 @@ export function CrossReferencePane({ place, onGo, books = [] }: CrossReferencePa
     [links, at.verse],
   );
 
-  const translation = useReader((state) =>
-    state.library.status === "ready" ? state.library.info.id : "",
-  );
   const self = { book: at.book, chapter: at.chapter, from: at.verse, to: at.verse };
   const text = useExcerpts([self], translation).get(excerptKey(self));
   const name = verseName(at, books);

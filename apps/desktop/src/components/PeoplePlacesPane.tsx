@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { namedInChapter, useChapterNames } from "../people";
+import { translationId, useReader } from "../store";
 import type { Location, VerseRef } from "../types";
 import { PeoplePlacesCard } from "./PeoplePlacesCard";
 
 /**
- * The people and places in the chapter being read, each once, with the verses that name them in
- * the King James Version's numbering: a pane beside the text. Picking one opens its card in the
- * pane.
+ * The people and places in the chapter being read, each once, with the verses that name them: a
+ * pane beside the text. Picking one opens its card in the pane.
  */
 export function PeoplePlacesPane({
   place,
@@ -15,7 +15,7 @@ export function PeoplePlacesPane({
   place: Location;
   onGo: (at: VerseRef) => void;
 }) {
-  const mentions = useChapterNames(place);
+  const mentions = useChapterNames(place, useReader(translationId));
   const named = mentions === null ? null : namedInChapter(mentions);
   const [open, setOpen] = useState<{ chapter: string; id: string } | null>(null);
   const chapter = `${place.book} ${place.chapter}`;

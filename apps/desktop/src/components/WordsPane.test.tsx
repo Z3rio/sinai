@@ -149,6 +149,26 @@ describe("renderingsOf", () => {
 describe("WordsPane", () => {
   const verse16 = { book: "JHN", chapter: 3, verse: 16 };
 
+  it("turns from a psalm's title, which only some translations count, to its first words", async () => {
+    // The chapter's words begin at verse 16 here, as a psalm's begin at 3 in Svenska 1917.
+    render(
+      <WordsPane
+        place={{ ...verse16, verse: 1 }}
+        onGo={vi.fn()}
+        books={books}
+        translation="swe1917"
+      />,
+    );
+    expect(await screen.findByRole("heading", { name: "John 3:16" })).toBeInTheDocument();
+    expect(await screen.findByText("ἀγαπάω")).toBeInTheDocument();
+    expect(invoke).toHaveBeenCalledWith("get_chapter", {
+      book: "JHN",
+      chapter: 3,
+      module: "kjv",
+      counted_as: "swe1917",
+    });
+  });
+
   it("lays out the verse being read word by word, each with the original over its English", async () => {
     const { rerender } = render(
       <WordsPane place={verse16} onGo={vi.fn()} books={books} translation="kjv" />,
