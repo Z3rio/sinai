@@ -212,7 +212,7 @@ jobs:
             echo "::error::There is no \"$1\" on the screen"
             exit 1
           }
-          press 'Start reading: .*'
+          press 'Start reading: [^"]*'
           adb exec-out screencap -p > pictures/android-chapter.png
           press 'Select verse \d+'
           adb exec-out screencap -p > pictures/android-verse.png
