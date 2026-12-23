@@ -164,8 +164,6 @@ The advice on listening is close to James 1:19.
 
 ### Words to know
 
-- **Set thy heart upon thy goods**: the opening words read like advice, but they are meant as a
-  warning. The Greek tells the reader not to do it, just as verse 8 does here.
 - **Propitiation**: forgiveness, the making of peace with God.
 - **Double tongue**: saying one thing to one person and something else to another.
 
@@ -363,8 +361,6 @@ rely on his own judgement of the people he let in.
 
 ### Words to know
 
-- **Remaineth with the ungodly**: so verse 17 reads here. The Greek has the godly, which fits the
-  rest of the verse.
 - **Trains**: tricks, traps.
 
 ## 12
@@ -1582,7 +1578,7 @@ recalls how Samuel was called up from the dead and told Saul that he would die (
 
 ### Words to know
 
-- **Jesus the son a Nave**: Joshua son of Nun. The Hebrew name Joshua, which speaks of the Lord
+- **Jesus the son of Nave**: Joshua son of Nun. The Hebrew name Joshua, which speaks of the Lord
   saving, becomes Jesus in Greek.
 - **Beth-horon**: a steep pass north-west of Jerusalem (Joshua 10:11).
 - **Bones flourish out of their place**: a wish that the dead should live on, in memory or in

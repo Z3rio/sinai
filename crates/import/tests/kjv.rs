@@ -194,3 +194,13 @@ fn search_finds_verses_everyone_knows() {
     // The Apocrypha is searched too, after the New Testament.
     assert_eq!(places("Tobit").first().map(String::as_str), Some("TOB 1:1"));
 }
+
+/// The files' misprints are put right from `corrections.tsv`.
+#[test]
+fn the_apocrypha_reads_as_it_was_printed() {
+    let module = Module::open(&imported().path).unwrap();
+    let text = |book, chapter, number| plain_text(&verse(&module, book, chapter, number));
+    assert!(text("SIR", 5, 1).starts_with("Set not thy heart upon thy goods;"));
+    assert!(text("1MA", 11, 2).contains("into Syria in peaceable manner"));
+    assert!(text("SUS", 1, 26).contains("at a privy door"));
+}

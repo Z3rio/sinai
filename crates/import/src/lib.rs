@@ -1,6 +1,7 @@
 //! Turns Bible texts and commentaries published in other formats into module files.
 
 pub mod commentary;
+mod corrections;
 pub mod cross_references;
 pub mod esword;
 pub mod guide;
@@ -76,6 +77,9 @@ pub struct Summary {
 /// Files that are not a book of the Bible, such as a preface or a glossary, are left out and
 /// listed in the summary. With `strong` false the text's Strong's numbers are left out, for a
 /// text whose numbers are not to be trusted.
+///
+/// A `corrections.tsv` in the folder says what to put right in the text first
+/// ([`corrections::apply`]).
 pub fn import_usfm_dir(
     dir: &Path,
     output: &Path,
@@ -108,6 +112,11 @@ pub fn import_usfm_dir(
             .map(|name| name.to_string_lossy().into_owned())
             .unwrap_or_default();
         sources.push((name, source));
+    }
+    let corrections = dir.join("corrections.tsv");
+    if corrections.exists() {
+        let list = std::fs::read_to_string(&corrections).map_err(read_error(&corrections))?;
+        corrections::apply(&mut sources, &list)?;
     }
     write_module(dir, &sources, output, info, &Names::new(), strong)
 }

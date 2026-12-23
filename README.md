@@ -228,7 +228,12 @@ The King James Version (1769 standardised text, with Apocrypha and Strong's numb
 [eBible.org](https://ebible.org/find/details.php?id=eng-kjv), courtesy of the CrossWire Bible
 Society. It is in the public domain in most of the world. In the United Kingdom the Crown holds
 letters patent over printing it; see
-[`data/sources/eng-kjv/usfm/copr.htm`](data/sources/eng-kjv/usfm/copr.htm).
+[`data/sources/eng-kjv/usfm/copr.htm`](data/sources/eng-kjv/usfm/copr.htm). Its Apocrypha has some
+280 misprints ("Set thy heart upon thy goods" in Sirach 5:1, for "Set not"), which are put right
+when the module is built, from the list in
+[`corrections.tsv`](data/sources/eng-kjv/usfm/corrections.tsv). They were found by comparing it with
+[Wikisource's text](<https://en.wikisource.org/wiki/Bible_(King_James)>) and checked in a scan of the
+1772 Oxford edition.
 
 The Berean Standard Bible comes from [eBible.org](https://ebible.org/details.php?id=engbsb),
 from the Berean Bible's text, which its publisher placed in the public domain on 30 April 2023

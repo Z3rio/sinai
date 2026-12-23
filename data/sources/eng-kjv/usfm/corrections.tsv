@@ -1,0 +1,285 @@
+# Misprints in the Apocrypha of eBible.org's King James Version, put right when the module is built
+# (crates/import/src/corrections.rs): the verse, the words as they stand in these files, and as they
+# should be, with a tab between them. Verse 0 is what stands before verse 1.
+#
+# They were found by comparing these files with Wikisource's transcription of the Oxford edition
+# (https://en.wikisource.org/wiki/Bible_(King_James)), and each was looked up in a scan of the
+# edition of 1772 (https://commons.wikimedia.org/wiki/File:KJV_1772_Oxford_Edition,_vol._2.djvu).
+# Spellings these files use throughout (Joppa, Gazera, Artexerxes, counsellor) are left as they are.
+1ES 1:23	works or Josias	works of Josias
+1ES 1:42	his uncleaness and	his uncleanness and
+1ES 1:48	neck, his	neck, and his
+1ES 2:18	lord king	lord the king
+1ES 2:18	are up	are come up
+1ES 4:6	use husbundry, when	use husbandry, when
+1ES 4:36	earth crieth upon	earth calleth upon
+1ES 5:12	of Zathul, nine	of Zathui, nine
+1ES 5:23	of Annas, three	of Annaas, three
+1ES 5:31	of Azare, the	of Azara, the
+1ES 5:33	of Israel, the	of Isdael, the
+1ES 5:34	of Pharacareth, the	of Phacareth, the
+1ES 5:38	of Barzelus, and	of Berzelus, and
+1ES 6:2	of Salatiel, and	of Salathiel, and
+1ES 8:5	the priest of	the priests, of
+1ES 8:39	Eliphalet, Jewel, and	Eliphalet, Jeuel, and
+1ES 8:48	and Annus, and	and Annuus, and
+1ES 9:22	Massias Israel, and	Massias, Ismael, and
+1ES 9:29	of Babai; Johannes	of Bebai; Johannes
+1ES 9:33	and Baanaia, Eliphalet, and	and Bannaia, Eliphalat, and
+1ES 9:40	hear law	hear the law
+1ES 9:41	and the	and all the
+1ES 9:48	Calitas, Asrias, and	Calitas, Azarias, and
+2ES 1:3	of Artexerxes king	of Artaxerxes king
+2ES 1:9	them, into whom	them, unto whom
+2ES 1:34	is an evil	is evil
+2ES 2:24	quietness still come	quietness shall come
+2ES 2:37	hath led you	hath called you
+2ES 3:6	thou leadest him	thou leddest him
+2ES 3:17	thou leadest his	thou leddest his
+2ES 3:34	dwell the	dwell in the
+2ES 4:2	gone to far	gone too far
+2ES 5:13	fast even days	fast seven days
+2ES 5:36	the dross that	the drops that
+2ES 5:52	are unto they	are not they
+2ES 8:35	truth them is	truth there is
+2ES 8:46	to cometh for	to come for
+2ES 8:59	aforesaid shalt receive	aforesaid shall receive
+2ES 9:6	in wonder and	in wonders and
+2ES 10:48	a fail, and	a fall, and
+2ES 10:59	upon the earth	upon earth
+2ES 11:36	I head a	I heard a
+2ES 12:2	and fill of	and full of
+2ES 12:5	was afflicted this	was affrighted this
+2ES 12:18	of failing: nevertheless	of falling: nevertheless
+2ES 12:34	been pressed upon	been preserved upon
+2ES 13:13	sorry, and some	sorry, some
+2ES 13:43	narrow places of	narrow passages of
+2ES 14:4	of where	of Sinai, where
+2ES 14:18	the time is	the truth is
+2ES 14:21	the work that	the works that
+2ES 14:45	were filled, that	were fulfilled, that
+2ES 15:15	up and fight	up to fight
+2ES 15:32	troubled bled, and	troubled, and
+2ES 15:40	be puffed up	be lifted up
+2ES 15:50	flower, the	flower, when the
+2ES 16:38	son, with two	son, within two
+2ES 16:40	to thy battle	to the battle
+TOB 1:3	the ways of	the way of
+TOB 4:20	to they that	to thee, that
+TOB 6:6	the gal of	the gall of
+TOB 10:4	to wail him	to bewail him
+TOB 10:12	trust; where are do	trust; wherefore do
+TOB 11:11	his fathers’ eyes	his father’s eyes
+TOB 11:17	But Tobias gave	But Tobit gave
+TOB 14:3	the sons	the six sons
+JDT 1:9	and Chelus, and	and Chellus, and
+JDT 2:7	unto that	unto them, that
+JDT 2:20	also sundry	also of sundry
+JDT 2:23	of Israel, which	of Ismael, which
+JDT 4:7	was straight, for	was strait, for
+JDT 4:11	and women, and	and woman, and
+JDT 5:20	error against this	error in this
+JDT 6:2	prophesied against us	prophesied among us
+JDT 6:9	they shall be	they shall not be
+JDT 6:14	him to Bethulia	him into Bethulia
+JDT 7:3	unto Cynamon, which	unto Cyamon, which
+JDT 7:14	with fire, and	with famine, and
+JDT 7:20	the inhibitants of	the inhabitants of
+JDT 8:1	of Ozel, the	of Oziel, the
+JDT 8:1	of Salasadal, the	of Salasadi, the
+JDT 8:8	word; as she	word; for she
+JDT 9:1	Judith fell	Then Judith fell
+JDT 11:10	governor, respect not	governor, reject not
+JDT 11:10	can sword	can the sword
+JDT 11:13	the tenths	the corn, and the tenths
+JDT 11:15	given to thee	given thee
+JDT 12:6	Holofernes, saving, Let	Holofernes, saying, Let
+JDT 12:20	drank more	drank much more
+JDT 13:2	lying alone upon	lying along upon
+JDT 13:5	execute thine enterprizes	execute mine enterprizes
+JDT 14:3	Assur, and shall	Assur, and they shall
+JDT 14:7	the tabernacles of	the tabernacle of
+JDT 16:12	as fugatives’ children	as fugitives’ children
+ESG 15:1	her prayers, she	her prayer, she
+WIS 4:4	not last, they	not fast, they
+WIS 10:12	that goodness is	that godliness is
+WIS 11:6	a perpetual	a fountain of a perpetual
+WIS 11:14	they respected with	they rejected with
+WIS 12:12	thou made	thou hast made
+WIS 13:10	who call them	who called them
+WIS 15:8	out when	out of the which he was taken, when
+WIS 18:22	subdued him	subdued he him
+SIR 1:0	home a again	home again
+SIR 1:19	understanding standing, and	understanding, and
+SIR 1:23	will tear for	will bear for
+SIR 3:21	out things	out the things
+SIR 5:1	Set thy	Set not thy
+SIR 6:14	A faithfull friend	A faithful friend
+SIR 6:37	thine owns desire	thine own desire
+SIR 7:6	mighty, an stumblingblock	mighty, and lay a stumblingblock
+SIR 7:17	Humble thyself greatly	Humble thy soul greatly
+SIR 7:31	and honor the	and honour the
+SIR 9:7	solitary place thereof	solitary places thereof
+SIR 10:20	is honorable; so	is honourable; so
+SIR 11:17	the ungodly, and	the godly, and
+SIR 11:22	blessing flourish	blessing to flourish
+SIR 11:24	evil shall I have hereafter	evil can come to me hereafter
+SIR 13:15	his neighbor	his neighbour
+SIR 13:21	thrust away	thrust also away
+SIR 16:19	earth be	earth shall be
+SIR 20:13	maketh him beloved	maketh himself beloved
+SIR 22:3	evilnurtured man is	evilnurtured son is
+SIR 23:14	curse they day	curse the day
+SIR 27:17	thou betrayest his	thou bewrayest his
+SIR 27:18	thy neighbor	thy neighbour
+SIR 27:21	that betrayeth secrets	that bewrayeth secrets
+SIR 28:19	defended through	defended from it, and passed through
+SIR 31:15	Judge not thy	Judge of thy
+SIR 31:26	by drunkeness	by drunkenness
+SIR 33:12	them he	them hath he
+SIR 33:16	and tred my	and filled my
+SIR 35:2	a goodturn offereth	a good turn offereth
+SIR 42:25	good or another	good of another
+SIR 43:5	commandment runneth	commandment it runneth
+SIR 43:13	fall aplace, and	fall apace, and
+SIR 44:4	eloquent are their	eloquent in their
+SIR 45:4	his faithfuless and	his faithfulness and
+SIR 46:1	son a Nave	son of Nave
+SIR 46:8	them in to the	them into the
+SIR 48:6	and honorable men	and honourable men
+SIR 48:8	Who annointedst kings	Who anointedst kings
+SIR 48:9	Who was taken	Who wast taken
+SIR 49:15	a young man	a man
+SIR 49:15	like Joseph	like unto Joseph
+SIR 49:16	in creation	in the creation
+SIR 50:12	compassed about	compassed with his brethren round about
+SIR 51:2	and has preserved	and hast preserved
+SIR 51:2	and has been	and hast been
+SIR 51:9	my supplications from	my supplication from
+SIR 51:11	sing praises with	sing praise with
+SIR 51:12	bless they name	bless thy name
+SIR 51:17	ascribe glory	ascribe the glory
+SIR 51:20	be foresaken	be forsaken
+SIR 51:24	ye to these	ye of these
+SIR 51:27	have but	have had but
+BAR 2:23	the cites of	the cities of
+BAR 2:23	of Judah, and	of Juda, and
+BAR 2:24	their place	their places
+BAR 2:28	write the law	write thy law
+BAR 4:21	he will deliver	he shall deliver
+BAR 4:29	joy with	joy again with
+BAR 5:1	of mourning	of thy mourning
+BAR 6:12	and moth, though	and moths, though
+BAR 6:58	strong take	strong do take
+BAR 6:59	things therein	things safe as be therein
+BAR 6:68	a cover and	a covert, and
+S3Y 1:12	servant Issac’s sake	servant Isaac’s sake
+S3Y 1:22	art God, the	art Lord, the
+S3Y 1:47	Lord: bless and	Lord: praise and
+S3Y 1:54	grow in the	grow on the
+S3Y 1:55	ye mountains, bless	ye fountains, bless
+SUS 1:26	at the privy	at a privy
+BEL 1:3	the Babylons had	the Babylonians had
+MAN 1:13	mine iniquites. Be	mine iniquities. Be
+MAN 1:13	me to the	me into the
+1MA 1:25	was a great	was great
+1MA 1:57	And whosoever was	And wheresoever was
+1MA 1:57	any committed to	any consented to
+1MA 2:37	earth will testify	earth shall testify
+1MA 3:38	Dorymenes, Nicanor	Dorymenes, and Nicanor
+1MA 3:43	decayed fortune of	decayed estate of
+1MA 4:17	the spoil inasmuch	the spoils, inasmuch
+1MA 4:24	endureth forever	endureth for ever
+1MA 5:3	besieged Gael: and	besieged Israel: and
+1MA 6:14	friends, who he	friends, whom he
+1MA 6:25	against their	against all their
+1MA 6:27	do the greater	do greater
+1MA 6:62	he broke his	he brake his
+1MA 7:47	off Nicanors head	off Nicanor’s head
+1MA 8:1	the Romans	the fame of the Romans
+1MA 8:16	nor emmulation among	nor emulation among
+1MA 8:30	think to meet	think meet
+1MA 8:31	Wherefore thou	Wherefore hast thou
+1MA 9:1	heard the Nicanor	heard that Nicanor
+1MA 9:6	as abode	as there abode
+1MA 9:48	the other bank	the farther bank
+1MA 9:50	strong cites in	strong cities in
+1MA 9:69	country, inasmuch as	country, insomuch as
+1MA 10:11	Sion and about	Sion round about
+1MA 10:30	part or the	part of the
+1MA 10:32	up authority	up my authority
+1MA 10:32	give the	give it to the
+1MA 10:34	all of	all days of
+1MA 10:35	with or	with them or
+1MA 10:36	all king’s	all the king’s
+1MA 10:43	liberties hereof, being	liberties thereof, being
+1MA 10:54	her as according	her gifts according
+1MA 10:63	And he	Also he
+1MA 11:2	into Spain in	into Syria in
+1MA 11:2	his brother in	his father in
+1MA 11:9	sent ambasadors unto	sent ambassadors unto
+1MA 11:21	Then came ungodly	Then certain ungodly
+1MA 12:1	that time	that the time
+1MA 12:6	other of	other people of
+1MA 12:9	things, that	things, for that
+1MA 12:17	salute and	salute you and
+1MA 12:24	that Demebius’ princes	that Demetrius’ princes
+1MA 12:42	saw Jonathan	saw that Jonathan
+1MA 12:44	thou brought all	thou put all
+1MA 12:53	about then sought	about them sought
+1MA 13:11	of Absolom, and	of Absalom, and
+1MA 13:12	from Ptolemaus with	from Ptolemais with
+1MA 14:1	against Tryphone	against Tryphon
+1MA 14:7	all uncleaness, neither	all uncleanness, neither
+1MA 14:15	multiplied vessels	multiplied the vessels
+1MA 14:31	enemies prepared to	enemies purposed to
+1MA 14:35	therefore sang the	therefore, seeing the
+1MA 15:8	if anything be	if any thing be
+1MA 15:23	Rhodus, and Aradus, and	Rhodus, and Phaselis, and
+1MA 15:35	give thee an	give an
+1MA 15:41	up Cedrou, he	up Cedron, he
+1MA 16:2	from my youth	from our youth
+2MA 3:3	Seleucus of	Seleucus king of
+2MA 4:1	a betrayer of	a bewrayer of
+2MA 4:10	to Greekish	to the Greekish
+2MA 4:22	torch alight, and	torch light, and
+2MA 4:27	albeit Sostratis the	albeit Sostratus the
+2MA 4:30	called Antiochus	called Antiochis
+2MA 4:39	the fruit thereof	the bruit thereof
+2MA 6:6	ancient fasts, or	ancient feasts, or
+2MA 6:7	the fast of	the feast of
+2MA 6:11	discovered by Philip	discovered to Philip
+2MA 6:17	in a few	in few
+2MA 6:23	head, whereon was	head, whereunto he was
+2MA 7:38	upon our	upon all our
+2MA 7:39	rage, handed him	rage, handled him
+2MA 8:7	the fruit of	the bruit of
+2MA 8:7	his holiness was	his manliness was
+2MA 8:14	them, sold	them, being sold
+2MA 8:16	came wrongly against	came wrongfully against
+2MA 8:18	Almighty who	Almighty God, who
+2MA 8:21	the law and	the laws and
+2MA 8:23	band	band, he joined battle with Nicanor
+2MA 8:36	of captives	of the captives
+2MA 9:4	his chariotman to	his chariotmen to
+2MA 9:12	himself if	himself, as if
+2MA 10:6	kept the eight	kept eight
+2MA 10:11	him his chief	him chief
+2MA 10:15	And therewithall the	And therewithal the
+2MA 10:30	side weapons	side with their weapons
+2MA 10:32	called Gawra, where	called Gazara, where
+2MA 11:17	and Absolom, who	and Absalon, who
+2MA 11:19	And if	If
+2MA 12:15	without rams	without any rams
+2MA 12:22	him who seeth	him that seeth
+2MA 12:22	running into this	running this
+2MA 13:22	in Bethsum the	in Bethsura the
+2MA 14:6	that he called	that be called
+2MA 14:6	the rest be	the realm be
+2MA 14:8	them aforersaid	them aforesaid
+2MA 14:9	seeing knowest	seeing thou knowest
+2MA 14:22	Ludas placed	Judas placed
+2MA 14:24	he love the	he loved the
+2MA 15:10	them therewithall the	them therewithal the
+2MA 15:18	and folks, was	and kinsfolks, was
+2MA 15:31	and called	and had called

@@ -338,7 +338,7 @@ Hanukkah. Then a new young king takes the throne of Syria, and the wars go on.
   for money, and Judas has them put to death.
 - [24–31] Timotheus invades with a large army. The Jews pray at the altar with earth on their heads.
   In the battle five shining horsemen appear from heaven and guard Judas on every side.
-- [32–38] Timotheus is killed at Gawra, and defenders who had shouted blasphemies are burned alive
+- [32–38] Timotheus is killed at Gazara, and defenders who had shouted blasphemies are burned alive
   in the towers. The victors praise God with psalms.
 
 ### Why it matters
@@ -354,7 +354,7 @@ order.
 
 - **Antiochus Eupator**: Antiochus V, a child, son of Antiochus Epiphanes.
 - **Philometor**: Ptolemy VI, king of Egypt, who also ruled Cyprus.
-- **Gawra**: probably Gazara, or Gezer, west of Jerusalem.
+- **Gazara**: probably Gezer, west of Jerusalem.
 
 ## 11
 

@@ -119,7 +119,7 @@ beginning of Hanukkah.
   daybreak he faces the main army at Emmaus with three thousand poorly armed men, and reminds them
   of the Red Sea.
 - [12–25] The Syrians are routed. Gorgias comes back to see his camp burning, and flees too. The
-  Jews go home singing that God's "mercy endureth forever".
+  Jews go home singing that God's "mercy endureth for ever".
 - [26–35] The next year Lysias himself comes to Bethsura with a bigger army. Judas prays,
   remembering David, and Lysias is driven back to Antioch.
 - [36–51] On mount Sion they find the gates burned and shrubs growing in the courts, and they weep.
@@ -377,8 +377,7 @@ to a rival, a child named Antiochus, and the boy's protector, Tryphon.
 
 Each king is generous to Jonathan while he needs him and forgets him afterwards. Jonathan learns to
 use this, and Judea gains by it, though the tower in Jerusalem still holds out. The writer counts
-the bloodshed in Antioch as an honour for the Jews. In verse 2 the King James text says that
-Ptolemee went "into Spain"; the Greek has Syria.
+the bloodshed in Antioch as an honour for the Jews.
 
 ### Words to know
 
