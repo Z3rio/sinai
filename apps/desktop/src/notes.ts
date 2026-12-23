@@ -235,8 +235,8 @@ export const useNotes = create<NotesState>()((set, get) => {
   return {
     ...notesInitialState,
     // On a computer the notes open beside the text until the reader closes them; on a phone
-    // they are a drawer, closed until asked for.
-    panelOpen: recall<boolean>("notes-panel") ?? !isCompact(),
+    // they cover it, so the app never starts with them open.
+    panelOpen: !isCompact() && (recall<boolean>("notes-panel") ?? true),
 
     reload: () => refresh(),
 
