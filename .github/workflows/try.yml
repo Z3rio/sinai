@@ -248,6 +248,9 @@ jobs:
           sleep 2
           (
             press 'Done'
+            # The top bar comes back when the page is scrolled up.
+            adb shell input swipe 540 900 540 1700
+            sleep 2
             press 'Read aloud'
             sleep 45
             adb exec-out screencap -p > pictures/android-listening-1.png
