@@ -101,10 +101,9 @@ lång rad hälsningar som får Paulus vänkrets att träda fram.
 ### Vad som händer
 
 - [1] Herrar, ge era slavar vad som är rätt och skäligt, för ni har också en Herre i himlen.
-- [2] Håll ut i bönen, och be att Paulus får förkunna Kristi hemlighet, för vars skull han sitter
-  fängslad. (Här står det som i andra biblar är vers 3.)
-- [4–6] Be att han ska tala som han bör. Var kloka mot dem som står utanför, och låt ert tal vara
-  vänligt, »kryddat med salt».
+- [2–4] Håll ut i bönen, och be att Paulus får förkunna Kristi hemlighet, för vars skull han sitter
+  fängslad, och att han ska tala som han bör.
+- [5–6] Var kloka mot dem som står utanför, och låt ert tal vara vänligt, »kryddat med salt».
 - [7–9] Tykikus ska berätta hur det står till, tillsammans med Onesimus, »min trogne och älskade
   broder, som är en av eder».
 - [10–14] Hälsningar från Aristarkus, Markus (Barnabas syskonbarn), Jesus som kallas Justus,

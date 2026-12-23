@@ -105,7 +105,7 @@ mod tests {
         assert_eq!(back("JON", (2, 11), (10, 11)), Some((2, 10)));
         assert_eq!(back("JON", (2, 1), (10, 11)), Some((1, 17)));
         // Two verses in one, one verse in two, and one that is not there.
-        assert_eq!(swedish("DAN", (4, 5), (37, 34)), Some((4, 1)));
+        assert_eq!(swedish("DAN", (4, 5), (37, 34)), Some((4, 2)));
         assert_eq!(swedish("1SA", (4, 1), (22, 22)), Some((4, 1)));
         assert_eq!(back("1SA", (3, 22), (21, 22)), Some((4, 1)));
         assert_eq!(swedish("LUK", (17, 36), (37, 36)), None);
@@ -143,6 +143,6 @@ mod tests {
             .map(|book| runs("swe1917", book).count())
             .iter()
             .sum();
-        assert_eq!(read, 2 + 4 + 6 + 8 + 4);
+        assert_eq!(read, 2 + 4 + 6 + 6 + 4);
     }
 }

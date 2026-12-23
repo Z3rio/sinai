@@ -117,7 +117,7 @@ sig om och sju år av vansinne, tills han lär sig att den Högste råder över 
 
 ### Vad som händer
 
-- [1] Nebukadnessar lever i ro i sitt palats, men får en dröm som skrämmer honom.
+- [1–2] Nebukadnessar lever i ro i sitt palats, men får en dröm som skrämmer honom.
 - [3–15] Ingen av de vise kan tyda drömmen, men Daniel kallas in. Kungen har drömt om ett träd
   som når upp till himlen och ger skydd åt alla varelser, tills en helig »väktare» befaller att det
   ska huggas ned. Bara stubben får stå kvar, och »hans» hjärta ska bli ett djurs hjärta i sju

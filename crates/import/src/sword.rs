@@ -444,8 +444,76 @@ impl Book {
             return None;
         }
         printed_notes(&mut self.lines);
+        numbers_in_text(&mut self.lines);
         Some(self.lines.join("\n") + "\n")
     }
+}
+
+/// Gives a verse back to its own number where the number was left standing in the words of the
+/// verse before, as Swe1917 has it in some forty places: "... till Job och sade: 2; Omgjorda ...".
+fn numbers_in_text(lines: &mut Vec<String>) {
+    let number =
+        |line: &str| -> Option<u16> { line.strip_prefix("\\v ")?.split(' ').next()?.parse().ok() };
+    let mut there = Vec::new();
+    let mut verse = None;
+    let mut at = 0;
+    while at < lines.len() {
+        if lines[at].starts_with("\\c ") {
+            let chapter = lines[at + 1..].iter();
+            there = chapter
+                .take_while(|line| !line.starts_with("\\c "))
+                .filter_map(|line| number(line))
+                .collect();
+            verse = None;
+        }
+        verse = number(&lines[at]).or(verse);
+        let is_text = number(&lines[at]).is_some() || !lines[at].starts_with('\\');
+        if let Some(verse) = verse.filter(|_| is_text)
+            && let Some((end, next, start)) = number_left(&lines[at], verse, &there)
+        {
+            let rest = format!("\\v {next} {}", &lines[at][start..]);
+            lines[at].truncate(end);
+            if lines[at].is_empty() {
+                lines[at] = rest;
+            } else {
+                lines.insert(at + 1, rest);
+            }
+            // The rest may hold another, so it is read next.
+            continue;
+        }
+        at += 1;
+    }
+}
+
+/// The first number in a line of `verse` that is the number of a verse the chapter lacks (it has
+/// the verses in `there`) among the next three: where the words before it end, the number, and
+/// where its own words start. It stands between two sentences, never in a footnote.
+fn number_left(line: &str, verse: u16, there: &[u16]) -> Option<(usize, u16, usize)> {
+    let mut from = 0;
+    while let Some(found) = line[from..].find(|c: char| c.is_ascii_digit()) {
+        let at = from + found;
+        let digits = line[at..].bytes().take_while(u8::is_ascii_digit).count();
+        from = at + digits;
+        let Ok(number) = line[at..from].parse::<u16>() else {
+            continue;
+        };
+        let before = line[..at].trim_end();
+        let words = line[from..].trim_start_matches([';', '}']);
+        let missing = (verse + 1..=number).all(|n| !there.contains(&n));
+        let in_note = line[..at]
+            .rfind("\\f")
+            .is_some_and(|note| !line[note..].starts_with("\\f*"));
+        if (verse + 1..=verse + 3).contains(&number)
+            && missing
+            && !in_note
+            && (before.is_empty() || before.ends_with(['.', ':', ';', '?', '!', '»', '’', '*']))
+            && words.starts_with(' ')
+            && words[1..].starts_with(|c: char| c.is_uppercase() || "»’'".contains(c))
+        {
+            return Some((before.len(), number, line.len() - words.len() + 1));
+        }
+    }
+    None
 }
 
 /// Turns footnotes kept the printed way into USFM footnotes. Some modules (Swe1917 among them)
@@ -1331,6 +1399,37 @@ mod tests {
         assert!(books[0].ends_with(
             "\\v 1 Vet du tiden?\n\\v 2 Kan du räkna månaderna?\n\\v 3 Och HERREN svarade Job.\n"
         ));
+    }
+
+    #[test]
+    fn a_verse_whose_number_was_left_in_the_text_becomes_its_own_again() {
+        let books = convert_testament(
+            &slots(&[
+                "<div osisID=\"Job\" sID=\"j\" type=\"book\"/>",
+                "<chapter osisID=\"Job.40\" sID=\"Job.40\"/><div sID=\"p\" type=\"x-p\"/>",
+                "Och HERREN sade: 2; Omgjorda dina länder i 7 dagar.",
+                "",
+                "Då sade han:<note>Se 4: 5 Och.</note><div sID=\"q\" type=\"x-p\"/>4 »Vill du? 5 »Ja.",
+                "",
+                "",
+                "År 170: 7 män kommo. 8 Och de sågo.",
+                "Den sjunde. 9",
+                "Den åttonde.",
+            ]),
+            false,
+        );
+        assert!(
+            books[0].ends_with(concat!(
+                "\\v 1 Och HERREN sade:\n\\v 2 Omgjorda dina länder i 7 dagar.\n",
+                "\\v 3 Då sade han:\\f + \\fr 40:3 \\ft Se 4: 5 Och.\\f*\n\\p\n",
+                "\\v 4 »Vill du?\n\\v 5 »Ja.\n",
+                // Verses 7 and 8 are there already, so these numbers are the text's own.
+                "\\v 6 År 170: 7 män kommo. 8 Och de sågo.\n",
+                "\\v 7 Den sjunde. 9\n\\v 8 Den åttonde.\n",
+            )),
+            "{}",
+            books[0]
+        );
     }
 
     #[test]
