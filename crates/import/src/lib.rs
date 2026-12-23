@@ -79,7 +79,7 @@ pub struct Summary {
 /// text whose numbers are not to be trusted.
 ///
 /// A `corrections.tsv` in the folder says what to put right in the text first
-/// ([`corrections::apply`]).
+/// ([`corrections::from_dir`]).
 pub fn import_usfm_dir(
     dir: &Path,
     output: &Path,
@@ -113,11 +113,7 @@ pub fn import_usfm_dir(
             .unwrap_or_default();
         sources.push((name, source));
     }
-    let corrections = dir.join("corrections.tsv");
-    if corrections.exists() {
-        let list = std::fs::read_to_string(&corrections).map_err(read_error(&corrections))?;
-        corrections::apply(&mut sources, &list)?;
-    }
+    corrections::from_dir(dir, &mut sources)?;
     write_module(dir, &sources, output, info, &Names::new(), strong)
 }
 
@@ -177,20 +173,22 @@ pub fn read_names(path: &Path) -> Result<Names, Error> {
 /// Builds a module at `output` from a SWORD Bible module unpacked at `root`, the folder that
 /// holds `mods.d` and `modules`. See [`sword`] for what is read.
 ///
-/// Book names come from the module, unless `names` gives one.
+/// Book names come from the module, unless `names` gives one. A `corrections.tsv` in the folder says
+/// what to put right in the text ([`corrections::from_dir`]).
 pub fn import_sword(
     root: &Path,
     output: &Path,
     info: &ModuleInfo,
     names: &Names,
 ) -> Result<Summary, Error> {
-    let sources: Vec<(String, String)> = sword::read_books(root)?
+    let mut sources: Vec<(String, String)> = sword::read_books(root)?
         .into_iter()
         .map(|book| {
             let code = book.get(4..7).unwrap_or_default().to_owned();
             (code, book)
         })
         .collect();
+    corrections::from_dir(root, &mut sources)?;
     write_module(root, &sources, output, info, names, true)
 }
 

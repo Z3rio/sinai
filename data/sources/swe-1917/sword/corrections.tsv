@@ -1,0 +1,128 @@
+# Damaged places in the Swe1917 module's text, put right when ours is built
+# (crates/import/src/corrections.rs): the verse, the words as the module's import gives them (USFM,
+# in one line) and as they should be, with a tab between them. Verse 0 is what stands before verse 1.
+#
+# They were found by comparing the Apocrypha with Swedish Wikisource's transcription of the edition
+# of 1921 (https://sv.wikisource.org/wiki/De_apokryfiska_böckerna_(1921)), and by looking for
+# misread letters. What was still in doubt was looked up in Projekt Runeberg's scans of that edition
+# (https://runeberg.org/apokryf/). A verse the print sets under the next chapter's heading with the
+# number of the one before (Wisdom 1:16) stands at the end of its own chapter.
+2KI 12:1	Beer-Seba. >2 Krön 24,1 f.	Beer-Seba.
+TOB 4:21	inför honom.» \p 16,2; 2 Kor 8,12.	inför honom.»
+TOB 6:6	honom ,; men	honom; men
+TOB 11:15	min son TobiasI»	min son Tobias!»
+TOB 13:1	bön, enl fröjdesång	bön, en fröjdesång
+JDT 14:15	sängpallen;och	sängpallen; och
+ESG 3:0	Tillägg tlll Ester	Tillägg till Ester
+ESG 4:17	offervin. Och din	offervin. \v 18 Och din
+ESG 4:18	Abrahams Gud.	Abrahams Gud. \v 19 O Gud, du som har makt över alla, hör deras röst, som hava uppgivit hoppet, och rädda oss ur ogärningsmännens hand; och befria mig från min fruktan.»
+ESG 5:1	O Gud, du som har makt över alla, hör deras röst, som hava uppgivit hoppet, och rädda oss ur ogärningsmännens hand; och befria mig från min fruktan.» \p På tredje	På tredje
+ESG 5:13	När jag «åg dig	När jag såg dig
+ESG 5:14	skönhet.» Men under	skönhet.» \v 15 Men under
+ESG 5:15	ned av vanmakt.	ned av vanmakt. \v 16 Och konungen var upprörd, och alla hans tjänare sökte uppmuntra henne.
+ESG 6:1	Och konungen var upprörd, och alla hans tjänare sökte uppmuntra henne. \p Vad som	Vad som
+ESG 6:1	härnedan följer i utgör	härnedan följer utgör
+ESG 6:14	ställa oss en- samma	ställa oss ensamma
+ESG 6:14	macedonierna. Men vi	macedonierna. \v 15 Men vi
+ESG 6:15	rättfärdigaste lagar	rättfärdigaste lagar \v 16 och äro barn till den allrahögste och allrastörste levande Guden, som genom sin ledning, oss såväl som förut våra fäder till fromma, bevarar riket i det bästa tillstånd.
+ESG 7:1	och äro barn till den allrahögste och allrastörste levande Guden, som genom sin ledning, oss såväl som förut våra fäder till fromma, bevarar riket i det bästa tillstånd. Och Mardokeus	Och Mardokeus
+ESG 6:16	bästa tillstånd.	bästa tillstånd. \v 17 I gören alltså väl, om I icke vidare rätten eder efter den av Haman, Hamadatus' son, utsända skrivelsen.
+ESG 7:2	I gören alltså väl, om I icke vidare rätten eder efter den av Haman, Hamadatus' son, utsända skrivelsen.Jag har	Jag har
+ESG 6:17	skrivelsen.	skrivelsen. \v 18 Just den man som har kommit allt detta åstad har nämligen, tillika med hela sitt hus, blivit korsfäst utanför Susas portar, i det att den Gud som råder över allting skyndsamt har låtit honom få sin välförtjänta dom.
+ESG 7:3	Just den man som har kommit allt detta åstad har nämligen, tillika med hela sitt hus, blivit korsfäst utanför Susas portar, i det att den Gud som råder över allting skyndsamt har låtit honom få sin välförtjänta dom.Där var	Där var
+ESG 6:18	förtjänta dom.	förtjänta dom. \v 19 Och på alla platser skolen I öppet låta anslå en avskrift av detta brev, med innehåll att man skall tillstädja judarna att följa sina egna seder,
+ESG 7:4	Och på alla platser skolen I öppet låta anslå en avskrift av detta brev, med innehåll att man skall tillstädja judarna att följa sina egna seder,Och de	Och de
+ESG 6:19	egna seder,	egna seder, \v 20 och att man skall bistå dem i att försvara sig mot dem som angripa dem i nödens stund, och detta just på trettonde dagen i tolfte månaden, det är Adar.
+ESG 7:5	och att man skall bistå dem i att försvara sig mot dem som angripa dem i nödens stund, och detta just på trettonde dagen i tolfte månaden, det är Adar.Och folken,	Och folken,
+ESG 6:20	är Adar.	är Adar. \v 21 Ty denna dag har den Gud som härskar över allting bestämt till en glädjedag för det utvalda folket, i stället för till en undergångens dag.
+ESG 7:6	Ty denna dag har den Gud som härskar över allting bestämt till en glädjedag för det utvalda folket, i stället för till en undergångens dag. Men mitt	Men mitt
+ESG 6:21	undergångens dag.	undergångens dag. \v 22 Och I själva mån nu bland edra minneshögtider utmärka en särskild dag till att firas med all möjlig festglädje,
+ESG 7:7	Och I själva mån nu bland edra minneshögtider utmärka en särskild dag till att firas med all möjlig festglädje,Fördenskull redde	Fördenskull redde
+ESG 6:22	festglädje,	festglädje, \v 23 på det att den, såväl nu som framdeles, må för oss och de välsinnade perserna bliva en högtidsdag till hågkomst av vår räddning, men för dem som stämpla mot oss en påminnelse om undergång.
+ESG 7:8	på det att den, såväl nu som framdeles, må för oss och de välsinnade perserna bliva en högtidsdag till hågkomst av vår räddning, men för dem som stämpla mot oss en påminnelse om undergång.Och dessa	Och dessa
+ESG 6:23	om undergång.	om undergång. \v 24 Och var stad eller vart hövdingdöme utan undantag, som icke rättar sig härefter, skall med all grymhet förhärjas med eld och svärd. De skola icke allenast göras otillgängliga för människofot, utan också för all framtid i högsta grad avskydda av vilda djur och fåglar.»
+ESG 7:9	Och var stad eller vart hövdingdöme utan undantag, som icke rättar sig härefter, skall med all grymhet förhärjas med eld och svärd. De skola icke allenast göras otillgängliga för människofot, utan också för all framtid i högsta grad avskydda av vilda djur och fåglar.» \p Och Gud	Och Gud
+WIS 1:15	är odödlig.	är odödlig. \p \v 16 Men de ogudaktiga kalla döden till sig med ord och gärningar, \p de räkna honom för en vän och tråna efter honom. \p Ja, de hava slutit förbund med honom; \p de äro ju ock värda att höra honom till.
+WIS 2:1	1,16 Men de ogudaktiga kalla döden till sig med ord och gärningar, \p de räkna honom för en vän och tråna efter honom. \p Ja, de hava slutit förbund med honom; \p de äro ju ock värda att höra honom till. Ty de	Ty de
+WIS 3:2	hädanfärd,Mack 7,33; Hebr 12,7.	hädanfärd,
+WIS 4:19	åminnelse skall förgås.	åminnelse skall förgås. \p \v 20 När deras synder räknas samman, skola de bävande träda fram, \p och deras överträdelser skola vittna mot dem och överbevisa dem.
+WIS 5:1	4,20 När deras synder räknas samman, skola de bävande träda fram, \p och deras överträdelser skola vittna mot dem och överbevisa dem. Då skall	Då skall
+WIS 8:11	skarpsinnig i i domslut	skarpsinnig i domslut
+WIS 9:18	blivit frälsta. \p 1 Kor 2,16.	blivit frälsta.
+WIS 11:2	sina tält.Därför straffar du först efter hand dem som falla och varnar dem, därmed att du påminner dem om det vari de synda, på det att de skola skilja sig ifrån sin ondska och tro på dig, o Herre.	sina tält.
+WIS 11:26	levandes vän. 12,1 Ty din oförgänglige ande bor i allt.	levandes vän.
+WIS 12:3	\v 3 Så hatade	\v 1 Ty din oförgänglige ande bor i allt. \v 2 Därför straffar du först efter hand dem som falla och varnar dem, därmed att du påminner dem om det vari de synda, på det att de skola skilja sig ifrån sin ondska och tro på dig, o Herre. \p \v 3 Så hatade
+WIS 16:0	Fortsättning av den kap.	Fortsättning av den kap. 11 begynta jämförelsen mellan egyptiernas och israeliternas olika lotter: Skadedjuren och vaktlarna, haglet och mannat.
+WIS 16:11	\v 11 begynta jämförelsen mellan egyptiernas och israeliternas olika lotter: Skadedjuren och vaktlarna, haglet och mannat.	
+WIS 16:1	blevo ock dessa i människor	blevo ock dessa människor
+WIS 16:1	smådjur. Medan	smådjur. \v 2 Medan
+WIS 16:10	helade dem. Ty för att de skulle på-n minnas	helade dem. \v 11 Ty för att de skulle påminnas
+WIS 18:9	endräk-tigt	endräktigt
+SIR 1:6	kloka rådslag? [	kloka rådslag?
+SIR 1:7	\v 7 ]	
+SIR 3:26	\v 26 Ett	\v 27 Ett
+SIR 3:25	\v 25 Ett	\v 26 Ett
+SIR 4:8	saktmod vänligr svar	saktmod vänligt svar
+SIR 4:30	dina tjänare.	dina tjänare. \p \v 31 Låt icke din hand vara uträckt till att taga emot, \p men tillsluten, när du skall giva igen.
+SIR 5:1	4,31 Låt icke din hand vara uträckt till att taga emot, \p men tillsluten, när du skall giva igen. Förlita dig	Förlita dig
+SIR 11:5	\p rnen den	\p men den
+SIR 12:3	\v 3 Giv	\v 4 Giv
+SIR 12:2	den Högste. \p Välgärningar	den Högste. \p \v 3 Välgärningar
+SIR 13:10	icke rnå bliva	icke må bliva
+SIR 13:15	närmast. \p Alla varelser sluta sig samman: efter	närmast. \p \v 16 Alla varelser sluta sig samman efter
+SIR 13:23	»Vern är	»Vem är
+SIR 17:13	\p o ,ch hans	\p och hans
+SIR 17:25	med att.synda	med att synda
+SIR 22:26	i akt för honom.	i akt för honom. \p \v 27 Ack att jag hade en vakt för min mun \p och ett konstrikt insegel på mina läppar, \p så att jag icke komme på fall genom min tunga \p och icke genom henne råkade i fördärv!
+SIR 23:1	22,27 Ack att jag hade en vakt för min mun \p och ett konstrikt insegel på mina läppar, \p så att jag icke komme på fall genom min tunga \p och icke genom henne råkade i fördärv! O Herre,	O Herre,
+SIR 24:19	och matten eder	och mätten eder
+SIR 26:28	bereda för svärdet.	bereda för svärdet. \p \v 29 En köpman kommer svårligen undan försyndelser, \p och en krämare går icke fri ifrån synd.
+SIR 27:1	26,29 En köpman kommer svårligen undan försyndelser, \p och en krämare går icke fri ifrån synd. För penningars	För penningars
+SIR 27:29	förrän de dö.	förrän de dö. \p \v 30 Agg och vrede, också de äro en styggelse, \p och en syndig man framhärdar i sådant.
+SIR 28:1	27,30 Agg och vrede, också de äro en styggelse, \p och en syndig man framhärdar i sådant. Den som	Den som
+SIR 28:9	leva l frid	leva i frid
+SIR 28:20	koppar-fjättrar	kopparfjättrar
+SIR 34:19	skygd rnot den	skygd mot den
+SIR 37:17	om-skiftningar	omskiftningar
+SIR 40:15	klippan. \p De likna	klippan. \p \v 16 De likna
+SIR 46:1	utsäger ,	utsäger,
+SIR 47:4	marken? \p Ja, han åkallade Herren, dens Högste	marken? \p \v 5 Ja, han åkallade Herren, den Högste
+BAR 2:21	skolen 1 få	skolen I få
+BAR 3:34	glädja sig; 35	glädja sig;
+BAR 6:11	purpmr-dräkter	purpurdräkter
+S3Y 1:0	\cd Asarias' bön.	\cd Asarias' bön. Tillägg till Daniel 3,23: Asarias bekänner sitt folks och sina egna synder och beder om hjälp. Herrens ängel räddar honom och hans vänner från att förtäras av elden.
+S3Y 1:1	Tillägg till Daniel 3,23: Asarias bekänner sitt folks och sina egna synder och beder om hjälp. Herrens ängel räddar honom och hans vänner från att förtäras av elden. \p Men de	Men de
+S3Y 1:1	prisade Herren. \p ej gjort vad du har bjudit oss, för att det skulle gå oss väl.den med bergolja och tjära och blår och torrt ris.	prisade Herren.
+S3Y 1:7	dem i akt	dem i akt \p och ej gjort vad du har bjudit oss, för att det skulle gå oss väl.
+S3Y 1:19	handla rned oss	handla med oss
+S3Y 1:23	upphörde icke att elda	upphörde icke att elda under den med bergolja och tjära och blår och torrt ris.
+SUS 1:1	hette Joakim.att de voro falska vittnen, och gjorde mot dem detsamma som de själva hade haft det onda uppsåtet att göra mot sin nästa,	hette Joakim.
+SUS 1:61	vittnesbörd hade	vittnesbörd hade visat att de voro falska vittnen, och gjorde mot dem detsamma som de själva hade haft det onda uppsåtet att göra mot sin nästa,
+BEL 1:0	\cd Daniel förgör draken. Han kastas därför i lejongropen, men räddas.	\cd Daniel påvisar för konung Cyrus Bels prästers svek. Dessa avlivas. Bel och hans helgedom förstöras. \p \v 1 Och konung Astyages samlades till sina fäder, och persern Cyrus mottog riket efter honom. \v 2 Och Daniel var en av konungens förtrogne och var mer hedrad än någon annan av hans vänner. \p \v 3 Nu var det så, att babylonierna hade en avgud, vid namn Bel; och de bestodo honom dagligen tolv skäppor fint mjöl och fyrtio får och sex fat vin. \v 4 Också konungen dyrkade Bel och begav sig dagligen åstad för att tillbedja honom. Men Daniel tillbad sin Gud. \p Då sade en gång konungen till honom: »Varför tillbeder du icke Bel?» \p \v 5 Han svarade: »Därför att jag icke dyrkar avgudar som äro gjorda med händer, utan den levande Guden, som har skapat himmel och jord, och som är herre över allt levande.» \v 6 Då sade konungen till honom: »Håller du icke Bel för att vara en levande gud? Eller ser du icke huru mycket han äter och dricker var dag?» Men Daniel log och sade: \v 7 »Låt icke bedraga dig, o konung. Denne är ju innantill av lera och utantill av koppar och har aldrig ätit eller druckit något.» \v 8 Då blev konungen förtörnad och lät kalla till sig hans präster och sade till dem: »Om I icke sägen mig vem som förtär allt detta som bestås Bel, så skolen I dö. \v 9 Men om I kunnen visa mig att Bel förtär det, då skall Daniel dö, därför att han har hädat honom.» Och Daniel sade till konungen: »Må det bliva såsom du har sagt.» \v 10 Men Bels präster voro sjuttio, förutom deras hustrur och barn. Så begav sig konungen, åtföljd av Daniel, till Bels tempel. \v 11 Och Bels präster sade: »Nu gå vi ut härifrån. Men låt du, o konung, sätta fram maten, och låt blanda till vinet och ställa fram det; stäng så igen porten och försegla den med ditt signet. \v 12 Kom sedan hit i morgon bittida, och om du då icke finner allt vara förtärt av Bel, så må vi dö, eller, i motsatt fall, Daniel, som har talat lögnaktigt om oss.» \v 13 Men de kände ingen oro, ty de hade gjort en hemlig ingång under bordet, och genom denna plägade de alltid komma in och förtära det som var framsatt. \p \v 14 Då nu dessa hade gått ut, lät konungen sätta fram maten åt Bel. Men Daniel befallde sina tjänare att hämta aska och lät dem strö ut den i hela templet, så att allenast konungen såg det. Sedan gingo de ut och stängde porten och förseglade den med konungens signet och begåvo sig därifrån. \v 15 Men prästerna infunno sig under natten efter sin vana, tillika med sina hustrur och barn, och de åto och drucko upp alltsammans. \p \v 16 Bittida följande morgon kom konungen dit, åtföljd av Daniel. \v 17 Och han sade: »Äro sigillen orörda, Daniel?» Han svarade: »Ja, de äro orörda, o konung.» \v 18 Strax då man öppnade porten, kastade konungen en blick på bordet och ropade med hög röst: »Stor är du, Bel, och hos dig finnes alls icke något svek.» \v 19 Men Daniel log och höll konungen tillbaka, för att han icke skulle gå ditin, och sade: »Betrakta då golvet, och lägg märke till vems fotspår detta är.» \v 20 Då sade konungen: »Jag ser fotspår efter män, kvinnor och barn.» \v 21 Nu blev konungen vred och lät gripa prästerna och deras hustrur och barn. Och de måste visa honom den lönndörr genom vilken de plägade gå in för att förtära det som fanns på bordet. \v 22 Och konungen lät avliva dem och gav Bel i Daniels våld. Och han förstörde honom själv och hans helgedom. \cd Daniel förgör draken. Han kastas därför i lejongropen, men räddas.
+1MA 2:64	mina barn, våren	mina barn, varen
+1MA 6:0	Han bIiver sjuk	Han bliver sjuk
+1MA 6:56	Me-dien	Medien
+1MA 7:38	låt dern icke	låt dem icke
+1MA 7:50	hade nu rö	hade nu ro
+1MA 8:7	avträdaland åt dem ,’	avträda land åt dem,
+1MA 8:30	till-lägga	tillägga
+1MA 10:44	konungens inkomster.	konungens inkomster. \v 45 Likaså skola kostnaderna för att återställa Jerusalems murar och befästa det runt omkring betalas av konungens inkomster; detsamma skall gälla i fråga om kostnaderna för att återställa fästningsmurarna på andra orter i Judeen.»
+1MA 10:46	Likaså skola kostnaderna för att återställa Jerusalems murar och befästa det runt omkring betalas av konungens inkomster; detsamma skall gälla i fråga om kostnaderna för att återställa fästningsmurarna på andra orter i Judeen.» \p När Jonatan	När Jonatan
+1MA 11:18	nedgjor-des	nedgjordes
+1MA 11:30	folket. En avskrift av det brevst som	folket. \v 31 En avskrift av det brev som
+1MA 11:67	bröto nuu bittida	bröto nu bittida
+1MA 13:2	församlade ] folket	församlade folket
+1MA 13:5	att jags någonsin	att jag någonsin
+1MA 15:23	Halikarnas-sus	Halikarnassus
+1MA 16:1	Cende-beus	Cendebeus
+2MA 2:15	om I behoven	om I behöven
+2MA 2:28	verklige författareris sak	verklige författarens sak
+2MA 3:25	sina f ramhovar	sina framhovar
+2MA 5:12	deras väg octi att	deras väg och att
+2MA 7:30	»Vad vanten I	»Vad vänten I
+2MA 7:31	hebreerna	hebréerna
+2MA 10:3	fram-buro	framburo
+2MA 14:4	stilla. Men sedan fick han ett tillfälles som	stilla. \v 5 Men sedan fick han ett tillfälle som
+2MA 14:14	Nikanor ,! hopp	Nikanor, i hopp
+2MA 15:34	obesmittadl»	obesmittad!»
+2MA 15:37	hebreerna	hebréerna

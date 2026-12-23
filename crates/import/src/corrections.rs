@@ -1,17 +1,33 @@
 //! Puts right the misprints of a digital text whose files are kept as they were published.
 
 use std::ops::Range;
+use std::path::Path;
 
 use crate::Error;
 
-/// Corrects USFM books (name and text) by `list`: a line for each correction, with the verse, the
+/// Corrects USFM books (name and text) by the `corrections.tsv` in the folder they come from, if
+/// there is one. See [`apply`].
+pub(crate) fn from_dir(dir: &Path, sources: &mut [(String, String)]) -> Result<(), Error> {
+    let file = dir.join("corrections.tsv");
+    if !file.exists() {
+        return Ok(());
+    }
+    let list =
+        std::fs::read_to_string(&file).map_err(|source| Error::Read { path: file, source })?;
+    apply(sources, &list)
+}
+
+/// Corrects USFM books by `list`: a line for each correction, with the verse, the
 /// words as they stand and as they should be, a tab between them: `SIR 5:1<tab>set thy heart<tab>
 /// set not thy heart`. Verse 0 is what stands before a chapter's first verse. Empty lines and
 /// lines starting with `#` are skipped.
 ///
+/// A verse is matched as one line, a space for each break in it. The words can have markers in
+/// them, so a correction can also part two verses, or give back one that is missing.
+///
 /// The words must stand in the verse exactly once. So a newer copy of the text that has put a
 /// misprint right itself, or changed the verse, stops the import instead of being spoilt by it.
-pub(crate) fn apply(sources: &mut [(String, String)], list: &str) -> Result<(), Error> {
+fn apply(sources: &mut [(String, String)], list: &str) -> Result<(), Error> {
     for line in list.lines() {
         if line.trim().is_empty() || line.starts_with('#') {
             continue;
@@ -31,12 +47,13 @@ pub(crate) fn apply(sources: &mut [(String, String)], list: &str) -> Result<(), 
             .find(|source| source.split_whitespace().take(2).eq(["\\id", book]))
             .ok_or_else(damaged)?;
         let place = find(source, chapter, verse).ok_or_else(damaged)?;
-        let mut found = source[place.clone()].match_indices(printed);
-        let (Some((start, _)), None) = (found.next(), found.next()) else {
+        // Not `split_whitespace`: a no-break space is part of the text.
+        let words: Vec<&str> = source[place.clone()].split_ascii_whitespace().collect();
+        let text = words.join(" ");
+        if text.matches(printed).count() != 1 {
             return Err(damaged());
-        };
-        let start = place.start + start;
-        source.replace_range(start..start + printed.len(), right);
+        }
+        source.replace_range(place, &(text.replacen(printed, right, 1) + "\n"));
     }
     Ok(())
 }
@@ -91,8 +108,22 @@ mod tests {
         assert_eq!(sources[0], books()[0]);
         assert_eq!(
             sources[1].1,
-            "\\id SIR A05\n\\c 1\n\\p The prologue.\n\\p\n\\v 1 Set my heart.\n\\v 11 One.\n\
-             \\c 5\n\\v 1 Set not thy heart upon thy goods."
+            "\\id SIR A05\n\\c 1 \\p The prologue. \\p\n\\v 1 Set my heart.\n\\v 11 One.\n\
+             \\c 5\n\\v 1 Set not thy heart upon thy goods.\n"
+        );
+    }
+
+    #[test]
+    fn a_verse_can_be_parted_and_corrected_again() {
+        let mut sources = vec![(
+            "WIS".into(),
+            "\\id WIS\n\\c 1\n\\v 1 One,\n\\p\nand two.\n\\c 2\n\\v 1 Three.\n".into(),
+        )];
+        let list = "WIS 1:1\tOne, \\p and\tOne, \\v 2 and\nWIS 1:2\ttwo\t2\n";
+        apply(&mut sources, list).unwrap();
+        assert_eq!(
+            sources[0].1,
+            "\\id WIS\n\\c 1\n\\v 1 One, \\v 2 and 2.\n\\c 2\n\\v 1 Three.\n"
         );
     }
 

@@ -255,6 +255,9 @@ Bible's own, from [`book-names.tsv`](data/sources/swe-1917/book-names.tsv), as t
 own are uneven. Verse numbers are the 1917 Bible's where the module marks them, otherwise the
 module's own (NRSVA). The printed text's footnotes come through as footnotes; a few point to a
 glossary (_Ordförklaringar_) that is not included.
+Changed: the Apocrypha, where the module leaves out the story of Bel, runs verses together and has
+words misread from the page, is put right from Swedish Wikisource's text and Projekt Runeberg's
+scans of the edition of 1921 ([`corrections.tsv`](data/sources/swe-1917/sword/corrections.tsv)).
 
 ### The bundled commentaries
 
