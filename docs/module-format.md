@@ -193,7 +193,7 @@ CREATE TABLE guides (
   reference is a step through the chapter: `1–8` and then what happens in those verses.
 - A chapter with no guide has no row. Verses are numbered as the KJV numbers them.
 - The app takes the guide in the language of the translation being read (its primary subtag:
-  `sv-FI` reads `sv`), and the English one when there is none in that language.
+  `sv-FI` reads `sv`), and the English one when there are no guides in that language.
 
 The guides are written as Markdown in [`data/guides`](../data/guides), one folder a language
 and one file a book (`data/guides/en/MRK.md`), in the strict form `crates/import/src/guide.rs`

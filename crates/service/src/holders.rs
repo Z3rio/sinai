@@ -470,8 +470,9 @@ impl ChapterGuides {
     }
 
     /// The guide to a chapter in `language` (a BCP 47 tag; only its language counts, so `sv-FI`
-    /// is Swedish), or in English when there is none in that language. With it, the guide
-    /// module it comes from.
+    /// is Swedish), or in English when there are no guides in that language. Where a language has
+    /// guides but none to this chapter, there is none: its Bibles may number the verses another
+    /// way than the English guide does. With it, the guide module it comes from.
     pub fn find(
         &self,
         book: &str,
@@ -483,17 +484,20 @@ impl ChapterGuides {
             .next()
             .unwrap_or_default()
             .to_ascii_lowercase();
-        for language in [wanted.as_str(), GUIDE_FALLBACK] {
-            for (info, guides) in self.0.iter().filter(|(info, _)| info.language == language) {
-                let guides = guides
-                    .lock()
-                    .unwrap_or_else(std::sync::PoisonError::into_inner);
-                if let Some(guide) = guides
-                    .chapter(book, chapter)
-                    .map_err(|error| error.to_string())?
-                {
-                    return Ok(Some((info.clone(), guide)));
-                }
+        let language = if self.0.iter().any(|(info, _)| info.language == wanted) {
+            wanted.as_str()
+        } else {
+            GUIDE_FALLBACK
+        };
+        for (info, guides) in self.0.iter().filter(|(info, _)| info.language == language) {
+            let guides = guides
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            if let Some(guide) = guides
+                .chapter(book, chapter)
+                .map_err(|error| error.to_string())?
+            {
+                return Ok(Some((info.clone(), guide)));
             }
         }
         Ok(None)

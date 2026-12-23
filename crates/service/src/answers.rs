@@ -456,7 +456,7 @@ pub fn word_study(
 }
 
 /// The guide to a chapter in the language of the translation being read, or in English when
-/// there is none in that language; none when no guide has been written to the chapter.
+/// there are none in that language; none when no guide has been written to the chapter.
 pub fn chapter_guide(
     guides: &ChapterGuides,
     book: &str,

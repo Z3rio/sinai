@@ -344,7 +344,10 @@ fn a_chapter_guide_follows_the_language_and_falls_back_to_english() {
     assert_eq!(language("MRK", 1, "de").as_deref(), Some("en"));
     assert_eq!(language("MRK", 17, "en"), None);
     assert_eq!(language("JHN", 3, "sv").as_deref(), Some("sv"));
-    // The Apocrypha has no guides yet.
+    // The Apocrypha has guides in English only, and a Swedish Bible is not given those: it numbers
+    // some of the verses its own way.
+    assert_eq!(language("TOB", 1, "en").as_deref(), Some("en"));
+    assert_eq!(language("ESG", 10, "en").as_deref(), Some("en"));
     assert_eq!(language("TOB", 1, "sv"), None);
 
     // Guides are not offered as translations or commentaries.

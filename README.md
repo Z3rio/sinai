@@ -200,9 +200,10 @@ same logic can later run on phones and, compiled to WebAssembly, in the browser.
     (done: [sinaibible.com/read](https://www.sinaibible.com/read/), with a page of its own for
     every chapter).
 
-Also done: a home screen with reading progress and favourites, a page for every book with
-an introduction written for Sinai, a guide at the head of every chapter of the 66 books in
-English and Swedish (the Apocrypha's are still to write, [#12](https://github.com/Z3rio/sinai/issues/12)), and on a phone a dock that goes between home, the text, the books and the study tools.
+Also done: a home screen with reading progress and favourites, a page for every book with an
+introduction written for Sinai, a guide at the head of every chapter in English, the Apocrypha's
+too, and in Swedish for the 66 books (the rest: [#12](https://github.com/Z3rio/sinai/issues/12)),
+and on a phone a dock that goes between home, the text, the books and the study tools.
 
 ### Issues
 
