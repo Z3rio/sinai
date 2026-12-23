@@ -389,15 +389,17 @@ impl Voices {
     reason = "Tauri hands managed state and arguments to commands by value"
 )]
 pub mod commands {
-    use tauri::State;
     use tauri::ipc::{Channel, Response};
+    use tauri::{AppHandle, Manager, State};
 
     use super::{Https, PackStatus, Progress, Voices};
 
-    /// The natural voices on offer, and which are on this device.
-    #[tauri::command]
-    pub fn natural_voices(voices: State<'_, Voices>) -> Vec<PackStatus> {
-        voices.statuses()
+    /// The natural voices on offer, and which are on this device. The page asks at once, which on a
+    /// phone can be before the setup is done, so this waits for it.
+    #[tauri::command(async)]
+    pub fn natural_voices(app: AppHandle) -> Vec<PackStatus> {
+        crate::READY.wait();
+        app.state::<Voices>().statuses()
     }
 
     /// Downloads a voice, sending progress on `progress`. Runs away from the main thread.
