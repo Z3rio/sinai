@@ -148,6 +148,15 @@ function keepPlace(
   return next;
 }
 
+/** The notes and marks of a chapter, once read. */
+function dataOf(
+  { chapter, places }: Pick<NotesState, "chapter" | "places">,
+  location: Location,
+): ChapterData | null {
+  const place = placeKey(location);
+  return places[place] ?? (chapter?.place === place ? chapter : null);
+}
+
 /** Changes the data of chapter `key` wherever it is kept. */
 function changePlace(
   state: { chapter: ChapterData | null; places: Record<string, ChapterData> },
@@ -216,11 +225,12 @@ export const useNotes = create<NotesState>()((set, get) => {
   const refresh = async () => {
     const { chapter, places, all, panelOpen, view } = get();
     const others = Object.keys(places).filter((key) => key !== chapter?.place);
-    const reads = [chapter?.place, ...others].map((key, index) => {
+    const reads = [chapter?.place, ...others].map((key) => {
       if (key === undefined) return Promise.resolve();
       const [book, number] = key.split(" ");
       if (book === undefined || number === undefined) return Promise.resolve();
-      return get().loadChapter({ book, chapter: Number(number) }, index === 0);
+      // Not as the lead, which may be on its way to another chapter.
+      return get().loadChapter({ book, chapter: Number(number) }, false);
     });
     await Promise.all(reads);
     if (all.loaded || (panelOpen && view === "all")) await get().loadAll(all.filter);
@@ -256,7 +266,7 @@ export const useNotes = create<NotesState>()((set, get) => {
         const current = lead && request === latestChapter;
         set((state) => ({
           places: keepPlace(state.places, data),
-          ...(current ? { chapter: data } : {}),
+          ...(current || state.chapter?.place === data.place ? { chapter: data } : {}),
         }));
       } catch (error) {
         if (lead && request === latestChapter) {
@@ -476,12 +486,13 @@ export const useNotes = create<NotesState>()((set, get) => {
 const NO_HIGHLIGHTS: Readonly<Record<number, Colour>> = {};
 const NO_MARKS: ChapterMarks = { read: false, favourite: false, favourite_verses: [] };
 
+/** Whether a chapter is marked as read, as far as its marks have been read. */
+export const isRead = (location: Location) =>
+  dataOf(useNotes.getState(), location)?.marks.read ?? false;
+
 /** What the reader has marked in a chapter: `noted` has the note on each verse that has one. */
 export function useMarked({ book, chapter }: Location) {
-  const place = `${book} ${chapter}`;
-  const mine = useNotes(
-    (state) => state.places[place] ?? (state.chapter?.place === place ? state.chapter : null),
-  );
+  const mine = useNotes((state) => dataOf(state, { book, chapter }));
   return useMemo(() => {
     const noted = new Map<number, string>();
     for (const { id, passage } of mine?.notes ?? []) {

@@ -223,7 +223,7 @@ function BiblesPage() {
 }
 
 function AloudPage() {
-  const available = useSpeech((state) => state.available);
+  const { available, markHeard, setMarkHeard } = useSpeech();
   // The reader keeps the voices current, but it may not be on screen: a phone's home has none.
   useEffect(() => {
     void useNaturalVoices.getState().load();
@@ -242,6 +242,12 @@ function AloudPage() {
       <Setting title="Speed" detail="How fast the chapter is read.">
         <SpeedChoice />
       </Setting>
+      <Toggle
+        title="Mark as read after listening"
+        detail="A chapter you have heard from beginning to end is marked as read by itself."
+        on={markHeard === true}
+        onChange={setMarkHeard}
+      />
       <div className="settings-list">
         <VoiceChoice />
       </div>

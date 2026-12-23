@@ -3,6 +3,7 @@ import { askedNow, leaveAhead, placeAsked, showAddress } from "./address";
 import { useCompact } from "./compact";
 import { BookPage } from "./components/BookPage";
 import { Dock, DockSheets, useDock } from "./components/Dock";
+import { Heard } from "./components/Heard";
 import { HomePage } from "./components/HomePage";
 import { Listening } from "./components/Listening";
 import { Palette } from "./components/Palette";
@@ -231,6 +232,7 @@ export function App() {
           <Settings />
           <VersePicture />
           <Listening books={library.books} />
+          <Heard books={library.books} />
         </>
       ) : library.status === "ready" ? (
         <>
@@ -250,6 +252,7 @@ export function App() {
           <Settings />
           <VersePicture />
           <Listening books={library.books} />
+          <Heard books={library.books} />
         </>
       ) : (
         <>

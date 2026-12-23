@@ -80,6 +80,20 @@ describe("Settings", () => {
     expect(screen.getByText(/There are no voices on this device/)).toBeInTheDocument();
   });
 
+  it("keeps whether chapters heard are marked as read", async () => {
+    const user = userEvent.setup();
+    vi.mocked(invoke).mockResolvedValue([{ id: "phonon-en", language: "en", usable: true }]);
+    render(<Settings />);
+    act(() => useSettings.getState().show("aloud"));
+    const mark = await screen.findByRole("switch", { name: "Mark as read after listening" });
+    expect(mark).not.toBeChecked();
+    await user.click(mark);
+    expect(mark).toBeChecked();
+    expect(JSON.parse(localStorage.getItem("bible.speech") ?? "{}")).toMatchObject({
+      markHeard: true,
+    });
+  });
+
   it("looks for an update when asked, and offers the one it finds", async () => {
     const user = userEvent.setup();
     vi.mocked(invoke).mockImplementation(async (command) =>

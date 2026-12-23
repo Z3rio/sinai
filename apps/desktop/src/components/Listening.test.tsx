@@ -9,6 +9,7 @@ import { notesInitialState, useNotes } from "../notes";
 import { resetSpeech, useSpeech, watchVoices } from "../speech";
 import { initialState, useReader } from "../store";
 import type { Book, Chapter, ModuleInfo } from "../types";
+import { Heard } from "./Heard";
 import { Listening } from "./Listening";
 import { ReadAloudBar } from "./ReadAloud";
 
@@ -69,6 +70,7 @@ const show = () => {
     <>
       <Listening books={books} />
       <ReadAloudBar books={books} />
+      <Heard books={books} />
     </>,
   );
   act(() => useSpeech.getState().start());
@@ -227,4 +229,56 @@ it("has the notes with it, and waits while one is written", async () => {
   expect(view).toHaveFocus();
   fireEvent.click(within(view).getByRole("button", { name: "Notes" }));
   expect(within(view).queryByRole("region", { name: "Notes" })).toBeNull();
+});
+
+it("asks once about a chapter heard in full, then says it is marked, and can undo it", async () => {
+  /** The chapters marked as read, or as not, in the notebook. */
+  const marks = () =>
+    vi
+      .mocked(invoke)
+      .mock.calls.filter(([command]) => command === "set_read")
+      .map(([, args]) => (args as { read: boolean }).read);
+  const hear = () => {
+    act(() => synth.finish());
+    act(() => synth.finish());
+  };
+  vi.mocked(invoke).mockReset();
+  vi.mocked(invoke).mockResolvedValue(null);
+  show();
+  hear();
+  const question = screen.getByRole("dialog", { name: "Chapters heard" });
+  expect(question).toHaveTextContent("You have listened to all of Genesis 3.");
+  expect(useSpeech.getState().status).toBe("paused");
+
+  // Escape is no answer: nothing is marked, reading goes on (here there is no more), and it asks
+  // again.
+  fireEvent.keyDown(question, { key: "Escape" });
+  expect(screen.queryByRole("dialog")).toBeNull();
+  act(() => useSpeech.getState().start());
+  hear();
+  expect(marks()).toEqual([]);
+
+  vi.useFakeTimers();
+  try {
+    fireEvent.click(screen.getByRole("button", { name: "Mark them as read" }));
+    expect(marks()).toEqual([true]);
+    expect(screen.getByRole("status")).toHaveTextContent("Genesis 3 marked as read");
+
+    // It goes by itself, but not while it has the focus.
+    const undo = screen.getByRole("button", { name: "Undo" });
+    act(() => undo.focus());
+    act(() => void vi.advanceTimersByTime(10_000));
+    fireEvent.click(undo);
+    expect(marks()).toEqual([true, false]);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+
+    act(() => useSpeech.getState().start());
+    hear();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(marks()).toEqual([true, false, true]);
+    act(() => void vi.advanceTimersByTime(10_000));
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  } finally {
+    vi.useRealTimers();
+  }
 });

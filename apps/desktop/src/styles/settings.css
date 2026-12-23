@@ -286,9 +286,10 @@ label.setting {
   }
 }
 
-/* ---------- A verse as a picture ---------- */
+/* ---------- A verse as a picture, and the question about chapters heard ---------- */
 
-.picture-window {
+.picture-window,
+.heard-window {
   position: relative;
   width: min(420px, 100%);
   max-height: 100%;
@@ -301,7 +302,8 @@ label.setting {
   box-shadow: var(--shadow-pop);
 }
 
-.picture-title {
+.picture-title,
+.heard-title {
   margin-bottom: 14px;
   padding-right: 32px;
   font-size: 15px;
@@ -336,15 +338,26 @@ label.setting {
     var(--shadow-chip);
 }
 
-.picture-ways {
+.heard-answers {
+  margin-top: 18px;
+}
+
+.picture-ways,
+.heard-answers {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.picture-ways > * {
+.picture-ways > *,
+.heard-answers > * {
   flex: 1 1 0;
   height: 36px;
+}
+
+/* One over the other where there is no room for both. */
+.heard-answers > * {
+  flex-basis: max-content;
 }
 
 .picture-said {

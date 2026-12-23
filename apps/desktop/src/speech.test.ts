@@ -4,6 +4,7 @@ import { FakeAudioContext, wave } from "./fakeAudio";
 import { FakeSynth, FakeUtterance, voice } from "./fakeSpeech";
 import { forgetLines, loadLines, spokenText } from "./lines";
 import { resetNaturalVoices } from "./naturalVoices";
+import { notesInitialState, useNotes } from "./notes";
 import {
   chooseVoice,
   languageName,
@@ -142,6 +143,7 @@ beforeEach(() => {
   resetNaturalVoices();
   resetSpeech();
   watchVoices()();
+  useNotes.setState(notesInitialState);
   openReader();
 });
 
@@ -266,6 +268,114 @@ describe("reading aloud", () => {
     synth.current?.onerror?.({ error: "audio-busy" });
     expect(useSpeech.getState()).toMatchObject({ status: "paused", verse: 1 });
     expect(useSpeech.getState().problem).not.toBeNull();
+  });
+});
+
+describe("a chapter heard in full", () => {
+  const john1 = { book: "JHN", chapter: 1 };
+  /** The chapters marked as read, or as not, in the notebook. */
+  const marks = () =>
+    vi
+      .mocked(invoke)
+      .mock.calls.filter(([command]) => command === "set_read")
+      .map(([, args]) => args);
+  const finish = (verses: number) => {
+    for (let verse = 0; verse < verses; verse++) synth.finish();
+  };
+
+  beforeEach(() => vi.mocked(invoke).mockClear());
+
+  it("asks the first time and waits, then marks it and goes on", async () => {
+    useSpeech.getState().start();
+    finish(3);
+    expect(useSpeech.getState()).toMatchObject({ status: "paused", asking: true, place: john1 });
+    expect(marks()).toEqual([]);
+
+    useSpeech.getState().setMarkHeard(true);
+    useSpeech.getState().resume();
+    expect(marks()).toEqual([{ ...john1, read: true }]);
+    expect(useSpeech.getState()).toMatchObject({ asking: false, marked: john1 });
+    await vi.waitFor(() => expect(synth.said.at(-1)).toBe("And the third day."));
+    expect(JSON.parse(localStorage.getItem("bible.speech") ?? "{}")).toMatchObject({
+      markHeard: true,
+    });
+
+    // The next one is marked without a word, here at the end of the book.
+    synth.finish();
+    expect(marks().at(-1)).toEqual({ book: "JHN", chapter: 2, read: true });
+    await vi.waitFor(() => expect(useReader.getState().reading.location.book).toBe("ACT"));
+  });
+
+  it("goes on unmarked without an answer, and asks again", async () => {
+    useSpeech.getState().start();
+    finish(3);
+    useSpeech.getState().resume();
+    await vi.waitFor(() => expect(useSpeech.getState().status).toBe("playing"));
+    synth.finish();
+    expect(useSpeech.getState().asking).toBe(true);
+    expect(marks()).toEqual([]);
+  });
+
+  it("says nothing once the reader has said no", () => {
+    useSpeech.getState().setMarkHeard(false);
+    useSpeech.getState().start();
+    finish(3);
+    expect(useSpeech.getState()).toMatchObject({ status: "turning", asking: false, marked: null });
+    expect(marks()).toEqual([]);
+  });
+
+  it("says nothing of a chapter read already", () => {
+    const marked = { read: true, favourite: false, favourite_verses: [] };
+    useNotes.setState({
+      places: { "JHN 1": { place: "JHN 1", notes: [], highlights: {}, marks: marked } },
+    });
+    useSpeech.getState().start();
+    finish(3);
+    expect(useSpeech.getState()).toMatchObject({ status: "turning", asking: false, marked: null });
+  });
+
+  it("counts only what was read from the first verse to the last", () => {
+    const { setMarkHeard, start, step, pause, resume } = useSpeech.getState();
+    setMarkHeard(true);
+    // Begun in the middle, and skipped ahead: the last verse, and one before it.
+    start(2);
+    finish(2);
+    expect(useSpeech.getState().marked).toBeNull();
+    openReader();
+    start();
+    step(1);
+    finish(2);
+    expect(useSpeech.getState().marked).toBeNull();
+    openReader();
+    start();
+    finish(2);
+    step(1);
+    expect(useSpeech.getState().marked).toBeNull();
+
+    // Paused, and gone back to what was skipped, it is heard in full.
+    openReader();
+    start();
+    synth.finish();
+    pause();
+    resume();
+    step(1);
+    step(-1);
+    finish(2);
+    expect(useSpeech.getState().marked).toEqual(john1);
+  });
+
+  it("asks at the last chapter too, and stops there after the answer", async () => {
+    const [john] = books;
+    openReader();
+    useReader.setState({
+      library: { status: "ready", info: kjv, books: [{ ...john, chapters: [1] }], modules: [kjv] },
+    } as Partial<ReturnType<typeof useReader.getState>>);
+    useSpeech.getState().start();
+    finish(3);
+    expect(useSpeech.getState().asking).toBe(true);
+    useSpeech.getState().setMarkHeard(true);
+    useSpeech.getState().resume();
+    expect(useSpeech.getState()).toMatchObject({ status: "idle", marked: john1 });
   });
 });
 
@@ -483,6 +593,23 @@ describe("reading with a natural voice", () => {
     expect(useSpeech.getState()).toMatchObject({ line: 3, verse: 17 });
     useSpeech.getState().step(-1);
     expect(useSpeech.getState()).toMatchObject({ line: 0, verse: 17 });
+  });
+
+  it("knows a chapter was heard in full where who speaks came in while it was read", async () => {
+    forgetLines();
+    useReader.setState({
+      reading: {
+        status: "ready",
+        location: { book: "JHN", chapter: 4 },
+        chapter: { book: "JHN", chapter: 4, verses: [well] },
+      },
+    });
+    useSpeech.getState().start();
+    expect(useSpeech.getState().lines).toHaveLength(1);
+    await vi.waitFor(() => expect(useSpeech.getState().lines).toHaveLength(4));
+    await vi.waitFor(() => expect(context.scheduled).toHaveLength(1));
+    context.advance(2);
+    expect(useSpeech.getState()).toMatchObject({ status: "paused", asking: true });
   });
 
   it("says a verse in one go with a system's voice, following who speaks as it goes", async () => {

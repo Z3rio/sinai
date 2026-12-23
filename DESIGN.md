@@ -731,10 +731,11 @@ On a phone the chapter cells grow to 42px by 40px and the plan buttons to 36px.
 - **End of a chapter:** 72px below the text, a 1px rule in ink. Under it "End of John 3" in
   caps and **Mark as read**: a 34px button, 4px radius, with a round box. Read, it fills with
   the soft accent, the box turns solid with a check, and it says "Read". It is the only way a
-  chapter counts; opening one does not. Then, in a book of two chapters or more, every chapter
-  of the book as a mark in a 28px row (read ones in the accent mark, the one being read ringed
-  in the accent; a chapter just marked grows up into place) and "2 of 21 read in John". Once the
-  day of a plan ends here, a line like it says so: "First steps: day 1 is read".
+  chapter counts, besides listening to all of it; opening one does not. Then, in a book of two
+  chapters or more, every chapter of the book as a mark in a 28px row (read ones in the accent
+  mark, the one being read ringed in the accent; a chapter just marked grows up into place) and
+  "2 of 21 read in John". Once the day of a plan ends here, a line like it says so: "First steps:
+  day 1 is read".
 - **Next chapter:** the one large fill in the app, 36px below: a block in the next chapter's
   own section's deep colour (`--accent-deep`), 4px radius, its words in `--on-deep`. "Next" in
   caps, the chapter in the serif at 36px (30px in a narrow pane) with a 44px round arrow in
@@ -865,6 +866,13 @@ the listening view, or on the page: the reader's choice, kept, with the listenin
   reader has scrolled by hand.
 - **Going on:** at the end of a chapter reading turns to the next in the book.
   Going anywhere else, or to another translation, stops it.
+- **A chapter heard in full** is marked as read (`components/Heard.tsx`). The first time, reading
+  pauses at its end and a 420px window asks whether to, with "Don't mark them" and "Mark them as
+  read"; closed without an answer, it goes on and asks again another time. After a yes, a **toast**
+  says so: "Genesis 3 marked as read" in ink 13px and Undo in the accent, on a 44px raised card with
+  the look of the controls, 14px above them. It goes after six seconds, not while it is pointed at
+  or has the focus, and reading goes on under it. It is the only toast: a press that shows what it
+  did needs none.
 - **Natural voices:** where Sinai has voices of its own for the language, the speed card ends
   with a section under a hairline. They come by themselves at the first start (not on mobile data,
   where the device says so) with nothing drawn over the page. While they come, the section has a

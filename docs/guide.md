@@ -197,6 +197,12 @@ it. The star and the note beside the chapter's name are for the verse being read
 the page follows it when it runs off the screen. The controls there step verse by verse, and
 **Listening view** opens the script again. Sinai remembers which of the two you like.
 
+The first time you have listened to a chapter from beginning to end, reading waits and Sinai asks
+whether to **mark chapters as read** by itself once you have heard them. If you say yes, a line at
+the foot says so each time ("Genesis 3 marked as read") and goes after a few seconds; **Undo** in it
+takes the mark away again. A chapter begun in the middle, or with verses skipped, is not marked. You
+can change your answer in Settings, Read aloud.
+
 On an iPhone Sinai goes on reading when you leave it for another app.
 
 ### The natural voices
@@ -318,7 +324,7 @@ the book list; on a phone, the button at the top right of the home screen.
   Jesus in red or not, and the headings over the text.
 - **Appearance:** light or dark, the paper grain, and the window's look.
 - **Bibles:** the translations you have, and adding your own.
-- **Read aloud:** the speed and the voice.
+- **Read aloud:** the speed, the voice, and whether chapters you have heard are marked as read.
 - **Sync:** your notes on every device.
 - **About Sinai:** the version, updates, help, and what Sinai is made from.
 

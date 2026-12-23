@@ -17,6 +17,7 @@ import { AudioVoice, type Context } from "./audioVoice";
 import { type Line, linesOf, loadLines, NARRATOR, wordsBegun } from "./lines";
 import { installedFor, NATURAL, useNaturalVoices } from "./naturalVoices";
 import { neighbours } from "./navigation";
+import { isRead, useNotes } from "./notes";
 import { recall, remember } from "./remember";
 import { useReader } from "./store";
 import type { Location, NaturalVoice } from "./types";
@@ -194,6 +195,8 @@ interface Saved {
   voices: Record<string, string>;
   /** The reader follows along on the page, rather than in the listening view. */
   onPage: boolean;
+  /** Chapters heard in full are marked as read. Undefined until the reader has been asked. */
+  markHeard: boolean | undefined;
 }
 
 interface SpeechState extends Saved {
@@ -216,13 +219,17 @@ interface SpeechState extends Saved {
   missing: string | null;
   /** Why reading stopped by itself, if it did. */
   problem: string | null;
+  /** Paused at the end of a chapter, to ask whether chapters heard are marked as read. */
+  asking: boolean;
+  /** The chapter just marked as read by itself, while the reader is told so. */
+  marked: Location | null;
   /**
    * Starts reading the chapter open in the reader, at verse `from` or at its start. Call it
    * straight from a click or key press: on the iPhone speech may only start from one.
    */
   start: (from?: number) => void;
   pause: () => void;
-  /** Goes on from the line reading was paused at, from its beginning. */
+  /** Goes on from the line reading was paused at, or to the next chapter from the question there. */
   resume: () => void;
   toggle: () => void;
   stop: () => void;
@@ -235,6 +242,7 @@ interface SpeechState extends Saved {
   setVoice: (uri: string) => void;
   /** Follows along on the page, or in the listening view. */
   setOnPage: (onPage: boolean) => void;
+  setMarkHeard: (markHeard: boolean) => void;
 }
 
 function saved(): Saved {
@@ -246,7 +254,8 @@ function saved(): Saved {
       if (typeof uri === "string") voices[language] = uri;
     }
   }
-  return { rate, voices, onPage: stored.onPage === true };
+  const markHeard = typeof stored.markHeard === "boolean" ? stored.markHeard : undefined;
+  return { rate, voices, onPage: stored.onPage === true, markHeard };
 }
 
 /** What is being read: the chapter's lines and how far along them. */
@@ -254,6 +263,8 @@ interface Session {
   place: Location;
   queue: Line[];
   index: number;
+  /** How many lines have been heard, from the first of the chapter on without a gap. */
+  heard: number;
   language: string;
   /** The translation, so switching to another stops the reading. */
   module: string;
@@ -332,8 +343,8 @@ const PACE = 14.5;
 
 export const useSpeech = create<SpeechState>()((set, get) => {
   const keep = () => {
-    const { rate, voices, onPage } = get();
-    remember("speech", { rate, voices, onPage });
+    const { rate, voices, onPage, markHeard } = get();
+    remember("speech", { rate, voices, onPage, markHeard });
   };
 
   const readerFor = (language: string, systemOnly = false) =>
@@ -390,7 +401,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       });
       const heard = {
         done: () => {
-          if (mine === generation) advance();
+          if (mine === generation) advance(now.index + 1);
         },
         failed: (problem: string) => {
           if (mine !== generation) return;
@@ -436,13 +447,12 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       const at = starts.filter((start) => start <= event.charIndex).length - 1;
       spokenTo = event.charIndex - (starts[at] ?? 0);
       if (first + at === now.index) return;
-      now.index = first + at;
+      readOn(now, first + at);
       set({ line: now.index });
     };
     utterance.onend = () => {
       if (mine !== generation) return;
-      now.index = end - 1;
-      advance();
+      advance(end);
     };
     utterance.onerror = (event) => {
       if (mine !== generation) return;
@@ -471,15 +481,35 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     synth.speak(utterance);
   };
 
-  const advance = () => {
+  /** The voice has read on to line `to`. What it read is heard, if everything before it was. */
+  const readOn = (now: Session, to: number) => {
+    if (now.index <= now.heard) now.heard = Math.max(now.heard, to);
+    now.index = to;
+  };
+
+  const advance = (to: number) => {
     const now = session;
     if (now === null) return;
-    if (now.index + 1 < now.queue.length) {
-      now.index++;
+    readOn(now, to);
+    if (to < now.queue.length) {
       speakCurrent();
-    } else {
-      void turn();
+      return;
     }
+    const { markHeard } = get();
+    if (markHeard !== false && now.heard === now.queue.length && !isRead(now.place)) {
+      if (markHeard === undefined) {
+        get().pause();
+        set({ asking: true });
+        return;
+      }
+      markRead(now.place);
+    }
+    void turn();
+  };
+
+  const markRead = (place: Location) => {
+    void useNotes.getState().setRead(place, true);
+    set({ marked: place });
   };
 
   /** On to the next chapter, as the link at the end of a chapter goes. */
@@ -494,7 +524,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     }
     const mine = ++generation;
     hush();
-    session = { ...session, place: next, queue: [], index: 0 };
+    session = { ...session, place: next, queue: [], index: 0, heard: 0 };
     set({ status: "turning", place: next, verse: null });
     await useReader.getState().goTo(next);
     if (mine !== generation || session === null) return;
@@ -519,6 +549,8 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     line: 0,
     missing: null,
     problem: null,
+    asking: false,
+    marked: null,
 
     start(from) {
       const { library, reading } = useReader.getState();
@@ -531,10 +563,13 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       if (reader?.kind !== "system") audio().wake();
       const about = { place: reading.location, module: library.info.id };
       const queue = queueOf(about);
+      const index = startIndex(queue, from ?? 1);
       const started: Session = {
         ...about,
         queue,
-        index: startIndex(queue, from ?? 1),
+        index,
+        // What stands before the first verse need not be heard.
+        heard: index === startIndex(queue, 1) ? index : 0,
         language,
         systemOnly: false,
       };
@@ -546,8 +581,10 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       void loadLines(about.module).then((came) => {
         if (!came || session !== started || started.place !== about.place) return;
         const { verse } = get();
+        const inFull = started.index <= started.heard;
         started.queue = queueOf(started);
         started.index = started.queue.filter((line) => line.verse <= (verse ?? 0)).length - 1;
+        started.heard = inFull ? started.index : 0;
         set({ lines: started.queue, line: started.index });
       });
       watchReader();
@@ -569,6 +606,12 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     resume() {
       if (get().status !== "paused" || session === null) return;
       if (readerFor(session.language, session.systemOnly)?.kind === "natural") audio().wake();
+      if (get().asking) {
+        set({ asking: false });
+        if (get().markHeard) markRead(session.place);
+        void turn();
+        return;
+      }
       // Paused on the way to the next chapter: pick the chapter up where it now stands.
       if (session.queue.length === 0) {
         const { reading } = useReader.getState();
@@ -600,6 +643,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
         line: 0,
         missing: null,
         problem: null,
+        asking: false,
       });
     },
 
@@ -657,6 +701,11 @@ export const useSpeech = create<SpeechState>()((set, get) => {
 
     setOnPage(onPage) {
       set({ onPage });
+      keep();
+    },
+
+    setMarkHeard(markHeard) {
+      set({ markHeard });
       keep();
     },
   };
@@ -779,5 +828,8 @@ export function resetSpeech(): void {
     rate: 1,
     voices: {},
     onPage: false,
+    markHeard: undefined,
+    asking: false,
+    marked: null,
   });
 }
