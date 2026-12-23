@@ -41,7 +41,13 @@ const CREDITS: { heading: string; lines: string[] }[] = [
   {
     heading: "Who said it",
     lines: [
-      "Recall's speakers are from Glyssen's list of who speaks in each verse, Copyright (c) 2014-2020 SIL LSDev and Faith Comes By Hearing, MIT License.",
+      "The speakers in Recall and in reading aloud are from Glyssen's list of who speaks in each verse, Copyright (c) 2014-2020 SIL LSDev and Faith Comes By Hearing, MIT License.",
+    ],
+  },
+  {
+    heading: "Natural voices",
+    lines: [
+      "Phonon by Gradium, under the Apache License 2.0. The speech is made by a computer, on this device.",
     ],
   },
   {

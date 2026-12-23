@@ -167,15 +167,38 @@ Where it comes from, and the credits, are in the [README](../README.md#people-an
 
 ## Read aloud
 
-**Read aloud**, at the top right (the headphones on a phone), reads the chapter aloud with your system's own voices,
-verse by verse: from the verse you picked, or from the first verse on screen. Right-clicking a
-verse offers **Read aloud from here**. The verse being read is marked, and the page follows it
-when it runs off the screen. Controls at the foot of the page pause and go on, step a verse back
-or on, and set the speed and the voice; at the end of a chapter reading goes on into the next.
+**Read aloud**, at the top right (the headphones on a phone), reads the chapter aloud, from the
+verse you picked or from the first verse on screen. Right-clicking a verse offers **Read aloud
+from here**. At the end of a chapter reading goes on into the next.
 
-The voice speaks the translation's language: English for the King James, Swedish for Svenska
-1917. Only voices that work on the device are used, never the online ones some systems offer,
-so nothing you read leaves it. If there is no voice for the language, the app says so (voices
+It opens the **listening view**: the chapter as a script. What is said stands large under the name
+of the one who says it, the telling small between, and the words fill in as they are heard. When
+God speaks, the whole page turns to the deep colour of the book's part of the Bible. Press a line
+to read on from it; the controls at the foot pause and go on, step a line back or on, show how far
+through the chapter you are and set the speed and the voice. Who speaks is shown in the King James
+Version and the Berean Standard Bible.
+
+| Keys in the listening view | What they do                 |
+| -------------------------- | ---------------------------- |
+| `Space`                    | Pause, and go on             |
+| `←` `→` `↑` `↓`            | The line before, or the next |
+| `Esc`                      | Stop reading                 |
+
+**Follow on the page** goes back to the text while it is read: the verse being read is marked, and
+the page follows it when it runs off the screen. The controls there step verse by verse, and
+**Listening view** opens the script again. Sinai remembers which of the two you like.
+
+### The natural voices
+
+In English, Sinai has voices of its own: a narrator, and others for Jesus, for God and for
+everyone else who speaks. Press **Download** beside the script, or under the speed and voice (also
+in Settings, Read aloud). They are about 69 MB, downloaded once from Hugging Face, and then read
+without the internet. **Remove** takes them away again. The voices are made by a computer, and in
+the apps only, not in the browser.
+
+Without them, your system's own voice reads, in the translation's language: English for the King
+James, Swedish for Svenska 1917. Only voices that work on the device are used, never the online
+ones some systems offer, so nothing you read leaves it. If there is no voice for the language, the app says so (voices
 are added in the system's speech settings); where the system has no voices at all, as on many
 Linux systems, the button is not shown.
 

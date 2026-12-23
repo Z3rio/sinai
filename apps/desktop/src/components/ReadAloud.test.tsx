@@ -46,6 +46,8 @@ beforeEach(() => {
   vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance);
   resetSpeech();
   resetNaturalVoices();
+  // Followed on the page: the listening view has its own tests.
+  useSpeech.getState().setOnPage(true);
   useReader.setState({
     ...initialState,
     library: { status: "ready", info, books, modules: [info] },
@@ -179,8 +181,8 @@ describe("the natural voice download", () => {
   it("is downloaded only when asked, with its size said, its progress shown, and then chosen", async () => {
     const download = app([nst]);
     await openSettings();
-    expect(screen.getByRole("region", { name: "Natural voice" })).toHaveTextContent(
-      "Natural voice (about 67 MB)",
+    expect(screen.getByRole("region", { name: "Natural voices" })).toHaveTextContent(
+      "Natural voices (about 67 MB)",
     );
     expect(invoke).not.toHaveBeenCalledWith("download_voice", expect.anything());
 
@@ -195,7 +197,7 @@ describe("the natural voice download", () => {
     await act(async () => download.finish?.([{ ...nst, installed: true }]));
     expect(screen.queryByRole("progressbar")).toBeNull();
     expect(useSpeech.getState().voices.sv).toBe("sinai:piper-sv-nst");
-    expect(screen.getByRole("button", { name: /Natural voice/ })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: /Natural voices/ })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
@@ -226,7 +228,7 @@ describe("the natural voice download", () => {
   it("is not offered where this build of the app cannot speak with it", async () => {
     app([{ ...nst, usable: false }]);
     await openSettings();
-    expect(screen.queryByRole("region", { name: "Natural voice" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Natural voices" })).toBeNull();
     expect(screen.getByRole("button", { name: /Alva/ })).toHaveAttribute("aria-pressed", "true");
   });
 });

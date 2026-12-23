@@ -13,7 +13,7 @@ function synthesizer() {
     { resolve: (bytes: ArrayBuffer) => void; reject: (e: unknown) => void }
   >();
   const synthesize = vi.fn(
-    (_voice: string, text: string) =>
+    (_pack: string, text: string) =>
       new Promise<ArrayBuffer>((resolve, reject) => {
         asked.push(text);
         waiting.set(text, { resolve, reject });
@@ -25,7 +25,13 @@ function synthesizer() {
   return { synthesize, asked, ready, fail };
 }
 
-const line = (text: string): Line => ({ voice: "phonon-en", text, rate: 1 });
+const line = (text: string): Line => ({
+  pack: "phonon-en",
+  text,
+  voice: "spencer",
+  rate: 1,
+  pause: 0,
+});
 
 let context: FakeAudioContext;
 
@@ -76,7 +82,7 @@ describe("the natural voice", () => {
     const { synthesize, asked, ready } = synthesizer();
     const audio = voice(synthesize);
     const done = vi.fn();
-    audio.say(line("One."), line("Two."), { done, failed: vi.fn() });
+    audio.say(line("One."), [line("Two.")], { done, failed: vi.fn() });
     expect(asked).toEqual(["One."]);
 
     ready("One.", 2);
@@ -95,7 +101,7 @@ describe("the natural voice", () => {
     // Reading goes on to the second verse: it is taken over, not made or started again.
     const sources = context.sources.length;
     const doneTwo = vi.fn();
-    audio.say(line("Two."), line("Three."), { done: doneTwo, failed: vi.fn() });
+    audio.say(line("Two."), [line("Three.")], { done: doneTwo, failed: vi.fn() });
     expect(context.sources).toHaveLength(sources);
     expect(asked).toEqual(["One.", "Two.", "Three."]);
     ready("Three.", 1);
@@ -108,11 +114,11 @@ describe("the natural voice", () => {
   it("starts a verse as soon as it is made when making it took longer than the last one", async () => {
     const { synthesize, ready } = synthesizer();
     const audio = voice(synthesize);
-    audio.say(line("One."), line("Two."), { done: vi.fn(), failed: vi.fn() });
+    audio.say(line("One."), [line("Two.")], { done: vi.fn(), failed: vi.fn() });
     ready("One.", 1);
     await settle();
     context.advance(1.5);
-    audio.say(line("Two."), null, { done: vi.fn(), failed: vi.fn() });
+    audio.say(line("Two."), [], { done: vi.fn(), failed: vi.fn() });
     ready("Two.", 1);
     await settle();
     expect(context.scheduled.map((source) => source.startsAt)).toEqual([1.5]);
@@ -122,7 +128,7 @@ describe("the natural voice", () => {
     const { synthesize, ready } = synthesizer();
     const audio = voice(synthesize);
     const done = vi.fn();
-    audio.say(line("One."), line("Two."), { done, failed: vi.fn() });
+    audio.say(line("One."), [line("Two.")], { done, failed: vi.fn() });
     ready("One.", 2);
     await settle();
     ready("Two.", 2);
@@ -130,7 +136,7 @@ describe("the natural voice", () => {
     expect(context.scheduled).toHaveLength(2);
 
     // Skipping on while the first still plays: it stops, and the second starts now, alone.
-    audio.say(line("Two."), null, { done: vi.fn(), failed: vi.fn() });
+    audio.say(line("Two."), [], { done: vi.fn(), failed: vi.fn() });
     await settle();
     expect(context.scheduled).toHaveLength(1);
     expect(context.scheduled[0]?.startsAt).toBe(0);
@@ -145,20 +151,39 @@ describe("the natural voice", () => {
     const { synthesize, fail, asked } = synthesizer();
     const audio = voice(synthesize);
     const failed = vi.fn();
-    audio.say(line("One."), null, { done: vi.fn(), failed });
+    audio.say(line("One."), [], { done: vi.fn(), failed });
     fail("One.", "The voice is broken.");
     await settle();
     expect(failed).toHaveBeenCalledWith("The voice is broken.");
 
-    audio.say(line("One."), null, { done: vi.fn(), failed: vi.fn() });
+    audio.say(line("One."), [], { done: vi.fn(), failed: vi.fn() });
     expect(asked).toEqual(["One.", "One."]);
   });
 
   it("makes a verse again at another speed", async () => {
     const { synthesize } = synthesizer();
     const audio = voice(synthesize);
-    audio.say(line("One."), null, { done: vi.fn(), failed: vi.fn() });
-    audio.say({ ...line("One."), rate: 1.5 }, null, { done: vi.fn(), failed: vi.fn() });
-    expect(synthesize).toHaveBeenLastCalledWith("phonon-en", "One.", 1.5);
+    audio.say(line("One."), [], { done: vi.fn(), failed: vi.fn() });
+    audio.say({ ...line("One."), rate: 1.5 }, [], { done: vi.fn(), failed: vi.fn() });
+    expect(synthesize).toHaveBeenLastCalledWith("phonon-en", "One.", "spencer", 1.5);
+  });
+
+  it("makes several lines ahead, one at a time, with the pause each should have", async () => {
+    const { synthesize, asked, ready } = synthesizer();
+    const audio = voice(synthesize);
+    const after = [{ ...line("Two."), pause: 0.5 }, line("Three.")];
+    audio.say(line("One."), after, { done: vi.fn(), failed: vi.fn() });
+    ready("One.", 2);
+    await settle();
+    expect(asked).toEqual(["One.", "Two."]);
+    ready("Two.", 1);
+    await settle();
+    expect(asked).toEqual(["One.", "Two.", "Three."]);
+    ready("Three.", 1);
+    await settle();
+    // Only the next is lined up; the one after waits its turn.
+    expect(context.scheduled.map((source) => source.startsAt)).toEqual([0, 2.5]);
+    context.advance(1);
+    expect(audio.heard()).toBe(0.5);
   });
 });

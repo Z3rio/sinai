@@ -45,10 +45,12 @@ Write commits and pull request descriptions with the human author only: leave ou
   are never deleted: a removal clears the content and keeps the id as a marker. Every change
   sets `dirty` and `updated`, and times come in from the caller (WebAssembly has no clock the
   core can read). Keep to that when adding anything the reader writes; sync depends on it.
-- **Offline, except sync and updates.** Fonts are bundled and there is no telemetry. The only
-  network requests are to the reader's own sync server, once they have set it up, and, on a
-  computer, a look at GitHub for a new version at most once a day (`apps/desktop/src/updates.ts`;
-  the reader can turn it off in About Sinai, and it sends nothing about them). The server (`apps/sync`) must never see a note in the clear: everything is sealed in
+- **Offline, except sync, updates and the natural voices.** Fonts are bundled and there is no
+  telemetry. The only network requests are to the reader's own sync server, once they have set it
+  up; on a computer, a look at GitHub for a new version at most once a day
+  (`apps/desktop/src/updates.ts`; the reader can turn it off in About Sinai, and it sends nothing
+  about them); and the natural voices, once, from Hugging Face, when the reader presses Download
+  (`apps/desktop/src-tauri/src/voices`). The server (`apps/sync`) must never see a note in the clear: everything is sealed in
   `crates/core/src/sync.rs` first. The protocol is [docs/sync.md](docs/sync.md); change the
   server, the core and that page together.
 - **The core must run everywhere.** `crates/core`, `crates/import` and `crates/service` take no
@@ -68,6 +70,11 @@ Write commits and pull request descriptions with the human author only: leave ou
   shows belongs among them (`Site::answers`). The two spell addresses and titles
   alike and are tested with the same names: change them together. It is served at
   www.sinaibible.com/read, so everything in the web build is under `/read/`.
+- **Reading aloud goes line by line** (`apps/desktop/src/lines.ts`): what the narrator or one
+  speaker says in one verse. Who speaks is worked out once by `pnpm prepare:lines` into
+  `apps/desktop/src/data/lines`, for the KJV and the Berean, as places in a verse's words: change
+  the text of either, or `spokenText`, and it must run again. A voice named in `scripts/casting.mjs`
+  must be in the pack (`voices/mod.rs`) and have its pace measured (`CAST` in `voices/engine.rs`).
 - **The look is designed, not a placeholder.** The window takes the colour of the part of the
   Bible being read (`apps/desktop/src/sections.ts`; tokens in `styles/app.css`). Read
   [DESIGN.md](DESIGN.md) and [PRODUCT.md](PRODUCT.md) before changing how anything looks.

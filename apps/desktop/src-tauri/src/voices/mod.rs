@@ -7,6 +7,7 @@
 
 mod download;
 mod engine;
+mod sound;
 mod wav;
 
 use std::collections::HashMap;
@@ -69,11 +70,27 @@ impl Pack {
     }
 }
 
+/// A voice for Phonon (Apache-2.0), from one fixed commit of the repository that holds them.
+macro_rules! phonon_voice {
+    ($name:literal, $file:literal, $sha256:literal) => {
+        RemoteFile {
+            name: concat!($name, ".safetensors"),
+            url: concat!(
+                "https://huggingface.co/gradium/phonon-voices/resolve/6eb682034a8b7ddf8b0cc14664975b93f1bcb403/voices/",
+                $file,
+                ".safetensors"
+            ),
+            size: 256_136,
+            sha256: Some($sha256),
+        }
+    };
+}
+
 /// A file of Phonon 31M (English, Apache-2.0), from one fixed commit of its repository.
 macro_rules! phonon_en {
     ($file:literal) => {
         concat!(
-            "https://huggingface.co/gradium/phonon-31m-en/resolve/0a1604157a6c659480e779361a61f809451d0d49/",
+            "https://huggingface.co/gradium/phonon-31m-en/resolve/a924866d9e6e2ad91fc3c797d3ef28587f021026/",
             $file
         )
     };
@@ -94,25 +111,98 @@ pub const PACKS: &[Pack] = &[
                 sha256: Some("a7d9aad2cd6dc66473f24a08bc6d2939030ef4d751ef82349361fbef3272dbae"),
             },
             RemoteFile {
-                name: "default-voice.safetensors",
-                url: phonon_en!("default-voice.safetensors"),
-                size: 256_136,
-                sha256: Some("dc537478eaadc1a5257fcda2e3501ab81e14c111a5d95a5838f350db2afd0f1a"),
-            },
-            // Small files kept in git rather than Git LFS have no published SHA-256: it is
-            // written in once the owner has agreed to download them and checked them.
-            RemoteFile {
                 name: "config.json",
                 url: phonon_en!("config.json"),
                 size: 4_634,
-                sha256: None,
+                sha256: Some("b5d0f88353638370d94035b7d73d7d6577c0554d78f8d7ecfd40490aae39ae85"),
             },
             RemoteFile {
                 name: "tokenizer.json",
                 url: phonon_en!("tokenizer.json"),
                 size: 277_967,
-                sha256: None,
+                sha256: Some("691a00068fa7b989f2f3e5ae5daa2d1a5bb319f2d5360deafcfb19a8bb6e7936"),
             },
+            // The cast: engine::CAST, and who speaks with which in scripts/casting.mjs.
+            phonon_voice!(
+                "spencer",
+                "JOW0vchyswkQUMDS",
+                "cc9ac1107b0ffce282374a19beb7bfa95847724e6b7afbac991b4ae4277d5e6d"
+            ),
+            phonon_voice!(
+                "hugh",
+                "YyKcxPG7iIgS3jsK",
+                "3169d74b47a54d1eb15e4c243f56393abe9fe90c7e1c308ecf96ee67618b152a"
+            ),
+            phonon_voice!(
+                "vyrmathrax",
+                "xO8xQo3BrB8FuI6J",
+                "63ab4b15427844a804480a1603774262e8903dee33cb279e2749860dbfaedd10"
+            ),
+            phonon_voice!(
+                "edwin",
+                "zUCxzrOrugTSis03",
+                "ff1d0735b8b45710462b1d1f846da040f970c6eb62c7c2f36dbfb8e5bde74f1e"
+            ),
+            phonon_voice!(
+                "sterling",
+                "6MFfc37kq0sBjBjy",
+                "0447c106505097813fd0101518973934e288341b187adbfb2d0bf9b4c9a0c02e"
+            ),
+            phonon_voice!(
+                "miles",
+                "d9XCyhjo4JhkHF1d",
+                "eab20e4f159b48cfbc01b1885804e24f681f80e7a64f909182763a4e3361bee8"
+            ),
+            phonon_voice!(
+                "alfie",
+                "X6NceqF285Gr04gb",
+                "4de75497fff3030168e8aa6dca23ffeb332b1bc8c25d0bf3507ceadac953ae9c"
+            ),
+            phonon_voice!(
+                "teddy",
+                "Zn7g6NxLqXlJb7Qi",
+                "baea0ea9506f3237a5ebfc61afb7c72dbd189c5603b199ef42fbb00dbda379e0"
+            ),
+            phonon_voice!(
+                "grub",
+                "cYtsRSxV5q9IMehn",
+                "b30fa847686ec1eb6be8c5bea4b6a5c5076ea66c3ff053cf98210a155d8aad1e"
+            ),
+            phonon_voice!(
+                "mortlake",
+                "lX3LavMNdlIbgEHH",
+                "d3f9429205e5906dcd3c78edaf7c9d5148c7e389e34c82c86f72f154adb5d923"
+            ),
+            phonon_voice!(
+                "fennick",
+                "cXoIXJ2llS8S0WOW",
+                "a05944e4c69d61d10d66f689175ba0b081930df2d77b22f04d00ac40d3d69ecb"
+            ),
+            phonon_voice!(
+                "bryony",
+                "gfP44RlHwr2kEwk7",
+                "bcc207a73b7885e45b49ab633d3377a10158292e3a7cef9cd6764ad107f1cb9b"
+            ),
+            phonon_voice!(
+                "everly",
+                "vjFyp2BcCyTlUmYb",
+                "958ea94da14f46dd48c7f64adac11ed2ad2aa45f7ccd165dfebab5272664402e"
+            ),
+            phonon_voice!(
+                "morwenna",
+                "nOykTmcH9ydsGGIc",
+                "2ff2db91e70648623df8d42c0dcd7c336b2f14cb4362d602a20f292a4d862154"
+            ),
+            phonon_voice!(
+                "stairs",
+                "GXaSqMEmOg12OIYb",
+                "bfa37bac98aefbb9de80f792c47d01a0f9e3b94e73776169040c249c8b722759"
+            ),
+            phonon_voice!(
+                "azgorath",
+                "dGyGDKo2osj7h3s7",
+                "83900e020c14946426614c6553c5a138ba6277e1aaa69832223bd0f0f8b73893"
+            ),
         ],
     },
     Pack {
@@ -270,8 +360,8 @@ impl Voices {
         Ok(())
     }
 
-    /// `text` read by pack `id` at `speed`, as a WAV file.
-    pub fn speak(&self, id: &str, text: &str, speed: f32) -> Result<Vec<u8>, String> {
+    /// `text` read by `voice` of pack `id` at `speed`, as a WAV file.
+    pub fn speak(&self, id: &str, text: &str, voice: &str, speed: f32) -> Result<Vec<u8>, String> {
         let pack = self.pack(id)?;
         let folder = self.folder()?;
         if !download::installed(folder, pack) {
@@ -287,7 +377,7 @@ impl Voices {
                 loaded
             }
         };
-        let audio = engine.synthesize(text, speed)?;
+        let audio = engine.synthesize(text, voice, speed)?;
         Ok(wav::encode(&audio))
     }
 }
@@ -333,15 +423,16 @@ pub mod commands {
         Ok(voices.statuses())
     }
 
-    /// One verse read aloud, as a WAV file. Runs away from the main thread.
+    /// One line read aloud, as a WAV file. Runs away from the main thread.
     #[tauri::command(async)]
     pub fn synthesize(
         voices: State<'_, Voices>,
         id: &str,
         text: &str,
+        voice: &str,
         speed: f32,
     ) -> Result<Response, String> {
-        voices.speak(id, text, speed).map(Response::new)
+        voices.speak(id, text, voice, speed).map(Response::new)
     }
 }
 
@@ -390,7 +481,6 @@ mod tests {
             assert!(!pack.files.is_empty());
             for file in pack.files {
                 assert!(file.url.starts_with("https://"), "{}", file.url);
-                assert!(file.url.ends_with(file.name), "{}", file.url);
                 assert!(file.size > 0);
                 assert!(file.sha256.is_none_or(
                     |sum| sum.len() == 64 && sum.bytes().all(|b| b.is_ascii_hexdigit())
@@ -398,13 +488,32 @@ mod tests {
             }
         }
         let phonon = PACKS.iter().find(|pack| pack.id == "phonon-en").unwrap();
-        assert_eq!(phonon.size(), 65_051_089);
-        assert!(
-            phonon
-                .files
-                .iter()
-                .all(|file| file.url.contains("/resolve/0a16041"))
-        );
+        assert_eq!(phonon.size(), 68_893_129);
+        // Each from a fixed commit, never from a branch that moves.
+        assert!(phonon.files.iter().all(|file| {
+            file.url
+                .split("/resolve/")
+                .nth(1)
+                .is_some_and(|rest| rest.find('/') == Some(40))
+        }));
+        for (voice, _) in engine::CAST {
+            let name = format!("{voice}.safetensors");
+            assert!(phonon.files.iter().any(|file| file.name == name), "{voice}");
+        }
+    }
+
+    /// The speakers' voices are chosen in the interface's data: each has to be one of the pack's.
+    #[test]
+    fn everyone_who_speaks_has_a_voice_in_the_pack() {
+        let cast: Vec<(String, String)> =
+            serde_json::from_str(include_str!("../../../src/data/lines/cast.json")).unwrap();
+        assert!(cast.len() > 800);
+        for (name, voice) in cast {
+            assert!(
+                engine::CAST.iter().any(|(one, _)| *one == voice),
+                "{name}: {voice}"
+            );
+        }
     }
 
     #[test]
@@ -412,18 +521,20 @@ mod tests {
         let voices = Voices::new(None);
         let statuses = voices.statuses();
         assert_eq!(statuses.len(), PACKS.len());
-        assert!(
-            statuses
-                .iter()
-                .all(|status| !status.usable && !status.installed)
-        );
+        assert!(statuses.iter().all(|status| !status.installed));
+        let usable: Vec<_> = statuses
+            .iter()
+            .filter(|status| status.usable)
+            .map(|status| status.id)
+            .collect();
+        assert_eq!(usable, ["phonon-en"]);
     }
 
     #[test]
     fn a_downloaded_pack_reads_aloud_and_can_be_removed() {
         let data = tempfile::tempdir().unwrap();
         let voices = Voices::with_packs(Some(data.path().join(FOLDER)), tone_packs());
-        assert!(voices.speak("tone-en", "Jesus wept.", 1.0).is_err());
+        assert!(voices.speak("tone-en", "Jesus wept.", "hugh", 1.0).is_err());
 
         let mut steps = Vec::new();
         voices
@@ -434,14 +545,14 @@ mod tests {
         assert!(status.installed && status.usable && !status.downloading);
         assert!(data.path().join("voices/tone-en/model.bin").is_file());
 
-        let wave = voices.speak("tone-en", "Jesus wept.", 1.0).unwrap();
+        let wave = voices.speak("tone-en", "Jesus wept.", "hugh", 1.0).unwrap();
         assert_eq!(&wave[..4], b"RIFF");
         assert!(wave.len() > 44);
 
         voices.remove("tone-en").unwrap();
         assert!(!voices.statuses()[0].installed);
-        assert!(voices.speak("tone-en", "Jesus wept.", 1.0).is_err());
-        assert!(voices.speak("nobody", "Jesus wept.", 1.0).is_err());
+        assert!(voices.speak("tone-en", "Jesus wept.", "hugh", 1.0).is_err());
+        assert!(voices.speak("nobody", "Jesus wept.", "hugh", 1.0).is_err());
     }
 
     #[test]

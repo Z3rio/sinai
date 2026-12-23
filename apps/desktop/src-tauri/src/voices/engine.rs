@@ -1,10 +1,14 @@
-//! What turns a verse into sound. The interface asks for one verse at a time, so an engine only
-//! ever sees a sentence or a few: it does not need to stream.
+//! What turns a line into sound. The interface asks for one line at a time (what one person says
+//! in one verse), so an engine only ever sees a sentence or a few: it does not need to stream.
 
 use std::path::Path;
 use std::sync::Arc;
 
-use super::{EngineKind, Pack};
+use ptts::checkpoint::{Checkpoint, ResolveOptions};
+use ptts::preprocess::Lang;
+use ptts::synth::{DeviceKind, Quant, SpeechOptions, Synth};
+
+use super::{EngineKind, Pack, sound};
 
 /// Mono sound: samples from -1 to 1 at `sample_rate` a second.
 #[derive(Debug, Clone, PartialEq)]
@@ -16,33 +20,178 @@ pub struct Audio {
 /// A voice that can speak. One is loaded per pack and kept, and may be used from several
 /// threads at once.
 pub trait Engine: Send + Sync {
-    /// `text` read aloud at `speed`, where 1 is the voice's own pace.
-    fn synthesize(&self, text: &str, speed: f32) -> Result<Audio, String>;
+    /// `text` read aloud by `voice` at `speed`, where 1 is the pace of someone reading aloud. A
+    /// voice the pack does not have is read by its narrator.
+    fn synthesize(&self, text: &str, voice: &str, speed: f32) -> Result<Audio, String>;
 }
 
 /// Whether this build of Sinai can speak with packs made for `kind`.
 pub const fn built_in(kind: EngineKind) -> bool {
     match kind {
-        // The engines join the build once the owner has agreed to what they download:
-        // see docs/research/natural-voices.md. Until then their packs are not offered.
-        EngineKind::Phonon | EngineKind::SherpaVits => false,
-        EngineKind::Tone => true,
+        EngineKind::Phonon | EngineKind::Tone => true,
+        // Joins the build with the Swedish voice (docs/research/natural-voices.md). Until then its
+        // pack is not offered.
+        EngineKind::SherpaVits => false,
     }
 }
 
 /// Loads the engine for `pack`, installed in `folder`.
 pub fn load(pack: &Pack, folder: &Path) -> Result<Arc<dyn Engine>, String> {
-    let _ = folder;
     match pack.engine {
         EngineKind::Tone => Ok(Arc::new(Tone)),
-        // Phonon: `ptts::Checkpoint::locate(folder)`, then `builder(Lang::En).build()`.
+        EngineKind::Phonon => Phonon::load(folder)
+            .map(|phonon| Arc::new(phonon) as Arc<dyn Engine>)
+            .map_err(|error| format!("The {} voices could not be opened: {error}.", pack.name)),
         // sherpa-onnx: `OfflineTts::create` with the pack's VITS model and tokens, phonemes
         // from `piper-phonemize`.
-        EngineKind::Phonon | EngineKind::SherpaVits => Err(format!(
+        EngineKind::SherpaVits => Err(format!(
             "The {} voice needs a part that is not in this version of Sinai.",
             pack.name
         )),
     }
+}
+
+/// Refuses what no voice can read.
+fn check(text: &str, speed: f32) -> Result<(), String> {
+    if text.trim().is_empty() {
+        return Err("There is nothing to read.".to_owned());
+    }
+    if !(0.25..=4.0).contains(&speed) {
+        return Err("That speed is out of range.".to_owned());
+    }
+    Ok(())
+}
+
+/// The voices of the English pack, each in a file of its name, and how many letters a second it
+/// reads when left to itself (measured over the lines in `the_cast_reads`). The first narrates.
+pub const CAST: [(&str, f32); 16] = [
+    ("spencer", 17.7),
+    ("hugh", 18.6),
+    ("vyrmathrax", 14.1),
+    ("edwin", 18.9),
+    ("sterling", 19.7),
+    ("miles", 19.1),
+    ("alfie", 20.4),
+    ("teddy", 19.0),
+    ("grub", 15.6),
+    ("mortlake", 15.0),
+    ("fennick", 18.3),
+    ("bryony", 19.1),
+    ("everly", 17.6),
+    ("morwenna", 14.9),
+    ("stairs", 14.8),
+    ("azgorath", 14.4),
+];
+
+/// The pace every voice is brought to, in letters a second: about 165 words a minute, as a person
+/// reads the Bible aloud. Left to themselves the voices talk a good deal faster.
+const PACE: f32 = 14.5;
+
+/// Gradium's Phonon.
+struct Phonon(Synth);
+
+impl Phonon {
+    fn load(folder: &Path) -> ptts::Result<Self> {
+        let options = ResolveOptions {
+            quant: Quant::Q80,
+            weights: None,
+        };
+        let checkpoint = Checkpoint::resolve(folder, options)?;
+        let mut builder = checkpoint.builder(Lang::En).device(DeviceKind::Cpu);
+        for (voice, _) in CAST {
+            builder = builder.add_voice(voice, folder.join(format!("{voice}.safetensors")));
+        }
+        builder.build().map(Self)
+    }
+
+    /// `text` as `voice` says it, at the voice's own pace. Now and then a voice drops a word or
+    /// says one twice, which shows in the length: such a take is thrown away and the line said
+    /// again, and the best of three is kept.
+    #[allow(clippy::cast_precision_loss, reason = "a few seconds of samples")]
+    fn take(&self, text: &str, voice: &str, pace: f32) -> ptts::Result<Vec<f32>> {
+        let rate = self.0.sample_rate();
+        let expected = 0.25 + text.chars().count() as f32 / pace;
+        let mut best: Option<(f32, Vec<f32>)> = None;
+        for seed in 1..=3 {
+            let options = SpeechOptions::default().voice(voice).seed(seed);
+            let samples = sound::trim(&self.0.say_with(text, &options)?, rate);
+            let off = (samples.len() as f32 / rate as f32 / expected).ln().abs();
+            if best.as_ref().is_none_or(|(least, _)| off < *least) {
+                best = Some((off, samples));
+            }
+            if off < 0.4 {
+                break;
+            }
+        }
+        Ok(best.map(|(_, samples)| samples).unwrap_or_default())
+    }
+}
+
+impl Engine for Phonon {
+    fn synthesize(&self, text: &str, voice: &str, speed: f32) -> Result<Audio, String> {
+        check(text, speed)?;
+        let (voice, pace) = CAST
+            .into_iter()
+            .find(|(name, _)| *name == voice)
+            .unwrap_or(CAST[0]);
+        let sample_rate = self.0.sample_rate();
+        let said = self
+            .take(&as_said(text), voice, pace)
+            .map_err(|error| format!("The natural voice could not read this: {error}."))?;
+        let slowed = (PACE / pace).clamp(0.75, 1.1);
+        let mut samples = sound::at_pace(&said, slowed * speed, sample_rate);
+        sound::level(&mut samples);
+        Ok(Audio {
+            sample_rate,
+            samples,
+        })
+    }
+}
+
+/// Words of the King James that the voices stumble on, as they should be said.
+const SAID: [(&str, &str); 4] = [
+    ("subtil", "subtle"),
+    ("subtilly", "subtly"),
+    ("subtilty", "subtlety"),
+    ("calledst", "called'st"),
+];
+
+/// `text` as it is handed to a voice: without quotation marks and brackets, which it can only
+/// stumble on, and ending as a sentence, so that a voice does not trail off.
+fn as_said(text: &str) -> String {
+    let letters: Vec<char> = text.chars().collect();
+    let mut out = String::with_capacity(text.len());
+    for (at, &letter) in letters.iter().enumerate() {
+        let before = at.checked_sub(1).and_then(|n| letters.get(n));
+        let inside = before.is_some_and(|c| c.is_alphabetic())
+            && letters.get(at + 1).is_some_and(|c| c.is_alphabetic());
+        match letter {
+            '\u{2019}' | '\'' if inside => out.push('\''),
+            '\u{201c}' | '\u{201d}' | '"' | '\u{2018}' | '\u{2019}' | '\'' | '(' | ')' | '['
+            | ']' => {}
+            '\u{2014}' => out.push_str(", "),
+            other => out.push(other),
+        }
+    }
+    let words: Vec<String> = out
+        .split_whitespace()
+        .map(|word| {
+            let bare = word.trim_matches(|c: char| !c.is_alphabetic());
+            SAID.iter()
+                .find(|(written, _)| *written == bare)
+                .map_or_else(|| word.to_owned(), |(_, said)| word.replace(bare, said))
+        })
+        .collect();
+    let mut said = words.join(" ");
+    let end = said.trim_end_matches([',', ';', ':', ' ']).len();
+    let pauses = end < said.len();
+    said.truncate(end);
+    if pauses {
+        said.push(',');
+    } else if said.ends_with(char::is_alphanumeric) {
+        said.push('.');
+    }
+    said
 }
 
 /// A stand-in voice for tests: a soft tone, longer for longer text and shorter when faster, so
@@ -60,13 +209,8 @@ impl Engine for Tone {
         clippy::cast_sign_loss,
         reason = "a few seconds of samples, always positive"
     )]
-    fn synthesize(&self, text: &str, speed: f32) -> Result<Audio, String> {
-        if text.trim().is_empty() {
-            return Err("There is nothing to read.".to_owned());
-        }
-        if !(0.25..=4.0).contains(&speed) {
-            return Err("That speed is out of range.".to_owned());
-        }
+    fn synthesize(&self, text: &str, _voice: &str, speed: f32) -> Result<Audio, String> {
+        check(text, speed)?;
         let rate = f64::from(Self::SAMPLE_RATE);
         // About as long as a person takes to say it: 60 ms a letter.
         let seconds = 0.06 * text.chars().count() as f64 / f64::from(speed);
@@ -102,11 +246,11 @@ mod tests {
 
     #[test]
     fn the_tone_follows_the_length_of_the_text_and_the_speed() {
-        let short = Tone.synthesize("Jesus wept.", 1.0).unwrap();
+        let short = Tone.synthesize("Jesus wept.", "", 1.0).unwrap();
         let long = Tone
-            .synthesize("In the beginning God created the heaven.", 1.0)
+            .synthesize("In the beginning God created the heaven.", "", 1.0)
             .unwrap();
-        let fast = Tone.synthesize("Jesus wept.", 2.0).unwrap();
+        let fast = Tone.synthesize("Jesus wept.", "", 2.0).unwrap();
         assert_eq!(short.sample_rate, 24_000);
         assert!(long.samples.len() > short.samples.len());
         assert_eq!(fast.samples.len(), short.samples.len() / 2);
@@ -117,7 +261,60 @@ mod tests {
                 .first()
                 .is_some_and(|first| first.abs() < 1e-6)
         );
-        assert!(Tone.synthesize("  ", 1.0).is_err());
-        assert!(Tone.synthesize("Amen.", 0.0).is_err());
+        assert!(Tone.synthesize("  ", "", 1.0).is_err());
+        assert!(Tone.synthesize("Amen.", "", 0.0).is_err());
+    }
+
+    #[test]
+    fn lines_are_handed_over_as_they_should_be_said() {
+        assert_eq!(
+            as_said("\u{201c}Call upon the Lord\u{2019}s name,\u{201d}"),
+            "Call upon the Lord's name,"
+        );
+        assert_eq!(
+            as_said("Now the serpent was subtil, more than any"),
+            "Now the serpent was subtle, more than any."
+        );
+        assert_eq!(
+            as_said("(for he said, \u{2018}Go\u{2014}now.\u{2019})"),
+            "for he said, Go, now."
+        );
+        assert_eq!(as_said("Where art thou?"), "Where art thou?");
+    }
+
+    /// Reads a line in every voice and prints its pace, for `CAST`. It needs the pack, so it is
+    /// run by hand: `PACK=<folder> cargo test -p bible-desktop the_cast -- --ignored --nocapture`,
+    /// and with `OUT=<folder>` it keeps what was said.
+    #[test]
+    #[ignore = "needs the voices, which are not in the repository"]
+    #[allow(clippy::cast_precision_loss, reason = "a few seconds of samples")]
+    fn the_cast_reads() {
+        let folder = std::path::PathBuf::from(std::env::var("PACK").unwrap());
+        let phonon = Phonon::load(&folder).unwrap();
+        let lines = [
+            "Comfort ye, comfort ye my people, saith your God.",
+            "How long wilt thou forget me, O Lord? for ever? how long wilt thou hide thy face from me?",
+            "And it came to pass in those days, that there went out a decree from Caesar Augustus.",
+            "I have fought a good fight, I have finished my course, I have kept the faith.",
+        ];
+        for (voice, pace) in CAST {
+            let (mut letters, mut seconds) = (0, 0.0);
+            let began = std::time::Instant::now();
+            for line in lines {
+                letters += line.chars().count();
+                seconds += phonon.take(line, voice, pace).unwrap().len() as f32 / 24_000.0;
+            }
+            let took = began.elapsed().as_secs_f32();
+            let own = letters as f32 / (seconds - 0.25 * lines.len() as f32);
+            println!(
+                "(\"{voice}\", {own:.1}), // {:.1}x real time",
+                seconds / took
+            );
+            if let Ok(out) = std::env::var("OUT") {
+                let audio = phonon.synthesize(lines[0], voice, 1.0).unwrap();
+                let file = Path::new(&out).join(format!("{voice}.wav"));
+                std::fs::write(file, super::super::wav::encode(&audio)).unwrap();
+            }
+        }
     }
 }

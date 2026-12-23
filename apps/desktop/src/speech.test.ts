@@ -2,20 +2,19 @@ import { invoke } from "@tauri-apps/api/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeAudioContext, wave } from "./fakeAudio";
 import { FakeSynth, FakeUtterance, voice } from "./fakeSpeech";
+import { forgetLines, loadLines, spokenText } from "./lines";
 import { resetNaturalVoices } from "./naturalVoices";
 import {
   chooseVoice,
   languageName,
   pickReader,
-  readingQueue,
   resetSpeech,
-  spokenText,
-  startIndex,
   useSpeech,
   voiceName,
   voiceRegion,
   voicesFor,
   watchVoices,
+  wordsHeard,
 } from "./speech";
 import { initialState, useReader } from "./store";
 import type { Book, Chapter, ModuleInfo, NaturalVoice, Verse } from "./types";
@@ -29,58 +28,7 @@ const aria = voice("Microsoft Aria Online (Natural) - English (United States)", 
 });
 const bengt = voice("Microsoft Bengt - Swedish (Sweden)", "sv-SE");
 
-// ---------- What is read ----------
-
 const verse = (number: number, nodes: Verse["nodes"]): Verse => ({ number, nodes });
-
-describe("what is read", () => {
-  it("reads the words and leaves out headings, footnotes and verse numbers", () => {
-    const psalm = verse(1, [
-      { heading: "title", text: "A Psalm of David." },
-      { break: "line", level: 1 },
-      { text: "The " },
-      { text: "LORD", marks: ["divine_name"] },
-      { text: " is my shepherd;" },
-      { note: "Or, feedeth me." },
-      { break: "line", level: 2 },
-      { text: "I shall not want." },
-    ]);
-    expect(spokenText(psalm)).toBe("The Lord is my shepherd; I shall not want.");
-  });
-
-  it("does not read a chapter's summary as part of its first verse", () => {
-    const first = verse(1, [
-      { heading: "summary", text: "Syndafallet." },
-      { break: "paragraph" },
-      { text: "Men ormen var listigare." },
-    ]);
-    expect(spokenText(first)).toBe("Men ormen var listigare.");
-  });
-
-  it("joins words split by a footnote without a space", () => {
-    expect(spokenText(verse(1, [{ text: "beginning" }, { note: "a" }, { text: ", and" }]))).toBe(
-      "beginning, and",
-    );
-  });
-
-  it("skips verses with nothing to say and starts at the verse asked for, or the next", () => {
-    const queue = readingQueue([
-      verse(1, [{ text: "One." }]),
-      verse(2, [{ heading: "section", text: "Two" }]),
-      verse(3, [{ text: "Three." }]),
-    ]);
-    expect(queue).toEqual([
-      { verse: 1, text: "One." },
-      { verse: 3, text: "Three." },
-    ]);
-    expect(startIndex(queue, 1)).toBe(0);
-    expect(startIndex(queue, 2)).toBe(1);
-    expect(startIndex(queue, 3)).toBe(1);
-    expect(startIndex(queue, 99)).toBe(0);
-  });
-});
-
-// ---------- Which voice ----------
 
 describe("choosing a voice", () => {
   it("keeps to voices on the device that speak the language", () => {
@@ -152,6 +100,12 @@ const chapters: Record<string, Chapter> = {
     verses: [verse(1, [{ heading: "section", text: "Cana" }, { text: "And the third day." }])],
   },
 };
+
+/** John 4:17, as the King James has it. */
+const well = verse(17, [
+  { text: "The woman answered and said, I have no husband. Jesus said unto her, " },
+  { text: "Thou hast well said, I have no husband:", marks: ["words_of_jesus"] },
+]);
 
 let synth: FakeSynth;
 /** What the app answers when asked to read a verse with a natural voice. */
@@ -284,6 +238,7 @@ describe("reading aloud", () => {
     expect(JSON.parse(localStorage.getItem("bible.speech") ?? "{}")).toEqual({
       rate: 1.25,
       voices: { en: hazel.voiceURI },
+      onPage: false,
     });
   });
 
@@ -375,7 +330,7 @@ describe("reading with a natural voice", () => {
     resetNaturalVoices([phonon]);
   });
 
-  it("reads verse after verse with no gap between them, and marks each as it starts", async () => {
+  it("reads verse after verse with a breath between them, and marks each as it starts", async () => {
     useSpeech.getState().start(1);
     // Woken inside the press, and the system's voice left alone.
     expect(context.state).toBe("running");
@@ -384,17 +339,18 @@ describe("reading with a natural voice", () => {
     expect(invoke).toHaveBeenCalledWith("synthesize", {
       id: "phonon-en",
       text: "In the beginning was the Word.",
+      voice: "spencer",
       speed: 1,
     });
 
     await vi.waitFor(() => expect(context.scheduled).toHaveLength(2));
     const [first, second] = context.scheduled;
-    expect(second?.startsAt).toBe(first?.endsAt);
+    expect(second?.startsAt).toBeCloseTo((first?.endsAt ?? 0) + 0.8);
 
     context.advance(1);
     expect(useSpeech.getState().verse).toBe(2);
     await vi.waitFor(() => expect(context.scheduled).toHaveLength(2));
-    context.advance(1);
+    context.advance(1.8);
     expect(useSpeech.getState().verse).toBe(3);
   });
 
@@ -402,9 +358,10 @@ describe("reading with a natural voice", () => {
     useSpeech.getState().start(2);
     await vi.waitFor(() => expect(context.scheduled.length).toBeGreaterThan(0));
     useSpeech.getState().setRate(1.5);
-    expect(invoke).toHaveBeenLastCalledWith("synthesize", {
+    expect(invoke).toHaveBeenCalledWith("synthesize", {
       id: "phonon-en",
       text: "The same was in the beginning with God.",
+      voice: "spencer",
       speed: 1.5,
     });
     await vi.waitFor(() => expect(context.scheduled.length).toBeGreaterThan(0));
@@ -443,5 +400,58 @@ describe("reading with a natural voice", () => {
     useSpeech.getState().start(1);
     expect(synth.current?.voice).toBe(hazel);
     expect(invoke).not.toHaveBeenCalledWith("synthesize", expect.anything());
+  });
+
+  it("gives each who speaks a voice of their own", async () => {
+    forgetLines();
+    await loadLines("kjv");
+    openReader();
+    useReader.setState({
+      reading: {
+        status: "ready",
+        location: { book: "JHN", chapter: 4 },
+        chapter: { book: "JHN", chapter: 4, verses: [well] },
+      },
+    });
+    useSpeech.getState().start();
+    const voices = () =>
+      vi
+        .mocked(invoke)
+        .mock.calls.filter(([command]) => command === "synthesize")
+        .map(([, args]) => (args as { voice: string }).voice);
+    await vi.waitFor(() => expect(voices()).toEqual(["spencer", "bryony", "spencer", "hugh"]));
+    expect(useSpeech.getState().lines.map((line) => line.who?.name)).toEqual([
+      undefined,
+      "The woman of Samaria",
+      undefined,
+      "Jesus",
+    ]);
+
+    // Tapping a line reads on from it; back goes to where its verse begins.
+    useSpeech.getState().seek(3);
+    expect(useSpeech.getState()).toMatchObject({ line: 3, verse: 17 });
+    useSpeech.getState().step(-1);
+    expect(useSpeech.getState()).toMatchObject({ line: 0, verse: 17 });
+  });
+
+  it("says a verse in one go with a system's voice, following who speaks as it goes", async () => {
+    await loadLines("kjv");
+    useSpeech.getState().setVoice(hazel.voiceURI);
+    useReader.setState({
+      reading: {
+        status: "ready",
+        location: { book: "JHN", chapter: 4 },
+        chapter: { book: "JHN", chapter: 4, verses: [well] },
+      },
+    });
+    useSpeech.getState().start();
+    expect(synth.said).toEqual([spokenText(well)]);
+    const { lines } = useSpeech.getState();
+    const words = (lines[1]?.shown ?? "").split(" ");
+    synth.current?.onboundary?.({ charIndex: "The woman answered and said, I have".length - 4 });
+    expect(useSpeech.getState().line).toBe(1);
+    expect(wordsHeard(words)).toBe(2);
+    synth.finish();
+    expect(useSpeech.getState().status).not.toBe("playing");
   });
 });

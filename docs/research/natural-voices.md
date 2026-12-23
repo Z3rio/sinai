@@ -1,6 +1,7 @@
 # Natural voices for read aloud
 
-Research of 20 December 2026. Nothing was downloaded: every fact below comes from a project's
+Research of 20 December 2026; what was built from it since is at the end. Nothing was downloaded
+for the research: every fact below comes from a project's
 own pages, its repository, its Hugging Face model card and file list, or release metadata read
 through the GitHub and crates.io APIs. Where a source could not be checked, this page says so.
 
@@ -331,21 +332,14 @@ The sherpa-onnx library archives in the table above: one per platform the build 
 
 ### Downloaded by the app (only when the reader presses Download)
 
-Written into `apps/desktop/src-tauri/src/voices/mod.rs`, which pins Phonon to commit
-`0a1604157a6c659480e779361a61f809451d0d49`:
+Written into `apps/desktop/src-tauri/src/voices/mod.rs`, address, size and SHA-256 for every file:
 
-| Pack                | File                                  | URL                                                                                                      | Bytes                        | SHA-256                                                            |
-| ------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------ |
-| English (Phonon)    | `model.q8.gguf`                       | `https://huggingface.co/gradium/phonon-31m-en/resolve/0a16041…/model.q8.gguf`                            | 64,512,352                   | `a7d9aad2cd6dc66473f24a08bc6d2939030ef4d751ef82349361fbef3272dbae` |
-|                     | `default-voice.safetensors`           | `…/default-voice.safetensors`                                                                            | 256,136                      | `dc537478eaadc1a5257fcda2e3501ab81e14c111a5d95a5838f350db2afd0f1a` |
-|                     | `config.json`                         | `…/config.json`                                                                                          | 4,634                        | not published (a plain git file)                                   |
-|                     | `tokenizer.json`                      | `…/tokenizer.json`                                                                                       | 277,967                      | not published (a plain git file)                                   |
-|                     | **total**                             |                                                                                                          | **65,051,089 (about 65 MB)** |                                                                    |
-| Swedish (Piper NST) | `vits-piper-sv_SE-nst-medium.tar.bz2` | `https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-sv_SE-nst-medium.tar.bz2` | 67,144,884 (about 67 MB)     | `5aed0f5ab75135fc3ba6a4f3567e171d72df753305b08a01ca42f79411587f67` |
-
-- **Missing checksums.** The two small Phonon files have no published SHA-256. The download
-  refuses any pack with a missing checksum, so the owner must fetch them once, check them, and
-  write the values in.
+- **English (Phonon), 68,893,129 bytes (about 69 MB):** the model, its configuration and its
+  tokenizer from `gradium/phonon-31m-en`, and sixteen voices of about 256 KB from
+  `gradium/phonon-voices`, both pinned to a commit. The download refuses a pack with a checksum
+  missing.
+- **Swedish (Piper NST), 67,144,884 bytes (about 67 MB):** `vits-piper-sv_SE-nst-medium.tar.bz2`
+  from sherpa-onnx's `tts-models` release. Not offered yet.
 - **Pinned files that might move.** The `tts-models` release on GitHub is a rolling tag. If
   the archive is ever replaced, its checksum will no longer match and the download will stop,
   which is the safe failure.
@@ -380,30 +374,34 @@ Written into `apps/desktop/src-tauri/src/voices/mod.rs`, which pins Phonon to co
 
 ## What is built now
 
+- **English reads with a cast** (Phonon 31M through `ptts` 0.10.1, sixteen of its voices).
+  - The owner heard samples on 23 December 2026: good enough for now, though one can hear they are
+    made by a computer.
+  - The pack is 68.9 MB: the model at commit `a924866d`, and the voices from
+    `gradium/phonon-voices` at commit `6eb68203`. Every address and checksum is in
+    `apps/desktop/src-tauri/src/voices/mod.rs`.
 - **Rust:** `apps/desktop/src-tauri/src/voices/` holds:
-  - the catalogue above;
-  - the download, which streams each file through SHA-256 into a `.part` folder and renames it
+  - `mod.rs`, the catalogue, and the commands to download, remove and speak;
+  - `download.rs`, which streams each file through SHA-256 into a `.part` folder and renames it
     once everything matches;
-  - remove;
-  - the `Engine` trait, with a test tone engine;
-  - `synthesize`, which returns one verse as a WAV file.
-  - Packs live in `voices/` in the app data folder, beside `notes.sqlite`. The real engines
-    are stubbed, and their packs are not offered until they are built in.
+  - `engine.rs`, the engine: each line is made, checked for length (a small model now and then
+    drops or repeats words) and made again from another seed if it is off;
+  - `sound.rs`, which trims the line, brings each voice to the same loudness and to one pace.
+  - Packs live in `voices/` in the app data folder, beside `notes.sqlite`.
 - **Frontend:**
-  - `audioVoice.ts` plays the verses gaplessly: it makes the next verse while one plays and
-    starts it on the first one's last sample.
+  - `lines.ts` splits a chapter where the speaker changes (`pnpm prepare:lines` works out where).
+  - `audioVoice.ts` makes the lines ahead while one plays, and lines them up with their pauses.
   - `naturalVoices.ts` holds the packs and the download state.
-  - `speech.ts` chooses who reads: a downloaded natural voice unless the reader picked a system
-    voice, falling back to the system's voices.
-  - The speed and voice card offers "Natural voice (about N MB)" with Download, progress,
-    Cancel and Remove.
+  - `speech.ts` chooses who reads: the natural voices unless the reader picked a system voice,
+    falling back to the system's voices.
+  - `components/Listening.tsx` is the listening view.
+- **Speed:** about 4.4 to 5.1 times real time on the owner's Windows computer.
+- **To measure voices again:** `the_cast_reads` in `engine.rs`, an ignored test, reads with every
+  voice of a pack on disk, writes the sound and prints each voice's own pace.
 
-**To finish, once the owner agrees to the downloads:**
+**Left for Swedish** (issue #14):
 
-- add `ptts` (feature `hf`) and implement `EngineKind::Phonon` in `voices/engine.rs`;
-- write in the two missing checksums;
-- for Swedish:
-  - add the phonemes step to `pnpm modules`;
-  - add `sherpa-onnx` and archive unpacking (`tar`, `bzip2`);
-  - add the CI cache steps;
-- then turn on `built_in` for each engine.
+- add the phonemes step to `pnpm modules`;
+- add `sherpa-onnx` and archive unpacking (`tar`, `bzip2`);
+- add the CI cache steps;
+- then turn on `built_in` for Piper.

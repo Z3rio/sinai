@@ -1,0 +1,585 @@
+/*
+ * The listening view (components/Listening.tsx): a chapter as a script, while it is read aloud.
+ * It covers the window under the menus and dialogs. Plain CSS on the app's tokens (app.css).
+ */
+
+.listening {
+  position: fixed;
+  inset: 0;
+  z-index: 24;
+  display: grid;
+  grid-template:
+    "head head" auto
+    "side text" minmax(0, 1fr)
+    "foot foot" auto / minmax(0, 5fr) minmax(0, 7fr);
+  color: var(--ink);
+  background: var(--grain), var(--pane);
+  outline: none;
+  animation: listening-in 320ms var(--ease-out);
+}
+
+@keyframes listening-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* When God speaks the page turns over: paper-coloured words on the deep ink of the book's part.
+   The tokens inside are then the dark theme's. */
+.listening::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: var(--grain), var(--accent-deep);
+  opacity: 0;
+  transition: opacity 700ms var(--ease-out);
+}
+
+.listening[data-by="god"] {
+  color-scheme: dark;
+}
+
+.listening[data-by="god"]::before {
+  opacity: 1;
+}
+
+:root:has(.listening[data-by="god"]) .window-controls {
+  color-scheme: dark;
+}
+
+.listening > * {
+  position: relative;
+}
+
+/* The controls here are in the place of the phone's dock. */
+:root:has(.listening) .dock {
+  display: none;
+}
+
+.listening-head {
+  display: flex;
+  grid-area: head;
+  gap: 2px;
+  align-items: center;
+  height: 52px;
+  padding: 0 14px;
+  margin-top: env(safe-area-inset-top);
+}
+
+:root[data-frame="overlay"] .listening-head {
+  padding-left: var(--traffic-lights);
+}
+
+/* ---------- Beside the text: where it is, and who speaks ---------- */
+
+.listening-side {
+  grid-area: side;
+  align-self: center;
+  max-height: 100%;
+  padding: 0 24px 0 max(56px, env(safe-area-inset-left));
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.listening .print {
+  max-width: 34rem;
+}
+
+.listening[data-by="god"] .print {
+  mask-image: var(--print-paper);
+}
+
+.listening-title {
+  margin-top: 22px;
+  font-family: var(--font-serif);
+  font-size: 34px;
+  font-weight: 560;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.listening-place {
+  margin-top: 8px;
+  font-size: 14px;
+  font-feature-settings: "tnum";
+  color: var(--muted);
+}
+
+.listening-cast {
+  max-width: 34rem;
+  margin-top: 22px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.listening-cast li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 34px;
+  padding: 5px 0;
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  line-height: 1.3;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.listening[data-by="god"] .listening-cast,
+.listening[data-by="god"] .listening-cast li {
+  border-color: color-mix(in oklch, var(--on-deep) 20%, transparent);
+}
+
+.listening-cast[data-many] {
+  columns: 2;
+  column-gap: 24px;
+}
+
+.listening-cast[data-many] li {
+  min-height: 30px;
+  font-size: 14px;
+  break-inside: avoid;
+}
+
+.listening-cast li::before {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  content: "";
+  background: currentcolor;
+  opacity: 0.25;
+  transition: 300ms var(--ease-out);
+}
+
+.listening-cast li[data-on] {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.listening-cast li[data-on]::before {
+  background: var(--accent-mark);
+  opacity: 1;
+  transform: scale(1.25);
+}
+
+.listening[data-by="god"] .listening-cast li[data-on]::before {
+  background: var(--on-deep);
+}
+
+/* The natural voices, where they are to be had and not here yet. */
+.listening-side .natural-voices {
+  max-width: 34rem;
+  margin-top: 22px;
+}
+
+/* ---------- The text ---------- */
+
+.listening-text {
+  grid-area: text;
+  padding: 0 max(56px, env(safe-area-inset-right)) 0 32px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  mask: linear-gradient(transparent, #000 16%, #000 78%, transparent);
+}
+
+.listening-text ol {
+  max-width: 40rem;
+  padding: 32vh 0 46vh;
+}
+
+.listening-text li {
+  margin-top: 0.7em;
+  font-family: var(--font-serif);
+  font-size: calc(21px * var(--text-size));
+  line-height: 1.5;
+  color: var(--muted);
+  opacity: 0.34;
+  transition: opacity 500ms var(--ease-out);
+}
+
+.listening-text li:hover {
+  opacity: 0.6;
+}
+
+.listening-text li[data-past] {
+  opacity: 0.5;
+}
+
+.listening-text li[aria-current="true"] {
+  opacity: 1;
+}
+
+.listening[data-told] .listening-text li:not([data-by]) {
+  font-size: calc(25px * var(--text-size));
+  line-height: 1.42;
+  color: var(--ink);
+}
+
+.listening-text li[data-by] {
+  margin-block: 0.28em 0.5em;
+  font-size: calc(33px * var(--text-size));
+  font-weight: 480;
+  line-height: 1.26;
+  color: var(--ink);
+  letter-spacing: -0.012em;
+}
+
+.listening-text li[data-by="god"] {
+  font-size: calc(42px * var(--text-size));
+  line-height: 1.16;
+}
+
+.listening-text li[data-by][data-long] {
+  font-size: calc(27px * var(--text-size));
+  line-height: 1.34;
+  letter-spacing: -0.006em;
+}
+
+.listening-text li[data-by="jesus"] {
+  color: var(--jesus);
+}
+
+:root[data-words-of-jesus="plain"] .listening-text li[data-by="jesus"] {
+  color: var(--ink);
+}
+
+.listening-text button {
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  text-wrap: pretty;
+  letter-spacing: inherit;
+}
+
+.listening-who {
+  display: block;
+  padding-top: 0.5em;
+  margin-bottom: 0.8em;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.listening[data-by="god"] .listening-who {
+  color: var(--on-deep);
+}
+
+/* The words of the line being read come into full ink as they are heard. */
+.listening-text [data-word] {
+  opacity: 0.36;
+  transition: opacity 220ms;
+}
+
+.listening-text [data-word][data-heard] {
+  opacity: 1;
+}
+
+/* ---------- The controls ---------- */
+
+.listening-foot {
+  display: grid;
+  grid-area: foot;
+  gap: 8px;
+  justify-items: center;
+  padding: 8px 14px max(18px, env(safe-area-inset-bottom));
+}
+
+.listening-problem {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* The dock's own ink slab, as at the foot of a phone. */
+.listening-dock {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  width: min(660px, 100%);
+  height: 60px;
+  padding: 0 10px;
+  color: var(--pane);
+  background: var(--ink);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px -10px oklch(0.15 0.01 85 / 0.55);
+  transition:
+    color 700ms var(--ease-out),
+    background-color 700ms var(--ease-out);
+}
+
+.listening-key,
+.listening-dock .speech-settings > .bar-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  padding: 0;
+  color: color-mix(in oklab, var(--pane) 72%, transparent);
+  border-radius: 6px;
+  transition: color 120ms;
+}
+
+.listening-key:hover,
+.listening-dock .speech-settings > .bar-button:is(:hover, [aria-expanded="true"]) {
+  color: var(--pane);
+  background: none;
+}
+
+.listening-key:disabled {
+  opacity: 0.35;
+}
+
+.listening-play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--accent-ink);
+  background: var(--accent-mark);
+  border-radius: 999px;
+  transition: transform 140ms var(--ease-out);
+}
+
+.listening-play:active {
+  transform: scale(0.94);
+}
+
+/* On the ink of the dock an outline in the accent could not be told apart. */
+.listening-dock > :focus-visible,
+.listening-dock .speech-settings > :focus-visible {
+  outline-color: var(--pane);
+}
+
+/* A mark for each line, as wide as it is long to say: what is said stands taller than the telling. */
+.listening-strip {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  align-items: center;
+  min-width: 0;
+  height: 44px;
+  margin: 0 8px;
+  cursor: pointer;
+}
+
+.listening-strip[data-many] {
+  gap: 1px;
+}
+
+.listening-strip[data-many="very"] {
+  gap: 0;
+}
+
+.listening-strip i {
+  flex: 0 1 0;
+  height: 8px;
+  background: currentcolor;
+  border-radius: 1px;
+  opacity: 0.28;
+}
+
+.listening-strip i[data-says] {
+  height: 22px;
+}
+
+.listening-strip i[data-at="past"] {
+  opacity: 0.95;
+}
+
+.listening-strip i[data-at="now"] {
+  background: linear-gradient(
+    90deg,
+    currentcolor var(--heard, 0%),
+    color-mix(in srgb, currentcolor 30%, transparent) var(--heard, 0%)
+  );
+  opacity: 1;
+}
+
+.listening-time {
+  flex: none;
+  min-width: 36px;
+  font-size: 12px;
+  font-feature-settings: "tnum";
+  text-align: right;
+  opacity: 0.7;
+}
+
+/* ---------- On a phone ---------- */
+
+@media (max-width: 720px) {
+  .listening {
+    grid-template:
+      "head" auto
+      "side" auto
+      "text" minmax(0, 1fr)
+      "foot" auto / minmax(0, 1fr);
+  }
+
+  .listening-head {
+    height: 46px;
+    padding: 0 8px;
+  }
+
+  .listening-side {
+    padding: 0 20px;
+    overflow: visible;
+  }
+
+  .listening-title {
+    margin-top: 10px;
+    font-size: 23px;
+  }
+
+  .listening-place {
+    margin-top: 3px;
+    font-size: 13px;
+  }
+
+  .listening-cast,
+  .listening-cast[data-many] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
+    padding-top: 5px;
+    margin-top: 8px;
+    columns: auto;
+  }
+
+  .listening-cast li,
+  .listening-cast[data-many] li {
+    gap: 6px;
+    min-height: 24px;
+    padding: 0;
+    font-size: 14px;
+    border: 0;
+  }
+
+  .listening-side .natural-voices {
+    margin-top: 10px;
+  }
+
+  .listening-text {
+    padding: 0 20px;
+  }
+
+  .listening-text ol {
+    padding: 12vh 0 34vh;
+  }
+
+  .listening-text li {
+    font-size: calc(18px * var(--text-size));
+  }
+
+  .listening[data-told] .listening-text li:not([data-by]) {
+    font-size: calc(21px * var(--text-size));
+  }
+
+  .listening-text li[data-by] {
+    font-size: calc(26px * var(--text-size));
+  }
+
+  .listening-text li[data-by="god"] {
+    font-size: calc(31px * var(--text-size));
+  }
+
+  .listening-text li[data-by][data-long] {
+    font-size: calc(22px * var(--text-size));
+  }
+
+  .listening-foot {
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+
+  .listening-strip {
+    margin: 0 4px;
+  }
+
+  .listening-strip[data-many] {
+    gap: 0;
+  }
+}
+
+/* No room for the print over the text on a short phone. On its side, a phone keeps the place and
+   who speaks beside the text, as a window does. */
+@media (max-width: 720px) and (max-height: 700px), (max-height: 500px) {
+  .listening .print {
+    display: none;
+  }
+}
+
+@media (max-height: 500px) {
+  .listening-head {
+    height: 40px;
+  }
+
+  .listening-side {
+    padding-left: max(24px, env(safe-area-inset-left));
+  }
+
+  .listening-title {
+    margin-top: 0;
+    font-size: 24px;
+  }
+
+  .listening-place {
+    margin-top: 2px;
+    font-size: 13px;
+  }
+
+  .listening-cast {
+    margin-top: 8px;
+  }
+
+  .listening-cast li,
+  .listening-cast[data-many] li {
+    min-height: 24px;
+    padding: 2px 0;
+    font-size: 13.5px;
+  }
+
+  .listening-text li {
+    font-size: calc(17px * var(--text-size));
+  }
+
+  .listening-text li[data-by] {
+    font-size: calc(22px * var(--text-size));
+  }
+
+  .listening-foot {
+    padding: 4px 14px max(8px, env(safe-area-inset-bottom));
+  }
+
+  .listening-dock {
+    height: 50px;
+  }
+}
+
+/* Many speak: on a phone the text needs the room their names would take. */
+@media (max-width: 720px) {
+  .listening-cast[data-many] {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listening,
+  .listening * {
+    transition: none;
+    animation: none;
+  }
+
+  .listening::before {
+    transition: none;
+  }
+}

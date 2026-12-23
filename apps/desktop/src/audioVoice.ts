@@ -1,16 +1,25 @@
-// Playing a natural voice: each verse is asked for from the app as a WAV file and played with
-// Web Audio. While one verse plays, the next is made and lined up to start on the very sample
-// the first ends on, so a chapter is read without gaps between verses.
+// Playing the natural voices: each line (what one person says in one verse) is asked for from the
+// app as a WAV file and played with Web Audio. While one plays, those after it are made, and the
+// next is lined up on the sound's own clock, so a chapter is read with the pauses it should have
+// and no others.
 
-/** A verse to read: its words, the voice and the speed. */
+/** A line to read: the pack, its words, who reads them, the speed, and the pause before it. */
 export interface Line {
-  voice: string;
+  pack: string;
   text: string;
+  voice: string;
   rate: number;
+  /** Seconds of silence between the line before and this one. */
+  pause: number;
 }
 
 /** Makes the sound of a line, as the bytes of a WAV file. */
-export type Synthesize = (voice: string, text: string, rate: number) => Promise<ArrayBuffer>;
+export type Synthesize = (
+  pack: string,
+  text: string,
+  voice: string,
+  rate: number,
+) => Promise<ArrayBuffer>;
 
 /** Mono samples from -1 to 1. */
 export interface Samples {
@@ -65,12 +74,13 @@ export function parseWav(bytes: ArrayBuffer): Samples {
   throw new Error("The voice sent sound in a form Sinai does not play.");
 }
 
-const keyOf = (line: Line) => `${line.voice}\u0000${line.rate}\u0000${line.text}`;
+const keyOf = (line: Line) => [line.pack, line.voice, line.rate, line.text].join("\u0000");
 
 interface Playing {
   key: string;
   source: AudioBufferSourceNode;
-  /** When its sound ends, on the context's clock. */
+  /** When its sound starts and ends, on the context's clock. */
+  starts: number;
   ends: number;
 }
 
@@ -87,7 +97,7 @@ export type Context = Pick<
 
 export class AudioVoice {
   private context: Context | null = null;
-  /** Lines made or being made, by key: the one being read and the one after it. */
+  /** Lines made or being made, by key: the one being read and those after it. */
   private made = new Map<string, Promise<AudioBuffer>>();
   private playing: Playing | null = null;
   /** The next line, already started to follow on from the one playing. */
@@ -112,13 +122,13 @@ export class AudioVoice {
   }
 
   /**
-   * Reads `line`, then calls `done`; or `failed` if it cannot be read. `next` is the line that
-   * will be asked for after it: it is made meanwhile and started the moment this one ends.
+   * Reads `line`, then calls `done`; or `failed` if it cannot be read. `after` are the lines that
+   * will be asked for after it: they are made meanwhile, and the first follows on from this one.
    */
-  say(line: Line, next: Line | null, heard: Heard): void {
+  say(line: Line, after: readonly Line[], heard: Heard): void {
     const turn = ++this.turn;
     const key = keyOf(line);
-    this.keepOnly([key, ...(next === null ? [] : [keyOf(next)])]);
+    this.keepOnly([key, ...after.map(keyOf)]);
 
     const following = this.following;
     this.following = null;
@@ -140,14 +150,22 @@ export class AudioVoice {
           }
           this.playing = playing;
           this.listen(playing, turn, heard);
-          this.lineUp(next, turn);
+          void this.lineUp(after, turn);
         })
         .catch((error: unknown) => {
           if (turn === this.turn) heard.failed(problemText(error));
         });
       return;
     }
-    this.lineUp(next, turn);
+    void this.lineUp(after, turn);
+  }
+
+  /** How much of the line playing has been heard, from 0 to 1. */
+  heard(): number {
+    const { playing, context } = this;
+    if (playing === null || context === null) return 0;
+    const part = (context.currentTime - playing.starts) / (playing.ends - playing.starts);
+    return Math.min(1, Math.max(0, part));
   }
 
   /** Stops at once, and forgets what was lined up. */
@@ -169,7 +187,7 @@ export class AudioVoice {
     const key = keyOf(line);
     let made = this.made.get(key);
     if (made === undefined) {
-      made = this.synthesize(line.voice, line.text, line.rate).then((bytes) => {
+      made = this.synthesize(line.pack, line.text, line.voice, line.rate).then((bytes) => {
         const context = this.context ?? this.makeContext();
         this.context = context;
         if (context === null) throw new Error("Sound cannot play here.");
@@ -200,7 +218,7 @@ export class AudioVoice {
     source.connect(context.destination);
     const at = Math.max(when, context.currentTime);
     source.start(when === 0 ? 0 : at);
-    return { key, source, ends: at + buffer.duration };
+    return { key, source, starts: at, ends: at + buffer.duration };
   }
 
   private listen(playing: Playing, turn: number, heard: Heard) {
@@ -211,18 +229,22 @@ export class AudioVoice {
     };
   }
 
-  /** Makes `next` and starts it to follow on from the line playing. */
-  private lineUp(next: Line | null, turn: number) {
-    if (next === null) return;
-    const key = keyOf(next);
-    this.make(next)
-      .then((buffer) => {
+  /**
+   * Makes the lines `after` the one playing, one at a time, and starts the first of them to
+   * follow on from it. Several, because a short line is over before a long one after it is made.
+   */
+  private async lineUp(after: readonly Line[], turn: number) {
+    try {
+      for (const [index, line] of after.entries()) {
+        const buffer = await this.make(line);
+        if (turn !== this.turn) return;
         const playing = this.playing;
-        if (turn !== this.turn || playing === null || this.following !== null) return;
-        this.following = this.start(key, buffer, playing.ends);
-      })
+        if (index > 0 || playing === null || this.following !== null) continue;
+        this.following = this.start(keyOf(line), buffer, playing.ends + line.pause);
+      }
+    } catch {
       // Said when the line itself is asked for.
-      .catch(() => {});
+    }
   }
 
   private silence(playing: Playing) {

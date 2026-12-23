@@ -10,6 +10,7 @@ import "./styles/window.css";
 import "./styles/workspace.css";
 import "./styles/map.css";
 import "./styles/settings.css";
+import "./styles/listening.css";
 import "./styles/ahead.css";
 // Last: a phone or narrow window overrides the rest.
 import "./styles/compact.css";

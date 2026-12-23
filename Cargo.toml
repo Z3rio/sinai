@@ -24,5 +24,13 @@ must_use_candidate = "allow"
 [profile.release]
 strip = true
 
+# The natural voices do their sums in these: unoptimised, a verse takes a minute.
+[profile.dev.package]
+ptts.opt-level = 3
+xn.opt-level = 3
+xn-gemm.opt-level = 3
+xn-gemm-common.opt-level = 3
+xn-gemm-f32.opt-level = 3
+
 [profile.release.package.bible-core]
 codegen-units = 1

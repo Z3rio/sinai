@@ -1,0 +1,350 @@
+import { BookOpen, Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
+import {
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from "react";
+import type { Line, Speaker } from "../lines";
+import { chapterBook } from "../navigation";
+import { secondsLeft, useSpeech, wordsHeard } from "../speech";
+import { useReader } from "../store";
+import { smallCapitals } from "../text";
+import type { Book } from "../types";
+import { Print } from "./Print";
+import { NaturalVoiceDownload, SpeechSettings } from "./ReadAloud";
+
+/** After the reader scrolls by hand, the text is left where they put it for a while. */
+const HANDS_OFF = 4000;
+/** Speech longer than this, in letters, is set smaller, so that it fits a screen. */
+const LONG = 150;
+
+const still = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+
+/** Whose words these are, for the page to be set by: God's, Jesus', someone else's, or none. */
+const speakerKind = (who: Speaker | null) =>
+  who === null
+    ? undefined
+    : who.name === "God" || who.name === "The Holy Spirit"
+      ? "god"
+      : who.name === "Jesus"
+        ? "jesus"
+        : "person";
+
+const clock = (seconds: number) => {
+  const whole = Math.max(0, Math.round(seconds));
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+};
+
+/** The divine name in small capitals, as on the page. */
+const written = (text: string): ReactNode =>
+  text.split(/\b((?:LORD|GOD|JEHOVAH|HERREN|HERRE)(?:['’]?S)?)\b/).map((part, index) =>
+    index % 2 === 0 ? (
+      part
+    ) : (
+      // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one text never move
+      <span key={index} className="mark-divine-name">
+        {smallCapitals(part)}
+      </span>
+    ),
+  );
+
+/**
+ * The listening view: the chapter as a script, while it is read aloud. What is said stands large
+ * under the name of who says it, the telling small between, and the words come into full ink as
+ * they are heard. When God speaks the whole page turns to the deep ink of the book's part.
+ */
+export function Listening({ books }: { books: readonly Book[] }) {
+  const status = useSpeech((state) => state.status);
+  const onPage = useSpeech((state) => state.onPage);
+  const place = useSpeech((state) => state.place);
+  if (onPage || place === null || status === "idle" || status === "novoice") return null;
+  return <Script books={books} />;
+}
+
+function Script({ books }: { books: readonly Book[] }) {
+  const { place, lines, line: now, verse, problem, status } = useSpeech();
+  const info = useReader((state) => (state.library.status === "ready" ? state.library.info : null));
+  const view = useRef<HTMLDivElement>(null);
+  const text = useRef<HTMLDivElement>(null);
+  const time = useRef<HTMLSpanElement>(null);
+  const strip = useRef<HTMLButtonElement>(null);
+  const touched = useRef(Number.NEGATIVE_INFINITY);
+  const { toggle, seek, step, stop, setOnPage } = useSpeech.getState();
+
+  const current = lines[now];
+  const playing = status === "playing" || status === "turning";
+  const cast = useMemo(
+    () => [...new Set(lines.flatMap(({ who }) => (who === null ? [] : [who])))],
+    [lines],
+  );
+  // In a chapter that is mostly telling, the telling is the text, not what stands between.
+  const told = useMemo(() => {
+    const letters = (some: readonly Line[]) => some.reduce((sum, { text }) => sum + text.length, 0);
+    return letters(lines.filter(({ who }) => who === null)) > letters(lines) * 0.7;
+  }, [lines]);
+
+  useEffect(() => {
+    const before = document.activeElement;
+    view.current?.focus();
+    return () => {
+      if (before instanceof HTMLElement) before.focus();
+    };
+  }, []);
+
+  // The line being read is kept a little above the middle.
+  const first = useRef(true);
+  const chapter = `${place?.book} ${place?.chapter}`;
+  const shown = useRef(chapter);
+  useLayoutEffect(() => {
+    const box = text.current;
+    const row = box?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (box == null || row == null || lines[now] === undefined) return;
+    const jump = first.current || shown.current !== chapter;
+    first.current = false;
+    shown.current = chapter;
+    if (!jump && performance.now() - touched.current < HANDS_OFF) return;
+    box.scrollTo?.({
+      top:
+        row.offsetTop -
+        box.clientHeight * 0.42 +
+        Math.min(row.offsetHeight, box.clientHeight * 0.6) / 2,
+      behavior: jump || still() ? "instant" : "smooth",
+    });
+  }, [now, lines, chapter]);
+
+  // Among many who speak, the one speaking is kept in view.
+  const speakers = useRef<HTMLUListElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: looks again when the speaker changes
+  useEffect(() => {
+    const [box, name] = [speakers.current, speakers.current?.querySelector("[data-on]")];
+    if (box == null || name == null) return;
+    const [around, at] = [box.getBoundingClientRect(), name.getBoundingClientRect()];
+    if (at.left >= around.left && at.right <= around.right) return;
+    box.scrollTo?.({
+      left: box.scrollLeft + at.left - around.left,
+      behavior: still() ? "instant" : "smooth",
+    });
+  }, [current?.who]);
+
+  // What moves with the voice is written straight to the page, once a frame.
+  useEffect(() => {
+    const line = lines[now];
+    if (line === undefined) return;
+    const words = line.shown.split(" ");
+    const { rate } = useSpeech.getState();
+    const left = secondsLeft(lines, now, rate);
+    const after = secondsLeft(lines, now + 1, rate);
+    let frame = 0;
+    const draw = () => {
+      const heard = status === "playing" ? wordsHeard(words) : 0;
+      const part = heard / words.length;
+      const spans = text.current?.querySelectorAll<HTMLElement>("[data-word]") ?? [];
+      // While nothing is heard the line stands in full ink: going on starts it again.
+      for (const [index, span] of spans.entries()) {
+        span.toggleAttribute("data-heard", status !== "playing" || index < heard);
+      }
+      strip.current?.style.setProperty("--heard", `${part * 100}%`);
+      if (time.current !== null) time.current.textContent = clock(left - part * (left - after));
+      if (status === "playing") frame = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => cancelAnimationFrame(frame);
+  }, [lines, now, status]);
+
+  if (place === null) return null;
+  const by = speakerKind(current?.who ?? null);
+  const to = (line: number) => {
+    touched.current = Number.NEGATIVE_INFINITY;
+    seek(line);
+  };
+  const on = () => (now + 1 < lines.length ? to(now + 1) : step(1));
+
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const target = event.target as HTMLElement;
+    if (target.closest(".speech-settings") !== null) return;
+    const button = target.closest("button") !== null && !text.current?.contains(target);
+    if (event.key === " " && !button) toggle();
+    else if (event.key === "ArrowDown" || event.key === "ArrowRight") on();
+    else if (event.key === "ArrowUp" || event.key === "ArrowLeft") to(Math.max(0, now - 1));
+    else if (event.key === "Escape") stop();
+    else return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
+  /** A press on the strip: the line whose mark is there. */
+  const onStrip = (event: MouseEvent<HTMLElement>) => {
+    const marks = [...event.currentTarget.children];
+    const at = marks.findIndex((mark) => event.clientX <= mark.getBoundingClientRect().right + 1);
+    if (at !== -1) to(at);
+  };
+
+  const name = `${chapterBook(books, place.book)} ${place.chapter}`;
+  return (
+    <div
+      ref={view}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Listening to ${name}`}
+      tabIndex={-1}
+      className="listening"
+      data-by={by}
+      data-told={told ? "" : undefined}
+      onKeyDown={onKeyDown}
+    >
+      <header className="listening-head" data-tauri-drag-region>
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="Stop reading aloud"
+          title="Stop"
+          onClick={stop}
+        >
+          <X size={17} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+        <button type="button" className="bar-button" onClick={() => setOnPage(true)}>
+          <BookOpen size={15} strokeWidth={1.75} aria-hidden="true" />
+          Follow on the page
+        </button>
+      </header>
+
+      <section className="listening-side">
+        <Print book={place.book} />
+        <h1 className="listening-title">{name}</h1>
+        <p className="listening-place">
+          {verse === null ? null : `Verse ${verse} · `}
+          {info?.name}
+        </p>
+        {cast.length === 0 ? null : (
+          <ul
+            ref={speakers}
+            className="listening-cast"
+            aria-label="Who speaks"
+            data-many={cast.length > 6 || undefined}
+          >
+            <li data-on={by === undefined || undefined}>Narrator</li>
+            {cast.map((who) => (
+              <li key={`${who.name} ${who.voice}`} data-on={who === current?.who || undefined}>
+                {who.name}
+              </li>
+            ))}
+          </ul>
+        )}
+        {info === null ? null : <NaturalVoiceDownload language={info.language} offer />}
+      </section>
+
+      <div
+        ref={text}
+        className="listening-text"
+        lang={info?.language}
+        onWheel={() => {
+          touched.current = performance.now();
+        }}
+        onTouchMove={() => {
+          touched.current = performance.now();
+        }}
+      >
+        <ol key={chapter}>
+          {lines.map((line, index) => {
+            const kind = speakerKind(line.who);
+            const speaks = line.who !== null && lines[index - 1]?.who !== line.who;
+            return (
+              <li
+                // biome-ignore lint/suspicious/noArrayIndexKey: a chapter's lines never move
+                key={index}
+                data-by={kind}
+                data-long={line.text.length > LONG || undefined}
+                data-past={index < now || undefined}
+                aria-current={index === now}
+              >
+                {speaks ? <span className="listening-who">{line.who?.name}</span> : null}
+                <button type="button" tabIndex={index === now ? 0 : -1} onClick={() => to(index)}>
+                  {index === now
+                    ? line.shown.split(" ").map((word, at) => (
+                        // biome-ignore lint/suspicious/noArrayIndexKey: a line's words never move
+                        <span key={at} data-word="">
+                          {at === 0 ? null : " "}
+                          {written(word)}
+                        </span>
+                      ))
+                    : written(line.shown)}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+
+      <div className="listening-foot">
+        {problem === null ? null : (
+          <p role="status" className="listening-problem">
+            {problem}
+          </p>
+        )}
+        <div role="toolbar" aria-label="Read aloud" className="listening-dock">
+          <button
+            type="button"
+            className="listening-key"
+            aria-label="The line before"
+            title="The line before"
+            disabled={status === "turning"}
+            onClick={() => to(Math.max(0, now - 1))}
+          >
+            <SkipBack size={17} strokeWidth={1.75} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="listening-play"
+            aria-label={playing ? "Pause" : "Go on reading"}
+            title={playing ? "Pause" : "Go on reading"}
+            onClick={toggle}
+          >
+            {playing ? (
+              <Pause size={18} strokeWidth={2} aria-hidden="true" />
+            ) : (
+              <Play size={18} strokeWidth={2} aria-hidden="true" className="translate-x-px" />
+            )}
+          </button>
+          <button
+            type="button"
+            className="listening-key"
+            aria-label="The next line"
+            title="The next line"
+            disabled={status === "turning"}
+            onClick={on}
+          >
+            <SkipForward size={17} strokeWidth={1.75} aria-hidden="true" />
+          </button>
+          {/* For the pointer only: the keys and the buttons beside it go line by line. */}
+          <button
+            ref={strip}
+            type="button"
+            tabIndex={-1}
+            aria-hidden="true"
+            className="listening-strip"
+            // With little room for each, the marks stand closer.
+            data-many={lines.length > 100 ? "very" : lines.length > 30 || undefined}
+            onClick={onStrip}
+          >
+            {lines.map((line, index) => (
+              <i
+                // biome-ignore lint/suspicious/noArrayIndexKey: a chapter's lines never move
+                key={index}
+                style={{ flexGrow: line.text.length }}
+                data-says={line.who !== null || undefined}
+                data-at={index < now ? "past" : index === now ? "now" : undefined}
+              />
+            ))}
+          </button>
+          <span ref={time} className="listening-time" />
+          <SpeechSettings />
+        </div>
+      </div>
+    </div>
+  );
+}

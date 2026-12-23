@@ -837,19 +837,20 @@ While the menu is open the selection bar steps aside.
 
 ### Read aloud
 
-The system's own voices read the chapter (the Web Speech API), one verse at a time; voices that
-send the text to a server are never used. The logic is in `apps/desktop/src/speech.ts`.
+The natural voices or the system's own (the Web Speech API) read the chapter; voices that send the
+text to a server are never used. The logic is in `apps/desktop/src/speech.ts`. It is followed in
+the listening view, or on the page: the reader's choice, kept, with the listening view first.
 
 - **Button:** headphones in the top bar, before the notes. It is in the accent while reading,
   and a second press stops. Where the system has no voices it is not drawn at all. It also
   answers Ctrl+Shift+U (pause and go on while reading), and the right-click menu on a verse
   offers Read aloud from here.
 - **Where it starts:** at the verse picked, or the first verse on screen below the top bar.
-- **Controls:** a 44px raised pill centred 16px above the foot of the page (above the dock on
+- **Controls on the page:** a 44px raised pill centred 16px above the foot of the page (above the dock on
   a phone), edged in `--line-strong` with the pop shadow, like the selection bar:
   previous verse, a 32px round play or pause in solid accent with accent ink, next verse, the
-  place being read in ink 500 tabular figures ("John 3:16"), a hairline, the speed ("1×") and
-  close. The speed opens a 256px raised card above it: a segmented Speed (0.8×, 1×, 1.25×,
+  place being read in ink 500 tabular figures ("John 3:16"), a hairline, the speed ("1×"), the
+  listening view and close. The speed opens a 256px raised card above it: a segmented Speed (0.8×, 1×, 1.25×,
   1.5×) and the voices for the language as rows like the translation menu's (name in ink,
   region in faint, an accent check). Speed and voice (per language) are remembered.
 - **No voice:** when the device has none for the translation's language, the pill says so in a
@@ -863,14 +864,44 @@ send the text to a server are never used. The logic is in `apps/desktop/src/spee
   reader has scrolled by hand.
 - **Going on:** at the end of a chapter reading turns to the next in the book.
   Going anywhere else, or to another translation, stops it.
-- **Natural voices:** where Sinai has a voice of its own for the language, the speed card ends
-  with a section under a hairline: "Natural voice (about 65 MB)" in muted with a Download
-  button, and one faint line saying it is downloaded once and then reads offline. Nothing is
-  fetched until Download is pressed. While it comes, a 4px bar in the accent on the hover tint
-  with Cancel; once there, "Natural voice on this device" with Remove, and the voice heads the
-  list as "Natural voice" (its name, "in Sinai", in faint). Downloading it chooses it; picking a
-  system voice afterwards is kept. Verses play through Web Audio with the next one made while
-  the current plays, so there is no gap between them (`audioVoice.ts`).
+- **Natural voices:** where Sinai has voices of its own for the language, the speed card ends
+  with a section under a hairline: "Natural voices (about 69 MB)" in muted with a Download
+  button, and one faint line saying what they are, that a computer makes them, and that they are
+  downloaded once and then read offline. Nothing is fetched until Download is pressed. While they
+  come, a 4px bar in the accent on the hover tint with Cancel; once there, "Natural voices on this
+  device" with Remove, and they head the list ("A voice for each who speaks" in faint).
+  Downloading them chooses them; picking a system voice afterwards is kept. Lines play through Web
+  Audio, those ahead made while the current one plays, with .5s where the speaker changes and .8s
+  between verses (`audioVoice.ts`).
+
+### The listening view
+
+A chapter as a script, over the whole window while it is read aloud (`components/Listening.tsx`,
+`styles/listening.css`). It lies under the menus and dialogs, and leaving the chapter closes it.
+
+- **Two columns** (5 to 7): at the left, centred, the book's print, the chapter at 34px serif, the
+  verse and the translation in muted, and the cast between hairlines in the serif, each with a 7px
+  square; the one speaking in ink 600 with the square in the accent mark. More than six stand in two
+  columns. At the right the text, at most 40rem wide, fading at the top and the foot, the line being
+  read a little above the middle.
+- **Telling and speech:** what the narrator tells is 21px in muted; what is said, 33px at 480 in
+  ink, under the speaker's name in 11px capitals in the accent. A long speech (over 150 letters) is
+  27px, God's words 42px, and Jesus' words red where the reader has them so. In a chapter that is
+  mostly telling (a psalm, a letter) the telling is 25px in ink.
+- **The line being read** stands in full, its words coming from 36% into full ink as they are heard;
+  those before at half strength, those to come at a third. Pressing a line reads on from it. When
+  the reader scrolls by hand the text stays there for four seconds.
+- **When God speaks** the page turns over, in 700ms, to the accent's deep ink with paper-coloured
+  words, and the print to its light side. Only then: it is the one thing the view does with colour.
+- **Head:** a cross, which stops, and "Follow on the page", which goes on there.
+- **The dock:** the phone's ink slab, 60px and at most 660px wide: the line before, a 44px round
+  play or pause in the accent mark, the next line, a strip, the time left and the speed. The strip
+  has a mark for each line, as wide as it is long to say, speech 22px and telling 8px high, filled
+  as far as it has been heard; pressing it goes there.
+- **On a phone** one column: the print, the chapter and the cast in a row above the text (many who
+  speak scroll sideways, the one speaking in view), the type a fifth smaller. A short phone leaves
+  the print out; one on its side has two columns and no print.
+- **Motion** is the fades above and the scrolling; with reduced motion everything changes at once.
 
 ### About this chapter
 

@@ -4,6 +4,7 @@ import { useCompact } from "./compact";
 import { BookPage } from "./components/BookPage";
 import { Dock, DockSheets, useDock } from "./components/Dock";
 import { HomePage } from "./components/HomePage";
+import { Listening } from "./components/Listening";
 import { Palette } from "./components/Palette";
 import { Reader } from "./components/Reader";
 import { Settings } from "./components/Settings";
@@ -222,6 +223,7 @@ export function App() {
           <Palette books={library.books} />
           <Settings />
           <VersePicture />
+          <Listening books={library.books} />
         </>
       ) : library.status === "ready" ? (
         <>
@@ -240,6 +242,7 @@ export function App() {
           <Palette books={library.books} />
           <Settings />
           <VersePicture />
+          <Listening books={library.books} />
         </>
       ) : (
         <>

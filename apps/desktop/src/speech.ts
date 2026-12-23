@@ -3,19 +3,23 @@
 // Nothing leaves the device: only voices that speak on the device are used, never the online
 // ones some systems list beside them.
 //
-// One utterance per verse: pausing, going on and skipping then never depend on a voice's own
-// pause and resume, which some systems do badly. Pausing stops the verse; going on starts it
-// again from its beginning.
+// The chapter is a list of lines (`lines.ts`): what the narrator or one speaker says in one verse.
+// The natural voices read line by line, each speaker in a voice of their own. A system's voice
+// reads a verse in one go, since it pauses too long after everything it says, and tells which word
+// it is at.
+//
+// Pausing, going on and skipping never depend on a voice's own pause and resume, which some
+// systems do badly. Pausing stops the line; going on starts it again from its beginning.
 
 import { create } from "zustand";
 import { synthesize } from "./api";
 import { AudioVoice, type Context } from "./audioVoice";
+import { type Line, linesOf, loadLines, NARRATOR, wordsBegun } from "./lines";
 import { installedFor, NATURAL, useNaturalVoices } from "./naturalVoices";
 import { neighbours } from "./navigation";
 import { recall, remember } from "./remember";
 import { useReader } from "./store";
-import { smallCapitals } from "./text";
-import type { Location, NaturalVoice, Verse } from "./types";
+import type { Location, NaturalVoice } from "./types";
 
 /** The speeds offered, as a rate where 1 is the voice's own. */
 export const RATES = [0.8, 1, 1.25, 1.5] as const;
@@ -24,41 +28,18 @@ export type Rate = (typeof RATES)[number];
 /** `1×`, `1.25×`. */
 export const rateLabel = (rate: Rate) => `${rate}\u00d7`;
 
-/** A verse as it is spoken. */
-export interface Spoken {
-  verse: number;
-  text: string;
-}
-
-/**
- * What is read of a verse: its words, without headings, footnotes or the verse number. The
- * divine name is written in capitals ("LORD"), which some voices would spell out letter by
- * letter, so it is read as a word.
- */
-export function spokenText(verse: Verse): string {
-  return verse.nodes
-    .map((node) => {
-      if ("note" in node) return "";
-      if ("heading" in node || "break" in node) return " ";
-      return node.marks?.includes("divine_name") ? smallCapitals(node.text) : node.text;
-    })
-    .join("")
-    .replace(/\u00b6/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-/** The chapter as a list of verses to read, leaving out any with nothing to say. */
-export function readingQueue(verses: readonly Verse[]): Spoken[] {
-  return verses
-    .map((verse) => ({ verse: verse.number, text: spokenText(verse) }))
-    .filter((spoken) => spoken.text !== "");
-}
-
 /** Where in `queue` reading starts for verse `verse`: there, or at the next verse read. */
-export function startIndex(queue: readonly Spoken[], verse: number): number {
-  const at = queue.findIndex((spoken) => spoken.verse >= verse);
+export function startIndex(queue: readonly Line[], verse: number): number {
+  const at = queue.findIndex((line) => line.verse >= verse);
   return at === -1 ? 0 : at;
+}
+
+/** The pause before line `index`, in seconds: a breath within a sentence, longer between verses. */
+function pauseBefore(queue: readonly Line[], index: number): number {
+  const [before, line] = [queue[index - 1], queue[index]];
+  if (before === undefined || line === undefined) return 0;
+  if (/^\p{Ll}/u.test(line.text)) return 0.3;
+  return before.verse === line.verse ? 0.5 : 0.8;
 }
 
 /** The parts of a system voice this module looks at. `SpeechSynthesisVoice` has them all. */
@@ -208,6 +189,8 @@ interface Saved {
   rate: Rate;
   /** The voice chosen for each language, by its URI. */
   voices: Record<string, string>;
+  /** The reader follows along on the page, rather than in the listening view. */
+  onPage: boolean;
 }
 
 interface SpeechState extends Saved {
@@ -223,6 +206,9 @@ interface SpeechState extends Saved {
   place: Location | null;
   /** The verse being read, or where reading is paused. */
   verse: number | null;
+  /** The chapter as it is read, and which line of it is being read. */
+  lines: readonly Line[];
+  line: number;
   /** The language there is no voice for, while `novoice`. */
   missing: string | null;
   /** Why reading stopped by itself, if it did. */
@@ -233,15 +219,19 @@ interface SpeechState extends Saved {
    */
   start: (from?: number) => void;
   pause: () => void;
-  /** Goes on from the verse reading was paused at, from its beginning. */
+  /** Goes on from the line reading was paused at, from its beginning. */
   resume: () => void;
   toggle: () => void;
   stop: () => void;
   /** Goes back or on by one verse. On from the last verse turns to the next chapter. */
   step: (by: 1 | -1) => void;
+  /** Goes to a line of the chapter being read, and reads on from it. */
+  seek: (line: number) => void;
   setRate: (rate: Rate) => void;
   /** Chooses the voice for the language being read. */
   setVoice: (uri: string) => void;
+  /** Follows along on the page, or in the listening view. */
+  setOnPage: (onPage: boolean) => void;
 }
 
 function saved(): Saved {
@@ -253,13 +243,13 @@ function saved(): Saved {
       if (typeof uri === "string") voices[language] = uri;
     }
   }
-  return { rate, voices };
+  return { rate, voices, onPage: stored.onPage === true };
 }
 
-/** What is being read: the chapter's verses and how far along them. */
+/** What is being read: the chapter's lines and how far along them. */
 interface Session {
   place: Location;
-  queue: Spoken[];
+  queue: Line[];
   index: number;
   language: string;
   /** The translation, so switching to another stops the reading. */
@@ -273,6 +263,9 @@ let session: Session | null = null;
 let generation = 0;
 /** Held while it speaks: some engines lose an utterance nobody keeps a reference to. */
 let speaking: SpeechSynthesisUtterance | null = null;
+/** Where the system's voice is in its line, in letters, once it has told; and when it began. */
+let spokenTo: number | null = null;
+let spokenSince = 0;
 let unwatch: (() => void) | null = null;
 
 /** Silences every voice. */
@@ -314,10 +307,15 @@ function watchReader() {
   });
 }
 
+/** How many lines are made ahead of the one being read. */
+const AHEAD = 4;
+/** Letters a second, near enough, at a voice's own pace. */
+const PACE = 14.5;
+
 export const useSpeech = create<SpeechState>()((set, get) => {
   const keep = () => {
-    const { rate, voices } = get();
-    remember("speech", { rate, voices });
+    const { rate, voices, onPage } = get();
+    remember("speech", { rate, voices, onPage });
   };
 
   const readerFor = (language: string, systemOnly = false) =>
@@ -329,7 +327,14 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       locales(),
     );
 
-  /** Reads the verse the session is at. */
+  /** The session's chapter as lines, with who says each where that is known. */
+  const queueOf = (now: Pick<Session, "place" | "module">) => {
+    const { reading } = useReader.getState();
+    if (reading.status !== "ready") return [];
+    return linesOf(reading.chapter.verses, now.module, now.place);
+  };
+
+  /** Reads the line the session is at. */
   const speakCurrent = () => {
     const now = session;
     const entry = now?.queue[now.index];
@@ -343,16 +348,27 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     }
     if (reader.kind === "natural") {
       hushSystem();
-      const line = (text: string) => ({ voice: reader.voice.id, text, rate: get().rate });
-      const next = now.queue[now.index + 1];
+      const { rate } = get();
+      const [line, ...after] = now.queue
+        .slice(now.index, now.index + 1 + AHEAD)
+        .map(({ text, who }, ahead) => ({
+          pack: reader.voice.id,
+          text,
+          voice: who?.voice ?? NARRATOR,
+          rate,
+          pause: pauseBefore(now.queue, now.index + ahead) / rate,
+        }));
+      if (line === undefined) return;
       set({
         status: "playing",
         place: now.place,
         verse: entry.verse,
+        lines: now.queue,
+        line: now.index,
         missing: null,
         problem: null,
       });
-      audio().say(line(entry.text), next === undefined ? null : line(next.text), {
+      audio().say(line, after, {
         done: () => {
           if (mine === generation) advance();
         },
@@ -376,12 +392,34 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     natural?.hush();
     hushSystem();
     const voice = reader.voice;
-    const utterance = new Speech(entry.text);
+    // The rest of the verse in one go. `starts` is where each of its lines begins in it.
+    const first = now.index;
+    let end = first;
+    let text = "";
+    const starts: number[] = [];
+    for (; now.queue[end]?.verse === entry.verse; end++) {
+      if (text !== "") text += " ";
+      starts.push(text.length);
+      text += now.queue[end]?.text ?? "";
+    }
+    const utterance = new Speech(text);
     utterance.voice = voice;
     utterance.lang = voice.lang;
     utterance.rate = get().rate;
+    spokenTo = null;
+    spokenSince = performance.now();
+    utterance.onboundary = (event) => {
+      if (mine !== generation) return;
+      const at = starts.filter((start) => start <= event.charIndex).length - 1;
+      spokenTo = event.charIndex - (starts[at] ?? 0);
+      if (first + at === now.index) return;
+      now.index = first + at;
+      set({ line: now.index });
+    };
     utterance.onend = () => {
-      if (mine === generation) advance();
+      if (mine !== generation) return;
+      now.index = end - 1;
+      advance();
     };
     utterance.onerror = (event) => {
       if (mine !== generation) return;
@@ -397,7 +435,15 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       });
     };
     speaking = utterance;
-    set({ status: "playing", place: now.place, verse: entry.verse, missing: null, problem: null });
+    set({
+      status: "playing",
+      place: now.place,
+      verse: entry.verse,
+      lines: now.queue,
+      line: now.index,
+      missing: null,
+      problem: null,
+    });
     synth.speak(utterance);
   };
 
@@ -433,7 +479,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       get().stop();
       return;
     }
-    session = { ...session, queue: readingQueue(reading.chapter.verses), index: 0 };
+    session = { ...session, queue: queueOf(session), index: 0 };
     if (session.queue.length === 0) void turn();
     else speakCurrent();
   };
@@ -445,6 +491,8 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     status: "idle",
     place: null,
     verse: null,
+    lines: [],
+    line: 0,
     missing: null,
     problem: null,
 
@@ -457,16 +505,26 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       // Woken inside the press that started reading: on the iPhone sound may only start so.
       if (reader?.kind === "natural") audio().wake();
       else if (engine() === null || Utterance() === null) return;
-      const queue = readingQueue(reading.chapter.verses);
-      session = {
-        place: reading.location,
+      const about = { place: reading.location, module: library.info.id };
+      const queue = queueOf(about);
+      const started: Session = {
+        ...about,
         queue,
         index: startIndex(queue, from ?? 1),
         language,
-        module: library.info.id,
         systemOnly: false,
       };
+      session = started;
       set({ place: reading.location });
+      // Who speaks is normally here already (`useReadAloud`). If not, the verse begun is read to
+      // its end as it stands, and the cast comes in after it.
+      void loadLines(about.module).then((came) => {
+        if (!came || session !== started || started.place !== about.place) return;
+        const { verse } = get();
+        started.queue = queueOf(started);
+        started.index = started.queue.filter((line) => line.verse <= (verse ?? 0)).length - 1;
+        set({ lines: started.queue, line: started.index });
+      });
       watchReader();
       if (queue.length === 0) {
         get().stop();
@@ -489,7 +547,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       if (session.queue.length === 0) {
         const { reading } = useReader.getState();
         if (reading.status !== "ready" || !samePlace(reading.location, session.place)) return;
-        session.queue = readingQueue(reading.chapter.verses);
+        session.queue = queueOf(session);
         session.index = 0;
       }
       speakCurrent();
@@ -508,27 +566,51 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       session = null;
       unwatch?.();
       unwatch = null;
-      set({ status: "idle", place: null, verse: null, missing: null, problem: null });
+      set({
+        status: "idle",
+        place: null,
+        verse: null,
+        lines: [],
+        line: 0,
+        missing: null,
+        problem: null,
+      });
     },
 
     step(by) {
       const { status } = get();
       const now = session;
       if (now === null || (status !== "playing" && status !== "paused")) return;
-      const index = now.index + by;
-      if (index >= now.queue.length) {
-        if (status === "playing") void turn();
+      const { queue, index } = now;
+      const verse = queue[index]?.verse ?? 1;
+      if (by === 1) {
+        const next = queue.findIndex((line, at) => at > index && line.verse !== verse);
+        if (next !== -1) get().seek(next);
+        else if (status === "playing") void turn();
         return;
       }
-      now.index = Math.max(0, index);
+      // Back to where this verse begins, or if it has only begun, to where the one before does.
+      const start = queue.findIndex((line) => line.verse === verse);
+      const before = queue[start - 1]?.verse;
+      if (index > start || before === undefined) get().seek(Math.max(0, start));
+      else get().seek(queue.findIndex((line) => line.verse === before));
+    },
+
+    seek(line) {
+      const { status } = get();
+      const now = session;
+      const entry = now?.queue[line];
+      if (now === null || entry === undefined) return;
+      if (status !== "playing" && status !== "paused") return;
+      now.index = line;
       if (status === "playing") speakCurrent();
-      else set({ verse: now.queue[now.index]?.verse ?? null, problem: null });
+      else set({ verse: entry.verse, line, problem: null });
     },
 
     setRate(rate) {
       set({ rate });
       keep();
-      // A voice cannot change speed halfway through, so the verse starts again.
+      // A voice cannot change speed halfway through, so the line starts again.
       if (get().status === "playing") speakCurrent();
     },
 
@@ -540,8 +622,42 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       if (session !== null) session.systemOnly = false;
       if (get().status === "playing") speakCurrent();
     },
+
+    setOnPage(onPage) {
+      set({ onPage });
+      keep();
+    },
   };
 });
+
+/** How many words of the line being read have been begun: `words` are the line's. */
+export function wordsHeard(words: readonly string[]): number {
+  const { status, rate } = useSpeech.getState();
+  if (status !== "playing") return 0;
+  if (speaking === null) return wordsBegun(words, natural?.heard() ?? 0);
+  if (spokenTo === null) {
+    // This voice does not tell where it is: reckon it from the time.
+    const letters = words.reduce((sum, word) => sum + word.length + 1, 0);
+    const seconds = (performance.now() - spokenSince) / 1000;
+    return wordsBegun(words, Math.min(1, (seconds * PACE * rate) / letters));
+  }
+  let at = 0;
+  return words.filter((word) => {
+    const begins = at;
+    at += word.length + 1;
+    return begins <= (spokenTo ?? 0);
+  }).length;
+}
+
+/** About how long the lines from `line` on take to read, in seconds. */
+export function secondsLeft(lines: readonly Line[], line: number, rate: number): number {
+  return (
+    lines
+      .slice(line)
+      .reduce((sum, { text }, at) => sum + text.length / PACE + pauseBefore(lines, line + at), 0) /
+    rate
+  );
+}
 
 /** The language of the translation open in the reader. */
 export function currentLanguage(): string | null {
@@ -614,9 +730,12 @@ export function resetSpeech(): void {
     status: "idle",
     place: null,
     verse: null,
+    lines: [],
+    line: 0,
     missing: null,
     problem: null,
     rate: 1,
     voices: {},
+    onPage: false,
   });
 }

@@ -59,7 +59,10 @@ commentaries, highlights and notes.
 - **Search.** The whole Bible as you type: words, `"phrases in quotes"` and `start*`, listed in
   the order of the Bible. Ask "what does the Bible say about anger?" and the verses of that
   theme are quoted first, from Nave's index, never in words of the app's own.
-- **Read aloud** with the device's own voices, verse by verse. Nothing you read leaves it.
+- **Read aloud, by a cast.** Download the natural voices (about 69 MB, English) and the narrator,
+  Jesus, Peter, the woman at the well and the rest each have a voice of their own, while the
+  words fill in on a page made for listening. Without them, or in Swedish, the device's own voice
+  reads. Either way it is read on the device, and nothing you read leaves it.
 - **Reading plans and progress.** The Bible in a year (a little of each part every day, in the
   order things happened, or cover to cover), the New Testament in 90 days and more, and for
   someone new to the Bible, First steps: a chapter a day for a month, starting with Mark;
@@ -97,8 +100,9 @@ then go to System Settings, Privacy & Security, and choose **Open Anyway**.
 
 Sinai works offline: the Bibles, commentaries, map and typefaces are all in the app. It has no
 account and no analytics. The only requests it makes are, on a computer, a look at GitHub for a
-new version once a day (Settings, About Sinai turns it off; it sends nothing about you), and, if you set
-it up, sync with your own server, which only ever receives what it cannot read.
+new version once a day (Settings, About Sinai turns it off; it sends nothing about you); the
+natural voices, once, if you download them; and, if you set it up, sync with your own server,
+which only ever receives what it cannot read.
 
 ## Build it yourself
 
@@ -316,6 +320,20 @@ each verse, Copyright (c) 2014-2020 SIL LSDev and Faith Comes By Hearing, under 
 speaks in each book. Changed: names lose what is in brackets and after a comma ("Peter (Simon)"
 is Peter, "Solomon, king" is Solomon); lines several speak together, and speakers known only by
 a description ("man of God from Judah"), are left out.
+
+The same list gives each speaker a voice when the Bible is read aloud. `pnpm prepare:lines` turns
+it into `apps/desktop/src/data/lines`: the cast, and for the Berean Standard Bible and the King
+James Version where in each verse someone begins to speak. The list names the speakers of a
+verse; from which word they speak was worked out for Sinai, from the quotation marks of the
+Berean and, in the King James, by comparing it with the Berean, and the verses where several
+speak were read through. Names were made shorter.
+
+### Voices
+
+The natural voices are Phonon by [Gradium](https://huggingface.co/gradium/phonon), a small English
+speech model, and sixteen of its voices, under the Apache License 2.0. They do not come with
+Sinai: they are downloaded from Hugging Face when the reader asks for them. The speech is made by
+a computer; no one recorded it. They speak through Gradium's `ptts` (MIT or Apache-2.0).
 
 ### People and places
 

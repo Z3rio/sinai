@@ -443,9 +443,14 @@ export function removeVoice(id: string): Promise<NaturalVoice[]> {
   return invoke<NaturalVoice[]>("remove_voice", { id });
 }
 
-/** `text` read aloud by natural voice `id` at `speed`, as the bytes of a WAV file. */
-export function synthesize(id: string, text: string, speed: number): Promise<ArrayBuffer> {
-  return invoke<ArrayBuffer>("synthesize", { id, text, speed });
+/** `text` read aloud by `voice` of natural pack `id` at `speed`, as the bytes of a WAV file. */
+export function synthesize(
+  id: string,
+  text: string,
+  voice: string,
+  speed: number,
+): Promise<ArrayBuffer> {
+  return invoke<ArrayBuffer>("synthesize", { id, text, voice, speed });
 }
 
 /** Whether this copy updates itself: a release on a computer. */

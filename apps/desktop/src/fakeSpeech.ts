@@ -16,6 +16,7 @@ export class FakeUtterance {
   lang = "";
   rate = 1;
   onend: ((event: unknown) => void) | null = null;
+  onboundary: ((event: { charIndex: number }) => void) | null = null;
   onerror: ((event: { error: string }) => void) | null = null;
   constructor(readonly text: string) {}
 }
