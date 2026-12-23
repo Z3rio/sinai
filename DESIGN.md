@@ -659,10 +659,10 @@ hidden from screen readers.
 
 Picked verses can be made a picture to keep or send on: 1080 by 1350, drawn on the device
 (`versePicture.ts`), never fetched. The verse is set in Literata, flush left with 88px margins,
-from 92px down to 46px as it needs; LORD in small capitals and added words in italics, as on the
-page. Under it the reference (40px semibold) and the translation (23px Inter), with the mark
-across from them. The reader's grain lies over it, unless they have turned it off. Three looks,
-the last one chosen kept:
+from 92px down to 46px as it needs, in lines as even as they can be; LORD in small capitals and
+added words in italics, as on the page. Under it the reference (40px semibold) and the
+translation (23px Inter), with the mark across from them. The reader's grain lies over it, unless
+they have turned it off. Three looks, the last one chosen kept:
 
 - **Paper:** the page's own paper and ink. The book's print at the top, a little wider than the
   words, in its part's colour; the reference in it too.

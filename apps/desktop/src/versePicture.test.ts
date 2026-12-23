@@ -45,19 +45,23 @@ describe("the lines of a verse's picture", () => {
       (line) => line.map(said).join(" "),
     );
 
-  it("fills each line as far as it goes", () => {
+  it("are no wider than they may be, and as even as they can be", () => {
     expect(lines("In the beginning was the Word", 13)).toEqual([
       "In the",
-      "beginning was",
-      "the Word",
+      "beginning",
+      "was the Word",
+    ]);
+    expect(lines("should not perish, but have everlasting life", 27)).toEqual([
+      "should not perish, but",
+      "have everlasting life",
     ]);
   });
 
-  it("does not leave one word alone at the end", () => {
-    expect(lines("and the Word was God", 16)).toEqual(["and the Word", "was God"]);
+  it("do not leave one word alone at the end", () => {
+    expect(lines("and the Word was God", 16)).toEqual(["and the", "Word was God"]);
   });
 
-  it("gives a word wider than the line a line of its own", () => {
+  it("give a word wider than the line one of its own", () => {
     expect(lines("a Mahershalalhashbaz b c", 6)).toEqual(["a", "Mahershalalhashbaz", "b c"]);
   });
 });

@@ -73,33 +73,33 @@ export function wordsOf(verses: readonly Verse[]): Word[] {
   return words;
 }
 
-/** Words set in lines no wider than `width`; a last line of one word takes another with it. */
+/** Words set in lines no wider than `width`, and as even as they can be, the last one too. */
 export function linesOf(
   words: readonly Word[],
   width: number,
   space: number,
   measure: (word: Word) => number,
 ): Word[][] {
-  const lines: Word[][] = [];
-  let room = 0;
-  for (const word of words) {
-    const wide = measure(word);
-    const line = lines.at(-1);
-    if (line !== undefined && wide + space <= room) {
-      line.push(word);
-      room -= wide + space;
-    } else {
-      lines.push([word]);
-      room = width - wide;
+  const widths = words.map(measure);
+  /** From each word on: how uneven the best lines are, and the word after the first of them. */
+  const best = [...words, null].map(() => ({ uneven: 0, next: words.length }));
+  for (let from = words.length - 1; from >= 0; from--) {
+    let least = { uneven: Number.POSITIVE_INFINITY, next: words.length };
+    let room = width + space;
+    for (let next = from + 1; next <= words.length; next++) {
+      room -= space + (widths[next - 1] ?? 0);
+      // A word too wide for any line still has one to itself.
+      if (room < 0 && next > from + 1) break;
+      const uneven = room ** 2 + (best[next]?.uneven ?? 0);
+      if (uneven < least.uneven) least = { uneven, next };
     }
+    best[from] = least;
   }
-  const [before, last] = lines.slice(-2);
-  if (last?.length === 1 && before !== undefined && before.length > 2) {
-    const moved = before.at(-1);
-    if (moved !== undefined && measure(moved) + space + measure(last[0] ?? []) <= width) {
-      before.pop();
-      last.unshift(moved);
-    }
+  const lines: Word[][] = [];
+  for (let from = 0; from < words.length; ) {
+    const next = best[from]?.next ?? words.length;
+    lines.push(words.slice(from, next));
+    from = next;
   }
   return lines;
 }
