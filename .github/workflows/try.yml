@@ -137,3 +137,50 @@ jobs:
         with:
           name: Pictures-Linux
           path: pictures
+
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - run: gh run download ${{ inputs.run }} --repo "$GITHUB_REPOSITORY" --pattern 'Sinai-Android-*' --dir installers
+      # The app is built for a phone's processor; from Android 11 on, Google's images for a
+      # computer's run those too.
+      - name: Set up a phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image='system-images;android-35;google_apis;x86_64'
+          "$tools/sdkmanager" --install emulator platform-tools "$image" > /dev/null
+          echo no | "$tools/avdmanager" create avd --name phone --package "$image" --device pixel_7
+          sudo apt-get install -y imagemagick > /dev/null
+      - name: Install it and open it
+        run: |
+          mkdir pictures
+          emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > pictures/emulator.log 2>&1 &
+          timeout 600 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
+          adb shell getprop ro.product.cpu.abilist
+          adb install "$(find installers -name '*.apk' | head -n 1)"
+          adb logcat -c
+          adb shell am start -W -n dev.sinai.bible/.MainActivity
+          # The first time, the app unpacks its Bibles. An empty page has few colours, the app many.
+          for second in $(seq 2 2 120); do
+            sleep 2
+            adb exec-out screencap -p > pictures/android.png
+            if [ "$(identify -format '%k' pictures/android.png)" -gt 1000 ]; then break; fi
+          done
+          sleep 5
+          adb exec-out screencap -p > pictures/android.png
+          adb logcat -d > pictures/logcat.txt
+          adb shell pidof dev.sinai.bible || { echo "::error::Sinai closed by itself"; exit 1; }
+          if [ "$second" -ge 120 ]; then echo "::error::Sinai showed nothing"; exit 1; fi
+          echo "Open after $second s"
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: Pictures-Android
+          path: pictures

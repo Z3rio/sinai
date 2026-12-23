@@ -161,7 +161,7 @@ jobs:
 
   try:
     name: Try
-    needs: build
+    needs: [build, android]
     permissions:
       actions: read
       contents: read
