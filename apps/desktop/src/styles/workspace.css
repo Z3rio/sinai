@@ -257,6 +257,7 @@
   gap: 2px;
   min-width: 0;
   overflow: hidden;
+  container: pane-tabs / inline-size;
 }
 
 .pane-actions {
@@ -312,6 +313,38 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Too many tools for their names: an icon alone says more than a stump such as "C…". Their names
+   are in their titles. */
+@container pane-tabs (max-width: 360px) {
+  .pane-tabs:has(> :nth-child(3)) > .pane-tab[aria-selected="false"]:has(> svg) {
+    padding-inline: 8px;
+
+    > :not(svg) {
+      display: none;
+    }
+  }
+}
+
+@container pane-tabs (max-width: 460px) {
+  .pane-tabs:has(> :nth-child(4)) > .pane-tab[aria-selected="false"]:has(> svg) {
+    padding-inline: 8px;
+
+    > :not(svg) {
+      display: none;
+    }
+  }
+}
+
+@container pane-tabs (max-width: 560px) {
+  .pane-tabs:has(> :nth-child(5)) > .pane-tab[aria-selected="false"]:has(> svg) {
+    padding-inline: 8px;
+
+    > :not(svg) {
+      display: none;
+    }
+  }
 }
 
 /* With several texts open, the one being read is marked by a line of its colour beneath it. */

@@ -327,7 +327,8 @@ Edge they are flat and meet at 1px hairlines, with a wider grip than they show, 
 pane being read wears the accent line along its top. Notes and search panes rest on the ground,
 as the notes always have. Each pane has a 38px strip of tabs; over text it floats like the top bar
 (pane at 72%, 16px blur, hairline once scrolled). A tab is 12.5px Inter with a dot of its
-section's colour; with several tabs the one shown sits on a hover chip, and with several texts the
+section's colour, or a tool's icon; where there is no room for the names, the tools not shown are
+their icons alone. With several tabs the one shown sits on a hover chip, and with several texts the
 one being read has a 1.5px line of its colour beneath it. A text pane that is not being read keeps
 its own section's colour. A tab being dragged is a small raised chip by the pointer; where it
 would land is a soft accent wash with a 1.5px accent border (12px radius in Inset, 2px in Edge).
