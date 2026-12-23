@@ -178,6 +178,10 @@ to read on from it; the controls at the foot pause and go on, step a line back o
 through the chapter you are and set the speed and the voice. Who speaks is shown in the King James
 Version and the Berean Standard Bible.
 
+**In plain words**, at the top, helps you follow along: what is happening in this part of the chapter
+and, when you listen to the King James Version, the same verse in today's English, from the Berean
+Standard Bible. Press it to see who speaks in the chapter instead. Sinai remembers which you like.
+
 | Keys in the listening view | What they do                 |
 | -------------------------- | ---------------------------- |
 | `Space`                    | Pause, and go on             |

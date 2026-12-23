@@ -896,7 +896,14 @@ A chapter as a script, over the whole window while it is read aloud (`components
   the reader scrolls by hand the text stays there for four seconds.
 - **When God speaks** the page turns over, in 700ms, to the accent's deep ink with paper-coloured
   words, and the print to its light side. Only then: it is the one thing the view does with colour.
-- **Head:** a cross, which stops, and "Follow on the page", which goes on there.
+- **In plain words:** help to follow along, in the place of the cast; on from the start, and kept as
+  the reader leaves it. "What is happening" is the guide's words on this part of the chapter, 15px in
+  muted; beside an older English translation, "In today’s English" is the same verse from the Berean
+  Standard Bible, 18.5px serif in ink. Both labels are 12px in the accent. The column then starts at
+  the top, so that the print and the title stand still however long a verse is. On a phone it takes
+  30% of the height, the print's room, and fades at its foot; a long verse is scrolled.
+- **Head:** a cross, which stops, "Follow on the page", which goes on there, and "In plain words", in
+  the accent while it is on.
 - **The dock:** the phone's ink slab, 60px and at most 660px wide: the line before, a 44px round
   play or pause in the accent mark, the next line, a strip, the time left and the speed. The strip
   has a mark for each line, as wide as it is long to say, speech 22px and telling 8px high, filled

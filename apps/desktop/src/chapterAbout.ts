@@ -104,6 +104,15 @@ export const useAboutOpen = create<{ open: boolean; setOpen: (open: boolean) => 
   },
 }));
 
+/** Whether the listening view says what happens and what is said in plain words. */
+export const usePlainWords = create<{ on: boolean; setOn: (on: boolean) => void }>((set) => ({
+  on: recall<boolean>("plain-words") ?? true,
+  setOn: (on) => {
+    remember("plain-words", on);
+    set({ on });
+  },
+}));
+
 /** A piece of a guide as it is laid out. */
 export type GuideBlock =
   /** The chapter's central point: the guide's first paragraph, before any heading. */
@@ -159,13 +168,29 @@ export function guideBlocks(nodes: readonly ContentNode[]): GuideBlock[] {
 /** The point of a guide in plain words, to show beside the folded block. */
 export function pointOf(blocks: readonly GuideBlock[]): string | null {
   const point = blocks.find((block) => block.kind === "point");
-  return point === undefined || point.kind !== "point"
-    ? null
-    : point.content
-        .map((node) => node.text)
-        .join("")
-        .trim();
+  return point === undefined || point.kind !== "point" ? null : plain(point.content);
 }
+
+/** What happens at `verse`, in a sentence or two: the part of the chapter it is in, or the point. */
+export function happeningAt(about: About, verse: number): string | null {
+  const blocks = about.kind === "guide" ? guideBlocks(about.guide.nodes) : [];
+  const parts =
+    about.kind === "guide"
+      ? blocks.flatMap((block) =>
+          block.kind === "step"
+            ? [{ from: block.reference.verse ?? 1, text: plain(block.content) }]
+            : [],
+        )
+      : about.outline.parts.map((part) => ({ from: part.verse ?? 1, text: part.text }));
+  const begun = parts.filter(({ from }) => from <= verse);
+  return begun[begun.length - 1]?.text ?? pointOf(blocks);
+}
+
+const plain = (content: readonly TextNode[]) =>
+  content
+    .map((node) => node.text)
+    .join("")
+    .trim();
 
 /** `1–20`, or `8` for one verse. */
 export function versesLabel(from: number, to: number | null): string {

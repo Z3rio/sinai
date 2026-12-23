@@ -166,6 +166,45 @@
   background: var(--on-deep);
 }
 
+.listening-head [aria-pressed="true"] {
+  color: var(--accent);
+}
+
+/* ---------- In plain words: help to follow along, in the place of the cast ---------- */
+
+/* What is said here changes in length from verse to verse, so what stands over it is held still. */
+.listening[data-plain] .listening-side {
+  align-self: start;
+  padding-top: 6vh;
+}
+
+.listening-plain {
+  max-width: 34rem;
+  margin-top: 20px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.listening-plain h2 {
+  margin-top: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.listening-plain p {
+  margin-top: 4px;
+  font-size: calc(15px * var(--text-size));
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.listening-plain .listening-today {
+  font-family: var(--font-serif);
+  font-size: calc(18.5px * var(--text-size));
+  line-height: 1.42;
+  color: var(--ink);
+}
+
 /* The natural voices, where they are to be had and not here yet. */
 .listening-side .natural-voices {
   max-width: 34rem;
@@ -468,6 +507,39 @@
 
   .listening-side .natural-voices {
     margin-top: 10px;
+  }
+
+  .listening[data-plain] .print {
+    display: none;
+  }
+
+  .listening[data-plain] .listening-side {
+    padding-top: 0;
+  }
+
+  /* Always as high, so that the text under it stays where it is. A long verse is scrolled. */
+  .listening-plain {
+    height: 30vh;
+    padding-bottom: 18px;
+    margin-top: 10px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    mask: linear-gradient(#000 calc(100% - 22px), transparent);
+  }
+
+  .listening-plain h2 {
+    margin-top: 8px;
+  }
+
+  .listening-plain p {
+    margin-top: 2px;
+    font-size: calc(13.5px * var(--text-size));
+    line-height: 1.42;
+  }
+
+  .listening-plain .listening-today {
+    font-size: calc(16.5px * var(--text-size));
+    line-height: 1.36;
   }
 
   .listening-text {

@@ -1,5 +1,7 @@
+import { invoke } from "@tauri-apps/api/core";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { forgetAbouts, usePlainWords } from "../chapterAbout";
 import { FakeSynth, FakeUtterance, voice } from "../fakeSpeech";
 import { loadLines } from "../lines";
 import { resetNaturalVoices } from "../naturalVoices";
@@ -71,7 +73,51 @@ const show = () => {
   return screen.getByRole("dialog", { name: "Listening to Genesis 3" });
 };
 
+it("helps to follow along: what happens, and the verse in today's English, until turned off", async () => {
+  forgetAbouts();
+  vi.mocked(invoke).mockImplementation(async (command, args) => {
+    const { verse } = (args ?? {}) as { verse?: number };
+    if (command === "verse_in_translations")
+      return [
+        { module: "kjv", chapter: 3, verse, text: "And he said", sure: true },
+        { module: "bsb", chapter: 3, verse, text: `Verse ${verse} as said today`, sure: true },
+      ];
+    if (command !== "chapter_guide") return null;
+    const step = (verse: number, end: number, text: string) => [
+      { break: "paragraph" },
+      {
+        text: `${verse}`,
+        reference: { book: "GEN", chapter: 3, verse, end_chapter: 3, end_verse: end },
+      },
+      { text },
+    ];
+    return {
+      language: "en",
+      name: "Guides",
+      source: null,
+      nodes: [
+        { text: "The point." },
+        ...step(1, 9, " God calls the man."),
+        ...step(10, 13, " He hides."),
+      ],
+    };
+  });
+  const view = show();
+  const help = await within(view).findByRole("region", { name: "In plain words" });
+  expect(help).toHaveTextContent("God calls the man.");
+  expect(await within(help).findByText("Verse 9 as said today")).toBeInTheDocument();
+  await act(async () => useSpeech.getState().step(1));
+  expect(help).toHaveTextContent("He hides.");
+  expect(help).toHaveTextContent("Verse 10 as said today");
+
+  fireEvent.click(screen.getByRole("button", { name: "In plain words" }));
+  expect(screen.queryByRole("region", { name: "In plain words" })).toBeNull();
+  expect(within(view).getByRole("list", { name: "Who speaks" })).toBeInTheDocument();
+  expect(localStorage.getItem("bible.plain-words")).toBe("false");
+});
+
 it("shows the chapter as a script, with who speaks, while it is read", () => {
+  usePlainWords.getState().setOn(false);
   const view = show();
   const cast = within(view).getByRole("list", { name: "Who speaks" });
   expect(

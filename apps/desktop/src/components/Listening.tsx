@@ -1,4 +1,4 @@
-import { BookOpen, Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
+import { BookOpen, Info, Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
 import {
   type KeyboardEvent,
   type MouseEvent,
@@ -7,13 +7,16 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
+  useState,
 } from "react";
+import { verseInTranslations } from "../api";
+import { happeningAt, languageOf, useChapterAbout, usePlainWords } from "../chapterAbout";
 import type { Line, Speaker } from "../lines";
 import { chapterBook } from "../navigation";
 import { secondsLeft, useSpeech, wordsHeard } from "../speech";
 import { useReader } from "../store";
 import { smallCapitals } from "../text";
-import type { Book } from "../types";
+import type { Book, Location, ModuleInfo } from "../types";
 import { Print } from "./Print";
 import { NaturalVoiceDownload, SpeechSettings } from "./ReadAloud";
 
@@ -52,6 +55,65 @@ const written = (text: string): ReactNode =>
     ),
   );
 
+/** The translation whose English is today's, to read an older one with. */
+const TODAY = "bsb";
+
+/**
+ * Help to follow along while listening: what happens in this part of the chapter, from its guide,
+ * and, beside an older English translation, the same verse in today's English.
+ */
+function PlainWords({
+  place,
+  verse,
+  info,
+  children,
+}: {
+  place: Location;
+  verse: number;
+  info: ModuleInfo;
+  /** What stands here when there is nothing to help with. */
+  children: ReactNode;
+}) {
+  const about = useChapterAbout(place.book, place.chapter, info.language);
+  const happens = about == null ? null : happeningAt(about, verse);
+  const older = languageOf(info.language) === "en" && info.id !== TODAY;
+  const [today, setToday] = useState<string | null>(null);
+  useEffect(() => {
+    if (!older) return setToday(null);
+    let live = true;
+    // The verse before stays until this one is here, so nothing blinks between them.
+    verseInTranslations(place.book, place.chapter, verse, info.id).then(
+      (found) => {
+        if (live) setToday(found.find(({ module }) => module === TODAY)?.text ?? null);
+      },
+      () => live && setToday(null),
+    );
+    return () => {
+      live = false;
+    };
+  }, [older, place, verse, info.id]);
+
+  if (happens === null && today === null) return about === undefined ? null : children;
+  return (
+    <section className="listening-plain" aria-label="In plain words">
+      {happens === null ? null : (
+        <>
+          <h2>What is happening</h2>
+          <p>{happens}</p>
+        </>
+      )}
+      {today === null ? null : (
+        <>
+          <h2>In today’s English</h2>
+          <p className="listening-today" lang="en">
+            {written(today)}
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
+
 /**
  * The listening view: the chapter as a script, while it is read aloud. What is said stands large
  * under the name of who says it, the telling small between, and the words come into full ink as
@@ -74,6 +136,7 @@ function Script({ books }: { books: readonly Book[] }) {
   const strip = useRef<HTMLButtonElement>(null);
   const touched = useRef(Number.NEGATIVE_INFINITY);
   const { toggle, seek, step, stop, setOnPage } = useSpeech.getState();
+  const plain = usePlainWords((state) => state.on);
 
   const current = lines[now];
   const playing = status === "playing" || status === "turning";
@@ -184,6 +247,22 @@ function Script({ books }: { books: readonly Book[] }) {
     if (at !== -1) to(at);
   };
 
+  const whoSpeaks =
+    cast.length === 0 ? null : (
+      <ul
+        ref={speakers}
+        className="listening-cast"
+        aria-label="Who speaks"
+        data-many={cast.length > 6 || undefined}
+      >
+        <li data-on={by === undefined || undefined}>Narrator</li>
+        {cast.map((who) => (
+          <li key={`${who.name} ${who.voice}`} data-on={who === current?.who || undefined}>
+            {who.name}
+          </li>
+        ))}
+      </ul>
+    );
   const name = `${chapterBook(books, place.book)} ${place.chapter}`;
   return (
     <div
@@ -195,6 +274,7 @@ function Script({ books }: { books: readonly Book[] }) {
       className="listening"
       data-by={by}
       data-told={told ? "" : undefined}
+      data-plain={plain ? "" : undefined}
       onKeyDown={onKeyDown}
     >
       <header className="listening-head" data-tauri-drag-region>
@@ -211,6 +291,15 @@ function Script({ books }: { books: readonly Book[] }) {
           <BookOpen size={15} strokeWidth={1.75} aria-hidden="true" />
           Follow on the page
         </button>
+        <button
+          type="button"
+          className="bar-button"
+          aria-pressed={plain}
+          onClick={() => usePlainWords.getState().setOn(!plain)}
+        >
+          <Info size={15} strokeWidth={1.75} aria-hidden="true" />
+          In plain words
+        </button>
       </header>
 
       <section className="listening-side">
@@ -220,20 +309,12 @@ function Script({ books }: { books: readonly Book[] }) {
           {verse === null ? null : `Verse ${verse} · `}
           {info?.name}
         </p>
-        {cast.length === 0 ? null : (
-          <ul
-            ref={speakers}
-            className="listening-cast"
-            aria-label="Who speaks"
-            data-many={cast.length > 6 || undefined}
-          >
-            <li data-on={by === undefined || undefined}>Narrator</li>
-            {cast.map((who) => (
-              <li key={`${who.name} ${who.voice}`} data-on={who === current?.who || undefined}>
-                {who.name}
-              </li>
-            ))}
-          </ul>
+        {plain && info !== null ? (
+          <PlainWords place={place} verse={verse ?? 1} info={info}>
+            {whoSpeaks}
+          </PlainWords>
+        ) : (
+          whoSpeaks
         )}
         {info === null ? null : <NaturalVoiceDownload language={info.language} offer />}
       </section>
