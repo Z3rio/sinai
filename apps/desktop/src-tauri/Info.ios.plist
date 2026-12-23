@@ -6,6 +6,7 @@
   And the answer to App Store Connect's encryption
   questions, so a new build does not wait as "Missing Compliance": standard algorithms only, and
   not distributed in France. See docs/apple.md, step 7, before offering the app in France.
+  The background mode lets reading aloud go on when the phone locks.
 -->
 <plist version="1.0">
 <dict>
@@ -13,5 +14,9 @@
 	<false/>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Sinai saves the pictures you make of verses to your photos.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 </dict>
 </plist>
