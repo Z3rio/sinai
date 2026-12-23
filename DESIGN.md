@@ -901,7 +901,8 @@ A chapter as a script, over the whole window while it is read aloud (`components
 - **On a phone** one column: the print, the chapter and the cast in a row above the text (many who
   speak scroll sideways, the one speaking in view), the type a fifth smaller. A short phone leaves
   the print out; one on its side has two columns and no print.
-- **Motion** is the fades above and the scrolling; with reduced motion everything changes at once.
+- **Motion** is the fades above and the scrolling; with reduced motion everything changes at once. Where
+  the system asks for more contrast, the lines around the one being read keep most of their ink.
 
 ### About this chapter
 

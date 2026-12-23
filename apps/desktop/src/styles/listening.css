@@ -125,9 +125,9 @@
   border-bottom: 1px solid var(--line);
 }
 
-.listening[data-by="god"] .listening-cast,
-.listening[data-by="god"] .listening-cast li {
-  border-color: color-mix(in oklch, var(--on-deep) 20%, transparent);
+.listening[data-by="god"] .listening-cast {
+  --line: color-mix(in oklch, var(--on-deep) 20%, transparent);
+  --line-strong: var(--line);
 }
 
 .listening-cast[data-many] {
@@ -135,7 +135,7 @@
   column-gap: 24px;
 }
 
-.listening-cast[data-many] li {
+.listening-cast:where([data-many]) li {
   min-height: 30px;
   font-size: 14px;
   break-inside: avoid;
@@ -453,6 +453,10 @@
     columns: auto;
   }
 
+  .listening-text li {
+    font-size: calc(18px * var(--text-size));
+  }
+
   .listening-cast li,
   .listening-cast[data-many] li {
     gap: 6px;
@@ -472,10 +476,6 @@
 
   .listening-text ol {
     padding: 12vh 0 34vh;
-  }
-
-  .listening-text li {
-    font-size: calc(18px * var(--text-size));
   }
 
   .listening[data-told] .listening-text li:not([data-by]) {
@@ -538,15 +538,15 @@
     margin-top: 8px;
   }
 
+  .listening-text li {
+    font-size: calc(17px * var(--text-size));
+  }
+
   .listening-cast li,
   .listening-cast[data-many] li {
     min-height: 24px;
     padding: 2px 0;
     font-size: 13.5px;
-  }
-
-  .listening-text li {
-    font-size: calc(17px * var(--text-size));
   }
 
   .listening-text li[data-by] {
@@ -569,6 +569,20 @@
     overflow-x: auto;
     white-space: nowrap;
     scrollbar-width: none;
+  }
+}
+
+/* The lines around the one being read stay easy to read for those who ask for more contrast. */
+@media (prefers-contrast: more) {
+  .listening-text li {
+    color: var(--ink);
+  }
+
+  .listening-text li,
+  .listening-text li:hover,
+  .listening-text li[data-past],
+  .listening-text [data-word] {
+    opacity: 0.8;
   }
 }
 
