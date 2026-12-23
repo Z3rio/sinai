@@ -168,6 +168,9 @@ const locales = (): readonly string[] =>
 
 const makeContext = (): Context | null => {
   const Audio = (globalThis as { AudioContext?: new () => AudioContext }).AudioContext;
+  // An iPhone set to silent mutes a page's sound unless the page says it plays something to listen to.
+  const { audioSession } = navigator as { audioSession?: { type: string } };
+  if (audioSession !== undefined) audioSession.type = "playback";
   return Audio === undefined ? null : new Audio();
 };
 
@@ -692,6 +695,11 @@ useNaturalVoices.subscribe((state, before) => {
   if (state.packs === before.packs) return;
   const available = canRead(useSpeech.getState().deviceVoices);
   if (available !== useSpeech.getState().available) useSpeech.setState({ available });
+});
+
+// A phone stops the sound while it is locked or shows another app, and does not always start it again.
+globalThis.document?.addEventListener("visibilitychange", () => {
+  if (!document.hidden && useSpeech.getState().status === "playing") natural?.wake();
 });
 
 /**

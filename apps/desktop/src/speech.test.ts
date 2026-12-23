@@ -354,6 +354,22 @@ describe("reading with a natural voice", () => {
     expect(useSpeech.getState().verse).toBe(3);
   });
 
+  it("is heard on an iPhone set to silent, and goes on when the reader comes back to it", async () => {
+    const audioSession = { type: "auto" };
+    vi.stubGlobal("navigator", { languages: ["en"], audioSession });
+    useSpeech.getState().start(1);
+    expect(audioSession.type).toBe("playback");
+
+    context.state = "suspended";
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(context.state).toBe("running");
+
+    useSpeech.getState().pause();
+    context.state = "suspended";
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(context.state).toBe("suspended");
+  });
+
   it("asks for the verse again at a new speed, and stops the sound when paused", async () => {
     useSpeech.getState().start(2);
     await vi.waitFor(() => expect(context.scheduled.length).toBeGreaterThan(0));
