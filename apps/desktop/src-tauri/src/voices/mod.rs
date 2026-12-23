@@ -389,31 +389,48 @@ impl Voices {
     reason = "Tauri hands managed state and arguments to commands by value"
 )]
 pub mod commands {
+    use tauri::async_runtime::spawn_blocking;
     use tauri::ipc::{Channel, Response};
     use tauri::{AppHandle, Manager, State};
 
     use super::{Https, PackStatus, Progress, Voices};
 
-    /// The natural voices on offer, and which are on this device. The page asks at once, which on a
-    /// phone can be before the setup is done, so this waits for it.
-    #[tauri::command(async)]
-    pub fn natural_voices(app: AppHandle) -> Vec<PackStatus> {
-        crate::READY.wait();
-        app.state::<Voices>().statuses()
+    /// Does `work` with the voices on a thread of its own, once the setup is done: the page can ask
+    /// before that on a phone. The threads of `command(async)` are shared with whatever waits for
+    /// the network, such as the look for an update, and a download would hold that up.
+    async fn apart<T: Send + 'static>(
+        app: AppHandle,
+        work: impl FnOnce(&Voices) -> Result<T, String> + Send + 'static,
+    ) -> Result<T, String> {
+        spawn_blocking(move || {
+            crate::READY.wait();
+            work(&app.state::<Voices>())
+        })
+        .await
+        .map_err(|error| error.to_string())?
     }
 
-    /// Downloads a voice, sending progress on `progress`. Runs away from the main thread.
-    #[tauri::command(async)]
-    pub fn download_voice(
-        voices: State<'_, Voices>,
-        id: &str,
+    /// The natural voices on offer, and which are on this device.
+    #[tauri::command]
+    pub async fn natural_voices(app: AppHandle) -> Result<Vec<PackStatus>, String> {
+        apart(app, |voices| Ok(voices.statuses())).await
+    }
+
+    /// Downloads a voice, sending progress on `progress`.
+    #[tauri::command]
+    pub async fn download_voice(
+        app: AppHandle,
+        id: String,
         progress: Channel<Progress>,
     ) -> Result<Vec<PackStatus>, String> {
-        voices.download(id, &Https::new(), &mut |step| {
-            // The window may have gone; the download goes on regardless.
-            let _ = progress.send(step);
-        })?;
-        Ok(voices.statuses())
+        apart(app, move |voices| {
+            voices.download(&id, &Https::new(), &mut |step| {
+                // The window may have gone; the download goes on regardless.
+                let _ = progress.send(step);
+            })?;
+            Ok(voices.statuses())
+        })
+        .await
     }
 
     #[tauri::command]
@@ -427,16 +444,19 @@ pub mod commands {
         Ok(voices.statuses())
     }
 
-    /// One line read aloud, as a WAV file. Runs away from the main thread.
-    #[tauri::command(async)]
-    pub fn synthesize(
-        voices: State<'_, Voices>,
-        id: &str,
-        text: &str,
-        voice: &str,
+    /// One line read aloud, as a WAV file.
+    #[tauri::command]
+    pub async fn synthesize(
+        app: AppHandle,
+        id: String,
+        text: String,
+        voice: String,
         speed: f32,
     ) -> Result<Response, String> {
-        voices.speak(id, text, voice, speed).map(Response::new)
+        apart(app, move |voices| {
+            voices.speak(&id, &text, &voice, speed).map(Response::new)
+        })
+        .await
     }
 }
 

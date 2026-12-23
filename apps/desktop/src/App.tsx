@@ -139,6 +139,10 @@ export function App() {
     if (ownWindow !== null) return;
     void lookForUpdates();
     void fetchVoices();
+    // Again now and then, for a window left open for days and a look that failed. It is still at
+    // most one a day.
+    const timer = setInterval(() => void lookForUpdates(), 60 * 60 * 1000);
+    return () => clearInterval(timer);
   }, []);
   useEffect(() => joinWindows(), []);
 

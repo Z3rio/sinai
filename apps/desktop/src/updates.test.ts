@@ -44,8 +44,11 @@ describe("looking for updates", () => {
 
   it("says nothing when a look on its own fails, but says why when asked", async () => {
     check.mockRejectedValue("Sinai could not look for an update: offline.");
-    await lookForUpdates(1_000);
+    await lookForUpdates(CHECK_EVERY);
     expect(useUpdates.getState().message).toBeNull();
+    // A failed look does not count as the day's.
+    await lookForUpdates(CHECK_EVERY + 60_000);
+    expect(check).toHaveBeenCalledTimes(2);
 
     await useUpdates.getState().check();
     expect(useUpdates.getState().message).toBe("Sinai could not look for an update: offline.");

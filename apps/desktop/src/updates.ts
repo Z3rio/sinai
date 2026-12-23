@@ -64,9 +64,9 @@ export const useUpdates = create<UpdatesState>()((set) => ({
 }));
 
 /**
- * At the start: whether this copy updates itself, and, if the reader lets it, a quiet look for a
- * new version once a day. It is the one request Sinai makes besides sync, and it sends nothing
- * about the reader.
+ * At the start and every hour after: whether this copy updates itself, and, if the reader lets it,
+ * a quiet look for a new version once a day; one that failed is tried again. It sends nothing about
+ * the reader.
  */
 export async function lookForUpdates(now = Date.now()): Promise<void> {
   const here = await api.updatesHere().catch(() => false);

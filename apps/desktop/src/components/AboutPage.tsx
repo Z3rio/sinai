@@ -158,7 +158,7 @@ function Updates() {
     <div className="mt-4">
       <Toggle
         title="Look for updates"
-        detail="When Sinai starts, once a day at most. A new version shows as a button at the top of the window."
+        detail="Once a day at most, while Sinai is open. A new version shows as a button at the top of the window."
         on={auto}
         onChange={setAuto}
       />
