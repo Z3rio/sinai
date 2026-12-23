@@ -280,8 +280,13 @@ jobs:
         run: |
           data=/data/data/dev.sinai.bible
           kept=/data/data/com.android.localtransport/files/1/_full/dev.sinai.bible
-          adb shell am force-stop dev.sinai.bible
           adb root && sleep 5 && adb wait-for-device
+          # Ended as Android ends an app to make room. One stopped by force is left out of backups.
+          adb shell input keyevent KEYCODE_HOME
+          sleep 3
+          adb shell 'kill -9 $(pidof dev.sinai.bible)'
+          sleep 2
+          adb shell dumpsys package dev.sinai.bible | grep -E ' flags=|stopped='
           notes() { adb shell "cd $data && sha256sum notes.sqlite notes.sqlite-wal"; }
           before=$(notes)
           echo "$before"
