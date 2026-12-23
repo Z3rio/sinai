@@ -141,7 +141,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # An Intel Mac: GitHub keeps dropping jobs for its Apple silicon ones, for want of a machine.
+        os: [ubuntu-latest, windows-latest, macos-26-intel]
     steps:
       - uses: actions/checkout@v7
       - name: Install Linux libraries for Tauri
