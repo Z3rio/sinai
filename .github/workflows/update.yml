@@ -94,14 +94,24 @@ jobs:
           sleep 1
           dbus-run-session -- "$PWD/Sinai.AppImage" > pictures/sinai.log 2>&1 &
 
-          # The button is found by reading the screen, enlarged so the small letters can be read, and
-          # as black on white: its blue on pale blue, with the paper's grain, is not always made out.
+          # The button is found by reading the screen: the window's bar alone, enlarged so the small
+          # letters can be read. Its blue on pale blue, with the paper's grain, is not made out every
+          # way, so it is read in a few. A word may come with the next: "Updateto".
+          read_bar() {
+            for ink in "-colorspace Gray" "-colorspace Gray -blur 0x1 -threshold 58%"; do
+              # shellcheck disable=SC2086
+              convert pictures/before.png -crop 1180x56+110+40 +repage -resize 300% $ink pictures/bar.png
+              for layout in 11 6 7; do
+                tesseract pictures/bar.png - --psm "$layout" tsv 2> /dev/null | tee -a pictures/read.txt |
+                  awk -F '\t' '$12 ~ /^Update/ { print int(110 + ($7 + $9 / 2) / 3), int(40 + ($8 + $10 / 2) / 3) }'
+              done
+            done
+          }
           at=""
           for _ in $(seq 20); do
             sleep 3
             import -window root pictures/before.png
-            convert pictures/before.png -crop 1400x120+0+0 -resize 300% -colorspace Gray -blur 0x1 -threshold 58% pictures/bar.png
-            at=$(tesseract pictures/bar.png - --psm 11 tsv 2> /dev/null | awk -F '\t' '$12 == "Update" { print int(($7 + $9 / 2) / 3), int(($8 + $10 / 2) / 3); exit }')
+            at=$(read_bar | head -n 1)
             if [ -n "$at" ]; then break; fi
           done
           if [ -z "$at" ]; then cat pictures/sinai.log; echo "::error::Sinai did not offer the update"; exit 1; fi
