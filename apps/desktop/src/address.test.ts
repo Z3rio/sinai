@@ -8,6 +8,7 @@ import {
   showAddress,
   slugOf,
   titleOf,
+  verseLink,
 } from "./address";
 import type { Book, ModuleInfo } from "./types";
 
@@ -119,6 +120,12 @@ describe("the address of what is shown", () => {
     };
     expect(titleOf(psalm)).toBe("Psalm 23 · King James Version (KJV) · Sinai");
     expect(addressOf("/read/", psalm)).toBe("/read/kjv/psalms/23");
+  });
+
+  it("links to a verse on the web, but not in a Bible only this reader has", () => {
+    const at = { book: "JHN", chapter: 3 };
+    expect(verseLink(kjv, books, at, 16)).toBe("https://www.sinaibible.com/read/kjv/john/3#v16");
+    expect(verseLink({ ...kjv, id: "mine" }, books, at, 16)).toBeNull();
   });
 
   it("adds a step for Back at each new place, but not to put the first address right", () => {

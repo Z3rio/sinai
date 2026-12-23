@@ -1,4 +1,4 @@
-import { Copy, Eraser, NotebookPen, Star } from "lucide-react";
+import { Copy, Eraser, NotebookPen, Share2, Star } from "lucide-react";
 import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { Colour } from "../types";
@@ -44,10 +44,11 @@ interface Position {
 }
 
 /**
- * The small bar over selected verses: colour them, write a note on them, or copy them.
+ * The small bar over selected verses: colour them, write a note on them, or copy or share them.
  *
  * `measure` says where the selection is on screen now. The bar follows it as the text scrolls,
- * and steps aside while it is out of view. On a touch screen it is docked at the foot instead.
+ * and steps aside while it is out of view. On a touch screen it is docked at the foot instead,
+ * its buttons named, on two rows where one is too narrow.
  */
 export function SelectionBar({
   label,
@@ -57,6 +58,7 @@ export function SelectionBar({
   onHighlight,
   onNote,
   onCopy,
+  onShare,
   favourite,
   onFavourite,
 }: {
@@ -70,6 +72,8 @@ export function SelectionBar({
   onHighlight: (colour: Colour | null) => void;
   onNote: () => void;
   onCopy: () => void;
+  /** Hands the verses to the system to send on, where it can: offered on a touch screen. */
+  onShare?: (() => void) | undefined;
   /** Every selected verse is already a favourite. */
   favourite: boolean;
   onFavourite: () => void;
@@ -102,6 +106,7 @@ export function SelectionBar({
   }, [measure, docked]);
 
   if (!docked && position === null) return null;
+  const action = docked ? "bar-button gap-1.5 px-2" : "bar-button size-7 justify-center";
 
   return createPortal(
     <div
@@ -121,57 +126,69 @@ export function SelectionBar({
       // Pressing the bar must not clear the text selection it acts on.
       onPointerDown={(event) => event.preventDefault()}
     >
-      <span className="px-1.5 font-semibold text-[11.5px] text-faint tabular-nums">{label}</span>
-      <span className="flex items-center gap-1 px-0.5">
-        {COLOURS.map(({ colour, label: name }) => (
-          <button
-            key={colour}
-            type="button"
-            className="swatch"
-            data-colour={colour}
-            aria-label={`Highlight ${name.toLowerCase()}`}
-            aria-pressed={current === colour}
-            title={name}
-            onClick={() => onHighlight(colour)}
-          />
-        ))}
-        {highlighted ? (
-          <button
-            type="button"
-            className="bar-button size-7 justify-center"
-            aria-label="Remove highlight"
-            title="Remove highlight"
-            onClick={() => onHighlight(null)}
-          >
-            <Eraser size={15} strokeWidth={1.75} aria-hidden="true" />
+      <span className="selection-part">
+        <span className="px-1.5 font-semibold text-[11.5px] text-faint tabular-nums">{label}</span>
+        <span className="selection-colours flex items-center gap-1 px-0.5">
+          {COLOURS.map(({ colour, label: name }) => (
+            <button
+              key={colour}
+              type="button"
+              className="swatch"
+              data-colour={colour}
+              aria-label={`Highlight ${name.toLowerCase()}`}
+              aria-pressed={current === colour}
+              title={name}
+              onClick={() => onHighlight(colour)}
+            />
+          ))}
+          {highlighted ? (
+            <button
+              type="button"
+              className="bar-button size-7 justify-center"
+              aria-label="Remove highlight"
+              title="Remove highlight"
+              onClick={() => onHighlight(null)}
+            >
+              <Eraser size={15} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          ) : null}
+        </span>
+      </span>
+      {docked ? null : <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-line" />}
+      <span className="selection-part">
+        <button type="button" className="bar-button gap-1.5 px-2" onClick={onNote}>
+          <NotebookPen size={15} strokeWidth={1.75} aria-hidden="true" />
+          Note
+        </button>
+        <button
+          type="button"
+          className={action}
+          aria-label={favourite ? "Remove from favourites" : "Add to favourites"}
+          title={favourite ? "Remove from favourites" : "Add to favourites"}
+          aria-pressed={favourite}
+          data-favourite={favourite ? "" : undefined}
+          onClick={onFavourite}
+        >
+          <Star size={15} strokeWidth={1.75} aria-hidden="true" />
+          {docked ? "Favourite" : null}
+        </button>
+        <button
+          type="button"
+          className={action}
+          aria-label="Copy verses"
+          title="Copy verses"
+          onClick={onCopy}
+        >
+          <Copy size={15} strokeWidth={1.75} aria-hidden="true" />
+          {docked ? "Copy" : null}
+        </button>
+        {docked && onShare !== undefined ? (
+          <button type="button" className={action} aria-label="Share verses" onClick={onShare}>
+            <Share2 size={15} strokeWidth={1.75} aria-hidden="true" />
+            Share
           </button>
         ) : null}
       </span>
-      <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-line" />
-      <button type="button" className="bar-button gap-1.5 px-2" onClick={onNote}>
-        <NotebookPen size={15} strokeWidth={1.75} aria-hidden="true" />
-        Note
-      </button>
-      <button
-        type="button"
-        className="bar-button size-7 justify-center"
-        aria-label={favourite ? "Remove from favourites" : "Add to favourites"}
-        title={favourite ? "Remove from favourites" : "Add to favourites"}
-        aria-pressed={favourite}
-        data-favourite={favourite ? "" : undefined}
-        onClick={onFavourite}
-      >
-        <Star size={15} strokeWidth={1.75} aria-hidden="true" />
-      </button>
-      <button
-        type="button"
-        className="bar-button size-7 justify-center"
-        aria-label="Copy verses"
-        title="Copy verses"
-        onClick={onCopy}
-      >
-        <Copy size={15} strokeWidth={1.75} aria-hidden="true" />
-      </button>
     </div>,
     document.body,
   );

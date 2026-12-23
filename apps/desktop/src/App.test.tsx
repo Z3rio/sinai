@@ -1333,6 +1333,8 @@ describe("App", () => {
   });
 
   it("on a touch screen, keeps the selection bar at the foot, clear of the system's menu", async () => {
+    const share = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "share", { value: share, configurable: true });
     const matchMedia = vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({
       matches: query === "(pointer: coarse)",
       media: query,
@@ -1354,7 +1356,17 @@ describe("App", () => {
       const bar = screen.getByRole("toolbar", { name: "Verses 1" });
       expect(bar).toHaveAttribute("data-docked");
       expect(bar.style.top).toBe("");
+
+      // The system sends the verse on, with a link to it on the web.
+      await user.click(within(bar).getByRole("button", { name: "Share verses" }));
+      expect(share).toHaveBeenCalledWith({
+        title: "John 1:1",
+        text: "John 1:1\nIn the beginning was the Word.",
+        url: "https://www.sinaibible.com/read/kjv/john/1#v1",
+      });
+      expect(screen.queryByRole("toolbar", { name: "Verses 1" })).not.toBeInTheDocument();
     } finally {
+      Reflect.deleteProperty(navigator, "share");
       matchMedia.mockRestore();
     }
   });

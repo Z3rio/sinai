@@ -91,13 +91,13 @@ places and widths are remembered. On a phone the app stays one page at a time.
 
 ## Notes and highlights
 
-Click a verse number to pick that verse, Shift-click another to take in a range, or select
-some text. A small bar offers five highlight colours, a note, a star, and copying the verses;
-so does right-clicking a verse (or the context-menu key, or Shift F10), which also searches for
-the words you selected. Notes sit
-beside the text: the notes of the chapter you are reading, or all of them, newest first, with a
-filter. A study note stands on its own with a title; references in it such as `jn 3:16` become
-links. Everything saves as you type.
+Click a verse number to pick that verse, Shift-click another to take in a range, or select some
+text. A small bar offers five highlight colours, a note, a star, and copying the verses; so does
+right-clicking a verse (or the context-menu key, or Shift F10), which also searches for the words
+you selected. Notes sit beside the text: the notes of the chapter you are reading, or all of them,
+newest first, with a filter. On a phone or tablet, where the browser can send things on, the bar
+also has **Share**: the verses, with a link that opens at them. A study note stands on its own with
+a title; references in it such as `jn 3:16` become links. Everything saves as you type.
 
 Your notes, highlights, favourites, chapters read and reading plan live in `notes.sqlite` in the app's data
 folder, apart from the Bible modules.

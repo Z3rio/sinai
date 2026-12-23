@@ -17,6 +17,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { verseLink } from "../address";
 import { useAppearance } from "../appearance";
 import { useChapterAbout } from "../chapterAbout";
 import { useCompact } from "../compact";
@@ -226,6 +227,13 @@ export function Reader({
     return () => window.removeEventListener("keydown", onKey);
   }, [previous, next, goTo]);
 
+  /** Selected verses to pass on: their reference, and it over their text. */
+  const selected = ({ from, to }: { from: number; to: number }) => {
+    const reference = `${name} ${location.chapter}:${verseLabel(from, to)}`;
+    const verses = reading.status === "ready" ? reading.chapter.verses : [];
+    return { reference, text: versesAsText(verses, from, to, reference) };
+  };
+
   // A pane that is not being read wears the colour of its own part of the Bible.
   const own = lead ? null : sectionOf({ code: location.book });
   const style = {
@@ -371,16 +379,20 @@ export function Reader({
             clear();
           }}
           onCopy={() => {
-            const reference = `${name} ${location.chapter}:${verseLabel(selection.from, selection.to)}`;
-            const text = versesAsText(
-              reading.chapter.verses,
-              selection.from,
-              selection.to,
-              reference,
-            );
-            void navigator.clipboard?.writeText(text);
+            void navigator.clipboard?.writeText(selected(selection).text);
             clear();
           }}
+          onShare={
+            "share" in navigator
+              ? () => {
+                  const { reference, text } = selected(selection);
+                  const url = verseLink(info, books, location, selection.from);
+                  // Turned back from the system's sheet: nothing was sent, and nothing is wrong.
+                  navigator.share({ title: reference, text, ...(url && { url }) }).catch(() => {});
+                  clear();
+                }
+              : undefined
+          }
         />
       )}
     </PaneRoot>

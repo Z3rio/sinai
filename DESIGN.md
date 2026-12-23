@@ -550,8 +550,12 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   verses wait in an 11% wash of the section's colour and their numbers take the accent.
 - **Selection bar:** a 40px raised pill above the selection (below it near the top bar): the
   verse numbers in faint tabular figures, five 20px swatches (the current colour gets a ring),
-  an eraser when something is highlighted, a hairline, then Note and Copy. It follows the text
-  as it scrolls and keeps the text selection when pressed.
+  an eraser when something is highlighted, a hairline, then Note, the star and Copy. It follows
+  the text as it scrolls and keeps the text selection when pressed. On a touch screen it lies
+  across the foot of the screen, clear of the system's own menu, with 26px swatches and 36px
+  buttons that say what they do: Note, Favourite, Copy and, where the system can send things on,
+  Share (the verses, their reference and a link to them on the web). They go on a second row
+  where one is too narrow, as on every phone held upright.
 - **Note marker:** a 13px sticky-note icon in the accent after the verse a note starts at, at
   75% opacity, opening the note in the panel.
 - **Notes panel:** 340px on the ground to the right of the page, the mirror of the sidebar; the

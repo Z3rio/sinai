@@ -89,6 +89,22 @@ export function addressOf(base: string, showing: Showing): string {
   return `${base}${showing.info.id}/${slugOf(book.name)}${chapter}`;
 }
 
+/** The web version, which a link sent from any app leads to. */
+const WEB = "https://www.sinaibible.com/read/";
+/** The translations it has: the ones every app comes with (`pnpm modules`). */
+const ON_THE_WEB = ["bsb", "kjv", "swe1917"];
+
+/** A link to a verse that opens in any browser; none in a Bible the reader added. */
+export function verseLink(
+  info: ModuleInfo,
+  books: readonly Book[],
+  location: Location,
+  verse: number,
+): string | null {
+  if (!ON_THE_WEB.includes(info.id)) return null;
+  return `${addressOf(WEB, { info, books, page: { kind: "text" }, location })}#v${verse}`;
+}
+
 export function titleOf(showing: Showing): string {
   const book = bookOf(showing);
   if (book === null) return "Read the Bible online · Sinai";

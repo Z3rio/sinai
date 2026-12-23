@@ -759,6 +759,10 @@ button.note-place:hover {
   box-shadow: var(--shadow-pop);
 }
 
+.selection-part {
+  display: contents;
+}
+
 .bar-button {
   display: inline-flex;
   align-items: center;
@@ -823,15 +827,24 @@ button.note-place:hover {
 }
 
 /* On a touch screen: across the foot of the screen, above the home indicator, with room for
-   fingers. The label goes first, the colours fill the middle, the actions keep to the right. */
+   fingers. The verses and the colours, then what to do with them, on a row of its own where one
+   row is too narrow for both. */
 .selection-bar[data-docked] {
   left: max(10px, env(safe-area-inset-left));
   right: max(10px, env(safe-area-inset-right));
   bottom: max(10px, env(safe-area-inset-bottom));
-  justify-content: space-between;
-  height: 52px;
-  padding: 0 6px;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  height: auto;
+  padding: 7px 6px;
   border-radius: 16px;
+}
+
+.selection-bar[data-docked] .selection-part {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .selection-bar[data-docked] .swatch {
@@ -839,13 +852,14 @@ button.note-place:hover {
   height: 26px;
 }
 
-.selection-bar[data-docked] > span:nth-of-type(2) {
-  gap: 8px;
+.selection-bar[data-docked] .selection-colours {
+  gap: 12px;
 }
 
 .selection-bar[data-docked] .bar-button {
   min-width: 36px;
   height: 36px;
+  padding-inline: 6px;
 }
 
 /* ---------- Read aloud ---------- */
