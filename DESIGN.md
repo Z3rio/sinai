@@ -476,7 +476,8 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   them. Going back up, the top of the chapter, the last 160px and a new chapter bring both back;
   a press on the pill does too. They cross-fade in 220ms; under reduced motion they snap.
 - **Selecting verses on a phone:** the selection bar takes the dock's place at the foot of the
-  screen until the verses are let go; read aloud's controls stay above it, where the dock was.
+  screen until the verses are let go; read aloud's controls stay above it, where the dock was. A
+  verse picked where the bar comes up scrolls clear of it.
 - **The phone's top bars:** over the text, read aloud on the left and the translation and
   appearance on the right; the place, the chapters and the study tools are the dock's. Over
   home, Settings at the right. Over a book's page, "‹ Books" at the left, back to the books.

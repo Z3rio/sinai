@@ -44,7 +44,7 @@ import { useDock } from "./Dock";
 import { sectionColour } from "./HomePage";
 import { PaneRoot } from "./PaneRoot";
 import { ReadAloudBar, ReadAloudButton, useReadAloud } from "./ReadAloud";
-import { SelectionBar } from "./SelectionBar";
+import { behindBar, SelectionBar } from "./SelectionBar";
 import { StudyButton } from "./StudyTools";
 import { TranslationMenu } from "./TranslationMenu";
 import { WidthHandles } from "./WidthHandles";
@@ -115,6 +115,17 @@ export function Reader({
     useSpeech.getState().start(from);
   };
   useReadAloud(scroller, speaking, readAloud, lead);
+
+  // On a touch screen the bar lies over the foot of the text, and so over a verse picked there.
+  useLayoutEffect(() => {
+    const box = scroller.current;
+    const bar = document.querySelector<HTMLElement>(".selection-bar[data-docked]");
+    const verses = selection?.byText === false ? measure() : null;
+    if (box === null || bar === null || verses === null) return;
+    // Its place at rest: it is still rising.
+    const by = behindBar(verses, bar.offsetTop);
+    if (by > 0) glide(box, box.scrollTop + by);
+  }, [selection, measure]);
 
   // The study tools turn to the verse picked in the text being read.
   const picked = lead ? (selection?.from ?? null) : null;

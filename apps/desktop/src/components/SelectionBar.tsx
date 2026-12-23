@@ -37,6 +37,13 @@ function useDocked(): boolean {
   return useSyncExternalStore(subscribe, isTouch, () => false);
 }
 
+/**
+ * How far to scroll for the verses picked to come out from behind the docked bar, whose top is at
+ * `bar`. Verses too long for the room left keep their start in sight.
+ */
+export const behindBar = (verses: { top: number; bottom: number }, bar: number): number =>
+  Math.max(0, Math.min(verses.bottom + BAR_GAP - bar, verses.top - TOP_ROOM));
+
 interface Position {
   left: number;
   top: number;
