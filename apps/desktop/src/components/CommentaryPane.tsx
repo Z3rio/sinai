@@ -2,7 +2,7 @@ import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "re
 import { commentaryChapter, errorMessage, listCommentaries } from "../api";
 import { MARK_CLASS } from "../marks";
 import { scrollBehaviour } from "../motion";
-import { bookName } from "../navigation";
+import { bookName, chapterBook } from "../navigation";
 import { recall, remember } from "../remember";
 import type {
   Book,
@@ -126,7 +126,7 @@ export function CommentaryPane({
     onCommentaryChange?.(id);
   };
 
-  const placeName = `${bookName(books, book)} ${chapter}`;
+  const placeName = `${chapterBook(books, book)} ${chapter}`;
 
   return (
     <section className="commentary" aria-label="Commentary">
@@ -257,7 +257,7 @@ export function referenceName(reference: Reference, books: readonly Book[]): str
       : endVerse !== verse
         ? `\u2013${endVerse}`
         : "";
-  return `${bookName(books, reference.book)} ${chapter}:${verse}${end}`;
+  return `${chapterBook(books, reference.book)} ${chapter}:${verse}${end}`;
 }
 
 /** Where a reference goes: its first verse, and the range when it stays in one chapter. */

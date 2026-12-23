@@ -10,7 +10,7 @@ import {
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { errorMessage, search } from "../api";
 import { jump, nearest } from "../jump";
-import { neighbours } from "../navigation";
+import { chapterBook, neighbours } from "../navigation";
 import { verseCount } from "../numbers";
 import { sectionOf } from "../sections";
 import { useReader } from "../store";
@@ -57,7 +57,7 @@ function placeName(row: Extract<Row, { kind: "place" }>): string {
       : row.to === undefined
         ? `:${row.verse}`
         : `:${row.verse}\u2013${row.to}`;
-  return `${row.book.name} ${row.chapter}${verses}`;
+  return `${chapterBook([row.book], row.book.code)} ${row.chapter}${verses}`;
 }
 
 /** The quick way anywhere: type a place and press Enter, or words to search the text for. */
@@ -95,7 +95,12 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
       const near = places.length === 0 ? nearest(books, words, here) : null;
       if (near !== null) {
         const { book, chapter, asked } = near;
-        places.push({ kind: "place", book, chapter, hint: `There is no ${book.name} ${asked}` });
+        places.push({
+          kind: "place",
+          book,
+          chapter,
+          hint: `There is no ${chapterBook([book], book.code)} ${asked}`,
+        });
       }
       // What the app can do, by its name: "open beside", "compare", "notes".
       const commands: Row[] = searchable

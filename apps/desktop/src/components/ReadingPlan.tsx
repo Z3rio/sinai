@@ -1,6 +1,6 @@
 import { ArrowRight, CalendarDays, Footprints } from "lucide-react";
 import { useState } from "react";
-import { bookName } from "../navigation";
+import { bookName, chapterBook } from "../navigation";
 import { useNotes } from "../notes";
 import {
   byBook,
@@ -123,7 +123,7 @@ export function PlanCard({
                       type="button"
                       className="home-plan-cell"
                       data-read={item.read ? "" : undefined}
-                      aria-label={`${title} ${item.chapter}${item.read ? ", read" : ""}`}
+                      aria-label={`${chapterBook(books, item.book)} ${item.chapter}${item.read ? ", read" : ""}`}
                       onClick={() => void goTo({ book: item.book, chapter: item.chapter })}
                     >
                       {item.chapter}
@@ -148,7 +148,7 @@ export function PlanCard({
             className="home-plan-go"
             onClick={() => void goTo({ book: target.book, chapter: target.chapter })}
           >
-            Read {bookName(books, target.book)} {target.chapter}
+            Read {chapterBook(books, target.book)} {target.chapter}
             <ArrowRight
               className="home-plan-arrow"
               size={15}

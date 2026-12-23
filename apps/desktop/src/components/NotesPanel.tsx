@@ -9,7 +9,7 @@ import {
 } from "react";
 import { jump } from "../jump";
 import { scrollBehaviour } from "../motion";
-import { bookName } from "../navigation";
+import { chapterBook } from "../navigation";
 import { type Editing, useNotes } from "../notes";
 import { sectionOf } from "../sections";
 import { useSettings } from "../settings";
@@ -28,7 +28,7 @@ export function passageName(books: readonly Book[], passage: Passage, short = fa
         ? `\u2013${endVerse}`
         : "";
   const place = `${chapter}:${verse}${end}`;
-  return short ? place : `${bookName(books, passage.book)} ${place}`;
+  return short ? place : `${chapterBook(books, passage.book)} ${place}`;
 }
 
 const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
@@ -188,7 +188,7 @@ function ChapterNotes({ books }: { books: readonly Book[] }) {
   const editing = useNotes((state) => state.editing);
   const notes = chapter?.place === place ? chapter.notes : [];
   const fresh = editing?.fresh === true && editing.draft.passage !== null ? editing : null;
-  const name = `${bookName(books, location.book)} ${location.chapter}`;
+  const name = `${chapterBook(books, location.book)} ${location.chapter}`;
 
   return (
     <div className="notes-list">

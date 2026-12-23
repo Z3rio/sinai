@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { bookName, neighbours } from "../navigation";
+import { bookName, chapterBook, neighbours } from "../navigation";
 import { sectionOf } from "../sections";
 import { useReader, viewOf } from "../store";
 import type { ModuleInfo } from "../types";
@@ -39,7 +39,7 @@ function useTabLabel(id: string): { label: string; book: string | null } {
     if (view.page.kind === "home") return "Home";
     if (view.page.kind === "book") return bookName(view.books, view.page.book);
     const { book, chapter } = view.reading.location;
-    return `${bookName(view.books, book)} ${chapter}`;
+    return `${chapterBook(view.books, book)} ${chapter}`;
   });
   const book = useReader((state) => {
     if (kind !== "text") return null;
@@ -184,7 +184,7 @@ function TextActions({ tab }: { tab: TextTab }) {
       ? { previous: null, next: null }
       : neighbours(books, location);
   const name = (place: { book: string; chapter: number }) =>
-    `${bookName(books ?? [], place.book)} ${place.chapter}`;
+    `${chapterBook(books ?? [], place.book)} ${place.chapter}`;
   const go = (place: { book: string; chapter: number }) =>
     void useReader.getState().goTo(place, true, tab.id);
 

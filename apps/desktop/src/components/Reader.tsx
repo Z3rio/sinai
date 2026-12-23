@@ -22,7 +22,7 @@ import { useChapterAbout } from "../chapterAbout";
 import { useCompact } from "../compact";
 import { excerptKey, useExcerpts } from "../excerpts";
 import { glide, topWithin, useKeyboardScroll } from "../motion";
-import { bookName, neighbours } from "../navigation";
+import { chapterBook, neighbours } from "../navigation";
 import { useNotes } from "../notes";
 import { countedIn, planInfo, stepFrom, usePlans } from "../plans";
 import { sectionOf } from "../sections";
@@ -77,7 +77,7 @@ export function Reader({
   // On a phone the dock folds as the reader reads on down, and says how far through they are.
   const compact = useCompact();
   const { location } = reading;
-  const name = bookName(books, location.book);
+  const name = chapterBook(books, location.book);
   const place = `${location.book} ${location.chapter}`;
   const { previous, next } = neighbours(books, location);
   // What is said about the chapter above its first verse. The text waits the moment it takes to
@@ -442,7 +442,7 @@ function TopBar({
   const toggleSidebar = useReader((state) => state.toggleSidebar);
   const setPaletteOpen = useReader((state) => state.setPaletteOpen);
   const book = books.find((candidate) => candidate.code === location.book);
-  const label = (target: Location) => `${bookName(books, target.book)} ${target.chapter}`;
+  const label = (target: Location) => `${chapterBook(books, target.book)} ${target.chapter}`;
   const compact = useCompact();
 
   // On a phone the place, the book list and the study tools are in the dock, and a swipe across
@@ -474,7 +474,7 @@ function TopBar({
       <button
         type="button"
         onClick={() => setPaletteOpen(true)}
-        aria-label={`Go to another place. Now reading ${bookName(books, location.book)} ${location.chapter}`}
+        aria-label={`Go to another place. Now reading ${chapterBook(books, location.book)} ${location.chapter}`}
         className="ml-1 flex h-7 min-w-0 items-center gap-2 rounded-md px-2 text-muted transition-colors hover:bg-hover hover:text-ink"
       >
         <span aria-hidden="true" className="size-[7px] flex-none rounded-full bg-accent" />
@@ -490,7 +490,7 @@ function TopBar({
           </>
         )}
         <span className="truncate font-medium text-ink">
-          {bookName(books, location.book)} {location.chapter}
+          {chapterBook(books, location.book)} {location.chapter}
         </span>
       </button>
 
@@ -548,7 +548,7 @@ function ChapterEnd({
   language: string;
   onGo: (location: Location) => Promise<void>;
 }) {
-  const name = (target: Location) => bookName(books, target.book);
+  const name = (target: Location) => chapterBook(books, target.book);
   const book = books.find((candidate) => candidate.code === here.book);
   const { read: record, plan: followed } = useNotes((state) => state.progress);
   const since = followed?.since ?? null;

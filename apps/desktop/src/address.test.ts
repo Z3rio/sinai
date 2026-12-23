@@ -112,6 +112,13 @@ describe("the address of what is shown", () => {
       "John · King James Version (KJV) · Sinai",
     );
     expect(titleOf(showing({ kind: "text" }))).toBe("John 3 · King James Version (KJV) · Sinai");
+    // One of the Psalms is a Psalm, though its address keeps the book's name.
+    const psalm = {
+      ...showing({ kind: "text" }, "PSA", 23),
+      books: [{ code: "PSA", name: "Psalms", group: "old_testament", chapters: [23] }] as Book[],
+    };
+    expect(titleOf(psalm)).toBe("Psalm 23 · King James Version (KJV) · Sinai");
+    expect(addressOf("/read/", psalm)).toBe("/read/kjv/psalms/23");
   });
 
   it("adds a step for Back at each new place, but not to put the first address right", () => {

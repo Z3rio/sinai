@@ -2,7 +2,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { chapterThemes, errorMessage, theme as loadTheme, themeNames } from "../api";
 import { scrollBehaviour } from "../motion";
-import { bookName } from "../navigation";
+import { bookName, chapterBook } from "../navigation";
 import { formatNumber } from "../numbers";
 import { useStudy } from "../study";
 import type {
@@ -108,7 +108,7 @@ export function ThemesPane({ place, onGo, books = [] }: ThemesPaneProps) {
     return (topic) => names.get(topic) ?? topic;
   }, [index]);
 
-  const placeName = `${bookName(books, place.book)} ${place.chapter}`;
+  const placeName = `${chapterBook(books, place.book)} ${place.chapter}`;
   const show = (topic: string) => {
     kept.current.delete(`theme ${trail.length + 1} ${topic}`);
     setTrail([...trail, topic]);
@@ -798,8 +798,8 @@ function Line({
                   <button
                     type="button"
                     className="commentary-link"
-                    aria-label={`${bookName(books, book)} ${verses(to)}`}
-                    title={`Go to ${bookName(books, book)} ${verses(to)}`}
+                    aria-label={`${chapterBook(books, book)} ${verses(to)}`}
+                    title={`Go to ${chapterBook(books, book)} ${verses(to)}`}
                     onClick={() => onGo(placeOf(to))}
                   >
                     {verses(to)}

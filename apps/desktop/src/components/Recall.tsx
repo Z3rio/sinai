@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { getChapter } from "../api";
-import { bookName } from "../navigation";
+import { bookName, chapterBook } from "../navigation";
 import { initials, loadSpeakers, nextQuestion, type Question, type VersePlace } from "../quiz";
 import type { Book, Favourite, ModuleInfo, ReadChapter } from "../types";
 import { usePaneGoTo } from "./HomePage";
@@ -10,7 +10,7 @@ const rightAnswer = (question: Extract<Question, { choices: string[] }>) =>
   question.kind === "book" ? question.place.book : question.speaker;
 
 const placeName = (books: readonly Book[], place: VersePlace) =>
-  `${bookName(books, place.book)} ${place.chapter}:${place.verse}${
+  `${chapterBook(books, place.book)} ${place.chapter}:${place.verse}${
     place.to === place.verse ? "" : `–${place.to}`
   }`;
 

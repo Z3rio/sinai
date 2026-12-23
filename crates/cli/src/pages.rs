@@ -658,6 +658,7 @@ impl Site {
         let path = self.chapter_path(bible, slug, chapter);
         let above = self.book_path(bible, slug);
         let text = bible.module.chapter(&book.code, chapter)?;
+        let name = chapter_book(&book.name);
         let guide = match self.guides.get(&bible.info.language) {
             Some(guides) => guides.chapter(&book.code, chapter)?,
             None => None,
@@ -674,7 +675,7 @@ impl Site {
                 (book.name.as_str(), Some(above.as_str())),
                 (bible.info.name.as_str(), None),
             ]),
-            escape(&book.name),
+            escape(name),
         );
         if let Some(guide) = &guide {
             let credit = self
@@ -708,7 +709,7 @@ impl Site {
                     ahead,
                     "<a rel=\"prev\" href=\"{}\">← {} {before}</a>",
                     self.chapter_path(bible, slug, before),
-                    escape(&book.name)
+                    escape(name)
                 );
             }
             None => ahead.push_str("<span></span>"),
@@ -718,7 +719,7 @@ impl Site {
                 ahead,
                 "<a rel=\"next\" href=\"{}\">{} {after} →</a>",
                 self.chapter_path(bible, slug, after),
-                escape(&book.name)
+                escape(name)
             );
         }
         let _ = write!(
@@ -739,14 +740,14 @@ impl Site {
                 language: &bible.info.language,
                 book: Some(&book.code),
                 title: &format!(
-                    "{} {chapter} · {} ({}) · Sinai",
-                    book.name, bible.info.name, bible.info.abbreviation
+                    "{name} {chapter} · {} ({}) · Sinai",
+                    bible.info.name, bible.info.abbreviation
                 ),
                 description: Some(&description),
                 path: &path,
                 trail: &self.trail(&[
                     (book.name.clone(), above.clone()),
-                    (format!("{} {chapter}", book.name), path.clone()),
+                    (format!("{name} {chapter}"), path.clone()),
                 ]),
                 answers: self.chapter_answers(bible, book, chapter)?,
             },
@@ -928,6 +929,11 @@ impl Bible {
             slugs,
         })
     }
+}
+
+/// A book's name before a chapter's number, as `chapterBook` in `navigation.ts` gives it.
+fn chapter_book(name: &str) -> &str {
+    if name == "Psalms" { "Psalm" } else { name }
 }
 
 /// A book's name as an address spells it: "1 Samuel" is `1-samuel`, "Höga visan" `hoga-visan`.
@@ -1245,6 +1251,9 @@ mod tests {
         ] {
             assert_eq!(slug(name), spelled);
         }
+        // One of the Psalms is "Psalm 23", at /psalms/23.
+        assert_eq!(chapter_book("Psalms"), "Psalm");
+        assert_eq!(chapter_book("John"), "John");
     }
 
     #[test]

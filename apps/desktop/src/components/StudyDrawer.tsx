@@ -1,6 +1,6 @@
 import { type KeyboardEvent, useEffect, useId, useState } from "react";
 import { scrollBehaviour } from "../motion";
-import { bookName } from "../navigation";
+import { chapterBook } from "../navigation";
 import { useNotes } from "../notes";
 import { sectionOf } from "../sections";
 import { useReader } from "../store";
@@ -113,7 +113,7 @@ export function StudyDrawer({ books }: { books: readonly Book[] }) {
       <div className="drawer-head">
         <p className="caps m-0">Study · {sectionOf({ code: location.book }).label}</p>
         <h2 className="drawer-title">
-          {bookName(books, location.book)} {location.chapter}
+          {chapterBook(books, location.book)} {location.chapter}
         </h2>
         <div role="tablist" aria-label="Study tools" className="drawer-tabs" onKeyDown={onKeyDown}>
           {STUDY_TOOLS.map((kind) => {

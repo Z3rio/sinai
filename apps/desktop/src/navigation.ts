@@ -55,3 +55,9 @@ export function neighbours(books: readonly Book[], here: Location): Neighbours {
 export function bookName(books: readonly Book[], code: string): string {
   return books.find((book) => book.code === code)?.name ?? code;
 }
+
+/** A book's name as it stands before a chapter's number: one of the Psalms is "Psalm 23". */
+export function chapterBook(books: readonly Book[], code: string): string {
+  const name = bookName(books, code);
+  return name === "Psalms" ? "Psalm" : name;
+}

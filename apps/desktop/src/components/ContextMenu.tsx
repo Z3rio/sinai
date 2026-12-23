@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { bookName } from "../navigation";
+import { chapterBook } from "../navigation";
 import { useNotes } from "../notes";
 import { clearVerseSelection, verseAt, verseLabel, versesAsText } from "../selection";
 import { readAloudFrom, useSpeech } from "../speech";
@@ -134,7 +134,7 @@ function verseMenu(range: Range, text: string | null): Pick<Menu, "label" | "ent
   if (library.status !== "ready" || reading.status !== "ready") return null;
   const { location } = reading;
   const { from, to } = range;
-  const reference = `${bookName(library.books, location.book)} ${location.chapter}:${verseLabel(from, to)}`;
+  const reference = `${chapterBook(library.books, location.book)} ${location.chapter}:${verseLabel(from, to)}`;
   const notes = useNotes.getState();
   const place = `${location.book} ${location.chapter}`;
   const highlights =

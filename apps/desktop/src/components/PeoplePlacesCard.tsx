@@ -1,6 +1,7 @@
 import { ArrowLeft, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { personOrPlace } from "../api";
+import { chapterBook } from "../navigation";
 import { RELATIONS } from "../people";
 import { useReader } from "../store";
 import type { MapPoint, PersonOrPlace, VerseRef } from "../types";
@@ -22,10 +23,7 @@ function useReferenceLabel(): (at: VerseRef) => string {
   const books = useReader((state) =>
     state.library.status === "ready" ? state.library.books : null,
   );
-  return (at) => {
-    const name = books?.find((book) => book.code === at.book)?.name ?? at.book;
-    return `${name} ${at.chapter}:${at.verse}`;
-  };
+  return (at) => `${chapterBook(books ?? [], at.book)} ${at.chapter}:${at.verse}`;
 }
 
 /**

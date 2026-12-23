@@ -7,7 +7,7 @@ import {
   offeredFor,
   useNaturalVoices,
 } from "../naturalVoices";
-import { bookName } from "../navigation";
+import { chapterBook } from "../navigation";
 import {
   languageName,
   pickReader,
@@ -167,7 +167,7 @@ export function ReadAloudBar({ books }: { books: readonly Book[] }) {
   const where =
     place === null
       ? ""
-      : `${bookName(books, place.book)} ${place.chapter}${verse === null ? "" : `:${verse}`}`;
+      : `${chapterBook(books, place.book)} ${place.chapter}${verse === null ? "" : `:${verse}`}`;
   return (
     <div role="toolbar" aria-label="Read aloud" className="speech-bar pop">
       <button

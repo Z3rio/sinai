@@ -12,7 +12,7 @@ import {
   TextSearch,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { bookName } from "../navigation";
+import { chapterBook } from "../navigation";
 import { sectionOf } from "../sections";
 import { useSettings } from "../settings";
 import { useReader } from "../store";
@@ -47,7 +47,7 @@ export function WindowBar() {
       ? "Home"
       : page.kind === "book"
         ? (book?.name ?? page.book)
-        : `${bookName(books ?? [], location.book)} ${location.chapter}`;
+        : `${chapterBook(books ?? [], location.book)} ${location.chapter}`;
 
   return (
     <header className="windowbar" data-tauri-drag-region>

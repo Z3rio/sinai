@@ -5,6 +5,7 @@
 // (crates/cli/src/pages.rs), which spells the books and the titles the same way: change them
 // together.
 
+import { chapterBook } from "./navigation";
 import type { Page } from "./store";
 import type { Book, Location, ModuleInfo } from "./types";
 
@@ -91,9 +92,12 @@ export function addressOf(base: string, showing: Showing): string {
 export function titleOf(showing: Showing): string {
   const book = bookOf(showing);
   if (book === null) return "Read the Bible online · Sinai";
-  const chapter = showing.page.kind === "text" ? ` ${showing.location.chapter}` : "";
+  const at =
+    showing.page.kind === "text"
+      ? `${chapterBook([book], book.code)} ${showing.location.chapter}`
+      : book.name;
   const { name, abbreviation } = showing.info;
-  return `${book.name}${chapter} · ${name} (${abbreviation}) · Sinai`;
+  return `${at} · ${name} (${abbreviation}) · Sinai`;
 }
 
 /** The address the page is at now. */

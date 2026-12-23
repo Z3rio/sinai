@@ -602,7 +602,7 @@ John" crumb). Home wears the colour of the place to go back to; a book page wear
   the soft accent fill in the accent at 600, a wrong choice is struck through in faint, the
   others go faint, and a line says "Yes: John 3:16." or "It is John 3:16, read in its place.",
   the place in the accent opening it. One time in three, a favourite to say by heart: "Say it by
-  heart: Psalms 23:1–2" over the first letters of its words, spaced, and "Each letter starts a
+  heart: Psalm 23:1–2" over the first letters of its words, spaced, and "Each letter starts a
   word. Show the words". Otherwise, half the time in an English translation, "Who said this?"
   over a verse read that is wholly one speaker's words, with four names as the same buttons (the
   speaker, and others who speak in the same book) and "Yes: God, in Genesis 20:7." or "It was

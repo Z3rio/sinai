@@ -2,6 +2,7 @@ import { ArrowRight, ChevronRight } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { introductionOf } from "../introductions";
 import { useKeyboardScroll } from "../motion";
+import { chapterBook } from "../navigation";
 import { useNotes } from "../notes";
 import { favouritePassages, firstUnread } from "../progress";
 import { sectionOf } from "../sections";
@@ -162,7 +163,7 @@ export function BookPage({
                       data-read={read.has(chapter) ? "" : undefined}
                       data-favourite={starred.has(chapter) ? "" : undefined}
                       aria-current={here === chapter ? "location" : undefined}
-                      aria-label={`${book.name} ${chapter}${states.length > 0 ? `, ${states.join(", ")}` : ""}`}
+                      aria-label={`${chapterBook([book], book.code)} ${chapter}${states.length > 0 ? `, ${states.join(", ")}` : ""}`}
                       onClick={() => void goTo({ book: book.code, chapter })}
                     >
                       {chapter}

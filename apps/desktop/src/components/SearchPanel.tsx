@@ -12,7 +12,7 @@ import { theme as loadTheme } from "../api";
 import { excerpt } from "../excerpt";
 import { excerptKey, useExcerpts } from "../excerpts";
 import { MARK_CLASS } from "../marks";
-import { bookName } from "../navigation";
+import { bookName, chapterBook } from "../navigation";
 import { formatNumber, verseCount } from "../numbers";
 import { sectionOf } from "../sections";
 import { useReader } from "../store";
@@ -396,7 +396,7 @@ function BookResults({ group, books }: { group: Group; books: readonly Book[] })
             type="button"
             data-result=""
             aria-current={current ? "true" : undefined}
-            aria-label={`${name} ${verse.chapter}:${verse.verse}`}
+            aria-label={`${chapterBook(books, group.code)} ${verse.chapter}:${verse.verse}`}
             onClick={() =>
               void goTo({ book: verse.book, chapter: verse.chapter, verse: verse.verse })
             }

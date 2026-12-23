@@ -1,7 +1,7 @@
 import { BookOpenText, ChevronDown, ChevronRight, House, Library } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { create } from "zustand";
-import { bookName } from "../navigation";
+import { chapterBook } from "../navigation";
 import { useNotes } from "../notes";
 import { sectionOf } from "../sections";
 import { useReader } from "../store";
@@ -108,7 +108,7 @@ export function Dock({ books }: { books: readonly Book[] }) {
   const folded = useDock((state) => state.folded) && place === "read";
   const progress = useDock((state) => state.progress);
   const words = useMemo(() => (chapter === null ? 0 : wordsIn(chapter)), [chapter]);
-  const name = `${bookName(books, location.book)} ${location.chapter}`;
+  const name = `${chapterBook(books, location.book)} ${location.chapter}`;
   const minutes = Math.ceil((words * (1 - progress)) / WORDS_A_MINUTE);
 
   // A new chapter starts with the dock out.
@@ -245,7 +245,7 @@ function PlaceSheet({ books, onClose }: { books: readonly Book[]; onClose: () =>
               key={chapter}
               type="button"
               className="index-chapter"
-              aria-label={`${book.name} ${chapter}${read.has(chapter) ? ", read" : ""}`}
+              aria-label={`${chapterBook([book], book.code)} ${chapter}${read.has(chapter) ? ", read" : ""}`}
               aria-current={here ? "page" : undefined}
               data-read={read.has(chapter) ? "" : undefined}
               onClick={() => {

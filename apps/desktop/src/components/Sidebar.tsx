@@ -1,6 +1,7 @@
 import { Check, ChevronRight, House, Search, Settings } from "lucide-react";
 import { type CSSProperties, useEffect, useMemo, useRef } from "react";
 import { useCompact } from "../compact";
+import { chapterBook } from "../navigation";
 import { useNotes } from "../notes";
 import { SECTIONS, type Section, sectionOf } from "../sections";
 import { useSettings } from "../settings";
@@ -210,7 +211,7 @@ function BookRow({ book }: { book: Book }) {
               <button
                 key={chapter}
                 type="button"
-                aria-label={`${book.name} ${chapter}${read.has(chapter) ? ", read" : ""}`}
+                aria-label={`${chapterBook([book], book.code)} ${chapter}${read.has(chapter) ? ", read" : ""}`}
                 aria-current={selected ? "page" : undefined}
                 data-read={read.has(chapter) ? "" : undefined}
                 onClick={() => void goTo({ book: book.code, chapter })}

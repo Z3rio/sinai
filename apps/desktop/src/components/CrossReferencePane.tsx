@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { crossReferences, errorMessage } from "../api";
 import { excerptKey, useExcerpts } from "../excerpts";
-import { bookName } from "../navigation";
+import { chapterBook } from "../navigation";
 import { useReader } from "../store";
 import type { Book, ChapterLinks, Place } from "../types";
 import { PassageList } from "./PassageList";
@@ -79,7 +79,7 @@ export function CrossReferencePane({ place, onGo, books = [] }: CrossReferencePa
           <p className="commentary-quiet">No cross-references are installed.</p>
         ) : verses.length === 0 ? (
           <p className="commentary-quiet">
-            No cross-references from {bookName(books, at.book)} {at.chapter}.
+            No cross-references from {chapterBook(books, at.book)} {at.chapter}.
           </p>
         ) : passages.length === 0 ? (
           <p className="commentary-quiet">No cross-references from this verse.</p>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { errorMessage, getChapter, lexiconEntries } from "../api";
-import { bookName } from "../navigation";
+import { chapterBook } from "../navigation";
 import type { Book, Chapter, LexiconEntries, LexiconEntry, Place, Verse } from "../types";
 import { TAGGED } from "./PassageList";
 import { useStudiedVerse, VerseAway, VerseHead, verseName } from "./VerseHead";
@@ -118,7 +118,7 @@ export function WordsPane({ place, onGo, books = [], translation }: WordsPanePro
           <p className="commentary-quiet">No lexicon is installed.</p>
         ) : verse === undefined ? (
           <p className="commentary-quiet">
-            {bookName(books, at.book)} {at.chapter} has no verse {at.verse} here.
+            {chapterBook(books, at.book)} {at.chapter} has no verse {at.verse} here.
           </p>
         ) : (
           <>

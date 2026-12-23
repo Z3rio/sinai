@@ -2,7 +2,7 @@ import { ArrowRight, NotebookPen, Star } from "lucide-react";
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { excerptKey, useExcerpts } from "../excerpts";
 import { useKeyboardScroll } from "../motion";
-import { bookName, neighbours } from "../navigation";
+import { chapterBook, neighbours } from "../navigation";
 import { useNotes } from "../notes";
 import { FIRST_STEPS, usePlans } from "../plans";
 import { type FavouritePassage, favouritePassages, localDate, progressOf } from "../progress";
@@ -287,6 +287,7 @@ function ContinueCard({
   ).get(excerptKey({ book: target.book, chapter: target.chapter, from: 1, to: 1 }));
   if (book === undefined) return null;
   const section = sectionOf(book);
+  const name = chapterBook(books, book.code);
   const inBook = new Set(read.filter((entry) => entry.book === book.code).map((e) => e.chapter));
   const readHere = book.chapters.filter((chapter) => inBook.has(chapter)).length;
 
@@ -296,12 +297,12 @@ function ContinueCard({
       className="home-continue tint"
       style={sectionColour(section)}
       onClick={() => void goTo(target)}
-      aria-label={`${label}: ${book.name} ${target.chapter}`}
+      aria-label={`${label}: ${name} ${target.chapter}`}
     >
       <span className="home-continue-label caps">
         {label} · {section.label}
       </span>
-      <span className="home-continue-title">{book.name}</span>
+      <span className="home-continue-title">{name}</span>
       <span className="home-continue-numeral" aria-hidden="true">
         {target.chapter}
       </span>
@@ -326,7 +327,7 @@ function ContinueCard({
 }
 
 function favouriteName(books: readonly Book[], passage: FavouritePassage) {
-  const name = `${bookName(books, passage.book)} ${passage.chapter}`;
+  const name = `${chapterBook(books, passage.book)} ${passage.chapter}`;
   if (passage.from === null) return name;
   return passage.to === passage.from || passage.to === null
     ? `${name}:${passage.from}`

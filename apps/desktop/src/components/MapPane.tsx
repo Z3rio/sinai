@@ -30,6 +30,7 @@ import {
   zoomAt,
 } from "../map";
 import { reducedMotion } from "../motion";
+import { chapterBook } from "../navigation";
 import { useChapterNames } from "../people";
 import { recall, remember } from "../remember";
 import type { Book, Location, MapPlace, VerseRef } from "../types";
@@ -151,8 +152,7 @@ export function MapPane({
     }
     return [...found.values()];
   }, [mentions, spots]);
-  const bookName = books?.find((book) => book.code === place.book)?.name ?? place.book;
-  const chapterName = `${bookName} ${place.chapter}`;
+  const chapterName = `${chapterBook(books ?? [], place.book)} ${place.chapter}`;
   // While the next chapter's names are on their way, the last chapter's stay, so the marks and
   // the list change once rather than blinking out and back.
   const settled = useRef<{ name: string; spots: Spot[] } | null>(null);
