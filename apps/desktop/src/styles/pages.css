@@ -160,7 +160,6 @@
   grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   width: 100%;
-  overflow: hidden;
   text-align: left;
 }
 
@@ -181,7 +180,8 @@
 
 .home-continue-numeral {
   justify-self: end;
-  margin: -12px -0.1em 0 0;
+  /* Off the edge of the page, which cuts it; a page wider than the column shows it whole. */
+  margin: -12px calc(-1 * var(--home-side) - 0.1em) 0 0;
   font-family: var(--font-serif);
   font-size: 230px;
   font-weight: 400;
@@ -673,14 +673,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Alone in its row, the chapter number runs off the edge of the page. */
-.home-today:not([data-plan]) .home-continue {
-  width: calc(100% + var(--home-side));
-  padding-right: var(--home-side);
-}
-
-.home-today:not([data-plan]) .home-continue-numeral {
-  margin-right: calc(-1 * var(--home-side) - 0.1em);
+/* With the plan beside it, the chapter number keeps to its own part of the row. */
+@container reading (min-width: 760.02px) {
+  .home-today[data-plan] .home-continue-numeral {
+    margin-right: 0;
+  }
 }
 
 @container reading (max-width: 760px) {

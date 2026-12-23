@@ -584,7 +584,8 @@ John" crumb). Home wears the colour of the place to go back to; a book page wear
   date in caps; the page's heading, "Home", is for screen readers only. Then **continue**, set
   straight on the page with no card: "Continue reading · Law" in caps, the book's name in the
   serif at 40px, and its chapter number at 230px in the accent mark, set right and bleeding off
-  the page's edge (200px in a narrow pane); the opening verse in the serif italic at 18px (two
+  the page's edge (200px in a narrow pane; whole where the plan stands beside it, or the page is
+  wider than the column); the opening verse in the serif italic at 18px (two
   lines); a foot with a meter and "4 of 50 chapters read"; and Continue, an ink button 48px tall
   with paper-coloured words and an arrow (full width in a narrow pane). A chapter already marked
   read makes it "Read on" to the next, and before anything has been read both say "Start
