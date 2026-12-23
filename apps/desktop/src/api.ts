@@ -31,6 +31,7 @@ import type {
   Theme,
   ThemeMention,
   ThemeNames,
+  VerseThere,
   WordStudy,
 } from "./types";
 
@@ -184,6 +185,16 @@ export function getChapter(book: string, chapter: number, module?: string): Prom
     "get_chapter",
     module === undefined ? { book, chapter } : { book, chapter, module },
   );
+}
+
+/** A verse of `module` in every translation that has its chapter, by each one's own number. */
+export function verseInTranslations(
+  book: string,
+  chapter: number,
+  verse: number,
+  module: string,
+): Promise<VerseThere[]> {
+  return invoke<VerseThere[]>("verse_in_translations", { book, chapter, verse, module });
 }
 
 /**

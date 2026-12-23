@@ -21,7 +21,7 @@ import { useUpdates } from "../updates";
 import { runCommand } from "../workspace/registry";
 import { AppearanceMenu } from "./AppearanceMenu";
 import { ReadAloudButton } from "./ReadAloud";
-import { StudyPaneButton, StudyToolsMenu } from "./StudyTools";
+import { MENU_TOOLS, StudyPaneButton, StudyToolsMenu } from "./StudyTools";
 
 /**
  * The window's own bar, above the panes: what belongs to the whole window. The book list, the
@@ -98,12 +98,9 @@ export function WindowBar() {
         <div role="group" aria-label="Study tools" className="study-tools">
           <StudyPaneButton kind="notes" />
           <div className="study-wide">
-            <StudyPaneButton kind="commentary" />
-            <StudyPaneButton kind="references" />
-            <StudyPaneButton kind="themes" />
-            <StudyPaneButton kind="words" />
-            <StudyPaneButton kind="people" />
-            <StudyPaneButton kind="map" />
+            {MENU_TOOLS.map((kind) => (
+              <StudyPaneButton key={kind} kind={kind} />
+            ))}
           </div>
           <StudyToolsMenu />
         </div>

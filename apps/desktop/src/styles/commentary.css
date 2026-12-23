@@ -302,6 +302,22 @@
   color: var(--muted);
 }
 
+.pane-heading + .verse-text {
+  margin-top: 0;
+}
+
+/* The verse's own number in a translation that counts otherwise (components/TranslationsPane.tsx),
+   and the word of doubt where Sinai does not know how it counts. */
+.translation-number {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+}
+
+.translation-doubt {
+  margin: 4px 0 0;
+}
+
 .verse-head + .pane-hint {
   margin: 6px 0 14px;
 }

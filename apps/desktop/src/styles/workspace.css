@@ -64,9 +64,8 @@
 }
 
 /* Where the bar is short of room (the narrowest window with the book list open, or the window
-   controls of our own taking their share), the commentary, people and places and the map fold
-   into one menu, and the place keeps its book and chapter without the part of the Bible. */
-@container windowbar (max-width: 660px) {
+   controls of our own taking their share), the study tools but the notes fold into one menu, and the place keeps its book and chapter without the part of the Bible. */
+@container windowbar (max-width: 690px) {
   .study-wide {
     display: none;
   }

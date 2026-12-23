@@ -13,6 +13,7 @@ import {
   PeopleStudyPane,
   ReferencesStudyPane,
   ThemesStudyPane,
+  TranslationsStudyPane,
   WordsStudyPane,
 } from "./StudyTools";
 
@@ -96,6 +97,8 @@ export function StudyDrawer({ books }: { books: readonly Book[] }) {
       <NotesPanel books={books} />
     ) : kind === "commentary" ? (
       <CommentaryStudyPane onGo={go} />
+    ) : kind === "translations" ? (
+      <TranslationsStudyPane onGo={go} />
     ) : kind === "references" ? (
       <ReferencesStudyPane onGo={go} />
     ) : kind === "themes" ? (

@@ -1,7 +1,7 @@
 //! The answers to the interface's commands, one function each, over the holders the shell
 //! keeps. A function that writes takes the time from the caller, as the core does.
 
-use bible_core::content::Node;
+use bible_core::content::{Node, plain_text};
 use bible_core::module::{
     Book, Chapter, CrossReference, Entry, LexiconEntry, ModuleInfo, OutlinePart, Topic, TopicGroup,
     TopicMention, WordUse,
@@ -9,13 +9,16 @@ use bible_core::module::{
 use bible_core::notes::{
     ChapterMarks, Colour, Favourite, FollowedPlan, Highlight, Note, NoteDraft, ReadChapter,
 };
+use bible_core::numbering::{Numbered, Way, renumber};
 use bible_core::plans::Plan;
 use bible_core::search::SearchResults;
 use bible_core::study::names::NamedWord;
 use bible_core::study::{Card, MapPlace, Mention};
 use serde::Serialize;
 
-use crate::{ChapterGuides, Commentaries, Library, Links, Notes, PeoplePlaces, Themes, Words};
+use crate::{
+    ChapterGuides, Commentaries, Library, Links, Notes, Open, PeoplePlaces, Themes, Words,
+};
 
 /// A translation as the menu lists it.
 #[derive(Serialize)]
@@ -289,6 +292,82 @@ pub fn get_chapter(
     module: Option<&str>,
 ) -> Result<Chapter, String> {
     library.chapter(book, chapter, module)
+}
+
+/// A verse as one translation has it.
+#[derive(Debug, PartialEq, Eq, Serialize)]
+pub struct VerseThere {
+    /// The translation's id.
+    pub module: String,
+    /// Where the verse is in it, which may be under another number.
+    pub chapter: u16,
+    pub verse: u16,
+    /// None when the translation leaves the verse out or has it as part of another.
+    pub text: Option<String>,
+    /// False when the translation counts the chapter's verses differently in a way Sinai does not
+    /// know, so this may be the verse before or after.
+    pub sure: bool,
+}
+
+/// A verse of `module` (or of the translation being read) in every translation that has its
+/// chapter, in the order they are offered.
+pub fn verse_in_translations(
+    library: &Library,
+    book: &str,
+    chapter: u16,
+    verse: u16,
+    module: Option<&str>,
+) -> Result<Vec<VerseThere>, String> {
+    let words = |error: bible_core::Error| error.to_string();
+    let read = library.open_or_active(module)?;
+    // The KJV's numbers are what the others are known by. Without it, all count alike.
+    let kjv = library.open_or_active(Some("kjv")).ok();
+    let lasts = |open: &Open, chapter| -> Result<Option<(u16, u16)>, String> {
+        let own = open.module().last_verse(book, chapter).map_err(words)?;
+        let kjv = match &kjv {
+            Some(kjv) => kjv.module().last_verse(book, chapter).map_err(words)?,
+            None => own,
+        };
+        Ok(own.map(|own| (kjv.unwrap_or_default(), own)))
+    };
+    let at = (chapter, verse);
+    let from = match lasts(&read, chapter)? {
+        Some((kjv, own)) => renumber(&read.info.id, book, at, Way::ToKjv, kjv, own),
+        None => return Ok(Vec::new()),
+    };
+    let known = from.at.unwrap_or(at);
+
+    let mut found = Vec::new();
+    for open in library.modules()? {
+        let there = if open.info.id == read.info.id {
+            Numbered {
+                at: Some(at),
+                sure: true,
+            }
+        } else {
+            let Some((kjv, own)) = lasts(&open, known.0)? else {
+                continue;
+            };
+            renumber(&open.info.id, book, known, Way::FromKjv, kjv, own)
+        };
+        let (chapter, verse) = there.at.unwrap_or(known);
+        let text = match there.at {
+            Some(_) => match open.module().verse(book, chapter, verse) {
+                Ok(nodes) => Some(plain_text(&nodes)),
+                Err(bible_core::Error::VerseNotFound { .. }) => None,
+                Err(error) => return Err(words(error)),
+            },
+            None => None,
+        };
+        found.push(VerseThere {
+            sure: there.sure && (from.sure || open.info.id == read.info.id),
+            module: open.info.id.clone(),
+            chapter,
+            verse,
+            text: text.filter(|text| !text.is_empty()),
+        });
+    }
+    Ok(found)
 }
 
 /// Every commentary the app has, in the order to offer them.

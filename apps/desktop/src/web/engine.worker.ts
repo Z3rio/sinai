@@ -64,8 +64,9 @@ interface Files {
   study: (ModuleFile & { guides?: string })[];
 }
 
-/** Commands that need a study module, which come after the translations. */
+/** Commands that need every translation or a study module, which come after the first translation. */
 const STUDY = new Set([
+  "verse_in_translations",
   "list_commentaries",
   "commentary_chapter",
   "commentary_outline",

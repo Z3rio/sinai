@@ -187,10 +187,19 @@ chapter being read, with the entry on the verse you are reading marked and scrol
 references in it as links to their verses. The scroll button in the window's bar opens it beside
 the text, and closes it again.
 
-The notes, commentary, people and places and map each have a button in the window's bar, beside
-one another; a button is lit while its pane is open. On a phone they share Study, one of the four
+The notes, commentary and the other study tools each have a button in the window's bar, beside
+one another (in a narrow window all but the notes share one); a button is lit while its pane is open. On a phone they share Study, one of the four
 places in the dock at the foot of the screen (Home, the chapter being read, Books and Study), one
 tab each, and it opens at the one you used last.
+
+## A verse in every translation
+
+**Translations** shows one verse in every translation you have, the one you are reading first. It is
+on the verse you are reading: press a verse's number in the text to turn it to that verse, or step
+with the arrows beside its name. Svenska 1917 counts some verses differently (it counts the title of
+a psalm as a verse), so the same verse can stand there under another number, which is shown after
+the name. To read two translations beside each other through a whole chapter, use **Compare** in the
+window's bar.
 
 ## Cross-references
 

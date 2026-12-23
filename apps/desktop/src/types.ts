@@ -155,6 +155,19 @@ export interface Theme {
   best: Reference[];
 }
 
+/** A verse as one translation has it (`VerseThere` in crates/service/src/answers.rs). */
+export interface VerseThere {
+  /** The translation's id. */
+  module: string;
+  /** Where the verse is in it, which may be under another number. */
+  chapter: number;
+  verse: number;
+  /** Null when the translation leaves the verse out or has it as part of another. */
+  text: string | null;
+  /** False when the translation counts the chapter's verses in a way Sinai does not know. */
+  sure: boolean;
+}
+
 /** Themes most readers look for, under one heading (`bible_core::module::TopicGroup`). */
 export interface ThemeGroup {
   heading: string;

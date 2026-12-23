@@ -60,14 +60,15 @@ and the book pages are what a text pane shows between chapters, not kinds of the
 second text can be on its book's page while the first is in a chapter. Search stays in the
 sidebar unless the reader opens **Search in a pane**; while that pane is there, searches go to it.
 The **commentary**, the chapter's **people and places** and the **map** are kinds of pane too,
-each opened by its button in the window's bar or from the palette, and so are the
+each opened by its button in the window's bar or from the palette, and so are the verse in every
+**translation** (`TranslationsPane`, `kind: "translations"`, `verse_in_translations`), the
 **cross-references** (`CrossReferencePane`), the **themes** (`ThemesPane`, `kind: "themes"`: the
 topics of the topical index, those most looked for first, `theme_names`; a topic opened at its key
 verses, `theme`; and those that name the chapter's verses, `chapter_themes`) and the **Hebrew and Greek** words (`WordsPane`,
 `kind: "words"`): a verse of the King James Version, whose words carry Strong's numbers, word by
 word with the lexicon's entries (`lexicon_entries`), and all there is on one word: its entry, the
 words related to it and every use of it with its English there (`WordPage`, `word_study`). The
-cross-references and the words show one verse at a time (`useStudiedVerse` in `VerseHead.tsx`): the
+translations, the cross-references and the words show one verse at a time (`useStudiedVerse` in `VerseHead.tsx`): the
 one picked or gone to in the text, until a passage opened from the pane sends the text elsewhere.
 
 **Commentary** (`kind: "commentary"`):

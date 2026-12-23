@@ -1,5 +1,6 @@
 import {
   AppWindow,
+  BookCopy,
   BookOpen,
   BookOpenText,
   Columns2,
@@ -30,6 +31,7 @@ import {
   PeopleStudyPane,
   ReferencesStudyPane,
   ThemesStudyPane,
+  TranslationsStudyPane,
   useBooks,
   WordsStudyPane,
 } from "../components/StudyTools";
@@ -107,6 +109,13 @@ export function registerBuiltins(): void {
     icon: TOOLS.commentary.icon,
     single: true,
     render: () => <CommentaryStudyPane />,
+  });
+  registerPane({
+    kind: "translations",
+    title: TOOLS.translations.title,
+    icon: TOOLS.translations.icon,
+    single: true,
+    render: () => <TranslationsStudyPane />,
   });
   registerPane({
     kind: "references",
@@ -224,6 +233,16 @@ export function registerBuiltins(): void {
     when: desk,
     run: () => {
       useWorkspace.getState().show("commentary");
+    },
+  });
+  registerCommand({
+    id: "translations-pane",
+    title: "Show the verse in every translation",
+    words: "translations versions compare parallel kjv bsb study",
+    icon: BookCopy,
+    when: desk,
+    run: () => {
+      useWorkspace.getState().show("translations");
     },
   });
   registerCommand({

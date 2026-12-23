@@ -50,6 +50,7 @@ pub const COMMANDS: &[&str] = &[
     "use_module",
     "list_books",
     "get_chapter",
+    "verse_in_translations",
     "list_commentaries",
     "commentary_chapter",
     "commentary_outline",
@@ -237,6 +238,15 @@ impl Service {
                     &self.library,
                     &arg("book").get::<String>()?,
                     arg("chapter").get()?,
+                    arg("module").get::<Option<String>>()?.as_deref(),
+                ))
+            })(),
+            "verse_in_translations" => (|| {
+                json(a::verse_in_translations(
+                    &self.library,
+                    &arg("book").get::<String>()?,
+                    arg("chapter").get()?,
+                    arg("verse").get()?,
                     arg("module").get::<Option<String>>()?.as_deref(),
                 ))
             })(),

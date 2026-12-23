@@ -2,13 +2,23 @@ import { Check, Library } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNotes } from "../notes";
 import { useReader } from "../store";
-import { type StudyTool, TOOLS, toggleStudyPane, useStudy, useStudyPane } from "../study";
+import {
+  paneState,
+  STUDY_TOOLS,
+  type StudyTool,
+  TOOLS,
+  toggleStudyPane,
+  useStudy,
+  useStudyPane,
+} from "../study";
 import type { Book, Place } from "../types";
+import { useWorkspace } from "../workspace/store";
 import { CommentaryPane } from "./CommentaryPane";
 import { CrossReferencePane } from "./CrossReferencePane";
 import { MapPane } from "./MapPane";
 import { PeoplePlacesPane } from "./PeoplePlacesPane";
 import { ThemesPane } from "./ThemesPane";
+import { TranslationsPane } from "./TranslationsPane";
 import { WordsPane } from "./WordsPane";
 
 /*
@@ -51,6 +61,24 @@ export function CommentaryStudyPane({ onGo = goThere }: { onGo?: OnGo }) {
   return (
     <div className="study-pane">
       <CommentaryPane place={useReadingPlace()} onGo={onGo} books={useBooks()} />
+    </div>
+  );
+}
+
+/** The verse of the text being read in every translation, following it verse by verse. */
+export function TranslationsStudyPane({ onGo = goThere }: { onGo?: OnGo }) {
+  const library = useReader((state) => state.library);
+  const place = useReadingPlace();
+  if (library.status !== "ready") return null;
+  return (
+    <div className="study-pane">
+      <TranslationsPane
+        place={place}
+        onGo={onGo}
+        books={library.books}
+        translation={library.info.id}
+        modules={library.modules}
+      />
     </div>
   );
 }
@@ -148,30 +176,21 @@ export function StudyPaneButton({ kind }: { kind: StudyTool }) {
   );
 }
 
-const MENU_TOOLS: readonly StudyTool[] = [
-  "commentary",
-  "references",
-  "themes",
-  "words",
-  "people",
-  "map",
-];
+/** The tools with a button each where the bar has room, and a row in the menu where it has not. */
+export const MENU_TOOLS = STUDY_TOOLS.filter((kind) => kind !== "notes");
 
 /**
- * The commentary, cross-references, themes, Hebrew and Greek, people and places and the map in one menu, for a window bar too narrow for a
- * button each (the bar's styles choose which is shown).
+ * The study tools but the notes in one menu, for a window bar too narrow for a button each (the
+ * bar's styles choose which is shown).
  */
 export function StudyToolsMenu() {
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
-  const commentary = useStudyPane("commentary");
-  const references = useStudyPane("references");
-  const themes = useStudyPane("themes");
-  const words = useStudyPane("words");
-  const people = useStudyPane("people");
-  const map = useStudyPane("map");
-  const states: Record<string, string> = { commentary, references, themes, words, people, map };
-  const any = MENU_TOOLS.some((kind) => states[kind] !== "closed");
+  // The ones in the workspace, as one string so an equal list is the same.
+  const inWorkspace = useWorkspace((state) =>
+    MENU_TOOLS.filter((kind) => paneState(state, kind) !== "closed").join(" "),
+  ).split(" ");
+  const any = inWorkspace[0] !== "";
 
   useEffect(() => {
     if (!open) return;
@@ -195,7 +214,7 @@ export function StudyToolsMenu() {
         type="button"
         className="icon-button study-button"
         aria-label="More study tools"
-        title="Commentary, cross-references, themes, Hebrew and Greek, people and places, map"
+        title="Commentary, translations, cross-references, themes, Hebrew and Greek, people and places, map"
         aria-expanded={open}
         data-on={any ? "" : undefined}
         onClick={() => setOpen((was) => !was)}
@@ -207,7 +226,7 @@ export function StudyToolsMenu() {
           <p className="px-2 pt-1 pb-1.5 font-medium text-[11.5px] text-faint">Study tools</p>
           {MENU_TOOLS.map((kind) => {
             const tool = TOOLS[kind];
-            const shown = states[kind] !== "closed";
+            const shown = inWorkspace.includes(kind);
             return (
               <button
                 key={kind}

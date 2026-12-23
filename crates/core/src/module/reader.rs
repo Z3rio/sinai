@@ -86,6 +86,14 @@ impl Module {
         Ok(lengths)
     }
 
+    /// The number of a chapter's last verse; none when the module does not have the chapter.
+    pub fn last_verse(&self, book: &str, chapter: u16) -> Result<Option<u16>> {
+        Ok(self
+            .conn
+            .prepare_cached("SELECT max(verse) FROM verses WHERE book = ?1 AND chapter = ?2")?
+            .query_row(params![book, chapter], |row| row.get(0))?)
+    }
+
     /// One chapter with all its verses.
     pub fn chapter(&self, book: &str, chapter: u16) -> Result<Chapter> {
         let mut statement = self.conn.prepare_cached(

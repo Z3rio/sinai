@@ -46,7 +46,7 @@ commentaries, highlights and notes.
   Literata, with headings over the events ("The Baptism of Jesus"), or without. The window takes the colour of the part of the Bible you are in, and it opens where
   you stopped.
 - **Study beside the text.** Matthew Henry's Concise Commentary and Jamieson, Fausset and Brown
-  on every chapter; the passages each verse links to, from 340,000 cross-references ranked by
+  on every chapter; a verse in every translation at once; the passages each verse links to, from 340,000 cross-references ranked by
   readers; the Hebrew and Greek word behind each word of the King James Version, with Strong's
   dictionaries and every verse that uses it; themes, what the Bible says on 5,300
   topics, each with its key verses first and each verse leading to its themes; a card for each person and place the text names,

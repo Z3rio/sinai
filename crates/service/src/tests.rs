@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 use bible_core::content::{HeadingKind, Node};
 use bible_core::module::{Chapter, Module};
 
+use crate::answers::verse_in_translations;
 use crate::*;
 
 /// The modules the desktop app bundles.
@@ -252,6 +253,44 @@ fn the_kjv_takes_the_bsbs_headings_and_svenska_1917_does_not() {
     assert!(alone.chapter("MAT", 4, Some("bsb")).is_err());
     alone.add(&folder.join("bsb.sqlite"), false).unwrap();
     assert_eq!(alone.chapter("MAT", 4, Some("bsb")).unwrap(), bsb);
+}
+
+#[test]
+fn a_verse_is_found_in_every_translation_by_its_own_number() {
+    let library = Library::open(&bundled(), None);
+    let there = |book: &str, chapter, verse, from: &str| -> Vec<(String, u16, u16, String)> {
+        verse_in_translations(&library, book, chapter, verse, Some(from))
+            .unwrap()
+            .into_iter()
+            .inspect(|found| assert!(found.sure, "{found:?}"))
+            .map(|found| {
+                let start = found.text.unwrap_or_default().chars().take(21).collect();
+                (found.module, found.chapter, found.verse, start)
+            })
+            .collect()
+    };
+    let row = |module: &str, chapter, verse, text: &str| {
+        (module.to_owned(), chapter, verse, text.to_owned())
+    };
+    // Svenska 1917 counts the psalm's title, which is long, as two verses.
+    let mercy = [
+        row("bsb", 51, 1, "Have mercy on me, O G"),
+        row("kjv", 51, 1, "Have mercy upon me, O"),
+        row("swe1917", 51, 3, "Gud, var mig nådig ef"),
+    ];
+    assert_eq!(there("PSA", 51, 1, "kjv"), mercy);
+    assert_eq!(there("PSA", 51, 3, "swe1917"), mercy);
+    // Jonah is swallowed at the end of a chapter or at the start of the next.
+    let fish = there("JON", 2, 1, "swe1917");
+    assert_eq!((fish[1].1, fish[1].2), (1, 17));
+    // Later texts leave John 5:4 out, and only some translations have Tobit.
+    let angel = there("JHN", 5, 4, "kjv");
+    assert!(angel[0].3.is_empty() && !angel[1].3.is_empty() && angel[2].3.is_empty());
+    let tobit: Vec<String> = there("TOB", 1, 1, "kjv")
+        .into_iter()
+        .map(|found| found.0)
+        .collect();
+    assert_eq!(tobit, ["kjv", "swe1917"]);
 }
 
 #[test]

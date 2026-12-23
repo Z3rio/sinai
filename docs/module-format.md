@@ -383,4 +383,6 @@ names can only be found by their numbers.
 ## Not in version 1 yet
 
 Full-text search index, a versification mapping between translations (and
-a `versification` setting to go with it), and lexicons.
+a `versification` setting to go with it), and lexicons. Until a module can say how it numbers its
+verses, the core knows it for Svenska 1917 and works out psalms whose title is counted
+([`numbering.rs`](../crates/core/src/numbering.rs)).

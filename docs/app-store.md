@@ -73,6 +73,7 @@ The one text that can change without a new version.
 >
 > STUDY BESIDE THE TEXT
 > • Matthew Henry's Concise Commentary and Jamieson, Fausset and Brown, from Genesis to Revelation
+> • Any verse in every translation at once
 > • The passages each verse links to, from 340,000 cross-references
 > • The Hebrew and Greek word behind each word of the King James Version, with Strong's dictionaries
 > • 5,000 themes from Nave's Topical Bible, each leading to its verses
