@@ -705,6 +705,285 @@ li[data-highlight] .listening-number span {
   }
 }
 
+/* ---------- A chapter as a film (components/Film.tsx) ---------- */
+
+.listening-watch {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  height: 38px;
+  padding: 0 16px 0 13px;
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--accent-ink);
+  background: var(--accent-mark);
+  border-radius: 6px;
+}
+
+/* Over the pictures the tokens are the dark theme's, in every theme and for every speaker. */
+.listening[data-film] {
+  --film-cream: oklch(0.955 0.03 95);
+
+  color: var(--film-cream);
+  color-scheme: dark;
+  background: oklch(0.17 0.03 150);
+}
+
+:root:has(.listening[data-film]) .window-controls {
+  color-scheme: dark;
+}
+
+.film {
+  position: absolute;
+  inset: 0;
+}
+
+.listening[data-film] > .film {
+  position: absolute;
+}
+
+.film canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* What lies on the picture is told apart from it by a shadow of its own, not by a box. */
+.listening[data-film] .listening-head {
+  background: linear-gradient(oklch(0.17 0.03 150 / 0.62), transparent);
+}
+
+.listening[data-film] .listening-head :is(.bar-button, .icon-button) {
+  color: var(--film-cream);
+}
+
+.listening[data-film] .listening-head [aria-pressed="true"] {
+  background: oklch(1 0 0 / 0.16);
+}
+
+.film-title {
+  position: absolute;
+  inset: 50% 24px auto;
+  text-align: center;
+  text-shadow: 0 1px 26px oklch(0.17 0.03 150 / 0.9);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 1200ms var(--ease-out);
+}
+
+.film-title h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(44px, 9vw, 96px);
+  font-weight: 560;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.film-title p {
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+.film-title::before {
+  position: absolute;
+  inset: -40% -10%;
+  z-index: -1;
+  content: "";
+  background: radial-gradient(closest-side, oklch(0.17 0.03 150 / 0.55), transparent);
+}
+
+.film[data-opens] .film-title {
+  opacity: 1;
+}
+
+.film-words {
+  position: absolute;
+  inset: auto 24px calc(96px + env(safe-area-inset-bottom));
+  max-width: 46rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.film-place {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  font-size: 13px;
+  font-feature-settings: "tnum";
+  transition: opacity 400ms var(--ease-out);
+}
+
+/* Between the words, and under the title, the picture is alone but for the controls. */
+.film[data-opens] .film-place,
+.listening[data-idle] .film:not([data-says]) .film-place {
+  opacity: 0;
+}
+
+.listening[data-film] .film-place .listening-who {
+  padding: 0;
+  margin: 0;
+  color: inherit;
+}
+
+.listening[data-film] .film-place .icon-button {
+  color: color-mix(in oklab, var(--film-cream) 78%, transparent);
+}
+
+.listening[data-film] .film-place .icon-button[aria-pressed="true"] {
+  color: var(--film-cream);
+}
+
+.listening[data-film] .film-place .icon-button[aria-pressed="true"]:first-of-type svg {
+  fill: currentcolor;
+}
+
+/* Two rows always, so that nothing jumps when a part is short. */
+.film-line {
+  min-height: 2lh;
+  margin-top: 6px;
+  font-family: var(--font-serif);
+  font-size: calc(clamp(21px, 2.6vw, 31px) * var(--text-size));
+  line-height: 1.32;
+  text-wrap: balance;
+  text-shadow: 0 1px 14px oklch(0.17 0.03 150 / 0.85);
+  opacity: 0;
+  transition: opacity 500ms var(--ease-out);
+}
+
+.film-line[data-by] {
+  font-weight: 540;
+}
+
+.film[data-says] .film-line {
+  opacity: 1;
+}
+
+.film-line [data-word] {
+  opacity: 0.45;
+  transition: opacity 200ms;
+}
+
+.film-line [data-word][data-heard] {
+  opacity: 1;
+}
+
+.listening[data-film] .listening-dock {
+  --pane: var(--film-cream);
+
+  background: oklch(0.17 0.03 150 / 0.72);
+  box-shadow: none;
+}
+
+.listening[data-film] .listening-foot {
+  grid-row: 3;
+}
+
+/* The notes and the plain words lie over the picture's left side. */
+.listening[data-film] .listening-side {
+  align-self: start;
+  max-width: 22rem;
+  max-height: 100%;
+  padding: 12px 16px;
+  margin: 8px 0 0 max(24px, env(safe-area-inset-left));
+  background: oklch(0.17 0.03 150 / 0.86);
+  border-radius: 8px;
+}
+
+/* The notes need more room than a verse does. */
+.listening[data-film][data-noting] .listening-side {
+  align-self: stretch;
+  width: 27rem;
+  max-width: none;
+  padding: 0 18px 12px;
+}
+
+.listening[data-film] .listening-side :is(.print, .listening-title, .listening-place) {
+  display: none;
+}
+
+.listening[data-film] .listening-side[hidden],
+.listening[data-film] .listening-text {
+  display: none;
+}
+
+.listening[data-film] .listening-plain {
+  height: auto;
+  max-height: 30vh;
+  padding: 0;
+  margin-top: 0;
+  mask: none;
+  border-top: 0;
+}
+
+/* What happens is seen: only the verse in today's English is told, and small. */
+.listening[data-film] .listening-plain :is(h2, p:not(.listening-today)) {
+  display: none;
+}
+
+.listening[data-film] .listening-plain .listening-today {
+  margin-top: 0;
+  font-size: calc(16px * var(--text-size));
+}
+
+/* Left alone, the picture has the window to itself, with what is said. */
+.listening[data-film] :is(.listening-head, .listening-foot, .film-place .icon-button) {
+  transition: opacity 400ms var(--ease-out);
+}
+
+.listening[data-idle] {
+  cursor: none;
+}
+
+.listening[data-idle]
+  :is(.listening-head, .listening-foot, .film-place .icon-button):not(:has(:focus-visible)):not(
+    :focus-visible
+  ) {
+  pointer-events: none;
+  opacity: 0;
+}
+
+@media (max-width: 720px) {
+  .listening[data-film] {
+    grid-template:
+      "head" auto
+      "side" auto
+      "text" minmax(0, 1fr)
+      "foot" auto / minmax(0, 1fr);
+  }
+
+  .listening[data-film] .listening-foot {
+    grid-row: 4;
+  }
+
+  .listening[data-film] .listening-side {
+    max-width: none;
+    margin: 4px 12px 0;
+  }
+
+  .film-words {
+    inset-inline: 18px;
+  }
+
+  .film-line {
+    min-height: 3lh;
+  }
+}
+
+@media (max-height: 500px) {
+  .film-words {
+    bottom: calc(62px + env(safe-area-inset-bottom));
+  }
+
+  .film-line {
+    margin-top: 2px;
+    font-size: calc(19px * var(--text-size));
+  }
+}
+
 /* No room for the print over the text on a short phone. On its side, a phone keeps the place and
    who speaks beside the text, as a window does. */
 @media (max-width: 720px) and (max-height: 700px), (max-height: 500px) {

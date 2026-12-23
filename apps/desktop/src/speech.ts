@@ -14,6 +14,8 @@
 import { create } from "zustand";
 import { synthesize } from "./api";
 import { AudioVoice, type Context } from "./audioVoice";
+import { type Film, filmFor } from "./film";
+import { Desk } from "./film/desk";
 import { type Line, linesOf, loadLines, NARRATOR, wordsBegun } from "./lines";
 import { installedFor, NATURAL, useNaturalVoices } from "./naturalVoices";
 import { neighbours } from "./navigation";
@@ -176,6 +178,8 @@ const makeContext = (): Context | null => {
 };
 
 let natural: AudioVoice | null = null;
+/** The sounds of the film being watched, and the room its voices are in. */
+let desk: Desk | null = null;
 /** The player for natural voices, made on first use. */
 const audio = () => {
   natural ??= new AudioVoice(synthesize, makeContext);
@@ -197,6 +201,8 @@ interface Saved {
   onPage: boolean;
   /** Chapters heard in full are marked as read. Undefined until the reader has been asked. */
   markHeard: boolean | undefined;
+  /** A chapter there is a film of is watched, not only listened to. */
+  watching: boolean;
 }
 
 interface SpeechState extends Saved {
@@ -215,6 +221,8 @@ interface SpeechState extends Saved {
   /** The chapter as it is read, and which line of it is being read. */
   lines: readonly Line[];
   line: number;
+  /** The film of the chapter being read, if there is one for the voice that reads it. */
+  film: Film | null;
   /** The language there is no voice for, while `novoice`. */
   missing: string | null;
   /** Why reading stopped by itself, if it did. */
@@ -243,6 +251,8 @@ interface SpeechState extends Saved {
   /** Follows along on the page, or in the listening view. */
   setOnPage: (onPage: boolean) => void;
   setMarkHeard: (markHeard: boolean) => void;
+  /** Watches the films there are, or only listens. */
+  setWatching: (watching: boolean) => void;
 }
 
 function saved(): Saved {
@@ -255,7 +265,8 @@ function saved(): Saved {
     }
   }
   const markHeard = typeof stored.markHeard === "boolean" ? stored.markHeard : undefined;
-  return { rate, voices, onPage: stored.onPage === true, markHeard };
+  const { onPage, watching } = stored;
+  return { rate, voices, onPage: onPage === true, markHeard, watching: watching === true };
 }
 
 /** What is being read: the chapter's lines and how far along them. */
@@ -280,7 +291,10 @@ let speaking: SpeechSynthesisUtterance | null = null;
 /** Where the system's voice is in its line, in letters, once it has told; and when it began. */
 let spokenTo: number | null = null;
 let spokenSince = 0;
-/** How much of its line was heard when reading was paused, from 0 to 1, and in words. */
+/**
+ * How much of its line was heard when reading was paused, from 0 to 1, and in words. Below 0: the
+ * seconds of a film before its first word.
+ */
 const UNHEARD = { part: 0, words: 0 };
 let held = UNHEARD;
 let unwatch: (() => void) | null = null;
@@ -314,8 +328,10 @@ function hold() {
   if (line === undefined || useSpeech.getState().status !== "playing") return;
   // A voice of the system's that does not tell where it is can only begin the line again.
   if (speaking !== null && spokenTo === null) return;
+  // Paused before the first word of a film, what is left of the time before it is kept.
+  const lead = session?.index === 0 ? Math.min(0, natural?.place()?.into ?? 0) : 0;
   held = {
-    part: speaking === null ? (natural?.heard() ?? 0) : (spokenTo ?? 0) / line.text.length,
+    part: speaking === null ? lead || (natural?.heard() ?? 0) : (spokenTo ?? 0) / line.text.length,
     words: wordsHeard(line.shown.split(" ")),
   };
 }
@@ -343,8 +359,8 @@ const PACE = 14.5;
 
 export const useSpeech = create<SpeechState>()((set, get) => {
   const keep = () => {
-    const { rate, voices, onPage, markHeard } = get();
-    remember("speech", { rate, voices, onPage, markHeard });
+    const { rate, voices, onPage, markHeard, watching } = get();
+    remember("speech", { rate, voices, onPage, markHeard, watching });
   };
 
   const readerFor = (language: string, systemOnly = false) =>
@@ -361,6 +377,21 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     const { reading } = useReader.getState();
     if (reading.status !== "ready") return [];
     return linesOf(reading.chapter.verses, now.module, now.place);
+  };
+
+  /** The film of the session's chapter, if there is one: only the natural voices can lead it. */
+  const filmHere = (now: Session): Film | null =>
+    readerFor(now.language, now.systemOnly)?.kind === "natural"
+      ? filmFor(now.module, now.place, now.queue)
+      : null;
+
+  /** That film, if it is being watched. */
+  const watched = (now: Session) => (get().watching && !get().onPage ? filmHere(now) : null);
+
+  /** From the beginning of the chapter a film has a while to itself before the first word. */
+  const opening = (now: Session) => {
+    const lead = now.index === 0 ? watched(now)?.lines[0]?.at : undefined;
+    return lead === undefined ? UNHEARD : { part: -lead / get().rate, words: 0 };
   };
 
   /** Reads the line the session is at, from where it was held if it was. */
@@ -380,15 +411,25 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     if (reader.kind === "natural") {
       hushSystem();
       const { rate } = get();
+      const film = watched(now);
       const [line, ...after] = now.queue
         .slice(now.index, now.index + 1 + AHEAD)
-        .map(({ text, who }, ahead) => ({
-          pack: reader.voice.id,
-          text,
-          voice: who?.voice ?? NARRATOR,
-          rate,
-          pause: pauseBefore(now.queue, now.index + ahead) / rate,
-        }));
+        .map(({ text, who }, ahead) => {
+          const at = now.index + ahead;
+          const [said, last] = [film?.lines[at], film?.lines[at - 1]];
+          const pause =
+            said !== undefined && last !== undefined
+              ? said.at - last.at - last.dur
+              : pauseBefore(now.queue, at);
+          return {
+            pack: reader.voice.id,
+            text,
+            voice: who?.voice ?? NARRATOR,
+            rate,
+            pause: pause / rate,
+            rest: film !== null && at === now.queue.length - 1 ? film.after / rate : 0,
+          };
+        });
       if (line === undefined) return;
       set({
         status: "playing",
@@ -396,6 +437,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
         verse: entry.verse,
         lines: now.queue,
         line: now.index,
+        film: filmHere(now),
         missing: null,
         problem: null,
       });
@@ -415,6 +457,13 @@ export const useSpeech = create<SpeechState>()((set, get) => {
           set({ status: "paused", problem: `${problem} Press play to try again.` });
         },
       };
+      audio().through =
+        film === null
+          ? null
+          : (text, context) => {
+              if (desk?.film !== film) desk = new Desk(film, context as AudioContext);
+              return desk.voice(text);
+            };
       audio().say(line, after, heard, part);
       return;
     }
@@ -475,6 +524,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       verse: entry.verse,
       lines: now.queue,
       line: now.index,
+      film: null,
       missing: null,
       problem: null,
     });
@@ -534,6 +584,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       return;
     }
     session = { ...session, queue: queueOf(session), index: 0 };
+    held = opening(session);
     if (session.queue.length === 0) void turn();
     else speakCurrent();
   };
@@ -547,6 +598,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     verse: null,
     lines: [],
     line: 0,
+    film: null,
     missing: null,
     problem: null,
     asking: false,
@@ -574,7 +626,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
         systemOnly: false,
       };
       session = started;
-      held = UNHEARD;
+      held = opening(started);
       set({ place: reading.location });
       // Who speaks is normally here already (`useReadAloud`). If not, the verse begun is read to
       // its end as it stands, and the cast comes in after it.
@@ -585,7 +637,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
         started.queue = queueOf(started);
         started.index = started.queue.filter((line) => line.verse <= (verse ?? 0)).length - 1;
         started.heard = inFull ? started.index : 0;
-        set({ lines: started.queue, line: started.index });
+        set({ lines: started.queue, line: started.index, film: filmHere(started) });
       });
       watchReader();
       if (queue.length === 0) {
@@ -641,6 +693,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
         verse: null,
         lines: [],
         line: 0,
+        film: null,
         missing: null,
         problem: null,
         asking: false,
@@ -708,8 +761,39 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       set({ markHeard });
       keep();
     },
+
+    setWatching(watching) {
+      const { status } = get();
+      hold();
+      set({ watching });
+      keep();
+      if (session === null || status !== "playing") return;
+      // Turned to at the first words, a film is seen from its beginning.
+      if (watching && session.index === 0 && held.part < 0.5) held = opening(session);
+      speakCurrent();
+    },
   };
 });
+
+/**
+ * Where in its film the chapter being read is, in the film's own seconds, however fast it is read;
+ * null while a voice is being made ready, or waits.
+ */
+export function filmTime(film: Film): number | null {
+  const [line, place] = [film.lines[session?.index ?? -1], natural?.place() ?? null];
+  if (line === undefined || place === null) return null;
+  const { rate } = useSpeech.getState();
+  const { into, lasts } = place;
+  if (into < 0) return line.at + into * rate;
+  if (into > lasts) return line.at + line.dur + (into - lasts) * rate;
+  return line.at + (into / lasts) * line.dur;
+}
+
+/** Lets the sounds of the film follow it to `time`, or rest (null). */
+export function soundsAt(time: number | null): void {
+  if (time === null) desk?.rest();
+  else desk?.follow(time, useSpeech.getState().rate);
+}
 
 /** How many words of the line being read have been begun: `words` are the line's. */
 export function wordsHeard(words: readonly string[]): number {
@@ -813,6 +897,7 @@ export function resetSpeech(): void {
   speaking = null;
   natural?.hush();
   natural = null;
+  desk = null;
   unwatch?.();
   unwatch = null;
   useSpeech.setState({
@@ -829,6 +914,8 @@ export function resetSpeech(): void {
     voices: {},
     onPage: false,
     markHeard: undefined,
+    watching: false,
+    film: null,
     asking: false,
     marked: null,
   });

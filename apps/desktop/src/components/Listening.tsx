@@ -1,5 +1,7 @@
 import {
   BookOpen,
+  Clapperboard,
+  Headphones,
   Info,
   NotebookPen,
   Pause,
@@ -32,6 +34,7 @@ import { useReader } from "../store";
 import { openNotes } from "../study";
 import { smallCapitals } from "../text";
 import type { Book, Location, ModuleInfo } from "../types";
+import { Film } from "./Film";
 import { NotesPanel } from "./NotesPanel";
 import { Print } from "./Print";
 import { NaturalVoiceDownload, SpeechSettings } from "./ReadAloud";
@@ -149,7 +152,7 @@ export function Listening({ books }: { books: readonly Book[] }) {
 }
 
 function Script({ books, place }: { books: readonly Book[]; place: Location }) {
-  const { lines, line: now, verse, problem, status } = useSpeech();
+  const { lines, line: now, verse, problem, status, film, watching } = useSpeech();
   const reading = useReader((state) => state.reading);
   const info = useReader((state) => (state.library.status === "ready" ? state.library.info : null));
   const view = useRef<HTMLDivElement>(null);
@@ -157,7 +160,8 @@ function Script({ books, place }: { books: readonly Book[]; place: Location }) {
   const time = useRef<HTMLSpanElement>(null);
   const strip = useRef<HTMLButtonElement>(null);
   const touched = useRef(Number.NEGATIVE_INFINITY);
-  const { toggle, seek, step, stop, setOnPage } = useSpeech.getState();
+  const { toggle, seek, step, stop, setOnPage, setWatching } = useSpeech.getState();
+  const watched = watching ? film : null;
   const plain = usePlainWords((state) => state.on);
   const compact = useCompact();
 
@@ -217,7 +221,9 @@ function Script({ books, place }: { books: readonly Book[]; place: Location }) {
   const first = useRef(true);
   const shown = useRef(chapter);
   useLayoutEffect(() => {
-    const box = text.current;
+    // Out of sight behind the film: found again, at once, on the way back.
+    if (watched !== null) first.current = true;
+    const box = watched === null ? text.current : null;
     const row = box?.querySelector<HTMLElement>('[aria-current="true"]');
     if (box == null || row == null || lines[now] === undefined) return;
     const jump = first.current || shown.current !== chapter;
@@ -231,7 +237,7 @@ function Script({ books, place }: { books: readonly Book[]; place: Location }) {
         Math.min(row.offsetHeight, box.clientHeight * 0.6) / 2,
       behavior: jump || still() ? "instant" : "smooth",
     });
-  }, [now, lines, chapter, picking]);
+  }, [now, lines, chapter, picking, watched]);
 
   // Among many who speak, the one speaking is kept in view.
   const speakers = useRef<HTMLUListElement>(null);
@@ -273,7 +279,8 @@ function Script({ books, place }: { books: readonly Book[]; place: Location }) {
     return () => cancelAnimationFrame(frame);
   }, [lines, now, status]);
 
-  const by = speakerKind(current?.who ?? null);
+  // Over a film the page itself never turns.
+  const by = watched === null ? speakerKind(current?.who ?? null) : undefined;
   const to = (line: number) => {
     touched.current = Number.NEGATIVE_INFINITY;
     seek(line);
@@ -337,6 +344,33 @@ function Script({ books, place }: { books: readonly Book[]; place: Location }) {
     else if (verse !== null)
       void startNote({ ...place, verse, end_chapter: place.chapter, end_verse: verse });
   };
+  const starAndNote =
+    verse === null ? null : (
+      <>
+        <button
+          type="button"
+          className="icon-button"
+          aria-label={`Verse ${verse} a favourite`}
+          aria-pressed={starred}
+          title={starred ? "Remove from favourites" : "Add to favourites"}
+          onClick={() => void useNotes.getState().setFavourite(place, verse, verse, !starred)}
+        >
+          <Star size={15} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="icon-button"
+          aria-label={
+            note === undefined ? `Write a note on verse ${verse}` : `Your note on verse ${verse}`
+          }
+          aria-pressed={note !== undefined}
+          title={note === undefined ? "Write a note" : "Your note"}
+          onClick={onNote}
+        >
+          <StickyNote size={15} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      </>
+    );
   return (
     <div
       ref={view}
@@ -349,9 +383,27 @@ function Script({ books, place }: { books: readonly Book[]; place: Location }) {
       data-told={told ? "" : undefined}
       data-plain={plain && !notes ? "" : undefined}
       data-noting={notes ? "" : undefined}
+      data-film={watched === null ? undefined : ""}
       inert={covered}
       onKeyDown={onKeyDown}
     >
+      {watched === null ? null : (
+        <Film
+          film={watched}
+          line={now}
+          language={info?.language}
+          written={written}
+          title={
+            <>
+              <h1>{name}</h1>
+              <p>{info?.name}</p>
+            </>
+          }
+        >
+          {verse === null ? null : <span>Verse {verse}</span>}
+          {starAndNote}
+        </Film>
+      )}
       <header className="listening-head" data-tauri-drag-region>
         <button
           type="button"
@@ -362,10 +414,17 @@ function Script({ books, place }: { books: readonly Book[]; place: Location }) {
         >
           <X size={17} strokeWidth={1.75} aria-hidden="true" />
         </button>
-        <button type="button" className="bar-button" onClick={() => setOnPage(true)}>
-          <BookOpen size={15} strokeWidth={1.75} aria-hidden="true" />
-          Follow on the page
-        </button>
+        {watched === null ? (
+          <button type="button" className="bar-button" onClick={() => setOnPage(true)}>
+            <BookOpen size={15} strokeWidth={1.75} aria-hidden="true" />
+            Follow on the page
+          </button>
+        ) : (
+          <button type="button" className="bar-button" onClick={() => setWatching(false)}>
+            <Headphones size={15} strokeWidth={1.75} aria-hidden="true" />
+            Only listen
+          </button>
+        )}
         <button
           type="button"
           className="bar-button"
@@ -390,7 +449,10 @@ function Script({ books, place }: { books: readonly Book[]; place: Location }) {
         </button>
       </header>
 
-      <section className="listening-side">
+      <section
+        className="listening-side"
+        hidden={watched !== null && !notes && (!plain || info === null)}
+      >
         <Print book={place.book} />
         <h1 className="listening-title">{name}</h1>
         <div className="listening-place">
@@ -398,40 +460,19 @@ function Script({ books, place }: { books: readonly Book[]; place: Location }) {
             {verse === null ? null : `Verse ${verse} · `}
             {info?.name}
           </p>
-          {verse === null ? null : (
-            <>
-              <button
-                type="button"
-                className="icon-button"
-                aria-label={`Verse ${verse} a favourite`}
-                aria-pressed={starred}
-                title={starred ? "Remove from favourites" : "Add to favourites"}
-                onClick={() => void useNotes.getState().setFavourite(place, verse, verse, !starred)}
-              >
-                <Star size={15} strokeWidth={1.75} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="icon-button"
-                aria-label={
-                  note === undefined
-                    ? `Write a note on verse ${verse}`
-                    : `Your note on verse ${verse}`
-                }
-                aria-pressed={note !== undefined}
-                title={note === undefined ? "Write a note" : "Your note"}
-                onClick={onNote}
-              >
-                <StickyNote size={15} strokeWidth={1.75} aria-hidden="true" />
-              </button>
-            </>
-          )}
+          {starAndNote}
         </div>
+        {film === null || watched !== null || notes ? null : (
+          <button type="button" className="listening-watch" onClick={() => setWatching(true)}>
+            <Clapperboard size={16} strokeWidth={1.75} aria-hidden="true" />
+            Watch this chapter
+          </button>
+        )}
         {notes ? (
           <NotesPanel books={books} />
         ) : plain && info !== null ? (
           <PlainWords place={place} verse={verse ?? 1} info={info}>
-            {whoSpeaks}
+            {watched === null ? whoSpeaks : null}
           </PlainWords>
         ) : (
           whoSpeaks
@@ -442,6 +483,7 @@ function Script({ books, place }: { books: readonly Book[]; place: Location }) {
       <div
         ref={text}
         className="listening-text"
+        hidden={watched !== null}
         lang={info?.language}
         onWheel={() => {
           touched.current = performance.now();

@@ -260,6 +260,7 @@ describe("reading aloud", () => {
       rate: 1.25,
       voices: { en: hazel.voiceURI },
       onPage: false,
+      watching: false,
     });
   });
 

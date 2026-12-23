@@ -80,7 +80,7 @@ async function kept(request, path) {
   const response = await fetch(request);
   const cache = /^(engine|modules)\//.test(path)
     ? FILES_CACHE
-    : path.endsWith(".webp")
+    : /\.(webp|mp3)$/.test(path)
       ? PAGE_CACHE
       : null;
   if (response.ok && cache !== null) {

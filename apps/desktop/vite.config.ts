@@ -78,9 +78,9 @@ const webOffline: Plugin = {
   name: "sinai-web-offline",
   apply: "build",
   generateBundle(_, bundle) {
-    // The prints are fetched as they are shown, and kept from then on.
+    // The prints and what films are made of are fetched as they are shown, and kept from then on.
     const page = Object.keys(bundle)
-      .filter((file) => !file.endsWith(".webp"))
+      .filter((file) => !/\.(webp|mp3)$/.test(file))
       .sort();
     const files = fileURLToPath(new URL("web-files/files.json", import.meta.url));
     const build = createHash("sha256")

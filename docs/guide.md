@@ -187,6 +187,12 @@ the margin, to highlight it, write a note on it, make it a favourite, copy it or
 it. The star and the note beside the chapter's name are for the verse being read right now.
 **Notes**, at the top, shows your notes on the chapter; reading pauses while you write one.
 
+**Watch this chapter**, under the chapter's name, turns Genesis 3 in the King James Version into a
+film: moving prints of what happens, with sounds, while the same voices read and the words stand at
+the foot. The controls go out of the way after a moment; move the pointer or touch the screen to
+bring them back, and press the picture to pause. **Only listen** goes back to the script. It needs the
+natural voices, and it is the first of its kind: more chapters are to come.
+
 | Keys in the listening view | What they do                 |
 | -------------------------- | ---------------------------- |
 | `Space`                    | Pause, and go on             |

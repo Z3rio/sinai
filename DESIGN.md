@@ -652,7 +652,7 @@ John" crumb). Home wears the colour of the place to go back to; a book page wear
 Every book with an introduction has a linocut print: one thing or place from it (Genesis the oak and the
 tent under the stars, Exodus the way through the sea, Jonah the fish). They stand in two places,
 the way back in on home and the head of a book's page, as wide as the column, and nowhere near
-scripture: a chapter has no pictures. They say nothing the text beside them does not, so they are
+scripture: a chapter on the page has no pictures. They say nothing the text beside them does not, so they are
 hidden from screen readers.
 
 - **Drawing:** bold, simplified shapes and confident gouge marks, black and white with no greys,
@@ -932,6 +932,35 @@ A chapter as a script, over the whole window while it is read aloud (`components
 - **Motion** is the fades above and the scrolling; with reduced motion everything changes at once. Where
   the system asks for more contrast, the lines around the one being read keep most of their ink.
 
+### A chapter as a film
+
+A chapter that is a story can be watched: linocuts in ink on paper that move while the same voices
+read (`components/Film.tsx`, `src/film/`). Genesis 3 in the King James Version is the first. It is an
+extra beside the listening view, never in its place: **Watch this chapter**, a solid button in the
+accent under the chapter's name, begins it; "Only listen" goes back at the same word; and which of
+the two the reader likes is kept. It is offered only where a natural voice reads.
+
+- **The pictures** are block prints like the books', cut as two masks and coloured as they are drawn:
+  one ink, one paper, and at most one more colour, a red kept for what the story turns on (the
+  fruit, the serpent's eye, the sword). The ink is the deep colour of the part of the Bible; the
+  paper goes from warm to sickly to grey as the story does. The accent and the reader's theme do not
+  change them: a film looks the same in light and dark.
+- **People** are dark shapes seen from behind or far off, clothed or covered, without features. **God
+  is never shown**, only light, wind and what they do. No text in a picture.
+- **Movement** is slow and has a reason: the layers of a picture drift apart, a leaf falls, eyes open.
+  One print soaks through the last in under two seconds. With reduced motion the pictures stand
+  still and change with a fade.
+- **The words** stand at the foot, centred, in the serif, a phrase at a time and at most three rows,
+  filling in as they are heard. Over them the speaker's name in capitals, the verse, the star and
+  the note. The title stands over the opening picture, before the first word.
+- **The voice leads.** The film follows how far the voice has come, at any speed, and stands still when
+  it is paused. Every sound gives way while someone speaks: a voice is always the loudest thing.
+- **The controls** are the listening view's own. They and the head fade after 2.8 seconds without the
+  pointer, a touch or a key; pressing the picture pauses and goes on. "In plain words" is then only
+  the verse in today's English, on a dark card at the top.
+- **Making one:** a story is a list of scenes hung on words of the text (`src/film/genesis-3.ts`), over
+  drawings and sounds of its own. Few drawings, moved well: about thirty for five minutes.
+
 ### About this chapter
 
 - **Where:** above a chapter's first verse, under its title, in both layouts. It is set between
@@ -1150,7 +1179,8 @@ gesture. The logic is `apps/desktop/src/gestures.ts`.
 - **Don't** use the accent for body text or large fills. The next-chapter block is the one large
   fill, in the deep colour; a book's print, the numeral on home and the marks are the only big
   colour besides.
-- **Don't** put pictures beside scripture, or prints anywhere but home and a book's page.
+- **Don't** put pictures beside scripture on the page, or prints anywhere but home, a book's page and
+  the listening view. A film of a chapter is watched instead of read, and only when asked for.
 - **Don't** add a Previous and Next pager at the foot of a chapter; the next-chapter block is the
   way on.
 - **Don't** wrap the translation, counts or section names in pills or badges; they are plain

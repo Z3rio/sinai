@@ -63,6 +63,8 @@ commentaries, highlights and notes.
   rest each have a voice of their own, while the words fill in on a page made for listening. Sinai
   downloads these voices by itself, once (about 69 MB). In Swedish the device's own voice reads.
   Either way it is read on the device, and nothing you read leaves it.
+- **A chapter as a film.** Genesis 3 can be watched: moving block prints, with sounds, while the cast
+  reads. It is the first one, to try the idea.
 - **Reading plans and progress.** The Bible in a year (a little of each part every day, in the
   order things happened, or cover to cover), the New Testament in 90 days and more, and for
   someone new to the Bible, First steps: a chapter a day for a month, starting with Mark;
@@ -376,7 +378,9 @@ sources as well.
 
 The print each book has was made for Sinai with ChatGPT's image model, to the words in
 [`prints.py`](apps/desktop/scripts/prints.py), which then cuts it into the two masks in
-[`src/art`](apps/desktop/src/art) that the app colours.
+[`src/art`](apps/desktop/src/art) that the app colours. The drawings of the
+[films](apps/desktop/src/film/art) were made the same way, and their
+[sounds](apps/desktop/src/film/sound) for Sinai as well.
 
 ## Licence
 

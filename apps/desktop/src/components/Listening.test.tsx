@@ -2,7 +2,9 @@ import { invoke } from "@tauri-apps/api/core";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { forgetAbouts, usePlainWords } from "../chapterAbout";
+import { FakeAudioContext, wave } from "../fakeAudio";
 import { FakeSynth, FakeUtterance, voice } from "../fakeSpeech";
+import { GENESIS_3 } from "../film/genesis-3";
 import { loadLines } from "../lines";
 import { resetNaturalVoices } from "../naturalVoices";
 import { notesInitialState, useNotes } from "../notes";
@@ -281,4 +283,60 @@ it("asks once about a chapter heard in full, then says it is marked, and can und
   } finally {
     vi.useRealTimers();
   }
+});
+
+it("offers the film of a chapter only with the voices it was made for, beside listening", async () => {
+  // The whole chapter, as the film has its words.
+  const words = new Map<number, string>();
+  for (const { verse, text } of GENESIS_3.lines) {
+    words.set(verse, [words.get(verse), text].filter(Boolean).join(" "));
+  }
+  const verses = [...words].map(([number, text]) => ({ number, nodes: [{ text }] }));
+  useReader.setState({
+    reading: {
+      status: "ready",
+      location: { book: "GEN", chapter: 3 },
+      chapter: { ...chapter, verses },
+    },
+  });
+  const view = show();
+  const offer = () => within(view).queryByRole("button", { name: "Watch this chapter" });
+  expect(offer()).toBeNull();
+  act(() => useSpeech.getState().stop());
+
+  const context = new FakeAudioContext();
+  vi.stubGlobal(
+    "AudioContext",
+    class {
+      constructor() {
+        // biome-ignore lint/correctness/noConstructorReturn: hands out the test's own context
+        return context;
+      }
+    },
+  );
+  vi.mocked(invoke).mockImplementation(async (command) =>
+    command === "synthesize" ? wave(1) : null,
+  );
+  resetNaturalVoices([
+    {
+      id: "phonon-en",
+      language: "en",
+      name: "Phonon",
+      size: 1,
+      installed: true,
+      usable: true,
+      downloading: false,
+    },
+  ]);
+  act(() => useSpeech.getState().start());
+  const again = screen.getByRole("dialog", { name: "Listening to Genesis 3" });
+  const watch = within(again).getByRole("button", { name: "Watch this chapter" });
+  // There is nothing to draw with here, as on a very old device: it says so, and reading goes on.
+  fireEvent.click(watch);
+  expect(useSpeech.getState()).toMatchObject({
+    status: "playing",
+    watching: false,
+    problem: "This device cannot draw the film.",
+  });
+  expect(within(again).getByRole("button", { name: "Watch this chapter" })).toBeVisible();
 });

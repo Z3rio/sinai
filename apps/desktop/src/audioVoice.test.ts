@@ -112,6 +112,21 @@ describe("the natural voice", () => {
     expect(doneTwo).toHaveBeenCalledTimes(1);
   });
 
+  it("leaves the quiet a film asks for before the first line and after the last", async () => {
+    const { synthesize, ready } = synthesizer();
+    const audio = voice(synthesize);
+    const done = vi.fn();
+    audio.say({ ...line("One."), rest: 0.01 }, [], { done, failed: vi.fn() }, -7);
+    ready("One.", 2);
+    await settle();
+    expect(context.scheduled[0]?.startsAt).toBe(7);
+    expect(audio.place()).toEqual({ into: -7, lasts: 2 });
+    expect(audio.heard()).toBe(0);
+    context.advance(9);
+    expect(done).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(done).toHaveBeenCalledTimes(1));
+  });
+
   it("starts a verse as soon as it is made when making it took longer than the last one", async () => {
     const { synthesize, ready } = synthesizer();
     const audio = voice(synthesize);

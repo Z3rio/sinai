@@ -11,6 +11,8 @@ export interface Line {
   rate: number;
   /** Seconds of silence between the line before and this one. */
   pause: number;
+  /** Seconds of silence after it before it counts as heard, where there are any. */
+  rest?: number;
 }
 
 /** Makes the sound of a line, as the bytes of a WAV file. */
@@ -104,6 +106,8 @@ export class AudioVoice {
   private following: Playing | null = null;
   /** Bumped by every line and every stop, so work for an older one is dropped. */
   private turn = 0;
+  /** Where the sound of a line goes, if not straight out: the room of a film. */
+  through: ((text: string, context: Context) => AudioNode) | null = null;
 
   constructor(
     private readonly synthesize: Synthesize,
@@ -124,7 +128,8 @@ export class AudioVoice {
   /**
    * Reads `line`, then calls `done`; or `failed` if it cannot be read. `after` are the lines that
    * will be asked for after it: they are made meanwhile, and the first follows on from this one.
-   * `from` (0 to 1) is how much of the line was heard already, for one taken up again.
+   * `from` (0 to 1) is how much of the line was heard already, for one taken up again; below 0 it is
+   * how many seconds of silence come first.
    */
   say(line: Line, after: readonly Line[], heard: Heard, from = 0): void {
     const turn = ++this.turn;
@@ -136,7 +141,7 @@ export class AudioVoice {
     if (following !== null && following.key === key && this.playing === null) {
       // The last line has ended and this one started on its last sample: take it over.
       this.playing = following;
-      this.listen(following, turn, heard);
+      this.listen(following, turn, heard, line.rest);
     } else {
       if (following !== null) this.silence(following);
       if (this.playing !== null) this.silence(this.playing);
@@ -145,13 +150,14 @@ export class AudioVoice {
         .then((buffer) => {
           if (turn !== this.turn) return;
           const skipped = from > 0 ? quietBefore(buffer, from * buffer.duration) : 0;
-          const playing = this.start(key, buffer, 0, skipped);
+          const when = from < 0 ? (this.context?.currentTime ?? 0) - from : 0;
+          const playing = this.start(line, buffer, when, skipped);
           if (playing === null) {
             heard.failed("Sound cannot play here.");
             return;
           }
           this.playing = playing;
-          this.listen(playing, turn, heard);
+          this.listen(playing, turn, heard, line.rest);
           void this.lineUp(after, turn);
         })
         .catch((error: unknown) => {
@@ -168,6 +174,16 @@ export class AudioVoice {
     if (playing === null || context === null) return 0;
     const part = (context.currentTime - playing.starts) / (playing.ends - playing.starts);
     return Math.min(1, Math.max(0, part));
+  }
+
+  /**
+   * How far into the line playing it is, in seconds (below 0 while the line is still to come), and
+   * how long the line is; null while there is none.
+   */
+  place(): { into: number; lasts: number } | null {
+    const { playing, context } = this;
+    if (playing === null || context === null) return null;
+    return { into: context.currentTime - playing.starts, lasts: playing.ends - playing.starts };
   }
 
   /** Stops at once, and forgets what was lined up. */
@@ -212,23 +228,24 @@ export class AudioVoice {
   }
 
   /** Starts `buffer`, without its first `skipped` seconds, at `when` on the context's clock (0: now). */
-  private start(key: string, buffer: AudioBuffer, when: number, skipped = 0): Playing | null {
+  private start(line: Line, buffer: AudioBuffer, when: number, skipped = 0): Playing | null {
     const context = this.context;
     if (context === null) return null;
     const source = context.createBufferSource();
     source.buffer = buffer;
-    source.connect(context.destination);
+    source.connect(this.through?.(line.text, context) ?? context.destination);
     const at = Math.max(when, context.currentTime);
     source.start(when === 0 ? 0 : at, skipped);
-    return { key, source, starts: at - skipped, ends: at - skipped + buffer.duration };
+    return { key: keyOf(line), source, starts: at - skipped, ends: at - skipped + buffer.duration };
   }
 
-  private listen(playing: Playing, turn: number, heard: Heard) {
-    playing.source.onended = () => {
+  private listen(playing: Playing, turn: number, heard: Heard, rest = 0) {
+    const over = () => {
       if (turn !== this.turn || this.playing !== playing) return;
       this.playing = null;
       heard.done();
     };
+    playing.source.onended = rest > 0 ? () => setTimeout(over, rest * 1000) : over;
   }
 
   /**
@@ -242,7 +259,7 @@ export class AudioVoice {
         if (turn !== this.turn) return;
         const playing = this.playing;
         if (index > 0 || playing === null || this.following !== null) continue;
-        this.following = this.start(keyOf(line), buffer, playing.ends + line.pause);
+        this.following = this.start(line, buffer, playing.ends + line.pause);
       }
     } catch {
       // Said when the line itself is asked for.
