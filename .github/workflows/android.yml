@@ -56,6 +56,15 @@ jobs:
           workspaces: ". -> target"
           # Only main's: a tag or a branch cannot read what another one kept.
           save-if: ${{ github.ref == 'refs/heads/main' }}
+      # What Gradle downloads. Maven Central turns GitHub's machines away now and then ("429 Too Many
+      # Requests"), which stopped a release. The crates decide which Android libraries are needed.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('Cargo.lock') }}
+          restore-keys: gradle-
       - run: pnpm install --frozen-lockfile
       - uses: ./.github/actions/modules
       - name: Make the Android project
