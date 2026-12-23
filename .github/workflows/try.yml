@@ -35,9 +35,18 @@ jobs:
       - name: Install it and open it
         run: |
           New-Item -ItemType Directory pictures | Out-Null
+          # Over the latest release, as an update is. Whatever the program was called there, one is left.
+          gh release download --repo $env:GITHUB_REPOSITORY --pattern "*-setup.exe" --dir before
+          Start-Process (Get-ChildItem before -Filter *.exe).FullName -ArgumentList /S -Wait
           $setup = Get-ChildItem installers -Recurse -Filter *-setup.exe | Select-Object -First 1
-          Start-Process $setup.FullName -ArgumentList /S -Wait
-          $app = Get-ChildItem "$env:LOCALAPPDATA\Sinai" -Filter *.exe | Where-Object Name -ne uninstall.exe | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList /S, /UPDATE -Wait
+          $app = @(Get-ChildItem "$env:LOCALAPPDATA\Sinai" -Filter *.exe | Where-Object Name -ne uninstall.exe)
+          if ($app.Count -ne 1) { throw "Expected one program, found: $($app.Name)" }
+          $app = $app[0]
+          $link = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter Sinai.lnk | Select-Object -First 1
+          $target = (New-Object -ComObject WScript.Shell).CreateShortcut($link.FullName).TargetPath
+          "Installed $($app.Name) $($app.VersionInfo.ProductVersion); the Start menu opens $target"
+          if ($target -ne $app.FullName) { throw "The Start menu does not open $($app.FullName)" }
           $running = Start-Process $app.FullName -PassThru
           Start-Sleep 40
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -120,13 +129,13 @@ jobs:
             sleep 5
             import -window root "pictures/$1.png"
             cat "pictures/$1.log"
-            if [ "$second" -lt 60 ] && pgrep bible-desktop > /dev/null; then
+            if [ "$second" -lt 60 ] && pgrep -x Sinai > /dev/null; then
               echo "$1: open after $second s"
             else
               echo "::error::$1 did not open"
               failed=1
             fi
-            pkill bible-desktop || true
+            pkill -x Sinai || true
             sleep 3
           }
           try deb "$(dpkg -L sinai | grep '^/usr/bin/.')"
@@ -232,14 +241,14 @@ jobs:
           adb exec-out screencap -p > pictures/android-picture.png
           press 'Share'
           shared android-share-picture
-          # Reads aloud with the natural voices, downloaded as a reader would. Two pictures, to see
-          # the words fill in. Only a warning: the processor is not a real phone's, and is slow.
+          # Reads aloud with the natural voices, which Sinai has downloaded by itself meanwhile, or
+          # reads once they are here. Two pictures, to see the words fill in. Only a warning: the
+          # processor is not a real phone's, and is slow.
           adb shell input keyevent KEYCODE_BACK
           sleep 2
           (
             press 'Done'
             press 'Read aloud'
-            press 'Download'
             sleep 45
             adb exec-out screencap -p > pictures/android-listening-1.png
             sleep 15

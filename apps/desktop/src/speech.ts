@@ -505,8 +505,9 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       readVoices();
       const language = library.info.language;
       const reader = readerFor(language);
-      // Woken inside the press that started reading: on the iPhone sound may only start so.
-      if (reader?.kind === "natural") audio().wake();
+      // Woken inside the press that started reading: on the iPhone sound may only start so. With no
+      // voice yet too, as the natural ones may be on their way.
+      if (reader?.kind !== "system") audio().wake();
       const about = { place: reading.location, module: library.info.id };
       const queue = queueOf(about);
       const started: Session = {
@@ -619,14 +620,15 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     setVoice(uri) {
       const language = session?.language ?? currentLanguage();
       if (language === null) return;
+      const reads = () => {
+        const reader = readerFor(language, session?.systemOnly);
+        return reader?.kind === "system" ? reader.voice.voiceURI : reader?.voice.id;
+      };
+      const before = reads();
       set((state) => ({ voices: { ...state.voices, [language]: uri } }));
       keep();
       if (session !== null) session.systemOnly = false;
-      if (get().status === "novoice") {
-        // The voice this was waiting for has come.
-        if (uri.startsWith(NATURAL)) audio().wake();
-        speakCurrent();
-      } else if (get().status === "playing") speakCurrent();
+      if (get().status === "playing" && reads() !== before) speakCurrent();
     },
 
     setOnPage(onPage) {
@@ -693,11 +695,16 @@ function readVoices() {
   useSpeech.setState({ deviceVoices: same ? before : voices, available });
 }
 
-// A natural voice downloaded or removed changes whether there is anything to read with.
+// A natural voice downloaded or removed changes whether there is anything to read with. If reading
+// was waiting for it, reading starts.
 useNaturalVoices.subscribe((state, before) => {
   if (state.packs === before.packs) return;
-  const available = canRead(useSpeech.getState().deviceVoices);
-  if (available !== useSpeech.getState().available) useSpeech.setState({ available });
+  const { available, deviceVoices, status, missing, start } = useSpeech.getState();
+  const can = canRead(deviceVoices);
+  if (available !== can) useSpeech.setState({ available: can });
+  if (status === "novoice" && installedFor(state.packs, missing ?? "") !== null) {
+    start(session?.queue[session.index]?.verse);
+  }
 });
 
 // A phone stops the sound while it is locked or shows another app, and does not always start it again.

@@ -40,7 +40,9 @@ jobs:
           $newest = (gh release view --json tagName -q .tagName).TrimStart("v")
           gh release download $env:FROM --pattern "*-setup.exe" --dir old
           Start-Process (Get-ChildItem old -Filter *.exe).FullName -ArgumentList /S -Wait
-          $app = Get-ChildItem "$env:LOCALAPPDATA\Sinai" -Filter *.exe | Where-Object Name -ne uninstall.exe | Select-Object -First 1
+          # Looked up afresh each time: an update may give the program another name.
+          function Get-Sinai { Get-ChildItem "$env:LOCALAPPDATA\Sinai" -Filter *.exe | Where-Object Name -ne uninstall.exe | Select-Object -First 1 }
+          $app = Get-Sinai
           "Installed: $($app.VersionInfo.ProductVersion). Newest: $newest"
           Start-Process $app.FullName
 
@@ -57,12 +59,13 @@ jobs:
 
           foreach ($try in 1..60) {
             Start-Sleep 3
-            $version = (Get-Item $app.FullName -ErrorAction SilentlyContinue).VersionInfo.ProductVersion
+            $app = Get-Sinai
+            $version = $app.VersionInfo.ProductVersion
             if ($version -eq $newest -and (Get-Process $app.BaseName -ErrorAction SilentlyContinue)) { break }
           }
           Start-Sleep 20
           Save-Screen after
-          "Installed: $version"
+          "Installed: $($app.Name) $version"
           if ($version -ne $newest) { throw "Sinai is still $version" }
           if (-not (Get-Process $app.BaseName -ErrorAction SilentlyContinue)) { throw "Sinai did not open again" }
       - uses: actions/upload-artifact@v5
@@ -127,7 +130,7 @@ jobs:
           import -window root pictures/after.png
           cat pictures/sinai.log
           cmp Sinai.AppImage newest.AppImage || { echo "::error::The AppImage was not replaced"; exit 1; }
-          pgrep bible-desktop > /dev/null || { echo "::error::Sinai did not open again"; exit 1; }
+          pgrep -x Sinai > /dev/null || { echo "::error::Sinai did not open again"; exit 1; }
           [ "$(convert pictures/after.png -format '%k' info:)" -gt 1000 ] || { echo "::error::Sinai opened an empty window"; exit 1; }
       - uses: actions/upload-artifact@v5
         if: always()

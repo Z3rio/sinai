@@ -29,8 +29,8 @@ Sinai on the web; that needs clang, which compiles SQLite for it, so it is not p
 A change to the module file layout must update [docs/module-format.md](docs/module-format.md).
 
 The app collects nothing about its users, and its only network requests are to the reader's
-own sync server and, on a computer, a daily look at GitHub for a new version, which the reader
-can turn off. A change that adds a request or collects anything needs an issue and agreement
+own sync server; on a computer, a daily look at GitHub for a new version, which the reader can
+turn off; and, once, the download of the natural voices from Hugging Face. A change that adds a request or collects anything needs an issue and agreement
 first.
 
 ## Bible texts

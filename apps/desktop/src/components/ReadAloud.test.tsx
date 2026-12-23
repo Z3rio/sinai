@@ -180,7 +180,7 @@ describe("the natural voice download", () => {
     fireEvent.click(screen.getByRole("button", { name: "Speed 1×, and voice" }));
   }
 
-  it("is downloaded only when asked, with its size said, its progress shown, and then chosen", async () => {
+  it("is downloaded when asked, with its size said, its progress shown, and then chosen", async () => {
     const download = app([nst]);
     await openSettings();
     expect(screen.getByRole("region", { name: "Natural voices" })).toHaveTextContent(
@@ -233,6 +233,13 @@ describe("the natural voice download", () => {
       "synthesize",
       expect.objectContaining({ id: "piper-sv-nst", text: "I begynnelsen var Ordet." }),
     );
+  });
+
+  it("says that the natural voices read English only, where another voice reads", async () => {
+    app([{ ...nst, id: "phonon-en", language: "en" }]);
+    await openSettings();
+    expect(screen.getByText(/natural voices read in English only/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Download" })).toBeNull();
   });
 
   it("says that only English is read where the web view has no voice and none is to be had", () => {

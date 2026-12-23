@@ -15,6 +15,7 @@ import { VersePicture } from "./components/VersePicture";
 import { WindowBar } from "./components/WindowBar";
 import { Workspace } from "./components/Workspace";
 import { useSwipes } from "./gestures";
+import { fetchVoices } from "./naturalVoices";
 import { useNotes } from "./notes";
 import { ownWindow } from "./remember";
 import { sectionOf } from "./sections";
@@ -128,14 +129,16 @@ export function App() {
     return () => window.removeEventListener("popstate", back);
   }, []);
 
-  // A window of its own shows how sync stands; the main window does the syncing and the
-  // looking for updates.
+  // A window of its own shows how sync stands; the main window does the syncing, the looking for
+  // updates and the downloading of the voices.
   useEffect(() => {
     if (ownWindow === null) return keepInSync();
     void useSync.getState().load();
   }, []);
   useEffect(() => {
-    if (ownWindow === null) void lookForUpdates();
+    if (ownWindow !== null) return;
+    void lookForUpdates();
+    void fetchVoices();
   }, []);
   useEffect(() => joinWindows(), []);
 

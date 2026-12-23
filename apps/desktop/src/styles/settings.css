@@ -214,6 +214,10 @@ label.setting {
   padding: 0 8px;
 }
 
+.settings-list .natural-voices {
+  margin: 10px 8px 0;
+}
+
 /* The way from a small menu to all the settings. */
 .menu-foot {
   display: flex;

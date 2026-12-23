@@ -855,8 +855,8 @@ the listening view, or on the page: the reader's choice, kept, with the listenin
   region in faint, an accent check). Speed and voice (per language) are remembered.
 - **No voice:** when the device has none for the translation's language, the pill says so in a
   sentence ("There is no Swedish voice on this device.") instead of reading in another
-  language. Where Sinai has natural voices for it, the pill offers them under a hairline, and
-  reading starts once they are here. That is how it begins on Android, whose web view has no voice.
+  language. Where Sinai has natural voices for it, the pill shows them coming, or offers them,
+  under a hairline, and reading starts once they are here. That is how it begins on Android, whose web view has no voice.
 - **The verse being read:** verse by verse, a 2px rule in the accent stands in the gap between
   the number and the text, drawn in over 240ms, and the number takes the accent. In paragraphs
   the words carry a 2px underline at 55% of the accent, 0.3em below. Both lie over highlights
@@ -866,12 +866,14 @@ the listening view, or on the page: the reader's choice, kept, with the listenin
 - **Going on:** at the end of a chapter reading turns to the next in the book.
   Going anywhere else, or to another translation, stops it.
 - **Natural voices:** where Sinai has voices of its own for the language, the speed card ends
-  with a section under a hairline: "Natural voices (about 69 MB)" in muted with a Download
-  button, and one faint line saying what they are, that a computer makes them, and that they are
-  downloaded once and then read offline. Nothing is fetched until Download is pressed. While they
-  come, a 4px bar in the accent on the hover tint with Cancel; once there, "Natural voices on this
-  device" with Remove, and they head the list ("A voice for each who speaks" in faint).
-  Downloading them chooses them; picking a system voice afterwards is kept. Lines play through Web
+  with a section under a hairline. They come by themselves at the first start (not on mobile data,
+  where the device says so) with nothing drawn over the page. While they come, the section has a
+  4px bar in the accent on the hover tint with Cancel; once there, "Natural voices on this device"
+  with Remove, and they head the list ("A voice for each who speaks" in faint). Cancelled, removed
+  or not yet come, it says "Natural voices (about 69 MB)" in muted with a Download button, and one
+  faint line on what they are, that a computer makes them, and that they are downloaded once and
+  then read offline. They read unless the reader picks a system voice, which is kept. For a
+  language they do not read, one faint line says that they read English only. Lines play through Web
   Audio, those ahead made while the current one plays, with .5s where the speaker changes and .8s
   between verses (`audioVoice.ts`).
 

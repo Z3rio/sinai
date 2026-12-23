@@ -49,8 +49,9 @@ Write commits and pull request descriptions with the human author only: leave ou
   telemetry. The only network requests are to the reader's own sync server, once they have set it
   up; on a computer, a look at GitHub for a new version at most once a day
   (`apps/desktop/src/updates.ts`; the reader can turn it off in About Sinai, and it sends nothing
-  about them); and the natural voices, once, from Hugging Face, when the reader presses Download
-  (`apps/desktop/src-tauri/src/voices`). The server (`apps/sync`) must never see a note in the clear: everything is sealed in
+  about them); and the natural voices, once, from Hugging Face, by itself at the start
+  (`fetchVoices` in `apps/desktop/src/naturalVoices.ts`), never again once the reader has removed
+  them. The server (`apps/sync`) must never see a note in the clear: everything is sealed in
   `crates/core/src/sync.rs` first. The protocol is [docs/sync.md](docs/sync.md); change the
   server, the core and that page together.
 - **The core must run everywhere.** `crates/core`, `crates/import` and `crates/service` take no

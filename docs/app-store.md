@@ -90,8 +90,8 @@ The one text that can change without a new version.
 > SEARCH, READ ALOUD AND PLANS
 > • Search the whole Bible as you type, with phrases in quotes, or ask what the Bible says about
 >   something and read the verses on it
-> • Read aloud by a cast: a narrator, and other voices for those who speak (English, a free
->   download of about 69 MB), or with your device's own voice
+> • Read aloud by a cast: a narrator, and other voices for those who speak (English, fetched
+>   once, about 69 MB), or with your device's own voice
 > • Reading plans, from a first month for newcomers to the Bible in a year, side by side, as it
 >   happened or cover to cover, and your progress through every book
 > • Recall: one short question at a time on what you have read, with no score kept
@@ -133,9 +133,9 @@ it counts is in [apple.md](apple.md#testflight-from-github), step 7.
 
 > Sinai needs no account and works fully offline, so the whole app can be tried without signing in.
 > Sync (Settings, Sync) is optional and connects to a server the reader runs themselves; it is not
-> needed to review the app. Reading aloud uses the voices installed on the device; the natural
-> voices (Settings, Read aloud) are an optional download of about 69 MB, whose size is shown before
-> it starts. It is data only, no code.
+> needed to review the app. Reading aloud uses the voices installed on the device until the
+> natural voices are here: about 69 MB of data, no code, downloaded once in the background from
+> Hugging Face. The app works without them, and Settings, Read aloud shows them and removes them.
 
 ## Screenshots
 

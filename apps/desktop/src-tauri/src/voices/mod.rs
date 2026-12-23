@@ -1,9 +1,10 @@
-//! Natural voices: voice packs the reader chooses to download once, after which the chapter is
-//! read aloud on the device, offline. See `docs/research/natural-voices.md` for why these voices
+//! Natural voices: voice packs the app downloads once, after which the chapter is read aloud on the
+//! device, offline. See `docs/research/natural-voices.md` for why these voices
 //! and these files.
 //!
-//! Nothing here touches the network until the reader presses Download. Every file has a fixed
-//! address and a fixed SHA-256, written below; a file that does not match is not kept.
+//! Nothing here touches the network by itself: the interface asks, at the first start or when the
+//! reader presses Download. Every file has a fixed address and a fixed SHA-256, written below; a
+//! file that does not match is not kept.
 
 mod download;
 mod engine;

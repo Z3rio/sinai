@@ -1,6 +1,6 @@
-// Natural voices: voices built into Sinai that the reader downloads once, by pressing Download,
-// and that then read on the device without the network. Rust fetches and checks the files
-// (`src-tauri/src/voices`); this keeps the list and the progress of downloads.
+// Natural voices: Sinai's own voices, which it downloads once, by itself, and which then read on
+// the device without the network. Rust fetches and checks the files (`src-tauri/src/voices`); this
+// keeps the list and the progress of downloads.
 
 import { create } from "zustand";
 import {
@@ -10,6 +10,7 @@ import {
   naturalVoices,
   removeVoice,
 } from "./api";
+import { recall, remember } from "./remember";
 import type { NaturalVoice } from "./types";
 
 /** A natural voice's id as the voice choice stores it, beside the system's voice URIs. */
@@ -74,6 +75,7 @@ export const useNaturalVoices = create<NaturalState>()((set, get) => ({
 
   async download(id) {
     if (id in get().progress) return false;
+    remember("voices-wanted", true);
     set((state) => ({
       progress: { ...state.progress, [id]: 0 },
       problems: without(state.problems, id),
@@ -101,10 +103,12 @@ export const useNaturalVoices = create<NaturalState>()((set, get) => ({
     // Forgotten at once, so the card stops showing progress; the download then ends with an
     // error that is not shown.
     set((state) => ({ progress: without(state.progress, id) }));
+    remember("voices-wanted", false);
     void cancelVoiceDownload(id).catch(() => {});
   },
 
   async remove(id) {
+    remember("voices-wanted", false);
     try {
       set({ packs: await removeVoice(id) });
     } catch (error) {
@@ -112,6 +116,25 @@ export const useNaturalVoices = create<NaturalState>()((set, get) => ({
     }
   },
 }));
+
+/** On its own, Sinai tries to download its voices at most this often. */
+export const TRY_EVERY = 24 * 60 * 60 * 1000;
+
+/**
+ * At the start: downloads the natural voices, unless the reader has cancelled or removed them. It
+ * waits while the device is offline or says it is on mobile data; an iPhone does not say.
+ */
+export async function fetchVoices(now = Date.now()): Promise<void> {
+  await useNaturalVoices.getState().load();
+  const { packs, download } = useNaturalVoices.getState();
+  const missing = packs.filter((pack) => pack.usable && !pack.installed && !pack.downloading);
+  const { connection } = navigator as { connection?: { type?: string; saveData?: boolean } };
+  if (missing.length === 0 || recall<boolean>("voices-wanted") === false) return;
+  if (!navigator.onLine || connection?.type === "cellular" || connection?.saveData) return;
+  if (now - (recall<number>("voices-tried") ?? 0) < TRY_EVERY) return;
+  remember("voices-tried", now);
+  for (const pack of missing) await download(pack.id);
+}
 
 /** For tests: forgets every voice. */
 export function resetNaturalVoices(packs: NaturalVoice[] = []): void {

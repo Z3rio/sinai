@@ -353,7 +353,7 @@ export interface Synced {
   status: SyncStatus;
 }
 
-/** A natural voice the reader can download, and how it stands on this device. */
+/** A natural voice of Sinai's own, and how it stands on this device. */
 export interface NaturalVoice {
   id: string;
   /** The language it reads, as modules name theirs (`en`, `sv`). */

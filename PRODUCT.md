@@ -55,7 +55,7 @@ file format for texts. Runs on every desktop system, with phone and web planned.
   add SWORD and e-Sword Bibles.
 - The app makes no network requests besides sync, which the reader sets up; on a computer, a
   look at GitHub for a new version at most once a day, which the reader can turn off; and the
-  natural voices, once, if the reader downloads them. Fonts and all other assets are bundled.
+  natural voices, once, which the reader can remove. Fonts and all other assets are bundled.
 - Light and dark appearance, following the system.
 - The interface language is English and will be translatable; Bible texts come in many
   languages (Swedish 1917 is bundled), so type must hold up beyond English.

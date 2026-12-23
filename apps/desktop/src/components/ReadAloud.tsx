@@ -343,6 +343,7 @@ export function VoiceChoice() {
       : pickReader(deviceVoices, packs, language, saved[language], languages());
   const natural = language === null ? null : installedFor(packs, language);
   const offered = language !== null && offeredFor(packs, language) !== null;
+  const elsewhere = !offered && readsWithSystem() && packs.some((pack) => pack.usable);
 
   return (
     <>
@@ -409,13 +410,18 @@ export function VoiceChoice() {
         </div>
       </fieldset>
       {language === null ? null : <NaturalVoiceDownload language={language} />}
+      {elsewhere ? (
+        <p className="natural-voices border-line border-t pt-2.5 text-[11.5px] text-faint leading-[1.35]">
+          Sinai's natural voices read in English only, for now.
+        </p>
+      ) : null}
     </>
   );
 }
 
 /**
- * Downloading the natural voices for the language being read: only when the reader asks, with
- * its size said first, progress while it comes, and a way to remove it again.
+ * The natural voices for the language being read: how far they have come (`fetchVoices` begins it),
+ * a way to remove them, and, where that was done or could not be, a way to download them.
  */
 export function NaturalVoiceDownload({
   language,
@@ -437,7 +443,7 @@ export function NaturalVoiceDownload({
   const size = downloadSize(pack.size);
 
   const get = async () => {
-    // Downloading is the reader's choice of these voices.
+    // Asking for them is choosing them.
     if (await download(pack.id)) useSpeech.getState().setVoice(naturalUri(pack.id));
   };
 

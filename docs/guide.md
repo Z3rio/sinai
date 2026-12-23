@@ -191,16 +191,17 @@ the page follows it when it runs off the screen. The controls there step verse b
 ### The natural voices
 
 In English, Sinai has voices of its own: a narrator, and others for Jesus, for God and for
-everyone else who speaks. Press **Download** beside the script, or under the speed and voice (also
-in Settings, Read aloud). They are about 69 MB, downloaded once from Hugging Face, and then read
-without the internet. **Remove** takes them away again. The voices are made by a computer, and in
-the apps only, not in the browser.
+everyone else who speaks. Sinai downloads them by itself the first time it is opened, from Hugging
+Face: about 69 MB, once. After that they read without the internet. On Android they wait for Wi-Fi.
+In Settings, Read aloud, you see how far they have come, and **Remove** takes them away for good;
+**Download** there brings them back. The voices are made by a computer, and in the apps only, not in
+the browser.
 
 Without them, your system's own voice reads, in the translation's language: English for the King
 James, Swedish for Svenska 1917. Only voices that work on the device are used, never the online
 ones some systems offer, so nothing you read leaves it. If there is no voice for the language, the app says so (voices
 are added in the system's speech settings). On Android, and on a computer without voices, as many
-with Linux, **Read aloud** offers the natural voices the first time, and reads in English only.
+with Linux, **Read aloud** waits for the natural voices the first time, and reads in English only.
 
 ## Commentaries
 
