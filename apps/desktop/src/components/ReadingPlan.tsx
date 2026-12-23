@@ -1,10 +1,11 @@
-import { ArrowRight, CalendarDays, Footprints } from "lucide-react";
-import { useState } from "react";
+import { ArrowRight, CalendarDays, Check, Footprints } from "lucide-react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { bookName, chapterBook } from "../navigation";
 import { useNotes } from "../notes";
 import {
   byBook,
   countedIn,
+  dayInWords,
   FIRST_STEPS,
   PLAN_INFO,
   planInfo,
@@ -199,17 +200,87 @@ export function FirstSteps({ today }: { today: string }) {
   );
 }
 
+interface PlanDaysProps {
+  books: readonly Book[];
+  plan: ReadingPlan;
+  /** The plan, when it is the one being followed. */
+  followed: FollowedPlan | null;
+  read: readonly ReadChapter[];
+  today: string;
+}
+
+/** What a plan reads on each of its days, to look over before starting it or while following it. */
+function PlanDays(props: PlanDaysProps) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="home-plan-days" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>See the days</summary>
+      {open ? <DayList key={props.plan.id} {...props} /> : null}
+    </details>
+  );
+}
+
+/**
+ * The days themselves. Each opens its first chapter not yet read. They are numbered, not dated: a
+ * date gone by would count what is missed, which the app never does.
+ */
+function DayList({ books, plan, followed, read, today }: PlanDaysProps) {
+  const goTo = useReader((state) => state.goTo);
+  const list = useRef<HTMLOListElement>(null);
+
+  // It opens where the reader has come to, with the day before in sight.
+  useLayoutEffect(() => {
+    const here = list.current?.querySelector<HTMLElement>("[aria-current]");
+    if (list.current && here) list.current.scrollTop = here.offsetTop - here.offsetHeight;
+  }, []);
+
+  const counted = followed === null ? read : countedIn(followed, read);
+  const chapters = new Set(counted.map((entry) => `${entry.book} ${entry.chapter}`));
+  const next = followed === null ? -1 : standingOf(plan, followed.start, today, counted).next;
+
+  return (
+    <ol ref={list}>
+      {plan.days.map((day, index) => {
+        const unread = day.find((at) => !chapters.has(`${at.book} ${at.chapter}`));
+        const target = unread ?? day[0];
+        if (target === undefined) return null;
+        return (
+          // biome-ignore lint/suspicious/noArrayIndexKey: a day is its number
+          <li key={index} aria-current={index === next ? "step" : undefined}>
+            <button
+              type="button"
+              data-read={unread === undefined ? "" : undefined}
+              onClick={() => void goTo({ book: target.book, chapter: target.chapter })}
+            >
+              <span className="home-plan-days-number">
+                <span className="sr-only">Day </span>
+                {index + 1}
+              </span>{" "}
+              <span>{dayInWords(books, day)}</span>
+              {unread === undefined ? <Check size={14} strokeWidth={2} aria-label="read" /> : null}
+            </button>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 /**
  * Where a plan is started, changed or stopped: one row for each plan the app offers, with a choice
  * of order where the same reading comes in several.
  */
 export function PlanChooser({
+  books,
   plans,
   followed,
+  read,
   today,
 }: {
+  books: readonly Book[];
   plans: readonly ReadingPlan[] | null;
   followed: FollowedPlan | null;
+  read: readonly ReadChapter[];
   today: string;
 }) {
   const startPlan = useNotes((state) => state.startPlan);
@@ -305,6 +376,13 @@ export function PlanChooser({
                   />
                 </fieldset>
               ) : null}
+              <PlanDays
+                books={books}
+                plan={plan}
+                followed={following ? followed : null}
+                read={read}
+                today={today}
+              />
             </li>
           );
         })}

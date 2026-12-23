@@ -76,6 +76,9 @@ a year:
   chapters allow; scholars differ on some, and on when several were written.
 - **Cover to cover** is Genesis to Revelation as printed.
 
+**See the days** under a plan lists what each day reads, before you start it or while you
+follow it; press a day to open it.
+
 The New Testament in 90 days has **Gospels apart** (Luke and Acts, then letters, then Mark, and
 so on, instead of the four Gospels in a row) and **Cover to cover**. Changing order keeps the
 chapters you have read, and they count in the new one.

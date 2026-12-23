@@ -682,7 +682,10 @@ the count of days read are the only figures, and the app never counts days misse
   under 760px): the plan's name in ink 500 over what it covers and about how many chapters a
   day in faint 12px; a 28px hairline button, Start. A plan that comes in several orders is
   still one row, with the orders as a segmented control across it, the one to suggest first;
-  the line under the name says what the chosen order is like. The plan being followed has the soft
+  the line under the name says what the chosen order is like. Last in the row, "See the days"
+  (12.5px muted, the system's own triangle) opens a list between hairlines, 17.5rem tall and
+  scrolling by itself: each day's number and reading, a check in the accent on the read ones, the
+  day the reader has come to in 600. No dates: one gone by would count what is missed. The plan being followed has the soft
   accent fill, "Following since 20 December" in muted, and Stop, which asks once more and
   keeps every chapter read.
 

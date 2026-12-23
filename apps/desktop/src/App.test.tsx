@@ -1103,6 +1103,12 @@ describe("App", () => {
     });
     expect(await plans.findByText(/^Following since/)).toBeInTheDocument();
 
+    // Its days can be looked over, and a day opens its first chapter not yet read.
+    const year = within(plans.getByText("The Bible in a year").closest("li") as HTMLElement);
+    await user.click(year.getByText("See the days"));
+    const first = await year.findByText("Genesis 1–4");
+    expect(first.closest("li")).toHaveAttribute("aria-current", "step");
+
     // Another order is another plan: looked at, it can be started in its place.
     await user.click(plans.getByRole("button", { name: "Side by side" }));
     expect(plans.queryByText(/^Following since/)).not.toBeInTheDocument();

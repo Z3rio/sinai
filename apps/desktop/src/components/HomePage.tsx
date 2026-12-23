@@ -165,7 +165,13 @@ export function HomePage({
           ) : null}
 
           {record.loaded ? (
-            <PlanChooser plans={plans} followed={record.plan} today={today} />
+            <PlanChooser
+              books={books}
+              plans={plans}
+              followed={record.plan}
+              read={record.read}
+              today={today}
+            />
           ) : null}
         </div>
       </div>

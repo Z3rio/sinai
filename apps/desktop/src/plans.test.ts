@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { addDays, byBook, daysBetween, standingOf, startForToday, stepFrom } from "./plans";
-import type { ReadingPlan } from "./types";
+import {
+  addDays,
+  byBook,
+  dayInWords,
+  daysBetween,
+  standingOf,
+  startForToday,
+  stepFrom,
+} from "./plans";
+import type { Book, ReadingPlan } from "./types";
 
 /** Five days of John, two or three chapters a day. */
 const john: ReadingPlan = {
@@ -126,5 +134,15 @@ describe("a day's chapters", () => {
       ["PSA", 2],
       ["PRO", 1],
     ]);
+  });
+
+  it("are put in words, a run as a range and one psalm as a psalm", () => {
+    const names = { PSA: "Psalms", LUK: "Luke" };
+    const books = Object.entries(names).map(
+      ([code, name]): Book => ({ code, name, group: "old_testament", chapters: [1] }),
+    );
+    const day = (...chapters: number[]) => chapters.map((chapter) => ({ book: "PSA", chapter }));
+    expect(dayInWords(books, [...day(8), { book: "LUK", chapter: 9 }])).toBe("Psalm 8, Luke 9");
+    expect(dayInWords(books, day(1, 2, 5))).toBe("Psalms 1–2, 5");
   });
 });

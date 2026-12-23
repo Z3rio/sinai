@@ -305,6 +305,15 @@
     padding: 0 14px;
   }
 
+  .home-plan-days summary {
+    padding: 8px 0;
+  }
+
+  .home-plan-days li button {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
   .book {
     padding-right: 22px;
     padding-left: 22px;

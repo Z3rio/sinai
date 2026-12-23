@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import * as api from "./api";
-import type { FollowedPlan, PlanChapter, ReadChapter, ReadingPlan } from "./types";
+import { bookName, chapterBook } from "./navigation";
+import type { Book, FollowedPlan, PlanChapter, ReadChapter, ReadingPlan } from "./types";
 
 /**
  * The plans the app offers, as the reader sees them. Which chapters each day holds comes from
@@ -201,6 +202,22 @@ export function byBook<T extends PlanChapter>(
     else groups.push({ book: chapter.book, chapters: [chapter] });
   }
   return groups;
+}
+
+/** A day's reading in words: "Genesis 1–2, Psalm 1, Luke 1". */
+export function dayInWords(books: readonly Book[], day: readonly PlanChapter[]): string {
+  return byBook(day)
+    .map(({ book, chapters }) => {
+      const runs: [number, number][] = [];
+      for (const { chapter } of chapters) {
+        const run = runs.at(-1);
+        if (run !== undefined && run[1] === chapter - 1) run[1] = chapter;
+        else runs.push([chapter, chapter]);
+      }
+      const name = chapters.length === 1 ? chapterBook(books, book) : bookName(books, book);
+      return `${name} ${runs.map(([from, to]) => (from === to ? from : `${from}–${to}`)).join(", ")}`;
+    })
+    .join(", ");
 }
 
 const made = new Map<string, Promise<ReadingPlan[]>>();

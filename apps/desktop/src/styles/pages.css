@@ -606,6 +606,72 @@
   padding: 0 2px;
 }
 
+/* What a plan reads on each day: a line to open under it, and a list that scrolls by itself. */
+.home-plan-days {
+  flex: 1 0 100%;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.home-plan-days summary {
+  width: fit-content;
+  padding: 2px 0;
+  cursor: pointer;
+}
+
+.home-plan-days summary:hover {
+  color: var(--ink);
+}
+
+.home-plan-days ol {
+  position: relative;
+  /* Ends in the middle of a day, so it is plain that there are more. */
+  max-height: 17.5rem;
+  margin-top: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-bottom: 1px solid var(--line);
+}
+
+.home-plan-days li {
+  border-top: 1px solid var(--line);
+}
+
+.home-plan-days li button {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 14px;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 7px 8px 7px 0;
+  line-height: 1.4;
+  text-align: left;
+  color: var(--ink);
+}
+
+.home-plan-days li button:hover {
+  background: var(--hover);
+}
+
+.home-plan-days li button[data-read] {
+  color: var(--muted);
+}
+
+.home-plan-days li[aria-current] button {
+  font-weight: 600;
+}
+
+.home-plan-days-number {
+  text-align: right;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.home-plan-days svg {
+  color: var(--accent);
+}
+
 .home-plan-action {
   flex: none;
   height: 28px;
