@@ -99,9 +99,9 @@ beside, onto another pane's tabs to join them, and drag the borders between pane
 **Open beside** (on a pane's strip, in its right-click menu, in the palette or `Ctrl \`) opens
 a second text where the first one is. On a computer, **Move to a new window** in a text's
 right-click menu takes it into a window of its own, for a second screen; with only one text
-open it is **Open in a new window**. Notes and highlights made in either window show in both. The arrangement button in the top bar lays the panes out in
-one click: **Study** (the text, a second translation and notes), **Compare** (two translations)
-or **Just reading**.
+open it is **Open in a new window**. Notes and highlights made in either window show in both. **View**, at the top right, lays the
+panes out in one click: **Text alone**, **Two texts** (two translations) or **With notes** (two
+translations and your notes).
 
 A second text follows the one you are reading, and two texts at the same chapter scroll together
 verse by verse. The link button on its tab lets it go its own way. Whichever pane you last
@@ -152,10 +152,10 @@ which Swedish writes in small letters ("araméerna"); in the Berean Standard Bib
 measures it for any Bible module, and with `--sample 100` prints names it found to read through.
 How it works is in [`crates/core/src/study/names.rs`](../crates/core/src/study/names.rs).
 
-The chapter's people and places can also be listed beside the text: press the people button in
-the window's bar. Where a chapter names two people called John, the list says which is which.
+The chapter's people and places can also be listed beside the text: choose **People and places**
+under **Study**, at the top right. Where a chapter names two people called John, the list says which is which.
 
-The map button in the window's bar (or **Show the map** in the palette) opens a map of the Bible
+**Map**, under **Study** (or **Show the map** in the palette), opens a map of the Bible
 lands as a pane of its own: every
 place with a known site, from Rome to Persia, with the places named in the chapter you are
 reading marked and listed. Drag to move it, zoom with the wheel, a pinch, the buttons or `+` and
@@ -167,7 +167,7 @@ Where it comes from, and the credits, are in the [README](../README.md#people-an
 
 ## Read aloud
 
-The headphones button in the top bar reads the chapter aloud with your system's own voices,
+**Read aloud**, at the top right (the headphones on a phone), reads the chapter aloud with your system's own voices,
 verse by verse: from the verse you picked, or from the first verse on screen. Right-clicking a
 verse offers **Read aloud from here**. The verse being read is marked, and the page follows it
 when it runs off the screen. Controls at the foot of the page pause and go on, step a verse back
@@ -184,11 +184,11 @@ Linux systems, the button is not shown.
 Two commentaries come with the app: Matthew Henry's Concise Commentary and Jamieson, Fausset
 and Brown's _Commentary Critical and Explanatory_. A commentary pane shows what one says on the
 chapter being read, with the entry on the verse you are reading marked and scrolled to, and the
-references in it as links to their verses. The scroll button in the window's bar opens it beside
+references in it as links to their verses. **Commentary**, under **Study**, opens it beside
 the text, and closes it again.
 
-The notes, commentary and the other study tools each have a button in the window's bar, beside
-one another (in a narrow window all but the notes share one); a button is lit while its pane is open. On a phone they share Study, one of the four
+The notes, commentary and the other study tools are all under **Study**, at the top right, with a
+line on what each is for; the ones that are open are checked. On a phone they share Study, one of the four
 places in the dock at the foot of the screen (Home, the chapter being read, Books and Study), one
 tab each, and it opens at the one you used last.
 
@@ -198,8 +198,8 @@ tab each, and it opens at the one you used last.
 on the verse you are reading: press a verse's number in the text to turn it to that verse, or step
 with the arrows beside its name. Svenska 1917 counts some verses differently (it counts the title of
 a psalm as a verse), so the same verse can stand there under another number, which is shown after
-the name. To read two translations beside each other through a whole chapter, use **Compare** in the
-window's bar.
+the name. To read two translations beside each other through a whole chapter, use **Two texts**
+under **View**.
 
 ## Cross-references
 
@@ -258,8 +258,7 @@ own. Everything is encrypted on your device first: the server only ever holds wh
 read. There are no accounts; a **sync key** made on your first device lets the others in.
 
 1. Put the server online (once): see [Running a sync server](sync.md#running-a-sync-server).
-2. In the app, open **Settings** and choose **Sync** (on a computer the cloud at the top right goes
-   straight there). Enter the server's address and choose
+2. In the app, open **Settings** and choose **Sync**. Enter the server's address and choose
    **New sync key**. Write the key down.
 3. On each other device, enter the same address and choose **Use a key I have**.
 
@@ -285,7 +284,7 @@ the book list; on a phone, the button at the top right of the home screen.
 - **Sync:** your notes on every device.
 - **About Sinai:** the version, updates, help, and what Sinai is made from.
 
-The sliders button at the top right has the few you change while reading.
+**View**, at the top right (the sliders on a phone), has the few you change while reading.
 
 ### Updates
 

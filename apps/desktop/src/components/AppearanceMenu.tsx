@@ -1,8 +1,17 @@
-import { Minus, Plus, SlidersHorizontal } from "lucide-react";
+import {
+  BookOpen,
+  BookOpenText,
+  ChevronDown,
+  Columns2,
+  Minus,
+  Plus,
+  SlidersHorizontal,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { type Look, type TextLayout, type Theme, useAppearance, type Width } from "../appearance";
 import { useCompact } from "../compact";
 import { useSettings } from "../settings";
+import { runCommand } from "../workspace/registry";
 import { isText, useWorkspace } from "../workspace/store";
 import { nameOf, widthOf } from "../workspace/width";
 import { stepped, useZoom, zoomsWindow } from "../zoom";
@@ -32,7 +41,11 @@ export const WIDTHS: { value: Width; label: string }[] = [
   { value: "full", label: "Full" },
 ];
 
-export function AppearanceMenu() {
+/**
+ * How things look while reading. On a computer (`desk`) it stands in the window's bar as "View"
+ * and lays the panes out too; elsewhere it is an icon.
+ */
+export function AppearanceMenu({ desk = false }: { desk?: boolean }) {
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
 
@@ -56,16 +69,23 @@ export function AppearanceMenu() {
     <div ref={menu} className="relative">
       <button
         type="button"
-        className="icon-button"
-        aria-label="Appearance"
+        className={desk ? "bar-button" : "icon-button"}
+        aria-label={desk ? "View" : "Appearance"}
         aria-expanded={open}
         onClick={() => setOpen((was) => !was)}
       >
         <SlidersHorizontal size={15} strokeWidth={1.75} aria-hidden="true" />
+        {desk ? (
+          <>
+            <span className="bar-word">View</span>
+            <ChevronDown size={12} strokeWidth={2} aria-hidden="true" className="text-faint" />
+          </>
+        ) : null}
       </button>
       {open ? (
         <div className="pop absolute top-9 right-0 z-10 flex w-[272px] origin-top-right flex-col gap-3 rounded-xl border border-line-strong bg-raised p-3 shadow-[var(--shadow-pop)]">
           <AppearanceOptions />
+          {desk ? <Panes onChoose={() => setOpen(false)} /> : null}
           <button
             type="button"
             className="menu-foot"
@@ -80,6 +100,37 @@ export function AppearanceMenu() {
         </div>
       ) : null}
     </div>
+  );
+}
+
+const ARRANGEMENTS = [
+  { command: "preset-reading", label: "Text alone", icon: BookOpen },
+  { command: "preset-compare", label: "Two texts", icon: Columns2 },
+  { command: "preset-study", label: "With notes", icon: BookOpenText },
+];
+
+/** The panes laid out in one press: things to do, not a choice that is kept. */
+function Panes({ onChoose }: { onChoose: () => void }) {
+  return (
+    <fieldset>
+      <legend className="mb-1.5 font-medium text-[11.5px] text-faint">Panes</legend>
+      <div className="grid grid-cols-3 gap-1.5">
+        {ARRANGEMENTS.map(({ command, label, icon: Icon }) => (
+          <button
+            key={command}
+            type="button"
+            className="pane-choice"
+            onClick={() => {
+              onChoose();
+              runCommand(command);
+            }}
+          >
+            <Icon size={17} strokeWidth={1.6} aria-hidden="true" />
+            {label}
+          </button>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 

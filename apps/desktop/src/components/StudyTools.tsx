@@ -1,16 +1,8 @@
-import { Check, Library } from "lucide-react";
+import { Check, ChevronDown, Library } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNotes } from "../notes";
 import { useReader } from "../store";
-import {
-  paneState,
-  STUDY_TOOLS,
-  type StudyTool,
-  TOOLS,
-  toggleStudyPane,
-  useStudy,
-  useStudyPane,
-} from "../study";
+import { paneState, STUDY_TOOLS, TOOLS, toggleStudyPane, useStudy, useStudyPane } from "../study";
 import type { Book, Place } from "../types";
 import { useWorkspace } from "../workspace/store";
 import { CommentaryPane } from "./CommentaryPane";
@@ -22,8 +14,8 @@ import { TranslationsPane } from "./TranslationsPane";
 import { WordsPane } from "./WordsPane";
 
 /*
- * The study tools' faces: their buttons (in the window's bar on a computer, in the page's bar on
- * a phone) and what each shows, the same in a pane of the workspace and in the phone's drawer.
+ * The study tools' faces: their menu in the window's bar on a computer, their button in the page's bar on
+ * a phone, and what each shows, the same in a pane of the workspace and in the phone's drawer.
  */
 
 const NO_BOOKS: Book[] = [];
@@ -143,54 +135,23 @@ function useChapterHasNotes(): boolean {
 }
 
 /** The small dot on the notes' button when the chapter has notes and they are out of sight. */
-function NotesDot() {
-  return (
-    <span
-      aria-hidden="true"
-      className="absolute top-[5px] right-[5px] size-[5px] rounded-full bg-accent"
-    />
-  );
+function NotesDot({ at = "top-[5px] right-[5px]" }: { at?: string }) {
+  return <span aria-hidden="true" className={`absolute ${at} size-[5px] rounded-full bg-accent`} />;
 }
 
 /**
- * A study tool's button in the window's bar: pressed, in the accent, while its pane is in the
- * workspace. See `toggleStudyPane` for what a press does.
+ * Every study tool in one menu in the window's bar: its name and what it is for, the ones in the
+ * workspace checked. See `toggleStudyPane` for what a press does.
  */
-export function StudyPaneButton({ kind }: { kind: StudyTool }) {
-  const state = useStudyPane(kind);
-  const notes = useChapterHasNotes();
-  const tool = TOOLS[kind];
-  const label = `${state === "shown" ? "Hide" : "Show"} ${tool.the}`;
-  return (
-    <button
-      type="button"
-      className="icon-button study-button relative"
-      aria-label={label}
-      aria-pressed={state !== "closed"}
-      title={label}
-      onClick={() => toggleStudyPane(kind)}
-    >
-      <tool.icon size={16} strokeWidth={1.75} aria-hidden="true" />
-      {kind === "notes" && notes && state !== "shown" ? <NotesDot /> : null}
-    </button>
-  );
-}
-
-/** The tools with a button each where the bar has room, and a row in the menu where it has not. */
-export const MENU_TOOLS = STUDY_TOOLS.filter((kind) => kind !== "notes");
-
-/**
- * The study tools but the notes in one menu, for a window bar too narrow for a button each (the
- * bar's styles choose which is shown).
- */
-export function StudyToolsMenu() {
+export function StudyMenu() {
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   // The ones in the workspace, as one string so an equal list is the same.
   const inWorkspace = useWorkspace((state) =>
-    MENU_TOOLS.filter((kind) => paneState(state, kind) !== "closed").join(" "),
+    STUDY_TOOLS.filter((kind) => paneState(state, kind) !== "closed").join(" "),
   ).split(" ");
-  const any = inWorkspace[0] !== "";
+  const notes = useChapterHasNotes();
+  const notesShown = useStudyPane("notes") === "shown";
 
   useEffect(() => {
     if (!open) return;
@@ -209,40 +170,45 @@ export function StudyToolsMenu() {
   }, [open]);
 
   return (
-    <div ref={menu} className="study-narrow relative">
+    <div ref={menu} className="relative">
       <button
         type="button"
-        className="icon-button study-button"
-        aria-label="More study tools"
-        title="Commentary, translations, cross-references, themes, Hebrew and Greek, people and places, map"
+        className="bar-button"
+        aria-label="Study"
         aria-expanded={open}
-        data-on={any ? "" : undefined}
+        title={notes && !notesShown ? "This chapter has notes of yours" : undefined}
         onClick={() => setOpen((was) => !was)}
       >
-        <Library size={16} strokeWidth={1.75} aria-hidden="true" />
+        <span className="relative">
+          <Library size={15} strokeWidth={1.75} aria-hidden="true" />
+          {notes && !notesShown ? <NotesDot at="-top-0.5 -right-1" /> : null}
+        </span>
+        <span className="bar-word">Study</span>
+        <ChevronDown size={12} strokeWidth={2} aria-hidden="true" className="text-faint" />
       </button>
       {open ? (
-        <div className="pop absolute top-9 right-0 z-10 flex w-[232px] origin-top-right flex-col gap-0.5 rounded-xl border border-line-strong bg-raised p-1.5 shadow-[var(--shadow-pop)]">
-          <p className="px-2 pt-1 pb-1.5 font-medium text-[11.5px] text-faint">Study tools</p>
-          {MENU_TOOLS.map((kind) => {
+        <div className="pop absolute top-9 right-0 z-10 flex w-[268px] origin-top-right flex-col rounded-xl border border-line-strong bg-raised p-1.5 shadow-[var(--shadow-pop)]">
+          {STUDY_TOOLS.map((kind) => {
             const tool = TOOLS[kind];
             const shown = inWorkspace.includes(kind);
             return (
               <button
                 key={kind}
                 type="button"
-                className="arrange-row study-row"
+                className="study-row"
+                aria-label={`${tool.title}: ${tool.about}`}
                 aria-pressed={shown}
                 onClick={() => {
                   setOpen(false);
                   toggleStudyPane(kind);
                 }}
               >
-                <tool.icon size={15} strokeWidth={1.75} aria-hidden="true" />
-                {tool.title}
-                {shown ? (
-                  <Check size={14} strokeWidth={2} aria-hidden="true" className="study-row-check" />
-                ) : null}
+                <tool.icon size={16} strokeWidth={1.75} aria-hidden="true" />
+                <span className="flex min-w-0 flex-1 flex-col items-start">
+                  <span className="text-[13px] text-ink">{tool.title}</span>
+                  <span className="text-[11.5px] text-faint">{tool.about}</span>
+                </span>
+                {shown ? <Check size={14} strokeWidth={2} aria-hidden="true" /> : null}
               </button>
             );
           })}

@@ -899,7 +899,7 @@ describe("App", () => {
     expect(word.closest(".scripture")).toHaveAttribute("data-layout", "verses");
     expect(word.closest(".verse")?.querySelector(".verse-label")).toHaveTextContent("1");
 
-    await user.click(screen.getByRole("button", { name: "Appearance" }));
+    await user.click(screen.getByRole("button", { name: "View" }));
     await user.click(screen.getByRole("button", { name: "Paragraphs" }));
     expect(screen.getByText("In").closest(".scripture")).toHaveAttribute(
       "data-layout",
@@ -1664,8 +1664,8 @@ describe("App", () => {
       expect(await screen.findByText("I begynnelsen var Ordet.")).toBeInTheDocument();
       expect(screen.queryByRole("complementary", { name: "Notes" })).not.toBeInTheDocument();
 
-      await user.click(screen.getByRole("button", { name: "Arrange panes" }));
-      await user.click(screen.getByRole("button", { name: /^Study/ }));
+      await user.click(screen.getByRole("button", { name: "View" }));
+      await user.click(screen.getByRole("button", { name: "With notes" }));
       expect(await screen.findByRole("complementary", { name: "Notes" })).toBeInTheDocument();
       const saved = JSON.parse(localStorage.getItem("bible.workspace") ?? "{}");
       expect(Object.values(saved.tabs).map((tab) => (tab as { kind: string }).kind)).toEqual([
@@ -1675,66 +1675,74 @@ describe("App", () => {
       ]);
     });
 
-    it("opens and closes the study tools from the window's bar", async () => {
+    it("opens and closes the study tools from the menu in the window's bar", async () => {
       serveModule();
       const user = userEvent.setup();
       render(<App />);
       await screen.findByRole("heading", { level: 1, name: "John 1" });
-      const tools = within(screen.getByRole("group", { name: "Study tools" }));
+      const row = async (name: RegExp) => {
+        await user.click(screen.getByRole("button", { name: "Study" }));
+        return screen.getByRole("button", { name });
+      };
+      const commentaryRow = /^Commentary: /;
 
-      await user.click(tools.getByRole("button", { name: "Show the commentary" }));
+      await user.click(await row(commentaryRow));
       expect(await screen.findByRole("tab", { name: /^Commentary/ })).toHaveAttribute(
         "aria-selected",
         "true",
       );
-      const commentary = tools.getByRole("button", { name: "Hide the commentary" });
+      // A choice puts the menu away.
+      expect(screen.queryByRole("button", { name: commentaryRow })).not.toBeInTheDocument();
+      const commentary = await row(commentaryRow);
       expect(commentary).toHaveAttribute("aria-pressed", "true");
       await user.click(commentary);
       expect(screen.queryByRole("tab", { name: /^Commentary/ })).not.toBeInTheDocument();
-      expect(tools.getByRole("button", { name: "Show the commentary" })).toHaveAttribute(
-        "aria-pressed",
-        "false",
-      );
+      expect(await row(commentaryRow)).toHaveAttribute("aria-pressed", "false");
+      await user.keyboard("{Escape}");
 
       // With the notes open, the map joins their pane as a tab, in front of them.
-      await user.click(tools.getByRole("button", { name: "Show notes" }));
-      await user.click(tools.getByRole("button", { name: "Show the map" }));
+      await user.click(await row(/^Notes: /));
+      await user.click(await row(/^Map: /));
       expect(screen.getByRole("tab", { name: /^Map/ })).toHaveAttribute("aria-selected", "true");
       // The notes are behind it: still open, and a press brings them to the front, not away.
-      const notes = tools.getByRole("button", { name: "Show notes" });
+      const notes = await row(/^Notes: /);
       expect(notes).toHaveAttribute("aria-pressed", "true");
       await user.click(notes);
       expect(screen.getByRole("tab", { name: /^Notes/ })).toHaveAttribute("aria-selected", "true");
       expect(useNotes.getState().panelOpen).toBe(true);
-      expect(tools.getByRole("button", { name: "Show the map" })).toHaveAttribute(
-        "aria-pressed",
-        "true",
-      );
 
-      await user.click(tools.getByRole("button", { name: "Hide notes" }));
+      await user.click(await row(/^Notes: /));
       expect(useNotes.getState().panelOpen).toBe(false);
       expect(screen.getByRole("tab", { name: /^Map/ })).toHaveAttribute("aria-selected", "true");
-      expect(tools.getByRole("button", { name: "Hide the map" })).toBeInTheDocument();
     });
 
-    it("offers the study tools in one menu where the bar is narrow", async () => {
+    it("keeps the window's bar to what is of use", async () => {
       serveModule();
       const user = userEvent.setup();
       render(<App />);
       await screen.findByRole("heading", { level: 1, name: "John 1" });
+      const bar = within(document.querySelector<HTMLElement>(".windowbar") as HTMLElement);
 
-      await user.click(screen.getByRole("button", { name: "More study tools" }));
-      await user.click(screen.getByRole("button", { name: "People and places" }));
-      expect(await screen.findByRole("tab", { name: /^People and places/ })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "More study tools" })).toHaveAttribute("data-on");
+      // Search has its field over the book list, and a button only while that is away.
+      expect(bar.queryByRole("button", { name: "Search" })).not.toBeInTheDocument();
+      await user.click(bar.getByRole("button", { name: "Hide the book list" }));
+      expect(bar.getByRole("button", { name: "Search" })).toBeInTheDocument();
 
-      await user.click(screen.getByRole("button", { name: "More study tools" }));
-      expect(screen.getByRole("button", { name: "People and places" })).toHaveAttribute(
-        "aria-pressed",
-        "true",
+      // Sync is not there while it works, and says so when it does not.
+      expect(bar.queryByRole("button", { name: "Not synced" })).not.toBeInTheDocument();
+      act(() =>
+        useSync.setState({
+          status: { server: "https://sync.example", last_sync: null } as never,
+          problem: "The server did not answer.",
+        }),
       );
-      await user.click(screen.getByRole("button", { name: "People and places" }));
-      expect(screen.queryByRole("tab", { name: /^People and places/ })).not.toBeInTheDocument();
+      expect(bar.getByRole("button", { name: "Not synced" })).toBeInTheDocument();
+      act(() => useSync.setState({ status: null, problem: null }));
+
+      // A text's own options are for telling two apart; one alone is laid out under View.
+      expect(screen.queryByRole("button", { name: "Text options" })).not.toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Open beside" }));
+      expect(await screen.findAllByRole("button", { name: "Text options" })).toHaveLength(2);
     });
 
     it("closes a pane from its tab, but never the last text", async () => {

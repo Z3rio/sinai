@@ -321,10 +321,8 @@ over 360ms) to leave the page alone.
 **On a computer the reading pane is a workspace** (`styles/workspace.css`,
 [docs/workspace.md](docs/workspace.md)). Beside the sidebar, the window's own bar (44px, the
 line of the sidebar head) holds what belongs to the whole window: the book list toggle, the place
-being read as a button that opens Go to, then three groups of icon buttons parted by 16px
-hairlines: search and read aloud; the study tools (notes, commentary, translations, cross-references, themes, Hebrew and Greek,
-people and places, map);
-arrange, sync and the look. Below it the panes. Text panes are pages: in Inset each is its own card (12px radius, the
+being read as a button that opens Go to, and at its right three [named buttons](#buttons): Read
+aloud, Study and View. Below it the panes. Text panes are pages: in Inset each is its own card (12px radius, the
 pane shadow) with 8px of ground between them, and that ground is the border that is dragged; in
 Edge they are flat and meet at 1px hairlines, with a wider grip than they show, and only the
 pane being read wears the accent line along its top. Notes and search panes rest on the ground,
@@ -389,7 +387,7 @@ and from two shadows.
 - **Pane** (`--shadow-pane`): a 1px contact shadow plus a long soft fall, tinted with the section
   hue in light and black in dark. Only on the Inset page.
 - **Pop** (`--shadow-pop`): three stacked layers for anything floating over the page: the palette,
-  the appearance menu, the right-click menu, the footnote card.
+  the bar's menus, the right-click menu, the footnote card.
 
 ### Named Rules
 
@@ -412,23 +410,30 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
 - **Icon button:** 28px square, 7px radius, muted icon. Hover or open turns the icon to ink on the
   hover tint; pressed uses the active tint; disabled sits at 35% opacity. Lucide icons at 15–17px,
   stroke 1.75.
-- **Segmented control** (appearance menu): options sit in a hover-tinted track; the chosen one is
+- **Named button** (window bar; `.bar-button`): 28px tall, 7px radius, a 15px icon and one or two
+  words in Inter 12.5px medium, muted; a 12px chevron where it opens a menu. Hover and open as the
+  icon button. There are three, always: Read aloud (Stop, in the accent, while reading), Study and
+  View. Others stand to their left only while they are of use: Search while the book list and
+  its field are away, Update when there is one, Not synced when sync has failed. **A new feature
+  goes into Study or View, never into the bar**: a row of icons no one can name is what this
+  replaced. The words give way to the icons alone where the bar is under 460px.
+- **Segmented control** (View): options sit in a hover-tinted track; the chosen one is
   a raised chip with medium weight.
-- **Zoom** (the appearance menu's first row; "Text size" on a phone): the same track with minus, the size
+- **Zoom** (View's first row; "Text size" on a phone): the same track with minus, the size
   in per cent and plus; pressing the per cent goes back to 100%, and an end that is reached sits at 35%
   opacity. 80 to 200%, in eight steps. In the app on a computer it zooms the whole window. Elsewhere
   only the text to read grows (scripture, the chapter's guide, notes, commentary and the other study
   text), never the chrome or a title; verse numbers grow half as much. A window zoomed in until it
   is as narrow as a phone takes the phone's layout, its title bar standing where a notch would.
-- **Study tool button** (window bar): the tool's own icon (notebook, scroll, waypoints, people, map), the
-  same as its pane's tab. Pressed while its pane is in the workspace, and then in the accent,
-  pointed at or not. A press closes a pane in sight, brings one that is behind another tab of
-  its pane to the front, and opens one that is not there; the label says Show or Hide ("Show the
-  commentary"). The notes' button keeps its dot while the chapter has notes out of sight. Where
-  the bar is under 690px wide (the narrowest window with the book list open), all but the notes
-  fold into one button (a library icon, in the accent while any of them is
-  open) with a small menu: "Study tools", then a 32px row each, the open ones with their icon and
-  a check in the accent; the place in the bar drops its section name there.
+- **Study** (window bar): a 268px raised menu of every study tool, 44px rows: its icon, its name in
+  ink over what it is for in faint 11.5px ("Other places on the same thing"). One in the workspace
+  has its icon and a check in the accent. A press closes a pane in sight, brings one that is
+  behind another tab of its pane to the front, and opens one that is not there. While the chapter
+  has notes out of sight, the button's icon wears a 5px accent dot.
+- **View** (window bar): a 272px raised menu: the zoom, verse by verse or paragraphs, the text
+  width, the theme; then Panes, three hairline tiles (54px, an icon over Text alone, Two texts,
+  With notes) that lay the panes out in one press; and at the foot All settings. A pane has text
+  options of its own (the T in its strip) only while there are two texts to tell apart.
 - **End-of-chapter link:** the next chapter's name in the serif at 24px, muted, with the numeral in
   the accent and a faint arrow. Hover inks the text, colours the arrow and moves it 4px right. It
   replaces a Previous and Next pager; previous and next live in the top bar and on Alt+Left and
@@ -748,8 +753,8 @@ On a phone the chapter cells grow to 42px by 40px and the plan buttons to 36px.
 ### Settings
 
 One window for everything the reader can choose, so that no menu has to grow. Opened by the gear at
-the foot of the book list, `Ctrl ,` (`⌘ ,`), "All settings" in the appearance menu, the sync cloud
-and line (at Sync) and Sinai's name (at About Sinai).
+the foot of the book list, `Ctrl ,` (`⌘ ,`), "All settings" under View, Not synced and
+the sync line (at Sync) and Sinai's name (at About Sinai).
 
 - **Window:** 760 by 580px, raised, 16px radius, over the scrim. Down the left, 184px on the hover
   tint: "Settings" and the pages, 32px rows with an icon (Reading, Appearance, Bibles, Read aloud,
@@ -761,7 +766,7 @@ and line (at Sync) and Sinai's name (at About Sinai).
 - **Switch:** 36 by 21px, in the accent when on. The whole row turns it.
 - **On a phone:** a sheet of full height: the pages as 50px rows, each opening in place with
   "‹ Settings" above its name; a control takes the full width under its line, a switch stays at the end.
-- **The appearance menu** keeps only what is chosen while reading: the size, verse by verse or
+- **View** (the sliders on a phone) keeps only what is chosen while reading: the size, verse by verse or
   paragraphs, the text width, and the theme. A new setting goes in the window, not there.
 
 ### Sync
@@ -782,7 +787,7 @@ and line (at Sync) and Sinai's name (at About Sinai).
 Computers only: a phone updates through its store, and a copy built by hand never looks.
 
 - **Update button:** when the daily look finds a newer version, a 26px pill in the window bar
-  before the sync cloud: "Update to 0.2.0" in the accent, 12px medium, on the soft accent. One
+  before the named buttons: "Update to 0.2.0" in the accent, 12px medium, on the soft accent. One
   press installs it and starts Sinai again ("Updating…" meanwhile). Nothing else announces an
   update: no dialog, no badge.
 - **In About Sinai:** under the paragraph, two settings: Look for updates (a switch, on by

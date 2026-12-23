@@ -1,17 +1,4 @@
-import {
-  BookOpen,
-  BookOpenText,
-  ChevronRight,
-  Cloud,
-  CloudOff,
-  Columns2,
-  type LucideIcon,
-  PanelLeft,
-  PanelsTopLeft,
-  Search,
-  TextSearch,
-} from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ChevronRight, CloudOff, PanelLeft, Search } from "lucide-react";
 import { chapterBook } from "../navigation";
 import { sectionOf } from "../sections";
 import { useSettings } from "../settings";
@@ -21,14 +8,14 @@ import { useUpdates } from "../updates";
 import { runCommand } from "../workspace/registry";
 import { AppearanceMenu } from "./AppearanceMenu";
 import { ReadAloudButton } from "./ReadAloud";
-import { MENU_TOOLS, StudyPaneButton, StudyToolsMenu } from "./StudyTools";
+import { StudyMenu } from "./StudyTools";
 
 /**
- * The window's own bar, above the panes: what belongs to the whole window. The book list, the
- * place being read (which opens Go to), search and read aloud; the study tools (notes,
- * commentary, people and places, map), each a pane; the panes' arrangement, sync and the look.
- * Its empty parts drag the window; the window controls sit at its right end. Where the bar is
- * narrow, the commentary, people and places and map fold into one menu (`workspace.css`).
+ * The window's own bar, above the panes: what belongs to the whole window. The book list and the
+ * place being read (which opens Go to) at the left; at the right three things to do, each with
+ * its name: read aloud, study (every tool, in a menu) and the view. Anything else is there only
+ * while it is of use: search while the book list and its field are away, a newer version, sync
+ * when it fails. Its empty parts drag the window; the window controls sit at its right end.
  */
 export function WindowBar() {
   const sidebarOpen = useReader((state) => state.sidebarOpen);
@@ -83,132 +70,19 @@ export function WindowBar() {
       </button>
 
       <div className="ml-auto flex flex-none items-center gap-0.5">
-        <button
-          type="button"
-          className="icon-button"
-          aria-label="Search"
-          title="Search the Bible"
-          onClick={() => runCommand("search")}
-        >
-          <Search size={16} strokeWidth={1.75} aria-hidden="true" />
-        </button>
-        <ReadAloudButton onStart={() => runCommand("read-aloud")} />
-        <span className="bar-rule" aria-hidden="true" />
-        {/* biome-ignore lint/a11y/useSemanticElements: a group of buttons, not a form's fieldset */}
-        <div role="group" aria-label="Study tools" className="study-tools">
-          <StudyPaneButton kind="notes" />
-          <div className="study-wide">
-            {MENU_TOOLS.map((kind) => (
-              <StudyPaneButton key={kind} kind={kind} />
-            ))}
-          </div>
-          <StudyToolsMenu />
-        </div>
-        <span className="bar-rule" aria-hidden="true" />
-        <ArrangeMenu />
         <UpdateButton />
-        <SyncButton />
-        <AppearanceMenu />
+        <SyncProblem />
+        {sidebarOpen ? null : (
+          <button type="button" className="bar-button" onClick={() => runCommand("search")}>
+            <Search size={15} strokeWidth={1.75} aria-hidden="true" />
+            <span className="bar-word">Search</span>
+          </button>
+        )}
+        <ReadAloudButton named onStart={() => runCommand("read-aloud")} />
+        <StudyMenu />
+        <AppearanceMenu desk />
       </div>
     </header>
-  );
-}
-
-interface Arrangement {
-  command: string;
-  label: string;
-  detail: string;
-  icon: LucideIcon;
-}
-
-const ARRANGEMENTS: Arrangement[] = [
-  {
-    command: "preset-study",
-    label: "Study",
-    detail: "The text, a second translation and notes",
-    icon: BookOpenText,
-  },
-  {
-    command: "preset-compare",
-    label: "Compare",
-    detail: "Two translations side by side",
-    icon: Columns2,
-  },
-  { command: "preset-reading", label: "Just reading", detail: "The text alone", icon: BookOpen },
-];
-
-/** The panes' arrangements, one click each, and ways to add a pane. */
-function ArrangeMenu() {
-  const [open, setOpen] = useState(false);
-  const menu = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointer = (event: PointerEvent) => {
-      if (!menu.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("pointerdown", onPointer);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("pointerdown", onPointer);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  const choose = (command: string) => {
-    setOpen(false);
-    runCommand(command);
-  };
-
-  return (
-    <div ref={menu} className="relative">
-      <button
-        type="button"
-        className="icon-button"
-        aria-label="Arrange panes"
-        title="Arrange panes"
-        aria-expanded={open}
-        onClick={() => setOpen((was) => !was)}
-      >
-        <PanelsTopLeft size={16} strokeWidth={1.75} aria-hidden="true" />
-      </button>
-      {open ? (
-        <div className="pop absolute top-9 right-0 z-10 flex w-[264px] origin-top-right flex-col gap-0.5 rounded-xl border border-line-strong bg-raised p-1.5 shadow-[var(--shadow-pop)]">
-          <p className="px-2 pt-1 pb-1.5 font-medium text-[11.5px] text-faint">Arrange</p>
-          {ARRANGEMENTS.map((arrangement) => (
-            <button
-              key={arrangement.command}
-              type="button"
-              className="translation-row"
-              onClick={() => choose(arrangement.command)}
-            >
-              <arrangement.icon
-                size={15}
-                strokeWidth={1.75}
-                aria-hidden="true"
-                className="flex-none text-muted"
-              />
-              <span className="flex min-w-0 flex-col items-start">
-                <span className="truncate text-[13px] text-ink">{arrangement.label}</span>
-                <span className="truncate text-[11.5px] text-faint">{arrangement.detail}</span>
-              </span>
-            </button>
-          ))}
-          <div className="my-1 h-px bg-line" />
-          <button type="button" className="arrange-row" onClick={() => choose("open-beside")}>
-            <Columns2 size={15} strokeWidth={1.75} aria-hidden="true" />
-            Open the text beside
-          </button>
-          <button type="button" className="arrange-row" onClick={() => choose("search-pane")}>
-            <TextSearch size={15} strokeWidth={1.75} aria-hidden="true" />
-            Search in a pane
-          </button>
-        </div>
-      ) : null}
-    </div>
   );
 }
 
@@ -231,30 +105,20 @@ function UpdateButton() {
   );
 }
 
-/** How sync stands, as a cloud; it opens the sync settings. */
-function SyncButton() {
-  const status = useSync((state) => state.status);
+/** Sync that fails says so, and opens its settings; while it works there is nothing to say. */
+function SyncProblem() {
+  const on = useSync((state) => state.status?.server != null);
   const problem = useSync((state) => state.problem);
-  const running = useSync((state) => state.running);
-  const on = status?.server != null;
-  const Icon = on && problem === null ? Cloud : CloudOff;
-  const label = !on
-    ? "Set up sync"
-    : running
-      ? "Syncing…"
-      : problem !== null
-        ? `Not synced: ${problem}`
-        : "Sync";
+  if (!on || problem === null) return null;
   return (
     <button
       type="button"
-      className="icon-button"
-      aria-label={label}
-      title={label}
-      data-problem={on && problem !== null ? "" : undefined}
+      className="bar-button"
+      title={problem}
       onClick={() => useSettings.getState().show("sync")}
     >
-      <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
+      <CloudOff size={15} strokeWidth={1.75} aria-hidden="true" />
+      <span className="bar-word">Not synced</span>
     </button>
   );
 }

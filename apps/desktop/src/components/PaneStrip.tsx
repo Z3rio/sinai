@@ -179,6 +179,9 @@ function TextActions({ tab }: { tab: TextTab }) {
   const modules = useReader((state) =>
     state.library.status === "ready" ? state.library.modules : NO_MODULES,
   );
+  const texts = useWorkspace(
+    (state) => tabsOf(state.root).filter((other) => isText(state.tabs[other])).length,
+  );
   const { previous, next } =
     location === null || books === undefined
       ? { previous: null, next: null }
@@ -217,7 +220,8 @@ function TextActions({ tab }: { tab: TextTab }) {
         </>
       ) : null}
       {info === null ? null : <TranslationMenu info={info} modules={modules} />}
-      <TextOptions tab={tab} />
+      {/* One text alone is laid out under View, in the window's bar. */}
+      {texts > 1 ? <TextOptions tab={tab} /> : null}
       <button
         type="button"
         className="icon-button"

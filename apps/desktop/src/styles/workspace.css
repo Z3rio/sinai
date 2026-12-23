@@ -42,39 +42,47 @@
   padding: 0 8px;
 }
 
-/* The bar's buttons in three groups: reading (search, read aloud), the study tools, and the
-   window (arrange, sync, the look), parted by hairlines. */
-.bar-rule {
-  flex: none;
-  width: 1px;
-  height: 16px;
-  margin: 0 5px;
-  background: var(--line);
-}
-
-.study-tools,
-.study-wide {
+/* What the bar offers, by name: an icon and a word. */
+.bar-button {
   display: flex;
+  flex: none;
+  gap: 6px;
   align-items: center;
-  gap: 2px;
+  height: 28px;
+  padding: 0 8px;
+  font-weight: 500;
+  font-size: 12.5px;
+  color: var(--muted);
+  border-radius: 7px;
+  transition:
+    background-color 120ms,
+    color 120ms;
 }
 
-.study-narrow {
-  display: none;
+.bar-button:hover,
+.bar-button[aria-expanded="true"] {
+  color: var(--ink);
+  background: var(--hover);
 }
 
-/* Where the bar is short of room (the narrowest window with the book list open, or the window
-   controls of our own taking their share), the study tools but the notes fold into one menu, and the place keeps its book and chapter without the part of the Bible. */
-@container windowbar (max-width: 690px) {
-  .study-wide {
+.bar-button:active {
+  background: var(--active);
+}
+
+.bar-button[data-speaking] {
+  color: var(--accent);
+}
+
+/* Where the bar is short of room (a small window with the book list open), the place gives up its
+   part of the Bible first, then the buttons their words. */
+@container windowbar (max-width: 640px) {
+  .windowbar .topbar-section {
     display: none;
   }
+}
 
-  .study-narrow {
-    display: block;
-  }
-
-  .windowbar .topbar-section {
+@container windowbar (max-width: 460px) {
+  .bar-word {
     display: none;
   }
 }
@@ -594,35 +602,54 @@
   transform: translateX(-50%);
 }
 
-/* ---------- The arrangement menu ---------- */
+/* ---------- The bar's menus ---------- */
 
-.arrange-row {
+/* A study tool: its name over what it is for. One that is open has its icon and a check in the
+   accent. */
+.study-row {
   display: flex;
+  gap: 11px;
   align-items: center;
-  gap: 10px;
-  height: 32px;
-  padding: 0 8px;
-  color: var(--ink);
-  font-size: 13px;
-  border-radius: 7px;
+  height: 44px;
+  padding: 0 10px 0 9px;
+  color: var(--muted);
+  text-align: left;
+  border-radius: 8px;
   transition: background-color 120ms;
 }
 
-.arrange-row svg {
-  color: var(--muted);
+.study-row svg {
+  flex: none;
 }
 
-.arrange-row:hover {
+.study-row:hover {
   background: var(--hover);
 }
 
-/* The study tools' menu: the icons of the open ones and a check, in the accent. */
 .study-row[aria-pressed="true"] svg {
   color: var(--accent);
 }
 
-.study-row-check {
-  margin-left: auto;
+/* A way to lay the panes out. */
+.pane-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  height: 54px;
+  font-size: 11.5px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  transition:
+    border-color 120ms,
+    color 120ms;
+}
+
+.pane-choice:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
 }
 
 @media (prefers-reduced-motion: reduce) {

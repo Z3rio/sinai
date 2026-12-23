@@ -1164,8 +1164,7 @@ button.note-place:hover {
 
 /* A study tool that is open (its pane in the workspace, or the phone's drawer) wears the accent,
    pointed at or not; so does the narrow bar's menu while any of its tools is open. */
-.icon-button.study-button[aria-pressed="true"],
-.icon-button.study-button[data-on] {
+.icon-button.study-button[aria-pressed="true"] {
   color: var(--accent);
 }
 

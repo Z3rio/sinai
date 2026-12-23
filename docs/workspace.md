@@ -29,18 +29,19 @@ decisions change.
 ## The bars
 
 - **The window's top bar** keeps what belongs to the whole window: the book list, Go to a
-  passage, search, read aloud, a button for each study tool (notes, commentary, people and places,
-  map), the arrangements, sync, and the window controls.
-- **A study tool's button** is pressed while its pane is in the workspace. A press closes the pane
-  if it is in sight, brings it to the front if it is behind another tab of its pane (it is open,
-  only hidden: closing what cannot be seen would surprise), and opens it if it is not there,
-  as a tab beside the notes or in a pane of its own beside the text (`show`). The notes' button
-  and Ctrl+Shift+N follow the same rule. `toggleStudyPane` in `apps/desktop/src/study.ts`. Where
-  the bar is narrower than 660px (the narrowest window with the book list open), commentary,
-  people and places and map fold into one menu; the bar is a size container and the CSS chooses.
-- **On a phone** there is no room in the page's bar for four more buttons (at 375px the place
-  would be left about 30px), so the study tools share Study, one of the dock's four places
-  (`components/Dock.tsx`), with four tabs at its top, opening at the tool used last. Study shows
+  passage, and three buttons with their names on, Read aloud, Study and View, then the window
+  controls. Search stands there while the book list is away, and an update or a failed sync while
+  there is one. It once had thirteen icons; a new feature goes under Study or View, not beside
+  them.
+- **Study** lists every study tool with what it is for, the ones in the workspace checked. Choosing
+  one closes its pane if it is in sight, brings it to the front if it is behind another tab of its
+  pane (it is open, only hidden: closing what cannot be seen would surprise), and opens it if it is
+  not there, as a tab beside the notes or in a pane of its own beside the text (`show`).
+  Ctrl+Shift+N does the same for the notes. `toggleStudyPane` in `apps/desktop/src/study.ts`.
+- **View** has the size, the layout, the width, the theme and the one-click arrangements. Where the
+  bar is short of room the buttons lose their words; it is a size container and the CSS chooses.
+- **On a phone** there is no room for more in the page's bar, so the study tools share Study, one of the dock's four places
+  (`components/Dock.tsx`), with a tab for each at its top, opening at the tool used last. Study shows
   while `useNotes`'s `panelOpen` is; the tool shown is `useStudy`'s `tool` (`study.ts`,
   remembered). Starting or opening a note turns it to the notes; a verse picked in the other
   tools goes there and leaves Study.
@@ -60,7 +61,7 @@ and the book pages are what a text pane shows between chapters, not kinds of the
 second text can be on its book's page while the first is in a chapter. Search stays in the
 sidebar unless the reader opens **Search in a pane**; while that pane is there, searches go to it.
 The **commentary**, the chapter's **people and places** and the **map** are kinds of pane too,
-each opened by its button in the window's bar or from the palette, and so are the verse in every
+each opened from Study in the window's bar or from the palette, and so are the verse in every
 **translation** (`TranslationsPane`, `kind: "translations"`, `verse_in_translations`), the
 **cross-references** (`CrossReferencePane`), the **themes** (`ThemesPane`, `kind: "themes"`: the
 topics of the topical index, those most looked for first, `theme_names`; a topic opened at its key
@@ -85,7 +86,7 @@ numbers whatever the translation. Swedish 1917 numbers about a hundred chapters 
 (most psalms with a title count it as verse 1; Job 38–41, Daniel 3–4 and a few others shift),
 so there the marked entry can be a verse or two out until a versification mapping exists.
 
-**The map** (`kind: "map"`, one at a time, its button in the window's bar or the command "Show
+**The map** (`kind: "map"`, one at a time, under Study in the window's bar or the command "Show
 the map") is a map of the Bible
 lands as a pane of its own: `MapPane` in `apps/desktop/src/components/MapPane.tsx`, with its
 arithmetic in `apps/desktop/src/map.ts`. It draws the shapes of `content/bible-lands.json` (the

@@ -109,7 +109,14 @@ export function useReadAloud(
 }
 
 /** The top bar's button: reads the chapter aloud, or stops. Hidden where there are no voices. */
-export function ReadAloudButton({ onStart }: { onStart: () => void }) {
+export function ReadAloudButton({
+  onStart,
+  named = false,
+}: {
+  onStart: () => void;
+  /** With its name beside the icon, as in the window's bar. */
+  named?: boolean;
+}) {
   const available = useSpeech((state) => state.available);
   // Saying there is no voice is not reading: a press tries again.
   const active = useSpeech((state) => state.status !== "idle" && state.status !== "novoice");
@@ -118,7 +125,7 @@ export function ReadAloudButton({ onStart }: { onStart: () => void }) {
   return (
     <button
       type="button"
-      className="icon-button"
+      className={named ? "bar-button" : "icon-button"}
       aria-pressed={active}
       aria-label={label}
       title={label}
@@ -126,7 +133,8 @@ export function ReadAloudButton({ onStart }: { onStart: () => void }) {
       // Straight from the click: on the iPhone speech may only start from one.
       onClick={() => (active ? useSpeech.getState().stop() : onStart())}
     >
-      <Headphones size={16} strokeWidth={1.75} aria-hidden="true" />
+      <Headphones size={named ? 15 : 16} strokeWidth={1.75} aria-hidden="true" />
+      {named ? <span className="bar-word">{active ? "Stop" : "Read aloud"}</span> : null}
     </button>
   );
 }

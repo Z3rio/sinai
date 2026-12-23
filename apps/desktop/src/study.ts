@@ -29,7 +29,7 @@ import { groupOf, tabsOf } from "./workspace/tree";
 export type StudyTool =
   "notes" | "commentary" | "translations" | "references" | "themes" | "words" | "people" | "map";
 
-/** In the order the window's bar and the drawer show them. */
+/** In the order the window bar's menu and the drawer show them. */
 export const STUDY_TOOLS: readonly StudyTool[] = [
   "notes",
   "commentary",
@@ -48,38 +48,68 @@ export interface ToolInfo {
   short: string;
   /** Its name in a sentence: "Show the map". */
   the: string;
+  /** What it is for, in a few words: the line under its name in the menu. */
+  about: string;
   icon: LucideIcon;
 }
 
 export const TOOLS: Record<StudyTool, ToolInfo> = {
-  notes: { title: "Notes", short: "Notes", the: "notes", icon: NotebookPen },
+  notes: {
+    title: "Notes",
+    short: "Notes",
+    the: "notes",
+    about: "What you have written",
+    icon: NotebookPen,
+  },
   commentary: {
     title: "Commentary",
     short: "Commentary",
     the: "the commentary",
+    about: "The text explained, verse by verse",
     icon: ScrollText,
   },
   translations: {
     title: "Translations",
     short: "Translations",
     the: "the translations",
+    about: "A verse in every translation",
     icon: BookCopy,
   },
   references: {
     title: "Cross-references",
     short: "Related",
     the: "the cross-references",
+    about: "Other places on the same thing",
     icon: Waypoints,
   },
-  themes: { title: "Themes", short: "Themes", the: "the themes", icon: Tags },
+  themes: {
+    title: "Themes",
+    short: "Themes",
+    the: "the themes",
+    about: "What the Bible says on a subject",
+    icon: Tags,
+  },
   words: {
     title: "Hebrew and Greek",
     short: "Words",
     the: "the Hebrew and Greek words",
+    about: "The words behind the English",
     icon: Languages,
   },
-  people: { title: "People and places", short: "People", the: "people and places", icon: Users },
-  map: { title: "Map", short: "Map", the: "the map", icon: MapIcon },
+  people: {
+    title: "People and places",
+    short: "People",
+    the: "people and places",
+    about: "Who and where in this chapter",
+    icon: Users,
+  },
+  map: {
+    title: "Map",
+    short: "Map",
+    the: "the map",
+    about: "The lands of the Bible",
+    icon: MapIcon,
+  },
 };
 
 const readTool = (value: unknown): StudyTool =>
@@ -159,7 +189,7 @@ export function useStudyPane(kind: StudyTool): PaneState {
 }
 
 /**
- * A press on a study tool's button in the window's bar. A pane in sight closes; one behind
+ * A press on a study tool in the window bar's menu. A pane in sight closes; one behind
  * another tab of its pane comes to the front (closing what cannot be seen would be a surprise);
  * one that is not there opens. The notes open and close through their own state, which the
  * workspace follows (`workspace/wiring.ts`).
