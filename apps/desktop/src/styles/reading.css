@@ -183,7 +183,7 @@
   font-weight: 600;
   font-feature-settings: "tnum";
   line-height: 0;
-  color: color-mix(in oklch, var(--accent) 70%, var(--faint));
+  color: color-mix(in oklab, var(--accent) 70%, var(--faint));
   vertical-align: 0.62em;
   user-select: none;
 }
@@ -289,7 +289,7 @@
   font-feature-settings: "tnum";
   line-height: 1;
   text-align: right;
-  color: color-mix(in oklch, var(--accent) 70%, var(--faint));
+  color: color-mix(in oklab, var(--accent) 70%, var(--faint));
   user-select: none;
 }
 

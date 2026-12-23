@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useStudy } from "../study";
 import type { Book, Chapter, LexiconEntries, LexiconEntry, WordStudy } from "../types";
 import { renderingsOf } from "./WordPage";
 import { WordsPane, wordsOf } from "./WordsPane";
@@ -177,6 +178,15 @@ describe("WordsPane", () => {
     );
     rerender(<WordsPane place={verse16} onGo={vi.fn()} books={books} translation="kjv" />);
     expect(screen.getByRole("heading", { name: "John 3:16" })).toBeInTheDocument();
+  });
+
+  it("starts at the verse on screen as it was opened where none is picked", async () => {
+    useStudy.setState({ seen: { book: "JHN", chapter: 3, verse: 17 } });
+    const { rerender } = render(<WordsPane place={{ book: "JHN", chapter: 3 }} onGo={vi.fn()} />);
+    expect(await screen.findByRole("heading", { name: "JHN 3:17" })).toBeInTheDocument();
+    rerender(<WordsPane place={{ book: "GEN", chapter: 1 }} onGo={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: "GEN 1:1" })).toBeInTheDocument();
+    useStudy.setState({ seen: null });
   });
 
   it("opens a word to its study: its origin, kin, renderings and books, which narrow its verses", async () => {

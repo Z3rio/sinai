@@ -12,7 +12,9 @@ import { create } from "zustand";
 import { isCompact } from "./compact";
 import { useNotes } from "./notes";
 import { recall, remember } from "./remember";
+import { useReader } from "./store";
 import type { Place } from "./types";
+import { firstVerseInView } from "./workspace/scrolling";
 import { useWorkspace, type WorkspaceData } from "./workspace/store";
 import { groupOf, tabsOf } from "./workspace/tree";
 
@@ -78,6 +80,8 @@ const readTool = (value: unknown): StudyTool =>
 interface StudyState {
   /** The verse picked in the text being read, for the tools to turn to. */
   picked: Place | null;
+  /** The first verse on screen when a tool was last opened, for one that is on a single verse. */
+  seen: Place | null;
   /** The tool the phone's drawer shows, and opens at next time. */
   tool: StudyTool;
   setTool: (tool: StudyTool) => void;
@@ -85,10 +89,15 @@ interface StudyState {
   asked: string | null;
 }
 
-export const studyInitialState = { tool: "notes", asked: null } satisfies Partial<StudyState>;
+export const studyInitialState = {
+  seen: null,
+  tool: "notes",
+  asked: null,
+} satisfies Partial<StudyState>;
 
 export const useStudy = create<StudyState>()((set) => ({
   picked: null,
+  seen: null,
   tool: readTool(recall("study-tool")),
   asked: null,
   setTool(tool) {
@@ -96,6 +105,13 @@ export const useStudy = create<StudyState>()((set) => ({
     remember("study-tool", tool);
   },
 }));
+
+/** Notes where in the text the reader is, as a tool opens. */
+export function noteSeen(): void {
+  const verse = firstVerseInView(document.querySelector("main .scroller, [data-lead] .scroller"));
+  const { book, chapter } = useReader.getState().reading.location;
+  useStudy.setState({ seen: verse === null ? null : { book, chapter, verse } });
+}
 
 /** Opens the notes: on a phone the drawer, at the notes; on a computer the notes pane. */
 export function openNotes(): void {
@@ -150,6 +166,10 @@ export function toggleStudyPane(kind: StudyTool): void {
     else notes.setPanelOpen(true);
     return;
   }
-  if (state === "shown") workspace.hide(kind);
-  else workspace.show(kind);
+  if (state === "shown") {
+    workspace.hide(kind);
+    return;
+  }
+  noteSeen();
+  workspace.show(kind);
 }

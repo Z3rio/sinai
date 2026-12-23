@@ -73,6 +73,79 @@ export const coveredOf = (box: HTMLElement) =>
   box.parentElement?.querySelector<HTMLElement>(":scope > .pane-strip, :scope > .topbar")
     ?.offsetHeight ?? 0;
 
+/** The top bar's height, which hides what lies under it. */
+export const BAR_ROOM = 52;
+
+/** The first verse on screen below the top bar, if the page shows any. */
+export function firstVerseInView(scroller: HTMLElement | null): number | null {
+  if (scroller === null) return null;
+  const top = scroller.getBoundingClientRect().top + BAR_ROOM;
+  for (const element of scroller.querySelectorAll<HTMLElement>("[data-v]")) {
+    const box = element.getBoundingClientRect();
+    if (box.height > 0 && box.bottom > top + 12) {
+      const verse = Number(element.dataset.v);
+      if (verse > 0) return verse;
+    }
+  }
+  return null;
+}
+
+/** The point of the text `at` px below the top of `box`; null above the first verse or below the last. */
+export function pointAt(box: HTMLElement, at: number): Anchor | null {
+  const spans = spansOf(box);
+  const line = box.scrollTop + at;
+  const inText = line >= (spans[0]?.top ?? Infinity) && line <= (spans.at(-1)?.bottom ?? 0);
+  return inText ? anchorAt(spans, line) : null;
+}
+
+/** Scrolls have stopped once none has come for this long, in ms. */
+const STILL = 100;
+
+/**
+ * Keeps the reader's place when `page`, the text in `box`, is set anew at another width, as when
+ * a pane opens beside it or a phone is turned: the verse last pressed stays where it is on the
+ * screen or, once the text has been scrolled, the one at the top. Returns how to stop.
+ */
+export function keepPlace(box: HTMLElement, page: HTMLElement): () => void {
+  if (typeof ResizeObserver === "undefined") return () => {};
+  let width = page.clientWidth;
+  let held: { point: Anchor; at: number } | null = null;
+  let put: number | null = null;
+  let timer = 0;
+  const hold = (at: number) => {
+    const point = pointAt(box, at);
+    held = point === null ? null : { point, at };
+  };
+  const onScroll = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      // Where the text was put below is not somewhere the reader went.
+      if (box.scrollTop !== put) hold(coveredOf(box));
+    }, STILL);
+  };
+  const onPress = (event: PointerEvent) => {
+    window.clearTimeout(timer);
+    hold(event.clientY - box.getBoundingClientRect().top);
+  };
+  const watcher = new ResizeObserver(() => {
+    if (page.clientWidth === width) return;
+    width = page.clientWidth;
+    const line = held === null ? null : lineOf(spansOf(box), held.point);
+    if (held === null || line === null) return;
+    box.scrollTop = Math.max(0, Math.round(line - held.at));
+    put = box.scrollTop;
+  });
+  watcher.observe(page);
+  box.addEventListener("scroll", onScroll, { passive: true });
+  box.addEventListener("pointerdown", onPress);
+  return () => {
+    window.clearTimeout(timer);
+    watcher.disconnect();
+    box.removeEventListener("scroll", onScroll);
+    box.removeEventListener("pointerdown", onPress);
+  };
+}
+
 /** The other linked panes that show the same chapter as `pane`. */
 function partners(pane: string): string[] {
   const { root, tabs } = useWorkspace.getState();

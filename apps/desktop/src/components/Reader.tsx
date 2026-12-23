@@ -32,7 +32,7 @@ import { useStudy } from "../study";
 import type { Book, Chapter, ChapterMarks, Colour, Location, ModuleInfo, Place } from "../types";
 import { useIsLead, usePane, useTextTab, useView } from "../workspace/pane";
 import { registerCommand } from "../workspace/registry";
-import { linkScroller } from "../workspace/scrolling";
+import { firstVerseInView, keepPlace, linkScroller } from "../workspace/scrolling";
 import { measureOf } from "../workspace/width";
 import { AppearanceMenu } from "./AppearanceMenu";
 import { ChapterAbout } from "./ChapterAbout";
@@ -40,7 +40,7 @@ import { ChapterText, type Markup } from "./ChapterText";
 import { useDock } from "./Dock";
 import { sectionColour } from "./HomePage";
 import { PaneRoot } from "./PaneRoot";
-import { firstVerseInView, ReadAloudBar, ReadAloudButton, useReadAloud } from "./ReadAloud";
+import { ReadAloudBar, ReadAloudButton, useReadAloud } from "./ReadAloud";
 import { SelectionBar } from "./SelectionBar";
 import { StudyButton } from "./StudyTools";
 import { TranslationMenu } from "./TranslationMenu";
@@ -194,6 +194,12 @@ export function Reader({
     if (wasShown) glide(box, top);
     else box.scrollTop = top;
   }, [ready, place, focus]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new chapter has a place of its own
+  useEffect(() => {
+    if (!ready || scroller.current === null || page.current === null) return;
+    return keepPlace(scroller.current, page.current);
+  }, [ready, place]);
 
   useKeyboardScroll(scroller, leading);
 

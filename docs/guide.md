@@ -176,7 +176,8 @@ that verse links to instead.
 ## Hebrew and Greek
 
 **Hebrew and Greek** lays the verse out word by word: each word of the original in its own
-letters, how it is said, and the English for it, in the order of the English. The words are in
+letters, how it is said, and the English for it, in the order of the English. It opens at the
+first verse on your screen, and turns to any verse whose number you press. The words are in
 their dictionary form, not as they are inflected in the verse. The English is the King James
 Version's, whatever you are reading, since its words are the ones with Strong's numbers.
 

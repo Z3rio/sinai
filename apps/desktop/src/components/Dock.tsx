@@ -5,6 +5,7 @@ import { bookName } from "../navigation";
 import { useNotes } from "../notes";
 import { sectionOf } from "../sections";
 import { useReader } from "../store";
+import { noteSeen } from "../study";
 import type { Book, Chapter } from "../types";
 import { sectionColour } from "./HomePage";
 
@@ -70,6 +71,7 @@ export function goToPlace(place: DockPlace) {
   const reader = useReader.getState();
   const notes = useNotes.getState();
   if (place === "study") {
+    noteSeen();
     notes.setPanelOpen(true);
     return;
   }

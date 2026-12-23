@@ -3,7 +3,7 @@ import { create } from "zustand";
 import { commandKey } from "./components/Shortcut";
 import { drawsOwnTitleBar, overlaysTitleBar } from "./components/WindowControls";
 import { recall, remember } from "./remember";
-import { anchorAt, coveredOf, lineOf, spansOf } from "./workspace/scrolling";
+import { coveredOf, lineOf, pointAt, spansOf } from "./workspace/scrolling";
 
 /*
  * Zooming in and out. In the app on a computer the whole window is zoomed, as a browser zooms a
@@ -60,13 +60,10 @@ export function applyZoom(level: number): void {
  * been set anew, and that point is at the top again.
  */
 function holdPlaces(): () => void {
-  const held = [...document.querySelectorAll<HTMLElement>(".scroller")].map((box) => {
-    const spans = spansOf(box);
-    const line = box.scrollTop + coveredOf(box);
-    // Above the first verse or below the last there is no verse to hold on to.
-    const inText = line >= (spans[0]?.top ?? Infinity) && line <= (spans.at(-1)?.bottom ?? 0);
-    return { box, anchor: inText ? anchorAt(spans, line) : null };
-  });
+  const held = [...document.querySelectorAll<HTMLElement>(".scroller")].map((box) => ({
+    box,
+    anchor: pointAt(box, coveredOf(box)),
+  }));
   return () => {
     for (const { box, anchor } of held) {
       const line = anchor === null ? null : lineOf(spansOf(box), anchor);

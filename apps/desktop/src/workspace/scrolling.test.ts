@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { anchorAt, lineOf, type Span } from "./scrolling";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { anchorAt, keepPlace, lineOf, type Span } from "./scrolling";
 
 // One translation's verses, and another's that runs longer and lacks verse 3.
 const kjv: Span[] = [
@@ -30,5 +30,79 @@ describe("linked scrolling", () => {
   it("stops at the foot of the verse before one the other translation lacks", () => {
     expect(lineOf(other, { verse: 3, fraction: 0.2 })).toBe(200);
     expect(lineOf(other, { verse: 0, fraction: 0 })).toBeNull();
+  });
+});
+
+describe("keepPlace", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  /** Ten verses, each `tall` px high, in a box that scrolls. */
+  function text() {
+    let resized = () => {};
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          resized = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const size = { tall: 40, width: 600 };
+    const box = document.createElement("div");
+    const page = box.appendChild(document.createElement("article"));
+    Object.defineProperty(page, "clientWidth", { get: () => size.width });
+    for (let verse = 1; verse <= 10; verse++) {
+      const element = page.appendChild(document.createElement("p"));
+      element.setAttribute("data-v", String(verse));
+      element.getBoundingClientRect = () =>
+        new DOMRect(0, (verse - 1) * size.tall - box.scrollTop, size.width, size.tall);
+    }
+    const scroll = (top: number) => {
+      box.scrollTop = top;
+      box.dispatchEvent(new Event("scroll"));
+      vi.runAllTimers();
+    };
+    const narrow = () => {
+      size.width = 300;
+      size.tall = 80;
+      resized();
+      box.dispatchEvent(new Event("scroll"));
+      vi.runAllTimers();
+    };
+    return { box, page, scroll, narrow };
+  }
+
+  it("keeps the verse at the top there when the text is set narrower", () => {
+    const { box, page, scroll, narrow } = text();
+    const stop = keepPlace(box, page);
+    scroll(100); // Halfway into verse 3.
+    narrow();
+    expect(box.scrollTop).toBe(200);
+    stop();
+  });
+
+  it("keeps the verse last pressed where it is on the screen", () => {
+    const { box, page, scroll, narrow } = text();
+    const stop = keepPlace(box, page);
+    scroll(100);
+    // The top of verse 7, 140px down the screen.
+    box.dispatchEvent(new MouseEvent("pointerdown", { clientY: 140 }));
+    narrow();
+    expect(box.scrollTop).toBe(6 * 80 - 140);
+    stop();
+  });
+
+  it("leaves a chapter at its top there", () => {
+    const { box, page, narrow } = text();
+    const stop = keepPlace(box, page);
+    narrow();
+    expect(box.scrollTop).toBe(0);
+    stop();
   });
 });

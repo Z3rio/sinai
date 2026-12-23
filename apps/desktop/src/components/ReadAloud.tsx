@@ -21,11 +21,10 @@ import {
 } from "../speech";
 import { useReader } from "../store";
 import type { Book } from "../types";
+import { BAR_ROOM } from "../workspace/scrolling";
 import { Segments } from "./Segments";
 import { commandKey } from "./Shortcut";
 
-/** The top bar's height, which hides what lies under it. */
-const BAR_ROOM = 52;
 /** The reading controls at the foot of the page, which hide what lies under them. */
 const PLAYER_ROOM = 76;
 /** After the reader scrolls by hand, the page is left where they put it for a while. */
@@ -33,20 +32,6 @@ const HANDS_OFF = 4000;
 
 const languages = (): readonly string[] =>
   typeof navigator === "undefined" ? [] : (navigator.languages ?? [navigator.language]);
-
-/** The first verse on screen below the top bar, if the page shows any. */
-export function firstVerseInView(scroller: HTMLElement | null): number | null {
-  if (scroller === null) return null;
-  const top = scroller.getBoundingClientRect().top + BAR_ROOM;
-  for (const element of scroller.querySelectorAll<HTMLElement>("[data-v]")) {
-    const box = element.getBoundingClientRect();
-    if (box.height > 0 && box.bottom > top + 12) {
-      const verse = Number(element.dataset.v);
-      if (verse > 0) return verse;
-    }
-  }
-  return null;
-}
 
 /**
  * Read aloud in the reader: keeps the list of voices current, answers the shortcut

@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { clearVerseSelection } from "../selection";
+import { useStudy } from "../study";
 import type { Book, Place } from "../types";
 import { referenceName } from "./CommentaryPane";
 
@@ -31,8 +32,8 @@ export interface StudiedVerse {
 }
 
 /**
- * The verse a study pane is on. It follows the text: the verse gone to or picked in it, and the
- * chapter's first where there is none. A passage opened from the pane is the exception: the text
+ * The verse a study pane is on. It follows the text: the verse gone to or picked in it, or else
+ * the first that was on screen when the pane was opened, or the chapter's first. A passage opened from the pane is the exception: the text
  * goes there and the pane keeps its verse, until the reader goes on from there or asks.
  */
 export function useStudiedVerse(place: Place, onGo: (to: Place) => void): StudiedVerse {
@@ -42,7 +43,10 @@ export function useStudiedVerse(place: Place, onGo: (to: Place) => void): Studie
   // Once the text has moved on, coming back to where it was does not bring the old verse back.
   useEffect(() => setKept((was) => (was?.on.includes(here) ? was : null)), [here]);
   const holds = kept?.on.includes(here) === true ? kept : null;
-  const reading: OneVerse = { ...place, verse: place.verse ?? 1 };
+  const seen = useStudy(({ seen: at }) =>
+    at?.book === place.book && at.chapter === place.chapter ? at.verse : undefined,
+  );
+  const reading: OneVerse = { ...place, verse: place.verse ?? seen ?? 1 };
   const at = holds?.at ?? reading;
   const send = (to: Place) => {
     setKept({ at, on: [here, keyOf(to)], gone: true });

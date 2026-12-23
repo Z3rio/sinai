@@ -11,16 +11,16 @@
 .map-surface,
 .name-map {
   --map-sea: light-dark(
-    color-mix(in oklch, oklch(0.915 0.026 232) 92%, var(--accent)),
-    color-mix(in oklch, oklch(0.18 0.026 240) 94%, var(--accent))
+    color-mix(in oklab, oklch(0.915 0.026 232) 92%, var(--accent)),
+    color-mix(in oklab, oklch(0.18 0.026 240) 94%, var(--accent))
   );
-  --map-land: light-dark(var(--raised), color-mix(in oklch, var(--raised) 90%, var(--ink)));
-  --map-coast: color-mix(in oklch, var(--map-sea) 76%, var(--ink));
+  --map-land: light-dark(var(--raised), color-mix(in oklab, var(--raised) 90%, var(--ink)));
+  --map-coast: color-mix(in oklab, var(--map-sea) 76%, var(--ink));
   --map-river: light-dark(
-    color-mix(in oklch, oklch(0.8 0.05 232) 90%, var(--accent)),
-    color-mix(in oklch, oklch(0.42 0.045 238) 94%, var(--accent))
+    color-mix(in oklab, oklch(0.8 0.05 232) 90%, var(--accent)),
+    color-mix(in oklab, oklch(0.42 0.045 238) 94%, var(--accent))
   );
-  --map-border: color-mix(in oklch, var(--map-land) 66%, var(--ink));
+  --map-border: color-mix(in oklab, var(--map-land) 66%, var(--ink));
   --map-sea-ink: light-dark(oklch(0.5 0.055 236), oklch(0.7 0.04 236));
 }
 
@@ -130,7 +130,7 @@
 
 /* Every place: a small dot of quiet ink, ringed in the land's colour so neighbours stay apart. */
 .map-dot {
-  fill: color-mix(in oklch, var(--ink) 45%, var(--map-land));
+  fill: color-mix(in oklab, var(--ink) 45%, var(--map-land));
   stroke: var(--map-land);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
@@ -139,7 +139,7 @@
 /* A place shown at a neighbour's point, its own site not known: an open ring. */
 .map-dot[data-near] {
   fill: var(--map-land);
-  stroke: color-mix(in oklch, var(--ink) 45%, var(--map-land));
+  stroke: color-mix(in oklab, var(--ink) 45%, var(--map-land));
 }
 
 .map-dot-over {

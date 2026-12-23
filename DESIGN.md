@@ -520,7 +520,8 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   being read keeps its soft accent. Ten show at first; "Show 20 more", a hairline button with "10
   of 58" in faint at its end, brings the rest.
 - **The verse a pane is on** (`VerseHead`), in the cross-references and the Hebrew and Greek: its
-  name in Literata 22px with ‹ › at the end of the line. While the text is elsewhere, a soft accent
+  name in Literata 22px with ‹ › at the end of the line. It opens at the verse picked, or the
+  first on screen. While the text is elsewhere, a soft accent
   band over it holds the way back (semibold ink) and the way on (muted).
 - **Cross-references pane:** the verse and its words in Literata 15.5px, "23 places on the same
   thing" with one muted line on how to use the list, then the passages.

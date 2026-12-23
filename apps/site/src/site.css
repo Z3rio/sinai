@@ -240,7 +240,7 @@ h3 {
 }
 
 .button:hover {
-  background: color-mix(in oklch, var(--ink) 86%, var(--accent));
+  background: color-mix(in oklab, var(--ink) 86%, var(--accent));
 }
 
 .button.quiet {
