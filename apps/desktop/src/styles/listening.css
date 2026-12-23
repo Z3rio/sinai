@@ -51,8 +51,9 @@
   position: relative;
 }
 
-/* The controls here are in the place of the phone's dock. */
-:root:has(.listening) .dock {
+/* The controls here are in the place of the phone's dock, but not while Study or the books lie
+   over them, which the dock closes. */
+:root:has(.listening):not(:has(.shell:is([data-notes="open"], [data-sidebar="open"]))) .dock {
   display: none;
 }
 
@@ -100,15 +101,35 @@
 }
 
 .listening-place {
-  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  margin-top: 4px;
   font-size: 14px;
   font-feature-settings: "tnum";
   color: var(--muted);
 }
 
+/* A star and a note for the verse being read: faint until pointed at, or until there is one. */
+.listening-place .icon-button {
+  color: var(--faint);
+}
+
+.listening-place p + .icon-button {
+  margin-left: 8px;
+}
+
+.listening-place .icon-button[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.listening-place .icon-button[aria-pressed="true"]:first-of-type svg {
+  fill: currentcolor;
+}
+
 .listening-cast {
   max-width: 34rem;
-  margin-top: 22px;
+  margin-top: 18px;
   border-top: 1px solid var(--line-strong);
 }
 
@@ -205,6 +226,25 @@
   color: var(--ink);
 }
 
+/* ---------- The notes, in the same place ---------- */
+
+.listening[data-noting] .listening-side {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  padding-block: 6vh 8px;
+  overflow: visible;
+}
+
+.listening[data-noting] .print {
+  display: none;
+}
+
+.listening .drawer-notes {
+  max-width: 34rem;
+  margin: 18px -8px 0;
+}
+
 /* The natural voices, where they are to be had and not here yet. */
 .listening-side .natural-voices {
   max-width: 34rem;
@@ -215,7 +255,7 @@
 
 .listening-text {
   grid-area: text;
-  padding: 0 max(56px, env(safe-area-inset-right)) 0 32px;
+  padding: 0 max(56px, env(safe-area-inset-right)) 0 64px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
@@ -228,6 +268,7 @@
 }
 
 .listening-text li {
+  position: relative;
   margin-top: 0.7em;
   font-family: var(--font-serif);
   font-size: calc(21px * var(--text-size));
@@ -245,7 +286,7 @@
   opacity: 0.5;
 }
 
-.listening-text li[aria-current="true"] {
+.listening-text li:is([aria-current="true"], [data-selected]) {
   opacity: 1;
 }
 
@@ -283,7 +324,7 @@
   color: var(--ink);
 }
 
-.listening-text button {
+.listening-text li > button {
   display: block;
   width: 100%;
   font: inherit;
@@ -291,6 +332,72 @@
   text-align: start;
   text-wrap: pretty;
   letter-spacing: inherit;
+}
+
+/* The verse's number stands in the margin, on the line's first row, as on the page: small and
+   faint, with the reader's own marks by it. */
+.listening-verse {
+  position: absolute;
+  right: calc(100% + 12px);
+  display: grid;
+  justify-items: end;
+  font-size: inherit;
+}
+
+.listening-number {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  height: 1lh;
+  padding-top: 0.12em;
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+}
+
+/* Room for a finger round it. */
+.listening-number::after {
+  position: absolute;
+  inset: -4px -10px auto -16px;
+  height: calc(1lh + 8px);
+  content: "";
+}
+
+.listening-number span {
+  padding: 3px 4px;
+  margin-right: -4px;
+  font-size: calc(11.5px * var(--number-size));
+  font-weight: 600;
+  font-feature-settings: "tnum";
+  line-height: 1;
+  color: var(--faint);
+  border-radius: 4px;
+  transition: color 120ms;
+}
+
+.listening-number[data-favourite] span,
+.listening-number:hover span,
+li[data-selected] .listening-number span {
+  color: var(--accent);
+}
+
+li[data-highlight] .listening-number span {
+  color: var(--ink);
+  background: var(--highlight);
+}
+
+.listening-number[data-favourite]::before {
+  width: 8px;
+  height: 8px;
+  content: "";
+  background: var(--accent);
+  mask: var(--star) center / contain no-repeat;
+}
+
+.listening-noted {
+  position: relative;
+  z-index: 1;
+  padding: 2px 0;
+  color: var(--accent);
 }
 
 .listening-who {
@@ -478,8 +585,17 @@
   }
 
   .listening-place {
-    margin-top: 3px;
+    margin-top: 0;
     font-size: 13px;
+  }
+
+  /* An icon alone: three names are too wide for a small phone. */
+  .listening-notes {
+    margin-left: auto;
+  }
+
+  .listening-notes span {
+    display: none;
   }
 
   .listening-cast,
@@ -543,7 +659,11 @@
   }
 
   .listening-text {
-    padding: 0 20px;
+    padding: 0 20px 0 44px;
+  }
+
+  .listening-verse {
+    right: calc(100% + 8px);
   }
 
   .listening-text ol {
@@ -576,6 +696,12 @@
 
   .listening-strip[data-many] {
     gap: 0;
+  }
+}
+
+@media (max-width: 350px) {
+  .listening-head .bar-button:not(.listening-notes) svg {
+    display: none;
   }
 }
 

@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { create } from "zustand";
 import * as api from "./api";
 import { isCompact } from "./compact";
@@ -471,3 +472,29 @@ export const useNotes = create<NotesState>()((set, get) => {
     },
   };
 });
+
+const NO_HIGHLIGHTS: Readonly<Record<number, Colour>> = {};
+const NO_MARKS: ChapterMarks = { read: false, favourite: false, favourite_verses: [] };
+
+/** What the reader has marked in a chapter: `noted` has the note on each verse that has one. */
+export function useMarked({ book, chapter }: Location) {
+  const place = `${book} ${chapter}`;
+  const mine = useNotes(
+    (state) => state.places[place] ?? (state.chapter?.place === place ? state.chapter : null),
+  );
+  return useMemo(() => {
+    const noted = new Map<number, string>();
+    for (const { id, passage } of mine?.notes ?? []) {
+      if (passage === null) continue;
+      const verse = passage.chapter === chapter ? passage.verse : 1;
+      if (!noted.has(verse)) noted.set(verse, id);
+    }
+    const marks = mine?.marks ?? NO_MARKS;
+    return {
+      highlights: mine?.highlights ?? NO_HIGHLIGHTS,
+      marks,
+      favourites: new Set(marks.favourite_verses),
+      noted,
+    };
+  }, [mine, chapter]);
+}

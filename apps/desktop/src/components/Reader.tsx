@@ -17,22 +17,20 @@ import {
   useRef,
   useState,
 } from "react";
-import { verseLink } from "../address";
-import { wayToShare } from "../api";
 import { useAppearance } from "../appearance";
 import { useChapterAbout } from "../chapterAbout";
 import { useCompact } from "../compact";
 import { excerptKey, useExcerpts } from "../excerpts";
 import { glide, topWithin, useKeyboardScroll } from "../motion";
 import { chapterBook, neighbours } from "../navigation";
-import { useNotes } from "../notes";
+import { useMarked, useNotes } from "../notes";
 import { countedIn, planInfo, stepFrom, usePlans } from "../plans";
 import { sectionOf } from "../sections";
-import { useVerseSelection, versesAsText, versesIn } from "../selection";
+import { useVerseSelection } from "../selection";
 import { useSpeech } from "../speech";
 import { useReader } from "../store";
 import { useStudy } from "../study";
-import type { Book, Chapter, ChapterMarks, Colour, Location, ModuleInfo, Place } from "../types";
+import type { Book, Chapter, Location, ModuleInfo, Place } from "../types";
 import { useIsLead, usePane, useTextTab, useView } from "../workspace/pane";
 import { registerCommand } from "../workspace/registry";
 import { firstVerseInView, keepPlace, linkScroller } from "../workspace/scrolling";
@@ -44,17 +42,11 @@ import { useDock } from "./Dock";
 import { sectionColour } from "./HomePage";
 import { PaneRoot } from "./PaneRoot";
 import { ReadAloudBar, ReadAloudButton, useReadAloud } from "./ReadAloud";
-import { behindBar, SelectionBar } from "./SelectionBar";
+import { behindBar } from "./SelectionBar";
 import { StudyButton } from "./StudyTools";
 import { TranslationMenu } from "./TranslationMenu";
-import { usePicture } from "./VersePicture";
+import { VerseBar } from "./VerseBar";
 import { WidthHandles } from "./WidthHandles";
-
-const NO_HIGHLIGHTS: Readonly<Record<number, Colour>> = {};
-const NO_MARKS: ChapterMarks = { read: false, favourite: false, favourite_verses: [] };
-
-/** `16`, or `16–18` for a range. */
-const verseLabel = (from: number, to: number) => (from === to ? `${from}` : `${from}\u2013${to}`);
 
 export function Reader({
   info,
@@ -95,9 +87,7 @@ export function Reader({
     [reading],
   );
   const loadNotes = useNotes((state) => state.loadChapter);
-  const mine = useNotes(
-    (state) => state.places[place] ?? (state.chapter?.place === place ? state.chapter : null),
-  );
+  const { highlights, marks, favourites, noted } = useMarked(location);
   const page = useRef<HTMLElement>(null);
   const { selection, marked, pickVerse, clear, press, measure } = useVerseSelection(page, place);
   const speaking = useSpeech((state) =>
@@ -157,17 +147,7 @@ export function Reader({
     void loadNotes(location, lead);
   }, [place, lead, loadNotes]);
 
-  const highlights = mine?.highlights ?? NO_HIGHLIGHTS;
-  const marks = mine?.marks ?? NO_MARKS;
-  const favourites = useMemo(() => new Set(marks.favourite_verses), [marks.favourite_verses]);
   const markup = useMemo<Markup>(() => {
-    const noted = new Map<number, string>();
-    for (const note of mine?.notes ?? []) {
-      const passage = note.passage;
-      if (passage === null) continue;
-      const verse = passage.chapter === location.chapter ? passage.verse : 1;
-      if (!noted.has(verse)) noted.set(verse, note.id);
-    }
     return {
       highlights,
       selected: marked !== null && !marked.byText ? marked : null,
@@ -177,7 +157,7 @@ export function Reader({
       onVerse: pickVerse,
       onNote: (id) => useNotes.getState().show(id),
     };
-  }, [mine, highlights, favourites, marked, pickVerse, speaking, location.chapter]);
+  }, [noted, highlights, favourites, marked, pickVerse, speaking]);
 
   // A chapter arrives from the side it lies on: later ones from the right, earlier ones from
   // the left. Where the reader came from is kept until the place changes again.
@@ -239,14 +219,6 @@ export function Reader({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [previous, next, goTo]);
-
-  const share = wayToShare();
-  /** Selected verses to pass on: their reference, and it over their text. */
-  const selected = ({ from, to }: { from: number; to: number }) => {
-    const reference = `${name} ${location.chapter}:${verseLabel(from, to)}`;
-    const verses = reading.status === "ready" ? reading.chapter.verses : [];
-    return { reference, text: versesAsText(verses, from, to, reference) };
-  };
 
   // A pane that is not being read wears the colour of its own part of the Bible.
   const own = lead ? null : sectionOf({ code: location.book });
@@ -365,89 +337,19 @@ export function Reader({
       {pane.docked && tab !== null ? <WidthHandles pane={pane.id} width={tab.width} /> : null}
       {lead ? <ReadAloudBar books={books} /> : null}
       {selection === null || reading.status !== "ready" ? null : (
-        <SelectionBar
-          label={verseLabel(selection.from, selection.to)}
-          current={sharedColour(highlights, selection.from, selection.to)}
-          highlighted={anyHighlighted(highlights, selection.from, selection.to)}
+        <VerseBar
+          selection={selection}
           measure={measure}
-          onHighlight={(colour) => {
-            void useNotes.getState().highlight(location, selection.from, selection.to, colour);
-            clear();
-          }}
-          onNote={() => {
-            void useNotes.getState().startNote({
-              book: location.book,
-              chapter: location.chapter,
-              verse: selection.from,
-              end_chapter: location.chapter,
-              end_verse: selection.to,
-            });
-            clear();
-          }}
-          favourite={allFavourite(favourites, selection.from, selection.to)}
-          onFavourite={() => {
-            const favourite = !allFavourite(favourites, selection.from, selection.to);
-            void useNotes
-              .getState()
-              .setFavourite(location, selection.from, selection.to, favourite);
-            clear();
-          }}
-          onCopy={() => {
-            void navigator.clipboard?.writeText(selected(selection).text);
-            clear();
-          }}
-          onPicture={() => {
-            usePicture.getState().show({
-              ...location,
-              reference: selected(selection).reference,
-              translation: info.name,
-              verses: versesIn(reading.chapter.verses, selection.from, selection.to),
-            });
-            clear();
-          }}
-          onShare={
-            share === null
-              ? undefined
-              : () => {
-                  const { reference, text } = selected(selection);
-                  const url = verseLink(info, books, location, selection.from);
-                  // Turned back from the system's sheet: nothing was sent, and nothing is wrong.
-                  share({ title: reference, text, ...(url && { url }) }).catch(() => {});
-                  clear();
-                }
-          }
+          clear={clear}
+          chapter={reading.chapter}
+          highlights={highlights}
+          favourites={favourites}
+          info={info}
+          books={books}
         />
       )}
     </PaneRoot>
   );
-}
-
-/** The colour all of verses `from` to `to` are highlighted in, if they share one. */
-function sharedColour(
-  highlights: Readonly<Record<number, Colour>>,
-  from: number,
-  to: number,
-): Colour | null {
-  const first = highlights[from];
-  if (first === undefined) return null;
-  for (let verse = from + 1; verse <= to; verse++) {
-    if (highlights[verse] !== first) return null;
-  }
-  return first;
-}
-
-function allFavourite(favourites: ReadonlySet<number>, from: number, to: number) {
-  for (let verse = from; verse <= to; verse++) {
-    if (!favourites.has(verse)) return false;
-  }
-  return true;
-}
-
-function anyHighlighted(highlights: Readonly<Record<number, Colour>>, from: number, to: number) {
-  for (let verse = from; verse <= to; verse++) {
-    if (highlights[verse] !== undefined) return true;
-  }
-  return false;
 }
 
 const NO_MODULES: readonly ModuleInfo[] = [];

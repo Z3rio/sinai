@@ -19,8 +19,9 @@ function synthesizer() {
         waiting.set(text, { resolve, reject });
       }),
   );
-  /** The sound of `text` is ready, `seconds` long. */
-  const ready = (text: string, seconds: number) => waiting.get(text)?.resolve(wave(seconds));
+  /** The sound of `text` is ready: so many seconds of it, or this. */
+  const ready = (text: string, sound: number | ArrayBuffer) =>
+    waiting.get(text)?.resolve(typeof sound === "number" ? wave(sound) : sound);
   const fail = (text: string, problem: string) => waiting.get(text)?.reject(problem);
   return { synthesize, asked, ready, fail };
 }
@@ -166,6 +167,25 @@ describe("the natural voice", () => {
     audio.say(line("One."), [], { done: vi.fn(), failed: vi.fn() });
     audio.say({ ...line("One."), rate: 1.5 }, [], { done: vi.fn(), failed: vi.fn() });
     expect(synthesize).toHaveBeenLastCalledWith("phonon-en", "One.", "spencer", 1.5);
+  });
+
+  it("takes a line up again in the quiet before the word it was paused in", async () => {
+    const { synthesize, ready } = synthesizer();
+    const reader = voice(synthesize);
+    reader.wake();
+    reader.say(line("One two."), [], { done: vi.fn(), failed: vi.fn() }, 0.5);
+    // Two seconds of sound, silent from 0.7 to 0.8.
+    const sound = wave(2, 8000);
+    const view = new DataView(sound);
+    for (let i = 0; i < 16000; i++) {
+      view.setInt16(44 + i * 2, i >= 5600 && i < 6400 ? 0 : 8000, true);
+    }
+    ready("One two.", sound);
+    await settle();
+    const [source] = context.scheduled;
+    expect(source?.offset).toBeGreaterThanOrEqual(0.7);
+    expect(source?.offset).toBeLessThan(0.8);
+    expect(reader.heard()).toBeCloseTo((source?.offset ?? 0) / 2);
   });
 
   it("makes several lines ahead, one at a time, with the pause each should have", async () => {

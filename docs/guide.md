@@ -182,6 +182,11 @@ Version and the Berean Standard Bible.
 and, when you listen to the King James Version, the same verse in today's English, from the Berean
 Standard Bible. Press it to see who speaks in the chapter instead. Sinai remembers which you like.
 
+Everything you do with a verse on the page you can do here too. Press the number of a verse, faint in
+the margin, to highlight it, write a note on it, make it a favourite, copy it or make a picture of
+it. The star and the note beside the chapter's name are for the verse being read right now.
+**Notes**, at the top, shows your notes on the chapter; reading pauses while you write one.
+
 | Keys in the listening view | What they do                 |
 | -------------------------- | ---------------------------- |
 | `Space`                    | Pause, and go on             |

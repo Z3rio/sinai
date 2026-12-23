@@ -23,6 +23,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { isCompact } from "../compact";
+import { useListening } from "../components/Listening";
 import { NotesPanel } from "../components/NotesPanel";
 import { SearchPanel } from "../components/SearchPanel";
 import {
@@ -437,7 +438,9 @@ export function registerBuiltins(): void {
 }
 
 function NotesPane() {
-  return <NotesPanel books={useBooks()} docked />;
+  const books = useBooks();
+  // The listening view has the notes with it, and a note is written in one place at a time.
+  return useListening() ? null : <NotesPanel books={books} docked />;
 }
 
 /** The search, as a pane: closing it closes the pane. */

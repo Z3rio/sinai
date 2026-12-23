@@ -5,6 +5,7 @@ import { forgetAbouts, usePlainWords } from "../chapterAbout";
 import { FakeSynth, FakeUtterance, voice } from "../fakeSpeech";
 import { loadLines } from "../lines";
 import { resetNaturalVoices } from "../naturalVoices";
+import { notesInitialState, useNotes } from "../notes";
 import { resetSpeech, useSpeech, watchVoices } from "../speech";
 import { initialState, useReader } from "../store";
 import type { Book, Chapter, ModuleInfo } from "../types";
@@ -42,6 +43,7 @@ let synth: FakeSynth;
 
 beforeEach(async () => {
   localStorage.clear();
+  useNotes.setState(notesInitialState);
   synth = new FakeSynth([voice("Samantha", "en-US")]);
   vi.stubGlobal("speechSynthesis", synth);
   vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance);
@@ -166,4 +168,63 @@ it("gives way to the page and comes back, and the choice is kept", () => {
   fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
   expect(useSpeech.getState().status).toBe("idle");
   expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+it("numbers each verse once, and does with a picked verse what the page does", async () => {
+  // The notebook answers with what it was told.
+  const kept = new Set<number>();
+  vi.mocked(invoke).mockImplementation(async (command, args) => {
+    const { from, favourite } = (args ?? {}) as { from: number; favourite: boolean };
+    if (command === "set_favourite") kept[favourite ? "add" : "delete"](from);
+    if (command !== "chapter_notes") return null;
+    const marks = { read: false, favourite: false, favourite_verses: [...kept] };
+    return { notes: [], highlights: [], marks };
+  });
+  await useNotes.getState().loadChapter({ book: "GEN", chapter: 3 });
+  const view = show();
+  const number = (verse: number) =>
+    within(view).getByRole("button", { name: `Select verse ${verse}` });
+  expect(within(view).getAllByRole("button", { name: /^Select verse/ })).toHaveLength(2);
+
+  fireEvent.click(number(10));
+  const bar = screen.getByRole("toolbar", { name: "Verses 10" });
+  await act(async () =>
+    fireEvent.click(within(bar).getByRole("button", { name: "Add to favourites" })),
+  );
+  expect(number(10)).toHaveAttribute("data-favourite");
+  expect(screen.queryByRole("toolbar", { name: "Verses 10" })).toBeNull();
+
+  // Escape and a press beside a picked verse only let go of it.
+  fireEvent.click(number(10));
+  fireEvent.keyDown(view, { key: "Escape" });
+  expect(useSpeech.getState().status).toBe("playing");
+  fireEvent.click(number(10));
+  const line = screen.getByRole("button", { name: "I heard thy voice in the garden." });
+  fireEvent.pointerDown(line);
+  fireEvent.click(line);
+  expect(screen.queryByRole("toolbar", { name: "Verses 10" })).toBeNull();
+  expect(useSpeech.getState().line).toBe(0);
+
+  await act(async () =>
+    fireEvent.click(within(view).getByRole("button", { name: "Verse 9 a favourite" })),
+  );
+  expect(number(9)).toHaveAttribute("data-favourite");
+});
+
+it("has the notes with it, and waits while one is written", async () => {
+  const view = show();
+  expect(within(view).queryByRole("region", { name: "Notes" })).toBeNull();
+  await act(async () =>
+    fireEvent.click(within(view).getByRole("button", { name: "Write a note on verse 9" })),
+  );
+  const notes = within(view).getByRole("region", { name: "Notes" });
+  const editor = within(notes).getByRole("textbox");
+  expect(useSpeech.getState().status).toBe("paused");
+  fireEvent.keyDown(editor, { key: " " });
+  expect(useSpeech.getState().status).toBe("paused");
+
+  await act(async () => useNotes.getState().finish());
+  expect(view).toHaveFocus();
+  fireEvent.click(within(view).getByRole("button", { name: "Notes" }));
+  expect(within(view).queryByRole("region", { name: "Notes" })).toBeNull();
 });

@@ -113,7 +113,11 @@ export function useVerseSelection(page: RefObject<HTMLElement | null>, place: st
   /** A press on the page that is not on a verse number lets go of the numbers' selection. */
   const press = useCallback((target: EventTarget) => {
     setPressing(true);
-    if (target instanceof Element && target.closest(".verse-label, .verse-number")) return;
+    if (
+      target instanceof Element &&
+      target.closest(".verse-label, .verse-number, .listening-number")
+    )
+      return;
     setSelection((now) => (now?.byText === false ? null : now));
   }, []);
 

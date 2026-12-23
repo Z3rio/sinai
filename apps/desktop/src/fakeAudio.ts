@@ -21,18 +21,21 @@ export class FakeSource {
   onended: (() => void) | null = null;
   /** When it starts on the context's clock, once started. */
   startsAt: number | null = null;
+  /** How far into its sound it starts. */
+  offset = 0;
   stopped = false;
   ended = false;
   constructor(private readonly context: FakeAudioContext) {}
   connect() {}
-  start(when = 0) {
+  start(when = 0, offset = 0) {
     this.startsAt = Math.max(when, this.context.currentTime);
+    this.offset = offset;
   }
   stop() {
     this.stopped = true;
   }
   get endsAt() {
-    return (this.startsAt ?? 0) + (this.buffer?.duration ?? 0);
+    return (this.startsAt ?? 0) + (this.buffer?.duration ?? 0) - this.offset;
   }
 }
 

@@ -894,6 +894,16 @@ A chapter as a script, over the whole window while it is read aloud (`components
 - **The line being read** stands in full, its words coming from 36% into full ink as they are heard;
   those before at half strength, those to come at a third. Pressing a line reads on from it. When
   the reader scrolls by hand the text stays there for four seconds.
+- **The verse's number** stands in the margin on the first row of each verse, 11.5px in faint, and
+  fades with its line. The reader's own marks stand by it and nowhere else in the text: a star before
+  a favourite, the highlight's colour behind the number alone, the note's mark under it. Pressing a
+  number picks the verse and brings the bar of the page (`VerseBar`); picked, it stands in full, and
+  the text does not move on under it. A press beside it only lets go of it.
+- **A star and a note** for the verse being read stand after the translation's name, 15px in faint,
+  in the accent once the verse has one.
+- **Notes** take the place of the cast and of the print, with the title at the top: the notes pane's
+  own list and editor. Reading pauses while a note is written. On a phone they are in the study
+  drawer, over the view, and the phone's dock comes back to close it.
 - **When God speaks** the page turns over, in 700ms, to the accent's deep ink with paper-coloured
   words, and the print to its light side. Only then: it is the one thing the view does with colour.
 - **In plain words:** help to follow along, in the place of the cast; on from the start, and kept as
@@ -902,8 +912,8 @@ A chapter as a script, over the whole window while it is read aloud (`components
   Standard Bible, 18.5px serif in ink. Both labels are 12px in the accent. The column then starts at
   the top, so that the print and the title stand still however long a verse is. On a phone it takes
   30% of the height, the print's room, and fades at its foot; a long verse is scrolled.
-- **Head:** a cross, which stops, "Follow on the page", which goes on there, and "In plain words", in
-  the accent while it is on.
+- **Head:** a cross, which stops, "Follow on the page", which goes on there, and "In plain words" and
+  "Notes", in the accent while they are on. On a phone "Notes" is its icon alone, at the right.
 - **The dock:** the phone's ink slab, 60px and at most 660px wide: the line before, a 44px round
   play or pause in the accent mark, the next line, a strip, the time left and the speed. The strip
   has a mark for each line, as wide as it is long to say, speech 22px and telling 8px high, filled

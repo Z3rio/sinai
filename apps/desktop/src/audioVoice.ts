@@ -124,8 +124,9 @@ export class AudioVoice {
   /**
    * Reads `line`, then calls `done`; or `failed` if it cannot be read. `after` are the lines that
    * will be asked for after it: they are made meanwhile, and the first follows on from this one.
+   * `from` (0 to 1) is how much of the line was heard already, for one taken up again.
    */
-  say(line: Line, after: readonly Line[], heard: Heard): void {
+  say(line: Line, after: readonly Line[], heard: Heard, from = 0): void {
     const turn = ++this.turn;
     const key = keyOf(line);
     this.keepOnly([key, ...after.map(keyOf)]);
@@ -143,7 +144,8 @@ export class AudioVoice {
       this.make(line)
         .then((buffer) => {
           if (turn !== this.turn) return;
-          const playing = this.start(key, buffer, 0);
+          const skipped = from > 0 ? quietBefore(buffer, from * buffer.duration) : 0;
+          const playing = this.start(key, buffer, 0, skipped);
           if (playing === null) {
             heard.failed("Sound cannot play here.");
             return;
@@ -209,16 +211,16 @@ export class AudioVoice {
     for (const key of this.made.keys()) if (!keys.includes(key)) this.made.delete(key);
   }
 
-  /** Starts `buffer` at `when` on the context's clock (0: now). */
-  private start(key: string, buffer: AudioBuffer, when: number): Playing | null {
+  /** Starts `buffer`, without its first `skipped` seconds, at `when` on the context's clock (0: now). */
+  private start(key: string, buffer: AudioBuffer, when: number, skipped = 0): Playing | null {
     const context = this.context;
     if (context === null) return null;
     const source = context.createBufferSource();
     source.buffer = buffer;
     source.connect(context.destination);
     const at = Math.max(when, context.currentTime);
-    source.start(when === 0 ? 0 : at);
-    return { key, source, starts: at, ends: at + buffer.duration };
+    source.start(when === 0 ? 0 : at, skipped);
+    return { key, source, starts: at - skipped, ends: at - skipped + buffer.duration };
   }
 
   private listen(playing: Playing, turn: number, heard: Heard) {
@@ -255,6 +257,20 @@ export class AudioVoice {
       // Never started, or already over.
     }
   }
+}
+
+/** The quietest moment in the half second before `at`, so that sound cut there does not begin mid-word. */
+function quietBefore(buffer: AudioBuffer, at: number): number {
+  const data = buffer.getChannelData(0);
+  const piece = Math.round(buffer.sampleRate * 0.02);
+  const end = Math.floor(at * buffer.sampleRate);
+  let [quietest, least] = [end, Number.POSITIVE_INFINITY];
+  for (let from = end - piece; from >= Math.max(0, end - buffer.sampleRate / 2); from -= piece) {
+    let loud = 0;
+    for (let i = from; i < from + piece; i++) loud += Math.abs(data[i] ?? 0);
+    if (loud < least) [quietest, least] = [from, loud];
+  }
+  return quietest / buffer.sampleRate;
 }
 
 function problemText(error: unknown): string {

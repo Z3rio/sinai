@@ -1,4 +1,15 @@
-import { BookOpen, Info, Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
+import {
+  BookOpen,
+  Info,
+  NotebookPen,
+  Pause,
+  Play,
+  SkipBack,
+  SkipForward,
+  Star,
+  StickyNote,
+  X,
+} from "lucide-react";
 import {
   type KeyboardEvent,
   type MouseEvent,
@@ -11,14 +22,20 @@ import {
 } from "react";
 import { verseInTranslations } from "../api";
 import { happeningAt, languageOf, useChapterAbout, usePlainWords } from "../chapterAbout";
+import { useCompact } from "../compact";
 import type { Line, Speaker } from "../lines";
 import { chapterBook } from "../navigation";
+import { useMarked, useNotes } from "../notes";
+import { useVerseSelection } from "../selection";
 import { secondsLeft, useSpeech, wordsHeard } from "../speech";
 import { useReader } from "../store";
+import { openNotes } from "../study";
 import { smallCapitals } from "../text";
 import type { Book, Location, ModuleInfo } from "../types";
+import { NotesPanel } from "./NotesPanel";
 import { Print } from "./Print";
 import { NaturalVoiceDownload, SpeechSettings } from "./ReadAloud";
+import { VerseBar } from "./VerseBar";
 
 /** After the reader scrolls by hand, the text is left where they put it for a while. */
 const HANDS_OFF = 4000;
@@ -114,21 +131,26 @@ function PlainWords({
   );
 }
 
+/** Whether the listening view lies over the window. */
+export const useListening = () =>
+  useSpeech(
+    ({ status, onPage, place }) =>
+      !onPage && place !== null && status !== "idle" && status !== "novoice",
+  );
+
 /**
  * The listening view: the chapter as a script, while it is read aloud. What is said stands large
  * under the name of who says it, the telling small between, and the words come into full ink as
  * they are heard. When God speaks the whole page turns to the deep ink of the book's part.
  */
 export function Listening({ books }: { books: readonly Book[] }) {
-  const status = useSpeech((state) => state.status);
-  const onPage = useSpeech((state) => state.onPage);
   const place = useSpeech((state) => state.place);
-  if (onPage || place === null || status === "idle" || status === "novoice") return null;
-  return <Script books={books} />;
+  return useListening() && place !== null ? <Script books={books} place={place} /> : null;
 }
 
-function Script({ books }: { books: readonly Book[] }) {
-  const { place, lines, line: now, verse, problem, status } = useSpeech();
+function Script({ books, place }: { books: readonly Book[]; place: Location }) {
+  const { lines, line: now, verse, problem, status } = useSpeech();
+  const reading = useReader((state) => state.reading);
   const info = useReader((state) => (state.library.status === "ready" ? state.library.info : null));
   const view = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLDivElement>(null);
@@ -137,6 +159,7 @@ function Script({ books }: { books: readonly Book[] }) {
   const touched = useRef(Number.NEGATIVE_INFINITY);
   const { toggle, seek, step, stop, setOnPage } = useSpeech.getState();
   const plain = usePlainWords((state) => state.on);
+  const compact = useCompact();
 
   const current = lines[now];
   const playing = status === "playing" || status === "turning";
@@ -152,15 +175,46 @@ function Script({ books }: { books: readonly Book[] }) {
 
   useEffect(() => {
     const before = document.activeElement;
-    view.current?.focus();
     return () => {
       if (before instanceof HTMLElement) before.focus();
     };
   }, []);
+  // A phone's study drawer lies over the view, which has the keys again once it is closed.
+  const covered = useNotes((state) => state.panelOpen) && compact;
+  useEffect(() => {
+    if (!covered) view.current?.focus();
+  }, [covered]);
 
-  // The line being read is kept a little above the middle.
+  // What the reader does with a verse is what they do on the page: press its number.
+  const chapter = `${place.book} ${place.chapter}`;
+  const { highlights, favourites, noted } = useMarked(place);
+  const { selection, marked, pickVerse, clear, press, measure } = useVerseSelection(text, chapter);
+  const picking = marked !== null;
+  // A press beside the verses picked lets go of them, and does no more.
+  const lettingGo = useRef(false);
+
+  // The notes stand in the place of the cast, once asked for; on a phone, in the study drawer.
+  const [noting, setNoting] = useState(false);
+  const notes = noting && !compact;
+  useEffect(
+    () =>
+      useNotes.subscribe((state, before) => {
+        const [writing, wrote] = [state.editing !== null, before.editing !== null];
+        // The voice waits while a note is written, and the keys are the view's again after it.
+        if (writing && !wrote) useSpeech.getState().pause();
+        if (!writing && wrote) view.current?.focus();
+        if ((writing && !wrote) || state.spotlight !== before.spotlight) setNoting(true);
+      }),
+    [],
+  );
+  const showNotes = (show: boolean) => {
+    if (compact) return openNotes();
+    if (!show) void useNotes.getState().finish();
+    setNoting(show);
+  };
+
+  // The line being read is kept a little above the middle, but not while a verse is picked.
   const first = useRef(true);
-  const chapter = `${place?.book} ${place?.chapter}`;
   const shown = useRef(chapter);
   useLayoutEffect(() => {
     const box = text.current;
@@ -169,7 +223,7 @@ function Script({ books }: { books: readonly Book[] }) {
     const jump = first.current || shown.current !== chapter;
     first.current = false;
     shown.current = chapter;
-    if (!jump && performance.now() - touched.current < HANDS_OFF) return;
+    if (!jump && (picking || performance.now() - touched.current < HANDS_OFF)) return;
     box.scrollTo?.({
       top:
         row.offsetTop -
@@ -177,7 +231,7 @@ function Script({ books }: { books: readonly Book[] }) {
         Math.min(row.offsetHeight, box.clientHeight * 0.6) / 2,
       behavior: jump || still() ? "instant" : "smooth",
     });
-  }, [now, lines, chapter]);
+  }, [now, lines, chapter, picking]);
 
   // Among many who speak, the one speaking is kept in view.
   const speakers = useRef<HTMLUListElement>(null);
@@ -203,12 +257,13 @@ function Script({ books }: { books: readonly Book[] }) {
     const after = secondsLeft(lines, now + 1, rate);
     let frame = 0;
     const draw = () => {
-      const heard = status === "playing" ? wordsHeard(words) : 0;
+      const heard = wordsHeard(words);
       const part = heard / words.length;
       const spans = text.current?.querySelectorAll<HTMLElement>("[data-word]") ?? [];
-      // While nothing is heard the line stands in full ink: going on starts it again.
+      // Paused, the line stands as far as it was heard, or in full ink if none of it was.
+      const waiting = status !== "playing" && heard === 0;
       for (const [index, span] of spans.entries()) {
-        span.toggleAttribute("data-heard", status !== "playing" || index < heard);
+        span.toggleAttribute("data-heard", waiting || index < heard);
       }
       strip.current?.style.setProperty("--heard", `${part * 100}%`);
       if (time.current !== null) time.current.textContent = clock(left - part * (left - after));
@@ -218,7 +273,6 @@ function Script({ books }: { books: readonly Book[] }) {
     return () => cancelAnimationFrame(frame);
   }, [lines, now, status]);
 
-  if (place === null) return null;
   const by = speakerKind(current?.who ?? null);
   const to = (line: number) => {
     touched.current = Number.NEGATIVE_INFINITY;
@@ -226,15 +280,26 @@ function Script({ books }: { books: readonly Book[] }) {
   };
   const on = () => (now + 1 < lines.length ? to(now + 1) : step(1));
 
+  // A verse of this chapter gone to from its note is read from there.
+  useEffect(
+    () =>
+      useReader.subscribe(({ focus }, before) => {
+        if (focus === null || focus === before.focus) return;
+        const line = lines.findIndex(({ verse }) => verse >= focus.from);
+        if (focus.book === place.book && focus.chapter === place.chapter && line !== -1) seek(line);
+      }),
+    [lines, place, seek],
+  );
+
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const target = event.target as HTMLElement;
-    if (target.closest(".speech-settings") !== null) return;
+    if (target.closest(".speech-settings, .drawer-notes") !== null) return;
     const button = target.closest("button") !== null && !text.current?.contains(target);
     if (event.key === " " && !button) toggle();
     else if (event.key === "ArrowDown" || event.key === "ArrowRight") on();
     else if (event.key === "ArrowUp" || event.key === "ArrowLeft") to(Math.max(0, now - 1));
-    else if (event.key === "Escape") stop();
+    else if (event.key === "Escape") picking ? clear() : stop();
     else return;
     event.preventDefault();
     event.stopPropagation();
@@ -264,6 +329,14 @@ function Script({ books }: { books: readonly Book[] }) {
       </ul>
     );
   const name = `${chapterBook(books, place.book)} ${place.chapter}`;
+  const starred = verse !== null && favourites.has(verse);
+  const note = verse === null ? undefined : noted.get(verse);
+  const onNote = () => {
+    const { show, startNote } = useNotes.getState();
+    if (note !== undefined) show(note);
+    else if (verse !== null)
+      void startNote({ ...place, verse, end_chapter: place.chapter, end_verse: verse });
+  };
   return (
     <div
       ref={view}
@@ -274,7 +347,9 @@ function Script({ books }: { books: readonly Book[] }) {
       className="listening"
       data-by={by}
       data-told={told ? "" : undefined}
-      data-plain={plain ? "" : undefined}
+      data-plain={plain && !notes ? "" : undefined}
+      data-noting={notes ? "" : undefined}
+      inert={covered}
       onKeyDown={onKeyDown}
     >
       <header className="listening-head" data-tauri-drag-region>
@@ -294,29 +369,74 @@ function Script({ books }: { books: readonly Book[] }) {
         <button
           type="button"
           className="bar-button"
-          aria-pressed={plain}
-          onClick={() => usePlainWords.getState().setOn(!plain)}
+          aria-pressed={plain && !notes}
+          onClick={() => {
+            usePlainWords.getState().setOn(notes || !plain);
+            if (notes) showNotes(false);
+          }}
         >
           <Info size={15} strokeWidth={1.75} aria-hidden="true" />
           In plain words
+        </button>
+        <button
+          type="button"
+          className="bar-button listening-notes"
+          aria-label="Notes"
+          aria-pressed={compact ? undefined : notes}
+          onClick={() => showNotes(!notes)}
+        >
+          <NotebookPen size={15} strokeWidth={1.75} aria-hidden="true" />
+          <span>Notes</span>
         </button>
       </header>
 
       <section className="listening-side">
         <Print book={place.book} />
         <h1 className="listening-title">{name}</h1>
-        <p className="listening-place">
-          {verse === null ? null : `Verse ${verse} · `}
-          {info?.name}
-        </p>
-        {plain && info !== null ? (
+        <div className="listening-place">
+          <p>
+            {verse === null ? null : `Verse ${verse} · `}
+            {info?.name}
+          </p>
+          {verse === null ? null : (
+            <>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label={`Verse ${verse} a favourite`}
+                aria-pressed={starred}
+                title={starred ? "Remove from favourites" : "Add to favourites"}
+                onClick={() => void useNotes.getState().setFavourite(place, verse, verse, !starred)}
+              >
+                <Star size={15} strokeWidth={1.75} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label={
+                  note === undefined
+                    ? `Write a note on verse ${verse}`
+                    : `Your note on verse ${verse}`
+                }
+                aria-pressed={note !== undefined}
+                title={note === undefined ? "Write a note" : "Your note"}
+                onClick={onNote}
+              >
+                <StickyNote size={15} strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            </>
+          )}
+        </div>
+        {notes ? (
+          <NotesPanel books={books} />
+        ) : plain && info !== null ? (
           <PlainWords place={place} verse={verse ?? 1} info={info}>
             {whoSpeaks}
           </PlainWords>
         ) : (
           whoSpeaks
         )}
-        {info === null ? null : <NaturalVoiceDownload language={info.language} offer />}
+        {info === null || notes ? null : <NaturalVoiceDownload language={info.language} offer />}
       </section>
 
       <div
@@ -329,11 +449,22 @@ function Script({ books }: { books: readonly Book[] }) {
         onTouchMove={() => {
           touched.current = performance.now();
         }}
+        onPointerDown={({ target }) => {
+          lettingGo.current = picking && (target as Element).closest(".listening-number") === null;
+          press(target);
+        }}
+        onClickCapture={(event) => {
+          if (lettingGo.current) event.stopPropagation();
+          lettingGo.current = false;
+        }}
       >
         <ol key={chapter}>
           {lines.map((line, index) => {
             const kind = speakerKind(line.who);
             const speaks = line.who !== null && lines[index - 1]?.who !== line.who;
+            const { verse: number } = line;
+            const opens = number > 0 && lines[index - 1]?.verse !== number;
+            const noteHere = noted.get(number);
             return (
               <li
                 // biome-ignore lint/suspicious/noArrayIndexKey: a chapter's lines never move
@@ -341,9 +472,39 @@ function Script({ books }: { books: readonly Book[] }) {
                 data-by={kind}
                 data-long={line.text.length > LONG || undefined}
                 data-past={index < now || undefined}
+                data-v={number}
+                data-selected={
+                  marked !== null && number >= marked.from && number <= marked.to ? "" : undefined
+                }
+                data-highlight={highlights[number]}
                 aria-current={index === now}
               >
                 {speaks ? <span className="listening-who">{line.who?.name}</span> : null}
+                {opens ? (
+                  <span className="listening-verse">
+                    <button
+                      type="button"
+                      tabIndex={number === verse ? 0 : -1}
+                      className="listening-number"
+                      data-favourite={favourites.has(number) ? "" : undefined}
+                      aria-label={`Select verse ${number}`}
+                      onClick={(event) => pickVerse(number, event.shiftKey)}
+                    >
+                      <span>{number}</span>
+                    </button>
+                    {noteHere === undefined ? null : (
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        className="listening-noted"
+                        aria-label={`Your note on verse ${number}`}
+                        onClick={() => useNotes.getState().show(noteHere)}
+                      >
+                        <StickyNote size={12} strokeWidth={2} aria-hidden="true" />
+                      </button>
+                    )}
+                  </span>
+                ) : null}
                 <button type="button" tabIndex={index === now ? 0 : -1} onClick={() => to(index)}>
                   {index === now
                     ? line.shown.split(" ").map((word, at) => (
@@ -360,6 +521,19 @@ function Script({ books }: { books: readonly Book[] }) {
           })}
         </ol>
       </div>
+
+      {selection === null || reading.status !== "ready" || info === null ? null : (
+        <VerseBar
+          selection={selection}
+          measure={measure}
+          clear={clear}
+          chapter={reading.chapter}
+          highlights={highlights}
+          favourites={favourites}
+          info={info}
+          books={books}
+        />
+      )}
 
       <div className="listening-foot">
         {problem === null ? null : (

@@ -269,6 +269,9 @@ let speaking: SpeechSynthesisUtterance | null = null;
 /** Where the system's voice is in its line, in letters, once it has told; and when it began. */
 let spokenTo: number | null = null;
 let spokenSince = 0;
+/** How much of its line was heard when reading was paused, from 0 to 1, and in words. */
+const UNHEARD = { part: 0, words: 0 };
+let held = UNHEARD;
 let unwatch: (() => void) | null = null;
 
 /** Silences every voice. */
@@ -293,6 +296,18 @@ function hushSystem() {
 
 const samePlace = (a: Location | null, b: Location | null) =>
   a !== null && b !== null && a.book === b.book && a.chapter === b.chapter;
+
+/** Remembers how far into its line the voice is, for `speakCurrent` to go on from there. */
+function hold() {
+  const line = session?.queue[session.index];
+  if (line === undefined || useSpeech.getState().status !== "playing") return;
+  // A voice of the system's that does not tell where it is can only begin the line again.
+  if (speaking !== null && spokenTo === null) return;
+  held = {
+    part: speaking === null ? (natural?.heard() ?? 0) : (spokenTo ?? 0) / line.text.length,
+    words: wordsHeard(line.shown.split(" ")),
+  };
+}
 
 /** Reading stops when the reader goes somewhere else themselves, or to another translation. */
 function watchReader() {
@@ -337,8 +352,10 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     return linesOf(reading.chapter.verses, now.module, now.place);
   };
 
-  /** Reads the line the session is at. */
+  /** Reads the line the session is at, from where it was held if it was. */
   const speakCurrent = () => {
+    const { part } = held;
+    held = UNHEARD;
     const now = session;
     const entry = now?.queue[now.index];
     if (now === null || entry === undefined) return;
@@ -371,11 +388,11 @@ export const useSpeech = create<SpeechState>()((set, get) => {
         missing: null,
         problem: null,
       });
-      audio().say(line, after, {
+      const heard = {
         done: () => {
           if (mine === generation) advance();
         },
-        failed: (problem) => {
+        failed: (problem: string) => {
           if (mine !== generation) return;
           // The system's voice takes over, if there is one; otherwise wait at the verse.
           if (readerFor(now.language, true) !== null) {
@@ -386,7 +403,8 @@ export const useSpeech = create<SpeechState>()((set, get) => {
           generation++;
           set({ status: "paused", problem: `${problem} Press play to try again.` });
         },
-      });
+      };
+      audio().say(line, after, heard, part);
       return;
     }
     const synth = engine();
@@ -395,15 +413,17 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     natural?.hush();
     hushSystem();
     const voice = reader.voice;
-    // The rest of the verse in one go. `starts` is where each of its lines begins in it.
+    // The rest of the verse in one go. `starts` is where each of its lines begins in it, which for
+    // one taken up again is before its beginning.
+    const skipped = Math.round(part * entry.text.length);
     const first = now.index;
     let end = first;
     let text = "";
     const starts: number[] = [];
     for (; now.queue[end]?.verse === entry.verse; end++) {
       if (text !== "") text += " ";
-      starts.push(text.length);
-      text += now.queue[end]?.text ?? "";
+      starts.push(end === first ? -skipped : text.length);
+      text += now.queue[end]?.text.slice(end === first ? skipped : 0) ?? "";
     }
     const utterance = new Speech(text);
     utterance.voice = voice;
@@ -426,9 +446,10 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     };
     utterance.onerror = (event) => {
       if (mine !== generation) return;
-      // Stopped from outside (another app took the sound, or the system refused): wait at the
-      // verse, so a press of play goes on from it.
+      // Stopped from outside (another app took the sound, or the system refused): wait there, so
+      // a press of play goes on from it.
       generation++;
+      hold();
       set({
         status: "paused",
         problem:
@@ -518,6 +539,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
         systemOnly: false,
       };
       session = started;
+      held = UNHEARD;
       set({ place: reading.location });
       // Who speaks is normally here already (`useReadAloud`). If not, the verse begun is read to
       // its end as it stands, and the cast comes in after it.
@@ -539,6 +561,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     pause() {
       if (get().status !== "playing" && get().status !== "turning") return;
       generation++;
+      hold();
       hush();
       set({ status: "paused" });
     },
@@ -606,14 +629,15 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       if (now === null || entry === undefined) return;
       if (status !== "playing" && status !== "paused") return;
       now.index = line;
+      held = UNHEARD;
       if (status === "playing") speakCurrent();
       else set({ verse: entry.verse, line, problem: null });
     },
 
     setRate(rate) {
+      hold();
       set({ rate });
       keep();
-      // A voice cannot change speed halfway through, so the line starts again.
       if (get().status === "playing") speakCurrent();
     },
 
@@ -641,7 +665,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
 /** How many words of the line being read have been begun: `words` are the line's. */
 export function wordsHeard(words: readonly string[]): number {
   const { status, rate } = useSpeech.getState();
-  if (status !== "playing") return 0;
+  if (status !== "playing") return held.words;
   if (speaking === null) return wordsBegun(words, natural?.heard() ?? 0);
   if (spokenTo === null) {
     // This voice does not tell where it is: reckon it from the time.

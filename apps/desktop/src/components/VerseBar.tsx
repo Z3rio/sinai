@@ -1,0 +1,110 @@
+import { verseLink } from "../address";
+import { wayToShare } from "../api";
+import { chapterBook } from "../navigation";
+import { useNotes } from "../notes";
+import { type Selection, verseLabel, versesAsText, versesIn } from "../selection";
+import type { Book, Chapter, Colour, ModuleInfo } from "../types";
+import { SelectionBar } from "./SelectionBar";
+import { usePicture } from "./VersePicture";
+
+/** The bar over the verses picked in a chapter, on its page or in the listening view. */
+export function VerseBar({
+  selection: { from, to },
+  measure,
+  clear,
+  chapter,
+  highlights,
+  favourites,
+  info,
+  books,
+}: {
+  selection: Selection;
+  /** Where the verses are on screen now. */
+  measure: () => DOMRect | null;
+  /** Lets go of the verses, once something was done with them. */
+  clear: () => void;
+  chapter: Chapter;
+  highlights: Readonly<Record<number, Colour>>;
+  favourites: ReadonlySet<number>;
+  info: ModuleInfo;
+  books: readonly Book[];
+}) {
+  const location = { book: chapter.book, chapter: chapter.chapter };
+  const reference = `${chapterBook(books, location.book)} ${location.chapter}:${verseLabel(from, to)}`;
+  const text = () => versesAsText(chapter.verses, from, to, reference);
+  const favourite = allFavourite(favourites, from, to);
+  const share = wayToShare();
+  const { highlight, startNote, setFavourite } = useNotes.getState();
+  return (
+    <SelectionBar
+      label={verseLabel(from, to)}
+      current={sharedColour(highlights, from, to)}
+      highlighted={anyHighlighted(highlights, from, to)}
+      measure={measure}
+      onHighlight={(colour) => {
+        void highlight(location, from, to, colour);
+        clear();
+      }}
+      onNote={() => {
+        void startNote({ ...location, verse: from, end_chapter: location.chapter, end_verse: to });
+        clear();
+      }}
+      favourite={favourite}
+      onFavourite={() => {
+        void setFavourite(location, from, to, !favourite);
+        clear();
+      }}
+      onCopy={() => {
+        void navigator.clipboard?.writeText(text());
+        clear();
+      }}
+      onPicture={() => {
+        usePicture.getState().show({
+          ...location,
+          reference,
+          translation: info.name,
+          verses: versesIn(chapter.verses, from, to),
+        });
+        clear();
+      }}
+      onShare={
+        share === null
+          ? undefined
+          : () => {
+              const url = verseLink(info, books, location, from);
+              // Turned back from the system's sheet: nothing was sent, and nothing is wrong.
+              share({ title: reference, text: text(), ...(url && { url }) }).catch(() => {});
+              clear();
+            }
+      }
+    />
+  );
+}
+
+/** The colour all of verses `from` to `to` are highlighted in, if they share one. */
+function sharedColour(
+  highlights: Readonly<Record<number, Colour>>,
+  from: number,
+  to: number,
+): Colour | null {
+  const first = highlights[from];
+  if (first === undefined) return null;
+  for (let verse = from + 1; verse <= to; verse++) {
+    if (highlights[verse] !== first) return null;
+  }
+  return first;
+}
+
+function allFavourite(favourites: ReadonlySet<number>, from: number, to: number) {
+  for (let verse = from; verse <= to; verse++) {
+    if (!favourites.has(verse)) return false;
+  }
+  return true;
+}
+
+function anyHighlighted(highlights: Readonly<Record<number, Colour>>, from: number, to: number) {
+  for (let verse = from; verse <= to; verse++) {
+    if (highlights[verse] !== undefined) return true;
+  }
+  return false;
+}

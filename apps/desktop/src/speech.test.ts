@@ -169,7 +169,26 @@ describe("reading aloud", () => {
     expect(useSpeech.getState().verse).toBe(1);
   });
 
-  it("pauses and goes on from the start of the same verse", () => {
+  it("goes on from the word it was paused at, once the voice tells where it is", () => {
+    useSpeech.getState().start(2);
+    synth.current?.onboundary?.({ charIndex: "The same was ".length });
+    const words = "The same was in the beginning with God.".split(" ");
+    useSpeech.getState().pause();
+    expect(wordsHeard(words)).toBe(4);
+    useSpeech.getState().resume();
+    expect(synth.said.at(-1)).toBe("in the beginning with God.");
+    // Its places are counted in what is left of the line.
+    synth.current?.onboundary?.({ charIndex: "in the ".length });
+    expect(wordsHeard(words)).toBe(6);
+
+    // Moved to a line while paused, it is read from its start.
+    useSpeech.getState().pause();
+    useSpeech.getState().seek(1);
+    useSpeech.getState().resume();
+    expect(synth.said.at(-1)).toBe("The same was in the beginning with God.");
+  });
+
+  it("begins the verse again where the voice does not tell where it is", () => {
     useSpeech.getState().start(2);
     useSpeech.getState().pause();
     expect(synth.speaking).toBe(false);
@@ -384,6 +403,20 @@ describe("reading with a natural voice", () => {
     useSpeech.getState().pause();
     expect(context.scheduled).toHaveLength(0);
     expect(useSpeech.getState()).toMatchObject({ status: "paused", verse: 2 });
+  });
+
+  it("goes on from where in the line it was paused", async () => {
+    useSpeech.getState().start(1);
+    await vi.waitFor(() => expect(context.scheduled.length).toBeGreaterThan(0));
+    context.advance(0.6);
+    useSpeech.getState().pause();
+    useSpeech.getState().resume();
+    await vi.waitFor(() => expect(context.scheduled.length).toBeGreaterThan(0));
+    const [again] = context.scheduled;
+    expect(again?.offset).toBeGreaterThan(0);
+    expect(again?.offset).toBeLessThanOrEqual(0.6);
+    context.advance((again?.endsAt ?? 0) - context.currentTime);
+    expect(useSpeech.getState().verse).toBe(2);
   });
 
   it("lets the system's voice go on when the natural voice cannot read", async () => {

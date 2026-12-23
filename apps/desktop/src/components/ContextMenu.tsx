@@ -310,7 +310,8 @@ let opened = 0;
 function menuFor(target: Element | null, pointer: { x: number; y: number } | null): Menu | null {
   // The text the menu is about: the one under the pointer, or the leading pane's.
   const page =
-    target?.closest<HTMLElement>("article.page") ??
+    target?.closest<HTMLElement>("article.page, .listening-text") ??
+    document.querySelector<HTMLElement>(".listening-text") ??
     document.querySelector<HTMLElement>("[data-lead] article.page, main article.page") ??
     document.querySelector<HTMLElement>("article.page");
   const onPage = page !== null && (target === null || page.contains(target));
