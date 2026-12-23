@@ -514,6 +514,8 @@
   z-index: -1;
   background: color-mix(in oklch, var(--accent) 11%, transparent);
   border-radius: 8px;
+  /* biome-ignore lint/complexity/noImportantStyles: only this outranks the fade of a verse jumped to, which leaves it unseen. */
+  opacity: 1 !important;
 }
 
 .verse[data-selected]:has(+ .verse[data-selected])::before {
