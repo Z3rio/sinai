@@ -31,13 +31,12 @@ beloved".
 
 ### Why it matters
 
-The name Onesimus means "useful", which explains Paul's pun in verse 11. The letter shows the
-gospel reaching into the most unequal relationship of the ancient world: master and slave now
-belong to one family. Paul does not demand freedom outright, and readers have long debated whether
-"even more than I say" (21) hints at it. Christians in later centuries, both those who defended
-slavery and those who fought it, appealed to this letter, and abolitionists saw in "a brother
-beloved" a truth that slavery could not survive. It is also a model of tact: Paul persuades rather
-than commands.
+The name Onesimus means "useful", which explains Paul's pun in verse 11. The letter shows the gospel
+reaching into the most unequal relationship of the ancient world: master and slave now belong to one
+family. Paul does not demand freedom outright, and readers have long debated whether "more than I
+say" (21) hints at it. Christians in later centuries, both those who defended slavery and those who
+fought it, appealed to this letter, and abolitionists saw in "a brother beloved" a truth that
+slavery could not survive. It is also a model of tact: Paul persuades rather than commands.
 
 Because Paul writes to the whole house church, the request is not private: the community will see
 how Philemon responds. An early Christian writer mentions a bishop of Ephesus named Onesimus a few

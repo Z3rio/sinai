@@ -48,9 +48,9 @@ the traders out of the temple, and speaks of the temple of his body.
 
 ### What happens
 
-- [1–11] At a wedding in Cana the wine runs out. Jesus' mother tells the servants to do whatever
-  he says. He has six large stone jars filled with water, and it becomes better wine than any
-  served before. This is "the beginning of miracles", and his disciples believe in him.
+- [1–11] At a wedding in Cana the wine runs out. Jesus' mother tells the servants to do whatever he
+  says. He has six large stone jars filled with water, and it becomes better wine than any served
+  before. This is the "beginning of miracles", and his disciples believe in him.
 - [12] He stays a few days in Capernaum with his family and disciples.
 - [13–17] At Passover he makes a whip of cords and drives the sellers and money-changers out of
   the temple: "make not my Father's house an house of merchandise."
@@ -93,12 +93,11 @@ only Son.
 
 ### Why it matters
 
-"Born again" can also be translated "born from above": both senses are present, and Nicodemus
-takes it too literally. Christians understand "water and the Spirit" in different ways, some
-seeing baptism here, others a spiritual cleansing. "Lifted up" is a double meaning John will
-use again: Jesus is lifted up on the cross, and that is also his exaltation. It is not always
-clear where Jesus' words end and the Gospel writer's reflections begin in verses 16–21 and
-31–36.
+"Born again" can also be translated "born from above": both senses are present, and Nicodemus takes
+it too literally. Christians understand "of water and of the Spirit" in different ways, some seeing
+baptism here, others a spiritual cleansing. "Lifted up" is a double meaning John will use again:
+Jesus is lifted up on the cross, and that is also his exaltation. It is not always clear where
+Jesus' words end and the Gospel writer's reflections begin in verses 16–21 and 31–36.
 
 ## 4
 
@@ -608,7 +607,7 @@ week later doubting Thomas confesses, "My Lord and my God."
   The other disciple "saw, and believed."
 - [11–18] Mary stays, weeping. Two angels speak to her, and then Jesus, whom she takes for the
   gardener. When he says "Mary", she knows him. He tells her not to cling to him but to go to his
-  brothers, and she announces, "I have seen the Lord."
+  brothers, and she tells the disciples that she has seen the Lord.
 - [19–23] That evening, behind locked doors, Jesus stands among the disciples: "Peace be unto
   you." He shows his hands and side, sends them as the Father sent him, breathes on them and says,
   "Receive ye the Holy Ghost," giving them authority to forgive sins.

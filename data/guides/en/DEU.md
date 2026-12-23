@@ -125,8 +125,8 @@ reminds the people that they themselves asked him to stand between them and God.
 
 ### What happens
 
-- [1–5] The covenant at Horeb was made not only with their parents but "with us, who are all of
-  us here alive this day".
+- [1–5] The covenant at Horeb was made not only with their parents but "with us, even us, who are
+  all of us here alive this day".
 - [6–21] The Ten Commandments, much as in Exodus 20. The reason given for the Sabbath is that
   they were slaves in Egypt, so their servants too must rest.
 - [22–27] Terrified by the fire and the voice, the people asked Moses to listen to God for them
@@ -275,8 +275,8 @@ as he does.
 ### Why it matters
 
 After failure, a fresh start: the same words on new stone. Verses 12–22 are one of the great
-summaries of the Old Testament, echoed later by the prophet Micah (Micah 6:8). God's greatness
-and his care for the weakest stand side by side. "Circumcise the heart" means that what was marked
+summaries of the Old Testament, echoed later by the prophet Micah (Micah 6:8). God's greatness and
+his care for the weakest stand side by side. To circumcise the heart (16) means that what was marked
 on the body should go all the way in, a theme taken up by Jeremiah and Paul.
 
 ## 11
@@ -477,7 +477,7 @@ like Moses.
 ### Why it matters
 
 Israel is not to try to control the future or the unseen world by magic; it is to listen. The
-promise of "a Prophet like unto me" first meant the line of true prophets. By the time of Jesus,
+promise of "a Prophet… like unto me" first meant the line of true prophets. By the time of Jesus,
 many hoped for one great prophet, and the New Testament sees Jesus as that prophet (Acts 3:22).
 
 ### Words to know

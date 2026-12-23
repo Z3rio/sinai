@@ -443,7 +443,7 @@ and then declares, "I know that my redeemer liveth."
 - [23–27] Oh that my words were carved in rock for ever! "For I know that my redeemer liveth, and
   that he shall stand at the latter day upon the earth." After my skin is destroyed, in my flesh I
   shall see God, with my own eyes, and not as a stranger. My heart faints within me.
-- [28–29] If you say, "How shall we persecute him?", beware the sword of judgement.
+- [28–29] If you say, "Why persecute we him", beware the sword of judgement.
 
 ### Why it matters
 
@@ -857,7 +857,7 @@ and consider the wondrous works of God." No one can look on the Almighty.
 
 - [1–5] My heart trembles at this. Listen to the thunder of his voice; he sends his lightning to the
   ends of the earth.
-- [6–13] He says to the snow, "Fall on the earth," and stops all human work so that everyone may
+- [6–13] He says to the snow, "Be thou on the earth", and stops all human work so that everyone may
   know his works. The animals take shelter. By God's breath ice is formed. He directs the clouds for
   correction, for his land, or for mercy.
 - [14–20] Hear this, Job: stand still and consider God's wonders. Do you know how he balances the

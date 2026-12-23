@@ -165,8 +165,8 @@ returned exiles, which is copied out in full.
 
 ### What happens
 
-- [1–3] Gatekeepers, singers and Levites are appointed. Hanani and Hananiah, "a faithful man that
-  feared God above many", take charge; the gates are not to be opened until the sun is hot.
+- [1–3] Gatekeepers, singers and Levites are appointed. Hanani and Hananiah, "a faithful man" who
+  "feared God above many", take charge; the gates are not to be opened until the sun is hot.
 - [4–5] The city is wide but its people few and its houses not built. God puts it in Nehemiah's
   heart to register the people, and he finds the genealogy of those who came up first.
 - [6–60] The list of returned families, priests, Levites, singers, gatekeepers and temple servants.

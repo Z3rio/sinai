@@ -228,10 +228,10 @@ of Judah, and has Jezebel thrown from a window.
   of Ahab, to avenge the prophets Jezebel killed.
 - [11–13] The officers spread their cloaks for him and blow the trumpet: "Jehu is king."
 - [14–20] Jehu drives to Jezreel. The watchman sees him coming: "the driving is like the driving of
-  Jehu, for he driveth furiously."
-- [21–26] Joram rides out to meet him in Naboth's field. "What peace," says Jehu, "so long as
-  Jezebel's sorceries continue?" He shoots Joram through the heart and throws his body into Naboth's
-  plot.
+  Jehu… for he driveth furiously."
+- [21–26] Joram rides out to meet him in Naboth's field. "What peace," says Jehu, "so long as the
+  whoredoms of thy mother Jezebel and her witchcrafts are so many?" He shoots Joram through the
+  heart and throws his body into Naboth's plot.
 - [27–29] Ahaziah of Judah flees but is wounded and dies at Megiddo.
 - [30–37] Jezebel paints her eyes and taunts Jehu from a window. Her servants throw her down. When
   they go to bury her, dogs have left only her skull, feet and hands, as Elijah said.
@@ -413,8 +413,8 @@ the Assyrian king.
 - [1–4] **Ahaz** reigns sixteen years in Judah and does not do right. He makes his son pass through
   the fire and sacrifices at the high places.
 - [5–6] Rezin of Syria and Pekah of Israel besiege Jerusalem. Edom recovers Elath.
-- [7–9] Ahaz sends Tiglath-pileser silver and gold: "I am thy servant and thy son; save me." Assyria
-  takes Damascus and kills Rezin.
+- [7–9] Ahaz sends Tiglath-pileser silver and gold: "I am thy servant and thy son: come up, and save
+  me". Assyria takes Damascus and kills Rezin.
 - [10–16] Visiting Tiglath-pileser in Damascus, Ahaz sees an altar and has the priest Urijah build a
   copy for the temple, moving the old bronze altar aside.
 - [17–18] He strips bronze from the temple furnishings and changes the temple for the sake of the

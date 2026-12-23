@@ -132,7 +132,7 @@ circumcised and long before the law, so he is the father of all who believe.
   childbearing, he did not waver but gave glory to God, fully convinced God could do what he had
   promised.
 - [23–25] This was written for us too: righteousness will be counted to us who believe in God who
-  raised Jesus, "delivered for our offences, and raised again for our justification."
+  raised Jesus, "delivered for our offences, and was raised again for our justification".
 
 ### Why it matters
 

@@ -99,7 +99,7 @@ Israel believe.
 - [10–17] Moses says he is slow of speech. God asks who made the human mouth, and when Moses begs
   him to send someone else, God, angry, appoints Aaron his brother to speak for him.
 - [18–23] Moses takes leave of Jethro and sets out with his family. God says he will harden
-  Pharaoh's heart, and Moses is to tell him: "Israel is my son, even my firstborn. Let my son go."
+  Pharaoh's heart, and Moses is to tell him: "Israel is my son, even my firstborn… Let my son go".
 - [24–26] On the way the LORD meets Moses and seeks to kill him. Zipporah circumcises their son and
   touches him with the foreskin, and the LORD lets him alone.
 - [27–31] Aaron meets Moses at the mountain. They gather the elders, show the signs, and the
@@ -154,9 +154,9 @@ people, and bring them to the land. A genealogy then places Moses and Aaron in t
 ### Why it matters
 
 The "I will" promises of verses 6–7 are at the heart of Exodus, and in Jewish tradition they are
-linked with the four cups of wine at the Passover meal. "I will be your God and you will be my
-people" becomes the Bible's shortest summary of the covenant. The genealogy is placed here to show
-who Moses and Aaron are, especially as the founders of Israel's priesthood.
+linked with the four cups of wine at the Passover meal. The promise that they will be his people and
+he will be their God becomes the Bible's shortest summary of the covenant. The genealogy is placed
+here to show who Moses and Aaron are, especially as the founders of Israel's priesthood.
 
 ### Words to know
 
@@ -272,9 +272,10 @@ ask their neighbours for silver and gold. Moses leaves Pharaoh in hot anger.
 ### Why it matters
 
 The last plague answers Pharaoh's first crime, the killing of Israel's sons, and God's claim in
-[4:22–23]: "Israel is my firstborn... I will slay thy firstborn." It is one of the hardest
-judgements in the Bible to read. Many Jewish families mark it with sorrow: at the Passover meal a
-drop of wine is spilled for each plague, so that the cup of joy is not full while others suffered.
+[4:22–23]: "Israel is my son, even my firstborn… I will slay thy son, even thy firstborn." It is one
+of the hardest judgements in the Bible to read. Many Jewish families mark it with sorrow: at the
+Passover meal a drop of wine is spilled for each plague, so that the cup of joy is not full while
+others suffered.
 
 ## 12
 
@@ -817,10 +818,10 @@ God.
 
 ### Why it matters
 
-This is the first time the Bible says someone is "filled with the spirit of God", and it is for art and
-craftsmanship: skill and beauty are gifts of God. The Sabbath command closes the instructions just as
-the seventh day closed creation; the tabernacle is like a new creation. The tablets are ready, but
-below the mountain something has already gone badly wrong.
+This is the first time the Bible says someone is filled "with the spirit of God", and it is for art
+and craftsmanship: skill and beauty are gifts of God. The Sabbath command closes the instructions
+just as the seventh day closed creation; the tabernacle is like a new creation. The tablets are
+ready, but below the mountain something has already gone badly wrong.
 
 ### Words to know
 

@@ -13,7 +13,7 @@ answers with comfort: he will return to Jerusalem with mercy.
 ### What happens
 
 - [1–6] In the second year of King Darius, God speaks through Zechariah: do not be like your
-  ancestors, who would not listen to the prophets. "Turn ye unto me, and I will turn unto you."
+  ancestors, who would not listen to the prophets. "Turn ye unto me… and I will turn unto you".
 - [7–11] At night Zechariah sees a man on a red horse among myrtle trees in a hollow, with other
   horses behind him. They have patrolled the earth and found it quiet and at peace.
 - [12–17] The angel of the LORD asks how long God will withhold mercy from Jerusalem after
@@ -212,9 +212,9 @@ to which the nations come.
   another, judge fairly, and do not plot evil or love false oaths.
 - [18–19] The fasts of the fourth, fifth, seventh and tenth months will become times of joy and
   gladness. So love truth and peace.
-- [20–23] People from many cities will say, "Let us go and seek the LORD." Ten men from every
-  nation will take hold of a Jew's robe and say, "We will go with you: for we have heard that God
-  is with you."
+- [20–23] People from many cities will say, "Let us go speedily to pray before the LORD, and to seek
+  the LORD of hosts". Ten men from every nation will take hold of a Jew's robe and say, "We will go
+  with you: for we have heard that God is with you."
 
 ### Why it matters
 

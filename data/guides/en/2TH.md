@@ -27,9 +27,8 @@ a follower of Paul, while many others hold that Paul wrote it soon after the fir
 
 ## 2
 
-Someone has been telling the church that the day of the Lord has already come. Paul says it has
-not: certain things must happen first, including a great rebellion and the appearing of "the man
-of sin".
+Someone has been telling the church that the day of the Lord has already come. Paul says it has not:
+certain things must happen first, including a great rebellion and the appearing of the "man of sin".
 
 ### What happens
 
@@ -48,11 +47,11 @@ of sin".
 
 ### Why it matters
 
-This is one of the hardest passages in Paul. No one knows for certain who "the man of sin" is or
+This is one of the hardest passages in Paul. No one knows for certain who the "man of sin" is or
 what holds him back. Over the centuries readers have suggested a Roman emperor, the Roman state as
 restrainer, a future Antichrist, the papacy (in some Reformation writers), or a recurring pattern of
-evil powers that claim divine honour. Paul's purpose is pastoral: do not be alarmed, the end has
-not come, keep living faithfully.
+evil powers that claim divine honour. Paul's purpose is pastoral: do not be alarmed, the end has not
+come, keep living faithfully.
 
 ### Words to know
 

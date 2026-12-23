@@ -111,8 +111,8 @@ him.
   concubine. It passed to Joseph's sons, while Judah became the strongest tribe. Reuben's family
   is followed down to Beerah, whom Tiglath-pileser of Assyria carried away.
 - [11–17] The families of Gad in Bashan.
-- [18–22] The eastern tribes fight the Hagrites. They cry to God in the battle, he answers
-  because they trusted him, and they win, "for the war was of God".
+- [18–22] The eastern tribes fight the Hagrites. They cry to God in the battle, he answers because
+  they trusted him, and they win, "because the war was of God".
 - [23–26] Half of Manasseh. Because they worshipped other gods, God stirred up Pul and
   Tiglath-pileser, kings of Assyria, to carry them into exile.
 

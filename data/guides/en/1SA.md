@@ -111,7 +111,7 @@ Eli dies at the news.
 - [12–18] A runner brings the news to Shiloh. When Eli, ninety-eight and blind, hears that the ark
   is taken, he falls backwards from his seat, breaks his neck and dies.
 - [19–22] Phinehas's wife goes into labour and dies giving birth. She names the boy Ichabod, "the
-  glory has departed from Israel".
+  glory is departed from Israel".
 
 ### Why it matters
 

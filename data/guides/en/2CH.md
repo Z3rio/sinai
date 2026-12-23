@@ -333,8 +333,8 @@ and when a vast army invades, he prays and wins.
 
 - [1–5] Asa does what is good and right: he removes foreign altars, high places, sacred pillars
   and Asherah poles, and commands Judah to seek the Lord and keep his law.
-- [6–8] The land has rest for ten years, and he builds fortified cities: "because we have sought
-  the LORD our God, he hath given us rest." He has a large army.
+- [6–8] The land has rest for ten years, and he builds fortified cities: "because we have sought the
+  LORD our God… and he hath given us rest". He has a large army.
 - [9–15] Zerah the Cushite comes with an army of a million. Asa prays: "LORD, it is nothing with
   thee to help, whether with many, or with them that have no power… we rest on thee." The Lord
   strikes the Cushites, and Judah takes great spoil.

@@ -502,11 +502,11 @@ The chapter warns against wine, dishonest scales and revenge.
 - [1–7] Wine is a mocker and strong drink a brawler. It is honourable to stay out of a quarrel.
   The purposes of the heart are deep waters, but someone wise can draw them out. Many claim to
   be loyal, but who can find someone truly faithful?
-- [8–15] Who can say, "I have made my heart clean"? The LORD hates unequal weights and
-  measures. The buyer says, "Bad, bad!", then goes off and boasts of his bargain. Knowledge is
+- [8–15] Who can say, "I have made my heart clean"? The LORD hates unequal weights and measures. The
+  buyer says, "It is naught, it is naught", then goes off and boasts of his bargain. Knowledge is
   worth more than gold and jewels.
-- [16–23] Bread gained by deceit tastes sweet, then turns to gravel in the mouth. Do not say,
-  "I will pay back evil"; wait for the LORD and he will save you.
+- [16–23] Bread gained by deceit tastes sweet, then turns to gravel in the mouth. Do not say, "I
+  will recompense evil"; wait for the LORD and he will save you.
 - [24–30] Our steps are from the LORD, so how can anyone understand his own way? The human
   spirit is the lamp of the LORD, searching the inmost parts. Kindness and truth preserve the
   king. The strength of the young is their glory, the grey hair of the old their splendour.
@@ -553,7 +553,7 @@ poor.
 - [1–9] A good name is worth more than great riches. Rich and poor have this in common: the
   LORD made them both. Train a child in the way he should go, and when he is old he will not
   leave it. The borrower is servant to the lender; the generous are blessed.
-- [10–16] Drive out the scorner and quarrels end. The lazy man says, "There's a lion outside!"
+- [10–16] Drive out the scorner and quarrels end. The lazy man says, "There is a lion without".
   Whoever oppresses the poor to get rich will himself come to want.
 - [17–21] A new beginning: listen to the words of the wise and keep them in your heart, so
   that your trust may be in the LORD.
@@ -589,9 +589,9 @@ wear yourself out for riches, and beware of wine. A parent longs for a child who
 - [15–25] A father's heart rejoices when his child is wise. Do not envy sinners, but keep to
   the fear of the LORD: there is a future. Avoid drunkards and gluttons. Buy truth and do not
   sell it. Let your father and mother be glad.
-- [26–35] My son, give me your heart: the adulteress is a deep pit. Who has woe, sorrow and
-  wounds without cause? Those who linger over wine. It bites like a serpent; you will reel like
-  someone at sea, and still say, "When I wake up, I'll have another."
+- [26–35] My son, give me your heart: the adulteress is a deep pit. Who has woe, sorrow and wounds
+  without cause? Those who linger over wine. It bites like a serpent; you will reel like someone at
+  sea, and still say, "when shall I awake? I will seek it yet again."
 
 ### Why it matters
 
@@ -611,13 +611,13 @@ house, gives strength in trouble, and does not gloat or take revenge.
 
 ### What happens
 
-- [1–12] Do not envy the wicked. By wisdom a house is built and filled. If you give up in the
-  day of trouble, your strength is small. Rescue those being led away to death; do not say,
-  "We knew nothing about it," for God weighs the heart.
+- [1–12] Do not envy the wicked. By wisdom a house is built and filled. If you give up in the day of
+  trouble, your strength is small. Rescue those being led away to death; do not say, "Behold, we
+  knew it not", for God weighs the heart.
 - [13–22] Wisdom is sweet like honey. The righteous fall seven times and get up again. Do not
   rejoice when your enemy falls. Fear the LORD and the king.
-- [23–34] More sayings of the wise: do not show favouritism in judgement; an honest answer is
-  like a kiss; do not say, "I'll do to him as he did to me." The teacher walks past the lazy
+- [23–34] More sayings of the wise: do not show favouritism in judgement; an honest answer is like a
+  kiss; do not say, "I will do so to him as he hath done to me". The teacher walks past the lazy
   man's vineyard, overgrown with thorns and its wall broken, and learns a lesson.
 
 ### Why it matters

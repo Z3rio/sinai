@@ -379,8 +379,8 @@ pray for them, and Jeremiah protests that the prophets have been promising peace
   of Israel. Why be like a stranger passing through? We are called by your name.
 - [10–12] God answers that they love to wander. Jeremiah must not pray for them; fasting and
   offerings will not be accepted.
-- [13–16] "Ah, Lord GOD! the prophets say unto them, Ye shall not see the sword." God answers that
-  he did not send those prophets; they and their hearers will fall.
+- [13–16] "Ah, Lord GOD! behold, the prophets say unto them, Ye shall not see the sword". God
+  answers that he did not send those prophets; they and their hearers will fall.
 - [17–22] Jeremiah weeps night and day over the wounded. Another prayer rises: have you utterly
   rejected Judah? Remember your covenant. Can idols give rain? We will wait for you.
 
@@ -1035,9 +1035,9 @@ for him to ask: is there any word from the LORD?
   city. Even if only wounded men were left in their tents, they would rise and do it.
 - [11–16] Jeremiah sets out for the land of Benjamin to see to some property. At the gate he is
   accused of deserting to the enemy, beaten and put in an underground cell for many days.
-- [17–21] Zedekiah brings him secretly to the palace: "Is there any word from the LORD?" "There
-  is: thou shalt be delivered into the hand of the king of Babylon." Jeremiah begs not to be sent
-  back to the cell, and is kept in the court of the guard with a daily loaf of bread.
+- [17–21] Zedekiah brings him secretly to the palace: "Is there any word from the LORD?" "There is…
+  thou shalt be delivered into the hand of the king of Babylon." Jeremiah begs not to be sent back
+  to the cell, and is kept in the court of the guard with a daily loaf of bread.
 
 ### Why it matters
 
@@ -1317,8 +1317,9 @@ with a promise of restoration.
   of Bethel.
 - [18–28] Dibon, Aroer and the other towns of the plain are judged; Moab's horn is cut off. It
   laughed at Israel's fall; now it will be a laughing stock.
-- [29–39] "We have heard the pride of Moab." Yet God says, "I will howl for Moab," and weeps for
-  the vines of Sibmah. Joy is gone from the fruitful fields, every head is shaved in mourning.
+- [29–39] "We have heard the pride of Moab." Yet God says, "Therefore will I howl for Moab," and
+  weeps for the vines of Sibmah. Joy is gone from the fruitful fields, every head is shaved in
+  mourning.
 - [40–46] An enemy swoops like an eagle; fear, the pit and the snare. Fire goes out from Heshbon.
 - [47] "Yet will I bring again the captivity of Moab in the latter days."
 

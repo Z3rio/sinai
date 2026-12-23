@@ -373,8 +373,8 @@ sure that not even death will cut him off from God.
 
 - [1–4] He asks God to keep him, for he has no good apart from God. He delights in God's
   faithful people and will have nothing to do with other gods.
-- [5–6] The LORD is his portion and his cup; his "lines are fallen in pleasant places", like a
-  good plot of land.
+- [5–6] The LORD is his portion and his cup; "the lines are fallen unto me in pleasant places", like
+  a good plot of land.
 - [7–11] He keeps the LORD always before him, so he is not shaken. God will not leave him to
   the grave but will show him the path of life and fullness of joy.
 
@@ -717,17 +717,17 @@ It swings between distress and trust and ends in praise.
 
 - [1–5] He takes refuge in God, his rock and fortress: "Into thine hand I commit my spirit."
 - [6–8] He rejoices in God's mercy: God has seen his trouble and set his feet in a broad place.
-- [9–13] Then the grief returns: his strength is gone, friends avoid him, he is forgotten like
-  a dead man, and he hears "terror on every side".
+- [9–13] Then the grief returns: his strength is gone, friends avoid him, he is forgotten like a
+  dead man, and "fear was on every side".
 - [14–18] But he trusts: "My times are in thy hand." Let your face shine on your servant.
 - [19–24] How great is God's goodness! He had thought himself cut off, yet God heard. Love the
   LORD, all his saints; be strong and take heart.
 
 ### Why it matters
 
-Jesus' last words on the cross in Luke 23:46 come from verse 5. Long before, it was a prayer
-for safekeeping, and Jews and Christians alike still pray it at night. The phrase "terror on
-every side" (13) is also found several times in Jeremiah.
+Jesus' last words on the cross in Luke 23:46 come from verse 5. Long before, it was a prayer for
+safekeeping, and Jews and Christians alike still pray it at night. Fear "on every side" (13) is also
+a phrase that Jeremiah uses several times.
 
 ## 32
 
@@ -1421,7 +1421,7 @@ has no end.
 
 ## 62
 
-"My soul waiteth only upon God." A psalm of quiet trust, in which the little word "only" keeps
+"My soul, wait thou only upon God". A psalm of quiet trust, in which the little word "only" keeps
 returning.
 
 ### What happens
@@ -2692,8 +2692,8 @@ the psalmist asks what he can give back, and answers by lifting the cup of salva
 - [3–4] The cords of death wrapped round me; I called on the LORD's name: save my life.
 - [5–9] The LORD is gracious and protects the simple. Return to your rest, my soul: he has saved
   my life from death, my eyes from tears, my feet from stumbling.
-- [10–11] I kept believing, even when I said, "I am greatly afflicted", and in my alarm, "All men
-  are liars."
+- [10–11] I kept believing, even when "I was greatly afflicted" and said in my alarm, "All men are
+  liars."
 - [12–19] What shall I give back to the LORD? I will lift the cup of salvation and keep my vows
   before all his people. Precious in his sight is the death of his faithful ones. I am your
   servant; you have loosed my bonds. I will offer thanks in the courts of the LORD's house.

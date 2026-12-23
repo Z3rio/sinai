@@ -98,9 +98,9 @@ heart: the treasure is held in clay jars, so that the power is clearly God's.
 
 ### What happens
 
-- [1–6] Paul does not twist God's word. If the gospel is hidden to some, it is because "the god
-  of this world" has blinded them. The God who said "let light shine out of darkness" has
-  shone in human hearts with the light of Christ's face.
+- [1–6] Paul does not twist God's word. If the gospel is hidden to some, it is because "the god of
+  this world" has blinded them. The God "who commanded the light to shine out of darkness" has shone
+  in human hearts with the light of Christ's face.
 - [7–12] "We have this treasure in earthen vessels." Paul is pressed on every side but not
   crushed, struck down but not destroyed, carrying the dying of Jesus so that his life may also
   be seen.
@@ -250,7 +250,7 @@ Lord and is meant to build up, not tear down.
 - [1–6] Paul appeals to them "by the meekness and gentleness of Christ". He is accused of being
   timid in person and bold only on paper. His weapons are not worldly; they tear down arguments
   and bring every thought captive to Christ.
-- [7–11] Some say, "his letters are weighty and powerful; but his bodily presence is weak". When
+- [7–11] Some say that his letters "are weighty and powerful; but his bodily presence is weak". When
   he comes, he will act as he writes.
 - [12–18] He will not compare himself with those who measure themselves by themselves. He boasts
   only within the field God gave him, which reached as far as Corinth. "He that glorieth, let

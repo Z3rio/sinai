@@ -47,8 +47,8 @@ This chapter has been at the centre of debates about faith and works.
   rich in faith, and it is the rich who oppress you.
 - [8–13] Keep the royal law, "love thy neighbour as thyself". Favouritism is sin. Whoever breaks
   one point of the law is guilty of all. Mercy triumphs over judgment.
-- [14–17] What good is it to say "go in peace, be warmed and filled" to someone without food or
-  clothing, and give them nothing? So faith without works is dead.
+- [14–17] What good is it to say "Depart in peace, be ye warmed and filled" to someone without food
+  or clothing, and give them nothing? So faith without works is dead.
 - [18–20] "Shew me thy faith without thy works, and I will shew thee my faith by my works." Even the
   demons believe that God is one, and tremble.
 - [21–26] Abraham was justified by works when he offered Isaac; his faith worked together with his
@@ -105,9 +105,9 @@ future.
   you. Humble yourselves, and he will lift you up.
 - [11–12] Do not speak evil of one another. There is one lawgiver and judge; who are you to judge
   your neighbour?
-- [13–17] You who say, "Today or tomorrow we will go to such a city and make money", do not know
-  what tomorrow brings. Life is a mist. Say instead, "If the Lord will." Whoever knows the good
-  and does not do it, sins.
+- [13–17] You who say, "To day or to morrow we will go into such a city… and buy and sell, and get
+  gain", do not know what tomorrow brings. Life is a mist. Say instead, "If the Lord will." Whoever
+  knows the good and does not do it, sins.
 
 ### Why it matters
 

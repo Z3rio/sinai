@@ -365,7 +365,7 @@ camp", and one of the most beautiful blessings in the Bible.
 
 ### Why it matters
 
-The writer calls the whole book "a word of exhortation" (22), the phrase used for a synagogue
+The writer calls the whole book a "word of exhortation" (22), the phrase used for a synagogue
 sermon. After chapters of argument about sanctuaries and sacrifices, the conclusion is simple: the
 place to be is with Jesus, even if that means leaving security and status behind. The mention of
 Italy has led many to think the letter was written to or from Rome.

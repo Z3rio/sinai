@@ -81,8 +81,8 @@ their finery.
 - [1–7] The LORD will remove every support: bread and water, warriors and judges, prophets and
   elders. Children will rule, people will oppress each other, and no one will want to be leader.
 - [8–15] Jerusalem stumbles because its words and deeds defy the LORD. It will go well with the
-  righteous and badly with the wicked. God takes his stand to judge the elders: "Ye grind the
-  faces of the poor."
+  righteous and badly with the wicked. God takes his stand to judge the elders: "What mean ye that
+  ye beat my people to pieces, and grind the faces of the poor?"
 - [16–26] The daughters of Zion walk with outstretched necks and tinkling anklets; their
   jewellery and fine clothes will be replaced by rags and mourning as the men fall in war.
 
@@ -1170,8 +1170,9 @@ unto me, and be ye saved, all the ends of the earth."
   calamity.
 - [9–13] Woe to the clay that argues with the potter. I made the earth; I have raised Cyrus up,
   and he will build my city and set my exiles free, not for a price or reward.
-- [14–17] The wealth of Egypt and Cush will come to you, and they will say, "God is with you
-  only." Truly you are a God who hides himself. Israel will be saved with everlasting salvation.
+- [14–17] The wealth of Egypt and Cush will come to you, and they will say, "Surely God is in thee;
+  and there is none else". Truly you are a God who hides himself. Israel will be saved with
+  everlasting salvation.
 - [18–25] I did not create the earth to be empty, and I did not speak in secret. Turn to me and be
   saved, all the ends of the earth. To me every knee shall bow and every tongue swear.
 
@@ -1200,9 +1201,8 @@ God is different: he has carried his people from birth and will carry them into 
 
 ### Why it matters
 
-The chapter turns on one picture: either you carry your god, or your God carries you. It is one
-of the gentlest promises in the book for those growing old. The "bird of prey from the east" is
-Cyrus.
+The chapter turns on one picture: either you carry your god, or your God carries you. It is one of
+the gentlest promises in the book for those growing old. The bird of prey from the east is Cyrus.
 
 ### Words to know
 
@@ -1468,12 +1468,12 @@ house, "an house of prayer for all people". But the community's own leaders are 
 
 - [1–2] Keep justice and do what is right, for my salvation is near. Blessed is the one who keeps
   the Sabbath and keeps his hand from evil.
-- [3–8] Let no foreigner say, "The LORD will separate me from his people," and no eunuch, "I am a
-  dry tree." Eunuchs who keep my covenant will receive a name better than sons and daughters, and
-  foreigners who love my name I will bring to my holy mountain. "Mine house shall be called an
-  house of prayer for all people."
+- [3–8] Let no foreigner say, "The LORD hath utterly separated me from his people," and no eunuch,
+  "I am a dry tree." Eunuchs who keep my covenant will receive a name better than sons and
+  daughters, and foreigners who love my name I will bring to my holy mountain. "Mine house shall be
+  called an house of prayer for all people."
 - [9–12] Come, wild beasts, and devour: Israel's watchmen are blind, mute dogs that cannot bark,
-  shepherds who only seek their own gain and say, "Let us fill ourselves with strong drink."
+  shepherds who only seek their own gain and say, "we will fill ourselves with strong drink".
 
 ### Why it matters
 
@@ -1677,9 +1677,9 @@ suffering.
 
 ## 64
 
-The prayer of chapter 63 continues: "Oh that thou wouldest rend the heavens, and come down!" The
-people confess that even their righteous deeds are like filthy rags, and plead with God as their
-Father and potter not to stay angry over a ruined Zion.
+The prayer of chapter 63 continues: "Oh that thou wouldest rend the heavens, that thou wouldest come
+down". The people confess that even their righteous deeds are like filthy rags, and plead with God
+as their Father and potter not to stay angry over a ruined Zion.
 
 ### What happens
 

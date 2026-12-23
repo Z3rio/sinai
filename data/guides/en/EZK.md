@@ -669,8 +669,8 @@ Philistines.
 
 - [1–7] Ammon said "Aha!" when the sanctuary was profaned, and clapped and stamped with glee. God
   will give it to the people of the east, and Rabbah will be a pasture for camels.
-- [8–11] Moab said, "Judah is like all the heathen." Its frontier towns will be opened to the people of
-  the east.
+- [8–11] Moab said, "the house of Judah is like unto all the heathen". Its frontier towns will be
+  opened to the people of the east.
 - [12–14] Edom took cruel revenge on Judah. God will lay his vengeance on Edom by the hand of his
   people Israel.
 - [15–17] The Philistines acted with spite and old hatred. God will cut off the Cherethites and the
@@ -853,7 +853,7 @@ Edom and Sidon.
 - [11–16] The sword of the king of Babylon will come on Egypt. Its waters will run clear and calm,
   for no man or beast will stir them. The daughters of the nations will chant this lament.
 - [17–21] A wail for Egypt's multitude as it goes down to the pit. The mighty speak to it from the
-  midst of Sheol: "He is gone down, he lieth with the uncircumcised."
+  midst of Sheol: "they are gone down, they lie uncircumcised, slain by the sword."
 - [22–32] A tour of the dead: Assyria, Elam, Meshech and Tubal, Edom, the princes of the north and the
   Sidonians, all who spread terror in the land of the living, now lie slain among the uncircumcised.
   Pharaoh will see them and be comforted, for he joins them.
@@ -1159,8 +1159,8 @@ will live among Israel for ever. Then the altar is measured and consecrated.
 - [1–5] At the east gate Ezekiel sees the glory coming from the east, its sound like many waters, the
   earth shining. It is the same vision he saw by the river Chebar. The glory enters the temple by the
   east gate, and the Spirit brings him into the inner court: the glory fills the house.
-- [6–9] A voice speaks from the house: "This is the place of my throne... where I will dwell in the
-  midst of the children of Israel for ever." No more will kings defile it with idols or with their
+- [6–9] A voice speaks from the house: this is "the place of my throne… where I will dwell in the
+  midst of the children of Israel for ever". No more will kings defile it with idols or with their
   burial places beside it.
 - [10–12] Ezekiel is to show the house to Israel so they may be ashamed and keep its laws. "This is the
   law of the house": the whole mountain top is most holy.
