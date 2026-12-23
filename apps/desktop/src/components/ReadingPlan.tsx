@@ -15,6 +15,7 @@ import { sectionOf } from "../sections";
 import { useReader } from "../store";
 import type { Book, FollowedPlan, ReadChapter, ReadingPlan } from "../types";
 import { sectionColour } from "./HomePage";
+import { Segments } from "./Segments";
 
 const startDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long" });
 
@@ -198,7 +199,10 @@ export function FirstSteps({ today }: { today: string }) {
   );
 }
 
-/** Where a plan is started, changed or stopped: one row for each plan the app offers. */
+/**
+ * Where a plan is started, changed or stopped: one row for each plan the app offers, with a choice
+ * of order where the same reading comes in several.
+ */
 export function PlanChooser({
   plans,
   followed,
@@ -211,6 +215,8 @@ export function PlanChooser({
   const startPlan = useNotes((state) => state.startPlan);
   const stopPlan = useNotes((state) => state.stopPlan);
   const [stopping, setStopping] = useState(false);
+  /** The order looked at, by the plan's name; until one is, the followed one or the first. */
+  const [looking, setLooking] = useState<Record<string, string>>({});
   if (plans === null) return null;
 
   const offered = PLAN_INFO.flatMap((info) => {
@@ -218,6 +224,7 @@ export function PlanChooser({
     return plan === undefined ? [] : [{ info, plan }];
   });
   const unknown = followed !== null && !offered.some(({ info }) => info.id === followed.plan);
+  const names = [...new Set(offered.map(({ info }) => info.name))];
 
   const stop = (
     <button
@@ -249,18 +256,21 @@ export function PlanChooser({
         </p>
       ) : null}
       <ul className="home-plan-options">
-        {offered.map(({ info, plan }) => {
+        {names.map((name) => {
+          const orders = offered.filter(({ info }) => info.name === name);
+          const chosen =
+            orders.find(({ info }) => info.id === looking[name]) ??
+            orders.find(({ info }) => info.id === followed?.plan) ??
+            orders[0];
+          if (chosen === undefined) return null;
+          const { info, plan } = chosen;
           const following = followed?.plan === info.id;
           const total = plan.days.reduce((sum, day) => sum + day.length, 0);
           const perDay = Math.max(1, Math.round(total / plan.days.length));
           return (
-            <li
-              key={info.id}
-              className="home-plan-option"
-              data-following={following ? "" : undefined}
-            >
+            <li key={name} className="home-plan-option" data-following={following ? "" : undefined}>
               <span className="home-plan-option-text">
-                <span className="home-plan-option-name">{info.name}</span>
+                <span className="home-plan-option-name">{name}</span>
                 <span className="home-plan-option-meta">
                   {following && followed !== null
                     ? `Following since ${startDate.format(new Date(`${followed.start}T12:00`))}`
@@ -273,12 +283,28 @@ export function PlanChooser({
                 <button
                   type="button"
                   className="home-plan-action"
-                  aria-label={`Start ${info.name.replace(/^The /, "the ")}`}
+                  aria-label={`Start ${name.replace(/^The /, "the ")}${orders.length > 1 && info.order !== undefined ? `, ${info.order.toLowerCase()}` : ""}`}
                   onClick={() => void startPlan(info.id, today)}
                 >
                   Start
                 </button>
               )}
+              {orders.length > 1 ? (
+                <fieldset className="home-plan-orders m-0 min-w-0 border-0 p-0">
+                  <legend className="sr-only">The order to read it in</legend>
+                  <Segments
+                    options={orders.map(({ info }) => ({
+                      value: info.id,
+                      label: info.order ?? info.name,
+                    }))}
+                    value={info.id}
+                    onChange={(id) => {
+                      setStopping(false);
+                      setLooking((before) => ({ ...before, [name]: id }));
+                    }}
+                  />
+                </fieldset>
+              ) : null}
             </li>
           );
         })}

@@ -58,8 +58,9 @@ commentaries, highlights and notes.
   the order of the Bible. Ask "what does the Bible say about anger?" and the verses of that
   theme are quoted first, from Nave's index, never in words of the app's own.
 - **Read aloud** with the device's own voices, verse by verse. Nothing you read leaves it.
-- **Reading plans and progress.** The Bible in a year, the New Testament in 90 days and more,
-  and for someone new to the Bible, First steps: a chapter a day for a month, starting with Mark;
+- **Reading plans and progress.** The Bible in a year (a little of each part every day, in the
+  order things happened, or cover to cover), the New Testament in 90 days and more, and for
+  someone new to the Bible, First steps: a chapter a day for a month, starting with Mark;
   every chapter you read fills in, part by part. Recall asks which book a verse you read is
   from or who said it, or gives a favourite to say by heart, with no score kept.
 - **Panes on a computer.** Two translations side by side, notes, commentary and the map,

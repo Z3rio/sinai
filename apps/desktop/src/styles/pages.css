@@ -561,8 +561,10 @@
 
 .home-plan-option {
   display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
   padding: 9px 10px;
   border-radius: 8px;
 }
@@ -591,6 +593,17 @@
 
 .home-plan-option[data-following] .home-plan-option-meta {
   color: var(--muted);
+}
+
+/* The orders a plan comes in, across the row under its name. */
+.home-plan-orders {
+  flex: 1 0 100%;
+}
+
+/* Each as wide as its words need, so all three fit a narrow phone. */
+.home-plan-orders button {
+  flex-basis: auto;
+  padding: 0 2px;
 }
 
 .home-plan-action {

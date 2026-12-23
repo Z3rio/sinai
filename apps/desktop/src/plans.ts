@@ -11,6 +11,11 @@ export interface PlanInfo {
   name: string;
   /** What it reads, in a few words. */
   covers: string;
+  /**
+   * The order it reads in, where the same reading is offered in several. Each is a plan of its
+   * own; those of one name stand together, the one to suggest first.
+   */
+  order?: string;
 }
 
 /** The plan offered to a reader who has read nothing yet. */
@@ -22,11 +27,35 @@ export const PLAN_INFO: readonly PlanInfo[] = [
     name: "First steps",
     covers: "Mark, then the chapters the whole story turns on",
   },
-  { id: "bible-year", name: "The Bible in a year", covers: "All 66 books, Genesis to Revelation" },
+  {
+    id: "bible-year-mixed",
+    name: "The Bible in a year",
+    order: "Side by side",
+    covers: "Old Testament story, poetry and New Testament together",
+  },
+  {
+    id: "bible-year-story",
+    name: "The Bible in a year",
+    order: "As it happened",
+    covers: "David’s psalms in his life, prophets beside their kings",
+  },
+  {
+    id: "bible-year",
+    name: "The Bible in a year",
+    order: "Cover to cover",
+    covers: "All 66 books as printed, Genesis to Revelation",
+  },
+  {
+    id: "new-testament-90-mixed",
+    name: "The New Testament in 90 days",
+    order: "Gospels apart",
+    covers: "Luke, Mark, Matthew and John, each followed by Acts or letters",
+  },
   {
     id: "new-testament-90",
     name: "The New Testament in 90 days",
-    covers: "Matthew to Revelation",
+    order: "Cover to cover",
+    covers: "Matthew to Revelation, as printed",
   },
   { id: "gospels-30", name: "The Gospels in 30 days", covers: "Matthew, Mark, Luke and John" },
   {

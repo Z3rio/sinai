@@ -62,7 +62,25 @@ whole chapter a favourite; the star in the selection bar does the same for verse
 Testament in 90 days, the Gospels in 30 days, or Psalms and Proverbs in a month. New to the
 Bible? First steps is a chapter a day for a month: Mark, the shortest account of the life of
 Jesus, then the chapters the whole story turns on, from Genesis 1 to Revelation 21. Until you
-have read a chapter, home offers it beside the way into the text. Start any plan from
+have read a chapter, home offers it beside the way into the text.
+
+The two long plans come in more than one order, chosen under the plan's name. For the Bible in
+a year:
+
+- **Side by side** reads some of the Old Testament's story every day, with a psalm or another
+  piece of poetry most days and the New Testament on most days too, so no stretch is all laws
+  or all prophets and a Gospel is never far off.
+- **As it happened** follows the story: Job beside the patriarchs, David's psalms in his life,
+  the prophets beside the kings they spoke to, the four Gospels as one life, the letters beside
+  the journeys in Acts. Where a book is placed goes by the time it is set in, as near as whole
+  chapters allow; scholars differ on some, and on when several were written.
+- **Cover to cover** is Genesis to Revelation as printed.
+
+The New Testament in 90 days has **Gospels apart** (Luke and Acts, then letters, then Mark, and
+so on, instead of the four Gospels in a row) and **Cover to cover**. Changing order keeps the
+chapters you have read, and they count in the new one.
+
+Start any plan from
 the bottom of the home screen; its reading for the day then sits beside the way back into the
 text, one press from the next chapter, and the end of each chapter leads on to the plan's next. A day is done when its chapters are marked read, so
 chapters read before you started count. Fall behind and the app offers to move the plan on, so

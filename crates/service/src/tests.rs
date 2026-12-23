@@ -145,7 +145,10 @@ fn the_bundled_translations_have_every_plan() {
             summary,
             [
                 ("first-steps-30", 30, 30),
+                ("bible-year-mixed", 365, 1189),
+                ("bible-year-story", 365, 1189),
                 ("bible-year", 365, 1189),
+                ("new-testament-90-mixed", 90, 260),
                 ("new-testament-90", 90, 260),
                 ("gospels-30", 30, 89),
                 ("psalms-proverbs-31", 31, 181)

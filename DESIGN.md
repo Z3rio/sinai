@@ -680,7 +680,9 @@ the count of days read are the only figures, and the app never counts days misse
 - **Reading plans panel:** a home panel at the foot of home. Before a plan is followed, a
   sentence says what a plan is and that chapters already read count. Rows in two columns (one
   under 760px): the plan's name in ink 500 over what it covers and about how many chapters a
-  day in faint 12px; a 28px hairline button, Start. The plan being followed has the soft
+  day in faint 12px; a 28px hairline button, Start. A plan that comes in several orders is
+  still one row, with the orders as a segmented control across it, the one to suggest first;
+  the line under the name says what the chosen order is like. The plan being followed has the soft
   accent fill, "Following since 20 December" in muted, and Stop, which asks once more and
   keeps every chapter read.
 

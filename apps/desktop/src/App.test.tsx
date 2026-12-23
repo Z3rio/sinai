@@ -165,6 +165,7 @@ function plansFor(shelf: readonly Book[]): ReadingPlan[] {
   };
   return [
     { id: "first-steps-30", days: inDays(["JHN"], 1).slice(0, 3) },
+    { id: "bible-year-mixed", days: inDays(["GEN", "LUK", "JHN"], 3) },
     { id: "bible-year", days: inDays(["GEN", "LUK", "JHN"], 4) },
     { id: "gospels-30", days: inDays(["JHN"], 2) },
   ];
@@ -1079,6 +1080,35 @@ describe("App", () => {
 
     await user.click(card.getByRole("button", { name: "Read John 2" }));
     expect(await screen.findByRole("heading", { level: 1, name: "John 2" })).toBeInTheDocument();
+  });
+
+  it("offers a plan in several orders, and starts the one chosen", async () => {
+    useReader.setState({ page: { kind: "home" } });
+    notebook.read.set("JHN 1", Date.now());
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    const plans = within(await screen.findByRole("region", { name: "Reading plans" }));
+    // One row for the year, on the order to suggest first.
+    expect(plans.getAllByText("The Bible in a year")).toHaveLength(1);
+    expect(plans.getByRole("button", { name: "Side by side", pressed: true })).toBeInTheDocument();
+    await user.click(plans.getByRole("button", { name: "Cover to cover" }));
+    await user.click(
+      plans.getByRole("button", { name: "Start the Bible in a year, cover to cover" }),
+    );
+    expect(mockedInvoke).toHaveBeenCalledWith("start_plan", {
+      plan: "bible-year",
+      start: localDate(Date.now()),
+    });
+    expect(await plans.findByText(/^Following since/)).toBeInTheDocument();
+
+    // Another order is another plan: looked at, it can be started in its place.
+    await user.click(plans.getByRole("button", { name: "Side by side" }));
+    expect(plans.queryByText(/^Following since/)).not.toBeInTheDocument();
+    expect(
+      plans.getByRole("button", { name: "Start the Bible in a year, side by side" }),
+    ).toBeInTheDocument();
   });
 
   it("says how far ahead a reader is, and when behind offers to move the plan", async () => {

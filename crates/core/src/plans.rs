@@ -30,6 +30,34 @@ pub const PLANS: &[Definition] = &[
         days: 30,
         tracks: &[Selection::Chapters(FIRST_STEPS)],
     },
+    // The whole Bible three ways. Straight through is the order most readers give up in: its laws
+    // fill a month, its prophets two, and the New Testament waits until autumn.
+    Definition {
+        id: "bible-year-mixed",
+        days: 365,
+        tracks: &[
+            Selection::Passages {
+                order: &[OLD_STORY],
+                without: POETRY,
+            },
+            Selection::Passages {
+                order: &[POETRY_IN_TURN],
+                without: &[],
+            },
+            Selection::Passages {
+                order: &[GOSPELS_AND_LETTERS],
+                without: &[],
+            },
+        ],
+    },
+    Definition {
+        id: "bible-year-story",
+        days: 365,
+        tracks: &[Selection::Passages {
+            order: &[OLD_STORY, NEW_STORY],
+            without: &[],
+        }],
+    },
     Definition {
         id: "bible-year",
         days: 365,
@@ -37,6 +65,14 @@ pub const PLANS: &[Definition] = &[
             BookGroup::OldTestament,
             BookGroup::NewTestament,
         ])],
+    },
+    Definition {
+        id: "new-testament-90-mixed",
+        days: 90,
+        tracks: &[Selection::Passages {
+            order: &[GOSPELS_AND_LETTERS],
+            without: &[],
+        }],
     },
     Definition {
         id: "new-testament-90",
@@ -91,6 +127,75 @@ const FIRST_STEPS: &[(&str, u16)] = &[
     ("REV", 21),
 ];
 
+/// The Old Testament in the order of its story, read as [`Selection::Passages`] says. A book, or
+/// a part of one, stands beside the time it is set in or speaks to by its own words, whenever it
+/// was written, and as near as whole chapters allow: Job among the patriarchs, David's psalms in
+/// his life, the prophets with the kings they spoke to, Chronicles beside Samuel and Kings.
+const OLD_STORY: &[&str] = &[
+    // From the beginning to the judges.
+    "GEN 1, JOB 1, GEN 12, EXO 1, LEV 1, NUM 1, PSA 90, DEU 1, JOS 1, JDG 1, RUT 1, 1SA 1",
+    // David, hunted by Saul.
+    "PSA 1, 1SA 19, PSA 59, 1SA 20, PSA 34, PSA 56, 1SA 22, PSA 52, PSA 57, PSA 142, 1SA 23",
+    "PSA 54, 1SA 24, PSA 63, PSA 7, 1SA 27, 1CH 10, 2SA 1",
+    // The lists of families, a few at a time, with psalms between.
+    "1CH 1, PSA 9, 1CH 4, PSA 19, 1CH 7, PSA 24",
+    // David as king.
+    "2SA 5, 1CH 11, 1CH 13, 2SA 6, 1CH 15, PSA 96, PSA 105, 2SA 7, 1CH 17, PSA 132, PSA 20",
+    "2SA 8, 1CH 18, PSA 60, 2SA 9, 1CH 19, 2SA 11, 1CH 20, PSA 51, PSA 32, PSA 35, 2SA 13",
+    "PSA 3, 2SA 16, PSA 41, PSA 61, 2SA 19, PSA 64, 2SA 22, PSA 18, 2SA 23, 1CH 21, PSA 30",
+    "PSA 103, PSA 145, 1CH 22, PSA 108, PSA 138, 1KI 1, PSA 72",
+    // Solomon.
+    "1KI 3, 2CH 1, PRO 1, 1KI 5, 2CH 2, 1KI 8, 2CH 5, PSA 127, SNG 1, 1KI 9, 2CH 8, PRO 10",
+    "ECC 1, 1KI 11",
+    // Two kingdoms, until the northern one falls.
+    "1KI 12, 2CH 10, 1KI 15, 2CH 13, PSA 42, 1KI 16, 2CH 17, 1KI 22, 2CH 18, PSA 82, 2KI 1",
+    "2CH 21, 2KI 9, 2CH 22, 2KI 11, 2CH 23, PSA 49, 2KI 12, 2CH 24, 2KI 14, 2CH 25, JON 1",
+    "AMO 1, HOS 1, 2KI 15, 2CH 26, ISA 1, MIC 1, 2KI 16, 2CH 28, ISA 7, 2KI 17, ISA 13",
+    "PSA 73, PSA 75",
+    // Judah alone, from Hezekiah to Josiah.
+    "2KI 18, 2CH 29, PRO 25, ISA 28, 2KI 19, ISA 36, PSA 46, PSA 76, 2KI 20, ISA 38, 2CH 32",
+    "ISA 40, PSA 91, 2KI 21, 2CH 33, NAM 1, 2KI 22, 2CH 34, ZEP 1, JER 1, HAB 1",
+    // The fall of Jerusalem, and the exile.
+    "JER 26, JER 7, JER 35, JER 45, JER 25, JER 46, DAN 1, 2KI 24, JER 22, JER 29, JER 27",
+    "JER 50, EZK 1, JER 21, JER 34, JER 30, JER 37, 2KI 25, 2CH 36, JER 39, JER 52, LAM 1",
+    "PSA 74, PSA 79, PSA 88, OBA 1, JER 40, EZK 25, PSA 137, PSA 102, DAN 7, DAN 5, DAN 9",
+    "DAN 6, PSA 80",
+    // The way home.
+    "EZR 1, PSA 126, PSA 107, DAN 10, EZR 4, HAG 1, ZEC 1, EZR 5, ZEC 9, PSA 111, JOL 1",
+    "EST 1, EZR 7, PSA 119, PSA 120, NEH 1, PSA 128, PSA 133, NEH 8, PSA 135, MAL 1, NEH 13",
+    "PSA 146",
+];
+
+/// The New Testament in the order of its story: the four Gospels as one life, as near as whole
+/// chapters allow, then the letters beside the journeys in Acts.
+const NEW_STORY: &[&str] = &[
+    "LUK 1, MAT 1, LUK 2, MAT 2, JHN 1, MRK 1, LUK 3, MAT 4, LUK 4, JHN 2, MRK 2, LUK 5, JHN 5",
+    "MRK 3, LUK 6, MAT 5, MAT 8, LUK 7, MAT 11, MRK 4, LUK 8, MAT 13, MRK 5, MAT 10, MRK 6",
+    "LUK 9, MAT 14, JHN 6, MRK 7, MAT 15, MRK 8, MAT 16, MRK 9, MAT 17, JHN 7, LUK 10, JHN 11",
+    "LUK 15, LUK 18, MRK 10, MAT 19, LUK 19, MAT 21, MRK 11, JHN 12, MAT 22, MRK 12, LUK 20",
+    "MAT 23, MRK 13, LUK 21, MAT 24, MRK 14, LUK 22, MAT 26, JHN 13, MRK 15, LUK 23, MAT 27",
+    "JHN 18, MRK 16, LUK 24, MAT 28, JHN 20",
+    "ACT 1, JAS 1, ACT 13, GAL 1, ACT 15, 1TH 1, 2TH 1, ACT 19, 1CO 1, 2CO 1, ROM 1, ACT 20",
+    "EPH 1, COL 1, PHM 1, PHP 1, 1TI 1, TIT 1, 1PE 1, HEB 1, 2TI 1, 2PE 1, JUD 1, 1JN 1, 2JN 1",
+    "3JN 1, REV 1",
+];
+
+/// The books of poetry and wisdom.
+const POETRY: &[&str] = &["JOB", "PSA", "PRO", "ECC", "SNG"];
+
+/// The poetry in turn: the five books of the Psalms with the others between them.
+const POETRY_IN_TURN: &[&str] =
+    &["PSA 1, JOB 1, PSA 42, PRO 1, PSA 73, ECC 1, PSA 90, SNG 1, PSA 107"];
+
+/// The New Testament with its Gospels apart: each leads into the letters nearest to it, so the
+/// life of Jesus is never far off and never told four times in a row.
+const GOSPELS_AND_LETTERS: &[&str] = &[
+    "LUK 1, ACT 1, 1TH 1, 2TH 1, 1CO 1, 2CO 1, GAL 1, ROM 1",
+    "MRK 1, 1PE 1, 2PE 1, JUD 1, EPH 1, PHP 1, COL 1, PHM 1",
+    "MAT 1, JAS 1, HEB 1, 1TI 1, 2TI 1, TIT 1",
+    "JHN 1, 1JN 1, 2JN 1, 3JN 1, REV 1",
+];
+
 /// How a plan is made: which chapters, over how many days.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Definition {
@@ -103,8 +208,8 @@ pub struct Definition {
     pub tracks: &'static [Selection],
 }
 
-/// Which chapters a part of a plan reads: whole books in the order of the canon, or chosen
-/// chapters in the order given.
+/// Which chapters a part of a plan reads: whole books in the order of the canon or in one of the
+/// plan's own, or chosen chapters in the order given.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Selection {
     /// Every book in these groups. The Old and New Testaments make the 66-book canon, without
@@ -115,6 +220,15 @@ pub enum Selection {
     /// These chapters, in this order. A translation that lacks any of them has no such plan:
     /// chosen chapters are a path through the story, and one with gaps is not.
     Chapters(&'static [(&'static str, u16)]),
+    /// Whole books in an order of their own. Each line of an order is a list like
+    /// `GEN 1, JOB 1, GEN 12`, and each entry reads its book from that chapter up to where the
+    /// book's next entry begins, so nothing is left out however a translation divides a book.
+    Passages {
+        /// The lists, one after another.
+        order: &'static [&'static [&'static str]],
+        /// Books in the lists that another part of the plan reads.
+        without: &'static [&'static str],
+    },
 }
 
 impl Selection {
@@ -139,6 +253,35 @@ impl Selection {
                         .find(|length| length.book == book && length.chapter == chapter)
                 })
                 .collect(),
+            Self::Passages { order, without } => {
+                let entries: Vec<(&str, u16)> = order
+                    .iter()
+                    .flat_map(|lines| lines.iter())
+                    .flat_map(|line| line.split(", "))
+                    .filter_map(|entry| {
+                        let (book, from) = entry.split_once(' ')?;
+                        Some((book, from.parse().ok()?))
+                    })
+                    .collect();
+                let mut placed: Vec<(usize, &ChapterLength)> = chapters
+                    .iter()
+                    .filter(|length| !without.contains(&length.book.as_str()))
+                    .filter_map(|length| {
+                        // Its entry is the last of its book to begin at or before it.
+                        let (at, _) = entries
+                            .iter()
+                            .enumerate()
+                            .filter(|(_, (book, from))| {
+                                *book == length.book && *from <= length.chapter
+                            })
+                            .max_by_key(|(_, (_, from))| *from)?;
+                        Some((at, length))
+                    })
+                    .collect();
+                // Stable, so the chapters of an entry stay in order.
+                placed.sort_by_key(|&(at, _)| at);
+                placed.into_iter().map(|(_, length)| length).collect()
+            }
         }
     }
 }
@@ -370,6 +513,77 @@ mod tests {
     }
 
     #[test]
+    fn an_order_of_its_own_reads_every_book_of_the_canon_from_its_first_chapter() {
+        let sixty_six: Vec<ChapterLength> = canon::all()
+            .filter(|entry| {
+                matches!(
+                    entry.group,
+                    BookGroup::OldTestament | BookGroup::NewTestament
+                )
+            })
+            .flat_map(|entry| {
+                (1..=150).map(|chapter| ChapterLength {
+                    book: entry.code.into(),
+                    chapter,
+                    verses: 10,
+                })
+            })
+            .collect();
+        let sorted = |plan: &str| {
+            let mut read = names(&Definition::find(plan).unwrap().make(&sixty_six).unwrap());
+            read.sort();
+            read
+        };
+        let whole = sorted("bible-year");
+        assert_eq!(whole.len(), 66 * 150);
+        assert_eq!(sorted("bible-year-mixed"), whole);
+        assert_eq!(sorted("bible-year-story"), whole);
+        assert_eq!(sorted("new-testament-90-mixed"), sorted("new-testament-90"));
+    }
+
+    #[test]
+    fn the_story_moves_between_books_where_the_events_do() {
+        let chapters: Vec<ChapterLength> = [("GEN", 50), ("JOB", 42), ("DAN", 12)]
+            .into_iter()
+            .flat_map(|(book, count)| {
+                (1..=count).map(move |chapter| ChapterLength {
+                    book: book.into(),
+                    chapter,
+                    verses: 10,
+                })
+            })
+            .collect();
+        let read = names(
+            &Definition::find("bible-year-story")
+                .unwrap()
+                .make(&chapters)
+                .unwrap(),
+        );
+        // Job between the flood and Abraham; Daniel's visions by the kings they are dated by.
+        assert_eq!(read[10..12], ["GEN 11", "JOB 1"]);
+        assert_eq!(read[52..54], ["JOB 42", "GEN 12"]);
+        assert_eq!(
+            read[95..],
+            [
+                "DAN 4", "DAN 7", "DAN 8", "DAN 5", "DAN 9", "DAN 6", "DAN 10", "DAN 11", "DAN 12"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_mixed_day_reads_the_story_and_the_new_testament_side_by_side() {
+        let plan = Definition::find("bible-year-mixed")
+            .unwrap()
+            .make(&bible())
+            .unwrap();
+        let first: Vec<String> = plan.days[0]
+            .iter()
+            .map(|at| format!("{} {}", at.book, at.chapter))
+            .collect();
+        assert_eq!(first, ["GEN 1", "PSA 1", "LUK 1"]);
+    }
+
+    #[test]
     fn first_steps_is_a_chapter_a_day_from_mark_and_needs_every_chapter() {
         let first = Definition::find("first-steps-30").unwrap();
         let plan = first.make(&with_first_steps()).unwrap();
@@ -475,6 +689,9 @@ mod tests {
             .filter(|length| length.book == "GEN")
             .collect();
         let offered: Vec<String> = plans(&genesis).into_iter().map(|plan| plan.id).collect();
-        assert_eq!(offered, ["bible-year"]);
+        assert_eq!(
+            offered,
+            ["bible-year-mixed", "bible-year-story", "bible-year"]
+        );
     }
 }

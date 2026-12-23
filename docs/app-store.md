@@ -89,8 +89,8 @@ The one text that can change without a new version.
 > • Search the whole Bible as you type, with phrases in quotes, or ask what the Bible says about
 >   something and read the verses on it
 > • Read aloud with your device's own voices
-> • Reading plans, from a first month for newcomers to the Bible in a year, and your progress through
->   every book
+> • Reading plans, from a first month for newcomers to the Bible in a year, side by side, as it
+>   happened or cover to cover, and your progress through every book
 > • Recall: one short question at a time on what you have read, with no score kept
 >
 > THREE TRANSLATIONS
