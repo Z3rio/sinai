@@ -148,13 +148,60 @@ impl Engine for Phonon {
     }
 }
 
-/// Words of the King James that the voices stumble on, as they should be said.
-const SAID: [(&str, &str); 4] = [
+/// Words of the King James that the voices stumble on, as they should be said. The voices take
+/// plain letters only, so a word can only be spelled as it sounds. Only words they were measured
+/// to say wrong, and their kin, are here: stedfast, musick and bason they already read right.
+const SAID: [(&str, &str); 22] = [
+    ("calledst", "called'st"),
+    ("carcase", "carcass"),
+    ("carcases", "carcasses"),
+    ("didst", "did'st"),
+    ("dost", "dust"),
+    ("doth", "duhth"),
+    ("ere", "air"),
+    ("jubile", "jubilee"),
+    ("lothe", "loathe"),
+    ("lothed", "loathed"),
+    ("lotheth", "loatheth"),
+    ("lothing", "loathing"),
+    ("plaister", "plaster"),
+    ("plaistered", "plastered"),
+    ("rereward", "rearward"),
+    ("saidst", "said'st"),
+    ("saith", "sayeth"),
     ("subtil", "subtle"),
     ("subtilly", "subtly"),
     ("subtilty", "subtlety"),
-    ("calledst", "called'st"),
+    // With a capital it is said "though".
+    ("thou", "thou"),
+    ("ye", "yee"),
 ];
+
+/// Verbs whose -eth and -est the voices swallow ("maketh" as "makes", "goest" as "ghost") unless
+/// an apostrophe sets the ending apart: "make'eth". Most other verbs they read right.
+const VERBS: [&str; 22] = [
+    "bear", "cause", "come", "cri", "desire", "die", "do", "give", "go", "hate", "hide", "judge",
+    "leave", "lie", "liv", "love", "make", "rejoic", "rule", "save", "see", "take",
+];
+
+/// How to spell `word` so that it is said right, if the voices would not. Always in small
+/// letters: the engine gives the first word its capital.
+fn respelled(word: &str) -> Option<String> {
+    let word = word.to_lowercase();
+    if let Some((_, said)) = SAID.iter().find(|(written, _)| *written == word) {
+        return Some((*said).to_owned());
+    }
+    if word.contains("shew") {
+        return Some(word.replace("shew", "show"));
+    }
+    let stem = word
+        .strip_suffix("eth")
+        .or_else(|| word.strip_suffix("est"))?;
+    let verb = VERBS
+        .iter()
+        .find(|verb| verb.strip_suffix('e').unwrap_or(verb) == stem)?;
+    Some(format!("{verb}'{}", &word[stem.len()..]))
+}
 
 /// `text` as it is handed to a voice: without quotation marks and brackets, which it can only
 /// stumble on, and ending as a sentence, so that a voice does not trail off.
@@ -177,9 +224,7 @@ fn as_said(text: &str) -> String {
         .split_whitespace()
         .map(|word| {
             let bare = word.trim_matches(|c: char| !c.is_alphabetic());
-            SAID.iter()
-                .find(|(written, _)| *written == bare)
-                .map_or_else(|| word.to_owned(), |(_, said)| word.replace(bare, said))
+            respelled(bare).map_or_else(|| word.to_owned(), |said| word.replace(bare, &said))
         })
         .collect();
     let mut said = words.join(" ");
@@ -190,6 +235,10 @@ fn as_said(text: &str) -> String {
         said.push(',');
     } else if said.ends_with(char::is_alphanumeric) {
         said.push('.');
+    }
+    // The engine would give it back its capital; a comma before it keeps it small, and is not heard.
+    if said.split(|c: char| !c.is_alphabetic()).next() == Some("thou") {
+        said.insert_str(0, ", ");
     }
     said
 }
@@ -280,6 +329,36 @@ mod tests {
             "for he said, Go, now."
         );
         assert_eq!(as_said("Where art thou?"), "Where art thou?");
+    }
+
+    #[test]
+    fn old_words_are_spelled_as_they_sound() {
+        assert_eq!(
+            as_said("For God doth know that in the day ye eat thereof,"),
+            "For God duhth know that in the day yee eat thereof,"
+        );
+        assert_eq!(
+            as_said("He maketh me; he leadeth me: Whither thou goest, seest thou?"),
+            "He make'eth me; he leadeth me: Whither thou go'est, see'est thou?"
+        );
+        assert_eq!(
+            as_said("The voice of one that crieth, Shew us, and he sheweth"),
+            "The voice of one that cri'eth, show us, and he showeth."
+        );
+        // Never with a capital, wherever it stands.
+        assert_eq!(
+            as_said("Thou shalt not kill. Thou shalt not steal."),
+            ", thou shalt not kill. thou shalt not steal."
+        );
+        assert_eq!(as_said("Though he slay me"), "Though he slay me.");
+        // Names and words that only look alike.
+        for line in [
+            "Seth and Heth.",
+            "His teeth are the best.",
+            "Love the priest.",
+        ] {
+            assert_eq!(as_said(line), line);
+        }
     }
 
     /// Reads a line in every voice and prints its pace, for `CAST`. It needs the pack, so it is
