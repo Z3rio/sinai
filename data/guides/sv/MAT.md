@@ -296,8 +296,8 @@ folkskaror som är som får utan herde.
   protesterar, botar han honom för att visa att Människosonen har makt att förlåta synder på
   jorden.
 - [9–13] Han kallar Matteus från tullhuset och äter med publikaner och syndare. Till fariséerna
-  säger han: »Gån I åstad och lären eder vad de orden betyda: 'Jag har behag till barmhärtighet,
-  och icke till offer.'»
+  säger han: »Gån I åstad och lären eder vad de orden betyda: ’Jag har behag till barmhärtighet,
+  och icke till offer.’»
 - [14–17] Varför fastar inte dina lärjungar? Bröllopsgästerna sörjer inte medan brudgummen är hos
   dem, och nytt vin behöver nya läglar.
 - [18–26] En föreståndares dotter har dött. På vägen rör en kvinna som har haft blödningar i tolv

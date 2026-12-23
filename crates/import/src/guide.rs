@@ -29,6 +29,8 @@
 //! - `[1–8]` is a reference to verses of the chapter, written as it is shown. `[2:1–5]` names
 //!   the chapter too. `[words](JHN 3:16)` refers to another place by its words, and
 //!   `[words](1-8)` or `[words](2:1-5)` to one in the same chapter or book.
+//! - Straight quotation marks and apostrophes are set as a printer sets them in English: “ ” ‘ ’.
+//!   Another language writes its own.
 //! - `<!-- ... -->` is a comment for whoever edits the file, left out of the module.
 
 use std::collections::HashMap;
@@ -174,7 +176,7 @@ impl Parser {
             .nodes
             .push(Node::Heading(bible_core::content::Heading {
                 heading: bible_core::content::HeadingKind::Section,
-                text: text.to_owned(),
+                text: set_quotes(text),
             }));
         Ok(())
     }
@@ -185,7 +187,7 @@ impl Parser {
         };
         let book = self.book.clone();
         let guide = self.current()?;
-        let inline = inline(&paragraph, &book, guide.chapter)?;
+        let inline = inline(&set_quotes(&paragraph), &book, guide.chapter)?;
         // A paragraph after other text starts with a break; after a heading it needs none.
         if matches!(guide.nodes.last(), Some(Node::Text(_) | Node::Note(_))) {
             guide.nodes.push(Node::paragraph());
@@ -193,6 +195,29 @@ impl Parser {
         guide.nodes.extend(inline);
         Ok(())
     }
+}
+
+/// Sets straight quotation marks and apostrophes curved. One opens where a word would start: at
+/// the start, or after a space, a bracket, a dash or another that opens.
+fn set_quotes(text: &str) -> String {
+    let mut set = String::with_capacity(text.len());
+    // The character before, passing over the stars that mark words up.
+    let mut before: Option<char> = None;
+    for character in text.chars() {
+        let opens = before.is_none_or(|one| one.is_whitespace() || "([—“‘".contains(one));
+        let character = match character {
+            '"' if opens => '“',
+            '"' => '”',
+            '\'' if opens => '‘',
+            '\'' => '’',
+            other => other,
+        };
+        set.push(character);
+        if character != '*' {
+            before = Some(character);
+        }
+    }
+    set
 }
 
 /// Reads a paragraph's words: plain text, `**bold**`, `*italic*` and references.
@@ -544,6 +569,27 @@ Forgiveness.
             ]
         );
         assert_eq!(plain_text(&book.guides[1].nodes), "Forgiveness.");
+    }
+
+    #[test]
+    fn quotation_marks_are_set_as_a_printer_sets_them() {
+        for (typed, set) in [
+            (
+                "\"Come,\" he said, God's house",
+                "“Come,” he said, God’s house",
+            ),
+            ("(\"God with us\")", "(“God with us”)"),
+            ("*\"I am\"* and \"*I am*\"", "*“I am”* and “*I am*”"),
+            ("[\"loved\"](JHN 3:16)", "[“loved”](JHN 3:16)"),
+            (
+                "\"It says, 'I desire mercy.'\"",
+                "“It says, ‘I desire mercy.’”",
+            ),
+            ("\"'Come,' he said\"", "“‘Come,’ he said”"),
+            ("the sons' tents", "the sons’ tents"),
+        ] {
+            assert_eq!(set_quotes(typed), set);
+        }
     }
 
     #[test]
