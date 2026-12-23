@@ -264,8 +264,13 @@ jobs:
               sleep 60
             fi
             adb exec-out screencap -p > pictures/android-listening-1.png
-            sleep 15
-            adb exec-out screencap -p > pictures/android-listening-2.png
+            # Until the words have moved on: the next line can take this processor a while to make.
+            for i in $(seq 12); do
+              sleep 10
+              adb exec-out screencap -p > pictures/android-listening-2.png
+              cmp -s pictures/android-listening-1.png pictures/android-listening-2.png || break
+            done
+            echo "The words moved on after $((i * 10)) seconds, or not at all if that is 120"
             adb logcat -d > pictures/logcat.txt
             adb shell pidof dev.sinai.bible && ! grep -A 1 'panicked at' pictures/logcat.txt
           ) || echo "::warning::Sinai did not read aloud on the phone: see its pictures"
