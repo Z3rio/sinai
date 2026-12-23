@@ -81,7 +81,7 @@ jobs:
           mkdir pictures
           sudo apt-get update
           # An AppImage takes the graphics driver from the system, and a machine with no screen has none.
-          sudo apt-get install -y xvfb openbox dbus-x11 imagemagick libfuse2t64 tesseract-ocr xdotool libegl1 libgles2 libgl1-mesa-dri
+          sudo apt-get install -y xvfb openbox x11-utils dbus-x11 imagemagick libfuse2t64 tesseract-ocr xdotool libegl1 libgles2 libgl1-mesa-dri
           gh release download "$FROM" --pattern '*.AppImage' --output Sinai.AppImage
           gh release download --pattern '*.AppImage' --output newest.AppImage
           chmod +x Sinai.AppImage
@@ -89,6 +89,9 @@ jobs:
           export DISPLAY=:9
           sleep 2
           openbox &
+          # A window made while the window manager is still starting is never shown.
+          timeout 30 sh -c 'until xprop -root _NET_SUPPORTING_WM_CHECK | grep -q "window id"; do sleep 0.2; done'
+          sleep 1
           dbus-run-session -- "$PWD/Sinai.AppImage" > pictures/sinai.log 2>&1 &
 
           # The button is found by reading the screen, enlarged so the small letters can be read.

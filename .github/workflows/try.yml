@@ -99,13 +99,16 @@ jobs:
         run: |
           mkdir pictures
           sudo apt-get update
-          sudo apt-get install -y xvfb openbox dbus-x11 imagemagick libfuse2t64 "$(find "$PWD/installers" -name '*.deb' | head -n 1)"
+          sudo apt-get install -y xvfb openbox x11-utils dbus-x11 imagemagick libfuse2t64 "$(find "$PWD/installers" -name '*.deb' | head -n 1)"
           appimage=$(find "$PWD/installers" -name '*.AppImage' | head -n 1)
           chmod +x "$appimage"
           Xvfb :9 -screen 0 1400x900x24 &
           export DISPLAY=:9
           sleep 2
           openbox &
+          # A window made while the window manager is still starting is never shown.
+          timeout 30 sh -c 'until xprop -root _NET_SUPPORTING_WM_CHECK | grep -q "window id"; do sleep 0.2; done'
+          sleep 1
           failed=0
           try() {
             dbus-run-session -- "$2" > "pictures/$1.log" 2>&1 &
