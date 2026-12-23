@@ -130,7 +130,8 @@ const FIRST_STEPS: &[(&str, u16)] = &[
 /// The Old Testament in the order of its story, read as [`Selection::Passages`] says. A book, or
 /// a part of one, stands beside the time it is set in or speaks to by its own words, whenever it
 /// was written, and as near as whole chapters allow: Job among the patriarchs, David's psalms in
-/// his life, the prophets with the kings they spoke to, Chronicles beside Samuel and Kings.
+/// his life (but the pilgrims' songs, 120 to 134, together on the way home), the prophets with
+/// the kings they spoke to, Chronicles beside Samuel and Kings.
 const OLD_STORY: &[&str] = &[
     // From the beginning to the judges.
     "GEN 1, JOB 1, GEN 12, EXO 1, LEV 1, NUM 1, PSA 90, DEU 1, JOS 1, JDG 1, RUT 1, 1SA 1",
@@ -142,14 +143,14 @@ const OLD_STORY: &[&str] = &[
     // David as king.
     "2SA 5, 1CH 11, 1CH 13, 2SA 6, 1CH 15, PSA 96, PSA 105, 2SA 7, 1CH 17, PSA 132, PSA 20",
     "2SA 8, 1CH 18, PSA 60, 2SA 9, 1CH 19, 2SA 11, 1CH 20, PSA 51, PSA 32, PSA 35, 2SA 13",
-    "PSA 3, 2SA 16, PSA 41, PSA 61, 2SA 19, PSA 64, 2SA 22, PSA 18, 2SA 23, 1CH 21, PSA 30",
-    "PSA 103, PSA 145, 1CH 22, PSA 108, PSA 138, 1KI 1, PSA 72",
+    "PSA 3, 2SA 16, PSA 41, PSA 61, PSA 86, 2SA 19, PSA 64, 2SA 22, PSA 18, 2SA 23, 1CH 21",
+    "PSA 30, PSA 103, PSA 145, 1CH 22, PSA 108, PSA 138, 1KI 1, PSA 72",
     // Solomon.
     "1KI 3, 2CH 1, PRO 1, 1KI 5, 2CH 2, 1KI 8, 2CH 5, PSA 127, SNG 1, 1KI 9, 2CH 8, PRO 10",
     "ECC 1, 1KI 11",
     // Two kingdoms, until the northern one falls.
-    "1KI 12, 2CH 10, 1KI 15, 2CH 13, PSA 42, 1KI 16, 2CH 17, 1KI 22, 2CH 18, PSA 82, 2KI 1",
-    "2CH 21, 2KI 9, 2CH 22, 2KI 11, 2CH 23, PSA 49, 2KI 12, 2CH 24, 2KI 14, 2CH 25, JON 1",
+    "1KI 12, 2CH 10, 1KI 15, 2CH 13, PSA 42, 1KI 16, 2CH 17, 1KI 22, 2CH 18, PSA 82, PSA 87",
+    "2KI 1, 2CH 21, 2KI 9, 2CH 22, 2KI 11, 2CH 23, PSA 49, 2KI 12, 2CH 24, 2KI 14, 2CH 25, JON 1",
     "AMO 1, HOS 1, 2KI 15, 2CH 26, ISA 1, MIC 1, 2KI 16, 2CH 28, ISA 7, 2KI 17, ISA 13",
     "PSA 73, PSA 75",
     // Judah alone, from Hezekiah to Josiah.
