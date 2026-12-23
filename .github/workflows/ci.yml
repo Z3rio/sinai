@@ -133,7 +133,9 @@ jobs:
             ]
           }
           END
-          npx --yes "$VERCEL" deploy --prebuilt --prod --scope zerioab --token "$VERCEL_TOKEN"
+          # As one archive: Vercel takes 40,000 files a day, and a page for every chapter in each
+          # translation, sent one by one, uses that up in a day of many pushes.
+          npx --yes "$VERCEL" deploy --prebuilt --archive=tgz --prod --scope zerioab --token "$VERCEL_TOKEN"
 
   build:
     name: Build and test (${{ matrix.os }})
