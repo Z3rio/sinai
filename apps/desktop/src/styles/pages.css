@@ -133,13 +133,45 @@
   color: var(--ink);
 }
 
+/*
+ * A block print: one ink, rolled from deep to bright in the colour of the part of the Bible. On
+ * light paper the ink shows; on dark the block is turned over, so what was left white glows.
+ */
+.print {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1600 / 768;
+  background: linear-gradient(
+    172deg,
+    light-dark(
+        oklch(0.33 calc(var(--accent-c) * 0.9) var(--accent-h)),
+        oklch(0.86 calc(var(--accent-c) * 0.7) calc(var(--accent-h) - 14))
+      )
+      22%,
+    light-dark(
+      oklch(0.55 calc(var(--accent-c) * 1.15) calc(var(--accent-h) - 14)),
+      oklch(0.64 var(--accent-c) var(--accent-h))
+    )
+  );
+  mask: var(--print-ink) center / 100% 100% no-repeat;
+}
+
+:root[data-theme="dark"] .print {
+  mask-image: var(--print-paper);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .print {
+    mask-image: var(--print-paper);
+  }
+}
+
 /* ---------- Home ---------- */
 
 .home {
-  --home-side: 48px;
   max-width: 62rem;
   margin: 0 auto;
-  padding: 92px var(--home-side) 96px;
+  padding: 92px 48px 96px;
 }
 
 .home-head {
@@ -151,16 +183,24 @@
 }
 
 /*
- * The way back into the text: the one large thing on the screen. No card: the book's name, its
- * chapter number set large in the book's colour and running off the edge, the opening words,
- * and a button in ink.
+ * The way back into the text: the one large thing on the screen. No card: the book's name with
+ * its chapter number large beside it, the book's print under both, the opening words, and a
+ * button in ink.
  */
 .home-continue {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   justify-items: start;
   width: 100%;
   text-align: left;
+}
+
+.home-continue > * {
+  grid-column: 1 / -1;
+}
+
+.home-continue > :is(.home-continue-label, .home-continue-title) {
+  grid-column: 1;
 }
 
 .home-continue-label {
@@ -178,12 +218,11 @@
   color: var(--ink);
 }
 
-.home-continue-numeral {
-  justify-self: end;
-  /* Off the edge of the page, which cuts it; a page wider than the column shows it whole. */
-  margin: -12px calc(-1 * var(--home-side) - 0.1em) 0 0;
+.home-continue > .home-continue-numeral {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: end;
   font-family: var(--font-serif);
-  font-size: 230px;
+  font-size: 104px;
   font-weight: 400;
   font-variation-settings: "opsz" 72;
   font-variant-numeric: lining-nums;
@@ -193,6 +232,10 @@
   transition: color 300ms;
 }
 
+.home-print {
+  margin-top: 18px;
+}
+
 .home-continue:hover .home-continue-numeral {
   color: var(--accent);
 }
@@ -200,7 +243,7 @@
 .home-continue-text {
   display: -webkit-box;
   max-width: 34em;
-  margin-top: 8px;
+  margin-top: 20px;
   overflow: hidden;
   font-family: var(--font-serif);
   font-size: 18px;
@@ -264,6 +307,7 @@
 .home-plan {
   display: flex;
   flex-direction: column;
+  align-self: start;
   gap: 6px;
   min-width: 0;
   padding: 16px 0 0;
@@ -378,7 +422,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 12px;
-  margin-top: auto;
   padding-top: 16px;
   font-size: 12.5px;
   color: var(--faint);
@@ -673,17 +716,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* With the plan beside it, the chapter number keeps to its own part of the row. */
-@container reading (min-width: 760.02px) {
-  .home-today[data-plan] .home-continue-numeral {
-    margin-right: 0;
-  }
-}
-
 @container reading (max-width: 760px) {
   .home {
-    --home-side: 24px;
-    padding: 80px var(--home-side) 80px;
+    padding: 80px 24px 80px;
   }
 
   .home-grid,
@@ -692,16 +727,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .home-plan {
-    padding: 20px 22px 18px;
-  }
-
   .home-continue-title {
     font-size: 36px;
-  }
-
-  .home-continue-numeral {
-    font-size: 200px;
   }
 
   .home-continue-go {
@@ -725,6 +752,10 @@
   font-size: 13px;
   font-weight: 500;
   color: var(--muted);
+}
+
+.book-print {
+  margin-bottom: 28px;
 }
 
 .chapter-title.book-title {

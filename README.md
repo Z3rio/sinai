@@ -343,6 +343,12 @@ The two dictionaries come from the CrossWire Bible Society's SWORD modules, in
 [`data/sources/sword-dictionaries`](data/sources/sword-dictionaries). Each card names its
 sources as well.
 
+### Block prints
+
+The print each book has was made for Sinai with ChatGPT's image model, to the words in
+[`prints.py`](apps/desktop/scripts/prints.py), which then cuts it into the two masks in
+[`src/art`](apps/desktop/src/art) that the app colours.
+
 ## Licence
 
 [GPL-3.0-or-later](LICENSE), the app and the sync server alike. You may use, study, change and

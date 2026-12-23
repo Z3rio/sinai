@@ -14,6 +14,7 @@ import { useIsLead, usePane, useView } from "../workspace/pane";
 import { passageName, when } from "./NotesPanel";
 import { PageBar } from "./PageBar";
 import { PaneRoot } from "./PaneRoot";
+import { Print } from "./Print";
 import { FirstSteps, PlanCard, PlanChooser } from "./ReadingPlan";
 import { RecallPanel } from "./Recall";
 
@@ -306,6 +307,7 @@ function ContinueCard({
       <span className="home-continue-numeral" aria-hidden="true">
         {target.chapter}
       </span>
+      <Print book={book.code} className="home-print" />
       <span className="home-continue-text" lang={info.language}>
         {opening ?? "\u00a0"}
       </span>

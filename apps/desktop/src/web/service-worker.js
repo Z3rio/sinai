@@ -78,8 +78,13 @@ async function kept(request, path) {
   const found = await caches.match(request);
   if (found !== undefined) return found;
   const response = await fetch(request);
-  if (response.ok && /^(engine|modules)\//.test(path)) {
-    await (await caches.open(FILES_CACHE)).put(request, response.clone());
+  const cache = /^(engine|modules)\//.test(path)
+    ? FILES_CACHE
+    : path.endsWith(".webp")
+      ? PAGE_CACHE
+      : null;
+  if (response.ok && cache !== null) {
+    await (await caches.open(cache)).put(request, response.clone());
   }
   return response;
 }

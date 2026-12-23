@@ -12,6 +12,7 @@ import { useIsLead, usePane, useView } from "../workspace/pane";
 import { FavouriteList, RecentNotes, sectionColour, usePaneGoTo } from "./HomePage";
 import { PageBar } from "./PageBar";
 import { PaneRoot } from "./PaneRoot";
+import { Print } from "./Print";
 
 const range = (from: number, to: number) => (from === to ? `${from}` : `${from}\u2013${to}`);
 
@@ -119,6 +120,7 @@ export function BookPage({
       >
         <article key={book.code} className="book chapter-enter">
           <header className="book-head">
+            <Print book={book.code} className="book-print" />
             <p className="book-section">
               <span aria-hidden="true" className="size-[7px] flex-none rounded-full bg-accent" />
               {section.label}

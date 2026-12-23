@@ -287,9 +287,8 @@
   }
 
   .home {
-    --home-side: 20px;
-    padding-right: var(--home-side);
-    padding-left: var(--home-side);
+    padding-right: 20px;
+    padding-left: 20px;
   }
 
   .home-sections li {

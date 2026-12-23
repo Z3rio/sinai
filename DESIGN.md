@@ -162,8 +162,9 @@ A quiet reader finished to the standard of Linear, Raycast, Arc and Craft (the o
 bar), with the calm, raw feel of a well-set printed page. The window is warm paper and ink, with
 a fine grain, hairline rules and small spaced capitals for labels. Its act of identity is
 colour, used sparingly and boldly: each of the eight parts of the canon owns a hue, and that
-colour marks progress (the strip of every chapter read, the chapter numeral set large on home)
-and fills one block, the way on at the end of a chapter. Moving to another part turns those marks
+colour marks progress (the strip of every chapter read, the chapter numeral set large on home),
+fills one block, the way on at the end of a chapter, and inks one print, the book's own on home
+and on its page. Moving to another part turns those marks
 to the new colour. The mark (a mountain, after Mount Sinai) only signs the window, quietly, in the
 few places listed under [The mark](#the-mark).
 
@@ -178,6 +179,7 @@ and a grain, never a texture of old pages.
 - Colour comes from the canon section being read, never from a fixed brand colour.
 - Neutrals are warm paper and ink (hue 85) in every section; the colour is in the marks.
 - A fine grain lies over the ground and the page, so they read as paper, not as a screen.
+- Every book has a block print, one scene from it, in one ink: its part's colour.
 - Serif for the text, sans for the tools.
 - Two window styles: Inset (default, the page as a raised sheet on a ground cast with the
   section's colour) and Edge (flat panes, hairlines, a thin accent line along the top of the
@@ -590,9 +592,8 @@ John" crumb). Home wears the colour of the place to go back to; a book page wear
 - **Home:** a 62rem column, 92px from the top, 48px at the sides (24px in a narrow pane). The
   date in caps; the page's heading, "Home", is for screen readers only. Then **continue**, set
   straight on the page with no card: "Continue reading · Law" in caps, the book's name in the
-  serif at 40px, and its chapter number at 230px in the accent mark, set right and bleeding off
-  the page's edge (200px in a narrow pane; whole where the plan stands beside it, or the page is
-  wider than the column); the opening verse in the serif italic at 18px (two
+  serif at 40px, its chapter number at 104px in the accent mark at the right on the same line,
+  and the book's [print](#block-prints) under both, 18px down; the opening verse in the serif italic at 18px (two
   lines); a foot with a meter and "4 of 50 chapters read"; and Continue, an ink button 48px tall
   with paper-coloured words and an arrow (full width in a narrow pane). A chapter already marked
   read makes it "Read on" to the next, and before anything has been read both say "Start
@@ -621,7 +622,8 @@ John" crumb). Home wears the colour of the place to go back to; a book page wear
   faint count on the right.
 - **Meter:** 3px, square, the accent mark over a `--line` track. It is the only chart language
   besides the strip: no rings, no pies.
-- **Book page:** a 46rem column like the text's. Section dot and name, the book's name as a
+- **Book page:** a 46rem column like the text's. The book's [print](#block-prints), then 28px
+  below it the section dot and name, the book's name as a
   chapter title (serif 46px), the one-sentence summary at 17px, then a solid accent button
   ("Start reading", "Continue at chapter 3", "Read it again") beside a meter and count. Then the
   **chapter grid** (40px cells, 36px tall, 7px radius, on a 3.5% ink tint; read chapters on the
@@ -634,6 +636,24 @@ John" crumb). Home wears the colour of the place to go back to; a book page wear
   a summary, two paragraphs, who wrote it, an outline by chapters and well-known passages (KJV
   numbering). Plain, friendly English for someone new to the Bible, fair to every tradition.
 
+### Block prints
+
+Every book with an introduction has a linocut print: one thing or place from it (Genesis the oak and the
+tent under the stars, Exodus the way through the sea, Jonah the fish). They stand in two places,
+the way back in on home and the head of a book's page, as wide as the column, and nowhere near
+scripture: a chapter has no pictures. They say nothing the text beside them does not, so they are
+hidden from screen readers.
+
+- **Drawing:** bold, simplified shapes and confident gouge marks, black and white with no greys,
+  on a block about 2:1 with a rough edge. Things, places and animals; never people, faces, hands,
+  angels, God, crosses, halos, churches or lettering. About half of a block is black.
+- **Ink:** a print is two masks (`src/art/BOOK.webp` and `BOOK-dark.webp`) and holds no colour.
+  `.print` fills it with a slow turn from deep to bright in the section's own hue, so a print
+  follows the colour of its part like everything else. On light paper the ink shows; on dark the
+  block is turned over, and what was cut away glows.
+- **Making one:** `scripts/prints.py` cuts them from black-and-white drawings, and holds the
+  words that keep a new one in the same hand.
+
 ### Reading plans
 
 A plan spreads a part of the Bible over days. Progress in it is never a score: the meter and
@@ -641,7 +661,7 @@ the count of days read are the only figures, and the app never counts days misse
 
 - **Plan card:** beside continue when a plan is followed (continue takes 1.5 parts of the row,
   the plan 1; one column under 760px). Flat on the page under a `--line-strong` rule, like the
-  panels. It wears the colour of its next chapter's section. A
+  panels, and no taller than its words. It wears the colour of its next chapter's section. A
   calendar icon in the accent and the plan's name (12.5px muted); then the day in Inter 22px
   semibold, "Day 12", followed by "· 3 chapters today" in muted 14px. A short muted line says
   where the reader stands, only when it is worth saying: "You are 2 days ahead.", "Today's
@@ -1026,7 +1046,9 @@ gesture. The logic is `apps/desktop/src/gestures.ts`.
 - **Don't** introduce a fixed brand colour or a plain grey; colour comes from the section.
 - **Don't** set the root `--accent-h` directly; let `App.tsx` turn it the short way round.
 - **Don't** use the accent for body text or large fills. The next-chapter block is the one large
-  fill, in the deep colour; the numeral on home and the marks are the only big colour besides.
+  fill, in the deep colour; a book's print, the numeral on home and the marks are the only big
+  colour besides.
+- **Don't** put pictures beside scripture, or prints anywhere but home and a book's page.
 - **Don't** add a Previous and Next pager at the foot of a chapter; the next-chapter block is the
   way on.
 - **Don't** wrap the translation, counts or section names in pills or badges; they are plain
