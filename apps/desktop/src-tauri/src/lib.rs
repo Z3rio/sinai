@@ -220,6 +220,20 @@ fn shell(invoke: Invoke) -> bool {
     handler(invoke)
 }
 
+/// The folder the natural voices are kept under. A phone's backup takes the app's own folder, and
+/// they can be downloaded again, so there they go where a backup does not look.
+fn voices_home(app: &tauri::App) -> tauri::Result<PathBuf> {
+    if cfg!(target_os = "ios") {
+        return app.path().app_cache_dir();
+    }
+    let data = app.path().app_data_dir()?;
+    Ok(if cfg!(target_os = "android") {
+        data.join("no_backup")
+    } else {
+        data
+    })
+}
+
 /// Starts the app.
 ///
 /// # Panics
@@ -255,9 +269,7 @@ pub fn run() {
                 notes,
             ));
             app.manage(sync::Syncing::new(path));
-            app.manage(voices::Voices::new(
-                app.path().app_data_dir().ok().as_deref(),
-            ));
+            app.manage(voices::Voices::new(voices_home(app).ok().as_deref()));
             READY.set(()).ok();
             warm_index(app.handle());
             Ok(())

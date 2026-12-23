@@ -387,7 +387,8 @@ Written into `apps/desktop/src-tauri/src/voices/mod.rs`, address, size and SHA-2
   - `engine.rs`, the engine: each line is made, checked for length (a small model now and then
     drops or repeats words) and made again from another seed if it is off;
   - `sound.rs`, which trims the line, brings each voice to the same loudness and to one pace.
-  - Packs live in `voices/` in the app data folder, beside `notes.sqlite`.
+  - Packs live in `voices/` in the app data folder, beside `notes.sqlite`. On a phone they are where
+    its backup leaves them out: the caches on an iPhone, `no_backup` on Android.
 - **Frontend:**
   - `lines.ts` splits a chapter where the speaker changes (`pnpm prepare:lines` works out where).
   - `audioVoice.ts` makes the lines ahead while one plays, and lines them up with their pauses.

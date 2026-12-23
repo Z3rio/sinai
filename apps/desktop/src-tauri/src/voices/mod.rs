@@ -20,7 +20,8 @@ use serde::Serialize;
 pub use download::{Fetch, Https};
 pub use engine::Engine;
 
-/// The folder in the app's data folder that holds the packs, beside `notes.sqlite`.
+/// The folder that holds the packs: in the app's data folder, beside `notes.sqlite`, or on a phone
+/// where its backup leaves them out (`voices_home` in `lib.rs`).
 pub const FOLDER: &str = "voices";
 
 /// The software that speaks with a pack.
