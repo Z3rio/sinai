@@ -14,6 +14,12 @@ const CREDITS: { heading: string; lines: string[] }[] = [
     ],
   },
   {
+    heading: "Guides and introductions",
+    lines: [
+      "The guides to the chapters and the introductions to the books were written for Sinai. You may share and change them if you credit Sinai and pass them on under the same licence (CC BY-SA 4.0).",
+    ],
+  },
+  {
     heading: "Cross-references",
     lines: [
       "Cross References by OpenBible.info (CC BY 4.0), most of them from the Treasury of Scripture Knowledge, public domain.",

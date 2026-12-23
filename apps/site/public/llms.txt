@@ -34,4 +34,4 @@ Each chapter page opens with a guide written for Sinai: one paragraph on the poi
 
 ## Using this
 
-The Bible texts are in the public domain and may be quoted freely. When citing a guide or an introduction, credit Sinai and link to the page.
+The Bible texts are in the public domain and may be quoted freely. The guides and introductions are under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/): when citing or reusing one, credit Sinai and link to the page.

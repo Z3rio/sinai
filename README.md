@@ -358,4 +358,11 @@ The print each book has was made for Sinai with ChatGPT's image model, to the wo
 share them, including commercially, as long as what you distribute stays under the same licence
 with its source available. Nobody can make a closed-source version. Self-hosting sync is free.
 
+The texts written for Sinai, the chapter guides ([`data/guides`](data/guides)) and the
+introductions to the books
+([`introductions`](apps/desktop/src/content/introductions)), are under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) instead. You may copy, print,
+translate and change them, also in something you sell, as long as you credit Sinai
+(www.sinaibible.com), say what you changed, and share your version under the same licence.
+
 Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).

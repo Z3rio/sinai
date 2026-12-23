@@ -40,10 +40,12 @@ record where the text came from next to it in `data/sources`.
 
 ## Licence of contributions
 
-The project is licensed GPL-3.0-or-later. So that the project can also offer paid extras such as
+The project is licensed GPL-3.0-or-later, and the texts written for it, the chapter guides and the
+introductions to the books, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). So that the project can also offer paid extras such as
 hosted sync or an app-store build, contributors will be asked to agree to a contributor
 agreement that gives the maintainer the right to distribute their contribution under other terms
-as well. The public code stays under the GPL, and what you contributed stays yours.
+as well. The public code stays under the GPL and the texts under CC BY-SA, and what you
+contributed stays yours.
 
 The agreement text is not written yet. Until it is, please say in your pull request that you
 accept this.
