@@ -1,11 +1,13 @@
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { highlighted, verseInTranslations } from "../api";
+import { dueToday, goneOverOn, minutesToGoOver } from "../byHeart";
 import { chapterOf, type ExcerptOf, excerptKey, useExcerpts } from "../excerpts";
 import type { Showing } from "../film";
 import { reducedMotion } from "../motion";
 import { bookName, chapterBook } from "../navigation";
 import { useNotes } from "../notes";
+import { showPlace } from "../places";
 import { dayInWords, planInfo } from "../plans";
 import { sectionOf } from "../sections";
 import { versesIn } from "../selection";
@@ -24,7 +26,7 @@ import {
   wordsIn,
 } from "../today";
 import type { Book, Highlighted, Location, ModuleInfo } from "../types";
-import { useView } from "../workspace/pane";
+import { usePane, useView } from "../workspace/pane";
 import { Cover, useFilms } from "./FilmShelf";
 import { favouriteName, openNote, PlaceHead, sectionColour, usePaneGoTo } from "./HomePage";
 import { passageName, when } from "./NotesPanel";
@@ -38,7 +40,8 @@ const longDate = new Intl.DateTimeFormat("en-GB", {
 });
 
 /** What keeps a day in the row: said until it is kept. */
-const KEEPS = "A chapter read, heard or watched keeps the day.";
+const KEEPS =
+  "A chapter read, heard or watched keeps the day, and so do verses gone over by heart.";
 
 /** How a thing of the reader's own came to be, before the day it was. */
 const MADE = { highlight: "Highlighted", favourite: "Starred", note: "Written" } as const;
@@ -330,6 +333,7 @@ export function Today({
   const notes = useNotes((state) => state.all);
   const stopped = useView("reading").location;
   const goTo = usePaneGoTo();
+  const pane = usePane();
   const opened = useOpened((state) => state.opened);
   const open = useOpened((state) => state.open);
   const films = useFilms();
@@ -548,6 +552,35 @@ export function Today({
   if (film !== null)
     rows.push({ id: "film", done: film.done, row: <FilmRow books={books} {...film} /> });
 
+  // Verses by heart: a row on a day some are due, ticked once they are gone over.
+  const due = ready ? dueToday(record.byHeart, today) : [];
+  const goneOver = ready ? goneOverOn(record.byHeart, today) : [];
+  const first = due[0] ?? goneOver[0];
+  if (first !== undefined) {
+    const finished = due.length === 0;
+    const count = finished ? goneOver.length : due.length;
+    const title = `${count} ${count === 1 ? "verse" : "verses"} ${finished ? "gone over" : "to go over"}`;
+    rows.push({
+      id: "by-heart",
+      done: finished,
+      row: (
+        <TodayRow
+          id="by-heart"
+          book={first.passage.book}
+          label={`By heart: ${title}`}
+          kind={finished ? "By heart" : `By heart · ${minutesToGoOver(due.length)} min`}
+          title={title}
+          note={(finished ? goneOver : due)
+            .map((verse) => passageName(books, verse.passage))
+            .join(", ")}
+          done={finished}
+          side={<ArrowRight className="today-arrow" size={18} strokeWidth={1.75} />}
+          onPress={() => showPlace("explore", pane.id)}
+        />
+      ),
+    });
+  }
+
   const done = rows.filter((row) => row.done).length;
   const book = books.find((candidate) => candidate.code === (next?.target ?? stopped).book);
 
@@ -566,7 +599,10 @@ export function Today({
           {rows.length === 0 ? null : (
             <p className="today-count">
               {done === 0
-                ? KEEPS
+                ? // Verses gone over keep the day before their row is done.
+                  streak.today
+                  ? "The day is kept."
+                  : KEEPS
                 : done === rows.length
                   ? done === 1
                     ? "Done."

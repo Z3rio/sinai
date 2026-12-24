@@ -1082,3 +1082,138 @@
     padding: 92px 28px 96px;
   }
 }
+
+/* Prayers, under Yours: a line to add one, then a line each with its day, and two quiet buttons. */
+.prayers-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.prayers-field {
+  flex: 1 1 14em;
+  min-width: 0;
+  height: 34px;
+  padding: 0 11px;
+  font-size: 13.5px;
+  color: var(--ink);
+  background: var(--pane);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 120ms;
+}
+
+.prayers-field:focus {
+  border-color: var(--accent);
+}
+
+.prayers-field::placeholder {
+  color: var(--faint);
+}
+
+/* The verse and Add keep together: beside the words where there is room, under them if not. */
+.prayers-end {
+  display: flex;
+  flex: 1 1 13em;
+  gap: 8px;
+}
+
+.prayers-verse {
+  flex: 1 1 7em;
+}
+
+.prayers-verse[aria-invalid="true"] {
+  border-color: var(--ink);
+}
+
+.prayers-add {
+  height: 34px;
+  padding: 0 15px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-radius: 8px;
+  transition: opacity 120ms;
+}
+
+.prayers-add:disabled {
+  opacity: 0.45;
+}
+
+.prayers-wrong {
+  margin: -6px 0 12px;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.prayers-list {
+  display: grid;
+  margin: 0 0 4px;
+}
+
+.prayers-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.prayers-item:first-child {
+  border-top: 0;
+}
+
+.prayers-words {
+  flex: 1;
+  min-width: 0;
+}
+
+.prayers-body {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.prayers-meta {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.prayers-passage {
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.prayers-passage:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The answered are kept quietly: their words go muted. */
+.prayers-list[data-answered] .prayers-body {
+  color: var(--muted);
+}
+
+.prayers-action {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: var(--faint);
+  border-radius: 7px;
+  transition:
+    color 120ms,
+    background-color 120ms;
+}
+
+.prayers-action:hover {
+  color: var(--ink);
+  background: var(--hover);
+}

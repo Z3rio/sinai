@@ -4,14 +4,17 @@ import * as api from "./api";
 import { isCompact } from "./compact";
 import { recall, remember } from "./remember";
 import type {
+  ByHeart,
   ChapterMarks,
   Colour,
   Favourite,
   FollowedPlan,
+  HowItWent,
   Location,
   Note,
   NoteDraft,
   Passage,
+  Prayer,
   ReadChapter,
 } from "./types";
 
@@ -36,11 +39,17 @@ export interface ChapterData {
   marks: ChapterMarks;
 }
 
-/** Everything read and starred, and the plan followed, for the home screen and the book pages. */
+/**
+ * Everything read and starred, the plan followed, the verses learnt by heart and the prayers, for
+ * the home screen and the book pages.
+ */
 export interface ReadingRecord {
   read: ReadChapter[];
   favourites: Favourite[];
   plan: FollowedPlan | null;
+  /** Verses learnt by heart, those taken out too (`due` null). */
+  byHeart: ByHeart[];
+  prayers: Prayer[];
   loaded: boolean;
 }
 
@@ -80,6 +89,17 @@ interface NotesState {
     to: number | null,
     favourite: boolean,
   ) => Promise<void>;
+  /** Takes up a passage to learn by heart, due `today`, a local date. */
+  addByHeart: (passage: Passage, today: string) => Promise<void>;
+  /** Records going over a passage on `today`, and how it went. */
+  goOver: (passage: Passage, how: HowItWent, today: string) => Promise<void>;
+  /** Stops learning a passage by heart. */
+  removeByHeart: (passage: Passage) => Promise<void>;
+  /** Puts a prayer on the list, perhaps on a passage. */
+  addPrayer: (body: string, passage: Passage | null) => Promise<void>;
+  /** Marks a prayer answered, today, or as still prayed for. */
+  setAnswered: (id: string, answered: boolean) => Promise<void>;
+  removePrayer: (id: string) => Promise<void>;
   setPanelOpen: (open: boolean) => void;
   setView: (view: NotesView) => void;
   highlight: (location: Location, from: number, to: number, colour: Colour | null) => Promise<void>;
@@ -122,7 +142,7 @@ export const notesInitialState = {
   chapter: null,
   places: {},
   all: { filter: "", notes: [], loaded: false },
-  progress: { read: [], favourites: [], plan: null, loaded: false },
+  progress: { read: [], favourites: [], plan: null, byHeart: [], prayers: [], loaded: false },
   editing: null,
   spotlight: null,
   problem: null,
@@ -237,6 +257,17 @@ export const useNotes = create<NotesState>()((set, get) => {
     if (get().progress.loaded) await get().loadProgress();
   };
 
+  /** Writes to the notebook, then reads what home shows again. */
+  const write = async (change: () => Promise<unknown>) => {
+    try {
+      await change();
+      wrote();
+    } catch (error) {
+      set({ problem: api.errorMessage(error) });
+    }
+    await get().loadProgress();
+  };
+
   /** Changes the open chapter's marks on screen at once; the notebook catches up. */
   const markChapter = (location: Location, change: (marks: ChapterMarks) => ChapterMarks) =>
     set((state) =>
@@ -289,13 +320,24 @@ export const useNotes = create<NotesState>()((set, get) => {
     async loadProgress() {
       const request = ++latestProgress;
       try {
-        const [read, favourites, plan] = await Promise.all([
+        const [read, favourites, plan, byHeart, prayers] = await Promise.all([
           api.readChapters(),
           api.favourites(),
           api.followedPlan(),
+          api.byHeart(),
+          api.prayers(),
         ]);
         if (request === latestProgress) {
-          set({ progress: { read, favourites, plan, loaded: true } });
+          set({
+            progress: {
+              read,
+              favourites,
+              plan,
+              byHeart: byHeart ?? [],
+              prayers: prayers ?? [],
+              loaded: true,
+            },
+          });
         }
       } catch (error) {
         if (request === latestProgress) set({ problem: api.errorMessage(error) });
@@ -375,6 +417,13 @@ export const useNotes = create<NotesState>()((set, get) => {
       }
       await refresh();
     },
+
+    addByHeart: (passage, today) => write(() => api.addByHeart(passage, today)),
+    goOver: (passage, how, today) => write(() => api.goOver(passage, how, today)),
+    removeByHeart: (passage) => write(() => api.removeByHeart(passage)),
+    addPrayer: (body, passage) => write(() => api.addPrayer(body, passage)),
+    setAnswered: (id, answered) => write(() => api.setAnswered(id, answered)),
+    removePrayer: (id) => write(() => api.removePrayer(id)),
 
     setPanelOpen(open) {
       if (!open) void get().finish();

@@ -1,5 +1,6 @@
 import { ArrowRight, Clapperboard, Headphones, NotebookPen, Star } from "lucide-react";
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { timesGoneOver } from "../byHeart";
 import { excerptKey, useExcerpts } from "../excerpts";
 import { useKeyboardScroll } from "../motion";
 import { chapterBook } from "../navigation";
@@ -20,6 +21,7 @@ import { FilmShelf, useFilms } from "./FilmShelf";
 import { passageName, when } from "./NotesPanel";
 import { PageBar } from "./PageBar";
 import { PaneRoot } from "./PaneRoot";
+import { PrayerList } from "./Prayers";
 import { ReadsAloud } from "./ReadAloud";
 import { FirstSteps, PlanCard, PlanChooser } from "./ReadingPlan";
 import { RecallPanel } from "./Recall";
@@ -72,7 +74,10 @@ export function HomePage({
   }, [place]);
 
   const progress = useMemo(() => progressOf(books, record.read, now), [books, record.read, now]);
-  const streak = useMemo(() => streakOf(record.read, now), [record.read, now]);
+  const streak = useMemo(
+    () => streakOf([...record.read, ...timesGoneOver(record.byHeart)], now),
+    [record.read, record.byHeart, now],
+  );
   const plans = usePlans(info.id);
   const today = localDate(now);
   const followed = record.plan;
@@ -253,7 +258,7 @@ function Watch({ books, target }: { books: readonly Book[]; target: Location }) 
   );
 }
 
-/** Yours: what the reader has made of the Bible. Their favourites and their notes. */
+/** Yours: what the reader has made of the Bible. Their favourites, their notes and their prayers. */
 function Yours({ info, books }: { info: ModuleInfo; books: readonly Book[] }) {
   const record = useNotes((state) => state.progress);
   const notes = useNotes((state) => state.all);
@@ -264,6 +269,7 @@ function Yours({ info, books }: { info: ModuleInfo; books: readonly Book[] }) {
       <div className="home-grid">
         <FavouriteList info={info} books={books} passages={favourites} />
         <RecentNotes books={books} notes={notes.notes} loaded={notes.loaded} />
+        <PrayerList books={books} />
       </div>
     </>
   );

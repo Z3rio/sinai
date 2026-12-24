@@ -1,7 +1,8 @@
 # Sync
 
-Sinai syncs the reader's notebook (notes, highlights, favourites, chapters read and the reading plan) between devices through a small
-server that only ever holds data it cannot read. This page is the protocol: the server
+Sinai syncs the reader's notebook (notes, highlights, favourites, chapters read, the reading
+plan, the verses learnt by heart and the prayer list) between devices through a small server that
+only ever holds data it cannot read. This page is the protocol: the server
 (`apps/sync`) and the client (`crates/core/src/sync.rs`, with the network calls in
 `apps/desktop/src-tauri`) both follow it.
 
@@ -27,9 +28,10 @@ seal or names keys.
 
 ## Records
 
-Each note, each highlighted verse and each mark is one record, and so is the reading plan.
-Its **name** says what it is: `note:<id>`, `highlight:<BOOK>.<chapter>.<verse>`,
-`mark:<kind>:<BOOK>.<chapter>.<verse>` or `plan`. A mark's kind is `favourite` (a verse, or a
+Each note, each highlighted verse, each mark, each passage learnt by heart and each prayer is
+one record, and so is the reading plan. Its **name** says what it is: `note:<id>`,
+`highlight:<BOOK>.<chapter>.<verse>`, `mark:<kind>:<BOOK>.<chapter>.<verse>`, `plan`,
+`by_heart:<BOOK>.<chapter>.<verse>-<end chapter>.<end verse>` or `prayer:<id>`. A mark's kind is `favourite` (a verse, or a
 whole chapter as verse 0) or `read` (a chapter, always verse 0). There is one plan record, as
 the reader follows one plan at a time. On the wire a record goes by its **id**,
 the first 16 bytes of `HMAC-SHA256(names key, name)` as 32 hex characters, so the server
@@ -47,11 +49,25 @@ The contents are JSON:
   "marked": true, "updated": 1797780183285 }
 { "v": 1, "kind": "plan", "plan": "new-testament-90", "start": "2026-12-20",
   "updated": 1797780183285 }
+{ "v": 1, "kind": "by_heart",
+  "passage": { "book": "PSA", "chapter": 23, "verse": 1, "end_chapter": 23, "end_verse": 2 },
+  "added": 1797780183285, "step": 2, "due": "2027-01-02",
+  "gone_over": [1797780190000, 1797866590000], "updated": 1797866590000 }
+{ "v": 1, "kind": "prayer", "id": "…", "body": "…", "passage": null,
+  "created": 1797780183285, "answered": null, "updated": 1797780183285, "deleted": false }
 ```
 
 A removed note has `deleted: true` and empty contents; a removed highlight has `colour: null`;
-a mark taken away has `marked: false`; a stopped plan has `plan: null` and `start: null`. A
-chapter's `updated` is also when it was read.
+a mark taken away has `marked: false`; a stopped plan has `plan: null` and `start: null`; a
+passage no longer learnt by heart has `due: null` and `step: 0`, and keeps `gone_over`; a removed
+prayer has `deleted: true`, an empty `body` and no `passage` or `answered`. A chapter's `updated`
+is also when it was read.
+
+A passage learnt by heart is a verse or a run of at most ten in one chapter. `step` (0 to 7) is
+how far it has come along the gaps of 1, 2, 4, 7, 14, 30, 60 and 120 days
+(`crates/core/src/by_heart.rs`); `due` is the next day to go over it, a date in the reader's own
+time like a plan's `start`; `gone_over` holds the moments it was gone over, oldest first. A
+prayer's `answered` is the moment it was marked answered, or null while it is still prayed for.
 
 A plan's `plan` is one of `first-steps-30`, `bible-year-mixed`, `bible-year-story`,
 `bible-year`, `new-testament-90-mixed`, `new-testament-90`, `gospels-30` or
@@ -63,11 +79,14 @@ are marked read. A plan read again has `since`, the moment that began: then only
 marked read since (a mark whose `updated` is not earlier) count. Otherwise `since` is left out,
 and every chapter read counts.
 
-A client keeps a record whose `kind`, `colour`, `mark` or `plan` it does not know, without
-acting on it, and skips contents it cannot read at all. Marks came after notes and
-highlights, the plan after marks, and a plan's `since` after the plan: a client that gains any
-of them pulls everything again once, from no cursor, to pick up records it had skipped or read
-only in part.
+A client keeps a record whose `colour`, `mark` or `plan` it does not know, without acting on
+it. A record whose `kind` it does not know, or whose contents it cannot read at all, it passes
+over: it stores nothing of it, changes nothing, sends nothing back and moves its cursor on. The
+record stays on the server, and as its name is of a kind the older client never makes, the
+older client cannot write over it. Marks came after notes and highlights, the plan after marks,
+a plan's `since` after the plan, and verses by heart and prayers after that: a client that gains
+any of them pulls everything again once, from no cursor, to pick up records it had passed over
+or read only in part. None of them changed the protocol or the server.
 Single records are never removed from the server; the reader can delete the whole space (below).
 
 Sealed, a record is `base64url(0x01 ‖ nonce (24 bytes) ‖ ciphertext and tag)`, with the

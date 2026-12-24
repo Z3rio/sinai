@@ -58,22 +58,32 @@ and a tick once it is done:
 - **Something of your own**: a highlight, a favourite or a note from an earlier day, a different
   one each day. It is not there until you have made one.
 - **Watch**: a chapter told as a film, if there is one you have not read yet.
+- **By heart**: on a day some of the verses you are learning by heart are due, how many and
+  about how long they take ("3 verses to go over · 2 min"). Press it to go over them on Explore.
 
-Reading, listening and watching a chapter all count, and any one of them keeps the day. Beside
+Reading, listening and watching a chapter all count, and any one of them keeps the day; so does
+going over your verses by heart. Beside
 the title is a small flame with your **days in a row**, and the last seven days as small
 squares: filled for a day you read, outlined in colour for a day of rest, outlined plainly for
 today until you have read. One missed day in any seven is a day of rest and does not end the
 row, and today does not end it before it is over. When a row has ended nothing is said of it:
 the next day you read starts a new one, and your longest row is named under the squares while
 it is longer. The verse and your own are ticked once you have opened them (kept on this device
-only), but only a chapter keeps the day. Beside the list,
+only), but they do not keep the day. Beside the list,
 **Recall** asks one short question at a time on what you have read: which book a verse is
 from, who said it (in an English translation), or one of your favourite verses to say by heart
-from the first letters of its words. Nothing is scored or kept.
+from the first letters of its words. Nothing is scored or kept, but a verse you said by heart
+can be taken up to learn: **Learn it by heart** under it.
 
 **Watch** has the chapters that are films, the ones you have finished ticked, and a way to hear
 the next chapter read aloud. **Plans** has the reading plans. **Yours** has what you have made
-of the Bible: your favourites and your latest notes.
+of the Bible: your favourites, your latest notes and your prayers.
+
+**Prayers**, under Yours, is a private list: a line for each person or thing you pray for, on a
+verse if you like (type it as you would in Go to, such as `phil 4:6`), with the day you added it.
+When a prayer is answered, press the tick: it moves, with the day, into **Answered**, a quiet list
+of its own under the rest, and can be moved back. The list is kept with your notes and syncs as
+they do, sealed.
 
 **Explore** brings the study tools out where you can see them: Themes, People and places, the
 Map, Recall and the Hebrew and Greek words. Each has something for today, which changes at
@@ -81,6 +91,17 @@ midnight. Today's theme opens in Themes. Today's person and today's place open t
 right there, the place with a small map. A word from today's verse opens that verse with the
 Hebrew or Greek beside it. Recall asks its question on the page. Under each, **Open** shows the
 tool itself beside what you are reading.
+
+**By heart**, on Explore, is for learning verses by heart. Take one up by selecting it in the
+text and pressing **By heart** in the bar (a run of up to ten verses works too), from a favourite
+here, or from Recall. A few come back each day, at most five, at gaps that widen as you know them
+better: a day, then two, four, a week, two weeks, a month, two months and four. Each starts with
+its reference: say it to yourself. Help is there in steps, less as you know a verse better: the
+whole text, the first letter of each word, every other word, or nothing; **More help** and **show
+the words** give more. Then say how it went: **Knew it** moves it on, **Nearly** keeps it near,
+and **Not yet** brings it back tomorrow. Nothing is scored. The words are those of the
+translation you are reading. **Your verses** lists them with when each comes back, and takes one
+out.
 
 **Stats** shows what your reading comes to. First your days in a row, the longest you have had,
 and the last week. Then the last year with a square for each day, darker the more chapters you
@@ -98,7 +119,8 @@ it and when, how it goes, well-known passages, and every chapter, with the ones 
 filled in. The introductions are written for Sinai, in English for now.
 
 At the end of a chapter, **Mark as read** counts it. A star beside the chapter title makes the
-whole chapter a favourite; the star in the selection bar does the same for verses.
+whole chapter a favourite; the star in the selection bar does the same for verses, and the book
+with a heart beside it takes them up to learn by heart.
 
 **Reading plans** spread a part of the Bible over days: the whole Bible in a year, the New
 Testament in 90 days, the Gospels in 30 days, or Psalms and Proverbs in a month. New to the
@@ -169,8 +191,8 @@ number in place of the print; one too long for that too has to be made shorter.
 A study note stands on its own with
 a title; references in it such as `jn 3:16` become links. Everything saves as you type.
 
-Your notes, highlights, favourites, chapters read and reading plan live in `notes.sqlite` in the app's data
-folder, apart from the Bible modules.
+Your notes, highlights, favourites, chapters read, reading plan, verses by heart and prayers live
+in `notes.sqlite` in the app's data folder, apart from the Bible modules.
 
 ## People and places
 
@@ -349,8 +371,8 @@ guides are Markdown in [`data/guides`](../data/guides), built into modules of th
 
 ## Sync
 
-Sync keeps your notes, highlights, favourites, chapters read and reading plan the same on every device, through a small server of your
-own. Everything is encrypted on your device first: the server only ever holds what it cannot
+Sync keeps your notes, highlights, favourites, chapters read, reading plan, verses by heart and
+prayers the same on every device, through a small server of your own. Everything is encrypted on your device first: the server only ever holds what it cannot
 read. There are no accounts; a **sync key** made on your first device lets the others in.
 
 1. Put the server online (once): see [Running a sync server](sync.md#running-a-sync-server).

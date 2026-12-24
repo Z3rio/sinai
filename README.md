@@ -71,6 +71,10 @@ commentaries, highlights and notes.
   someone new to the Bible, First steps: a chapter a day for a month, starting with Mark;
   every chapter you read fills in, part by part. Recall asks which book a verse you read is
   from or who said it, or gives a favourite to say by heart, with no score kept.
+- **Verses by heart and a prayer list.** A few verses to go over each day, coming back further
+  apart as you know them, with help in steps from the whole text to nothing. A private list of
+  prayers, each perhaps on a verse, with the answered ones kept apart. Both sync sealed with
+  your notes.
 - **Panes on a computer.** Two translations side by side, notes, commentary and the map,
   arranged the way you like. **A dock on a phone** goes between home, the text, the books and
   the study tools, and folds away as you read.

@@ -8,6 +8,7 @@ import { addDays } from "../plans";
 import { openTheme, openTool, type StudyTool, TOOLS } from "../study";
 import { verseFor } from "../today";
 import type { Book, Favourite, Location, ModuleInfo, ReadChapter } from "../types";
+import { ByHeartPanel } from "./ByHeart";
 import { usePaneGoTo } from "./HomePage";
 import { TAGGED } from "./PassageList";
 import { PeoplePlacesCard } from "./PeoplePlacesCard";
@@ -64,7 +65,7 @@ async function findWord(today: string, translation: string) {
 /**
  * Explore: the study tools, out of their menu. A card each with what it is and what it has for
  * today, which changes at midnight (`src/explore.ts`); a press opens it in the tool itself.
- * Nothing here is a tool of its own.
+ * Besides the tools, practice: verses by heart (`ByHeart.tsx`) and Recall's questions.
  */
 export function Explore({
   info,
@@ -197,6 +198,7 @@ export function Explore({
         {words}
       </div>
       <div className="explore-column">
+        <ByHeartPanel info={info} books={books} today={today} favourites={favourites} />
         {people}
         {recall}
       </div>
