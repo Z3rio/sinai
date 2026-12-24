@@ -134,7 +134,7 @@ function SettingsSheet() {
 
 function ReadingPage() {
   const compact = useCompact();
-  const { wordsOfJesus, headings, moment, set } = useAppearance();
+  const { wordsOfJesus, headings, set } = useAppearance();
   const { layout, width, setText } = useTextShape();
   const whole = zoomsWindow();
   return (
@@ -178,12 +178,6 @@ function ReadingPage() {
         on={headings === "shown"}
         onChange={(on) => set({ headings: on ? "shown" : "hidden" })}
       />
-      <Toggle
-        title="The finished chapter"
-        detail="A moment when you mark a chapter as read: how far the book has come, and the way on."
-        on={moment === "on"}
-        onChange={(on) => set({ moment: on ? "on" : "off" })}
-      />
     </>
   );
 }
@@ -211,16 +205,24 @@ function LookPage() {
   );
 }
 
-/** What Today counts and shows. */
+/** What the reading is given back: the days in a row, and the moment a chapter is finished. */
 function TodayPage() {
-  const { streak, set } = useAppearance();
+  const { streak, moment, set } = useAppearance();
   return (
-    <Toggle
-      title="Days in a row"
-      detail="A flame and a count of the days you have read one after another, on Today and on Stats. The days you have read are kept and shown either way."
-      on={streak === "shown"}
-      onChange={(on) => set({ streak: on ? "shown" : "hidden" })}
-    />
+    <>
+      <Toggle
+        title="Days in a row"
+        detail="A flame and a count of the days you have read one after another: on Today, on Stats, among the milestones and when a chapter is finished. The days you have read are kept and shown either way."
+        on={streak === "shown"}
+        onChange={(on) => set({ streak: on ? "shown" : "hidden" })}
+      />
+      <Toggle
+        title="The finished chapter"
+        detail="A moment when you mark a chapter as read: how far the book has come, and the way on."
+        on={moment === "on"}
+        onChange={(on) => set({ moment: on ? "on" : "off" })}
+      />
+    </>
   );
 }
 

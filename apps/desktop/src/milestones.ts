@@ -112,11 +112,16 @@ export function booksRead(books: readonly Book[], read: readonly ReadChapter[]):
     .map(({ book, at }) => ({ book, at }));
 }
 
-/** `now` is for the days in a row: whether the row still stands, and so how far the next is. */
+/**
+ * `now` is for the days in a row: whether the row still stands, and so how far the next is.
+ * Without `rows` the milestones that are days in a row are left out, reached or ahead, as for a
+ * reader who has the days in a row left out.
+ */
 export function milestonesOf(
   books: readonly Book[],
   read: readonly ReadChapter[],
   now: number,
+  rows = true,
 ): Milestones {
   const shelf = shelfOf(books, read);
   const all = [...read].sort((a, b) => a.read - b.read);
@@ -165,6 +170,7 @@ export function milestonesOf(
 
   /** That many days in a row, once: a row that ended later takes nothing back. */
   const inRow = (id: MilestoneId, goal: number) => {
+    if (!rows) return;
     const date = rowReached(read, goal);
     states.push({
       id,

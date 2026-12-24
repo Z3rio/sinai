@@ -114,7 +114,7 @@ reading of your plan. The chapter that finishes a book presses the book's own pr
 "Genesis read". The card goes by itself after a few seconds, and at once if you press Escape, tap
 it, press anywhere else or draw it down with a finger. Taking the mark away again shows none of it.
 On an Android phone the press comes with a short tap. **The finished chapter** in Settings, under
-Reading, turns the moment off.
+Today, turns the moment off.
 
 **Milestones** are few: the first chapter, the first book finished, a Gospel finished, 7 and 40
 days of reading, 100 chapters, the New Testament and the whole Bible, and 7, 30, 100 and 365 days
@@ -406,10 +406,10 @@ Everything you can choose is in **Settings**: `Ctrl ,` (`⌘ ,` on a Mac), or th
 the book list; on a phone, the button at the top right of the home screen.
 
 - **Reading:** the size, verse by verse or in paragraphs, how wide the text may run, the words of
-  Jesus in red or not, the headings over the text, and the moment a chapter marked as read is
-  given.
+  Jesus in red or not, and the headings over the text.
 - **Appearance:** light or dark, the paper grain, and the window's look.
-- **Today:** whether your days in a row are counted.
+- **Today:** whether your days in a row are counted, and the moment a chapter marked as read
+  is given.
 - **Bibles:** the translations you have, and adding your own.
 - **Read aloud:** the speed, the voice, and whether chapters you have heard are marked as read.
 - **Sync:** your notes on every device.
