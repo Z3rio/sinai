@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import VERSES from "./data/verses.json";
+import DAILY from "./data/daily.json";
 import type { Showing } from "./film";
 import {
   filmFor,
@@ -101,10 +101,14 @@ describe("nextReading", () => {
 
 describe("the verse for the day", () => {
   it("has a verse for every day of the year, the 29th of February too", () => {
-    expect(VERSES.map((month) => month.length)).toEqual([
-      31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
-    ]);
-    const all = VERSES.flat();
+    const days = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31].flatMap((length, month) =>
+      Array.from(
+        { length },
+        (_, day) => `${String(month + 1).padStart(2, "0")}-${String(day + 1).padStart(2, "0")}`,
+      ),
+    );
+    expect(Object.keys(DAILY)).toEqual(days);
+    const all = Object.values(DAILY);
     expect(all.every((reference) => parseVerse(reference) !== null)).toBe(true);
     expect(new Set(all).size).toBe(all.length);
   });

@@ -5,7 +5,7 @@
 // their rows; the days in a row (`streak.ts`) are counted from the chapters read alone.
 
 import { create } from "zustand";
-import VERSES from "./data/verses.json";
+import DAILY from "./data/daily.json";
 import type { Showing } from "./film";
 import { neighbours } from "./navigation";
 import { addDays, countedIn, daysBetween, standingOf } from "./plans";
@@ -111,11 +111,11 @@ export function parseVerse(reference: string): DayVerse | null {
 
 /**
  * The verse for a date written `2026-12-24`: the same for everyone, every year, from the list in
- * `data/verses.json`, a month to a line and a verse to a day (29 in February).
+ * `data/daily.json`, which is keyed by month and day (`12-24`, with `02-29`). The iPhone's widget
+ * reads the same file, so its shape is fixed: one reference to a day, in one chapter.
  */
 export function verseFor(date: string): DayVerse | null {
-  const [, month = 0, day = 0] = date.split("-").map(Number);
-  const reference = (VERSES as string[][])[month - 1]?.[day - 1];
+  const reference = (DAILY as Record<string, string>)[date.slice(5)];
   return reference === undefined ? null : parseVerse(reference);
 }
 

@@ -653,7 +653,7 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
     chapter has been marked read that day the row is ticked, names that chapter and says "Read
     today. Mark 5 is next."; a press reads on.
   - **Verse:** the verse for the day, the same for everyone on a date: a year of well-known
-    verses kept as references (`src/data/verses.json`, by the King James Version's numbers), in
+    verses kept as references (`src/data/daily.json`, by the King James Version's numbers), in
     the words of the translation being read. A press opens it in place: the verse in the serif
     at 24px, then two 34px hairline buttons, "Read Luke 2" with an arrow in the accent and
     "Picture" ([a verse as a picture](#a-verse-as-a-picture)). It is ticked once opened that
