@@ -7,13 +7,15 @@ import { useSync } from "../sync";
 import { useUpdates } from "../updates";
 import { runCommand } from "../workspace/registry";
 import { AppearanceMenu } from "./AppearanceMenu";
+import { Places } from "./Places";
 import { ReadAloudButton } from "./ReadAloud";
 import { StudyMenu } from "./StudyTools";
 
 /**
- * The window's own bar, above the panes: what belongs to the whole window. The book list and the
- * place being read (which opens Go to) at the left; at the right three things to do, each with
- * its name: read aloud, study (every tool, in a menu) and the view. Anything else is there only
+ * The window's own bar, above the panes: what belongs to the whole window. The book list, the
+ * places (Today, Read, Watch, Plans, Yours) and, while reading, the place being read (which opens
+ * Go to) at the left; at the right three things to do, each with its name: read aloud, study
+ * (every tool, in a menu) and the view. Anything else is there only
  * while it is of use: search while the book list and its field are away, a newer version, sync
  * when it fails. Its empty parts drag the window; the window controls sit at its right end.
  */
@@ -30,11 +32,9 @@ export function WindowBar() {
     (candidate) => candidate.code === (page.kind === "book" ? page.book : location.book),
   );
   const place =
-    page.kind === "home"
-      ? "Home"
-      : page.kind === "book"
-        ? (book?.name ?? page.book)
-        : `${chapterBook(books ?? [], location.book)} ${location.chapter}`;
+    page.kind === "book"
+      ? (book?.name ?? page.book)
+      : `${chapterBook(books ?? [], location.book)} ${location.chapter}`;
 
   return (
     <header className="windowbar" data-tauri-drag-region>
@@ -48,26 +48,32 @@ export function WindowBar() {
         <PanelLeft size={16} strokeWidth={1.75} aria-hidden="true" />
       </button>
 
-      <button
-        type="button"
-        onClick={() => setPaletteOpen(true)}
-        aria-label={`Go to another place. Now reading ${place}`}
-        className="ml-1 flex h-7 min-w-0 items-center gap-2 rounded-md px-2 text-muted transition-colors hover:bg-hover hover:text-ink"
-      >
-        <span aria-hidden="true" className="size-[7px] flex-none rounded-full bg-accent" />
-        {book === undefined || page.kind === "home" ? null : (
-          <>
-            <span className="topbar-section truncate">{sectionOf(book).label}</span>
-            <ChevronRight
-              size={12}
-              strokeWidth={2}
-              aria-hidden="true"
-              className="topbar-section flex-none text-faint"
-            />
-          </>
-        )}
-        <span className="truncate font-medium text-ink">{place}</span>
-      </button>
+      <Places />
+
+      {/* Home's places name themselves; the text says where in it the reader is. */}
+      {page.kind === "home" ? null : <span aria-hidden="true" className="bar-rule" />}
+      {page.kind === "home" ? null : (
+        <button
+          type="button"
+          onClick={() => setPaletteOpen(true)}
+          aria-label={`Go to another place. Now reading ${place}`}
+          className="bar-place flex h-7 min-w-0 items-center gap-2 rounded-md px-2 text-muted transition-colors hover:bg-hover hover:text-ink"
+        >
+          <span aria-hidden="true" className="size-[7px] flex-none rounded-full bg-accent" />
+          {book === undefined ? null : (
+            <>
+              <span className="topbar-section truncate">{sectionOf(book).label}</span>
+              <ChevronRight
+                size={12}
+                strokeWidth={2}
+                aria-hidden="true"
+                className="topbar-section flex-none text-faint"
+              />
+            </>
+          )}
+          <span className="truncate font-medium text-ink">{place}</span>
+        </button>
+      )}
 
       <div className="ml-auto flex flex-none items-center gap-0.5">
         <UpdateButton />

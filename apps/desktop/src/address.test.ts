@@ -4,6 +4,7 @@ import {
   askedBy,
   askedNow,
   placeAsked,
+  placeBy,
   type Showing,
   showAddress,
   slugOf,
@@ -55,6 +56,15 @@ describe("reading an address", () => {
     expect(askedBy("/read/", "/read/kjv/john/3/more", "")).toBeNull();
   });
 
+  it("reads home's places, which ask for no book", () => {
+    expect(placeBy("/read/", "/read/")).toBe("today");
+    expect(placeBy("/read/", "/read/watch")).toBe("watch");
+    expect(placeBy("/read/", "/read/yours/")).toBe("yours");
+    expect(placeBy("/read/", "/read/kjv")).toBeNull();
+    expect(placeBy("/read/", "/watch")).toBeNull();
+    expect(askedBy("/read/", "/read/plans", "")).toBeNull();
+  });
+
   it("reads a chapter, a verse and a book's page", () => {
     expect(askedBy("/read/", "/read/kjv/john/3", "#v16")).toEqual({
       translation: "kjv",
@@ -90,6 +100,7 @@ describe("reading an address", () => {
 describe("the address of what is shown", () => {
   it("is the folder at home, the book for its page and the chapter for the text", () => {
     expect(addressOf("/read/", showing({ kind: "home" }))).toBe("/read/");
+    expect(addressOf("/read/", showing({ kind: "home", place: "plans" }))).toBe("/read/plans");
     expect(addressOf("/read/", showing({ kind: "book", book: "1SA" }))).toBe("/read/kjv/1-samuel");
     expect(addressOf("/read/", showing({ kind: "text" }))).toBe("/read/kjv/john/3");
   });
@@ -109,6 +120,7 @@ describe("the address of what is shown", () => {
 
   it("titles the tab as the ready-made page is titled", () => {
     expect(titleOf(showing({ kind: "home" }))).toBe("Read the Bible online · Sinai");
+    expect(titleOf(showing({ kind: "home", place: "watch" }))).toBe("Watch · Sinai");
     expect(titleOf(showing({ kind: "book", book: "JHN" }))).toBe(
       "John · King James Version (KJV) · Sinai",
     );

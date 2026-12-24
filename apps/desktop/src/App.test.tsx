@@ -13,6 +13,7 @@ import { useSettings } from "./settings";
 import { initialState, useReader } from "./store";
 import { studyInitialState, useStudy } from "./study";
 import { syncInitialState, useSync } from "./sync";
+import { useOpened } from "./today";
 import type {
   Book,
   Chapter,
@@ -349,6 +350,10 @@ function notebookCommand(
 
 const mockedInvoke = vi.mocked(invoke);
 
+/** One of the places across the top of the window. */
+const place = (name: string) =>
+  within(screen.getByRole("navigation", { name: "Places" })).getByRole("button", { name });
+
 /** A theme of the topical index, two of its passages in the chapters above. */
 const marriage: Theme = {
   name: "Marriage",
@@ -447,6 +452,7 @@ describe("App", () => {
     // Most tests start in the text; those about the home screen start there themselves.
     useReader.setState({ ...initialState, page: { kind: "text" } });
     useNotes.setState(notesInitialState);
+    useOpened.setState({ opened: {} });
     useStudy.setState(studyInitialState);
     useSync.setState(syncInitialState);
     useSettings.setState({ open: false, page: null });
@@ -974,12 +980,84 @@ describe("App", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    const card = await screen.findByRole("button", { name: "Continue reading: John 2" });
-    expect(screen.getByRole("heading", { level: 1, name: "Home" })).toBeInTheDocument();
+    const row = await screen.findByRole("button", { name: "Read: John 2" });
+    expect(screen.getByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument();
+    // Nothing is done yet, and nothing is said of it but what keeps the day.
+    expect(screen.getByText("Any one of them keeps the day.")).toBeInTheDocument();
+    expect(screen.queryByText(/of the last 7 days/)).not.toBeInTheDocument();
+
+    await user.click(row);
+    expect(await screen.findByRole("heading", { level: 1, name: "John 2" })).toBeInTheDocument();
+  });
+
+  it("goes between the places across the top, which the pane's tabs do not repeat", async () => {
+    useReader.setState({ page: { kind: "home" } });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    await screen.findByRole("heading", { level: 1, name: "Today" });
+    expect(place("Today")).toHaveAttribute("aria-current", "page");
+    expect(screen.queryByRole("tab", { name: "Today" })).not.toBeInTheDocument();
+
+    await user.click(place("Watch"));
+    expect(await screen.findByRole("heading", { level: 1, name: "Watch" })).toBeInTheDocument();
+    expect(place("Watch")).toHaveAttribute("aria-current", "page");
+    // No natural voice reads here, so there is no film; a chapter can still be heard.
+    expect(screen.getByText(/none to watch here yet/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Listen: John 1" })).toBeInTheDocument();
+
+    await user.click(place("Plans"));
+    expect(await screen.findByRole("region", { name: "Reading plans" })).toBeInTheDocument();
+    await user.click(place("Yours"));
+    expect(await screen.findByRole("heading", { level: 1, name: "Yours" })).toBeInTheDocument();
     expect(screen.getByText("of 109 chapters read").previousSibling).toHaveTextContent("0");
 
-    await user.click(card);
-    expect(await screen.findByRole("heading", { level: 1, name: "John 2" })).toBeInTheDocument();
+    // The palette knows them too.
+    await user.keyboard("{Control>}k{/Control}");
+    await user.click(await screen.findByRole("option", { name: "Plans" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Plans" })).toBeInTheDocument();
+
+    await user.click(place("Read"));
+    expect(await screen.findByRole("heading", { level: 1, name: "John 1" })).toBeInTheDocument();
+    expect(place("Read")).toHaveAttribute("aria-current", "page");
+  });
+
+  it("ticks the verse for today once it is opened, and counts the day", async () => {
+    useReader.setState({ page: { kind: "home" } });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    const verse = await screen.findByRole("button", { name: /^Verse for today: / });
+    expect(verse).toHaveAttribute("aria-expanded", "false");
+    await user.click(verse);
+    expect(verse).toHaveAttribute("aria-expanded", "true");
+    expect(verse).toHaveAccessibleName(/, done$/);
+    expect(screen.getByRole("button", { name: "Picture" })).toBeInTheDocument();
+    expect(screen.getByText("1 of 2 done. Any one of them keeps the day.")).toBeInTheDocument();
+    expect(screen.getByText("1 of the last 7 days")).toBeInTheDocument();
+    // It is kept on this device, for the day.
+    expect(localStorage.getItem("bible.today")).toContain(localDate(Date.now()));
+  });
+
+  it("brings back a favourite from an earlier day, and goes to it", async () => {
+    useReader.setState({ page: { kind: "home" } });
+    notebook.favourites.set("JHN 1:1", Date.now() - 3 * 24 * 60 * 60 * 1000);
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    const own = await screen.findByRole("button", { name: "Your favourite: John 1:1" });
+    expect(own).toHaveTextContent(/^Starred .+ · 1 min/);
+    expect(await within(own).findByText("In the beginning was the Word.")).toBeInTheDocument();
+    await user.click(own);
+    expect(await screen.findByRole("heading", { level: 1, name: "John 1" })).toBeInTheDocument();
+
+    await user.click(place("Today"));
+    expect(
+      await screen.findByRole("button", { name: "Your favourite: John 1:1, done" }),
+    ).toBeInTheDocument();
   });
 
   it("marks a chapter read at its end, and counts it at home", async () => {
@@ -994,11 +1072,19 @@ describe("App", () => {
     ).toHaveAttribute("aria-pressed", "true");
     expect(mockedInvoke).toHaveBeenCalledWith("set_read", { book: "JHN", chapter: 1, read: true });
 
-    await user.click(screen.getByRole("button", { name: "Home" }));
-    // A chapter already read sends the reader on to the next one.
-    expect(await screen.findByRole("button", { name: "Read on: John 2" })).toBeInTheDocument();
-    expect(screen.getByText("of 109 chapters read").previousSibling).toHaveTextContent("1");
-    expect(screen.getByText("day in a row").previousSibling).toHaveTextContent("1");
+    await user.click(place("Today"));
+    // The reading is done for today, and the row leads on to the next chapter.
+    const row = await screen.findByRole("button", { name: "Read: John 1, done" });
+    expect(row).toHaveTextContent("Read today. John 2 is next.");
+    expect(screen.getByText("1 of the last 7 days")).toBeInTheDocument();
+    await user.click(row);
+    expect(await screen.findByRole("heading", { level: 1, name: "John 2" })).toBeInTheDocument();
+
+    await user.click(place("Yours"));
+    expect((await screen.findByText("of 109 chapters read")).previousSibling).toHaveTextContent(
+      "1",
+    );
+    expect(screen.getByText("of the last 7 days").previousSibling).toHaveTextContent("1");
   });
 
   it("suggests where to start to a reader who has read nothing, and starts First steps", async () => {
@@ -1007,8 +1093,7 @@ describe("App", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    // Nor is there anything to continue.
-    expect(await screen.findByRole("button", { name: "Start reading: John 1" })).toBeVisible();
+    expect(await screen.findByRole("button", { name: "Read: John 1" })).toBeVisible();
     const start = within(await screen.findByRole("region", { name: "Where to start" }));
     expect(start.getByRole("heading", { name: "Start with Mark" })).toBeInTheDocument();
     await user.click(start.getByRole("button", { name: "Start First steps" }));
@@ -1017,9 +1102,12 @@ describe("App", () => {
       start: localDate(Date.now()),
     });
 
+    // Today's reading is the plan's from then on, and the plan has its card among the plans.
+    expect(await screen.findByText("First steps, day 1 of 3")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Where to start" })).not.toBeInTheDocument();
+    await user.click(place("Plans"));
     const card = within(await screen.findByRole("region", { name: "Reading plan" }));
     expect(card.getByText("First steps")).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Where to start" })).not.toBeInTheDocument();
   });
 
   it("asks at home which book a verse read is from, and goes to it", async () => {
@@ -1051,12 +1139,12 @@ describe("App", () => {
     serveModule();
     render(<App />);
 
-    await screen.findByRole("region", { name: "Reading plans" });
+    await screen.findByRole("button", { name: "Read: John 1, done" });
     expect(screen.queryByRole("region", { name: "Where to start" })).not.toBeInTheDocument();
   });
 
-  it("starts a reading plan at home and opens the next unread chapter of today's reading", async () => {
-    useReader.setState({ page: { kind: "home" } });
+  it("starts a reading plan among the plans and opens the next unread chapter of today's reading", async () => {
+    useReader.setState({ page: { kind: "home", place: "plans" } });
     notebook.read.set("JHN 1", Date.now());
     serveModule();
     const user = userEvent.setup();
@@ -1083,7 +1171,7 @@ describe("App", () => {
   });
 
   it("offers a plan in several orders, and starts the one chosen", async () => {
-    useReader.setState({ page: { kind: "home" } });
+    useReader.setState({ page: { kind: "home", place: "plans" } });
     notebook.read.set("JHN 1", Date.now());
     serveModule();
     const user = userEvent.setup();
@@ -1118,7 +1206,7 @@ describe("App", () => {
   });
 
   it("says how far ahead a reader is, and when behind offers to move the plan", async () => {
-    useReader.setState({ page: { kind: "home" } });
+    useReader.setState({ page: { kind: "home", place: "plans" } });
     const today = localDate(Date.now());
     notebook.plan = { plan: "gospels-30", start: today, updated: 1, since: null };
     for (const chapter of [1, 2, 3, 4, 5, 6]) notebook.read.set(`JHN ${chapter}`, Date.now());
@@ -1155,7 +1243,7 @@ describe("App", () => {
   });
 
   it("stops a plan and keeps the chapters read", async () => {
-    useReader.setState({ page: { kind: "home" } });
+    useReader.setState({ page: { kind: "home", place: "plans" } });
     notebook.plan = { plan: "gospels-30", start: localDate(Date.now()), updated: 1, since: null };
     notebook.read.set("JHN 1", Date.now());
     serveModule();
@@ -1172,11 +1260,14 @@ describe("App", () => {
     expect(
       await plans.findByRole("button", { name: "Start the Gospels in 30 days" }),
     ).toBeVisible();
-    expect(screen.getByText("of 109 chapters read").previousSibling).toHaveTextContent("1");
+    await user.click(place("Yours"));
+    expect((await screen.findByText("of 109 chapters read")).previousSibling).toHaveTextContent(
+      "1",
+    );
   });
 
   it("reads a finished plan again, counting only the chapters read since", async () => {
-    useReader.setState({ page: { kind: "home" } });
+    useReader.setState({ page: { kind: "home", place: "plans" } });
     const today = localDate(Date.now());
     notebook.plan = { plan: "gospels-30", start: addDays(today, -20), updated: 1, since: null };
     const before = Date.now() - 1000;
@@ -1194,9 +1285,13 @@ describe("App", () => {
       await again.findByRole("heading", { name: "Day 1 · 2 chapters today" }),
     ).toBeInTheDocument();
     // The chapters read stay read.
-    expect(screen.getByText("of 109 chapters read").previousSibling).toHaveTextContent("21");
+    await user.click(place("Yours"));
+    expect((await screen.findByText("of 109 chapters read")).previousSibling).toHaveTextContent(
+      "21",
+    );
+    await user.click(place("Plans"));
 
-    await user.click(again.getByRole("button", { name: "Read John 1" }));
+    await user.click(await screen.findByRole("button", { name: "Read John 1" }));
     const end = await screen.findByRole("button", {
       name: "John 1 was read before. Mark it as read again",
     });
@@ -1232,7 +1327,7 @@ describe("App", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "John 3" })).toBeInTheDocument();
   });
 
-  it("stars verses and whole chapters, and gathers them at home", async () => {
+  it("stars verses and whole chapters, and gathers them in Yours", async () => {
     serveModule();
     const user = userEvent.setup();
     render(<App />);
@@ -1257,7 +1352,7 @@ describe("App", () => {
       "true",
     );
 
-    await user.click(screen.getByRole("button", { name: "Home" }));
+    await user.click(place("Yours"));
     const favourites = within(await screen.findByRole("region", { name: "Favourites" }));
     expect(favourites.getByText("John 1:1")).toBeInTheDocument();
     expect(favourites.getByText("Whole chapter")).toBeInTheDocument();
@@ -1317,7 +1412,14 @@ describe("App", () => {
       expect(shell).toHaveAttribute("data-sidebar", "closed");
 
       await user.click(dock.getByRole("button", { name: "Home" }));
-      expect(await screen.findByRole("heading", { level: 1, name: "Home" })).toBeInTheDocument();
+      expect(await screen.findByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument();
+      // Home's other places are a row at its head; the dock's home leads back to Today.
+      const home = within(screen.getByRole("navigation", { name: "Home" }));
+      expect(home.queryByRole("button", { name: "Read" })).not.toBeInTheDocument();
+      await user.click(home.getByRole("button", { name: "Yours" }));
+      expect(await screen.findByRole("heading", { level: 1, name: "Yours" })).toBeInTheDocument();
+      await user.click(dock.getByRole("button", { name: "Home" }));
+      expect(await screen.findByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument();
       await user.click(dock.getByRole("button", { name: "Read John 2" }));
       expect(await screen.findByRole("heading", { level: 1, name: "John 2" })).toBeInTheDocument();
 

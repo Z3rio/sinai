@@ -42,6 +42,66 @@
   padding: 0 8px;
 }
 
+/*
+ * The places: plain words, across the window's bar and, on a phone, at the head of home's pages.
+ * The one showing is in ink, over a small square of the section's colour. Where they do not all
+ * fit they scroll, so they never push the bar's buttons under the window controls.
+ */
+.places {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.place {
+  position: relative;
+  flex: none;
+  height: 40px;
+  padding: 0 9px;
+  font-weight: 500;
+  font-size: 12.5px;
+  color: var(--muted);
+  border-radius: 7px;
+  transition: color 120ms;
+}
+
+.place:hover,
+.place[aria-current="page"] {
+  color: var(--ink);
+}
+
+.place::after {
+  position: absolute;
+  bottom: 4px;
+  left: calc(50% - 2.5px);
+  width: 5px;
+  height: 5px;
+  content: "";
+  background: var(--accent-mark);
+  opacity: 0;
+  transform: translateY(3px);
+  transition:
+    opacity 200ms,
+    transform 300ms var(--ease-out);
+}
+
+.place[aria-current="page"]::after {
+  opacity: 1;
+  transform: none;
+}
+
+/* While reading, where: parted from the places by a short rule. */
+.bar-rule {
+  flex: none;
+  width: 1px;
+  height: 14px;
+  margin: 0 6px 0 4px;
+  background: var(--line-strong);
+}
+
 /* What the bar offers, by name: an icon and a word. */
 .bar-button {
   display: flex;
@@ -73,16 +133,23 @@
   color: var(--accent);
 }
 
-/* Where the bar is short of room (a small window with the book list open), the place gives up its
-   part of the Bible first, then the buttons their words. */
-@container windowbar (max-width: 640px) {
+/* Where the bar is short of room (a small window with the book list open), the place being read
+   gives up its part of the Bible first, then the buttons their words, then the place itself. */
+@container windowbar (max-width: 860px) {
   .windowbar .topbar-section {
     display: none;
   }
 }
 
-@container windowbar (max-width: 460px) {
+@container windowbar (max-width: 720px) {
   .bar-word {
+    display: none;
+  }
+}
+
+@container windowbar (max-width: 560px) {
+  .bar-place,
+  .bar-rule {
     display: none;
   }
 }

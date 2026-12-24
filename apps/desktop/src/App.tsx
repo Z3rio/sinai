@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { askedNow, leaveAhead, placeAsked, showAddress } from "./address";
+import { askedNow, leaveAhead, placeAsked, placeNow, showAddress } from "./address";
 import { useCompact } from "./compact";
 import { BookPage } from "./components/BookPage";
 import { Dock, DockSheets, useDock } from "./components/Dock";
@@ -77,7 +77,7 @@ async function returnToAddress(): Promise<void> {
     const { library } = reader();
     const place =
       asked === null || library.status !== "ready" ? null : placeAsked(library.books, asked);
-    if (place === null) reader().showHome();
+    if (place === null) reader().showHome(undefined, placeNow() ?? "today");
     else if (place.chapter === null) reader().showBook(place.book);
     else {
       const { book, chapter, verse } = place;
