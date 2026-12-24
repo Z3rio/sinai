@@ -76,7 +76,7 @@
 
 .unfold > * {
   min-height: 0;
-  animation: unfold-clip var(--brisk);
+  animation: unfold-clip var(--brisk) var(--ease-out);
 }
 
 @keyframes unfold {
@@ -86,9 +86,17 @@
   }
 }
 
-/* Cut to its row only while that grows, with room at the sides for the ring of the focus. */
+/*
+ * Cut to its row only while that grows, with room at the sides for the ring of the focus. Its
+ * own padding and border grow with it: a row cannot close past them.
+ */
 @keyframes unfold-clip {
-  from,
+  from {
+    padding-block: 0;
+    border-block-width: 0;
+    clip-path: inset(0 -8px);
+  }
+
   to {
     clip-path: inset(0 -8px);
   }
@@ -100,6 +108,14 @@
 
 .unfold[data-leaving] > * {
   clip-path: inset(0 -8px);
+  animation: fold-out var(--quick) var(--ease-out) both;
+}
+
+@keyframes fold-out {
+  to {
+    padding-block: 0;
+    border-block-width: 0;
+  }
 }
 
 /* A list that keeps a gap between its rows says so (`--gap`), and the gap closes with the row. */
