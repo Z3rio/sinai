@@ -53,6 +53,12 @@ and a tick once it is done:
 
 - **Read**: your plan's reading for today if you follow one, otherwise the chapter you stopped
   in, or the next one if you marked that read.
+- **The season**: in Advent, the twelve days of Christmas, Lent, Holy Week and the fifty days
+  from Easter to Pentecost, a row names the season and has one chapter for that day: Luke 2 on
+  Christmas Day, the days of Holy Week as Mark tells them. Where the chapter is a film you can
+  watch it instead. Reading it counts like any other reading, and nothing is said of a day you
+  let pass. Easter is reckoned the Western way, by the Gregorian calendar; the Orthodox
+  churches often keep it later.
 - **Verse**: a verse for the day, the same for everyone on that date, in the translation you are
   reading. Press it to see it large, with the way to its chapter and to a picture of it.
 - **Something of your own**: a highlight, a favourite or a note from an earlier day, a different

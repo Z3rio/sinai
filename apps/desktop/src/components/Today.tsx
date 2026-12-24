@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, Play } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { highlighted, verseInTranslations } from "../api";
 import { useCountsDays } from "../appearance";
@@ -8,6 +8,7 @@ import { reducedMotion } from "../motion";
 import { bookName, chapterBook } from "../navigation";
 import { useNotes } from "../notes";
 import { dayInWords, planInfo } from "../plans";
+import { seasonOn } from "../seasons";
 import { sectionOf } from "../sections";
 import { versesIn } from "../selection";
 import { watch } from "../speech";
@@ -303,6 +304,8 @@ function Rhythm({ streak, counted }: { streak: Streak; counted: boolean }) {
   );
 }
 
+const same = (a: Location, b: Location) => a.book === b.book && a.chapter === b.chapter;
+
 const verseName = (books: readonly Book[], verse: ExcerptOf) =>
   `${chapterBook(books, verse.book)} ${verse.chapter}:${verse.from}${
     verse.to === verse.from || verse.to === null ? "" : `\u2013${verse.to}`
@@ -310,7 +313,8 @@ const verseName = (books: readonly Book[], verse: ExcerptOf) =>
 
 /**
  * Today: a short list for the day, each thing with its kind and its minutes, ticked once it is
- * done, and the days in a row beside the title. A chapter read, heard or watched keeps the day;
+ * done, and the days in a row beside the title. In a season of the church's year one row names
+ * it, with the chapter for that day (`seasons.ts`). A chapter read, heard or watched keeps the day;
  * nothing here says what was missed.
  */
 export function Today({
@@ -365,6 +369,23 @@ export function Today({
     [ready, notes, highlights, record.favourites, today],
   );
   const film = ready ? filmFor(films, record.read, today) : null;
+  // The season of the church's year, where the translation being read has the day's chapter.
+  const season = useMemo(() => {
+    const found = seasonOn(today);
+    const book = books.find(({ code }) => code === found?.reading.book);
+    return found !== null && book?.chapters.includes(found.reading.chapter) === true ? found : null;
+  }, [today, books]);
+  const seasonMinutes = useMinutes(season === null ? [] : [season.reading], info.id);
+  // The next reading is the season's own chapter: one row says both.
+  const seasonal =
+    season !== null &&
+    latest === undefined &&
+    next !== null &&
+    next.plan === null &&
+    same(next.target, season.reading);
+  // The film of the season's chapter, which its row offers.
+  const seasonFilm =
+    season === null ? undefined : films.find((candidate) => same(candidate, season.reading));
 
   const opening: ExcerptOf | null =
     next === null || next.plan !== null ? null : { ...next.target, from: 1, to: 1 };
@@ -400,7 +421,7 @@ export function Today({
         />
       ),
     });
-  } else if (ready && next !== null) {
+  } else if (ready && next !== null && !seasonal) {
     const name = dayInWords(books, next.chapters);
     rows.push({
       id: "read",
@@ -422,6 +443,45 @@ export function Today({
           side={<span className="today-numeral">{next.target.chapter}</span>}
           onPress={() => void goTo(next.target)}
         />
+      ),
+    });
+  }
+
+  if (ready && season !== null) {
+    const { reading } = season;
+    const name = `${chapterBook(books, reading.book)} ${reading.chapter}`;
+    const done = readToday.some((entry) => same(entry, reading));
+    const showing = seasonFilm;
+    rows.push({
+      id: "season",
+      done,
+      row: (
+        <TodayRow
+          id="season"
+          book={reading.book}
+          label={`${season.name}: ${name}`}
+          kind={seasonMinutes === null ? season.name : `${season.name} · ${seasonMinutes} min`}
+          title={name}
+          note={season.said}
+          done={done}
+          side={
+            showing === undefined ? (
+              <span className="today-numeral">{reading.chapter}</span>
+            ) : (
+              <Cover film={showing} />
+            )
+          }
+          onPress={() => void goTo(reading)}
+        >
+          {showing === undefined ? null : (
+            <div className="today-season">
+              <button type="button" className="today-way" onClick={() => void watch(showing)}>
+                <Play className="today-way-arrow" size={13} strokeWidth={2} aria-hidden="true" />
+                Watch the film · {showing.minutes} min
+              </button>
+            </div>
+          )}
+        </TodayRow>
       ),
     });
   }
@@ -557,7 +617,8 @@ export function Today({
     }
   }
 
-  if (film !== null)
+  // One film at a time: where the season's row offers its chapter's, no other is put forward.
+  if (film !== null && seasonFilm === undefined)
     rows.push({ id: "film", done: film.done, row: <FilmRow books={books} {...film} /> });
 
   const done = rows.filter((row) => row.done).length;

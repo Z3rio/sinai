@@ -647,8 +647,8 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   A day is kept by a chapter read, heard or watched. The verse and the reader's own are ticked
   but keep no day. Nothing on the page says what was not done. Under the head, two columns (1.7
   to 1, 56px apart; one under 760px).
-  - **The list**, at the left: at most four rows between hairlines under a `--line-strong`
-    rule. A row is one button: a 22px circle with a 1.5px hairline, which fills with the colour
+  - **The list**, at the left: at most four rows, five in a season of the church's year,
+    between hairlines under a `--line-strong` rule. A row is one button: a 22px circle with a 1.5px hairline, which fills with the colour
     of the row's own part of the Bible and takes a tick in the pane colour once the row is done;
     its kind and minutes in caps ("Read · 4 min"); its title in the serif at 22px; a muted line
     (Inter 13px, or the text's own words in the serif at 15px, two lines); and at the right one
@@ -659,6 +659,19 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
     once that is read, with its opening words. The minutes are its words at 220 a minute. Once a
     chapter has been marked read that day the row is ticked, names that chapter and says "Read
     today. Mark 5 is next."; a press reads on.
+  - **The season:** while a season of the church's year is on, one row names it, after the
+    Read row: Advent (from the fourth Sunday before Christmas), Christmas (the twelve days to
+    the 5th of January), Lent (from Ash Wednesday), Holy Week, and Easter (the fifty days to
+    Pentecost). Its kind is the season and the minutes ("Christmas · 6 min"), its title the
+    chapter for that day from a short list made by hand (`src/seasons.ts`), and its line the
+    day's own name ("Christmas Day", "The third day of Christmas", "Good Friday", "Ascension
+    Day") or how far the feast is ("9 days to Easter"). At the right the chapter's number, as
+    on the Read row, or the film's cover where the chapter is a film; then a 34px hairline
+    button under the row, "Watch the film · 8 min" with a play mark in the accent, and no other
+    film is put forward that day. A press reads the chapter, which counts like any reading and
+    ticks the row. Where the next reading is that same chapter the one row stands for both.
+    Easter is reckoned as the Western churches do. A translation without the chapter has no
+    row, and nothing is ever said of a day of the season not read.
   - **Verse:** the verse for the day, the same for everyone on a date: a year of well-known
     verses kept as references (`src/data/daily.json`, keyed by month and day, by the King James
     Version's numbers), in the words of the translation being read. The iPhone's widget shows

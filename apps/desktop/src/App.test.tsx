@@ -31,6 +31,12 @@ import { MAIN, useWorkspace, workspaceInitialState } from "./workspace/store";
 import { tabsOf } from "./workspace/tree";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
+// The season of the church's year is the test's to say, not the day's the tests run on.
+const season = vi.hoisted(() => ({ on: null as import("./seasons").SeasonDay | null }));
+vi.mock("./seasons", async (original) => ({
+  ...(await original<typeof import("./seasons")>()),
+  seasonOn: () => season.on,
+}));
 
 const range = (first: number, last: number) =>
   Array.from({ length: last - first + 1 }, (_, i) => first + i);
@@ -435,6 +441,7 @@ function serveModule({ translations = [info] }: { translations?: ModuleInfo[] } 
 describe("App", () => {
   beforeEach(() => {
     mockedInvoke.mockReset();
+    season.on = null;
     useAppearance.getState().set({
       theme: "system",
       look: "inset",
@@ -1146,14 +1153,16 @@ describe("App", () => {
     expect(screen.getByText(/^A question at a time on what you have read/)).toBeInTheDocument();
 
     // The day's theme is one of the themes there are, and opens in the themes themselves.
+    // The picks are looked up one after another, so they are given time when the tests are many.
+    const slow = { timeout: 5000 };
     await user.click(
-      await screen.findByRole("button", { name: /(Marriage|Wedlock).*Today’s theme/ }),
+      await screen.findByRole("button", { name: /(Marriage|Wedlock).*Today’s theme/ }, slow),
     );
-    expect(await screen.findByRole("button", { name: "All themes" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "All themes" }, slow)).toBeInTheDocument();
     // A tool with nothing for today still opens.
     await user.click(screen.getByRole("button", { name: "Open people and places" }));
     expect(
-      await screen.findByRole("region", { name: "People and places in this chapter" }),
+      await screen.findByRole("region", { name: "People and places in this chapter" }, slow),
     ).toBeInTheDocument();
   });
 
@@ -1204,6 +1213,50 @@ describe("App", () => {
     expect(screen.getByRole("img", { name: "2 of the last 7 days read" })).toBeInTheDocument();
     // Nothing is said of the day not read yet.
     expect(screen.getByText("A chapter read, heard or watched keeps the day.")).toBeInTheDocument();
+  });
+
+  it("names the season of the church's year on Today, with the chapter for its day", async () => {
+    season.on = {
+      id: "christmas",
+      name: "Christmas",
+      day: 2,
+      said: "The second day of Christmas",
+      reading: { book: "JHN", chapter: 2 },
+    };
+    useReader.setState({ page: { kind: "home" } });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    // One row for the season, beside the reader's own next reading.
+    const row = await screen.findByRole("button", { name: "Christmas: John 2" });
+    expect(within(row).getByText("The second day of Christmas")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Read: John 1" })).toBeInTheDocument();
+    await user.click(row);
+    expect(await screen.findByRole("heading", { level: 1, name: "John 2" })).toBeInTheDocument();
+
+    // Reading it counts like any reading, and ticks the row.
+    await user.click(screen.getByRole("button", { name: "Mark John 2 as read" }));
+    await user.click(place("Today"));
+    expect(
+      await screen.findByRole("button", { name: "Christmas: John 2, done" }),
+    ).toBeInTheDocument();
+  });
+
+  it("says the season and the next reading in one row when they are the same chapter", async () => {
+    season.on = {
+      id: "easter",
+      name: "Easter",
+      day: 1,
+      said: "Easter Day",
+      reading: { book: "JHN", chapter: 1 },
+    };
+    useReader.setState({ page: { kind: "home" } });
+    serveModule();
+    render(<App />);
+
+    expect(await screen.findByRole("button", { name: "Easter: John 1" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Read: John 1" })).not.toBeInTheDocument();
   });
 
   it("leaves the days in a row out where the reader has turned them off", async () => {

@@ -404,6 +404,11 @@
   text-wrap: pretty;
 }
 
+/* Under a season's row whose chapter is a film: the way to watching it. */
+.today-season {
+  padding: 0 0 20px 38px;
+}
+
 .today-ways {
   display: flex;
   flex-wrap: wrap;
