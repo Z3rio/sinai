@@ -1,6 +1,7 @@
 import { ArrowRight, Clapperboard, Headphones, NotebookPen, Star } from "lucide-react";
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { excerptKey, useExcerpts } from "../excerpts";
+import { filmsIn } from "../film";
 import { useKeyboardScroll } from "../motion";
 import { chapterBook } from "../navigation";
 import { useNotes } from "../notes";
@@ -8,6 +9,7 @@ import { placeName } from "../places";
 import { FIRST_STEPS, usePlans } from "../plans";
 import { type FavouritePassage, favouritePassages, localDate, progressOf } from "../progress";
 import { type Section, sectionOf } from "../sections";
+import { useSettings } from "../settings";
 import { readAloudAt } from "../speech";
 import { homePlace, useReader } from "../store";
 import { streakOf } from "../streak";
@@ -17,6 +19,7 @@ import type { Book, Location, ModuleInfo, Note, Place } from "../types";
 import { useIsLead, usePane, useView } from "../workspace/pane";
 import { Explore } from "./Explore";
 import { FilmShelf, useFilms } from "./FilmShelf";
+import { Invite } from "./Invite";
 import { passageName, when } from "./NotesPanel";
 import { PageBar } from "./PageBar";
 import { PaneRoot } from "./PaneRoot";
@@ -135,7 +138,7 @@ export function HomePage({
               ) : null}
             </Today>
           ) : place === "watch" ? (
-            <Watch books={books} target={next?.target ?? stopped} />
+            <Watch info={info} books={books} target={next?.target ?? stopped} />
           ) : place === "plans" ? (
             <>
               <PlaceHead title="Plans" />
@@ -167,6 +170,7 @@ export function HomePage({
                 today={today}
                 read={record.read}
                 favourites={record.favourites}
+                target={next?.target ?? stopped}
               />
             </>
           ) : place === "stats" ? (
@@ -183,7 +187,7 @@ export function HomePage({
               />
             </>
           ) : (
-            <Yours info={info} books={books} />
+            <Yours info={info} books={books} target={next?.target ?? stopped} />
           )}
         </div>
       </div>
@@ -211,9 +215,23 @@ export function PlaceHead({
 }
 
 /** Watch: the chapters that are films, the finished ones ticked, and the way into hearing one. */
-function Watch({ books, target }: { books: readonly Book[]; target: Location }) {
+function Watch({
+  info,
+  books,
+  target,
+}: {
+  info: ModuleInfo;
+  books: readonly Book[];
+  target: Location;
+}) {
   const read = useNotes((state) => state.progress.read);
   const films = useFilms();
+  // A translation that has films, where the one being read has none.
+  const filmed = useReader((state) =>
+    state.library.status !== "ready" || filmsIn(info.id).length > 0
+      ? undefined
+      : state.library.modules.find((module) => filmsIn(module.id).length > 0),
+  );
   const name = `${chapterBook(books, target.book)} ${target.chapter}`;
   return (
     <>
@@ -225,11 +243,24 @@ function Watch({ books, target }: { books: readonly Book[]; target: Location }) 
           <h2 id="home-films" className="home-heading">
             Chapters to watch
           </h2>
-          <p className="home-empty">
-            <Clapperboard size={15} strokeWidth={1.75} aria-hidden="true" />A chapter that is a
-            story can be watched as a film, where one of Sinai’s natural voices reads it. There is
-            none to watch here yet.
-          </p>
+          {filmed === undefined ? (
+            <Invite
+              icon={Clapperboard}
+              way="Voices"
+              onPress={() => useSettings.getState().show("aloud")}
+            >
+              A chapter that is a story can be watched as a film, once one of Sinai’s natural voices
+              is here to read it.
+            </Invite>
+          ) : (
+            <Invite
+              icon={Clapperboard}
+              way="Bibles"
+              onPress={() => useSettings.getState().show("bibles")}
+            >
+              The films are of chapters in the {filmed.name} so far.
+            </Invite>
+          )}
         </section>
       )}
       <section aria-labelledby="home-listen" className="home-panel home-listen">
@@ -254,19 +285,57 @@ function Watch({ books, target }: { books: readonly Book[]; target: Location }) 
 }
 
 /** Yours: what the reader has made of the Bible. Their favourites and their notes. */
-function Yours({ info, books }: { info: ModuleInfo; books: readonly Book[] }) {
+function Yours({
+  info,
+  books,
+  target,
+}: {
+  info: ModuleInfo;
+  books: readonly Book[];
+  /** Where reading goes on: what an empty list sends the reader to. */
+  target: Location;
+}) {
   const record = useNotes((state) => state.progress);
   const notes = useNotes((state) => state.all);
+  const goTo = usePaneGoTo();
   const favourites = useMemo(() => favouritePassages(record.favourites), [record.favourites]);
   return (
     <>
       <PlaceHead title="Yours" />
       <div className="home-grid">
-        <FavouriteList info={info} books={books} passages={favourites} />
-        <RecentNotes books={books} notes={notes.notes} loaded={notes.loaded} />
+        <FavouriteList
+          info={info}
+          books={books}
+          passages={favourites}
+          empty={
+            <Invite
+              icon={Star}
+              way={`Read ${chapterBook(books, target.book)} ${target.chapter}`}
+              onPress={() => void goTo(target)}
+            >
+              A verse or a chapter you star while reading is kept here.
+            </Invite>
+          }
+        />
+        <RecentNotes
+          books={books}
+          notes={notes.notes}
+          loaded={notes.loaded}
+          empty={
+            <Invite icon={NotebookPen} way="Write a note" onPress={writeNote}>
+              What you write about a verse, or about anything else, is kept here.
+            </Invite>
+          }
+        />
       </div>
     </>
   );
+}
+
+/** Starts a study note, one bound to no verse, in the list of all notes. */
+export function writeNote() {
+  openNotes();
+  void useNotes.getState().startNote(null);
 }
 
 export function favouriteName(books: readonly Book[], passage: FavouritePassage) {
@@ -282,13 +351,14 @@ export function FavouriteList({
   books,
   passages,
   title = "Favourites",
-  empty = "Star a verse from the bar that appears when you select it, or a whole chapter from the star beside its title. Your favourites gather here.",
+  empty,
 }: {
   info: ModuleInfo;
   books: readonly Book[];
   passages: readonly FavouritePassage[];
   title?: string;
-  empty?: string | null;
+  /** What stands in place of the list while there is none; null leaves the panel out. */
+  empty: ReactNode;
 }) {
   const goTo = usePaneGoTo();
   const [all, setAll] = useState(false);
@@ -303,10 +373,7 @@ export function FavouriteList({
         {passages.length > 0 ? <span className="home-count">{passages.length}</span> : null}
       </h2>
       {passages.length === 0 ? (
-        <p className="home-empty">
-          <Star size={15} strokeWidth={1.75} aria-hidden="true" />
-          {empty}
-        </p>
+        empty
       ) : (
         <ul className="home-list">
           {shown.map((passage) => {
@@ -385,11 +452,14 @@ export function RecentNotes({
   notes,
   loaded,
   title = "Recent notes",
+  empty = null,
 }: {
   books: readonly Book[];
   notes: readonly Note[];
   loaded: boolean;
   title?: string;
+  /** What stands in place of the list while there is none. */
+  empty?: ReactNode;
 }) {
   const shown = notes.slice(0, SHOWN);
   return (
@@ -399,10 +469,7 @@ export function RecentNotes({
         {notes.length > 0 ? <span className="home-count">{notes.length}</span> : null}
       </h2>
       {!loaded ? null : notes.length === 0 ? (
-        <p className="home-empty">
-          <NotebookPen size={15} strokeWidth={1.75} aria-hidden="true" />
-          Select verses and choose Note to write about them. Your notes gather here.
-        </p>
+        empty
       ) : (
         <ul className="home-list">
           {shown.map((note) => {

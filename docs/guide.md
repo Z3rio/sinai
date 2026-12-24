@@ -72,6 +72,9 @@ only), but only a chapter keeps the day. Beside the list,
 from, who said it (in an English translation), or one of your favourite verses to say by heart
 from the first letters of its words. Nothing is scored or kept.
 
+A place you have not filled yet says in a sentence what will stand there, with a button to the
+thing that fills it: the next reading, a new note, the voices.
+
 **Watch** has the chapters that are films, the ones you have finished ticked, and a way to hear
 the next chapter read aloud. **Plans** has the reading plans. **Yours** has what you have made
 of the Bible: your favourites and your latest notes.

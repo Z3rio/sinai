@@ -619,6 +619,9 @@ describe("App", () => {
     expect(field).toHaveFocus();
     await user.type(field, "nowhere");
     expect(await screen.findByText("No verses have “nowhere”.")).toBeInTheDocument();
+    // Words no verse has and no theme is called by still lead somewhere: the themes.
+    await user.click(await screen.findByRole("button", { name: "Open the themes" }));
+    expect(await screen.findByLabelText("Find a theme")).toBeInTheDocument();
   });
 
   it("quotes the theme that the one asked about only points to", async () => {
@@ -1006,8 +1009,13 @@ describe("App", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Watch" })).toBeInTheDocument();
     expect(place("Watch")).toHaveAttribute("aria-current", "page");
     // No natural voice reads here, so there is no film; a chapter can still be heard.
-    expect(screen.getByText(/none to watch here yet/)).toBeInTheDocument();
+    expect(screen.getByText(/once one of Sinai’s natural voices is here/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Listen: John 1" })).toBeInTheDocument();
+    // What is missing has a way to it: the voices are among the settings.
+    await user.click(screen.getByRole("button", { name: "Voices" }));
+    const settings = within(screen.getByRole("dialog", { name: "Settings" }));
+    expect(settings.getByRole("heading", { name: "Read aloud" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
 
     await user.click(place("Plans"));
     expect(await screen.findByRole("region", { name: "Reading plans" })).toBeInTheDocument();
@@ -1029,6 +1037,30 @@ describe("App", () => {
     await user.click(place("Read"));
     expect(await screen.findByRole("heading", { level: 1, name: "John 1" })).toBeInTheDocument();
     expect(place("Read")).toHaveAttribute("aria-current", "page");
+  });
+
+  it("asks a reader in who has made nothing, with a way to what fills each place", async () => {
+    useReader.setState({ page: { kind: "home", place: "yours" } });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    // Nothing starred: the way is to the text, where a star is given.
+    const favourites = within(await screen.findByRole("region", { name: "Favourites" }));
+    expect(favourites.getByText(/you star while reading is kept here/)).toBeInTheDocument();
+    expect(favourites.getByRole("button", { name: "Read John 1" })).toBeInTheDocument();
+
+    // Nothing written: one press starts a note.
+    const notes = within(screen.getByRole("region", { name: "Recent notes" }));
+    await user.click(notes.getByRole("button", { name: "Write a note" }));
+    const panel = within(await screen.findByRole("complementary", { name: "Notes" }));
+    expect(panel.getByRole("textbox", { name: "Note" })).toBeInTheDocument();
+
+    // Nothing read: Recall says what will stand there, and where to begin.
+    await user.click(place("Explore"));
+    const recall = within(await screen.findByRole("region", { name: "Recall" }));
+    await user.click(recall.getByRole("button", { name: "Read John 1" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "John 1" })).toBeInTheDocument();
   });
 
   it("ticks the verse for today once it is opened, though only a chapter keeps the day", async () => {

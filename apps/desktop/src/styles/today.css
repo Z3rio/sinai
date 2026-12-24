@@ -433,6 +433,32 @@
   color: var(--accent);
 }
 
+/* An empty place: one sentence on what will stand there, and one way to what fills it. */
+.invite {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  max-width: 36em;
+  padding: 14px 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 2px;
+}
+
+.invite-words {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.invite-words svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--faint);
+}
+
 .today-count {
   margin: 14px 0 0;
   font-size: 12.5px;

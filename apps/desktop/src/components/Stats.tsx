@@ -33,9 +33,10 @@ import {
 import { useReader } from "../store";
 import type { Streak } from "../streak";
 import { type NextReading, WORDS_A_MINUTE, wordsIn } from "../today";
-import type { Book, Colour, ModuleInfo, ReadChapter } from "../types";
+import type { Book, Colour, Location, ModuleInfo, ReadChapter } from "../types";
 import { usePane } from "../workspace/pane";
-import { sectionColour } from "./HomePage";
+import { sectionColour, usePaneGoTo } from "./HomePage";
+import { Invite } from "./Invite";
 import { Flame, useHighlights } from "./Today";
 
 const count = new Intl.NumberFormat("en-GB");
@@ -262,7 +263,7 @@ export function Stats({
           <h2 id="stats-days" className="home-heading">
             The last 30 days
           </h2>
-          <DayBars span={recent} today={today} />
+          <DayBars span={recent} today={today} books={books} next={next?.target ?? null} />
         </section>
         <section className="home-panel" aria-labelledby="stats-findings">
           <h2 id="stats-findings" className="home-heading">
@@ -439,7 +440,7 @@ function YearCalendar({ year, today }: { year: Year; today: string }) {
         {picked !== undefined
           ? said(picked)
           : year.best === null
-            ? "Nothing read in the last year."
+            ? "The squares fill again from the next chapter you read."
             : `${chapters(year.chapters)} on ${days(year.read)}. The most in a day: ${
                 year.best.count
               }, on ${dayOf(year.best.date, today)}.`}
@@ -466,7 +467,19 @@ const usual = (span: Span) => {
 };
 
 /** The chapters of each of the last thirty days as thin bars, with their average drawn across. */
-function DayBars({ span, today }: { span: Span; today: string }) {
+function DayBars({
+  span,
+  today,
+  books,
+  next,
+}: {
+  span: Span;
+  today: string;
+  books: readonly Book[];
+  /** Where reading goes on, for when the days are bare. */
+  next: Location | null;
+}) {
+  const goTo = usePaneGoTo();
   const [at, marks] = useMark(span.days.length, { across: 1, down: 0 });
   const readout = useId();
   const top = span.best?.count ?? 0;
@@ -474,7 +487,14 @@ function DayBars({ span, today }: { span: Span; today: string }) {
   const picked = at === null ? undefined : span.days[at];
   const first = span.days[0];
   if (span.best === null || first === undefined) {
-    return <p className="stats-readout">Nothing read in the last 30 days.</p>;
+    return (
+      <Invite
+        way={next === null ? undefined : `Read ${chapterBook(books, next.book)} ${next.chapter}`}
+        onPress={next === null ? undefined : () => void goTo(next)}
+      >
+        The bars begin again with the next chapter you read.
+      </Invite>
+    );
   }
   return (
     <figure className="stats-chart">

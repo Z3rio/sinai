@@ -710,7 +710,7 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
     day's verse that is longest in English stands in its own script, with how it is said in
     italic 14px, and opens the verse with the Hebrew and Greek beside it.
   - **Recall** is home's own panel, a question right there. Before anything is read or starred
-    a line says what will stand there.
+    a line says what will stand there, over a button to the next reading.
   - A tool with nothing for the day keeps its card, its line and its way in.
 - **Plans:** the plan card when a plan is followed, then the reading plans panel
   ([Reading plans](#reading-plans)).
@@ -756,8 +756,21 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
     two lines on what counts, and a button to the next reading.
 - **Yours:** two columns (one under 760px), **Favourites** and **Recent notes**, five rows
   each. Rows are flat until hovered:
-  the reference in ink 500, the verse's words in the serif at 15px, muted, two lines. Empty
-  lists say how to fill them, in a dashed hairline box.
+  the reference in ink 500, the verse's words in the serif at 15px, muted, two lines. An empty
+  list invites: Favourites to the next reading, Recent notes to a new note.
+- **An empty place invites** (`components/Invite.tsx`): wherever the reader has made nothing
+  yet, a dashed hairline box (`--line-strong`, 2px radius, 36em at most) holds one calm sentence
+  in muted 13px on what will stand there, a 15px icon in faint before it, and under it one 34px
+  hairline button with an arrow in the accent, to the thing that fills it. Never a nought, never
+  what was not done, and no second button. They are: Favourites ("Read Luke 2", the next
+  reading), Recent notes and All notes ("Write a note", a study note opened ready), Recall on
+  Explore (the next reading), Watch without a film ("Voices", or "Bibles" where the films are
+  of another translation), a search no verse and no theme answers ("Open the themes"), and
+  Stats' last 30 days when none of them was read ("The bars begin again with the next chapter
+  you read."). The notes of a chapter have the sentence alone: the way in is the text beside
+  them. A place that waits on the text and not on the reader (a chapter no commentary covers,
+  a book without an introduction) says so plainly and has no button. Drawings for these boxes
+  come later; this is where they go.
 - **Recall:** a panel beside Today's list, once a chapter is read or a verse starred: one
   question at a time on what was read, and no score. "Which book is this from?" in muted 13px,
   a verse of a chapter read in Literata 18px, and four books as 32px hairline buttons (the
@@ -1098,8 +1111,8 @@ the two the reader likes is kept. It is offered only where a natural voice reads
   phone): one drawing of the film in its own colours (its `cover`), the chapter in the
   serif at 16px and the minutes in faint. A film whose chapter is marked read wears Today's
   ticked circle in the cover's corner, in its book's colour, and the heading counts them ("1 of 3
-  finished"). A press begins the film at once. Where none can be watched, a dashed hairline box
-  says so.
+  finished"). A press begins the film at once. Where none can be watched, the box
+  of an empty place says what is missing and leads to it: the voices, or the Bibles.
 
 - **The pictures** are block prints like the books', cut as two masks and coloured as they are drawn:
   one ink, one paper, and at most one more colour, kept for what the story turns on: a red in

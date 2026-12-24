@@ -16,9 +16,10 @@ import { bookName, chapterBook } from "../navigation";
 import { formatNumber, verseCount } from "../numbers";
 import { sectionOf } from "../sections";
 import { translationId, useReader } from "../store";
-import { openTheme } from "../study";
+import { openTheme, openTool } from "../study";
 import { smallCapitals } from "../text";
 import type { Book, FoundVerse, SearchResults, SearchSegment, Theme } from "../types";
+import { Invite } from "./Invite";
 import { passageName } from "./NotesPanel";
 import { excerptOf } from "./PassageList";
 import { keyPassages, onlyWayTo, useAskedTheme } from "./ThemesPane";
@@ -175,6 +176,7 @@ export function SearchPanel({
         ) : (
           <ThemeAnswer query={search.query} foundNothing={results?.total === 0} books={books} />
         )}
+        {results?.total === 0 ? <NothingFound query={search.query} /> : null}
         {grouped.map((group) => (
           <BookResults key={group.code} group={group} books={books} />
         ))}
@@ -236,6 +238,20 @@ function Summary({ onTry }: { onTry: (query: string) => void }) {
     <span className={search.status === "loading" ? "opacity-60" : undefined}>
       {verseCount(results.total)} in {formatNumber(books)} {books === 1 ? "book" : "books"}
     </span>
+  );
+}
+
+/** Where words no verse has, and no theme is named by, may still lead: the themes. */
+function NothingFound({ query }: { query: string }) {
+  const asked = useAskedTheme(query, true);
+  if (asked !== null) return null;
+  return (
+    <div className="mx-2 mt-1">
+      <Invite icon={Tags} way="Open the themes" onPress={() => openTool("themes")}>
+        Search finds the words as this Bible writes them; what it says on a subject is gathered in
+        the themes.
+      </Invite>
+    </div>
   );
 }
 
