@@ -1079,7 +1079,7 @@ A chapter as a script, over the whole window while it is read aloud (`components
 ### A chapter as a film
 
 A chapter that is a story can be watched: linocuts in ink on paper that move while the same voices
-read (`components/Film.tsx`, `src/film/`). Genesis 1 to 3, Psalm 23 and Luke 2 in the King James Version are made. It is an
+read (`components/Film.tsx`, `src/film/`). Genesis 1 to 3, Genesis 7 and 8 (the flood), Psalm 23 and Luke 2 in the King James Version are made. It is an
 extra beside the listening view, never in its place: **Watch this chapter**, a solid button in the
 accent under the chapter's name, begins it; "Only listen" goes back at the same word; and which of
 the two the reader likes is kept. It is offered only where a natural voice reads.
@@ -1102,11 +1102,13 @@ the two the reader likes is kept. It is offered only where a natural voice reads
   or good to eat). Genesis 2 has both, never in one picture: the gold for all that is given, the red
   for the one tree that is not. In Luke 2 the colour is the child and the light about him: gold by
   night (the angel, the host, the manger), a warm red by day (the child in arms, the boy's tunic). In
-  Psalm 23 the gold is the shepherd's: his crook, his light, the oil and the open door. It keeps its colour when God speaks and the rest turns to light. What
+  Psalm 23 the gold is the shepherd's: his crook, his light, the oil and the open door. In the flood
+  it is the one light left, and then what comes after it: the lamp carried into the ark and its one
+  lit window in gold, the olive leaf and the first shoots in green, the fire on the altar in red. It keeps its colour when God speaks and the rest turns to light. What
   comes again looks the same again, with more in it: each evening and morning of Genesis 1 is one
   view of the sea, and by the sixth it holds all that has been made. Films that follow each other
   share drawings: Genesis 2 begins in the night Genesis 1 ends in, and closes on the garden where
-  Genesis 3 opens. The ink is the deep colour of the part of the Bible; the
+  Genesis 3 opens; Genesis 8 begins with the ark alone on the water, where Genesis 7 leaves it. The ink is the deep colour of the part of the Bible; the
   paper goes from warm to sickly to grey as the story does. The accent and the reader's theme do not
   change them: a film looks the same in light and dark.
 - **People** are dark shapes seen from behind or far off, clothed or covered, without features. **God
@@ -1115,7 +1117,8 @@ the two the reader likes is kept. It is offered only where a natural voice reads
   of Psalm 23 is the LORD, so he is not seen either: only his crook, its shadow and its reflection,
   and the one who speaks is a young sheep. No text in a
   picture.
-- **Movement** is slow and has a reason: the layers of a picture drift apart, a leaf falls, eyes open.
+- **Movement** is slow and has a reason: the layers of a picture drift apart, a leaf falls, rain drives
+  across, eyes open.
   One print soaks through the last in under two seconds. With reduced motion the pictures stand
   still and change with a fade.
 - **The words** stand at the foot, centred, in the serif, a phrase at a time and at most three rows,
