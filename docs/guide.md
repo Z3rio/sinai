@@ -44,13 +44,35 @@ device.
 
 ## Home, books, favourites and reading
 
-The app opens on a home screen: a large card goes back to where you stopped (or on to the next
-chapter, if you marked that one read), with how far you have read, a week of reading, the days
-in a row, progress through each part of the Bible, your favourites and your latest notes. Under
-them, **Recall** asks one short question at a time on what you have read: which book a verse is
+Across the top of the window are the app's places: **Today**, **Read**, **Watch**, **Plans** and
+**Yours**. Read is the text where you last were. On a phone the dock's home button opens Today,
+and the others are a row at the top of it. They are in Go to as well.
+
+The app opens on **Today**, a short list for the day, each thing with about how long it takes
+and a tick once it is done:
+
+- **Read**: your plan's reading for today if you follow one, otherwise the chapter you stopped
+  in, or the next one if you marked that read.
+- **Verse**: a verse for the day, the same for everyone on that date, in the translation you are
+  reading. Press it to see it large, with the way to its chapter and to a picture of it.
+- **Something of your own**: a highlight, a favourite or a note from an earlier day, a different
+  one each day. It is not there until you have made one.
+- **Watch**: a chapter told as a film, if there is one you have not read yet.
+
+Reading, listening and watching all count, and any one of them keeps the day. Beside the title
+are the last seven days as small squares, filled for the days you kept, and how many that is:
+days are counted, never days in a row, so a day missed takes nothing away. The verse and your
+own count once you have opened them, which is kept on this device only. Beside the list,
+**Recall** asks one short question at a time on what you have read: which book a verse is
 from, who said it (in an English translation), or one of your favourite verses to say by heart
-from the first letters of its words.
-Nothing is scored or kept. Each
+from the first letters of its words. Nothing is scored or kept.
+
+**Watch** has the chapters that are films, the ones you have finished ticked, and a way to hear
+the next chapter read aloud. **Plans** has the reading plans. **Yours** has what you have made
+of the Bible: how far you have read, a week of reading, progress through each part of the
+Bible, your favourites and your latest notes.
+
+Each
 book has a page of its own, opened from its name in the book list: what it is about, who wrote
 it and when, how it goes, well-known passages, and every chapter, with the ones you have read
 filled in. The introductions are written for Sinai, in English for now.
@@ -62,7 +84,7 @@ whole chapter a favourite; the star in the selection bar does the same for verse
 Testament in 90 days, the Gospels in 30 days, or Psalms and Proverbs in a month. New to the
 Bible? First steps is a chapter a day for a month: Mark, the shortest account of the life of
 Jesus, then the chapters the whole story turns on, from Genesis 1 to Revelation 21. Until you
-have read a chapter, home offers it beside the way into the text.
+have read a chapter, Today offers it beside the list.
 
 The two long plans come in more than one order, chosen under the plan's name. For the Bible in
 a year:
@@ -84,8 +106,8 @@ so on, instead of the four Gospels in a row) and **Cover to cover**. Changing or
 chapters you have read, and they count in the new one.
 
 Start any plan from
-the bottom of the home screen; its reading for the day then sits beside the way back into the
-text, one press from the next chapter, and the end of each chapter leads on to the plan's next. A day is done when its chapters are marked read, so
+**Plans**; its reading for the day is then the first thing on Today, one press from the next
+chapter, and the end of each chapter leads on to the plan's next. A day is done when its chapters are marked read, so
 chapters read before you started count. Fall behind and the app offers to move the plan on, so
 the next day is today's; stopping a plan keeps everything you read. Once every day of a plan
 is read, **Read it again** starts it over from today: from then on only chapters marked read
@@ -194,7 +216,7 @@ bring them back, and press the picture to pause. **Only listen** goes back to th
 natural voices. More chapters are to come.
 
 To see which chapters have a film, look for a small play arrow by the chapter's number, in the book
-list and on a book's own page. Home shows them all under **Chapters to watch**, and a chapter that has
+list and on a book's own page. **Watch** shows them all under **Chapters to watch**, and a chapter that has
 one says so under its title. Press the picture or the button to begin.
 
 | Keys in the listening view | What they do                 |

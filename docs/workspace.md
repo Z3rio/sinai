@@ -28,9 +28,12 @@ decisions change.
 
 ## The bars
 
-- **The window's top bar** keeps what belongs to the whole window: the book list, Go to a
-  passage, and three buttons with their names on, Read aloud, Study and View, then the window
-  controls. Search stands there while the book list is away, and an update or a failed sync while
+- **The window's top bar** keeps what belongs to the whole window: the book list, the places
+  (Today, Read, Watch, Plans, Yours: `components/Places.tsx`), Go to a passage while reading, and
+  three buttons with their names on, Read aloud, Study and View, then the window controls. A
+  place is where the leading pane is: `placeOf(page)` in `src/places.ts`, and `showPlace` goes
+  to one. Today, Watch, Plans and Yours are home's pages (`Page`'s `place`, in `store.ts`); Read
+  is the text, and a book's page counts as reading. Search stands there while the book list is away, and an update or a failed sync while
   there is one. It once had thirteen icons; a new feature goes under Study or View, not beside
   them.
 - **Study** lists every study tool with what it is for, the ones in the workspace checked. Choosing
@@ -46,7 +49,9 @@ decisions change.
   remembered). Starting or opening a note turns it to the notes; a verse picked in the other
   tools goes there and leaves Study.
 - **Each pane has a slim tab strip** with what belongs to it: its translation, its layout
-  (verses or paragraphs), and its text width.
+  (verses or paragraphs), and its text width. A lone pane on one of home's places draws no tab,
+  because the bar above names the place; with another tab or pane beside it, the tab is named
+  for the place (`components/PaneStrip.tsx`).
 
 ## Text width
 
@@ -56,8 +61,9 @@ decisions change.
 
 ## Kinds of pane
 
-First: **Bible text** in any installed translation, **notes** and **search**. The home screen
-and the book pages are what a text pane shows between chapters, not kinds of their own, so a
+First: **Bible text** in any installed translation, **notes** and **search**. Home's pages
+(Today, Watch, Plans, Yours) and the book pages are what a text pane shows between chapters, not
+kinds of their own, so a
 second text can be on its book's page while the first is in a chapter. Search stays in the
 sidebar unless the reader opens **Search in a pane**; while that pane is there, searches go to it.
 The **commentary**, the chapter's **people and places** and the **map** are kinds of pane too,
