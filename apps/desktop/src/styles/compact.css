@@ -112,6 +112,14 @@
     overflow: hidden;
   }
 
+  /* Cut off and never scrolled, where a web view can: a sheet coming up from below the screen
+     takes the focus, and the whole app would be scrolled up to show it. */
+  @supports (overflow: clip) {
+    .shell {
+      overflow: clip;
+    }
+  }
+
   /* Sideways swipes are the app's own (gestures.ts); up, down and pinching stay the browser's. */
   .shell,
   .shell * {
