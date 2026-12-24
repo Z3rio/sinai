@@ -291,18 +291,16 @@ jobs:
             adb shell dumpsys activity services dev.sinai.bible | grep -m 1 isForeground
             adb shell input keyevent KEYCODE_WAKEUP
             adb shell cmd statusbar expand-notifications
-            # Until the phone has drawn them, which this processor can be slow at.
-            drawn=no
-            for i in $(seq 5); do
-              sleep 4
-              adb exec-out uiautomator dump /dev/tty | grep -q 'King James Version' && drawn=yes && break
-            done
+            # This processor can be slow at drawing them.
+            sleep 15
             adb exec-out screencap -p > pictures/android-controls.png
-            [ $drawn = yes ] || echo "::warning::No chapter seen among the phone's media controls: see android-controls.png"
             [ "$before" != "$after" ] || echo "::warning::Sinai did not read on with the phone asleep"
             adb shell input keyevent KEYCODE_MEDIA_PAUSE
             sleep 3
             state | grep PAUSED || echo "::warning::The phone's own pause did not reach Sinai"
+            # The words on the screen can be read only now: while it plays, the line in them moves.
+            adb exec-out uiautomator dump /dev/tty | grep -q 'King James Version' ||
+              echo "::warning::No chapter seen among the phone's media controls: see android-controls.png"
             adb shell input keyevent KEYCODE_MEDIA_PLAY
             sleep 3
             state | grep PLAYING || echo "::warning::The phone's own play did not reach Sinai"
