@@ -233,7 +233,7 @@ the margin, to highlight it, write a note on it, make it a favourite, copy it or
 it. The star and the note beside the chapter's name are for the verse being read right now.
 **Notes**, at the top, shows your notes on the chapter; reading pauses while you write one.
 
-**Watch this chapter**, under the chapter's name, turns the first three chapters of Genesis, the flood (Genesis 7 and 8), Exodus 3 (the burning bush), Psalm 23,
+**Watch this chapter**, under the chapter's name, turns the first three chapters of Genesis, the flood (Genesis 7 and 8), Exodus 3 (the burning bush), Exodus 14 (through the sea), Psalm 23,
 Mark 4 (the sower and the storm) and Luke 2 (the birth of Jesus) in the King James Version into films: moving prints of what happens, with sounds, while the same voices read and the
 words stand at the foot. The controls go out of the way after a moment; move the pointer or touch the screen to
 bring them back, and press the picture to pause. **Only listen** goes back to the script. It needs the
@@ -396,6 +396,25 @@ On a computer Sinai looks for a new version once a day at most, while it is open
 **Update to …** shows at the top of the window. Press it, and Sinai downloads it, installs it and
 opens again; until you do, nothing changes. **Settings, About Sinai** has **Check now**, and turns
 the daily look off. A phone gets its updates from its app store.
+
+## Widgets on an iPhone
+
+The verse for the day, the one on Today, can stand on the home screen and the lock screen of an
+iPhone or an iPad, so that it is there without opening Sinai. It changes at midnight.
+
+- **Home screen:** hold an empty spot until the apps wiggle, press **Edit** at the top and
+  **Add Widget** (a **+** on an older system), find Sinai, pick one of the three sizes, and press
+  **Add Widget**.
+- **Lock screen:** hold the lock screen, press **Customise** and choose the lock screen. Press
+  the row under the clock to put the verse there, or the date over the clock for one line with
+  the reference and the verse's first words; pick Sinai in the list.
+
+A long verse is cut at a word in a small widget; a larger one shows more of it. To choose the
+translation, hold the widget and press **Edit Widget** (on the lock screen, press it while
+customising). Until you choose, it is the translation in the phone's language: Svenska 1917 for
+Swedish, the King James Version otherwise. A press on a widget opens Sinai.
+
+A widget asks nothing of the network and tells no one anything: the year's verses are in the app.
 
 ## Zooming
 

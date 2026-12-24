@@ -76,12 +76,13 @@ jobs:
       - uses: ./.github/actions/modules
       - name: Make the Xcode project
         working-directory: apps/desktop
-        # init draws Tauri's own icon; pnpm icons puts Sinai's mountain in its place, as
-        # pnpm ios:init does on a Mac.
+        # init draws Tauri's own icon; pnpm icons puts Sinai's mountain in its place, and
+        # scripts/ios.mjs adds the widgets, as pnpm ios:init does on a Mac.
         run: |
           pnpm tauri ios init --ci
           pnpm icons
-          ls src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset
+          node scripts/ios.mjs
+          ls src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset src-tauri/gen/apple/Widgets
 
       # Signed, for TestFlight. With the API key Tauri archives unsigned and lets Xcode sign
       # the export itself, making the distribution certificate and profile it needs.
@@ -118,6 +119,16 @@ jobs:
           test -n "$ipa" || { echo "::error::No signed .ipa was exported"; exit 1; }
           ls -l "$ipa"
           unzip -l "$ipa" | grep -q '\.sqlite' || { echo "::error::The app has no Bible module inside it"; exit 1; }
+          # Apple refuses an app whose widgets are not of its own version and build.
+          unzip -q "$ipa" -d "$RUNNER_TEMP/ipa"
+          app=$(find "$RUNNER_TEMP/ipa/Payload" -maxdepth 1 -name '*.app')
+          test -f "$app/PlugIns/Widgets.appex/verses.json" || { echo "::error::The app has no widgets inside it"; exit 1; }
+          for key in CFBundleShortVersionString CFBundleVersion; do
+            of_app=$(/usr/libexec/PlistBuddy -c "Print :$key" "$app/Info.plist")
+            of_widgets=$(/usr/libexec/PlistBuddy -c "Print :$key" "$app/PlugIns/Widgets.appex/Info.plist")
+            echo "$key: the app $of_app, the widgets $of_widgets"
+            test "$of_app" = "$of_widgets" || { echo "::error::The widgets' $key is not the app's"; exit 1; }
+          done
           xcrun altool --upload-app --type ios --file "$ipa" \
             --apiKey "$KEY_ID" --apiIssuer "$ISSUER" ${APP_ID:+--apple-id "$APP_ID"}
 

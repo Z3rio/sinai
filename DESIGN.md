@@ -846,6 +846,39 @@ It opens over the app as the settings do: a 420px window with the picture, Paper
 under it, then Save (in the accent) and Copy. On a phone it is a sheet, and the button is Share;
 the system's share sheet also keeps and copies it.
 
+### Widgets
+
+On an iPhone and an iPad the verse for the day, the one on Today, is also a widget: three sizes
+on the home screen, and on the lock screen a rectangle under the clock and a line over it. The
+system draws them, not the app, from SwiftUI (`apps/desktop/src-tauri/ios/Widgets`), and they
+hold every day's verse in every bundled translation: nothing is fetched, and the app need not
+have been opened. The verse changes at midnight where the phone is.
+
+- **On the home screen** a widget is ink in light and dark, as the icon is: the dark Inset
+  ground, cast with the colour of the verse's part of the Bible. The words are in Literata in
+  the dark page's scripture ink, flush left from the top; at the foot, the reference in caps
+  (Inter 600, 0.12em spacing) in the part's accent. Nothing else: no mark (a widget is not one
+  of [its places](#the-mark)), no name, no date, no rule, no picture. The margins are the
+  system's, 16pt.
+- **Size:** a short verse is set larger, as [a verse's picture](#a-verse-as-a-picture) sets it:
+  17, 15 or 13pt in the small widget, 20, 18, 16 or 14.5pt in the medium one, 28, 24 or 21pt in
+  the large one, the largest that shows the whole verse, on Literata's own line height (1.49).
+  One too long at the smallest is cut at the end of a word with an ellipsis, with no comma or
+  semicolon before it, and never set smaller. The medium and the large widget hold every verse
+  of the year whole; the small one about ninety letters. A screen reader reads the whole verse.
+- **On the lock screen** the system draws a widget in one tint over the wallpaper, so it carries
+  no colour of its own. The rectangle has the words in Literata at 12.5 or 11.5pt in the tint's
+  full strength and the reference in caps at 8.5pt in its second strength. The line over the
+  clock is in the system's own type: the reference, a middle dot and the verse's first words. A
+  tinted home screen and StandBy at night are drawn the same way.
+- **The translation** is chosen in the widget's own settings (hold it, Edit Widget) from the
+  bundled ones. Until then it is the one in the phone's language, and the King James Version for
+  English and for a language none of them is in.
+- A press opens Sinai, whose Today has the same verse.
+
+The Widgets workflow (`.github/workflows/widgets.yml`) draws every one of them on a Mac of
+GitHub's and keeps the pictures: look at them after changing anything here.
+
 ### Reading plans
 
 A plan spreads a part of the Bible over days. Progress in it is never a score: the meter and
@@ -1097,7 +1130,7 @@ A chapter as a script, over the whole window while it is read aloud (`components
 ### A chapter as a film
 
 A chapter that is a story can be watched: linocuts in ink on paper that move while the same voices
-read (`components/Film.tsx`, `src/film/`). Genesis 1 to 3, Genesis 7 and 8 (the flood), Exodus 3, Psalm 23, Mark 4 and Luke 2 in the King James Version are made. It is an
+read (`components/Film.tsx`, `src/film/`). Genesis 1 to 3, Genesis 7 and 8 (the flood), Exodus 3 and 14, Psalm 23, Mark 4 and Luke 2 in the King James Version are made. It is an
 extra beside the listening view, never in its place: **Watch this chapter**, a solid button in the
 accent under the chapter's name, begins it; "Only listen" goes back at the same word; and which of
 the two the reader likes is kept. It is offered only where a natural voice reads.
@@ -1124,7 +1157,8 @@ the two the reader likes is kept. It is offered only where a natural voice reads
   it is the one light left, and then what comes after it: the lamp carried into the ark and its one
   lit window in gold, the olive leaf and the first shoots in green, the fire on the altar in red. In Mark 4 the gold is the seed, what grows from it, and the cloak
   of the one who sows it. In Exodus 3 it is the fire that does not consume, and in what is promised
-  the fruit of the land, the river that turns and the gold they go out with. It keeps its colour when God speaks and the rest turns to light;
+  the fruit of the land, the river that turns and the gold they go out with. In Exodus 14 it is the
+  fire in the pillar, and at daybreak the sun and the light in the cloud. It keeps its colour when God speaks and the rest turns to light;
   what he tells of (Egypt, the land, the way out) is seen in its own colours while he does. What
   comes again looks the same again, with more in it: each evening and morning of Genesis 1 is one
   view of the sea, and by the sixth it holds all that has been made. Films that follow each other
