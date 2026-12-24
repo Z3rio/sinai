@@ -25,6 +25,8 @@ export type Grain = "on" | "off";
  * shown either way: they are what was done, and cannot be lost.
  */
 export type DaysInARow = "shown" | "hidden";
+/** The moment a chapter marked read is given (components/Finished.tsx), or only its mark. */
+export type Moment = "on" | "off";
 
 interface Appearance {
   theme: Theme;
@@ -35,6 +37,7 @@ interface Appearance {
   headings: Headings;
   grain: Grain;
   streak: DaysInARow;
+  moment: Moment;
 }
 
 interface AppearanceState extends Appearance {
@@ -51,6 +54,7 @@ const OPTIONS: { [K in keyof Appearance]: readonly Appearance[K][] } = {
   headings: ["shown", "hidden"],
   grain: ["on", "off"],
   streak: ["shown", "hidden"],
+  moment: ["on", "off"],
 };
 
 function pick<K extends keyof Appearance>(name: K, stored: unknown): Appearance[K] {
@@ -69,6 +73,7 @@ function saved(): Appearance {
     headings: pick("headings", stored.headings),
     grain: pick("grain", stored.grain),
     streak: pick("streak", stored.streak),
+    moment: pick("moment", stored.moment),
   };
 }
 
@@ -87,8 +92,18 @@ export const useAppearance = create<AppearanceState>()((set, get) => ({
   ...saved(),
   set(change) {
     set(change);
-    const { theme, look, layout, width, wordsOfJesus, headings, grain, streak } = get();
-    const appearance = { theme, look, layout, width, wordsOfJesus, headings, grain, streak };
+    const { theme, look, layout, width, wordsOfJesus, headings, grain, streak, moment } = get();
+    const appearance = {
+      theme,
+      look,
+      layout,
+      width,
+      wordsOfJesus,
+      headings,
+      grain,
+      streak,
+      moment,
+    };
     applyAppearance(appearance);
     remember("appearance", appearance);
   },
