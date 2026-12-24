@@ -10,12 +10,14 @@ import { GENESIS_2 } from "./genesis-2";
 import { GENESIS_3 } from "./genesis-3";
 import { LUKE_2 } from "./luke-2";
 import type { Tone } from "./press";
+import { PSALM_23 } from "./psalm-23";
 
 /** In the order of the Bible. */
 export const STORIES: Partial<Record<string, Story>> = {
   "kjv GEN 1": GENESIS_1,
   "kjv GEN 2": GENESIS_2,
   "kjv GEN 3": GENESIS_3,
+  "kjv PSA 23": PSALM_23,
   "kjv LUK 2": LUKE_2,
 };
 
