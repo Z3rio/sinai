@@ -150,16 +150,16 @@ and **13-inch iPad** (2752 × 2064, landscape). The other sizes are made from th
 
 Upload them in this order (Media Manager, linked from the version's screenshots):
 
-| iPhone                                     | iPad                                      |
-| ------------------------------------------ | ----------------------------------------- |
-| 1. Home: where you left off, progress      | 1. John 3 beside the commentary           |
-| 2. John 3 with its guide                   | 2. Genesis 3 as a film                    |
-| 3. Listening to John 3, with plain words   | 3. Listening to Genesis 1, as God speaks  |
-| 4. Genesis 3 as a film                     | 4. Isaiah 40 beside the map, dark         |
-| 5. Study: the commentary                   | 5. Home                                   |
-| 6. Isaiah 40, dark                         |                                           |
-| 7. John 3:16 highlighted, dock folded      |                                           |
-| 8. The books, with progress                |                                           |
+| iPhone                                   | iPad                                     |
+| ---------------------------------------- | ---------------------------------------- |
+| 1. Home: where you left off, progress    | 1. John 3 beside the commentary          |
+| 2. John 3 with its guide                 | 2. Genesis 3 as a film                   |
+| 3. Listening to John 3, with plain words | 3. Listening to Genesis 1, as God speaks |
+| 4. Genesis 3 as a film                   | 4. Isaiah 40 beside the map, dark        |
+| 5. Study: the commentary                 | 5. Home                                  |
+| 6. Isaiah 40, dark                       |                                          |
+| 7. John 3:16 highlighted, dock folded    |                                          |
+| 8. The books, with progress              |                                          |
 
 The listening view and the film are taken in the desktop app, which has the natural voices, made to
 the size of an iPhone or an iPad with its safe area set. The others come from the built web version
