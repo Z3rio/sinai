@@ -494,10 +494,11 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   34px, then Go to or search as a 44px field, then the index as on a computer without its Home
   row and foot. Study is below.
 - **Sheets** (phone): a raised card rising from the foot over a 32% ink scrim, 14px top corners,
-  a 36px grabber; Escape, the scrim and a choice close it. The chapter sheet heads with the
-  part in caps, the book in Literata 30px and "2 of 21 read", then the chapter grid, then
-  "Either side" with the books before and after as index rows (a press shows their chapters)
-  and an "All books" row to the Books screen. The settings are a sheet of full height (below).
+  a 36px grabber; Escape, the scrim, a choice and a pull downwards close it. The chapter sheet
+  heads with the part in caps, the book in Literata 30px and "2 of 21 read", then the chapter
+  grid, then "Either side" with the books before and after as index rows (a press shows their
+  chapters) and an "All books" row to the Books screen. The settings are a sheet of full height
+  (below).
 - **Translation menu:** the abbreviation in faint 12px medium with a small chevron; hover or open
   inks it on the hover tint. It opens a 248px raised list headed "Translation": each row is the
   full name in ink over the abbreviation and language in faint, 44px tall; the one being read
@@ -819,9 +820,9 @@ Shift+F10. A raised surface like the translation menu: `--raised`, a `--line-str
 sentence case with a Lucide icon at 15px in `--muted`, a 7px radius and the shortcut (Ctrl+C,
 Ctrl+K) right-aligned in faint 12px. Groups are split by hairlines that run the full width. One
 row is active at a time, from the pointer or the arrow keys alike: the soft accent fill with
-the icon in the accent. It opens in 140ms from the corner nearest the pointer, never outside
-the window (8px in), and closes on Escape, a choice, a click elsewhere, scrolling, resizing and
-leaving the window.
+the icon in the accent. It pops open from the corner nearest the pointer (see Motion), never
+outside the window (8px in), and closes on Escape, a choice, a click elsewhere, scrolling,
+resizing and leaving the window.
 
 - **On a verse, or on selected verses:** Copy (when text is selected: the text as it is), Copy
   with the reference ("Copy John 3:16–18", as the selection bar copies), Make a picture, a row of
@@ -1141,20 +1142,87 @@ gesture. The logic is `apps/desktop/src/gestures.ts`.
   that is not clearly sideways is left alone from then on. A press that sits still for 350ms is a
   long-press to select text and never becomes a swipe; nothing swipes while text is selected,
   from a field or the notes editor, or with the palette open.
+- **A sheet** is pulled down by the finger and closes when let go a third of the way down, or
+  flicked (see Motion). Scrolled down, in itself or in a list inside it, it scrolls back up
+  instead.
 - Only `transform` moves. Under reduced motion everything snaps.
 
 ### Motion
 
-- One easing everywhere: `--ease-out`, `cubic-bezier(0.16, 1, 0.3, 1)`.
+Everything the reader does is answered by a small movement, and all of it comes from one set of
+tokens (`styles/app.css`), a few shared keyframes (`styles/motion.css`) and `motion.ts`. A new
+control takes one of the kinds below; it does not bring an animation of its own.
+
+**The tokens.**
+
+- Two easings. `--ease-out`, `cubic-bezier(0.16, 1, 0.3, 1)`, for what arrives, opens or glides.
+  `--spring`, the same shape with a little give past the end (about 7%, written with `linear()`;
+  where a web view has none it is `--ease-out`), for what is let go: a button released, a menu or
+  a card popping, a star, a switch's knob.
+- Three lengths. `--quick`, 120ms: leaving, and a press going down. `--brisk`, 200ms: appearing,
+  opening, gliding. `--slide`, 360ms: the large surfaces (the sidebar, a sheet, panes making
+  room) and the spring back to rest. The window's recolour is `--recolour`, 700ms.
+
+**The rules.**
+
+- Only `transform`, `scale`, `translate`, `opacity` and `clip-path` move, and grid rows or a
+  height where room has to open. The reading text is never blurred, bounced or held back, and
+  nothing changes its layout while it is read; a pane or the sidebar opening is the one thing
+  that makes it wrap anew.
+- What the reader does often is over in 200ms. What is put away is gone from the page at once
+  and leaves as a picture of itself, out of reach, so the next press is never kept waiting.
+- Under reduced motion every length is 0: nothing slides, grows or bounces, and each state
+  simply changes. A web view too old to tell when an animation has ended changes at once too.
+
+**The kinds.**
+
+- **Pressed.** A button, a tab, a row of a menu and a switch give under the finger or the mouse:
+  to 0.97 for a button of ordinary size, to 0.94 at most for an icon, and by no more than 4px
+  across a wide row, in `--quick`; let go, they come back with `--spring`. The text never does.
+  Hover eases its colour in 120ms.
+- **Appearing.** A menu, the selection bar, a footnote or a name's card, the read-aloud bar and
+  a toast (`.pop`) grow from 0.94 and fade in, in `--brisk` with `--spring`, from the corner
+  nearest what opened them: under the button that opens a menu, at the pointer for the
+  right-click menu, on the side of the text a card hangs from. A window over the app's own
+  (Settings, About, Sync, the palette) rises 12px from 0.98 as its scrim fades in, in `--brisk`.
+  A phone's sheet slides up from the foot in `--slide`.
+- **Leaving.** The same way back, quicker: `--quick` for a menu, a card, a window and its scrim,
+  `--brisk` for a sheet going down. A sheet follows a finger pulling it down, the scrim
+  lightening as it goes; let go a third of the way down, or flicked, it closes from where it
+  is, and otherwise settles back in `--brisk`.
+- **Room opening.** A book's chapters in the list, a part of the Bible, and a new note open their
+  room by grid rows in `--brisk` and what is below moves with them (`.unfold`); closing takes
+  `--quick`. A note deleted closes up from the height it had. A pane that opens or closes has the
+  others glide to their new places in `--slide`, and a new one fades in once they have made
+  room; a border dragged, or the window resized, is followed at once.
+- **Moving between.** The chip of a segmented control, the mark of the tab shown and the line
+  under the phone's study tabs are one mark that glides to the next choice in `--brisk`
+  (`.glides`), without a spring, which would carry it past the end of its track. A switch's
+  knob slides in `--brisk` with `--spring`.
+- **Marks on the text.** A highlight made while reading is drawn from the start of the verse
+  like a stroke of a marker pen, in 200ms for one verse and 40ms more for each further one, up
+  to 360ms: word after word along the lines in paragraphs, across the panel verse by verse.
+  Taken away, it is wiped off the same way in 120ms. A favourite's star pops once, from 0.4,
+  in `--slide` with `--spring`. Marks that were there when the chapter opened are simply there.
+- **Lists.** The first six rows of a list that arrives (search results, notes, cross-references,
+  the people of a chapter) come in one after another, 20ms apart, rising 6px in `--brisk`. The
+  rest are there at once, and nothing arrives on scroll.
+- **Numbers.** A count that changes (the verses found, the chapters of a book read) counts to
+  its new value in `--slide`.
+- **Recall.** A right answer hops 3px; a wrong one shakes its head, 4px each way; both in
+  `--slide`.
+
+**The larger movements.**
+
 - Chapter arrival is the one authored moment: the title fades in from a 6px blur (520ms), the text
   fades and moves in (620ms, 60ms later). A later chapter comes from the right, an earlier one
   from the left, the first one rises 10px. The text is never blurred.
-- Section change recolours the window over 700ms; the sidebar slides over 360ms.
-- Small things: menus and cards pop in 180ms, lists reveal in 220ms, the scrim fades in 200ms,
-  loading text waits 250ms before it appears.
+- Section change recolours the window over 700ms; the sidebar slides over 360ms. Loading text
+  waits 250ms before it appears.
 - Going to another page or chapter (home, a book's page, the text), the old one crossfades into
-  the new over 200ms, a view transition of the whole window, and the new one then settles in as
-  above. Where the web view has no view transitions (older WKWebView) it changes at once. The
+  the new over 200ms, a view transition of the window, and the new one then settles in as
+  above. The book list on a computer stays out of the fade, so a book unfolding in it moves by
+  itself. Where the web view has no view transitions (older WKWebView) it changes at once. The
   fade lives in the store's navigation (`motion.ts`), so every way of moving gets it.
 - A verse jumped to lights up in the soft accent (a rounded panel in verse-by-verse layout, a
   highlighter behind the text in paragraphs), holds, and fades over 3.2s. Its number keeps the
@@ -1167,9 +1235,9 @@ gesture. The logic is `apps/desktop/src/gestures.ts`.
   mid-glide goes on from where the glide was going.
 - On a phone the text, the lists and the notes scroll with momentum and give at their own ends;
   the window itself, and the bar with it, never bounces.
-- Under reduced motion, the slide, the recolour, all entrance animations, the crossfade between
-  pages, every glide, the next chapter's nudge and a chapter mark growing in are switched off. A
-  verse jumped to stays marked instead of fading.
+- Under reduced motion, besides the kinds above, the slide, the recolour, all entrance
+  animations, the crossfade between pages, every glide, the next chapter's nudge and a chapter
+  mark growing in are switched off. A verse jumped to stays marked instead of fading.
 
 ## Do's and Don'ts
 
