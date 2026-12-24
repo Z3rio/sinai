@@ -60,17 +60,23 @@ enum Ink {
 /// The app's own typefaces, from the same files (`@fontsource-variable`). Where a file cannot be
 /// read, the system's serif and sans stand in.
 enum Faces {
-    private static let serif = known("literata-latin-opsz-normal")
-    private static let sans = known("inter-latin-wght-normal")
+    // Weights as Core Text counts them: regular is 0, semibold 0.3.
+    private static let serif = known("literata-latin-opsz-normal", weight: 0)
+    private static let sans = known("inter-latin-wght-normal", weight: 0.3)
 
-    /// The name of the typeface in a file, once this process can draw with it.
-    private static func known(_ file: String) -> String? {
+    /// The name of the typeface in a file at a weight, once this process can draw with it. A
+    /// file holds a face for every weight it names, the lightest first.
+    private static func known(_ file: String, weight: Double) -> String? {
         guard let url = Verses.folder?.appendingPathComponent("\(file).woff2") else { return nil }
         // Refused when the Info.plist's list has already made it known, which is as good.
         _ = CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
-        guard let found = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor],
-              let first = found.first,
-              let name = CTFontDescriptorCopyAttribute(first, kCTFontNameAttribute) as? String,
+        let faces = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor] ?? []
+        func off(_ face: CTFontDescriptor) -> Double {
+            let traits = CTFontDescriptorCopyAttribute(face, kCTFontTraitsAttribute) as? [String: Any]
+            return abs((traits?[kCTFontWeightTrait as String] as? Double ?? 0) - weight)
+        }
+        guard let nearest = faces.min(by: { off($0) < off($1) }),
+              let name = CTFontDescriptorCopyAttribute(nearest, kCTFontNameAttribute) as? String,
               // Asked for a name it does not know, Core Text answers with another typeface.
               CTFontCopyPostScriptName(CTFontCreateWithName(name as CFString, 12, nil)) as String == name
         else { return nil }
@@ -84,7 +90,7 @@ enum Faces {
 
     /// Inter at 600, for the small spaced capitals of a label.
     static func caps(_ size: CGFloat) -> Font {
-        (sans.map { Font.custom($0, fixedSize: size) } ?? Font.system(size: size)).weight(.semibold)
+        sans.map { Font.custom($0, fixedSize: size) } ?? Font.system(size: size, weight: .semibold)
     }
 
     /// Which typefaces were found, for the pictures' log.
