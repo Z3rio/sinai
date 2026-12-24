@@ -44,6 +44,22 @@ pub enum Error {
     #[error("there is no note {0}")]
     NoteNotFound(String),
 
+    /// A passage that ends before it starts, or is longer than verses learnt by heart may be.
+    #[error("{0} is not a passage that can be learnt by heart")]
+    NotAPassage(String),
+
+    /// The passage is not among the verses learnt by heart.
+    #[error("{0} is not among the verses learnt by heart")]
+    NotByHeart(String),
+
+    /// There is no prayer with this id, or it was removed.
+    #[error("there is no prayer {0}")]
+    PrayerNotFound(String),
+
+    /// A prayer with no words.
+    #[error("a prayer needs some words")]
+    EmptyPrayer,
+
     /// Text that is not a date written as `2026-12-20`.
     #[error("{0:?} is not a date written as 2026-12-20")]
     NotADate(String),

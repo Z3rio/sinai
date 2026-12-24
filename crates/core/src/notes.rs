@@ -1,11 +1,12 @@
-//! The reader's own writing and marks: notes, highlights, favourites, chapters read and the
-//! reading plan they follow.
+//! The reader's own writing and marks: notes, highlights, favourites, chapters read, the
+//! reading plan they follow, the verses they learn by heart ([`crate::by_heart`]) and their
+//! prayers ([`crate::prayers`]).
 //!
 //! They live in a file of their own, a [`Notebook`], kept apart from the modules: a module is a
 //! translation anyone can have, a notebook belongs to one person. A notebook is an `SQLite` file
-//! with `application_id` `0x5349_4E4E` (`SINN`) and `user_version` 4. A notebook of version 1
-//! (without marks), 2 (without a plan) or 3 (without a plan's restart) is brought up to date
-//! when it is opened.
+//! with `application_id` `0x5349_4E4E` (`SINN`) and `user_version` 5. A notebook of version 1
+//! (without marks), 2 (without a plan), 3 (without a plan's restart) or 4 (without verses by
+//! heart and prayers) is brought up to date when it is opened.
 //!
 //! # Ready for sync
 //!
@@ -25,7 +26,7 @@ use serde::{Deserialize, Serialize};
 use crate::{Error, Result};
 
 const APPLICATION_ID: i32 = 0x5349_4E4E;
-const VERSION: i32 = 4;
+const VERSION: i32 = 5;
 
 const SCHEMA: &str = "
 CREATE TABLE meta (
@@ -87,6 +88,42 @@ CREATE TABLE plan (
     updated INTEGER NOT NULL,
     dirty   INTEGER NOT NULL DEFAULT 1,
     since   INTEGER
+);
+";
+
+/// Verses learnt by heart, one row a passage, and prayers. A verse taken out of those learnt
+/// keeps its row, with no `due` date and its `gone_over` times (a JSON list of moments, which
+/// keep the days they were gone over); a removed prayer keeps its id, with `deleted` set and its
+/// words and passage cleared. `due` is a local date, `2026-12-26`.
+const PRACTICE: &str = "
+CREATE TABLE by_heart (
+    book        TEXT NOT NULL,
+    chapter     INTEGER NOT NULL,
+    verse       INTEGER NOT NULL,
+    end_chapter INTEGER NOT NULL,
+    end_verse   INTEGER NOT NULL,
+    added       INTEGER NOT NULL,
+    step        INTEGER NOT NULL,
+    due         TEXT,
+    gone_over   TEXT NOT NULL,
+    updated     INTEGER NOT NULL,
+    dirty       INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY (book, chapter, verse, end_chapter, end_verse)
+) WITHOUT ROWID;
+
+CREATE TABLE prayers (
+    id          TEXT PRIMARY KEY,
+    body        TEXT NOT NULL,
+    book        TEXT,
+    chapter     INTEGER,
+    verse       INTEGER,
+    end_chapter INTEGER,
+    end_verse   INTEGER,
+    created     INTEGER NOT NULL,
+    answered    INTEGER,
+    updated     INTEGER NOT NULL,
+    deleted     INTEGER NOT NULL DEFAULT 0,
+    dirty       INTEGER NOT NULL DEFAULT 1
 );
 ";
 
@@ -286,6 +323,7 @@ impl Notebook {
                  {SCHEMA}
                  {MARKS}
                  {PLAN}
+                 {PRACTICE}
                  PRAGMA application_id = {APPLICATION_ID};
                  PRAGMA user_version = {VERSION};
                  COMMIT;"
@@ -297,19 +335,21 @@ impl Notebook {
         } else if application_id != APPLICATION_ID {
             return Err(Error::NotANotebook);
         } else if (1..VERSION).contains(&version) {
-            // Marks came with version 2, the plan with version 3 and its restart with version 4.
-            // Another device may already have synced some, which this one skipped as a kind of
-            // record, or a part of one, it did not know: so pull everything again.
+            // Marks came with version 2, the plan with version 3, its restart with version 4,
+            // and verses by heart and prayers with version 5. Another device may already have
+            // synced some, which this one skipped as a kind of record, or a part of one, it did
+            // not know: so pull everything again.
             let marks = if version == 1 { MARKS } else { "" };
-            let plan = if version < 3 {
-                PLAN
-            } else {
-                "ALTER TABLE plan ADD COLUMN since INTEGER;"
+            let plan = match version {
+                1 | 2 => PLAN,
+                3 => "ALTER TABLE plan ADD COLUMN since INTEGER;",
+                _ => "",
             };
             conn.execute_batch(&format!(
                 "BEGIN;
                  {marks}
                  {plan}
+                 {PRACTICE}
                  DELETE FROM meta WHERE key = 'sync.cursor';
                  PRAGMA user_version = {VERSION};
                  COMMIT;"
@@ -723,7 +763,7 @@ fn note_from_row(row: &Row<'_>) -> rusqlite::Result<Note> {
 }
 
 /// Whether `text` is a date written as `2026-12-20`.
-fn is_date(text: &str) -> bool {
+pub(crate) fn is_date(text: &str) -> bool {
     let parts: Vec<&str> = text.split('-').collect();
     let number = |part: &str, digits: usize, low: u32, high: u32| {
         part.len() == digits
@@ -735,7 +775,7 @@ fn is_date(text: &str) -> bool {
 }
 
 /// 128 random bits, written as 32 hexadecimal digits.
-fn random_id() -> Result<String> {
+pub(crate) fn random_id() -> Result<String> {
     let mut bytes = [0u8; 16];
     getrandom::fill(&mut bytes).map_err(|error| Error::Random(error.to_string()))?;
     Ok(bytes
@@ -953,6 +993,52 @@ mod tests {
         assert_eq!(cursor, None);
         drop(notebook);
         assert!(Notebook::open(&path).is_ok());
+    }
+
+    #[test]
+    fn a_notebook_of_version_four_gains_verses_by_heart_and_prayers() {
+        let dir = TempDir::new().unwrap();
+        let path = dir.path().join("notes.sqlite");
+        {
+            let conn = Connection::open(&path).unwrap();
+            conn.execute_batch(&format!(
+                "{SCHEMA}
+                 {MARKS}
+                 {PLAN}
+                 PRAGMA application_id = {APPLICATION_ID};
+                 PRAGMA user_version = 4;
+                 INSERT INTO meta (key, value) VALUES ('device', 'old'), ('sync.cursor', '9.x');
+                 INSERT INTO plan (slot, plan, start, updated, since) VALUES (1, 'gospels-30', '2026-11-01', 4, 3);"
+            ))
+            .unwrap();
+        }
+        let mut notebook = Notebook::open(&path).unwrap();
+        assert_eq!(notebook.plan().unwrap().unwrap().since, Some(3));
+        let passage = Passage {
+            book: "PSA".into(),
+            chapter: 23,
+            verse: 1,
+            end_chapter: 23,
+            end_verse: 1,
+        };
+        notebook.add_by_heart(&passage, "2026-12-25", 10).unwrap();
+        notebook.add_prayer("For the family", None, 11).unwrap();
+        assert_eq!(notebook.by_heart().unwrap().len(), 1);
+        assert_eq!(notebook.prayers().unwrap().len(), 1);
+        // Another device may have sent some already, which this one skipped: pull again.
+        let cursor: Option<String> = notebook
+            .conn
+            .query_row(
+                "SELECT value FROM meta WHERE key = 'sync.cursor'",
+                [],
+                |row| row.get(0),
+            )
+            .optional()
+            .unwrap();
+        assert_eq!(cursor, None);
+        drop(notebook);
+        let again = Notebook::open(&path).unwrap();
+        assert_eq!(again.by_heart().unwrap().len(), 1);
     }
 
     #[test]

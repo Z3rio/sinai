@@ -490,6 +490,35 @@ fn the_service_answers_by_name_with_the_arguments_the_interface_sends() {
     assert_eq!(read[0]["book"], "JHN");
     assert_eq!(read[0]["read"], 1_000);
 
+    // Verses by heart and prayers take the reader's own date where they need one.
+    let psalm = serde_json::json!({
+        "book": "PSA", "chapter": 23, "verse": 1, "end_chapter": 23, "end_verse": 1
+    });
+    call(
+        "add_by_heart",
+        serde_json::json!({ "passage": psalm, "today": "2026-12-25" }),
+    )
+    .unwrap();
+    let gone = call(
+        "go_over",
+        serde_json::json!({ "passage": psalm, "how": "knew", "today": "2026-12-25" }),
+    )
+    .unwrap();
+    assert_eq!(gone["due"], "2026-12-26");
+    assert_eq!(gone["gone_over"][0], 1_000);
+    let prayer = call(
+        "add_prayer",
+        serde_json::json!({ "body": "For the family", "passage": null }),
+    )
+    .unwrap();
+    call(
+        "set_answered",
+        serde_json::json!({ "id": prayer["id"], "answered": true }),
+    )
+    .unwrap();
+    let prayers = call("prayers", serde_json::json!({})).unwrap();
+    assert_eq!(prayers[0]["answered"], 1_000);
+
     // A wrong argument is said, by name.
     let wrong = call(
         "get_chapter",
