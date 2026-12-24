@@ -1041,8 +1041,8 @@ Twelve, and no more. Eight are of what has been read: the first chapter, the fir
 Gospel finished, 7 days of reading, 40 days of reading, 100 chapters, the New Testament, the whole
 Bible. Four are of days in a row: 7, 30, 100 and 365. They are worked out from the chapters marked
 read and when (`src/milestones.ts`); nothing of them is stored, so they follow the notebook between
-devices. A day of reading is a day on which a chapter was read, so a day missed takes nothing from
-those. The days in a row are the streak's (`src/streak.ts`), in which one missed day in any seven
+devices. A day of reading is a day kept, by a chapter read or by verses gone over by heart, as on
+home, so a day missed takes nothing from those. The days in a row are the streak's (`src/streak.ts`), in which one missed day in any seven
 is a day of rest; a row can end, but a row once reached stays reached and keeps its day. The whole
 Bible is the two testaments, without the Apocrypha; a translation with no Gospel or no New
 Testament is not offered those.

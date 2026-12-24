@@ -157,6 +157,17 @@ describe("milestonesOf", () => {
     expect(next).toEqual({ id: "first-book", left: 2, book: "GEN" });
     expect(howFar({ id: "row-30", left: 29, book: null }, books)).toBe("29 more days in a row");
   });
+
+  it("counts a day kept by verses gone over by heart, as home does", () => {
+    const days = ["01", "02", "03", "05", "06"];
+    const five = days.map((day, index) => read("PSA", index + 1, `2026-12-${day}`));
+    const goneOver = [{ read: at("2026-12-07") }];
+    const { reached } = milestonesOf(books, five, at("2026-12-07"), goneOver);
+    expect(reached).toEqual([{ id: "row-7", at: at("2026-12-07"), book: null }]);
+    // A chapter read on a day already kept by heart is not the first of the day.
+    const card = finishedOf(books, five, { book: "GEN", chapter: 1 }, at("2026-12-07"), goneOver);
+    expect(card?.streak).toBeNull();
+  });
 });
 
 describe("booksRead", () => {

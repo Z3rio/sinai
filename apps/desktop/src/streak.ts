@@ -43,7 +43,7 @@ const mayRest = (row: Row, day: number) => {
 };
 
 /** A time a day was kept: a chapter read, or verses gone over by heart (`byHeart.ts`). */
-type Kept = Pick<ReadChapter, "read">;
+export type Kept = Pick<ReadChapter, "read">;
 
 /** The days read on, each once, oldest first. */
 const daysOf = (read: readonly Kept[]) =>

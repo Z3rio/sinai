@@ -138,8 +138,8 @@ Reading, turns the moment off.
 days of reading, 100 chapters, the New Testament and the whole Bible, and 7, 30, 100 and 365 days
 in a row. The chapter that reaches one says so, once, and Stats keeps them at its foot with
 the day of each, and faintly the nearest one ahead with how far off it is ("3 more days of
-reading"). Days of reading are days on which you read a chapter, in a row or not, so a day missed
-takes nothing from them; and a row of days you have reached stays reached after the row ends.
+reading"). Days of reading are days you kept, by reading a chapter or going over verses by heart,
+in a row or not, so a day missed takes nothing from them; and a row of days you have reached stays reached after the row ends.
 Beside them,
 **Books read** is a shelf of the prints of the books you have read through, each in the colour of
 its part of the Bible; a print opens its book's page. None of this is kept on its own: it is
