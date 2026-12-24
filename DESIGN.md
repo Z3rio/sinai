@@ -980,7 +980,7 @@ a chapter is then marked as it always was.
   is done by 1.4 seconds.
 - **How it goes:** by itself 2.6 seconds after it came (3.6 in the fuller version), but not while
   it is pointed at or has the focus; at once on Escape, a tap on it, a press anywhere else, or a
-  finger drawing it down 44px, which it follows. Going takes 180ms: it fades, sinks 10px and
+  finger drawing it down 44px, which it follows. Going takes `--quick`: it fades, sinks 10px and
   shrinks 3%. It never takes the focus or the keys from the text.
 - **Not for** a chapter unmarked, which also sends a card still showing away; nor one read before
   and marked "Read again"; nor a chapter another device marked.
