@@ -15,7 +15,11 @@
   color: var(--ink);
   background: var(--grain), var(--pane);
   outline: none;
-  animation: listening-in 320ms var(--ease-out);
+  animation: listening-in var(--slide) var(--ease-out);
+}
+
+.listening[data-leaving] {
+  animation: fade-out var(--brisk) ease-in both;
 }
 
 @keyframes listening-in {

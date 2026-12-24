@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useGlide } from "../motion";
 import { bookName, chapterBook, neighbours } from "../navigation";
 import { sectionOf } from "../sections";
 import { useReader, viewOf } from "../store";
@@ -56,9 +57,11 @@ function useTabLabel(id: string): { label: string; book: string | null } {
  */
 export function PaneStrip({ group, floating }: { group: Group; floating: boolean }) {
   const active = useWorkspace((state) => state.tabs[group.active]);
+  const tabs = useRef<HTMLDivElement>(null);
+  useGlide(tabs, '[aria-selected="true"]');
   return (
     <div className="pane-strip" data-floating={floating ? "" : undefined}>
-      <div role="tablist" aria-label="Tabs" className="pane-tabs">
+      <div ref={tabs} role="tablist" aria-label="Tabs" className="pane-tabs glides">
         {group.tabs.map((id) => (
           <PaneTab key={id} id={id} selected={id === group.active} />
         ))}

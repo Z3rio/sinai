@@ -1,6 +1,7 @@
 import { Check, ChevronRight, House, Search, Settings } from "lucide-react";
 import { type CSSProperties, useEffect, useMemo, useRef } from "react";
 import { useCompact } from "../compact";
+import { useCounted } from "../motion";
 import { chapterBook } from "../navigation";
 import { useNotes } from "../notes";
 import { SECTIONS, type Section, sectionOf } from "../sections";
@@ -130,11 +131,13 @@ function SectionGroup({ section, books }: { section: Section; books: readonly Bo
         />
       </button>
       {open ? (
-        <ul className="reveal">
-          {books.map((book) => (
-            <BookRow key={book.code} book={book} />
-          ))}
-        </ul>
+        <div className="unfold">
+          <ul>
+            {books.map((book) => (
+              <BookRow key={book.code} book={book} />
+            ))}
+          </ul>
+        </div>
       ) : null}
     </section>
   );
@@ -152,6 +155,8 @@ function BookRow({ book }: { book: Book }) {
     () => new Set(record.filter((entry) => entry.book === book.code).map((entry) => entry.chapter)),
     [record, book.code],
   );
+  // The chapters read count up to their number as it changes.
+  const count = useCounted(read.size);
   const filmed = useFilmed(book.code);
   const finished = book.chapters.every((chapter) => read.has(chapter));
   const onPage = page.kind === "book" && page.book === book.code;
@@ -196,7 +201,7 @@ function BookRow({ book }: { book: Book }) {
           <span className="index-row-count">
             {read.size > 0 ? (
               <span className="text-accent">
-                {read.size}
+                {count}
                 <span className="text-faint">/</span>
               </span>
             ) : null}
@@ -205,25 +210,27 @@ function BookRow({ book }: { book: Book }) {
         )}
       </button>
       {open ? (
-        <div className="index-chapters reveal">
-          {book.chapters.map((chapter) => {
-            const selected =
-              page.kind === "text" && reading.book === book.code && reading.chapter === chapter;
-            return (
-              <button
-                key={chapter}
-                type="button"
-                aria-label={`${chapterBook([book], book.code)} ${chapter}${read.has(chapter) ? ", read" : ""}${filmed.has(chapter) ? ", can be watched" : ""}`}
-                aria-current={selected ? "page" : undefined}
-                data-read={read.has(chapter) ? "" : undefined}
-                data-film={filmed.has(chapter) ? "" : undefined}
-                onClick={() => void goTo({ book: book.code, chapter })}
-                className="index-chapter"
-              >
-                {chapter}
-              </button>
-            );
-          })}
+        <div className="unfold">
+          <div className="index-chapters">
+            {book.chapters.map((chapter) => {
+              const selected =
+                page.kind === "text" && reading.book === book.code && reading.chapter === chapter;
+              return (
+                <button
+                  key={chapter}
+                  type="button"
+                  aria-label={`${chapterBook([book], book.code)} ${chapter}${read.has(chapter) ? ", read" : ""}${filmed.has(chapter) ? ", can be watched" : ""}`}
+                  aria-current={selected ? "page" : undefined}
+                  data-read={read.has(chapter) ? "" : undefined}
+                  data-film={filmed.has(chapter) ? "" : undefined}
+                  onClick={() => void goTo({ book: book.code, chapter })}
+                  className="index-chapter"
+                >
+                  {chapter}
+                </button>
+              );
+            })}
+          </div>
         </div>
       ) : null}
     </li>
