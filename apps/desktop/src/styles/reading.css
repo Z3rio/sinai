@@ -766,170 +766,6 @@
   }
 }
 
-/* ---------- The finished chapter ---------- */
-
-/*
- * What marking a chapter read gives back, in the place of the marks and the count: the chapter's
- * number pressed the way a block is pressed on paper, how far the book has come, and the book's
- * strip filling by one. About two seconds, begun by the press: the block lands, the count turns
- * over, the mark fills, a milestone is said, and the way on answers. Each part rests where its
- * motion ends, so with less motion asked for the words stand there at once.
- */
-.finished {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-  margin-top: 18px;
-  font-family: var(--font-sans);
-  text-align: left;
-}
-
-/* The block: the number cut out of the part's deep ink, set down a little askew, as by hand. */
-.finished-stamp {
-  display: grid;
-  place-items: center;
-  min-width: 56px;
-  height: 56px;
-  padding: 0 9px;
-  font-family: var(--font-serif);
-  font-size: 27px;
-  font-variant-numeric: lining-nums;
-  font-variation-settings: "opsz" 40;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: var(--on-deep);
-  background: var(--accent-deep);
-  border-radius: 2px;
-  rotate: -3deg;
-  animation: finished-press 520ms both;
-}
-
-/* It falls faster and faster, gives a little as it meets the paper, and settles. */
-@keyframes finished-press {
-  from {
-    opacity: 0;
-    transform: translateY(-14px) scale(var(--press-from, 1.45));
-    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.4);
-  }
-  42% {
-    opacity: 1;
-    transform: translateY(1px) scale(0.96);
-    animation-timing-function: var(--ease-out);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.finished[data-done] {
-  align-items: center;
-}
-
-/* A finished book: its own print, pressed whole. (Over `.print`, which is as wide as its box.) */
-.finished .finished-print {
-  --press-from: 1.12;
-  width: 224px;
-  animation: finished-press 620ms both;
-}
-
-.finished-words {
-  display: grid;
-  gap: 7px;
-  min-width: 0;
-}
-
-.finished-words > p {
-  margin: 0;
-  animation: reveal 240ms var(--ease-out) 200ms backwards;
-}
-
-.finished-title {
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.45;
-  color: var(--ink);
-}
-
-.finished-count {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.45;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Under what was said to have happened, or under the book's name, the count steps back. */
-.finished-title + .finished-count,
-.finished-book + .finished-count {
-  margin-top: -5px;
-  font-size: 12.5px;
-  font-weight: 400;
-  color: var(--muted);
-}
-
-/* The book's name as a title names it. */
-.finished-book {
-  font-family: var(--font-serif);
-  font-size: 24px;
-  font-variation-settings: "opsz" 24;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-}
-
-/* The count turns over: what it was goes up and out, what it is comes up into its place. */
-.finished-tick {
-  display: inline-flex;
-  flex-direction: column;
-  height: 1.45em;
-  overflow: hidden;
-  text-align: right;
-  vertical-align: bottom;
-}
-
-.finished-tick > span {
-  transform: translateY(-100%);
-  animation: finished-tick 460ms var(--ease-out) 420ms backwards;
-}
-
-@keyframes finished-tick {
-  from {
-    transform: none;
-  }
-}
-
-.finished .chapter-marks {
-  margin-top: 0;
-}
-
-/* The chapter's own mark fills with ink from its foot. */
-.finished .chapter-marks > span[data-fresh][data-read] {
-  background: linear-gradient(var(--accent-mark), var(--accent-mark)) bottom / 100% 100% no-repeat;
-  animation: finished-fill 700ms var(--ease-out) 240ms backwards;
-}
-
-@keyframes finished-fill {
-  from {
-    background-size: 100% 0;
-    box-shadow: inset 0 0 0 1.5px var(--accent);
-  }
-}
-
-.finished-words > .finished-milestone {
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--muted);
-  animation-duration: 320ms;
-  animation-delay: 900ms;
-}
-
-.finished-milestone > span {
-  font-weight: 600;
-  color: var(--accent);
-}
-
 /*
  * The way on: the next chapter in a block of its part of the Bible's deep colour, the one large
  * fill in the app, with its number set large behind and its first words.
@@ -1001,17 +837,6 @@
   transform: translateX(4px);
 }
 
-/* Given with a chapter's moment, the way on answers last: its arrow steps out and back. */
-.continue[data-given] .continue-go {
-  animation: finished-way 800ms var(--ease-out) 1200ms;
-}
-
-@keyframes finished-way {
-  40% {
-    transform: translateX(7px);
-  }
-}
-
 .continue-text {
   position: relative;
   display: -webkit-box;
@@ -1028,15 +853,6 @@
 
 /* In a narrow window the margins give way first, then the type, so the lines stay readable. */
 @container reading (max-width: 600px) {
-  /* A finished book's print stands over its words, as wide as the column. */
-  .finished[data-done] {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .finished[data-done] .finished-print {
-    width: 100%;
-  }
-
   .verse {
     grid-template-columns: calc(1.9rem * var(--number-size)) minmax(0, 1fr);
     margin-left: 0;
@@ -1380,13 +1196,7 @@
     transition: none;
   }
 
-  .chapter-marks > span[data-fresh][data-read],
-  .finished .chapter-marks > span[data-fresh][data-read],
-  .finished-stamp,
-  .finished-print,
-  .finished-words > p,
-  .finished-tick > span,
-  .continue[data-given] .continue-go {
+  .chapter-marks > span[data-fresh][data-read] {
     animation: none;
   }
 

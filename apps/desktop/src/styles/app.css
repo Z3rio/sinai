@@ -996,55 +996,6 @@ button.note-place:hover {
   background: var(--hover);
 }
 
-/* A chapter's moment in the toast's place (components/Finished.tsx): more than a line, so a card. */
-.finished-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 6px;
-  align-items: start;
-  width: min(404px, 100% - 24px);
-  padding: 14px 8px 14px 14px;
-}
-
-.finished-card .finished {
-  margin-top: 0;
-}
-
-/* A finished book's print over its words, as wide as the card allows. */
-.finished-card .finished[data-done] {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.finished-card .finished-print {
-  width: 100%;
-}
-
-.finished-card .toast-undo {
-  grid-row: 1;
-  grid-column: 2;
-  margin-top: -5px;
-}
-
-/* Where the plan followed goes, when that is not where the voice reads on. */
-.finished-next {
-  display: flex;
-  grid-column: 1 / -1;
-  gap: 6px;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 32px;
-  margin: 12px 6px -6px 0;
-  padding: 8px 0 0;
-  font-weight: 500;
-  color: var(--accent);
-  text-align: left;
-  border-top: 1px solid var(--line);
-}
-
-.finished-next:hover {
-  color: var(--ink);
-}
-
 /* The verse being read, in figures that keep their width as the numbers change. */
 .speech-place {
   min-width: 7.5rem;

@@ -1009,8 +1009,11 @@ describe("App", () => {
     await screen.findByText("In");
 
     await user.click(screen.getByRole("button", { name: "Mark John 1 as read" }));
+    expect(screen.getByText("John 1 read")).toBeInTheDocument();
     expect(screen.getByText(/of 21 in John/)).toBeInTheDocument();
+    expect(screen.getByText("Day one")).toBeInTheDocument();
     expect(screen.getByText(/A milestone/)).toHaveTextContent("A milestone: the first chapter.");
+    expect(screen.getByRole("button", { name: "Next: John 2" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "John 1 is read. Mark it as not read" }));
     expect(screen.queryByText(/of 21 in John/)).toBeNull();

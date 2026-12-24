@@ -1,13 +1,10 @@
-import { ArrowRight } from "lucide-react";
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useAppearance } from "../appearance";
 import { chapterBook } from "../navigation";
 import { useNotes } from "../notes";
 import { useSpeech } from "../speech";
-import { useReader } from "../store";
-import type { Book, Location } from "../types";
-import { useWayOn } from "../wayOn";
-import { Finished } from "./Finished";
+import type { Book } from "../types";
+import { Finished, useFinished } from "./Finished";
 import { Modal } from "./Modal";
 
 /** How long the word that a chapter was marked as read stays, unless it is held. */
@@ -15,17 +12,19 @@ const SHOWN = 6000;
 
 /**
  * What follows a chapter heard in full: the first time, the question whether such chapters are
- * marked as read by themselves; after that, a word that this one was, with a way to undo it. The
- * word is the chapter's moment (Finished.tsx), unless the reader has turned the moment off.
+ * marked as read by themselves; after that, a word that this one was, with a way to undo it.
+ *
+ * The moment of a chapter marked read (Finished.tsx) is drawn here too, because this is always
+ * there: in the word's place for a chapter heard, unless the reader has turned the moment off, and
+ * for a chapter the reader marked at its foot.
  */
 export function Heard({ books }: { books: readonly Book[] }) {
   const { asking, place, marked } = useSpeech();
   const { setMarkHeard, resume } = useSpeech.getState();
   const name = place === null ? "" : `${chapterBook(books, place.book)} ${place.chapter}`;
-  const moment = useAppearance((state) => state.moment) === "on";
-  const loaded = useNotes((state) => state.progress.loaded);
-  const text =
-    marked === null ? "" : `${chapterBook(books, marked.book)} ${marked.chapter} marked as read`;
+  const given = useFinished((state) => state.given);
+  const { read, loaded } = useNotes((state) => state.progress);
+  const moment = useAppearance((state) => state.moment) === "on" && loaded;
   const answer = (mark: boolean) => {
     setMarkHeard(mark);
     resume();
@@ -34,19 +33,33 @@ export function Heard({ books }: { books: readonly Book[] }) {
     <>
       {/* Always here, so that a screen reader says what comes into it. */}
       <div role="status">
-        {marked === null ? null : (
-          <Toast
-            key={`${marked.book} ${marked.chapter}`}
-            card={moment && loaded}
+        {marked !== null && moment ? (
+          <Finished
+            key={`heard ${marked.book} ${marked.chapter}`}
+            books={books}
+            read={read}
+            place={marked}
             onUndo={() => void useNotes.getState().setRead(marked, false)}
             onClose={forget}
-          >
-            {moment && loaded ? (
-              <HeardMoment books={books} place={marked} title={text} />
-            ) : (
-              <p>{text}</p>
-            )}
-          </Toast>
+          />
+        ) : marked === null ? (
+          given && (
+            <Finished
+              key={`${given.place.book} ${given.place.chapter}`}
+              books={books}
+              read={read}
+              place={given.place}
+              onGo={given.go}
+              onClose={taken}
+            />
+          )
+        ) : (
+          <Toast
+            key={`${marked.book} ${marked.chapter}`}
+            text={`${chapterBook(books, marked.book)} ${marked.chapter} marked as read`}
+            onUndo={() => void useNotes.getState().setRead(marked, false)}
+            onClose={forget}
+          />
         )}
       </div>
       {asking ? (
@@ -72,50 +85,15 @@ export function Heard({ books }: { books: readonly Book[] }) {
 }
 
 const forget = () => useSpeech.setState({ marked: null });
-
-/**
- * The moment of a chapter heard to its end. The voice reads on into the next chapter by itself, so
- * the way on is given only where the plan followed goes somewhere else.
- */
-function HeardMoment({
-  books,
-  place,
-  title,
-}: {
-  books: readonly Book[];
-  place: Location;
-  title: string;
-}) {
-  const read = useNotes((state) => state.progress.read);
-  const [at] = useState(() => Date.now());
-  const { next, elsewhere, planName } = useWayOn(books, place);
-  return (
-    <>
-      <Finished books={books} read={read} place={place} at={at} title={title} />
-      {next === null || !elsewhere ? null : (
-        <button
-          type="button"
-          className="finished-next"
-          onClick={() => void useReader.getState().goTo(next)}
-        >
-          Next in {planName}: {chapterBook(books, next.book)} {next.chapter}
-          <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
-        </button>
-      )}
-    </>
-  );
-}
+const taken = () => useFinished.setState({ given: null });
 
 /** A line over the foot of the window. It goes by itself, but not while pointed at or focused. */
 function Toast({
-  children,
-  card,
+  text,
   onUndo,
   onClose,
 }: {
-  children: ReactNode;
-  /** It holds a chapter's moment, which is more than a line. */
-  card: boolean;
+  text: string;
   onUndo: () => void;
   onClose: () => void;
 }) {
@@ -145,7 +123,7 @@ function Toast({
     // biome-ignore lint/a11y/noStaticElementInteractions: held while looked at, nothing to press
     <div
       ref={box}
-      className={card ? "toast finished-card pop" : "toast pop"}
+      className="toast pop"
       onPointerEnter={() => setPointed(true)}
       onPointerLeave={() => setPointed(false)}
       onFocus={(event) => {
@@ -154,7 +132,7 @@ function Toast({
       }}
       onBlur={() => setFocused(false)}
     >
-      {children}
+      <p>{text}</p>
       <button
         type="button"
         className="toast-undo"
