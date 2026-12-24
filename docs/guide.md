@@ -229,7 +229,7 @@ the margin, to highlight it, write a note on it, make it a favourite, copy it or
 it. The star and the note beside the chapter's name are for the verse being read right now.
 **Notes**, at the top, shows your notes on the chapter; reading pauses while you write one.
 
-**Watch this chapter**, under the chapter's name, turns the first three chapters of Genesis, the flood (Genesis 7 and 8), Psalm 23,
+**Watch this chapter**, under the chapter's name, turns the first three chapters of Genesis, the flood (Genesis 7 and 8), Exodus 3 (the burning bush), Psalm 23,
 Mark 4 (the sower and the storm) and Luke 2 (the birth of Jesus) in the King James Version into films: moving prints of what happens, with sounds, while the same voices read and the
 words stand at the foot. The controls go out of the way after a moment; move the pointer or touch the screen to
 bring them back, and press the picture to pause. **Only listen** goes back to the script. It needs the

@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Line } from "../lines";
+import { EXODUS_3 } from "./exodus-3";
 import { drawingFile, drawingsNear, frameAt, lay, level, lineAt } from "./film";
 import { GENESIS_1 } from "./genesis-1";
 import { GENESIS_3 } from "./genesis-3";
@@ -64,6 +65,19 @@ describe("a film", () => {
     expect(frameAt(film, second + 3, 0).b).toBeNull();
     const { tone } = frameAt(film, film.total, 0);
     for (const [i, part] of tone.paper.entries()) expect(part).toBeCloseTo(tone.ink[i] ?? 1);
+  });
+
+  it("keeps the colours of what God tells of while he speaks", () => {
+    const exodus = lay(EXODUS_3);
+    const paper = (index: number, glow: number) =>
+      frameAt(exodus, (exodus.scenes[index]?.end ?? 0) - 0.1, glow).tone.paper;
+    // The bush turns to light; Egypt, seen after more of Egypt, stays as it is.
+    const bush = exodus.scenes.findIndex(({ told, round }) => !told && round);
+    const egypt = exodus.scenes.findIndex(
+      ({ told, tone }, at) => told && tone === "egypt" && exodus.scenes[at - 1]?.told,
+    );
+    expect(paper(bush, 1)).not.toEqual(paper(bush, 0));
+    expect(paper(egypt, 1)).toEqual(paper(egypt, 0));
   });
 
   it("stands still for a reader who wants less motion", () => {
