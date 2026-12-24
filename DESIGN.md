@@ -638,6 +638,11 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
     does not end the row), `--faint` while today is still open.
   - **The longest row**, under both in faint 12px, only while it is longer than this one:
     "Longest: 23 days".
+  - **Left out:** the reader can turn the days in a row off (Settings, Today; kept on the device
+    with the appearance, `useCountsDays`). Then there is no flame, no number and no longest row
+    on Today, no Days in a row panel on Stats, and no line about keeping the day. The week's
+    squares stay, a day of rest as a day not read, and so do the year's calendar and the days
+    of reading: what was read cannot be lost. Anything new that shows the row asks the same hook.
 
   A day is kept by a chapter read, heard or watched. The verse and the reader's own are ticked
   but keep no day. Nothing on the page says what was not done. Under the head, two columns (1.7
@@ -897,8 +902,8 @@ the foot of the book list, `Ctrl ,` (`⌘ ,`), "All settings" under View, Not sy
 the sync line (at Sync) and Sinai's name (at About Sinai).
 
 - **Window:** 760 by 580px, raised, 16px radius, over the scrim. Down the left, 184px on the hover
-  tint: "Settings" and the pages, 32px rows with an icon (Reading, Appearance, Bibles, Read aloud,
-  Sync, About Sinai), the one open on the active tint. At the right the page: its name in Inter 17px
+  tint: "Settings" and the pages, 32px rows with an icon (Reading, Appearance, Today, Bibles, Read
+  aloud, Sync, About Sinai), the one open on the active tint. At the right the page: its name in Inter 17px
   semibold, then its settings. A close button at the top right, no Done: a choice holds at once.
 - **A setting** is a row on a hairline: its name (13.5px medium) over one line saying what it does
   (12.5px muted), and at its end the control: a segmented control, or a switch for what is on or off.

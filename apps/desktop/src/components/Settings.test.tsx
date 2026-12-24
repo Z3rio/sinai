@@ -50,7 +50,7 @@ describe("Settings", () => {
 
     const settings = within(screen.getByRole("dialog", { name: "Settings" }));
     expect(settings.getByRole("heading", { name: "Reading" })).toBeInTheDocument();
-    for (const page of ["Appearance", "Bibles", "Read aloud", "Sync", "About Sinai"]) {
+    for (const page of ["Appearance", "Today", "Bibles", "Read aloud", "Sync", "About Sinai"]) {
       await user.click(settings.getByRole("button", { name: page }));
       expect(settings.getByRole("heading", { name: page })).toBeInTheDocument();
       expect(settings.getByRole("button", { name: page })).toHaveAttribute("aria-current", "page");

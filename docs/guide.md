@@ -65,7 +65,8 @@ squares: filled for a day you read, outlined in colour for a day of rest, outlin
 today until you have read. One missed day in any seven is a day of rest and does not end the
 row, and today does not end it before it is over. When a row has ended nothing is said of it:
 the next day you read starts a new one, and your longest row is named under the squares while
-it is longer. The verse and your own are ticked once you have opened them (kept on this device
+it is longer. If you would sooner not count, **Settings, Today** turns the days in a row off:
+the flame and the count go from Today and from Stats, and the days you have read stay. The verse and your own are ticked once you have opened them (kept on this device
 only), but only a chapter keeps the day. Beside the list,
 **Recall** asks one short question at a time on what you have read: which book a verse is
 from, who said it (in an English translation), or one of your favourite verses to say by heart
@@ -378,6 +379,7 @@ the book list; on a phone, the button at the top right of the home screen.
 - **Reading:** the size, verse by verse or in paragraphs, how wide the text may run, the words of
   Jesus in red or not, and the headings over the text.
 - **Appearance:** light or dark, the paper grain, and the window's look.
+- **Today:** whether your days in a row are counted.
 - **Bibles:** the translations you have, and adding your own.
 - **Read aloud:** the speed, the voice, and whether chapters you have heard are marked as read.
 - **Sync:** your notes on every device.

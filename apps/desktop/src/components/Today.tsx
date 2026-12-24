@@ -1,6 +1,7 @@
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { highlighted, verseInTranslations } from "../api";
+import { useCountsDays } from "../appearance";
 import { chapterOf, type ExcerptOf, excerptKey, useExcerpts } from "../excerpts";
 import type { Showing } from "../film";
 import { reducedMotion } from "../motion";
@@ -249,17 +250,19 @@ export function Flame({ lit, size = 18 }: { lit: boolean; size?: number }) {
  * The days in a row beside the last seven days: a square each, filled where a chapter was read,
  * outlined in the accent on a day of rest, outlined plainly while today is still open. Under
  * them the longest row, when it is longer than this one. A row that has ended is not spoken of.
+ * Where the reader has the days in a row left out, only the squares stand, and a day of rest is
+ * a day like any other not read.
  */
-function Rhythm({ streak }: { streak: Streak }) {
+function Rhythm({ streak, counted }: { streak: Streak; counted: boolean }) {
   const days = useLate("days", streak.days);
   const kept = useLate("kept", streak.today);
   const first = useRef(days);
   const read = streak.week.filter((day) => day.state === "read").length;
-  const rest = streak.week.filter((day) => day.state === "rest").length;
+  const rest = counted ? streak.week.filter((day) => day.state === "rest").length : 0;
   return (
     <div className="today-rhythm">
       <div className="today-rhythm-row">
-        {days === 0 ? null : (
+        {days === 0 || !counted ? null : (
           <p className="today-streak">
             <Flame lit={kept} />
             <span
@@ -280,12 +283,18 @@ function Rhythm({ streak }: { streak: Streak }) {
           {streak.week.map((day, at) => (
             <span
               key={day.date}
-              data-state={at === 6 && day.state === "read" && !kept ? "open" : day.state}
+              data-state={
+                at === 6 && day.state === "read" && !kept
+                  ? "open"
+                  : day.state === "rest" && !counted
+                    ? "missed"
+                    : day.state
+              }
             />
           ))}
         </p>
       </div>
-      {streak.longest > streak.days ? (
+      {counted && streak.longest > streak.days ? (
         <p className="today-longest">
           Longest: {streak.longest} {streak.longest === 1 ? "day" : "days"}
         </p>
@@ -335,6 +344,9 @@ export function Today({
   const films = useFilms();
   const highlights = useHighlights();
   const [verseOpen, setVerseOpen] = useState(false);
+  const counted = useCountsDays();
+  // Nothing is said of keeping a day where the days in a row are left out.
+  const keeps = counted && !streak.today ? KEEPS : "";
   // Yesterday's ticks are not today's.
   if (late.day !== today) {
     late.day = today;
@@ -554,7 +566,7 @@ export function Today({
   return (
     <>
       <PlaceHead title="Today" date={longDate.format(now)}>
-        <Rhythm streak={streak} />
+        <Rhythm streak={streak} counted={counted} />
       </PlaceHead>
       <div className="today">
         <div>
@@ -563,15 +575,15 @@ export function Today({
               <Fragment key={id}>{row}</Fragment>
             ))}
           </ul>
-          {rows.length === 0 ? null : (
+          {rows.length === 0 || (done === 0 && keeps === "") ? null : (
             <p className="today-count">
               {done === 0
-                ? KEEPS
+                ? keeps
                 : done === rows.length
                   ? done === 1
                     ? "Done."
                     : `All ${done} done.`
-                  : `${done} of ${rows.length} done.${streak.today ? "" : ` ${KEEPS}`}`}
+                  : `${done} of ${rows.length} done. ${keeps}`.trim()}
             </p>
           )}
         </div>

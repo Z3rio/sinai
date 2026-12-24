@@ -443,6 +443,7 @@ describe("App", () => {
       wordsOfJesus: "red",
       headings: "shown",
       grain: "on",
+      streak: "shown",
     });
     // Back to one pane with nothing remembered. A change of lead remembers its place, so the
     // storage is cleared after it too.
@@ -1171,6 +1172,34 @@ describe("App", () => {
     expect(screen.getByRole("img", { name: "2 of the last 7 days read" })).toBeInTheDocument();
     // Nothing is said of the day not read yet.
     expect(screen.getByText("A chapter read, heard or watched keeps the day.")).toBeInTheDocument();
+  });
+
+  it("leaves the days in a row out where the reader has turned them off", async () => {
+    useReader.setState({ page: { kind: "home" } });
+    const day = 24 * 60 * 60 * 1000;
+    [12, 11, 10, 2, 1].forEach((ago, at) => {
+      notebook.read.set(`JHN ${at + 1}`, Date.now() - ago * day);
+    });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(await screen.findByText("days in a row")).toBeInTheDocument();
+    await user.keyboard("{Control>},{/Control}");
+    const settings = within(screen.getByRole("dialog", { name: "Settings" }));
+    await user.click(settings.getByRole("button", { name: "Today" }));
+    await user.click(settings.getByRole("switch", { name: "Days in a row" }));
+    expect(localStorage.getItem("bible.appearance")).toContain('"streak":"hidden"');
+    await user.keyboard("{Escape}");
+
+    // No count, no longest row and nothing about keeping a day: the days read stay.
+    expect(screen.queryByText(/in a row|Longest|keeps the day/)).not.toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "2 of the last 7 days read" })).toBeInTheDocument();
+
+    await user.click(place("Stats"));
+    expect(await screen.findByRole("heading", { name: "The last year" })).toBeInTheDocument();
+    expect(screen.queryByText(/in a row|longest row/i)).not.toBeInTheDocument();
+    expect(screen.getByText("days of reading")).toBeInTheDocument();
   });
 
   it("suggests where to start to a reader who has read nothing, and starts First steps", async () => {

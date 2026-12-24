@@ -4,6 +4,7 @@ import {
   ChevronRight,
   Cloud,
   Headphones,
+  House,
   Library,
   type LucideIcon,
   Palette,
@@ -32,6 +33,7 @@ import { TranslationList } from "./TranslationMenu";
 const PAGES: { id: SettingsPage; label: string; icon?: LucideIcon; Page: ComponentType }[] = [
   { id: "reading", label: "Reading", icon: BookOpenText, Page: ReadingPage },
   { id: "look", label: "Appearance", icon: Palette, Page: LookPage },
+  { id: "today", label: "Today", icon: House, Page: TodayPage },
   { id: "bibles", label: "Bibles", icon: Library, Page: BiblesPage },
   { id: "aloud", label: "Read aloud", icon: Headphones, Page: AloudPage },
   { id: "sync", label: "Sync", icon: Cloud, Page: SyncPage },
@@ -200,6 +202,19 @@ function LookPage() {
         </Setting>
       )}
     </>
+  );
+}
+
+/** What Today counts and shows. */
+function TodayPage() {
+  const { streak, set } = useAppearance();
+  return (
+    <Toggle
+      title="Days in a row"
+      detail="A flame and a count of the days you have read one after another, on Today and on Stats. The days you have read are kept and shown either way."
+      on={streak === "shown"}
+      onChange={(on) => set({ streak: on ? "shown" : "hidden" })}
+    />
   );
 }
 

@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { getChapter } from "../api";
+import { useCountsDays } from "../appearance";
 import { chapterBook } from "../navigation";
 import { useNotes } from "../notes";
 import { showPlace } from "../places";
@@ -201,6 +202,7 @@ export function Stats({
   const findings = useMemo(() => findingsOf(books, read, now), [books, read, now]);
   const finished = useMemo(() => booksFinished(books, read), [books, read]);
   const words = useWordsRead(info.id, books, read);
+  const counted = useCountsDays();
 
   if (!record.loaded) return null;
 
@@ -220,8 +222,8 @@ export function Stats({
           <p className="stats-invite-title">Nothing to count yet.</p>
           <p className="stats-invite-text">
             At the end of a chapter, Mark as read counts it. From the first one this page fills:
-            your days in a row, the year with a square for each day, and how far through the Bible
-            you have come.
+            {counted ? " your days in a row," : ""} the year with a square for each day, and how far
+            through the Bible you have come.
           </p>
           {next === null ? null : (
             <button
@@ -246,7 +248,7 @@ export function Stats({
 
   return (
     <div className="stats">
-      <Row streak={streak} />
+      {counted ? <Row streak={streak} /> : null}
 
       <section className="home-panel" aria-labelledby="stats-year">
         <h2 id="stats-year" className="home-heading">

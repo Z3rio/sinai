@@ -20,6 +20,11 @@ export type WordsOfJesus = "red" | "plain";
 export type Headings = "shown" | "hidden";
 /** The fine grain over the page and the ground, as of paper, or plain colour. */
 export type Grain = "on" | "off";
+/**
+ * The days in a row, counted with a flame on Today and Stats, or left out. The days read are
+ * shown either way: they are what was done, and cannot be lost.
+ */
+export type DaysInARow = "shown" | "hidden";
 
 interface Appearance {
   theme: Theme;
@@ -29,6 +34,7 @@ interface Appearance {
   wordsOfJesus: WordsOfJesus;
   headings: Headings;
   grain: Grain;
+  streak: DaysInARow;
 }
 
 interface AppearanceState extends Appearance {
@@ -44,6 +50,7 @@ const OPTIONS: { [K in keyof Appearance]: readonly Appearance[K][] } = {
   wordsOfJesus: ["red", "plain"],
   headings: ["shown", "hidden"],
   grain: ["on", "off"],
+  streak: ["shown", "hidden"],
 };
 
 function pick<K extends keyof Appearance>(name: K, stored: unknown): Appearance[K] {
@@ -61,6 +68,7 @@ function saved(): Appearance {
     wordsOfJesus: pick("wordsOfJesus", stored.wordsOfJesus),
     headings: pick("headings", stored.headings),
     grain: pick("grain", stored.grain),
+    streak: pick("streak", stored.streak),
   };
 }
 
@@ -79,9 +87,12 @@ export const useAppearance = create<AppearanceState>()((set, get) => ({
   ...saved(),
   set(change) {
     set(change);
-    const { theme, look, layout, width, wordsOfJesus, headings, grain } = get();
-    const appearance = { theme, look, layout, width, wordsOfJesus, headings, grain };
+    const { theme, look, layout, width, wordsOfJesus, headings, grain, streak } = get();
+    const appearance = { theme, look, layout, width, wordsOfJesus, headings, grain, streak };
     applyAppearance(appearance);
     remember("appearance", appearance);
   },
 }));
+
+/** Whether the days in a row are counted where the reader sees them. */
+export const useCountsDays = (): boolean => useAppearance((state) => state.streak) === "shown";
