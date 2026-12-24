@@ -1,0 +1,54 @@
+name: Widgets
+
+# There is no iPhone here to see the widgets on. This compiles what they are drawn with on one of
+# GitHub's Macs, checks what they are made from (a verse for every day, the day where the phone
+# is, a long verse cut at a word) and keeps a picture of every widget as an artifact to look at.
+# It runs when what they are made from changes; by hand: gh workflow run widgets.yml
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - apps/desktop/src-tauri/ios/**
+      - apps/desktop/scripts/ios.mjs
+      - apps/desktop/src/data/daily.json
+      - crates/cli/src/widget.rs
+      - .github/workflows/widgets.yml
+
+concurrency:
+  group: widgets-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  pictures:
+    name: Pictures of the widgets
+    # The Xcode the iPhone app is built with.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/modules
+      # The files the extension bundles: its sources, the typefaces and the year's verses.
+      - name: Gather what the widgets are made from
+        run: node apps/desktop/scripts/ios.mjs "$RUNNER_TEMP/widgets"
+      # All but VerseWidget.swift, which only an iPhone's system can run.
+      - name: Draw them
+        working-directory: apps/desktop/src-tauri/ios
+        run: |
+          swiftc -O -parse-as-library -o "$RUNNER_TEMP/pictures" \
+            Widgets/Verses.swift Widgets/Look.swift Widgets/VerseView.swift pictures.swift
+          "$RUNNER_TEMP/pictures" "$RUNNER_TEMP/widgets" "$RUNNER_TEMP/drawn"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Sinai-widgets-${{ github.sha }}
+          path: ${{ runner.temp }}/drawn
+          if-no-files-found: error
