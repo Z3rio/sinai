@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { askedNow, leaveAhead, placeAsked, placeNow, showAddress } from "./address";
+import { askedNow, leaveAhead, placeAsked, placeNow, placeOpened, showAddress } from "./address";
+import { onOpenedAt, openedAt } from "./api";
 import { useCompact } from "./compact";
 import { BookPage } from "./components/BookPage";
 import { Dock, DockSheets, useDock } from "./components/Dock";
@@ -89,6 +90,14 @@ async function returnToAddress(): Promise<void> {
   followAddress(reader(), true);
 }
 
+/** Goes to the verse a widget was pressed at, in the translation being read. */
+async function openFromOutside(url: string): Promise<void> {
+  const { library, goTo } = useReader.getState();
+  if (library.status !== "ready") return;
+  const place = await placeOpened(url, library.info.id, library.books);
+  if (place !== null) await goTo(place);
+}
+
 export function App() {
   const library = useReader((state) => state.library);
   const start = useReader((state) => state.start);
@@ -121,8 +130,13 @@ export function App() {
         void state.goTo({ ...state.reading.location, verse });
       }
       followAddress(state, true);
+      // A press on a widget started the app: it opens at the widget's verse.
+      const url = await openedAt();
+      if (url !== null) await openFromOutside(url);
     });
   }, [start]);
+  // And one while the app is open goes there.
+  useEffect(() => onOpenedAt((url) => void openFromOutside(url)), []);
   useEffect(() => useReader.subscribe((state) => followAddress(state)), []);
   useEffect(() => {
     const back = () => void returnToAddress();

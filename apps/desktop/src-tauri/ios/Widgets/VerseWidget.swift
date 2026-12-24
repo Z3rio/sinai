@@ -84,6 +84,8 @@ struct VerseEntryView: View {
         if let verse = entry.verse {
             VerseView(verse: verse, format: format, inked: rendering == .fullColor)
                 .containerBackground(for: .widget) { Ink.ground(verse) }
+                // The web's address under the app's own scheme (`address.ts`).
+                .widgetURL(URL(string: "sinai://read/\(verse.address)"))
         } else {
             Color.clear.containerBackground(for: .widget) { Ink.ground(nil) }
         }
@@ -100,8 +102,7 @@ struct VerseEntryView: View {
     }
 }
 
-/// The verse for today, on the home screen and the lock screen. A tap opens Sinai, whose Today
-/// shows the same verse.
+/// The verse for today, on the home screen and the lock screen. A tap opens Sinai at the verse.
 @main
 struct VerseWidget: Widget {
     var body: some WidgetConfiguration {

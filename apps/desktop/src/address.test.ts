@@ -1,17 +1,26 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   addressOf,
   askedBy,
+  askedByApp,
   askedNow,
   placeAsked,
   placeBy,
+  placeOpened,
   type Showing,
   showAddress,
   slugOf,
   titleOf,
   verseLink,
 } from "./address";
+import * as api from "./api";
 import type { Book, ModuleInfo } from "./types";
+
+vi.mock("./api", async (original) => ({
+  ...(await original<typeof import("./api")>()),
+  listBooks: vi.fn(),
+  verseInTranslations: vi.fn(),
+}));
 
 const kjv: ModuleInfo = {
   id: "kjv",
@@ -96,6 +105,49 @@ describe("reading an address", () => {
     });
     expect(ask("/read/kjv/enoch/1")).toBeNull();
     expect(ask("/read/kjv")).toBeNull();
+  });
+});
+
+describe("an address in the app's own scheme", () => {
+  it("is the web's address under another name, and nothing else", () => {
+    expect(askedByApp("sinai://read/kjv/john/3#v16")).toEqual({
+      translation: "kjv",
+      book: "john",
+      chapter: 3,
+      verse: 16,
+    });
+    expect(askedByApp("sinai://read/kjv/john/3")?.verse).toBeNull();
+    expect(askedByApp("sinai://read/")).toBeNull();
+    expect(askedByApp("https://www.sinaibible.com/read/kjv/john/3")).toBeNull();
+  });
+
+  it("leads to the verse in the translation being read, without asking when it is the same", async () => {
+    expect(await placeOpened("sinai://read/kjv/john/3#v16", "kjv", books)).toEqual({
+      book: "JHN",
+      chapter: 3,
+      verse: 16,
+    });
+    expect(await placeOpened("sinai://read/kjv/john/9#v1", "kjv", books)).toBeNull();
+    expect(api.listBooks).not.toHaveBeenCalled();
+  });
+
+  it("finds the book and the verse as the address's translation names and counts them", async () => {
+    vi.mocked(api.listBooks).mockResolvedValue([{ ...books[1], name: "Johannes" } as Book]);
+    vi.mocked(api.verseInTranslations).mockResolvedValue([
+      { module: "swe1917", chapter: 3, verse: 16, text: "", sure: true },
+      { module: "kjv", chapter: 2, verse: 1, text: "", sure: true },
+    ]);
+    expect(await placeOpened("sinai://read/swe1917/johannes/3#v16", "kjv", books)).toEqual({
+      book: "JHN",
+      chapter: 2,
+      verse: 1,
+    });
+    expect(api.listBooks).toHaveBeenCalledWith("swe1917");
+    expect(api.verseInTranslations).toHaveBeenCalledWith("JHN", 3, 16, "swe1917");
+
+    // A translation the app does not have names no book.
+    vi.mocked(api.listBooks).mockRejectedValue(new Error("no such translation"));
+    expect(await placeOpened("sinai://read/other/john/3#v16", "kjv", books)).toBeNull();
   });
 });
 

@@ -937,7 +937,7 @@ pub fn chapter_book(name: &str) -> &str {
 }
 
 /// A book's name as an address spells it: "1 Samuel" is `1-samuel`, "Höga visan" `hoga-visan`.
-fn slug(name: &str) -> String {
+pub fn slug(name: &str) -> String {
     let mut slug = String::new();
     for letter in name.to_lowercase().chars() {
         let letter = match letter {

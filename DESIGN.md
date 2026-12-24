@@ -856,7 +856,8 @@ have been opened. The verse changes at midnight where the phone is.
 - **The translation** is chosen in the widget's own settings (hold it, Edit Widget) from the
   bundled ones. Until then it is the one in the phone's language, and the King James Version for
   English and for a language none of them is in.
-- A press opens Sinai, whose Today has the same verse.
+- A press opens Sinai at the verse in its chapter, in the translation being read there,
+  whichever the widget is in: a press changes no setting.
 
 The Widgets workflow (`.github/workflows/widgets.yml`) draws every one of them on a Mac of
 GitHub's and keeps the pictures: look at them after changing anything here.
