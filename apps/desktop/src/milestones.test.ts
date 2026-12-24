@@ -17,30 +17,36 @@ const read = (book: string, chapter: number, date: string): ReadChapter => ({
   read: at(date),
 });
 const ids = (list: readonly { id: string }[]) => list.map(({ id }) => id);
+const now = at("2026-12-24");
 
 describe("milestonesOf", () => {
   it("has nothing reached before a chapter is read, and the first chapter ahead", () => {
-    const { reached, next } = milestonesOf(books, []);
+    const { reached, next } = milestonesOf(books, [], now);
     expect(reached).toEqual([]);
     expect(next).toEqual({ id: "first-chapter", left: 1, book: null });
   });
 
   it("dates the first chapter by the earliest read", () => {
-    const { reached } = milestonesOf(books, [
-      read("GEN", 2, "2026-12-20"),
-      read("GEN", 1, "2026-12-18"),
-    ]);
+    const { reached } = milestonesOf(
+      books,
+      [read("GEN", 2, "2026-12-20"), read("GEN", 1, "2026-12-18")],
+      now,
+    );
     expect(reached).toEqual([{ id: "first-chapter", at: at("2026-12-18"), book: null }]);
   });
 
   it("dates a book by its last chapter, and the first book by the first one finished", () => {
-    const { reached } = milestonesOf(books, [
-      read("JHN", 1, "2026-12-01"),
-      read("JHN", 2, "2026-12-02"),
-      read("OBA", 1, "2026-12-09"),
-      read("MRK", 1, "2026-12-03"),
-      read("MRK", 2, "2026-12-04"),
-    ]);
+    const { reached } = milestonesOf(
+      books,
+      [
+        read("JHN", 1, "2026-12-01"),
+        read("JHN", 2, "2026-12-02"),
+        read("OBA", 1, "2026-12-09"),
+        read("MRK", 1, "2026-12-03"),
+        read("MRK", 2, "2026-12-04"),
+      ],
+      now,
+    );
     expect(reached).toEqual([
       { id: "first-chapter", at: at("2026-12-01"), book: null },
       { id: "first-book", at: at("2026-12-04"), book: "MRK" },
@@ -49,18 +55,22 @@ describe("milestonesOf", () => {
   });
 
   it("counts a book outside the two testaments as a book, and as nothing more", () => {
-    const { reached } = milestonesOf(books, [read("TOB", 1, "2026-12-01")]);
+    const { reached } = milestonesOf(books, [read("TOB", 1, "2026-12-01")], now);
     expect(ids(reached)).toEqual(["first-chapter", "first-book"]);
   });
 
   it("counts days on which a chapter was read, in a row or not", () => {
     const days = ["01-03", "01-04", "02-11", "03-01", "03-02", "06-30"];
     const six = days.map((day, index) => read("PSA", index + 1, `2026-${day}`));
-    expect(ids(milestonesOf(books, six).reached)).toEqual([]);
-    expect(milestonesOf(books, six).next).toEqual({ id: "first-chapter", left: 1, book: null });
+    expect(ids(milestonesOf(books, six, now).reached)).toEqual([]);
+    expect(milestonesOf(books, six, now).next).toEqual({
+      id: "first-chapter",
+      left: 1,
+      book: null,
+    });
 
     const seven = [...six, read("GEN", 1, "2026-12-24"), read("GEN", 2, "2026-12-24")];
-    const { reached } = milestonesOf(books, seven);
+    const { reached } = milestonesOf(books, seven, now);
     expect(reached).toContainEqual({ id: "days-7", at: at("2026-12-24"), book: null });
   });
 
@@ -76,9 +86,9 @@ describe("milestonesOf", () => {
       chapter: index + 1,
       read: at("2026-01-01") + index * 60_000,
     }));
-    const { reached, next } = milestonesOf([psalms], hundred);
+    const { reached, next } = milestonesOf([psalms], hundred, now);
     expect(reached.at(-1)).toEqual({ id: "chapters-100", at: hundred[99]?.read, book: null });
-    expect(milestonesOf([psalms], hundred.slice(0, 99)).next).toEqual({
+    expect(milestonesOf([psalms], hundred.slice(0, 99), now).next).toEqual({
       id: "chapters-100",
       left: 1,
       book: null,
@@ -99,11 +109,12 @@ describe("milestonesOf", () => {
       read("GEN", 3, "2026-02-03"),
       read("OBA", 1, "2026-02-04"),
     ];
-    const { reached, next } = milestonesOf(books, all);
+    const { reached, next } = milestonesOf(books, all, now);
     expect(reached).toContainEqual({ id: "new-testament", at: at("2026-01-05"), book: null });
     // Without the Apocrypha, which Tobit stands for here.
     expect(reached).toContainEqual({ id: "bible", at: at("2026-02-04"), book: null });
-    expect(next).toEqual({ id: "days-40", left: 31, book: null });
+    // Nine days, but never seven of them in a row.
+    expect(next).toEqual({ id: "row-7", left: 7, book: null });
   });
 
   it("does not call a New Testament alone the whole Bible", () => {
@@ -111,7 +122,7 @@ describe("milestonesOf", () => {
     const all = later.flatMap((book) =>
       book.chapters.map((chapter) => read(book.code, chapter, "2026-01-01")),
     );
-    expect(ids(milestonesOf(later, all).reached)).toEqual([
+    expect(ids(milestonesOf(later, all, now).reached)).toEqual([
       "first-chapter",
       "first-book",
       "gospel",
@@ -121,11 +132,30 @@ describe("milestonesOf", () => {
 
   it("puts the nearest one ahead, and says how far it is", () => {
     const some = [read("JHN", 1, "2026-12-01"), read("JHN", 2, "2026-12-02")];
-    const { next } = milestonesOf(books, some);
+    const { next } = milestonesOf(books, some, now);
     expect(next).toEqual({ id: "first-book", left: 1, book: "JHN" });
     expect(next === null ? "" : howFar(next, books)).toBe("1 more chapter of John");
     expect(howFar({ id: "days-7", left: 3, book: null }, books)).toBe("3 more days of reading");
     expect(howFar({ id: "bible", left: 1189, book: null }, books)).toBe("1,189 more chapters");
+  });
+
+  it("reaches days in a row with a day of rest among them, and keeps them once the row ends", () => {
+    // The fourth is rested on.
+    const days = ["01", "02", "03", "05", "06", "07"];
+    const week = days.map((day, index) => read("PSA", index + 1, `2026-12-${day}`));
+    const then = milestonesOf(books, week, at("2026-12-07"));
+    expect(then.reached).toEqual([{ id: "row-7", at: at("2026-12-07"), book: null }]);
+
+    const one = milestonesOf(books, week.slice(0, 5), at("2026-12-06"));
+    expect(one.reached).toEqual([]);
+    expect(howFar({ id: "row-7", left: 7 - 6, book: null }, books)).toBe("1 more day in a row");
+
+    // Months later the row is long over: it is still reached, and the next one starts again.
+    const later = [...week, read("GEN", 1, "2027-03-01")];
+    const { reached, next } = milestonesOf(books, later, at("2027-03-01"));
+    expect(ids(reached)).toEqual(["row-7", "first-chapter", "days-7"]);
+    expect(next).toEqual({ id: "first-book", left: 2, book: "GEN" });
+    expect(howFar({ id: "row-30", left: 29, book: null }, books)).toBe("29 more days in a row");
   });
 });
 
@@ -147,17 +177,12 @@ describe("booksRead", () => {
 });
 
 describe("finishedOf", () => {
-  const now = at("2026-12-24");
-
   it("says how far the book has come, the chapter counted whether or not it is recorded", () => {
     const before = [read("GEN", 1, "2026-12-20")];
     const place = { book: "GEN", chapter: 2 };
-    expect(finishedOf(books, before, place, now)).toEqual({ read: 2, total: 3, milestone: null });
-    expect(finishedOf(books, [...before, read("GEN", 2, "2026-12-24")], place, now)).toEqual({
-      read: 2,
-      total: 3,
-      milestone: null,
-    });
+    const came = { read: 2, total: 3, milestone: null, streak: { from: 0, days: 1 } };
+    expect(finishedOf(books, before, place, now)).toEqual(came);
+    expect(finishedOf(books, [...before, read("GEN", 2, "2026-12-24")], place, now)).toEqual(came);
   });
 
   it("names the milestone the chapter reached, and the greatest of several", () => {
@@ -173,7 +198,7 @@ describe("finishedOf", () => {
       { book: "MRK", chapter: 2 },
       now,
     );
-    expect(mark).toEqual({ read: 2, total: 2, milestone: { id: "gospel", at: now, book: "MRK" } });
+    expect(mark?.milestone).toEqual({ id: "gospel", at: now, book: "MRK" });
   });
 
   it("says a milestone once: not for the next chapter, nor for a second Gospel", () => {
@@ -184,6 +209,24 @@ describe("finishedOf", () => {
       read: 3,
       total: 3,
       milestone: { id: "new-testament", at: now, book: null },
+      streak: { from: 4, days: 5 },
+    });
+  });
+
+  it("gives the days in a row for the first chapter of the day only, and says a row reached", () => {
+    const today = [read("GEN", 1, "2026-12-24")];
+    expect(finishedOf(books, today, { book: "GEN", chapter: 2 }, now)?.streak).toBeNull();
+
+    const chapters = ["GEN 1", "GEN 2", "GEN 3", "OBA 1", "MRK 1", "MRK 2"];
+    const six = chapters.map((name, index) =>
+      read(name.slice(0, 3), Number(name.slice(4)), `2026-12-${18 + index}`),
+    );
+    // The seventh day of reading is also the seventh in a row: the row is the one said.
+    expect(finishedOf(books, six, { book: "JHN", chapter: 1 }, now)).toEqual({
+      read: 1,
+      total: 3,
+      milestone: { id: "row-7", at: now, book: null },
+      streak: { from: 6, days: 7 },
     });
   });
 

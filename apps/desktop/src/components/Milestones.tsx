@@ -24,7 +24,7 @@ export function Milestones({
   read: readonly ReadChapter[];
 }) {
   const pane = usePane();
-  const { reached, next } = useMemo(() => milestonesOf(books, read), [books, read]);
+  const { reached, next } = useMemo(() => milestonesOf(books, read, Date.now()), [books, read]);
   const shelf = useMemo(
     () => booksRead(books, read).filter(({ book }) => printOf(book.code, false) !== undefined),
     [books, read],
