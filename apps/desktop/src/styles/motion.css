@@ -253,7 +253,7 @@
 @media (prefers-reduced-motion: reduce) {
   .unfold,
   .unfold > *,
-  .arrive > * {
+  .arrive > :nth-child(-n + 6):not(.unfold, [data-leaving]) {
     animation: none;
   }
 
