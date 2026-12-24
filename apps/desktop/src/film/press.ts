@@ -122,6 +122,7 @@ vec2 print(sampler2D T, vec2 p, vec4 cam, vec4 where[SPOTS], vec4 how[SPOTS], ve
     vec2 d = (at - spin.xy) * vec2(aspect, 1.); float co = cos(spin.z), si = sin(spin.z);
     vec2 from = spin.xy + vec2(co * d.x - si * d.y, si * d.x + co * d.y) / vec2(aspect, 1.);
     c.g = texture(T, from).g * step(length(d), spin.w > .5 ? 1. : .42);
+    c.g *= step(abs(from.x - .5), .5) * step(abs(from.y - .5), .5); // beyond the drawing there is nothing, not its edge drawn out
     float stood = smoothstep(.0, .03, textureLod(T, at, 2.5).g); // no trace of where it stood
     if (spin.w > .5) { c.r = max(c.r, stood); c.g *= step(.5, c.r); lit = from; } // behind what is cut out in white
     else c.r *= 1. - stood;
