@@ -642,7 +642,8 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
     "Longest: 23 days".
   - **Left out:** the reader can turn the days in a row off (Settings, Today; kept on the device
     with the appearance, `useCountsDays`). Then there is no flame, no number and no longest row
-    on Today, no Days in a row panel on Stats, and no line about keeping the day. The week's
+    on Today, no Days in a row panel on Stats, no row and no milestone of a row on
+    [the finished chapter](#the-finished-chapter), and no line about keeping the day. The week's
     squares stay, a day of rest as a day not read, and so do the year's calendar and the days
     of reading: what was read cannot be lost. Anything new that shows the row asks the same hook.
 
