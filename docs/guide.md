@@ -350,6 +350,25 @@ On a computer Sinai looks for a new version once a day at most, while it is open
 opens again; until you do, nothing changes. **Settings, About Sinai** has **Check now**, and turns
 the daily look off. A phone gets its updates from its app store.
 
+## Widgets on an iPhone
+
+The verse for the day, the one on Today, can stand on the home screen and the lock screen of an
+iPhone or an iPad, so that it is there without opening Sinai. It changes at midnight.
+
+- **Home screen:** hold an empty spot until the apps wiggle, press **Edit** at the top and
+  **Add Widget** (a **+** on an older system), find Sinai, pick one of the three sizes, and press
+  **Add Widget**.
+- **Lock screen:** hold the lock screen, press **Customise** and choose the lock screen. Press
+  the row under the clock to put the verse there, or the date over the clock for one line with
+  the reference and the verse's first words; pick Sinai in the list.
+
+A long verse is cut at a word in a small widget; a larger one shows more of it. To choose the
+translation, hold the widget and press **Edit Widget** (on the lock screen, press it while
+customising). Until you choose, it is the translation in the phone's language: Svenska 1917 for
+Swedish, the King James Version otherwise. A press on a widget opens Sinai.
+
+A widget asks nothing of the network and tells no one anything: the year's verses are in the app.
+
 ## Zooming
 
 In the app on a computer, `Ctrl +` and `Ctrl −` (`⌘` on a Mac), or `Ctrl` with the mouse wheel,

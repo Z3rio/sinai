@@ -17,7 +17,7 @@ pnpm mac:build     # makes Sinai.app and a .dmg for the Mac
 
 | Command          | What it does                                                        |
 | ---------------- | ------------------------------------------------------------------- |
-| `pnpm ios:init`  | Make the Xcode project, with the app icons. Once, then commit it    |
+| `pnpm ios:init`  | Make the Xcode project, with the app icons and the widgets. Once    |
 | `pnpm ios:run`   | Build a release and run it on a phone or simulator. Works unplugged |
 | `pnpm ios:dev`   | Run on a phone or simulator with live reload from the Mac           |
 | `pnpm ios:build` | Build an `.ipa` (an iPhone app package)                             |
@@ -67,11 +67,13 @@ pnpm install
 pnpm ios:init
 ```
 
-`ios:init` writes the Xcode project to `apps/desktop/src-tauri/gen/apple` and then puts the
-Sinai icon into it (the project Tauri makes starts with Tauri's own icon). Commit that folder,
+`ios:init` writes the Xcode project to `apps/desktop/src-tauri/gen/apple`, puts the Sinai icon
+into it (the project Tauri makes starts with Tauri's own icon) and adds [the widgets](#the-widgets).
+Commit that folder,
 as Tauri recommends: it is meant to be edited and kept, like any other source. Its own
 `.gitignore` leaves out the build output, and the Bible modules copied into
-`gen/apple/assets` are left out too.
+`gen/apple/assets` and the widgets' files copied into `gen/apple/Widgets` are left out too:
+`ios:init` puts them back.
 
 `ios:init` needs to know your signing team (see below). If it says "No code signing
 certificates found", do the signing steps first and run it again; or give it the team now:
@@ -273,6 +275,54 @@ cd apps/desktop
 pnpm tauri icon src-tauri/icons/source/app-icon-macos.png -o /tmp/sinai-macos
 cp /tmp/sinai-macos/icon.icns src-tauri/icons/macos/icon.icns
 ```
+
+## The widgets
+
+The verse for today is also a widget, on the home screen and the lock screen (how they look is in
+DESIGN.md under Widgets; how to add one is in [guide.md](guide.md#widgets-on-an-iphone)). The
+system draws a widget, not the app, from a small program of its own that the app carries inside
+it: an extension, written in SwiftUI, in `apps/desktop/src-tauri/ios/Widgets`.
+
+- `VerseWidget.swift`: the widget, its settings (the translation) and its timeline, a week of
+  days, each from its midnight, and a new week when they run out.
+- `VerseView.swift`, `Look.swift` and `Verses.swift`: how a verse is set in each size, the
+  colours and typefaces, and the year's verses.
+- `Info.plist` and `Widgets.entitlements`: what the extension is. It asks for nothing: no App
+  Group, no network, no storage shared with the app.
+
+Tauri knows nothing of extensions, so `apps/desktop/scripts/ios.mjs` adds this one to the
+project that `tauri ios init` makes; `pnpm ios:init` and the iPhone workflow both run it. It
+copies the sources into `gen/apple/Widgets` with the two typeface files the app itself loads
+and `verses.json`, the verse for every day in every bundled translation, which
+`bible build-widget` looks up from the list Today reads (`apps/desktop/src/data/daily.json`)
+and the modules. Then it adds a target called Widgets to `gen/apple/project.yml`, embedded in
+the app, and has `xcodegen` write the project again. After a change to the widgets' sources or
+to the list, run `pnpm ios:init` again, or only `node scripts/ios.mjs` in `apps/desktop`.
+
+What that target needs, and why:
+
+- **Its identifier** is the app's with `.widgets` after it: `dev.sinai.bible.widgets`.
+- **Its version and build number** have to be the app's, or Apple refuses the upload. Tauri
+  writes the app's into `gen/apple/<app>_iOS/Info.plist` before Xcode starts, and a build phase
+  of the target copies them from there. The iPhone workflow checks that they agree before it
+  sends a build to TestFlight.
+- **An entitlements file with nothing in it.** Building for the App Store with an API key,
+  Tauri signs the app with a stand-in certificate before Xcode signs it for real, and first
+  every extension that has an entitlements file. An extension without one would be left
+  unsigned, and an app cannot be signed around unsigned code.
+- **A name without `_iOS` in it:** Tauri finds the app's own build settings by that.
+- **The signing team**, on a Mac: `ios.mjs` gives the widgets the team `ios:init` knew (see
+  [The Xcode project](#the-xcode-project)). GitHub's build needs none there: Xcode signs the
+  app and what is inside it when it exports.
+
+No Mac or iPhone is needed to see them. The **Widgets** workflow
+(`.github/workflows/widgets.yml`) runs when what they are made from changes, or by hand
+(`gh workflow run widgets.yml`): it compiles all but `VerseWidget.swift` on a Mac of GitHub's
+with `ios/pictures.swift`, checks that every day has a verse, that the day is the one where the
+phone is and that a long verse is cut at a word, and keeps a picture of every widget for a
+handful of days as the run's artifact (`gh run download <run> -n Sinai-widgets-<commit>`). The
+home screen's are as an iPhone draws them; the lock screen's are a likeness, white over grey,
+since only a phone tints them.
 
 ## No Mac at hand
 

@@ -689,6 +689,38 @@ It opens over the app as the settings do: a 420px window with the picture, Paper
 under it, then Save (in the accent) and Copy. On a phone it is a sheet, and the button is Share;
 the system's share sheet also keeps and copies it.
 
+### Widgets
+
+On an iPhone and an iPad the verse for the day, the one on Today, is also a widget: three sizes
+on the home screen, and on the lock screen a rectangle under the clock and a line over it. The
+system draws them, not the app, from SwiftUI (`apps/desktop/src-tauri/ios/Widgets`), and they
+hold every day's verse in every bundled translation: nothing is fetched, and the app need not
+have been opened. The verse changes at midnight where the phone is.
+
+- **On the home screen** a widget is ink in light and dark, as the icon is: the dark Inset
+  ground, cast with the colour of the verse's part of the Bible. The words are in Literata in
+  the dark page's scripture ink, flush left from the top; at the foot, the reference in caps
+  (Inter 600, 0.12em spacing) in the part's accent. Nothing else: no mark (a widget is not one
+  of [its places](#the-mark)), no name, no date, no rule, no picture. The margins are the
+  system's, 16pt.
+- **Size:** a short verse is set larger, as [a verse's picture](#a-verse-as-a-picture) sets it:
+  17, 15.5 or 14pt in the small widget, 20, 18 or 16pt in the medium one, 28, 24 or 21pt in the
+  large one, the largest that shows the whole verse. One too long at the smallest is cut at the
+  end of a word with an ellipsis, with no comma or semicolon before it, and never set smaller. A
+  screen reader reads the whole verse.
+- **On the lock screen** the system draws a widget in one tint over the wallpaper, so it carries
+  no colour of its own. The rectangle has the words in Literata at 12.5 or 11.5pt in the tint's
+  full strength and the reference in caps at 8.5pt in its second strength. The line over the
+  clock is in the system's own type: the reference, a middle dot and the verse's first words. A
+  tinted home screen and StandBy at night are drawn the same way.
+- **The translation** is chosen in the widget's own settings (hold it, Edit Widget) from the
+  bundled ones. Until then it is the one in the phone's language, and the King James Version for
+  English and for a language none of them is in.
+- A press opens Sinai, whose Today has the same verse.
+
+The Widgets workflow (`.github/workflows/widgets.yml`) draws every one of them on a Mac of
+GitHub's and keeps the pictures: look at them after changing anything here.
+
 ### Reading plans
 
 A plan spreads a part of the Bible over days. Progress in it is never a score: the meter and
