@@ -10,8 +10,8 @@ enum Format {
     /// verse larger.
     var sizes: [CGFloat] {
         switch self {
-        case .small: [17, 15.5, 14]
-        case .medium: [20, 18, 16]
+        case .small: [17, 15, 13]
+        case .medium: [20, 18, 16, 14.5]
         case .large: [28, 24, 21]
         case .rectangle, .line: [12.5, 11.5]
         }
@@ -47,7 +47,6 @@ struct VerseView: View {
                     ForEach(settings, id: \.self) { setting in
                         Text(setting.words)
                             .font(Faces.scripture(setting.size))
-                            .lineSpacing(setting.size * 0.08)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -75,7 +74,7 @@ struct VerseView: View {
     /// The ways to set the verse, of which the first that fits is shown: whole at each size, then
     /// at the smallest cut at a word, shorter and shorter.
     private var settings: [Setting] {
-        let smallest = format.sizes.last ?? 14
+        let smallest = format.sizes.last ?? 13
         var ways = format.sizes.map { Setting(words: verse.text, size: $0) }
         for length in [240, 205, 175, 150, 130, 112, 96, 82, 70, 60, 50, 40] where length < verse.text.count {
             let way = Setting(words: verse.text.cut(to: length), size: smallest)

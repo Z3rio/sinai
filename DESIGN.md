@@ -704,10 +704,11 @@ have been opened. The verse changes at midnight where the phone is.
   of [its places](#the-mark)), no name, no date, no rule, no picture. The margins are the
   system's, 16pt.
 - **Size:** a short verse is set larger, as [a verse's picture](#a-verse-as-a-picture) sets it:
-  17, 15.5 or 14pt in the small widget, 20, 18 or 16pt in the medium one, 28, 24 or 21pt in the
-  large one, the largest that shows the whole verse. One too long at the smallest is cut at the
-  end of a word with an ellipsis, with no comma or semicolon before it, and never set smaller. A
-  screen reader reads the whole verse.
+  17, 15 or 13pt in the small widget, 20, 18, 16 or 14.5pt in the medium one, 28, 24 or 21pt in
+  the large one, the largest that shows the whole verse, on Literata's own line height (1.49).
+  One too long at the smallest is cut at the end of a word with an ellipsis, with no comma or
+  semicolon before it, and never set smaller. The medium and the large widget hold every verse
+  of the year whole; the small one about ninety letters. A screen reader reads the whole verse.
 - **On the lock screen** the system draws a widget in one tint over the wallpaper, so it carries
   no colour of its own. The rectangle has the words in Literata at 12.5 or 11.5pt in the tint's
   full strength and the reference in caps at 8.5pt in its second strength. The line over the
