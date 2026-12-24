@@ -5,6 +5,7 @@
 import type { Line } from "../lines";
 import type { Location } from "../types";
 import { EXODUS_3 } from "./exodus-3";
+import { EXODUS_14 } from "./exodus-14";
 import { drawingFile, type Film, filmOf, lay, type Story } from "./film";
 import { GENESIS_1 } from "./genesis-1";
 import { GENESIS_2 } from "./genesis-2";
@@ -24,6 +25,7 @@ export const STORIES: Partial<Record<string, Story>> = {
   "kjv GEN 7": GENESIS_7,
   "kjv GEN 8": GENESIS_8,
   "kjv EXO 3": EXODUS_3,
+  "kjv EXO 14": EXODUS_14,
   "kjv PSA 23": PSALM_23,
   "kjv MRK 4": MARK_4,
   "kjv LUK 2": LUKE_2,

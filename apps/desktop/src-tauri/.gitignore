@@ -3,3 +3,7 @@
 
 # Copied in from resources/ by `tauri ios dev` and `tauri ios build`.
 /gen/apple/assets/
+
+# The widgets: copied in from ios/Widgets, with the typefaces and the year's verses, by
+# `pnpm ios:init` (scripts/ios.mjs).
+/gen/apple/Widgets/
