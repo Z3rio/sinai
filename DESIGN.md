@@ -643,7 +643,8 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   - **Left out:** the reader can turn the days in a row off (Settings, Today; kept on the device
     with the appearance, `useCountsDays`). Then there is no flame, no number and no longest row
     on Today, no Days in a row panel on Stats, no row and no milestone of a row on
-    [the finished chapter](#the-finished-chapter), and no line about keeping the day. The week's
+    [the finished chapter](#the-finished-chapter) or among the milestones kept on Stats, and no
+    line about keeping the day. The week's
     squares stay, a day of rest as a day not read, and so do the year's calendar and the days
     of reading: what was read cannot be lost. Anything new that shows the row asks the same hook.
 
@@ -965,7 +966,7 @@ On a phone the chapter cells grow to 42px by 40px and the plan buttons to 36px.
 Marking a chapter read gives it a moment (`components/Finished.tsx`, `styles/finished.css`): a
 card that springs up over the text, says what the reading came to, and goes by itself. It is the
 one place the app celebrates, and it does so with the things of a print shop, a block and ink,
-never with coloured paper. The reader can turn it off (Settings, Reading, "The finished chapter");
+never with coloured paper. The reader can turn it off (Settings, Today, "The finished chapter", beside the days in a row);
 a chapter is then marked as it always was.
 
 - **The card:** raised (`--raised`, a `--line-strong` hairline, 12px radius, the pop shadow), 336px
