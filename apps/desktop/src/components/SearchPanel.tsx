@@ -12,6 +12,7 @@ import { theme as loadTheme } from "../api";
 import { excerpt } from "../excerpt";
 import { excerptKey, useExcerpts } from "../excerpts";
 import { MARK_CLASS } from "../marks";
+import { useCounted } from "../motion";
 import { bookName, chapterBook } from "../navigation";
 import { formatNumber, verseCount } from "../numbers";
 import { sectionOf } from "../sections";
@@ -167,7 +168,7 @@ export function SearchPanel({
       {/* biome-ignore lint/a11y/noStaticElementInteractions: arrow keys move between the results */}
       <div
         ref={list}
-        className="result-list min-h-0 flex-1 overflow-y-auto px-2 pb-6"
+        className="result-list arrive min-h-0 flex-1 overflow-y-auto px-2 pb-6"
         onKeyDown={moveFocus}
       >
         {search.query === "" ? (
@@ -198,6 +199,7 @@ export function SearchPanel({
 function Summary({ onTry }: { onTry: (query: string) => void }) {
   const search = useReader((state) => state.search);
   const { results } = search;
+  const total = useCounted(results?.total ?? 0);
   if (search.status === "error") {
     return (
       <span role="alert" className="text-muted">
@@ -234,7 +236,7 @@ function Summary({ onTry }: { onTry: (query: string) => void }) {
   const books = results.books.length;
   return (
     <span className={search.status === "loading" ? "opacity-60" : undefined}>
-      {verseCount(results.total)} in {formatNumber(books)} {books === 1 ? "book" : "books"}
+      {verseCount(total)} in {formatNumber(books)} {books === 1 ? "book" : "books"}
     </span>
   );
 }

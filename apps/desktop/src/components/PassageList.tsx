@@ -66,7 +66,7 @@ export function PassageList({ passages, books, onGo, here, strong }: PassageList
   const more = passages.length - shown.length;
   return (
     <>
-      <ul className="passages">
+      <ul className="passages arrive">
         {shown.map(({ to, quoted, cut }) => {
           const text = texts.get(excerptKey(quoted));
           const current = here !== undefined && isIn(here, to);
