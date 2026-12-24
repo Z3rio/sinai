@@ -621,13 +621,25 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
 - **Home's pages:** a 62rem column, 92px from the top, 48px at the sides (24px in a narrow pane).
   Each is headed by its name in the serif at 44px, the page's one heading, and under it has
   ruled panels. Going from one to another crossfades as pages do, and each opens at its head.
-- **Today** (`components/Today.tsx`, `src/today.ts`): a short, finite list for the day. The date
-  in caps over the name, and at the right of the name **the week**: the last seven days as 11px
-  squares 4px apart with hairline outlines, the days kept filled in the accent mark, over "5 of
-  the last 7 days" in muted 12px (no words while no day is kept). A day is kept by a chapter
-  read, heard or watched, or by a row below that counts once opened. Days are counted and never
-  a row of them, so a day missed takes nothing from the others, and nothing on the page says
-  what was not done. Under the head, two columns (1.7 to 1, 56px apart; one under 760px).
+- **Today** (`components/Today.tsx`, `src/today.ts`; its styles, and the places', are
+  `styles/today.css`): a short, finite list for the day. The date in caps over the name, and at
+  the right of the name **the days in a row** (the streak; its rules are `src/streak.ts`, and it
+  is counted from the chapters read alone, so it is the same on every device):
+  - **The flame and the number:** a flame 14px wide drawn as the mark is, in two straight-edged
+    faces, one in the accent mark and one in the accent, never an emoji; the number in the serif
+    at 22px; "days in a row" in muted 12px (in a pane under 480px the words are for screen
+    readers only). The flame is at 45% until a chapter is read today. A row that has ended shows
+    neither flame nor number, and nothing says it ended: the next day read starts a new one.
+  - **The week**, beside them: the last seven days as 11px squares 4px apart. What happened is
+    a fill: the accent mark on a day read, a quiet grey (`--line-strong`) on a day missed. What
+    is allowed is an outline: the accent mark's on a day of rest (one missed day in any seven
+    does not end the row), `--faint` while today is still open.
+  - **The longest row**, under both in faint 12px, only while it is longer than this one:
+    "Longest: 23 days".
+
+  A day is kept by a chapter read, heard or watched. The verse and the reader's own are ticked
+  but keep no day. Nothing on the page says what was not done. Under the head, two columns (1.7
+  to 1, 56px apart; one under 760px).
   - **The list**, at the left: at most four rows between hairlines under a `--line-strong`
     rule. A row is one button: a 22px circle with a 1.5px hairline, which fills with the colour
     of the row's own part of the Bible and takes a tick in the pane colour once the row is done;
@@ -653,8 +665,15 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   - **Watch:** a [film](#a-chapter-as-a-film) whose chapter is not read yet, with its minutes
     and its cover; ticked once that chapter is marked read that day. Left out where no film can
     be watched and once all are.
-  - **The count**, under the list in muted 12.5px: "1 of 4 done. Any one of them keeps the
-    day." Before anything is done, only the second sentence; at the end, "All 4 done."
+  - **The count**, under the list in muted 12.5px: "1 of 4 done. A chapter read, heard or
+    watched keeps the day." Before anything is done, only the second sentence; once a chapter is
+    read that day, only the first; at the end, "All 4 done."
+  - **Motion:** the rows come in one after another, 35ms apart, each rising 8px over 420ms. A
+    row done fills its circle over 300ms and the tick is drawn through it, short stroke first
+    (320ms, 120ms later); today's square fills and the flame brightens over 400ms; the number
+    of days, gone up, rises into place (480ms). What was done away from the page (a chapter
+    read in the text) is held as it last stood until the page has come in (450ms), so it is
+    seen being ticked. None of it under reduced motion.
   - **Beside the list:** the book being read, as its [print](#block-prints) over its name, a
     meter and "3 of 16 chapters read" in muted 12px; under it Recall, or for a newcomer
     [Where to start](#reading-plans).
@@ -665,7 +684,7 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
 - **Plans:** the plan card when a plan is followed, then the reading plans panel
   ([Reading plans](#reading-plans)).
 - **Yours:** two columns (one under 760px): **Your reading** (three figures in the serif at 34px:
-  chapters read of all, how many of the last 7 days were kept, days of reading; the **Bible
+  chapters read of all, days in a row (the same streak as Today's), days of reading; the **Bible
   strip**; one sentence for the last seven days; a meter for each part of the Bible) and a
   column of **Favourites** and **Recent notes**, five rows each. Rows are flat until hovered:
   the reference in ink 500, the verse's words in the serif at 15px, muted, two lines. Empty
@@ -1227,8 +1246,9 @@ gesture. The logic is `apps/desktop/src/gestures.ts`.
 - On a phone the text, the lists and the notes scroll with momentum and give at their own ends;
   the window itself, and the bar with it, never bounces.
 - Under reduced motion, the slide, the recolour, all entrance animations, the crossfade between
-  pages, every glide, the next chapter's nudge and a chapter mark growing in are switched off. A
-  verse jumped to stays marked instead of fading.
+  pages, every glide, the next chapter's nudge, a chapter mark growing in and
+  [Today's own motion](#home-and-book-pages) are switched off. A verse jumped to stays marked
+  instead of fading.
 
 ## Do's and Don'ts
 

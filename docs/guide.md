@@ -59,18 +59,22 @@ and a tick once it is done:
   one each day. It is not there until you have made one.
 - **Watch**: a chapter told as a film, if there is one you have not read yet.
 
-Reading, listening and watching all count, and any one of them keeps the day. Beside the title
-are the last seven days as small squares, filled for the days you kept, and how many that is:
-days are counted, never days in a row, so a day missed takes nothing away. The verse and your
-own count once you have opened them, which is kept on this device only. Beside the list,
+Reading, listening and watching a chapter all count, and any one of them keeps the day. Beside
+the title is a small flame with your **days in a row**, and the last seven days as small
+squares: filled for a day you read, outlined in colour for a day of rest, outlined plainly for
+today until you have read. One missed day in any seven is a day of rest and does not end the
+row, and today does not end it before it is over. When a row has ended nothing is said of it:
+the next day you read starts a new one, and your longest row is named under the squares while
+it is longer. The verse and your own are ticked once you have opened them (kept on this device
+only), but only a chapter keeps the day. Beside the list,
 **Recall** asks one short question at a time on what you have read: which book a verse is
 from, who said it (in an English translation), or one of your favourite verses to say by heart
 from the first letters of its words. Nothing is scored or kept.
 
 **Watch** has the chapters that are films, the ones you have finished ticked, and a way to hear
 the next chapter read aloud. **Plans** has the reading plans. **Yours** has what you have made
-of the Bible: how far you have read, a week of reading, progress through each part of the
-Bible, your favourites and your latest notes.
+of the Bible: how far you have read, your days in a row, a week of reading, progress through
+each part of the Bible, your favourites and your latest notes.
 
 Each
 book has a page of its own, opened from its name in the book list: what it is about, who wrote
