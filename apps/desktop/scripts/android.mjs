@@ -1,12 +1,14 @@
-// Finishes the Android project that `tauri android init` makes: Sinai's own resources, and what
-// its manifest leaves out. Run by `pnpm android:init` and by the Android workflow.
+// Finishes the Android project that `tauri android init` makes: Sinai's own resources and classes,
+// and what its manifest leaves out. Run by `pnpm android:init` and by the Android workflow.
 
 import { cpSync, readFileSync, writeFileSync } from "node:fs";
 
 const main = new URL("../src-tauri/gen/android/app/src/main/", import.meta.url);
-cpSync(new URL("../src-tauri/android/res/", import.meta.url), new URL("res/", main), {
-  recursive: true,
-});
+for (const folder of ["res/", "java/"]) {
+  cpSync(new URL(`../src-tauri/android/${folder}`, import.meta.url), new URL(folder, main), {
+    recursive: true,
+  });
+}
 
 const ADDED = [
   // Given without asking. Sinai knows by it when the phone is on mobile data, and then the voices
@@ -14,6 +16,23 @@ const ADDED = [
   [
     "    <application\n",
     '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n\n    <application\n',
+  ],
+  // A chapter read aloud goes on while Sinai is not in front (`ReadingService.kt`).
+  [
+    "    <application\n",
+    `    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+
+    <application
+`,
+  ],
+  [
+    "    </application>",
+    `        <service
+            android:name=".ReadingService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+    </application>`,
   ],
   // What the phone's own backup takes along.
   [

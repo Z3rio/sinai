@@ -263,6 +263,26 @@ export function drawPicture(
   return true;
 }
 
+/** A book's print on the deep colour of its part of the Bible, square, as the address of a PNG. */
+export async function coverOf(book: string): Promise<string | null> {
+  const url = printOf(book, true);
+  if (url === undefined) return null;
+  const print = new Image();
+  print.src = url;
+  await print.decode();
+  const size = 512;
+  const canvas = canvasOf(size, size);
+  const context = canvas.getContext("2d");
+  if (context === null) return null;
+  const { paper, print: ink } = coloursOf("ink", book);
+  context.fillStyle = paper;
+  context.fillRect(0, 0, size, size);
+  const { width, height } = PLACES.below.print;
+  const tall = (size * height) / width;
+  context.drawImage(inked(print, size, tall, ink), 0, (size - tall) / 2);
+  return canvas.toDataURL("image/png");
+}
+
 function canvasOf(width: number, height: number) {
   const canvas = document.createElement("canvas");
   canvas.width = width;

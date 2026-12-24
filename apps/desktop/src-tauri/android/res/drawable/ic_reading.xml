@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sinai's mark (`components/SinaiMark.tsx`) in one colour, for the bar at the top of the phone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <group android:translateY="23">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M0 53 7 44.5 18.5 39 25 28.5 42 23 51.5 12 69 0 72 21 67.5 32 80.5 53Z" />
+        <path
+            android:fillColor="#99FFFFFF"
+            android:pathData="M69 0 82.5 22.5 91 30 100 53 88.5 53 73.5 32 75.5 22Z" />
+    </group>
+</vector>

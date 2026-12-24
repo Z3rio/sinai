@@ -271,6 +271,35 @@ jobs:
               cmp -s pictures/android-listening-1.png pictures/android-listening-2.png || break
             done
             echo "The words moved on after $((i * 10)) seconds, or not at all if that is 120"
+            # Then from behind the lock screen: read on, shown there, and its buttons answered. How
+            # far it has come is told anew with every line.
+            state() {
+              adb shell dumpsys media_session | tr -d '\r' | grep -A 30 'ReadingService\|Sinai dev.sinai.bible' > pictures/media.txt || true
+              grep -m 1 -o 'state=PlaybackState {state=[A-Z]*([0-9]), position=[0-9]*' pictures/media.txt || echo none
+            }
+            adb shell input keyevent KEYCODE_SLEEP
+            before=$(state)
+            for i in $(seq 18); do
+              sleep 5
+              after=$(state)
+              [ "$before" = "$after" ] || break
+            done
+            echo "Locked: $before, then $after"
+            grep -m 1 'metadata:' pictures/media.txt
+            adb shell dumpsys activity services dev.sinai.bible | grep -m 1 isForeground
+            adb shell input keyevent KEYCODE_WAKEUP
+            sleep 3
+            adb exec-out screencap -p > pictures/android-locked.png
+            [ "$before" != "$after" ] || echo "::warning::Sinai did not read on with the phone locked"
+            adb shell input keyevent KEYCODE_MEDIA_PAUSE
+            sleep 3
+            state | tee /dev/stderr | grep -q 'PAUSED\|state=2' || echo "::warning::The lock screen's pause did not reach Sinai"
+            adb shell input keyevent KEYCODE_MEDIA_PLAY
+            sleep 3
+            state | tee /dev/stderr | grep -q 'PLAYING\|state=3' || echo "::warning::The lock screen's play did not reach Sinai"
+            adb shell input keyevent KEYCODE_MENU
+            sleep 2
+            adb exec-out screencap -p > pictures/android-unlocked.png
             adb logcat -d > pictures/logcat.txt
             adb shell pidof dev.sinai.bible && ! grep -A 1 'panicked at' pictures/logcat.txt
           ) || echo "::warning::Sinai did not read aloud on the phone: see its pictures"

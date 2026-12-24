@@ -500,6 +500,32 @@ describe("reading with a natural voice", () => {
     expect(context.state).toBe("suspended");
   });
 
+  it("is shown among the system's own controls, which pause it and go on", () => {
+    const app = { show: vi.fn(), picture: vi.fn(), hide: vi.fn() };
+    vi.stubGlobal("SinaiMedia", app);
+    const press = (detail: string) =>
+      window.dispatchEvent(new CustomEvent("mediacommand", { detail }));
+    useSpeech.getState().start(1);
+    expect(app.show).toHaveBeenLastCalledWith(
+      "John 1",
+      expect.any(String),
+      true,
+      expect.any(Number),
+      0,
+    );
+    press("pause");
+    expect(useSpeech.getState().status).toBe("paused");
+    press("next");
+    expect(useSpeech.getState().verse).toBe(2);
+    press("play");
+    expect(useSpeech.getState().status).toBe("playing");
+    // One of the system's voices is left as it is, paused too.
+    useSpeech.getState().setVoice(david.voiceURI);
+    useSpeech.getState().pause();
+    expect(app.hide).toHaveBeenCalledOnce();
+    expect(app.show.mock.lastCall?.[2]).toBe(true);
+  });
+
   it("asks for the verse again at a new speed, and stops the sound when paused", async () => {
     useSpeech.getState().start(2);
     await vi.waitFor(() => expect(context.scheduled.length).toBeGreaterThan(0));

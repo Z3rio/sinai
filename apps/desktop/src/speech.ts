@@ -17,8 +17,9 @@ import { AudioVoice, type Context } from "./audioVoice";
 import { type Film, filmFor } from "./film";
 import { Desk } from "./film/desk";
 import { type Line, linesOf, loadLines, NARRATOR, wordsBegun } from "./lines";
+import { showControls } from "./mediaControls";
 import { installedFor, NATURAL, useNaturalVoices } from "./naturalVoices";
-import { neighbours } from "./navigation";
+import { chapterBook, neighbours } from "./navigation";
 import { isRead, useNotes } from "./notes";
 import { recall, remember } from "./remember";
 import { useReader } from "./store";
@@ -281,6 +282,8 @@ interface Session {
   module: string;
   /** The natural voice failed, so the system's voice reads the rest. */
   systemOnly: boolean;
+  /** A natural voice reads it now, and not one of the system's. */
+  natural: boolean;
 }
 
 let session: Session | null = null;
@@ -403,6 +406,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     if (now === null || entry === undefined) return;
     const reader = readerFor(now.language, now.systemOnly);
     const mine = ++generation;
+    now.natural = reader?.kind === "natural";
     if (reader === null) {
       hush();
       set({ status: "novoice", missing: now.language, verse: null, problem: null });
@@ -624,6 +628,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
         heard: index === startIndex(queue, 1) ? index : 0,
         language,
         systemOnly: false,
+        natural: false,
       };
       session = started;
       held = opening(started);
@@ -773,6 +778,31 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       speakCurrent();
     },
   };
+});
+
+// The lock screen and the system's own controls follow the natural voices.
+useSpeech.subscribe(({ status, place, lines, line, rate, pause, resume, step }) => {
+  const { library } = useReader.getState();
+  const reads = status !== "idle" && status !== "novoice" && session?.natural === true;
+  const lasts = secondsLeft(lines, 0, rate);
+  showControls(
+    reads && place !== null && library.status === "ready"
+      ? {
+          book: place.book,
+          title: `${chapterBook(library.books, place.book)} ${place.chapter}`,
+          translation: library.info.name,
+          playing: status !== "paused",
+          lasts,
+          at: lasts - secondsLeft(lines, line, rate),
+        }
+      : null,
+    // A phone may have stopped the sound itself, and then play is pressed while Sinai still reads.
+    {
+      play: () => (useSpeech.getState().status === "paused" ? resume() : natural?.wake()),
+      pause,
+      step,
+    },
+  );
 });
 
 /**
