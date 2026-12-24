@@ -134,6 +134,27 @@ async function check() {
 
   const online = await until(showsJohn, `No "${EXPECTED}" after two minutes.`);
   console.log(`The web version shows John 1 after ${online} ms.`);
+  // Where God speaks, and over a film, the page is dark in the light theme too, and its words are
+  // light. Only the built styles can show it: they settle light-dark() otherwise than the source.
+  for (const dark of ['data-by="god"', "data-film"]) {
+    const tones = await evaluate(`(() => {
+      const page = document.documentElement;
+      const [theme, box] = [page.dataset.theme, document.createElement("div")];
+      page.dataset.theme = "light";
+      const words = ["ink", "muted", "accent"].map((tone) => '<i style="color: var(--' + tone + ')"></i>').join("");
+      box.innerHTML = '<div class="listening tint" ${dark}>' + words + '</div><div class="window-controls">' + words + "</div>";
+      document.body.append(box);
+      const tones = [...box.querySelectorAll("i")].slice(0, 5).map((word) => getComputedStyle(word).color);
+      box.remove();
+      if (theme === undefined) delete page.dataset.theme;
+      else page.dataset.theme = theme;
+      return tones.join(" ");
+    })()`);
+    const light = [...String(tones).matchAll(/oklch\((\S+)/g)].map(([, tone]) => Number(tone));
+    if (light.length !== 5 || light.some((tone) => tone < 0.7)) {
+      throw new Error(`Dark words on the dark page of .listening[${dark}]: ${tones}`);
+    }
+  }
   const manifest = await send("Page.getAppManifest");
   if (!manifest?.url || manifest.errors?.length) {
     throw new Error(`The manifest does not read: ${JSON.stringify(manifest?.errors ?? manifest)}`);

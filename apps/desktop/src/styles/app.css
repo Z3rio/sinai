@@ -28,27 +28,8 @@
     --accent-h var(--recolour) var(--ease-out),
     --accent-c var(--recolour) var(--ease-out);
 
-  /*
-   * Paper and ink. The page is a warm, uncoated paper and the text a warm near-black, the same in
-   * every part of the Bible: the part being read shows in the accent, and in the ground around
-   * the page in the inset look. Light text on dark is the same paper turned over.
-   */
-  --ground: light-dark(oklch(0.94 0.009 85), oklch(0.165 0.006 85));
-  --pane: light-dark(oklch(0.958 0.008 85), oklch(0.19 0.006 85));
-  --raised: light-dark(oklch(0.985 0.005 85), oklch(0.235 0.007 85));
-  --line: light-dark(oklch(0.885 0.01 85), oklch(0.285 0.007 85));
-  --line-strong: light-dark(oklch(0.81 0.012 85), oklch(0.37 0.009 85));
-
-  --ink: light-dark(oklch(0.2 0.008 85), oklch(0.93 0.008 85));
-  --muted: light-dark(oklch(0.43 0.012 85), oklch(0.74 0.01 85));
-  --faint: light-dark(oklch(0.52 0.012 85), oklch(0.62 0.01 85));
   /* The paper's tooth: a fine grain over the page and the ground, never over the text alone. */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.34 0 0 0 -0.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  --hover: color-mix(in oklch, var(--ink) 6%, transparent);
-  --active: color-mix(in oklch, var(--ink) 10%, transparent);
-  --jesus: light-dark(oklch(0.47 0.15 27), oklch(0.8 0.075 27));
-  /* Light text on dark looks heavier than it is, so scripture is set softer and finer there. */
-  --scripture-ink: light-dark(var(--ink), oklch(0.88 0.008 85));
   --scripture-weight: 400;
   /* How wide the column of text may grow: the reader's choice, see appearance.ts. */
   --measure: 52rem;
@@ -59,10 +40,42 @@
   /* What the system keeps for itself at the top of the screen, as a phone's status bar. */
   --top-edge: env(safe-area-inset-top, 0px);
 
-  --shadow-pane-tone: light-dark(oklch(0.35 0.02 85 / 0.12), oklch(0 0 0 / 0.45));
   --shadow-pane: 0 1px 2px var(--shadow-pane-tone), 0 18px 44px -22px var(--shadow-pane-tone);
   --shadow-chip: 0 1px 2px oklch(0 0 0 / 0.18);
   --scrim: oklch(0.15 0.01 85 / 0.45);
+
+  --shadow-pop:
+    0 1px 1px oklch(0 0 0 / 0.06), 0 8px 24px -6px oklch(0 0 0 / 0.22),
+    0 24px 60px -20px oklch(0 0 0 / 0.3);
+}
+
+:root,
+.listening:is([data-by="god"], [data-film]),
+:root:has(.listening:is([data-by="god"], [data-film])) .window-controls {
+  /*
+   * Paper and ink. The page is a warm, uncoated paper and the text a warm near-black, the same in
+   * every part of the Bible: the part being read shows in the accent, and in the ground around
+   * the page in the inset look. Light text on dark is the same paper turned over.
+   *
+   * They are declared again where a part of the page is dark in the light theme too: for older
+   * browsers the built app settles `light-dark()` where a token is declared, not where it is used.
+   */
+  --ground: light-dark(oklch(0.94 0.009 85), oklch(0.165 0.006 85));
+  --pane: light-dark(oklch(0.958 0.008 85), oklch(0.19 0.006 85));
+  --raised: light-dark(oklch(0.985 0.005 85), oklch(0.235 0.007 85));
+  --line: light-dark(oklch(0.885 0.01 85), oklch(0.285 0.007 85));
+  --line-strong: light-dark(oklch(0.81 0.012 85), oklch(0.37 0.009 85));
+
+  --ink: light-dark(oklch(0.2 0.008 85), oklch(0.93 0.008 85));
+  --muted: light-dark(oklch(0.43 0.012 85), oklch(0.74 0.01 85));
+  --faint: light-dark(oklch(0.52 0.012 85), oklch(0.62 0.01 85));
+  --hover: color-mix(in oklch, var(--ink) 6%, transparent);
+  --active: color-mix(in oklch, var(--ink) 10%, transparent);
+  --jesus: light-dark(oklch(0.47 0.15 27), oklch(0.8 0.075 27));
+  /* Light text on dark looks heavier than it is, so scripture is set softer and finer there. */
+  --scripture-ink: light-dark(var(--ink), oklch(0.88 0.008 85));
+
+  --shadow-pane-tone: light-dark(oklch(0.35 0.02 85 / 0.12), oklch(0 0 0 / 0.45));
 
   /*
    * Highlighter colours. In light they are pale and nearly opaque, like ink on paper; in dark
@@ -73,9 +86,6 @@
   --hl-blue: light-dark(oklch(0.91 0.06 240 / 0.85), oklch(0.72 0.11 245 / 0.22));
   --hl-pink: light-dark(oklch(0.91 0.065 355 / 0.85), oklch(0.74 0.12 355 / 0.2));
   --hl-purple: light-dark(oklch(0.9 0.065 300 / 0.85), oklch(0.72 0.12 300 / 0.22));
-  --shadow-pop:
-    0 1px 1px oklch(0 0 0 / 0.06), 0 8px 24px -6px oklch(0 0 0 / 0.22),
-    0 24px 60px -20px oklch(0 0 0 / 0.3);
 }
 
 :root[data-theme="light"] {
