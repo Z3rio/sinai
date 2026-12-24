@@ -13,7 +13,8 @@ use bible_core::module::{
     TopicMention, Verse, WordUse,
 };
 use bible_core::notes::{
-    ChapterMarks, Colour, Favourite, FollowedPlan, Highlight, Note, NoteDraft, ReadChapter,
+    ChapterMarks, Colour, Favourite, FollowedPlan, Highlight, Highlighted, Note, NoteDraft,
+    ReadChapter,
 };
 use bible_core::numbering::{Numbered, Way, renumber};
 use bible_core::plans::Plan;
@@ -190,6 +191,12 @@ pub fn favourites(notes: &Notes) -> Result<Vec<Favourite>, String> {
     notes
         .notebook()?
         .favourites()
+        .map_err(|error| error.to_string())
+}
+pub fn highlighted(notes: &Notes) -> Result<Vec<Highlighted>, String> {
+    notes
+        .notebook()?
+        .highlighted()
         .map_err(|error| error.to_string())
 }
 pub fn list_notes(notes: &Notes, filter: &str) -> Result<Vec<Note>, String> {

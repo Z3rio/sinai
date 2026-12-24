@@ -276,6 +276,16 @@ export interface Highlight {
   colour: Colour;
 }
 
+/** A highlighted verse, wherever it is. */
+export interface Highlighted {
+  book: string;
+  chapter: number;
+  verse: number;
+  colour: Colour;
+  /** When it was highlighted, in milliseconds since the Unix epoch. */
+  marked: number;
+}
+
 export interface ChapterNotes {
   notes: Note[];
   highlights: Highlight[];

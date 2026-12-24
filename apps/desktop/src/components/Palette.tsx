@@ -12,11 +12,12 @@ import { errorMessage, search } from "../api";
 import { jump, nearest } from "../jump";
 import { chapterBook, neighbours } from "../navigation";
 import { verseCount } from "../numbers";
+import { PLACES, placeOf } from "../places";
 import { sectionOf } from "../sections";
 import { useReader } from "../store";
 import { openTheme } from "../study";
 import type { Book, Location } from "../types";
-import { type Command, findCommands, type Keys } from "../workspace/registry";
+import { type Command, command, findCommands, type Keys } from "../workspace/registry";
 import { APPLE } from "./Shortcut";
 import { useAskedTheme } from "./ThemesPane";
 
@@ -68,6 +69,7 @@ export function Palette({ books }: { books: readonly Book[] }) {
 
 function PaletteDialog({ books }: { books: readonly Book[] }) {
   const here = useReader((state) => state.reading.location);
+  const showing = useReader((state) => placeOf(state.page));
   const goTo = useReader((state) => state.goTo);
   const setPaletteOpen = useReader((state) => state.setPaletteOpen);
   const openSearch = useReader((state) => state.openSearch);
@@ -115,7 +117,7 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
       if (foundNothing && theme !== null) rows.push({ kind: "theme", ...theme });
       return rows;
     }
-    // Before anything is typed, offer the places next to where the reader is.
+    // Before anything is typed, offer the chapters next to where the reader is, and the places.
     const { previous, next } = neighbours(books, here);
     const beside = (target: Location | null, hint: string): Row[] => {
       const book = books.find((candidate) => candidate.code === target?.book);
@@ -123,8 +125,12 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
         ? []
         : [{ kind: "place", book, chapter: target.chapter, hint }];
     };
-    return [...beside(next, "Next chapter"), ...beside(previous, "Previous chapter")];
-  }, [books, words, searchable, here, foundNothing, suggestion, theme]);
+    const places: Row[] = PLACES.flatMap(({ id }) => {
+      const found = id === showing ? undefined : command(`place-${id}`);
+      return found === undefined ? [] : [{ kind: "command", command: found }];
+    });
+    return [...beside(next, "Next chapter"), ...beside(previous, "Previous chapter"), ...places];
+  }, [books, words, searchable, here, showing, foundNothing, suggestion, theme]);
 
   // Count what a search would find once typing pauses, so the row can say before it is chosen.
   useEffect(() => {

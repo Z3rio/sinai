@@ -1,0 +1,126 @@
+/*
+ * Explore: the study tools out of their menu, a card each. It comes after pages.css and builds
+ * on it: the panels, their headings and the recall panel are drawn there.
+ */
+
+.explore {
+  gap: 36px 44px;
+  margin-top: 0;
+}
+
+.explore-card {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+}
+
+/* Two columns, each as long as its own cards. */
+.explore-column {
+  display: grid;
+  align-content: start;
+  gap: 36px;
+  min-width: 0;
+}
+
+/* Recall is a panel of home's own, with room above it there: here it stands in line, fourth. */
+.explore .home-recall {
+  order: 3;
+  margin-top: 0;
+}
+
+.explore-card > .home-heading {
+  align-items: center;
+}
+
+.explore-about {
+  max-width: 30rem;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* What the tool has for today: its name in the serif, a line on it, and where a press leads. */
+.explore-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-self: stretch;
+  gap: 2px 12px;
+  margin: 14px -12px 0;
+  padding: 10px 12px;
+  text-align: left;
+  border-radius: 8px;
+  transition: background-color 120ms;
+}
+
+.explore-pick:hover,
+.explore-pick[aria-expanded="true"] {
+  background: var(--hover);
+}
+
+.explore-pick-name {
+  font-family: var(--font-serif);
+  font-size: calc(24px * var(--text-size, 1));
+  font-variation-settings: "opsz" 40;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.explore-pick-line {
+  grid-column: 1;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.explore-pick-mark {
+  grid-area: 1 / 2 / span 2;
+  color: var(--accent);
+  transition: transform 200ms var(--ease-out);
+}
+
+.explore-pick:hover > .explore-pick-mark {
+  transform: translateX(2px);
+}
+
+.explore-pick[aria-expanded] > .explore-pick-mark {
+  transform: none;
+}
+
+.explore-pick[aria-expanded="true"] > .explore-pick-mark {
+  transform: rotate(180deg);
+}
+
+/* The word as it is said, beside the word in its own script. */
+.explore-said {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-style: italic;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.explore-card > .names-pane-card {
+  justify-self: stretch;
+  margin: 6px 0 0;
+}
+
+.explore-card > .home-more {
+  margin-top: 10px;
+}
+
+/* In one column the cards stand in their own order, not a column after a column. */
+@container reading (max-width: 760px) {
+  .explore-column {
+    display: contents;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explore-pick-mark {
+    transition: none;
+  }
+}
