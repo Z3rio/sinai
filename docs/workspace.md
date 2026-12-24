@@ -29,10 +29,10 @@ decisions change.
 ## The bars
 
 - **The window's top bar** keeps what belongs to the whole window: the book list, the places
-  (Today, Read, Watch, Plans, Stats, Yours: `components/Places.tsx`), Go to a passage while reading, and
+  (Today, Read, Watch, Explore, Plans, Stats, Yours: `components/Places.tsx`), Go to a passage while reading, and
   three buttons with their names on, Read aloud, Study and View, then the window controls. A
   place is where the leading pane is: `placeOf(page)` in `src/places.ts`, and `showPlace` goes
-  to one. Today, Watch, Plans, Stats and Yours are home's pages (`Page`'s `place`, in `store.ts`); Read
+  to one. Today, Watch, Explore, Plans, Stats and Yours are home's pages (`Page`'s `place`, in `store.ts`); Read
   is the text, and a book's page counts as reading. Search stands there while the book list is away, and an update or a failed sync while
   there is one. It once had thirteen icons; a new feature goes under Study or View, not beside
   them.
@@ -62,7 +62,7 @@ decisions change.
 ## Kinds of pane
 
 First: **Bible text** in any installed translation, **notes** and **search**. Home's pages
-(Today, Watch, Plans, Stats, Yours) and the book pages are what a text pane shows between chapters, not
+(Today, Watch, Explore, Plans, Stats, Yours) and the book pages are what a text pane shows between chapters, not
 kinds of their own, so a
 second text can be on its book's page while the first is in a chapter. Search stays in the
 sidebar unless the reader opens **Search in a pane**; while that pane is there, searches go to it.

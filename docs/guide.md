@@ -44,8 +44,8 @@ device.
 
 ## Home, books, favourites and reading
 
-Across the top of the window are the app's places: **Today**, **Read**, **Watch**, **Plans**,
-**Stats** and **Yours**. Read is the text where you last were. On a phone the dock's home button opens Today,
+Across the top of the window are the app's places: **Today**, **Read**, **Watch**, **Explore**,
+**Plans**, **Stats** and **Yours**. Read is the text where you last were. On a phone the dock's home button opens Today,
 and the others are a row at the top of it. They are in Go to as well.
 
 The app opens on **Today**, a short list for the day, each thing with about how long it takes
@@ -74,6 +74,13 @@ from the first letters of its words. Nothing is scored or kept.
 **Watch** has the chapters that are films, the ones you have finished ticked, and a way to hear
 the next chapter read aloud. **Plans** has the reading plans. **Yours** has what you have made
 of the Bible: your favourites and your latest notes.
+
+**Explore** brings the study tools out where you can see them: Themes, People and places, the
+Map, Recall and the Hebrew and Greek words. Each has something for today, which changes at
+midnight. Today's theme opens in Themes. Today's person and today's place open their cards
+right there, the place with a small map. A word from today's verse opens that verse with the
+Hebrew or Greek beside it. Recall asks its question on the page. Under each, **Open** shows the
+tool itself beside what you are reading.
 
 **Stats** shows what your reading comes to. First your days in a row, the longest you have had,
 and the last week. Then the last year with a square for each day, darker the more chapters you

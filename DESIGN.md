@@ -322,8 +322,8 @@ over 360ms) to leave the page alone.
 **On a computer the reading pane is a workspace** (`styles/workspace.css`,
 [docs/workspace.md](docs/workspace.md)). Beside the sidebar, the window's own bar (44px, the
 line of the sidebar head) holds what belongs to the whole window: the book list toggle, the
-[places](#navigation) (Today, Read, Watch, Plans, Stats, Yours), while reading the place being read as a
-button that opens Go to, and at its right three [named buttons](#buttons): Read aloud, Study and
+[places](#navigation) (Today, Read, Watch, Explore, Plans, Stats, Yours), while reading the place
+being read as a button that opens Go to, and at its right three [named buttons](#buttons): Read aloud, Study and
 View. Below it the panes. Text panes are pages: in Inset each is its own card (12px radius, the
 pane shadow) with 8px of ground between them, and that ground is the border that is dragged; in
 Edge they are flat and meet at 1px hairlines, with a wider grip than they show, and only the
@@ -455,14 +455,16 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
 
 ### Navigation
 
-- **Places** (`components/Places.tsx`, `src/places.ts`): the app's six places as plain words
-  across the window's bar, after the book list toggle: Today, Read, Watch, Plans, Stats, Yours.
-  Inter 12.5px at 500, muted, ink under the pointer; the one showing is in ink with a 5px square in
-  `--accent-mark` under it, as in the dock, which rises 3px into place. Today, Watch, Plans, Stats
-  and Yours are [home's pages](#home-and-book-pages); Read is the text where the reader last was, and
-  a book's own page counts as reading. While reading, the place being read follows them after a
-  14px hairline. Where the bar is short of room the part of the Bible goes first (under 860px),
-  then the buttons' words (720px), then the place being read (560px); the places stay. With
+- **Places** (`components/Places.tsx`, `src/places.ts`): the app's seven places as plain
+  words across the window's bar, after the book list toggle: Today, Read, Watch, Explore, Plans,
+  Stats, Yours. Inter 12.5px at 500, muted, ink under the pointer; the one showing is in ink
+  with a 5px square in `--accent-mark` under it, as in the dock, which rises 3px into place.
+  Today, Watch, Explore, Plans, Stats and Yours are [home's pages](#home-and-book-pages); Read
+  is the text where the reader last was, and a book's own page counts as reading. While
+  reading, the place being read follows them after a 14px hairline. Where the bar is short of
+  room the part of the Bible goes first (under 980px), then the buttons' words (840px), then
+  the place being read (680px); the places stay, scroll where even they do not fit, and bring
+  the one showing into sight. With
   other tabs or panes beside it, a home page's tab carries its place's name and icon. On a
   phone the dock stays the navigation, and the same words without Read stand at the left of the
   bar over home's pages. The palette lists the places too.
@@ -503,8 +505,8 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   verse picked where the bar comes up scrolls clear of it.
 - **The phone's top bars:** over the text, read aloud on the left and the translation and
   appearance on the right; the place, the chapters and the study tools are the dock's. Over
-  home, its places at the left (Today, Watch, Plans, Stats, Yours: 14px, 44px tall, the square under
-  the one showing) and Settings at the right. Over a book's page, "‹ Books" at the left, back to the books.
+  home, its places at the left (Today, Watch, Explore, Plans, Stats, Yours: 14px, 44px tall,
+  6px at each side so the six stand side by side at 375px, the square under the one showing) and Settings at the right. Over a book's page, "‹ Books" at the left, back to the books.
 - **Books and Study** (phone): screens of their own over the page, on the pane colour with the
   grain, ending above the dock; they fade in and out in 160ms. Books has the title in Literata
   34px, then Go to or search as a 44px field, then the index as on a computer without its
@@ -614,8 +616,8 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
 ### Home and book pages
 
 The app opens on **home**, at **Today**; a book's name in the sidebar opens its **page**, and a
-second press there folds its chapters. Home has five pages, the [places](#navigation) Today,
-Watch, Plans, Stats and Yours (`components/HomePage.tsx`). All sit in the same pane and top bar as the
+second press there folds its chapters. Home has six pages, the [places](#navigation) Today,
+Watch, Explore, Plans, Stats and Yours (`components/HomePage.tsx`). All sit in the same pane and top bar as the
 text. Home wears the colour of the place to go back to; a book page wears its book's.
 
 - **Home's pages:** a 62rem column, 92px from the top, 48px at the sides (24px in a narrow pane).
@@ -685,6 +687,26 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   **Listen**: a row like Today's with headphones in the accent in place of the circle, "Read
   aloud", the next chapter to read and "The page follows the voice."; a press opens the chapter
   and reads it aloud.
+- **Explore** (`components/Explore.tsx`, `styles/explore.css`; the day's picks in
+  `src/explore.ts`): the study tools out of their menu, a card each, and no tool of its own.
+  Two columns 44px apart, each as long as its own cards (Themes, Map, Hebrew and Greek; People
+  and places, Recall); under 760px one column, in the order Themes, People and places, Map,
+  Recall, Hebrew and Greek. A card is a panel under a strong hairline: the tool's icon at 13px
+  and its name as the heading, a muted 13px line on what it is, what it has for today, and
+  "Open the themes" in muted 12.5px at 500, which opens the tool as the Study menu does.
+  - **What it has for today** is a row the width of the card: the name in the serif at 24px, a
+    muted 12.5px line under it, and at the right, in the accent, an arrow where a press opens
+    the tool or a chevron where a card opens under the row (turned over while it is open). The
+    row takes `--hover` under the pointer and while open.
+  - **The picks** change at midnight and are the same on every device. A theme, one of those
+    most readers look for, opens the themes at it. A person named in the chapter of the day's
+    verse (or of the next day's that names anyone) and a place, one of the 120 most named on the
+    map, each open their card under the row, the place's with its small map. The word of the
+    day's verse that is longest in English stands in its own script, with how it is said in
+    italic 14px, and opens the verse with the Hebrew and Greek beside it.
+  - **Recall** is home's own panel, a question right there. Before anything is read or starred
+    a line says what will stand there.
+  - A tool with nothing for the day keeps its card, its line and its way in.
 - **Plans:** the plan card when a plan is followed, then the reading plans panel
   ([Reading plans](#reading-plans)).
 - **Stats** (`components/Stats.tsx`, `styles/stats.css`; worked out in `src/stats.ts`): what the

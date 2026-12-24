@@ -207,7 +207,7 @@ sends on to www.sinaibible.com/read.
 
 A page for every book and chapter is written into the build (`bible build-pages`, the last step
 of `web:build`), with `sitemap.xml` beside them. Home's other places (`/read/watch`,
-`/read/plans`, `/read/stats`, `/read/yours`) have no page of their own: the deploy's routes hand them the first
+`/read/explore`, `/read/plans`, `/read/stats`, `/read/yours`) have no page of their own: the deploy's routes hand them the first
 page, where the app reads which was asked for. Search engines are told of both sitemaps in
 `apps/site/public/robots.txt`. The domain is also registered in Google Search Console, where
 both sitemaps were handed in once: the `google-site-verification` TXT record in its DNS on
