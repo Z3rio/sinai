@@ -3,7 +3,7 @@ import type { Film as Laid } from "../film";
 import { drawingsNear, frameAt, lastIndex, lineAt } from "../film/film";
 import { Press } from "../film/press";
 import { reducedMotion } from "../motion";
-import { filmTime, soundsAt, useSpeech } from "../speech";
+import { filmHeld, filmTime, soundsAt, useSpeech } from "../speech";
 
 const FILES = import.meta.glob<string>("../film/art/*/*.webp", {
   eager: true,
@@ -49,12 +49,11 @@ export function Film({
   // Drawn afresh when the device has taken the drawing away, as a phone may in the background.
   const [drawn, setDrawn] = useState(0);
 
-  // While reading waits, the picture goes to a line picked there.
+  // While reading waits, the picture goes to a line picked there. One that is put up while it waits,
+  // as when a phone is turned, begins where the voice stopped.
   const waitsAt = useRef(-1);
   useEffect(() => {
-    if (status === "paused" && waitsAt.current !== -1 && waitsAt.current !== line) {
-      time.current = film.lines[line]?.at ?? 0;
-    }
+    if (status === "paused" && waitsAt.current !== line) time.current = filmHeld(film);
     waitsAt.current = line;
   }, [film, line, status]);
 
@@ -90,7 +89,7 @@ export function Film({
     };
     const calm = reducedMotion();
     let [seen, slow, glow, alive] = [0, 16, 0, 0];
-    let [near, waiting, size] = ["", false, ""];
+    let [near, waiting, shown] = ["", false, ""];
     const draw = (stamp: number) => {
       frame = requestAnimationFrame(draw);
       const passed = Math.min(120, stamp - seen);
@@ -104,18 +103,18 @@ export function Film({
       const key = [...names].join();
       if (key !== near || coming.size > 0) need(names);
       near = key;
-      // Standing still, it is drawn once and left.
+      // Standing still, it is drawn once and left, until another line is picked.
       const still = now !== "playing" && now !== "turning";
-      const room = `${on.clientWidth} ${on.clientHeight}`;
-      if (still && waiting && room === size) return;
+      const place = `${on.clientWidth} ${on.clientHeight} ${at}`;
+      if (still && waiting && place === shown) return;
 
       const said = lineAt(film, at + 0.28);
       const god = said.said && film.lines[said.index]?.who === "God" ? 1 : 0;
-      glow += (god - glow) * Math.min(1, passed / 650);
+      glow += (god - glow) * (still && waiting ? 1 : Math.min(1, passed / 650));
       const { a, b, mix, cut, tone } = frameAt(film, at, glow, calm);
       if (!press.has(a.art) || (b !== null && !press.has(b.art))) return;
       waiting = still;
-      size = room;
+      shown = place;
       if (!still && !calm) alive += passed / 1000;
       // A device that cannot keep up gets a coarser picture, not a jerky one. A window that is
       // hardly drawn at all, being behind others, says nothing of that.
@@ -124,7 +123,7 @@ export function Film({
         press.fine *= 0.85;
         slow = 16;
       }
-      const foot = on.clientWidth < on.clientHeight ? 0.55 : 0.9;
+      const foot = on.clientWidth < on.clientHeight ? 0.8 : 0.9;
       press.draw({ time: alive, a, b, mix, cut, tone, foot });
     };
     frame = requestAnimationFrame(draw);

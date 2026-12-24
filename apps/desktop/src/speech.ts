@@ -819,6 +819,13 @@ export function filmTime(film: Film): number | null {
   return line.at + (into / lasts) * line.dur;
 }
 
+/** Where in its film the chapter waits while it is paused. */
+export function filmHeld(film: Film): number {
+  const line = film.lines[session?.index ?? 0];
+  if (line === undefined) return 0;
+  return line.at + held.part * (held.part < 0 ? useSpeech.getState().rate : line.dur);
+}
+
 /** Lets the sounds of the film follow it to `time`, or rest (null). */
 export function soundsAt(time: number | null): void {
   if (time === null) desk?.rest();

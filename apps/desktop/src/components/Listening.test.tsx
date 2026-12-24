@@ -8,7 +8,7 @@ import { GENESIS_3 } from "../film/genesis-3";
 import { loadLines } from "../lines";
 import { resetNaturalVoices } from "../naturalVoices";
 import { notesInitialState, useNotes } from "../notes";
-import { resetSpeech, useSpeech, watchVoices } from "../speech";
+import { filmHeld, resetSpeech, useSpeech, watchVoices } from "../speech";
 import { initialState, useReader } from "../store";
 import type { Book, Chapter, ModuleInfo } from "../types";
 import { Heard } from "./Heard";
@@ -339,4 +339,11 @@ it("offers the film of a chapter only with the voices it was made for, beside li
     problem: "This device cannot draw the film.",
   });
   expect(within(again).getByRole("button", { name: "Watch this chapter" })).toBeVisible();
+
+  // Paused, the place in the film is known to one put up afresh, as when a phone is turned.
+  const { pause, seek } = useSpeech.getState();
+  act(pause);
+  act(() => seek(4));
+  const { film } = useSpeech.getState();
+  expect(film && filmHeld(film)).toBe(film?.lines[4]?.at);
 });
