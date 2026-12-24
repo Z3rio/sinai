@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useAppearance } from "../appearance";
 import { chapterBook } from "../navigation";
 import { useNotes } from "../notes";
 import { useSpeech } from "../speech";
 import type { Book } from "../types";
+import { Finished, useFinished } from "./Finished";
 import { Modal } from "./Modal";
 
 /** How long the word that a chapter was marked as read stays, unless it is held. */
@@ -11,11 +13,18 @@ const SHOWN = 6000;
 /**
  * What follows a chapter heard in full: the first time, the question whether such chapters are
  * marked as read by themselves; after that, a word that this one was, with a way to undo it.
+ *
+ * The moment of a chapter marked read (Finished.tsx) is drawn here too, because this is always
+ * there: in the word's place for a chapter heard, unless the reader has turned the moment off, and
+ * for a chapter the reader marked at its foot.
  */
 export function Heard({ books }: { books: readonly Book[] }) {
   const { asking, place, marked } = useSpeech();
   const { setMarkHeard, resume } = useSpeech.getState();
   const name = place === null ? "" : `${chapterBook(books, place.book)} ${place.chapter}`;
+  const given = useFinished((state) => state.given);
+  const { read, loaded } = useNotes((state) => state.progress);
+  const moment = useAppearance((state) => state.moment) === "on" && loaded;
   const answer = (mark: boolean) => {
     setMarkHeard(mark);
     resume();
@@ -24,7 +33,27 @@ export function Heard({ books }: { books: readonly Book[] }) {
     <>
       {/* Always here, so that a screen reader says what comes into it. */}
       <div role="status">
-        {marked === null ? null : (
+        {marked !== null && moment ? (
+          <Finished
+            key={`heard ${marked.book} ${marked.chapter}`}
+            books={books}
+            read={read}
+            place={marked}
+            onUndo={() => void useNotes.getState().setRead(marked, false)}
+            onClose={forget}
+          />
+        ) : marked === null ? (
+          given && (
+            <Finished
+              key={`${given.place.book} ${given.place.chapter}`}
+              books={books}
+              read={read}
+              place={given.place}
+              onGo={given.go}
+              onClose={taken}
+            />
+          )
+        ) : (
           <Toast
             key={`${marked.book} ${marked.chapter}`}
             text={`${chapterBook(books, marked.book)} ${marked.chapter} marked as read`}
@@ -56,6 +85,7 @@ export function Heard({ books }: { books: readonly Book[] }) {
 }
 
 const forget = () => useSpeech.setState({ marked: null });
+const taken = () => useFinished.setState({ given: null });
 
 /** A line over the foot of the window. It goes by itself, but not while pointed at or focused. */
 function Toast({

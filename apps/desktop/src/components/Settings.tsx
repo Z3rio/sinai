@@ -134,7 +134,7 @@ function SettingsSheet() {
 
 function ReadingPage() {
   const compact = useCompact();
-  const { wordsOfJesus, headings, set } = useAppearance();
+  const { wordsOfJesus, headings, moment, set } = useAppearance();
   const { layout, width, setText } = useTextShape();
   const whole = zoomsWindow();
   return (
@@ -177,6 +177,12 @@ function ReadingPage() {
         detail="What each part is about, over the text: “The Baptism of Jesus”."
         on={headings === "shown"}
         onChange={(on) => set({ headings: on ? "shown" : "hidden" })}
+      />
+      <Toggle
+        title="The finished chapter"
+        detail="A moment when you mark a chapter as read: how far the book has come, and the way on."
+        on={moment === "on"}
+        onChange={(on) => set({ moment: on ? "on" : "off" })}
       />
     </>
   );
