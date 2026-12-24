@@ -79,7 +79,7 @@
 .explore-pick-mark {
   grid-area: 1 / 2 / span 2;
   color: var(--accent);
-  transition: transform 200ms var(--ease-out);
+  transition: transform var(--brisk) var(--ease-out);
 }
 
 .explore-pick:hover > .explore-pick-mark {
@@ -103,9 +103,17 @@
   color: var(--muted);
 }
 
-.explore-card > .names-pane-card {
+/* A card opened under its row. The room over it is padding, which closes with it. */
+.explore-card > .unfold {
   justify-self: stretch;
-  margin: 6px 0 0;
+}
+
+.explore-card > .unfold > div {
+  padding-top: 6px;
+}
+
+.explore-card .names-pane-card {
+  margin: 0;
 }
 
 .explore-card > .home-more {

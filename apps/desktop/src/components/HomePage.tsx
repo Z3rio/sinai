@@ -236,7 +236,7 @@ function Watch({ books, target }: { books: readonly Book[]; target: Location }) 
         <h2 id="home-listen" className="home-heading">
           Listen
         </h2>
-        <ul className="today-list">
+        <ul className="today-list arrive">
           <TodayRow
             book={target.book}
             label={`Listen: ${name}`}

@@ -458,7 +458,8 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
 - **Places** (`components/Places.tsx`, `src/places.ts`): the app's seven places as plain
   words across the window's bar, after the book list toggle: Today, Read, Watch, Explore, Plans,
   Stats, Yours. Inter 12.5px at 500, muted, ink under the pointer; the one showing is in ink
-  with a 5px square in `--accent-mark` under it, as in the dock, which rises 3px into place.
+  with a 5px square in `--accent-mark` under it, as in the dock, which glides to the next one
+  shown (see Motion).
   Today, Watch, Explore, Plans, Stats and Yours are [home's pages](#home-and-book-pages); Read
   is the text where the reader last was, and a book's own page counts as reading. While
   reading, the place being read follows them after a 14px hairline. Where the bar is short of
@@ -675,12 +676,12 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   - **The count**, under the list in muted 12.5px: "1 of 4 done. A chapter read, heard or
     watched keeps the day." Before anything is done, only the second sentence; once a chapter is
     read that day, only the first; at the end, "All 4 done."
-  - **Motion:** the rows come in one after another, 35ms apart, each rising 8px over 420ms. A
-    row done fills its circle over 300ms and the tick is drawn through it, short stroke first
-    (320ms, 120ms later); today's square fills and the flame brightens over 400ms; the number
-    of days, gone up, rises into place (480ms). What was done away from the page (a chapter
-    read in the text) is held as it last stood until the page has come in (450ms), so it is
-    seen being ticked. None of it under reduced motion.
+  - **Motion** (see Motion for the tokens): the rows come in one after another as every list
+    does. A row done fills its circle in `--brisk` and the tick is drawn through it, short
+    stroke first (`--brisk`, `--quick` later); today's square fills and the flame brightens in
+    `--slide`; the number of days, gone up, rises into place (`--slide`). What was done away
+    from the page (a chapter read in the text) is held as it last stood until the page has come
+    in (450ms), so it is seen being ticked. None of it under reduced motion.
   - **Beside the list:** the book being read, as its [print](#block-prints) over its name, a
     meter and "3 of 16 chapters read" in muted 12px; under it Recall, or for a newcomer
     [Where to start](#reading-plans).
@@ -698,7 +699,8 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   - **What it has for today** is a row the width of the card: the name in the serif at 24px, a
     muted 12.5px line under it, and at the right, in the accent, an arrow where a press opens
     the tool or a chevron where a card opens under the row (turned over while it is open). The
-    row takes `--hover` under the pointer and while open.
+    row takes `--hover` under the pointer and while open, and the card opens its own room as a
+    book's chapters do (see Motion).
   - **The picks** change at midnight and are the same on every device. A theme, one of those
     most readers look for, opens the themes at it. A person named in the chapter of the day's
     verse (or of the next day's that names anyone) and a place, one of the 120 most named on the
@@ -1344,23 +1346,24 @@ control takes one of the kinds below; it does not bring an animation of its own.
   `--brisk` for a sheet going down. A sheet follows a finger pulling it down, the scrim
   lightening as it goes; let go a third of the way down, or flicked, it closes from where it
   is, and otherwise settles back in `--brisk`.
-- **Room opening.** A book's chapters in the list, a part of the Bible, and a new note open their
-  room by grid rows in `--brisk` and what is below moves with them (`.unfold`); closing takes
-  `--quick`. A note deleted closes up from the height it had. A pane that opens or closes has the
-  others glide to their new places in `--slide`, and a new one fades in once they have made
-  room; a border dragged, or the window resized, is followed at once.
-- **Moving between.** The chip of a segmented control, the mark of the tab shown and the line
-  under the phone's study tabs are one mark that glides to the next choice in `--brisk`
-  (`.glides`), without a spring, which would carry it past the end of its track. A switch's
-  knob slides in `--brisk` with `--spring`.
+- **Room opening.** A book's chapters in the list, a part of the Bible, a new note and a card
+  opened on Explore open their room by grid rows in `--brisk` and what is below moves with them
+  (`.unfold`); closing takes `--quick`. A note deleted closes up from the height it had. A pane
+  that opens or closes has the others glide to their new places in `--slide`, and a new one
+  fades in once they have made room; a border dragged, or the window resized, is followed at
+  once.
+- **Moving between.** The chip of a segmented control, the mark of the tab shown, the square
+  under the place showing and the line under the phone's study tabs are one mark that glides to
+  the next choice in `--brisk` (`.glides`), without a spring, which would carry it past the end
+  of its track. A switch's knob slides in `--brisk` with `--spring`.
 - **Marks on the text.** A highlight made while reading is drawn from the start of the verse
   like a stroke of a marker pen, in 200ms for one verse and 40ms more for each further one, up
   to 360ms: word after word along the lines in paragraphs, across the panel verse by verse.
   Taken away, it is wiped off the same way in 120ms. A favourite's star pops once, from 0.4,
   in `--slide` with `--spring`. Marks that were there when the chapter opened are simply there.
 - **Lists.** The first six rows of a list that arrives (search results, notes, cross-references,
-  the people of a chapter) come in one after another, 20ms apart, rising 6px in `--brisk`. The
-  rest are there at once, and nothing arrives on scroll.
+  the people of a chapter, the day's list on Today) come in one after another, 20ms apart,
+  rising 6px in `--brisk`. The rest are there at once, and nothing arrives on scroll.
 - **Numbers.** A count that changes (the verses found, the chapters of a book read) counts to
   its new value in `--slide`.
 - **Recall.** A right answer hops 3px; a wrong one shakes its head, 4px each way; both in

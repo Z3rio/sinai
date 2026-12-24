@@ -1463,18 +1463,26 @@ button.note-place:hover {
 
 /*
  * The book list is not the page, and stays out of the fade: a book unfolding in it moves by
- * itself. Not while something lies over the whole window, which it would be drawn on top of.
+ * itself. So do the places, whose mark glides to the one gone to. Not while something lies over
+ * the whole window, which they would be drawn on top of.
  */
 :root:not(:has(.scrim)) .shell[data-workspace] > .sidebar {
   view-transition-name: sidebar;
 }
 
-::view-transition-old(sidebar) {
+:root:not(:has(.scrim, .sheet-scrim)) .places {
+  view-transition-name: places;
+}
+
+::view-transition-old(sidebar),
+::view-transition-old(places) {
   display: none;
 }
 
 ::view-transition-group(sidebar),
-::view-transition-new(sidebar) {
+::view-transition-new(sidebar),
+::view-transition-group(places),
+::view-transition-new(places) {
   animation: none;
 }
 
