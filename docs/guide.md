@@ -90,7 +90,8 @@ chapters. Once there is enough to go on, it says when in the day and on which da
 you read most, which book you have read most in, and when the book you are in and its testament
 are finished at your pace. Below are the chapters and books read of the whole Bible, about how
 long that reading took, each part of the Bible, and how many notes, highlights and stars you
-have made. Everything is counted from what you have marked as read; nothing more is kept.
+have made. Last come your milestones and the prints of the books you have read through.
+Everything is counted from what you have marked as read; nothing more is kept.
 
 Each
 book has a page of its own, opened from its name in the book list: what it is about, who wrote
@@ -111,17 +112,13 @@ it, press anywhere else or draw it down with a finger. Taking the mark away agai
 On an Android phone the press comes with a short tap. **The finished chapter** in Settings, under
 Reading, turns the moment off.
 
-**Days in a row** count the days on which you read a chapter, one after the other. One missed day
-in any seven is a day of rest and does not end the row, and today does not end it before it is
-over.
-
 **Milestones** are few: the first chapter, the first book finished, a Gospel finished, 7 and 40
 days of reading, 100 chapters, the New Testament and the whole Bible, and 7, 30, 100 and 365 days
-in a row. The chapter that reaches one says so, once, and home keeps them under Your reading with
+in a row. The chapter that reaches one says so, once, and Stats keeps them at its foot with
 the day of each, and faintly the nearest one ahead with how far off it is ("3 more days of
 reading"). Days of reading are days on which you read a chapter, in a row or not, so a day missed
 takes nothing from them; and a row of days you have reached stays reached after the row ends.
-Under them,
+Beside them,
 **Books read** is a shelf of the prints of the books you have read through, each in the colour of
 its part of the Bible; a print opens its book's page. None of this is kept on its own: it is
 worked out from the chapters you have marked as read, so it follows them to your other devices.

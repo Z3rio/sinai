@@ -12,9 +12,10 @@ import { Print, printOf } from "./Print";
 const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
 /**
- * What the reading has come to, kept: the milestones reached with the day of each, the nearest
- * one ahead shown faintly with how far off it is, and the print of every book read through, as a
- * small shelf. What is not reached, and a book not finished, is simply not here.
+ * What the reading has come to, kept, at the foot of Stats: the milestones reached with
+ * the day of each, the nearest one ahead shown faintly with how far off it is, and the print of
+ * every book read through, as a shelf. What is not reached, and a book not finished, is simply not
+ * here; how many books are finished is counted above, with the whole Bible.
  */
 export function Milestones({
   books,
@@ -29,9 +30,11 @@ export function Milestones({
     () => booksRead(books, read).filter(({ book }) => printOf(book.code, false) !== undefined),
     [books, read],
   );
-  return (
-    <div className="milestones">
-      <h3 className="milestones-heading">Milestones</h3>
+  const milestones = (
+    <section className="home-panel" aria-labelledby="stats-milestones">
+      <h2 id="stats-milestones" className="home-heading">
+        Milestones
+      </h2>
       <ul className="milestones-list">
         {reached.map(({ id, at, book }) => (
           <li key={id}>
@@ -51,30 +54,34 @@ export function Milestones({
           </li>
         )}
       </ul>
-      {shelf.length === 0 ? null : (
-        <>
-          <h3 className="milestones-heading">
-            Books read
-            <span className="home-count">{shelf.length}</span>
-          </h3>
-          <ul className="print-shelf">
-            {shelf.map(({ book, at }) => (
-              <li key={book.code}>
-                <button
-                  type="button"
-                  className="print-shelf-book tint"
-                  style={sectionColour(sectionOf(book))}
-                  title={`Read ${day.format(at)}`}
-                  onClick={() => useReader.getState().showBook(book.code, pane.id)}
-                >
-                  <Print book={book.code} />
-                  {book.name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+    </section>
+  );
+  // Alone until a book is read through; then the shelf stands beside them.
+  if (shelf.length === 0) return milestones;
+  return (
+    <div className="home-grid">
+      {milestones}
+      <section className="home-panel" aria-labelledby="stats-shelf">
+        <h2 id="stats-shelf" className="home-heading">
+          Books read
+        </h2>
+        <ul className="print-shelf">
+          {shelf.map(({ book, at }) => (
+            <li key={book.code}>
+              <button
+                type="button"
+                className="print-shelf-book tint"
+                style={sectionColour(sectionOf(book))}
+                title={`Read ${day.format(at)}`}
+                onClick={() => useReader.getState().showBook(book.code, pane.id)}
+              >
+                <Print book={book.code} />
+                {book.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

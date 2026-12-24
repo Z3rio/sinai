@@ -1169,6 +1169,10 @@ describe("App", () => {
     expect(screen.getByText("This is your longest row. Today is kept.")).toBeInTheDocument();
     // Too little is read to say anything of the reader's habits.
     expect(screen.getByText(/^After a week or two of reading/)).toBeInTheDocument();
+    // What the reading has come to is kept at the foot; no book is finished, so there is no shelf.
+    expect(screen.getByRole("heading", { level: 2, name: "Milestones" })).toBeInTheDocument();
+    expect(screen.getByText("The first chapter")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Books read" })).toBeNull();
 
     // The arrow keys go from day to day, and the line under the year says each.
     screen.getByRole("group", { name: /^The last year/ }).focus();

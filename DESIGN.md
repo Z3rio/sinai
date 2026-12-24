@@ -748,7 +748,7 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   - **What you have made:** figures for notes, verses highlighted (with a 9px dot and a count
     for each colour when there is more than one), verses starred and chapters starred; only
     those there is some of, and a way to Yours.
-  - Milestones and the prints of the books read come last.
+  - [Milestones](#milestones) and the prints of the books read come last, side by side.
   - **Nothing read:** no figures and no charts. "Nothing to count yet." in the serif at 26px,
     two lines on what counts, and a button to the next reading.
 - **Yours:** two columns (one under 760px), **Favourites** and **Recent notes**, five rows
@@ -974,17 +974,19 @@ Testament is not offered those.
   the first chapter, the first book, a Gospel, 7 days of reading, 7 and 30 days in a row, 40 days
   of reading, 100 chapters, 100 days in a row, the New Testament, 365 days in a row, the whole
   Bible.
-- **Kept** on home at the foot of Your reading (`components/Milestones.tsx`), under a hairline:
-  "Milestones" in muted 12px medium, then a line each at 12.5px, in the order reached: the name in
+- **Kept** at the foot of Stats (`components/Milestones.tsx`), in a panel like the others there,
+  headed "Milestones": a line each at 12.5px, at most 28rem wide, in the order reached: the name in
   ink at 500 (with the book that reached it in faint after it: "The first book finished Mark"),
-  and at the right its day in muted tabular figures, "8 December 2026".
+  and at the right its day in muted tabular figures, "8 December 2026". Home's other places do
+  not repeat them.
 - **The nearest one ahead** closes the list in faint: its name, and at the right how far off it
   is ("3 more days of reading", "2 more days in a row", "5 more chapters of Mark", "1,089 more
   chapters"). Nearest is fewest days or chapters left; a row that has ended starts again from
-  nothing. Before anything is read it is the first chapter, with "Mark a chapter as read at its
-  foot". Only that one is shown: no locks, no greyed grid of what is not earned, no count of how
-  many there are.
-- **Books read:** under them the same quiet heading, with a faint count, and the **shelf**: the
+  nothing. Only that one is shown: no locks, no greyed grid of what is not earned, no count of how
+  many there are. Before anything is read Stats shows none of this, and asks the reader in.
+- **Books read:** a panel of its own beside them (under them in a narrow pane), there once a
+  book is read through. It has no count: how many books are finished is a figure of the whole
+  Bible, above. In it is the **shelf**: the
   [print](#block-prints) of every book read through, in the Bible's order, each in its own part's
   colour, in columns at least 104px wide, 12px apart and 14px between rows, the book's name under
   each in muted 12px. A print opens its book's page, and its title says the day the book was

@@ -1,6 +1,6 @@
 /*
  * What reading gives back: the moment of a chapter marked read (components/Finished.tsx), and the
- * milestones and the shelf of books read on home (components/Milestones.tsx).
+ * milestones and the shelf of books read at the foot of Stats (components/Milestones.tsx).
  */
 
 /* ---------- The finished chapter ---------- */
@@ -411,29 +411,14 @@
 
 /* ---------- Milestones, and the shelf of prints ---------- */
 
-/* What the reading has come to, kept: a few lines with their days, never a grid to fill. */
-.milestones {
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
-
-.milestones-heading {
-  display: flex;
-  align-items: baseline;
-  margin: 0 0 10px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.milestones-heading:not(:first-child) {
-  margin-top: 22px;
-}
-
+/*
+ * What the reading has come to, kept, at the foot of Stats: a few lines with their days, never a
+ * grid to fill. No wider than a day is easily read beside its name.
+ */
 .milestones-list {
   display: grid;
   gap: 8px;
+  max-width: 28rem;
   font-size: 12.5px;
 }
 
