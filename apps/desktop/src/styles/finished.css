@@ -361,6 +361,32 @@
   }
 }
 
+/* With little height (a phone held sideways) the block stands beside the words, not over them. */
+@media (max-height: 500px) {
+  .finished {
+    width: min(480px, 100% - 24px);
+    margin-inline: auto;
+    padding: 18px 22px 18px 142px;
+  }
+
+  .finished[data-done] {
+    padding-left: 196px;
+  }
+
+  .finished .finished-press {
+    position: absolute;
+    top: 50%;
+    left: 22px;
+    width: 100px;
+    margin: 0;
+    translate: 0 -50%;
+  }
+
+  .finished[data-done] .finished-press {
+    width: 152px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .finished,
   .finished[data-leaving],
@@ -376,6 +402,7 @@
   .finished-flame,
   .finished-milestone,
   .finished-next,
+  .finished-next > svg,
   .finished-undo {
     transition: none;
     animation: none;

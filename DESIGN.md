@@ -767,7 +767,9 @@ a chapter is then marked as it always was.
 - **The card:** raised (`--raised`, a `--line-strong` hairline, 12px radius, the pop shadow), 336px
   wide, everything in it centred, 10px apart, in the colour of the book's part of the Bible. On a
   computer it stands in the middle of the text, not of the window. On a phone it is as wide as the
-  screen less 12px a side and stands 4px over the dock.
+  screen less 12px a side and stands 4px over the dock. Where there is little height (under 500px:
+  a phone on its side) it is at most 480px wide and the block stands at the left, beside the
+  words, 100px for a chapter's number and 152px for a book's print, so the card fits over the dock.
 - **The block:** the chapter's number cut out of the part's deep ink: a 64px square of
   `--accent-deep`, 2px radius, the numeral in the serif at 31px in `--on-deep`, turned 3° to the
   left, as a block set down by hand is. Three figures make it wider.
