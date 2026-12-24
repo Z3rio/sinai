@@ -112,7 +112,10 @@ export function parseVerse(reference: string): DayVerse | null {
 /**
  * The verse for a date written `2026-12-24`: the same for everyone, every year, from the list in
  * `data/daily.json`, which is keyed by month and day (`12-24`, with `02-29`). The iPhone's widget
- * reads the same file, so its shape is fixed: one reference to a day, in one chapter.
+ * reads the same file, so its shape is fixed: one reference to a day, in one chapter, short
+ * enough for a lock screen (about 160 letters in the King James Version) and the same verse
+ * under that number in every bundled Bible. The Swedish one counts the title of many psalms as
+ * their first verse, so those psalms are left out.
  */
 export function verseFor(date: string): DayVerse | null {
   const reference = (DAILY as Record<string, string>)[date.slice(5)];

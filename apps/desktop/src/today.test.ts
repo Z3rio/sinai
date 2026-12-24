@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import DAILY from "./data/daily.json";
 import type { Showing } from "./film";
+import { sectionOf } from "./sections";
 import {
   filmFor,
   minutesFor,
@@ -113,8 +114,25 @@ describe("the verse for the day", () => {
     expect(new Set(all).size).toBe(all.length);
   });
 
+  it("keeps to verses every bundled Bible has under the same number", () => {
+    const verses = Object.values(DAILY).map(parseVerse);
+    expect(
+      verses.filter((verse) => sectionOf({ code: verse?.book ?? "" }).id === "apocrypha"),
+    ).toEqual([]);
+    // The Swedish Bible counts the title of these psalms as their first verse.
+    const titled = new Set([
+      3, 4, 5, 6, 7, 8, 9, 12, 18, 19, 20, 21, 22, 30, 31, 34, 36, 38, 39, 40, 41, 42, 44, 45, 46,
+      47, 48, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 67, 68, 69, 70, 75, 76,
+      77, 80, 81, 83, 84, 85, 88, 89, 92, 102, 108, 140, 142,
+    ]);
+    expect(verses.filter((verse) => verse?.book === "PSA" && titled.has(verse.chapter))).toEqual(
+      [],
+    );
+  });
+
   it("is the same for a date in any year", () => {
-    expect(verseFor("2026-12-24")).toEqual({ book: "LUK", chapter: 2, from: 10, to: 11 });
+    expect(verseFor("2026-12-24")).toEqual({ book: "LUK", chapter: 2, from: 10, to: 10 });
+    expect(verseFor("2026-12-25")).toEqual({ book: "LUK", chapter: 2, from: 11, to: 11 });
     expect(verseFor("2031-12-24")).toEqual(verseFor("2026-12-24"));
     expect(verseFor("2028-02-29")).toEqual({ book: "PSA", chapter: 118, from: 24, to: 24 });
     expect(verseFor("2026-01-01")).toEqual({ book: "LAM", chapter: 3, from: 22, to: 23 });

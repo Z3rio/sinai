@@ -653,8 +653,12 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
     chapter has been marked read that day the row is ticked, names that chapter and says "Read
     today. Mark 5 is next."; a press reads on.
   - **Verse:** the verse for the day, the same for everyone on a date: a year of well-known
-    verses kept as references (`src/data/daily.json`, by the King James Version's numbers), in
-    the words of the translation being read. A press opens it in place: the verse in the serif
+    verses kept as references (`src/data/daily.json`, keyed by month and day, by the King James
+    Version's numbers), in the words of the translation being read. The iPhone's widget shows
+    the same verse from the same file, so each is short enough for a lock screen (about 160
+    letters in the King James Version, 173 at most) and is the same verse under that number in
+    every bundled translation: none from the psalms the Swedish Bible numbers from their title.
+    Christmas Day has Luke 2:11, Epiphany the star, and the 13th of December "Arise, shine". A press opens it in place: the verse in the serif
     at 24px, then two 34px hairline buttons, "Read Luke 2" with an arrow in the accent and
     "Picture" ([a verse as a picture](#a-verse-as-a-picture)). It is ticked once opened that
     day, which is kept on this device only. A translation without the verse has no such row.
