@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the list of widgets calls the verse for today, and says of it. -->
+    <string name="verse_widget">Verse for today</string>
+    <string name="verse_widget_description">A verse for each day of the year.</string>
+    <!-- What it shows there, before it is a day's. -->
+    <string name="verse_widget_sample">The LORD is my shepherd; I shall not want.</string>
+    <string name="verse_widget_sample_reference">Psalm 23:1</string>
+</resources>
