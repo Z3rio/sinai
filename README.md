@@ -62,7 +62,8 @@ commentaries, highlights and notes.
 - **Read aloud, by a cast.** In English the narrator, Jesus, Peter, the woman at the well and the
   rest each have a voice of their own, while the words fill in on a page made for listening. Sinai
   downloads these voices by itself, once (about 69 MB). In Swedish the device's own voice reads.
-  Either way it is read on the device, and nothing you read leaves it.
+  Either way it is read on the device, and nothing you read leaves it. With the phone locked it reads
+  on, and is paused from the lock screen.
 - **A chapter as a film.** Genesis 3 can be watched: moving block prints, with sounds, while the cast
   reads. It is the first one, to try the idea.
 - **Reading plans and progress.** The Bible in a year (a little of each part every day, in the

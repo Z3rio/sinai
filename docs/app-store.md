@@ -87,11 +87,17 @@ The one text that can change without a new version.
 > • Any verse as a picture to save or send, beside its book's block print
 > • Everything saved as you type
 >
-> SEARCH, READ ALOUD AND PLANS
-> • Search the whole Bible as you type, with phrases in quotes, or ask what the Bible says about
->   something and read the verses on it
+> LISTEN
 > • Read aloud by a cast: a narrator, and other voices for those who speak (English, fetched
 >   once, about 69 MB), or with your device's own voice
+> • The words fill in as they are heard, with who is speaking
+> • In plain words: what is happening, and the same verse in today's English, while you listen
+> • Reads on with the phone locked, with its controls on the lock screen
+> • Genesis 3 as a film of moving block prints, the first of its kind
+>
+> SEARCH AND PLANS
+> • Search the whole Bible as you type, with phrases in quotes, or ask what the Bible says about
+>   something and read the verses on it
 > • Reading plans, from a first month for newcomers to the Bible in a year, side by side, as it
 >   happened or cover to cover, and your progress through every book
 > • Recall: one short question at a time on what you have read, with no score kept

@@ -864,6 +864,11 @@ the listening view, or on the page: the reader's choice, kept, with the listenin
   and picked verses without hiding them. The page scrolls (smoothly, the verse at about a fifth
   of the way down) only when the verse leaves the screen, and not for a few seconds after the
   reader has scrolled by hand.
+- **On the lock screen**, and among a computer's media controls (`mediaControls.ts`), while a natural
+  voice reads: "Genesis 3", the translation under it, how far it has come, previous verse, play or
+  pause, next verse. The picture is the book's print in its pale ink across a square of the deep
+  fill of its part of the Bible, as in the Ink look of a verse's picture. Android's notice has
+  Sinai's mark in one colour.
 - **Going on:** at the end of a chapter reading turns to the next in the book.
   Going anywhere else, or to another translation, stops it.
 - **A chapter heard in full** is marked as read (`components/Heard.tsx`). The first time, reading

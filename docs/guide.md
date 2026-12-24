@@ -209,7 +209,10 @@ the foot says so each time ("Genesis 3 marked as read") and goes after a few sec
 takes the mark away again. A chapter begun in the middle, or with verses skipped, is not marked. You
 can change your answer in Settings, Read aloud.
 
-On an iPhone Sinai goes on reading when you leave it for another app.
+With the natural voices, a phone reads on when you lock it or leave Sinai for another app, and the
+chapter stands on the lock screen with its book's picture: pause and go on there, or step a verse
+back or on. On a computer the same is found among the system's own media controls, and the play and
+skip keys of a keyboard or a headset work too.
 
 ### The natural voices
 
