@@ -21,16 +21,16 @@ import { useAppearance } from "../appearance";
 import { useChapterAbout } from "../chapterAbout";
 import { useCompact } from "../compact";
 import { excerptKey, useExcerpts } from "../excerpts";
-import { glide, topWithin, useKeyboardScroll } from "../motion";
+import { glide, scrollBehaviour, topWithin, useKeyboardScroll } from "../motion";
 import { chapterBook, neighbours } from "../navigation";
 import { useMarked, useNotes } from "../notes";
-import { countedIn, planInfo, stepFrom, usePlans } from "../plans";
 import { sectionOf } from "../sections";
 import { useVerseSelection } from "../selection";
 import { useSpeech, watch } from "../speech";
 import { useReader } from "../store";
 import { useStudy } from "../study";
 import type { Book, Chapter, Location, ModuleInfo, Place } from "../types";
+import { useWayOn } from "../wayOn";
 import { useIsLead, usePane, useTextTab, useView } from "../workspace/pane";
 import { firstVerseInView, keepPlace, linkScroller } from "../workspace/scrolling";
 import { measureOf } from "../workspace/width";
@@ -39,6 +39,7 @@ import { ChapterAbout } from "./ChapterAbout";
 import { ChapterText, type Markup } from "./ChapterText";
 import { useDock } from "./Dock";
 import { useFilms } from "./FilmShelf";
+import { ChapterMarks, Finished } from "./Finished";
 import { sectionColour } from "./HomePage";
 import { PaneRoot } from "./PaneRoot";
 import { ReadAloudBar, ReadAloudButton, useReadAloud, useReadAloudCommand } from "./ReadAloud";
@@ -323,7 +324,6 @@ export function Reader({
               key={`end ${place}`}
               here={location}
               read={marks.read}
-              next={next}
               books={books}
               module={info.id}
               language={info.language}
@@ -461,15 +461,18 @@ function TopBar({
   );
 }
 
+/** A short tap on a phone that has one to give, as the chapter is marked. */
+const TAP = 12;
+
 /**
  * The foot of a chapter, like the colophon of a printed one: a rule, one tap to mark it read, a
  * mark for every chapter of the book, and the way on, which names the next chapter the way a
- * title does and starts on its first words, in the colour of its part of the Bible.
+ * title does and starts on its first words, in the colour of its part of the Bible. A chapter
+ * just marked is given its moment in the marks' place (Finished.tsx).
  */
 function ChapterEnd({
   here,
   read,
-  next: following,
   books,
   module,
   language,
@@ -477,7 +480,6 @@ function ChapterEnd({
 }: {
   here: Location;
   read: boolean;
-  next: Location | null;
   books: readonly Book[];
   module: string;
   language: string;
@@ -485,28 +487,23 @@ function ChapterEnd({
 }) {
   const name = (target: Location) => chapterBook(books, target.book);
   const book = books.find((candidate) => candidate.code === here.book);
-  const { read: record, plan: followed } = useNotes((state) => state.progress);
+  const { read: record, plan: followed, loaded } = useNotes((state) => state.progress);
   const since = followed?.since ?? null;
   // The plan's way on, where it is the plan's reading that ends here.
-  const active = useReader((state) =>
-    state.library.status === "ready" ? state.library.info.id : null,
-  );
-  const plan = usePlans(followed === null ? null : active)?.find(
-    (candidate) => candidate.id === followed?.plan,
-  );
-  const step =
-    plan === undefined || followed === null
-      ? null
-      : stepFrom(plan, countedIn(followed, record), here);
-  const planned = step?.next ?? null;
-  const plannedBook = books.find((candidate) => candidate.code === planned?.book);
-  const next = plannedBook === undefined ? following : planned;
+  const { next, elsewhere, planName, step, lastDay } = useWayOn(books, here);
   const nextBook =
     next === null ? undefined : books.find((candidate) => candidate.code === next.book);
-  const elsewhere = next?.book !== following?.book || next?.chapter !== following?.chapter;
-  const planName = planInfo(plan?.id ?? "")?.name ?? "Reading plan";
   // The mark for this chapter grows in only when the reader marks it, not each time it opens.
   const [marked, setMarked] = useState(false);
+  // When the chapter was marked, while its moment is shown; the reader can turn the moment off.
+  const [fresh, setFresh] = useState<number | null>(null);
+  const moment = useAppearance((state) => state.moment) === "on";
+  // The moment may be taller than the marks it takes the place of, at the foot of the window.
+  const slip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (fresh === null) return;
+    slip.current?.scrollIntoView?.({ block: "nearest", behavior: scrollBehaviour() });
+  }, [fresh]);
   // Read before the plan was started again: it counts in the plan once it is read again.
   const readAt = record.find(
     (entry) => entry.book === here.book && entry.chapter === here.chapter,
@@ -551,6 +548,10 @@ function ChapterEnd({
           onClick={() => {
             const now = again || !read;
             setMarked(now);
+            // For a chapter newly read: not one unmarked, nor one read before and read again.
+            const given = now && !again && moment && loaded;
+            setFresh(given ? Date.now() : null);
+            if (given) navigator.vibrate?.(TAP);
             void useNotes.getState().setRead(here, now);
           }}
         >
@@ -560,31 +561,21 @@ function ChapterEnd({
           {again ? "Read again" : read ? "Read" : "Mark as read"}
         </button>
       </div>
-      {chapters.length < 2 ? null : (
-        <div
-          className="chapter-marks"
-          aria-hidden="true"
-          style={{ gap: chapters.length > 60 ? 1 : chapters.length > 30 ? 2 : 3 }}
-        >
-          {chapters.map((chapter) => (
-            <span
-              key={chapter}
-              data-read={readInBook.has(chapter) ? "" : undefined}
-              data-here={chapter === here.chapter ? "" : undefined}
-              data-fresh={chapter === here.chapter && marked ? "" : undefined}
-            />
-          ))}
-        </div>
+      {/* Always here, so that a screen reader says what comes into it. */}
+      <div ref={slip} role="status">
+        {fresh === null ? null : <Finished books={books} read={record} place={here} at={fresh} />}
+      </div>
+      {fresh !== null || chapters.length < 2 ? null : (
+        <ChapterMarks chapters={chapters} read={readInBook} here={here.chapter} fresh={marked} />
       )}
-      {book === undefined ? null : (
+      {fresh !== null || book === undefined ? null : (
         <p className="chapter-tally">
           {tally} of {chapters.length} read in {book.name}
         </p>
       )}
       {step?.dayRead ? (
         <p className="chapter-tally">
-          {planName}: {step.day + 1 === plan?.days.length ? "every day" : `day ${step.day + 1}`} is
-          read
+          {planName}: {lastDay ? "every day" : `day ${step.day + 1}`} is read
         </p>
       ) : null}
       {next === null ? null : (
@@ -592,6 +583,7 @@ function ChapterEnd({
           type="button"
           className="continue tint"
           style={nextBook === undefined ? undefined : sectionColour(sectionOf(nextBook))}
+          data-given={fresh === null ? undefined : ""}
           aria-label={`Continue to ${name(next)} ${next.chapter}${elsewhere ? `, next in ${planName}` : ""}`}
           onClick={() => void onGo(next)}
         >

@@ -438,6 +438,7 @@ describe("App", () => {
       wordsOfJesus: "red",
       headings: "shown",
       grain: "on",
+      moment: "on",
     });
     // Back to one pane with nothing remembered. A change of lead remembers its place, so the
     // storage is cleared after it too.
@@ -999,6 +1000,26 @@ describe("App", () => {
     expect(await screen.findByRole("button", { name: "Read on: John 2" })).toBeInTheDocument();
     expect(screen.getByText("of 109 chapters read").previousSibling).toHaveTextContent("1");
     expect(screen.getByText("day in a row").previousSibling).toHaveTextContent("1");
+  });
+
+  it("gives a chapter marked read its moment, and none to one unmarked or with it turned off", async () => {
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("In");
+
+    await user.click(screen.getByRole("button", { name: "Mark John 1 as read" }));
+    expect(screen.getByText(/of 21 in John/)).toBeInTheDocument();
+    expect(screen.getByText(/A milestone/)).toHaveTextContent("A milestone: the first chapter.");
+
+    await user.click(screen.getByRole("button", { name: "John 1 is read. Mark it as not read" }));
+    expect(screen.queryByText(/of 21 in John/)).toBeNull();
+    expect(await screen.findByText("0 of 21 read in John")).toBeInTheDocument();
+
+    act(() => useAppearance.getState().set({ moment: "off" }));
+    await user.click(screen.getByRole("button", { name: "Mark John 1 as read" }));
+    expect(screen.queryByText(/A milestone/)).toBeNull();
+    expect(await screen.findByText("1 of 21 read in John")).toBeInTheDocument();
   });
 
   it("suggests where to start to a reader who has read nothing, and starts First steps", async () => {

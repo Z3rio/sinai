@@ -20,6 +20,8 @@ export type WordsOfJesus = "red" | "plain";
 export type Headings = "shown" | "hidden";
 /** The fine grain over the page and the ground, as of paper, or plain colour. */
 export type Grain = "on" | "off";
+/** The moment a chapter marked read is given (components/Finished.tsx), or only its mark. */
+export type Moment = "on" | "off";
 
 interface Appearance {
   theme: Theme;
@@ -29,6 +31,7 @@ interface Appearance {
   wordsOfJesus: WordsOfJesus;
   headings: Headings;
   grain: Grain;
+  moment: Moment;
 }
 
 interface AppearanceState extends Appearance {
@@ -44,6 +47,7 @@ const OPTIONS: { [K in keyof Appearance]: readonly Appearance[K][] } = {
   wordsOfJesus: ["red", "plain"],
   headings: ["shown", "hidden"],
   grain: ["on", "off"],
+  moment: ["on", "off"],
 };
 
 function pick<K extends keyof Appearance>(name: K, stored: unknown): Appearance[K] {
@@ -61,6 +65,7 @@ function saved(): Appearance {
     wordsOfJesus: pick("wordsOfJesus", stored.wordsOfJesus),
     headings: pick("headings", stored.headings),
     grain: pick("grain", stored.grain),
+    moment: pick("moment", stored.moment),
   };
 }
 
@@ -79,8 +84,8 @@ export const useAppearance = create<AppearanceState>()((set, get) => ({
   ...saved(),
   set(change) {
     set(change);
-    const { theme, look, layout, width, wordsOfJesus, headings, grain } = get();
-    const appearance = { theme, look, layout, width, wordsOfJesus, headings, grain };
+    const { theme, look, layout, width, wordsOfJesus, headings, grain, moment } = get();
+    const appearance = { theme, look, layout, width, wordsOfJesus, headings, grain, moment };
     applyAppearance(appearance);
     remember("appearance", appearance);
   },

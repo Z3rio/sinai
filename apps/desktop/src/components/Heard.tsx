@@ -1,8 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useAppearance } from "../appearance";
 import { chapterBook } from "../navigation";
 import { useNotes } from "../notes";
 import { useSpeech } from "../speech";
-import type { Book } from "../types";
+import { useReader } from "../store";
+import type { Book, Location } from "../types";
+import { useWayOn } from "../wayOn";
+import { Finished } from "./Finished";
 import { Modal } from "./Modal";
 
 /** How long the word that a chapter was marked as read stays, unless it is held. */
@@ -10,12 +15,17 @@ const SHOWN = 6000;
 
 /**
  * What follows a chapter heard in full: the first time, the question whether such chapters are
- * marked as read by themselves; after that, a word that this one was, with a way to undo it.
+ * marked as read by themselves; after that, a word that this one was, with a way to undo it. The
+ * word is the chapter's moment (Finished.tsx), unless the reader has turned the moment off.
  */
 export function Heard({ books }: { books: readonly Book[] }) {
   const { asking, place, marked } = useSpeech();
   const { setMarkHeard, resume } = useSpeech.getState();
   const name = place === null ? "" : `${chapterBook(books, place.book)} ${place.chapter}`;
+  const moment = useAppearance((state) => state.moment) === "on";
+  const loaded = useNotes((state) => state.progress.loaded);
+  const text =
+    marked === null ? "" : `${chapterBook(books, marked.book)} ${marked.chapter} marked as read`;
   const answer = (mark: boolean) => {
     setMarkHeard(mark);
     resume();
@@ -27,10 +37,16 @@ export function Heard({ books }: { books: readonly Book[] }) {
         {marked === null ? null : (
           <Toast
             key={`${marked.book} ${marked.chapter}`}
-            text={`${chapterBook(books, marked.book)} ${marked.chapter} marked as read`}
+            card={moment && loaded}
             onUndo={() => void useNotes.getState().setRead(marked, false)}
             onClose={forget}
-          />
+          >
+            {moment && loaded ? (
+              <HeardMoment books={books} place={marked} title={text} />
+            ) : (
+              <p>{text}</p>
+            )}
+          </Toast>
         )}
       </div>
       {asking ? (
@@ -57,13 +73,49 @@ export function Heard({ books }: { books: readonly Book[] }) {
 
 const forget = () => useSpeech.setState({ marked: null });
 
+/**
+ * The moment of a chapter heard to its end. The voice reads on into the next chapter by itself, so
+ * the way on is given only where the plan followed goes somewhere else.
+ */
+function HeardMoment({
+  books,
+  place,
+  title,
+}: {
+  books: readonly Book[];
+  place: Location;
+  title: string;
+}) {
+  const read = useNotes((state) => state.progress.read);
+  const [at] = useState(() => Date.now());
+  const { next, elsewhere, planName } = useWayOn(books, place);
+  return (
+    <>
+      <Finished books={books} read={read} place={place} at={at} title={title} />
+      {next === null || !elsewhere ? null : (
+        <button
+          type="button"
+          className="finished-next"
+          onClick={() => void useReader.getState().goTo(next)}
+        >
+          Next in {planName}: {chapterBook(books, next.book)} {next.chapter}
+          <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      )}
+    </>
+  );
+}
+
 /** A line over the foot of the window. It goes by itself, but not while pointed at or focused. */
 function Toast({
-  text,
+  children,
+  card,
   onUndo,
   onClose,
 }: {
-  text: string;
+  children: ReactNode;
+  /** It holds a chapter's moment, which is more than a line. */
+  card: boolean;
   onUndo: () => void;
   onClose: () => void;
 }) {
@@ -93,7 +145,7 @@ function Toast({
     // biome-ignore lint/a11y/noStaticElementInteractions: held while looked at, nothing to press
     <div
       ref={box}
-      className="toast pop"
+      className={card ? "toast finished-card pop" : "toast pop"}
       onPointerEnter={() => setPointed(true)}
       onPointerLeave={() => setPointed(false)}
       onFocus={(event) => {
@@ -102,7 +154,7 @@ function Toast({
       }}
       onBlur={() => setFocused(false)}
     >
-      <p>{text}</p>
+      {children}
       <button
         type="button"
         className="toast-undo"
