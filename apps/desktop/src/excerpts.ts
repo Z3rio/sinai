@@ -20,7 +20,8 @@ let cache: { translation: string; chapters: Map<string, Promise<Chapter>> } = {
   chapters: new Map(),
 };
 
-function chapterOf(translation: string, book: string, chapter: number): Promise<Chapter> {
+/** A chapter of the translation being read, fetched once. */
+export function chapterOf(translation: string, book: string, chapter: number): Promise<Chapter> {
   if (cache.translation !== translation) cache = { translation, chapters: new Map() };
   const key = `${book} ${chapter}`;
   let found = cache.chapters.get(key);

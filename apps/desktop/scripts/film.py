@@ -60,7 +60,8 @@ def words_of(content):
 
 def lines(book, chapter, work):
     """What the narrator or one speaker says in a verse, as src/lines.ts divides it."""
-    turns = json.loads((LISTS / "kjv.json").read_text("utf-8"))[book][chapter]
+    # A chapter nobody speaks in has no list: the narrator reads all of it.
+    turns = json.loads((LISTS / "kjv.json").read_text("utf-8")).get(book, {}).get(chapter, [])
     cast = json.loads((LISTS / "cast.json").read_text("utf-8"))
     turns = [turns[i : i + 3] for i in range(0, len(turns), 3)]
     modules = APP / "src-tauri" / "resources" / "modules" / "kjv.sqlite"

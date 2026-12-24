@@ -1,11 +1,14 @@
+import { Check } from "lucide-react";
 import { useId } from "react";
 import { filmsIn, type Showing } from "../film";
 import { useNaturalVoices } from "../naturalVoices";
 import { chapterBook } from "../navigation";
+import { sectionOf } from "../sections";
 import { pickReader, useSpeech, watch } from "../speech";
 import { useReader } from "../store";
-import type { Book } from "../types";
+import type { Book, Location } from "../types";
 import { drawingUrl } from "./Film";
+import { sectionColour } from "./HomePage";
 
 const NONE: readonly Showing[] = [];
 
@@ -30,7 +33,7 @@ export const useFilmed = (book: string): ReadonlySet<number> =>
   );
 
 /** One drawing of a film in the colours of its scene, standing still. */
-function Cover({ film: { cover, tone } }: { film: Showing }) {
+export function Cover({ film: { cover, tone } }: { film: Showing }) {
   const id = useId();
   // The drawing holds where the two inks go, in red and in green (`press.ts`).
   const values = [0, 1, 2].map((part) => {
@@ -53,21 +56,42 @@ function Cover({ film: { cover, tone } }: { film: Showing }) {
   );
 }
 
-/** On home: the chapters that can be watched, each begun by a press. */
-export function FilmShelf({ books }: { books: readonly Book[] }) {
+/** On Watch: the chapters that can be watched, each begun by a press, the finished ones ticked. */
+export function FilmShelf({
+  books,
+  read,
+}: {
+  books: readonly Book[];
+  /** The chapters marked read: read, heard or watched to the end. */
+  read: readonly Location[];
+}) {
   const films = useFilms();
   if (films.length === 0) return null;
+  const finished = new Set(read.map(({ book, chapter }) => `${book} ${chapter}`));
+  const done = films.filter((film) => finished.has(`${film.book} ${film.chapter}`)).length;
   return (
     <section aria-labelledby="home-films" className="home-panel home-films">
       <h2 id="home-films" className="home-heading">
         Chapters to watch
-        <span className="home-count">{films.length}</span>
+        <span className="home-count">
+          {done === 0 ? films.length : `${done} of ${films.length} finished`}
+        </span>
       </h2>
       <ul>
         {films.map((film) => (
-          <li key={`${film.book} ${film.chapter}`}>
+          <li
+            key={`${film.book} ${film.chapter}`}
+            className="tint"
+            style={sectionColour(sectionOf({ code: film.book }))}
+          >
             <button type="button" className="film-card" onClick={() => void watch(film)}>
               <Cover film={film} />
+              {finished.has(`${film.book} ${film.chapter}`) ? (
+                <span className="film-card-done today-check" data-done="">
+                  <Check size={12} strokeWidth={2.75} aria-hidden="true" />
+                  <span className="sr-only">Finished</span>
+                </span>
+              ) : null}
               <span className="film-card-name">
                 {chapterBook(books, film.book)} {film.chapter}
               </span>

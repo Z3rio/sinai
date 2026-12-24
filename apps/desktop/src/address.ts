@@ -1,12 +1,14 @@
 // Sinai on the web gives every place an address of its own under the folder it is served from:
-// /read/ is the home screen, /read/kjv/john a book's page and /read/kjv/john/3 a chapter, with
-// #v16 for a verse. The app opens where the address says and keeps the address at what is being
-// read, so a chapter can be shared as a link. The server has a ready-made page at each of them
-// (crates/cli/src/pages.rs), which spells the books and the titles the same way: change them
-// together.
+// /read/ is Today, /read/watch, /read/explore, /read/plans, /read/stats and /read/yours home's
+// other places, /read/kjv/john a book's page and /read/kjv/john/3 a chapter, with #v16 for a
+// verse. The app opens where the
+// address says and keeps the address at what is being read, so a chapter can be shared as a link.
+// The server has a ready-made page at each book and chapter (crates/cli/src/pages.rs), which
+// spells the books and the titles the same way: change them together. Home's places are all
+// served the first page (the routes in .github/workflows/ci.yml).
 
 import { chapterBook } from "./navigation";
-import type { Page } from "./store";
+import type { HomePlace, Page } from "./store";
 import type { Book, Location, ModuleInfo } from "./types";
 
 /** A book's name as an address spells it: "1 Samuel" is 1-samuel, "Höga visan" hoga-visan. */
@@ -28,9 +30,19 @@ export interface Asked {
   verse: number | null;
 }
 
-/** Reads an address: its path under `base` and the part after `#`. Null at the top. */
-export function askedBy(base: string, path: string, hash: string): Asked | null {
+/** Home's places that have an address of their own; Today is the top. */
+const PLACES: readonly HomePlace[] = ["watch", "explore", "plans", "stats", "yours"];
+
+/** The place of home an address names: Today at the top, null anywhere else. */
+export function placeBy(base: string, path: string): HomePlace | null {
   if (!path.startsWith(base)) return null;
+  const rest = path.slice(base.length).replace(/\/$/, "");
+  return rest === "" ? "today" : (PLACES.find((place) => place === rest) ?? null);
+}
+
+/** Reads an address: its path under `base` and the part after `#`. Null at one of home's places. */
+export function askedBy(base: string, path: string, hash: string): Asked | null {
+  if (!path.startsWith(base) || placeBy(base, path) !== null) return null;
   const [translation, book, chapter, ...more] = path
     .slice(base.length)
     .split("/")
@@ -50,6 +62,12 @@ export function askedBy(base: string, path: string, hash: string): Asked | null 
 export const asked: Asked | null =
   import.meta.env.MODE === "web" && typeof location !== "undefined"
     ? askedBy(import.meta.env.BASE_URL, location.pathname, location.hash)
+    : null;
+
+/** The place of home this page was opened at. Null at a book or a chapter, and off the web. */
+export const askedPlace: HomePlace | null =
+  import.meta.env.MODE === "web" && typeof location !== "undefined"
+    ? placeBy(import.meta.env.BASE_URL, location.pathname)
     : null;
 
 /**
@@ -84,7 +102,8 @@ function bookOf({ books, page, location }: Showing): Book | null {
 
 export function addressOf(base: string, showing: Showing): string {
   const book = bookOf(showing);
-  if (book === null) return base;
+  if (book === null)
+    return `${base}${showing.page.kind === "home" ? (showing.page.place ?? "") : ""}`;
   const chapter = showing.page.kind === "text" ? `/${showing.location.chapter}` : "";
   return `${base}${showing.info.id}/${slugOf(book.name)}${chapter}`;
 }
@@ -107,7 +126,12 @@ export function verseLink(
 
 export function titleOf(showing: Showing): string {
   const book = bookOf(showing);
-  if (book === null) return "Read the Bible online · Sinai";
+  if (book === null) {
+    const place = showing.page.kind === "home" ? showing.page.place : undefined;
+    return place === undefined
+      ? "Read the Bible online · Sinai"
+      : `${place[0]?.toUpperCase()}${place.slice(1)} · Sinai`;
+  }
   const at =
     showing.page.kind === "text"
       ? `${chapterBook([book], book.code)} ${showing.location.chapter}`
@@ -119,6 +143,11 @@ export function titleOf(showing: Showing): string {
 /** The address the page is at now. */
 export function askedNow(): Asked | null {
   return askedBy(import.meta.env.BASE_URL, location.pathname, location.hash);
+}
+
+/** The place of home the page is at now, if it is at one. */
+export function placeNow(): HomePlace | null {
+  return placeBy(import.meta.env.BASE_URL, location.pathname);
 }
 
 /**

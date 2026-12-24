@@ -12,6 +12,9 @@ import "./styles/map.css";
 import "./styles/settings.css";
 import "./styles/listening.css";
 import "./styles/ahead.css";
+import "./styles/today.css";
+import "./styles/stats.css";
+import "./styles/explore.css";
 import "./styles/finished.css";
 // Last: a phone or narrow window overrides the rest.
 import "./styles/compact.css";

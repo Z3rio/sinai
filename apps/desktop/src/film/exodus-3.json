@@ -1,0 +1,415 @@
+[
+  {
+    "verse": 1,
+    "who": null,
+    "text": "Now Moses kept the flock of Jethro his father in law, the priest of Midian: and he led the flock to the backside of the desert, and came to the mountain of God, even to Horeb.",
+    "dur": 11.55,
+    "loud": 1.24,
+    "t": [
+      0.0, 0.25, 0.62, 0.93, 1.19, 1.56, 1.75, 2.18, 2.43, 2.86, 3.06, 3.87, 4.08, 4.44, 4.6, 5.5,
+      5.7, 5.85, 6.04, 6.24, 6.52, 6.67, 6.87, 7.28, 7.43, 7.62, 8.53, 8.73, 8.96, 9.12, 9.31, 9.72,
+      9.87, 10.53, 10.89, 11.12
+    ],
+    "parts": [0, 11, 26]
+  },
+  {
+    "verse": 2,
+    "who": null,
+    "text": "And the angel of the LORD appeared unto him in a flame of fire out of the midst of a bush: and he looked, and, behold, the bush burned with fire, and the bush was not consumed.",
+    "dur": 12.32,
+    "loud": 1.27,
+    "t": [
+      0.0, 0.23, 0.45, 0.78, 0.96, 1.18, 1.46, 1.94, 2.22, 2.44, 2.62, 2.74, 3.07, 3.25, 3.52, 3.75,
+      3.93, 4.15, 4.48, 4.66, 4.78, 5.59, 5.78, 5.94, 6.69, 7.46, 8.56, 8.79, 9.07, 9.45, 9.73,
+      10.57, 10.81, 11.05, 11.34, 11.58, 11.82
+    ],
+    "parts": [0, 17, 25, 31]
+  },
+  {
+    "verse": 3,
+    "who": null,
+    "text": "And Moses said,",
+    "dur": 1.12,
+    "loud": 1.84,
+    "t": [0.0, 0.31, 0.75],
+    "parts": [0]
+  },
+  {
+    "verse": 3,
+    "who": "Moses",
+    "text": "I will now turn aside, and see this great sight, why the bush is not burnt.",
+    "dur": 5.88,
+    "loud": 1.05,
+    "t": [
+      0.0, 0.17, 0.53, 0.83, 1.2, 2.21, 2.43, 2.66, 2.93, 3.25, 4.13, 4.4, 4.67, 5.0, 5.21, 5.48
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 4,
+    "who": null,
+    "text": "And when the LORD saw that he turned aside to see, God called unto him out of the midst of the bush, and said,",
+    "dur": 6.88,
+    "loud": 1.13,
+    "t": [
+      0.0, 0.23, 0.5, 0.73, 1.0, 1.23, 1.5, 1.68, 2.05, 2.38, 2.55, 3.38, 3.59, 3.93, 4.19, 4.39,
+      4.6, 4.76, 4.97, 5.27, 5.43, 5.64, 6.28, 6.55
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 4,
+    "who": "God",
+    "text": "Moses, Moses.",
+    "dur": 2.03,
+    "loud": 1.49,
+    "t": [0.0, 1.06],
+    "parts": [0]
+  },
+  {
+    "verse": 4,
+    "who": null,
+    "text": "And he said,",
+    "dur": 0.75,
+    "loud": 2.2,
+    "t": [0.0, 0.25, 0.44],
+    "parts": [0]
+  },
+  {
+    "verse": 4,
+    "who": "Moses",
+    "text": "Here am I.",
+    "dur": 0.9,
+    "loud": 1.15,
+    "t": [0.0, 0.43, 0.7],
+    "parts": [0]
+  },
+  {
+    "verse": 5,
+    "who": null,
+    "text": "And he said,",
+    "dur": 0.75,
+    "loud": 2.2,
+    "t": [0.0, 0.25, 0.44],
+    "parts": [0]
+  },
+  {
+    "verse": 5,
+    "who": "God",
+    "text": "Draw not nigh hither: put off thy shoes from off thy feet, for the place whereon thou standest is holy ground.",
+    "dur": 7.91,
+    "loud": 1.28,
+    "t": [
+      0.0, 0.35, 0.64, 1.0, 2.18, 2.42, 2.65, 2.89, 3.23, 3.52, 3.76, 3.99, 5.01, 5.25, 5.48, 5.82,
+      6.26, 6.55, 7.05, 7.23, 7.52
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 6,
+    "who": null,
+    "text": "Moreover he said,",
+    "dur": 1.38,
+    "loud": 1.02,
+    "t": [0.0, 0.71, 0.97],
+    "parts": [0]
+  },
+  {
+    "verse": 6,
+    "who": "God",
+    "text": "I am the God of thy father, the God of Abraham, the God of Isaac, and the God of Jacob.",
+    "dur": 8.32,
+    "loud": 1.23,
+    "t": [
+      0.0, 0.16, 0.38, 0.67, 0.96, 1.18, 1.47, 2.59, 2.88, 3.16, 3.38, 4.91, 5.19, 5.46, 5.68, 7.03,
+      7.28, 7.52, 7.77, 7.96
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 6,
+    "who": null,
+    "text": "And Moses hid his face; for he was afraid to look upon God.",
+    "dur": 4.25,
+    "loud": 1.35,
+    "t": [0.0, 0.28, 0.69, 0.97, 1.25, 2.22, 2.45, 2.64, 2.87, 3.26, 3.44, 3.73, 4.02],
+    "parts": [0]
+  },
+  {
+    "verse": 7,
+    "who": null,
+    "text": "And the LORD said,",
+    "dur": 1.1,
+    "loud": 1.37,
+    "t": [0.0, 0.25, 0.5, 0.8],
+    "parts": [0]
+  },
+  {
+    "verse": 7,
+    "who": "God",
+    "text": "I have surely seen the affliction of my people which are in Egypt, and have heard their cry by reason of their taskmasters; for I know their sorrows;",
+    "dur": 9.74,
+    "loud": 1.58,
+    "t": [
+      0.0, 0.13, 0.42, 0.82, 1.11, 1.35, 1.95, 2.14, 2.32, 2.72, 3.06, 3.3, 3.49, 4.47, 4.71, 4.99,
+      5.34, 5.68, 5.91, 6.1, 6.49, 6.67, 7.01, 8.41, 8.63, 8.75, 9.01, 9.33
+    ],
+    "parts": [0, 13, 23]
+  },
+  {
+    "verse": 8,
+    "who": "God",
+    "text": "And I am come down to deliver them out of the hand of the Egyptians, and to bring them up out of that land unto a good land and a large, unto a land flowing with milk and honey; unto the place of the Canaanites, and the Hittites, and the Amorites, and the Perizzites, and the Hivites, and the Jebusites.",
+    "dur": 21.49,
+    "loud": 1.43,
+    "t": [
+      0.0, 0.22, 0.34, 0.51, 0.78, 1.04, 1.21, 1.62, 1.89, 2.11, 2.28, 2.5, 2.76, 2.93, 3.15, 4.3,
+      4.53, 4.71, 5.05, 5.33, 5.51, 5.74, 5.92, 6.2, 6.49, 6.77, 6.9, 7.18, 7.47, 7.7, 7.83, 8.6,
+      8.91, 9.05, 9.36, 9.84, 10.16, 10.47, 10.72, 11.76, 12.03, 12.24, 12.56, 12.73, 12.94, 14.23,
+      14.44, 14.66, 15.63, 15.86, 16.08, 17.48, 17.7, 17.91, 19.06, 19.25, 19.44, 20.36, 20.62,
+      20.88
+    ],
+    "parts": [0, 15, 31, 39, 45, 51, 57]
+  },
+  {
+    "verse": 9,
+    "who": "God",
+    "text": "Now therefore, behold, the cry of the children of Israel is come unto me: and I have also seen the oppression wherewith the Egyptians oppress them.",
+    "dur": 10.11,
+    "loud": 1.23,
+    "t": [
+      0.0, 0.3, 1.62, 2.9, 3.14, 3.38, 3.57, 3.81, 4.31, 4.5, 4.9, 5.09, 5.38, 5.67, 6.55, 6.75,
+      6.87, 7.11, 7.36, 7.61, 7.81, 8.33, 8.8, 9.01, 9.48, 9.86
+    ],
+    "parts": [0, 14]
+  },
+  {
+    "verse": 10,
+    "who": "God",
+    "text": "Come now therefore, and I will send thee unto Pharaoh, that thou mayest bring forth my people the children of Israel out of Egypt.",
+    "dur": 9.07,
+    "loud": 1.48,
+    "t": [
+      0.0, 0.19, 0.34, 1.28, 1.62, 1.81, 2.22, 2.63, 3.05, 3.46, 4.91, 5.19, 5.47, 5.85, 6.18, 6.51,
+      6.69, 7.07, 7.29, 7.78, 7.95, 8.33, 8.56, 8.74
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 11,
+    "who": null,
+    "text": "And Moses said unto God,",
+    "dur": 1.73,
+    "loud": 1.43,
+    "t": [0.0, 0.29, 0.72, 1.07, 1.43],
+    "parts": [0]
+  },
+  {
+    "verse": 11,
+    "who": "Moses",
+    "text": "Who am I, that I should go unto Pharaoh, and that I should bring forth the children of Israel out of Egypt?",
+    "dur": 6.7,
+    "loud": 1.08,
+    "t": [
+      0.0, 0.31, 0.56, 1.16, 1.41, 1.52, 1.86, 2.01, 2.26, 3.17, 3.39, 3.66, 3.78, 4.14, 4.46, 4.78,
+      5.0, 5.46, 5.63, 5.99, 6.21, 6.38
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 12,
+    "who": null,
+    "text": "And he said,",
+    "dur": 0.75,
+    "loud": 2.2,
+    "t": [0.0, 0.25, 0.44],
+    "parts": [0]
+  },
+  {
+    "verse": 12,
+    "who": "God",
+    "text": "Certainly I will be with thee; and this shall be a token unto thee, that I have sent thee: When thou hast brought forth the people out of Egypt, ye shall serve God upon this mountain.",
+    "dur": 13.37,
+    "loud": 1.18,
+    "t": [
+      0.0, 0.73, 0.91, 1.29, 1.54, 1.93, 3.22, 3.43, 3.69, 4.0, 4.17, 4.28, 4.59, 4.85, 5.91, 6.11,
+      6.2, 6.4, 6.6, 8.12, 8.35, 8.57, 8.8, 9.15, 9.42, 9.6, 9.91, 10.1, 10.24, 11.1, 11.29, 11.65,
+      12.0, 12.25, 12.55, 12.85
+    ],
+    "parts": [0, 14, 29]
+  },
+  {
+    "verse": 13,
+    "who": null,
+    "text": "And Moses said unto God,",
+    "dur": 1.73,
+    "loud": 1.42,
+    "t": [0.0, 0.29, 0.72, 1.07, 1.43],
+    "parts": [0]
+  },
+  {
+    "verse": 13,
+    "who": "Moses",
+    "text": "Behold, when I come unto the children of Israel, and shall say unto them, The God of your fathers hath sent me unto you; and they shall say to me, What is his name? what shall I say unto them?",
+    "dur": 14.18,
+    "loud": 1.04,
+    "t": [
+      0.0, 1.12, 1.37, 1.49, 1.74, 2.0, 2.2, 2.64, 2.8, 3.64, 3.84, 4.13, 4.32, 4.57, 5.48, 5.73,
+      5.98, 6.18, 6.49, 6.97, 7.27, 7.58, 7.78, 8.09, 8.88, 9.06, 9.28, 9.54, 9.72, 9.86, 10.63,
+      10.89, 11.06, 11.27, 12.6, 12.89, 13.23, 13.36, 13.6, 13.89
+    ],
+    "parts": [0, 9, 24, 34]
+  },
+  {
+    "verse": 14,
+    "who": null,
+    "text": "And God said unto Moses,",
+    "dur": 1.77,
+    "loud": 1.11,
+    "t": [0.0, 0.3, 0.6, 0.97, 1.34],
+    "parts": [0]
+  },
+  {
+    "verse": 14,
+    "who": "God",
+    "text": "I AM THAT I AM:",
+    "dur": 1.19,
+    "loud": 1.48,
+    "t": [0.0, 0.17, 0.41, 0.78, 0.95],
+    "parts": [0]
+  },
+  {
+    "verse": 14,
+    "who": null,
+    "text": "and he said,",
+    "dur": 0.75,
+    "loud": 2.2,
+    "t": [0.0, 0.25, 0.44],
+    "parts": [0]
+  },
+  {
+    "verse": 14,
+    "who": "God",
+    "text": "Thus shalt thou say unto the children of Israel, I AM hath sent me unto you.",
+    "dur": 5.3,
+    "loud": 1.21,
+    "t": [
+      0.0, 0.28, 0.61, 0.9, 1.13, 1.41, 1.64, 2.13, 2.31, 3.21, 3.38, 3.62, 4.0, 4.37, 4.61, 4.99
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 15,
+    "who": null,
+    "text": "And God said moreover unto Moses,",
+    "dur": 2.38,
+    "loud": 1.09,
+    "t": [0.0, 0.3, 0.59, 0.96, 1.58, 1.95],
+    "parts": [0]
+  },
+  {
+    "verse": 15,
+    "who": "God",
+    "text": "Thus shalt thou say unto the children of Israel, The LORD God of your fathers, the God of Abraham, the God of Isaac, and the God of Jacob, hath sent me unto you: this is my name for ever, and this is my memorial unto all generations.",
+    "dur": 17.62,
+    "loud": 1.24,
+    "t": [
+      0.0, 0.28, 0.61, 0.89, 1.12, 1.4, 1.63, 2.11, 2.29, 3.31, 3.55, 3.84, 4.08, 4.27, 4.56, 5.54,
+      5.75, 5.96, 6.13, 7.3, 7.53, 7.76, 7.94, 8.86, 9.05, 9.24, 9.42, 9.57, 10.6, 10.88, 11.16,
+      11.34, 11.62, 13.0, 13.25, 13.41, 13.57, 13.82, 14.03, 15.01, 15.25, 15.54, 15.73, 15.92,
+      16.42, 16.71, 16.95
+    ],
+    "parts": [0, 9, 19, 28, 39]
+  },
+  {
+    "verse": 16,
+    "who": "God",
+    "text": "Go, and gather the elders of Israel together, and say unto them, The LORD God of your fathers, the God of Abraham, of Isaac, and of Jacob, appeared unto me, saying, I have surely visited you, and seen that which is done to you in Egypt:",
+    "dur": 19.31,
+    "loud": 1.37,
+    "t": [
+      0.0, 1.0, 1.23, 1.61, 1.85, 2.23, 2.41, 2.79, 3.94, 4.13, 4.32, 4.56, 5.62, 5.85, 6.14, 6.37,
+      6.55, 6.84, 7.87, 8.09, 8.31, 8.48, 9.73, 9.94, 11.01, 11.2, 11.35, 12.26, 12.75, 13.04,
+      13.82, 15.08, 15.19, 15.44, 15.78, 16.17, 17.16, 17.36, 17.6, 17.84, 18.13, 18.28, 18.52,
+      18.67, 18.87, 19.02
+    ],
+    "parts": [0, 8, 18, 27, 36]
+  },
+  {
+    "verse": 17,
+    "who": "God",
+    "text": "And I have said, I will bring you up out of the affliction of Egypt unto the land of the Canaanites, and the Hittites, and the Amorites, and the Perizzites, and the Hivites, and the Jebusites, unto a land flowing with milk and honey.",
+    "dur": 16.51,
+    "loud": 1.44,
+    "t": [
+      0.0, 0.19, 0.3, 0.53, 1.58, 1.74, 2.09, 2.51, 2.79, 3.02, 3.31, 3.53, 3.82, 4.55, 4.78, 5.19,
+      5.54, 5.83, 6.18, 6.41, 6.69, 7.89, 8.13, 8.37, 9.37, 9.63, 9.89, 11.01, 11.18, 11.35, 12.46,
+      12.73, 13.0, 14.09, 14.26, 14.43, 14.83, 15.04, 15.14, 15.35, 15.67, 15.88, 16.09, 16.26
+    ],
+    "parts": [0, 17, 24, 30, 36]
+  },
+  {
+    "verse": 18,
+    "who": "God",
+    "text": "And they shall hearken to thy voice: and thou shalt come, thou and the elders of Israel, unto the king of Egypt, and ye shall say unto him, The LORD God of the Hebrews hath met with us: and now let us go, we beseech thee, three days’ journey into the wilderness, that we may sacrifice to the LORD our God.",
+    "dur": 23.36,
+    "loud": 1.46,
+    "t": [
+      0.0, 0.23, 0.51, 0.84, 1.27, 1.44, 1.67, 2.55, 2.79, 3.07, 3.41, 4.26, 4.54, 4.77, 4.99, 5.37,
+      5.55, 6.6, 6.91, 7.16, 7.47, 7.67, 8.6, 8.83, 9.02, 9.36, 9.59, 9.88, 10.99, 11.24, 11.54,
+      11.78, 11.98, 12.22, 12.69, 12.99, 13.24, 13.54, 14.38, 14.6, 14.82, 15.05, 15.22, 16.67,
+      16.85, 17.27, 18.24, 18.54, 18.8, 19.19, 19.45, 19.66, 21.04, 21.31, 21.49, 21.71, 22.24,
+      22.41, 22.64, 22.91, 23.14
+    ],
+    "parts": [0, 7, 17, 28, 38, 46, 52]
+  },
+  {
+    "verse": 19,
+    "who": "God",
+    "text": "And I am sure that the king of Egypt will not let you go, no, not by a mighty hand.",
+    "dur": 6.18,
+    "loud": 1.41,
+    "t": [
+      0.0, 0.29, 0.46, 0.68, 1.04, 1.4, 1.69, 2.05, 2.27, 2.7, 3.06, 3.35, 3.64, 3.93, 4.67, 5.07,
+      5.28, 5.45, 5.57, 5.92
+    ],
+    "parts": [0, 14]
+  },
+  {
+    "verse": 20,
+    "who": "God",
+    "text": "And I will stretch out my hand, and smite Egypt with all my wonders which I will do in the midst thereof: and after that he will let you go.",
+    "dur": 9.38,
+    "loud": 1.36,
+    "t": [
+      0.0, 0.23, 0.36, 0.64, 1.07, 1.3, 1.48, 2.29, 2.55, 2.92, 3.29, 3.6, 3.85, 4.05, 4.54, 4.91,
+      5.05, 5.36, 5.56, 5.76, 6.02, 6.39, 7.49, 7.71, 8.04, 8.31, 8.48, 8.76, 8.98, 9.21
+    ],
+    "parts": [0, 15]
+  },
+  {
+    "verse": 21,
+    "who": "God",
+    "text": "And I will give this people favour in the sight of the Egyptians: and it shall come to pass, that, when ye go, ye shall not go empty:",
+    "dur": 10.08,
+    "loud": 1.4,
+    "t": [
+      0.0, 0.22, 0.35, 0.62, 0.89, 1.16, 1.53, 1.9, 2.07, 2.3, 2.62, 2.79, 3.01, 4.06, 4.43, 4.71,
+      5.24, 5.69, 5.98, 7.03, 8.46, 8.7, 8.85, 9.01, 9.16, 9.45, 9.64, 9.8
+    ],
+    "parts": [0, 13, 23]
+  },
+  {
+    "verse": 22,
+    "who": "God",
+    "text": "But every woman shall borrow of her neighbour, and of her that sojourneth in her house, jewels of silver, and jewels of gold, and raiment: and ye shall put them upon your sons, and upon your daughters; and ye shall spoil the Egyptians.",
+    "dur": 17.59,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.23, 0.57, 0.91, 1.25, 1.64, 1.82, 2.05, 3.22, 3.44, 3.61, 3.83, 4.1, 4.67, 4.84, 5.06,
+      5.87, 6.34, 6.56, 7.48, 7.75, 8.19, 8.4, 9.18, 9.44, 10.7, 10.94, 11.12, 11.47, 11.71, 12.0,
+      12.29, 12.58, 13.64, 13.84, 14.08, 14.32, 15.4, 15.67, 15.89, 16.28, 16.68, 16.95
+    ],
+    "parts": [0, 8, 16, 23, 33]
+  }
+]
