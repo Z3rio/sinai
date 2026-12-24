@@ -300,6 +300,13 @@ jobs:
             adb shell input keyevent KEYCODE_MEDIA_PLAY
             sleep 3
             state | grep PLAYING || echo "::warning::The phone's own play did not reach Sinai"
+            # It waits while the phone rings, and goes on after.
+            adb emu gsm call 5551234
+            sleep 5
+            state | grep PAUSED || echo "::warning::Sinai read on while the phone rang"
+            adb emu gsm cancel 5551234
+            sleep 5
+            state | grep PLAYING || echo "::warning::Sinai did not go on after the call"
             adb logcat -d > pictures/logcat.txt
             adb shell pidof dev.sinai.bible && ! grep -A 1 'panicked at' pictures/logcat.txt
           ) || echo "::warning::Sinai did not read aloud on the phone: see its pictures"
