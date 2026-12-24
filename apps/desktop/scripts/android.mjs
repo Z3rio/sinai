@@ -17,6 +17,11 @@ const ADDED = [
     "    <application\n",
     '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n\n    <application\n',
   ],
+  // Given without asking. The short tap as a chapter is marked read (`components/Reader.tsx`).
+  [
+    "    <application\n",
+    '    <uses-permission android:name="android.permission.VIBRATE" />\n\n    <application\n',
+  ],
   // A chapter read aloud goes on while Sinai is not in front (`ReadingService.kt`).
   [
     "    <application\n",
