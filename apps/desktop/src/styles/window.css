@@ -189,18 +189,6 @@
   border-radius: 12px;
   box-shadow: var(--shadow-pop);
   outline: none;
-  animation: menu-in 140ms var(--ease-out) both;
-}
-
-@keyframes menu-in {
-  from {
-    opacity: 0;
-    transform: scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 .menu-item {
@@ -283,10 +271,4 @@
 /* While the menu is open it speaks for the selection; the bar over it waits. */
 :root[data-menu] .selection-bar {
   visibility: hidden;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .context-menu {
-    animation: none;
-  }
 }

@@ -1,10 +1,12 @@
-import { type RefObject, useEffect } from "react";
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 /*
  * How the app moves when the reader moves through it: the text glides to a verse and along
- * under the keys, and one page gives way to the next. All of it stands still under reduced
- * motion.
+ * under the keys, one page gives way to the next, and what is pressed, put away, chosen or
+ * marked answers with a movement of its own (the rules are DESIGN.md's Motion; the lengths and
+ * easings are tokens in styles/app.css, and the keyframes are in styles/motion.css). All of it
+ * stands still under reduced motion.
  */
 
 /** The reader has asked their system for less motion. */
@@ -14,6 +16,24 @@ export function reducedMotion(): boolean {
     (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false)
   );
 }
+
+/**
+ * Whether things move at all: not under reduced motion, nor in a web view too old to tell when an
+ * animation has ended (there, as in the tests, everything simply changes at once).
+ */
+export function moves(): boolean {
+  return (
+    !reducedMotion() &&
+    typeof document !== "undefined" &&
+    typeof document.getAnimations === "function"
+  );
+}
+
+/** A token of the stylesheet's (app.css): an easing, or a length of time. */
+export const token = (name: string) =>
+  getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+/** One of its lengths of time, in milliseconds: none under reduced motion. */
+export const time = (name: string) => Number.parseFloat(token(name)) || 0;
 
 /** Smooth, unless the reader wants less motion. */
 export function scrollBehaviour(): ScrollBehavior {
@@ -206,4 +226,273 @@ export function topWithin(element: Element, box: HTMLElement): number {
   return (
     element.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - shift
   );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Leaving
+
+/**
+ * What goes the way it came when the app takes it off the page, instead of vanishing: the
+ * stylesheet gives each a keyframe to leave by under `[data-leaving]` (motion.css).
+ */
+const LEAVES =
+  ".pop, .rise, .scrim, .sheet, .sheet-scrim, .unfold, .pane-slot, .listening, [data-closing]";
+
+/** How far down everything that scrolls is: a thing taken off the page forgets. */
+const tops = new WeakMap<Element, number>();
+
+/**
+ * Puts `node`, which the app has just taken out of `parent`, back as a picture of itself for as
+ * long as its leaving takes. It is out of reach meanwhile (inert, unnamed, hidden from a screen
+ * reader): what the reader presses next goes to the page as it now is. Something with no
+ * leaving of its own is not put back.
+ */
+export function leave(node: HTMLElement, parent: Node, next: Node | null): void {
+  node.dataset.leaving = "";
+  node.inert = true;
+  node.setAttribute("aria-hidden", "true");
+  for (const named of [node, ...node.querySelectorAll("[id], [role]")]) {
+    named.removeAttribute("id");
+    named.removeAttribute("role");
+  }
+  parent.insertBefore(node, next?.parentNode === parent ? next : null);
+  for (const scrolled of [node, ...node.querySelectorAll("*")]) {
+    const top = tops.get(scrolled);
+    if (top !== undefined && top > 0) scrolled.scrollTop = top;
+  }
+  const going: Animation[] = [];
+  for (const animation of node.getAnimations({ subtree: true })) {
+    if ((animation as CSSAnimation).animationName?.endsWith("-out")) going.push(animation);
+    else {
+      // Put back, everything inside starts arriving again: it has arrived already.
+      try {
+        animation.finish();
+      } catch {
+        // One that runs for ever cannot be finished, and need not be.
+      }
+    }
+  }
+  const gone = () => node.remove();
+  if (going.length === 0) gone();
+  else Promise.all(going.map((animation) => animation.finished)).then(gone, gone);
+}
+
+/**
+ * Has `element`, which is about to be taken out of a list, close up as it leaves rather than
+ * vanish: it keeps the height it had, to close from. Called just before what removes it.
+ */
+export function closeUp(element: HTMLElement | null): void {
+  if (element === null || !moves()) return;
+  element.style.height = `${element.offsetHeight}px`;
+  element.dataset.closing = "";
+}
+
+function left(records: readonly MutationRecord[]): void {
+  if (reducedMotion()) return;
+  for (const { removedNodes, target, nextSibling } of records) {
+    if (!target.isConnected) continue;
+    for (const node of removedNodes) {
+      // Moved rather than removed, or a picture that has finished leaving.
+      if (!(node instanceof HTMLElement) || node.isConnected || "leaving" in node.dataset) continue;
+      // A window over the app's own is a scrim and what it holds, removed together.
+      if (node.matches(LEAVES) || node.querySelector(":scope > .scrim") !== null) {
+        leave(node, target, nextSibling);
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Pressing
+
+/** What gives under the finger or the mouse. */
+const GIVES =
+  'button, [role="button"], [role="tab"], [role="option"], [role="menuitem"], [role="menuitemradio"], summary, .switch';
+/** What never does: the text itself, and what is dragged rather than pressed. */
+const FIRM = ".scripture, .map-surface, [data-leaving]";
+
+/**
+ * How far something `width` by `height` gives when pressed, as a scale: 0.97 for a button of
+ * ordinary size, a little more for an icon, and less for a wide row, which would otherwise
+ * visibly shrink. Never more than four pixels in all.
+ */
+export function give(width: number, height: number): number {
+  return Math.max(0.94, 1 - 4 / Math.max(width, height, 1));
+}
+
+function pressed(event: PointerEvent): void {
+  if (event.button !== 0 || reducedMotion() || !(event.target instanceof Element)) return;
+  const target = event.target.closest<HTMLElement>(GIVES);
+  if (target === null || target.matches(":disabled") || target.closest(FIRM) !== null) return;
+  const box = target.getBoundingClientRect();
+  const scale = String(give(box.width, box.height));
+  const down = target.animate(
+    { scale },
+    { duration: time("--quick"), easing: token("--ease-out"), fill: "forwards" },
+  );
+  const release = () => {
+    window.removeEventListener("pointerup", release, true);
+    window.removeEventListener("pointercancel", release, true);
+    // From wherever it had got to, back with a little spring.
+    const from = getComputedStyle(target).scale;
+    down.cancel();
+    target.animate(
+      { scale: [from === "none" ? "1" : from, "1"] },
+      { duration: time("--slide"), easing: token("--spring") },
+    );
+  };
+  window.addEventListener("pointerup", release, true);
+  window.addEventListener("pointercancel", release, true);
+}
+
+/**
+ * Starts what moves by itself all over the app: what is taken off the page leaves instead of
+ * vanishing, and what is pressed gives. Called once, when the app starts.
+ */
+export function startMotion(): void {
+  if (typeof document.getAnimations !== "function") return;
+  new MutationObserver(left).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener("pointerdown", pressed, true);
+  window.addEventListener(
+    "scroll",
+    (event) => {
+      if (event.target instanceof Element) tops.set(event.target, event.target.scrollTop);
+    },
+    { capture: true, passive: true },
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Moving between, counting, and marks on the text
+
+/**
+ * Lets one mark glide between the choices in `box` (a `.glides`, see motion.css): measures the
+ * one chosen, which `chosen` selects, and tells the box where it is. With none chosen there is
+ * no mark.
+ */
+export function useGlide(box: RefObject<HTMLElement | null>, chosen: string): void {
+  // The choice before this one, and whether the mark is drawn where its choice is.
+  const last = useRef<HTMLElement | null>(null);
+  const drawn = useRef(false);
+  // After every drawing: the choice, or the room a choice takes, may have changed.
+  useLayoutEffect(() => {
+    const element = box.current;
+    if (element === null) return;
+    const put = (at: HTMLElement) => {
+      element.style.setProperty("--mark-x", `${at.offsetLeft}px`);
+      element.style.setProperty("--mark-y", `${at.offsetTop}px`);
+      element.style.setProperty("--mark-w", `${at.offsetWidth}px`);
+      element.style.setProperty("--mark-h", `${at.offsetHeight}px`);
+    };
+    const place = () => {
+      const mark = element.querySelector<HTMLElement>(chosen);
+      const from = last.current;
+      last.current = mark;
+      // Out of sight (a tab behind another) there is nothing to measure: only the choice is kept.
+      if (mark === null || mark.offsetParent === null) {
+        if (mark === null) delete element.dataset.marked;
+        drawn.current = false;
+        return;
+      }
+      if (!drawn.current) {
+        // New, or in sight again: it stands in its place at once, or where the choice was while
+        // it was away, to glide from there.
+        element.dataset.still = "";
+        put(from?.offsetParent ? from : mark);
+        element.dataset.marked = "";
+        void element.offsetWidth;
+        delete element.dataset.still;
+        drawn.current = true;
+      }
+      put(mark);
+    };
+    place();
+    if (typeof ResizeObserver === "undefined") return;
+    const watcher = new ResizeObserver(place);
+    watcher.observe(element);
+    for (const child of element.children) watcher.observe(child);
+    return () => watcher.disconnect();
+  });
+}
+
+/** `value` as it is shown: a number that changes counts to its new value over a slide. */
+export function useCounted(value: number): number {
+  const [shown, setShown] = useState(value);
+  const last = useRef(value);
+  useEffect(() => {
+    const from = last.current;
+    last.current = value;
+    if (from === value || !moves()) {
+      setShown(value);
+      return;
+    }
+    const length = time("--slide");
+    const began = performance.now();
+    let frame = requestAnimationFrame(function step(now) {
+      const part = Math.min(1, (now - began) / length);
+      setShown(Math.round(from + (value - from) * (1 - (1 - part) ** 3)));
+      if (part < 1) frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+  return shown;
+}
+
+/** What is marked for a while, and when the mark comes off. */
+const marked = new WeakMap<Element, number>();
+
+/** Marks `elements` with `attribute` for `length` ms: the stylesheet animates what is marked. */
+export function mark(
+  elements: readonly HTMLElement[],
+  attribute: string,
+  value: string,
+  length: number,
+): void {
+  for (const element of elements) {
+    window.clearTimeout(marked.get(element));
+    element.setAttribute(attribute, value);
+    marked.set(
+      element,
+      window.setTimeout(() => element.removeAttribute(attribute), length),
+    );
+  }
+}
+
+/**
+ * When each of several pieces is drawn so that one stroke of `length` ms runs through them all at
+ * an even speed: a piece waits for those before it, and takes its share of the whole by `sizes`.
+ */
+export function strokeTimes(
+  sizes: readonly number[],
+  length: number,
+): { delay: number; time: number }[] {
+  const whole = sizes.reduce((sum, size) => sum + size, 0) || 1;
+  let before = 0;
+  return sizes.map((size) => {
+    const delay = (before / whole) * length;
+    before += size;
+    return { delay, time: (size / whole) * length };
+  });
+}
+
+/**
+ * Draws one stroke through `pieces`, in order, by the words each holds: they are marked with
+ * `attribute` while it lasts, and told when to start (`--stroke-delay`) and how long to take
+ * (`--stroke-time`). The stylesheet does the drawing (reading.css).
+ */
+export function stroke(
+  pieces: readonly HTMLElement[],
+  attribute: string,
+  value: string,
+  length: number,
+): void {
+  const times = strokeTimes(
+    pieces.map((piece) => piece.textContent?.length ?? 0),
+    length,
+  );
+  pieces.forEach((piece, at) => {
+    piece.style.setProperty("--stroke-delay", `${times[at]?.delay ?? 0}ms`);
+    piece.style.setProperty("--stroke-time", `${times[at]?.time ?? 0}ms`);
+  });
+  mark(pieces, attribute, value, length + 60);
 }

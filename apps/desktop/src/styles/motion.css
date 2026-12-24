@@ -1,0 +1,247 @@
+/*
+ * How things come, go and change place, shared by the whole app. The lengths and easings are
+ * tokens in app.css; what the page does to be moved this way is in motion.ts. DESIGN.md, Motion,
+ * has the rules. Nothing here touches the text being read.
+ */
+
+/* ---------- Leaving ---------- */
+
+/*
+ * What the app takes off the page stays a moment as a picture of itself (motion.ts gives it
+ * `data-leaving`), and goes the way it came, only faster. A leaving is a keyframe whose name ends
+ * in `-out`: with none, a thing is simply gone.
+ */
+[data-leaving] {
+  pointer-events: none;
+}
+
+.pop[data-leaving],
+[data-leaving] > .pop {
+  animation: pop-out var(--quick) ease-in both;
+}
+
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+.rise[data-leaving] {
+  animation: rise-out var(--quick) ease-in both;
+}
+
+@keyframes rise-out {
+  to {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.scrim[data-leaving],
+[data-leaving] > .scrim,
+.sheet-scrim[data-leaving],
+.pane-slot[data-leaving] {
+  animation: fade-out var(--quick) linear both;
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* From wherever the finger left it, down off the foot of the screen. */
+.sheet[data-leaving] {
+  animation: sheet-out var(--brisk) ease-in both;
+}
+
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+/* ---------- Room opening ---------- */
+
+/*
+ * Something that takes room in a list (a book's chapters, a note) opens it smoothly, and what is
+ * below moves with it; leaving, it closes up. One child, which is what unfolds.
+ */
+.unfold {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: unfold var(--brisk) var(--ease-out) backwards;
+}
+
+.unfold > * {
+  min-height: 0;
+  animation: unfold-clip var(--brisk);
+}
+
+@keyframes unfold {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+/* Cut to its row only while that grows, with room at the sides for the ring of the focus. */
+@keyframes unfold-clip {
+  from,
+  to {
+    clip-path: inset(0 -8px);
+  }
+}
+
+.unfold[data-leaving] {
+  animation: unfold-out var(--quick) var(--ease-out) both;
+}
+
+.unfold[data-leaving] > * {
+  clip-path: inset(0 -8px);
+}
+
+/* A list that keeps a gap between its rows says so (`--gap`), and the gap closes with the row. */
+@keyframes unfold-out {
+  to {
+    grid-template-rows: 0fr;
+    margin-bottom: calc(-1 * var(--gap, 0px));
+    opacity: 0;
+  }
+}
+
+/* A row taken out of a list by the reader (`closeUp` in motion.ts) closes from the height it had. */
+[data-closing][data-leaving] {
+  overflow: hidden;
+  animation: close-out var(--quick) var(--ease-out) both;
+}
+
+@keyframes close-out {
+  to {
+    height: 0;
+    padding-block: 0;
+    margin-bottom: calc(-1 * var(--gap, 0px));
+    border-width: 0;
+    opacity: 0;
+  }
+}
+
+/* ---------- Lists ---------- */
+
+/* The first rows of a list arrive one after another, briefly; the rest are simply there, and so
+   is anything that comes as the list is scrolled. A row that opens its own room, or is leaving,
+   does that instead. */
+.arrive > :nth-child(-n + 6):not(.unfold, [data-leaving]) {
+  animation: arrive var(--brisk) var(--ease-out) calc(var(--nth, 0) * 20ms) backwards;
+}
+
+.arrive > :nth-child(2) {
+  --nth: 1;
+}
+
+.arrive > :nth-child(3) {
+  --nth: 2;
+}
+
+.arrive > :nth-child(4) {
+  --nth: 3;
+}
+
+.arrive > :nth-child(5) {
+  --nth: 4;
+}
+
+.arrive > :nth-child(6) {
+  --nth: 5;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+/* ---------- Moving between ---------- */
+
+/*
+ * One mark for the choice taken among several (a segment, a tab), which glides to the next one
+ * chosen: `useGlide` in motion.ts measures it. What the mark looks like is the control's own. No
+ * spring: it would carry the mark past the end of its track.
+ */
+.glides {
+  position: relative;
+  isolation: isolate;
+}
+
+.glides::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: var(--mark-w, 0);
+  height: var(--mark-h, 0);
+  translate: var(--mark-x, 0) var(--mark-y, 0);
+  transition:
+    translate var(--brisk) var(--ease-out),
+    width var(--brisk) var(--ease-out),
+    height var(--brisk) var(--ease-out),
+    opacity var(--quick);
+}
+
+.glides:not([data-marked])::before {
+  opacity: 0;
+}
+
+/* Put where it starts from, not moved there. */
+.glides[data-still]::before {
+  transition: none;
+}
+
+/* The chip under the segment taken (components/Segments.tsx). */
+.segments::before {
+  background: var(--raised);
+  border-radius: 6px;
+  box-shadow: var(--shadow-chip);
+}
+
+/* ---------- Popping once ---------- */
+
+/* A mark that has just been made: it grows past its size and settles. */
+@keyframes pop-once {
+  from {
+    scale: 0.4;
+  }
+}
+
+/* A right answer gives a small hop; a wrong one shakes its head. */
+@keyframes hop {
+  40% {
+    translate: 0 -3px;
+  }
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    translate: -4px 0;
+  }
+  40%,
+  80% {
+    translate: 4px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unfold,
+  .unfold > *,
+  .arrive > * {
+    animation: none;
+  }
+
+  .glides::before {
+    transition: none;
+  }
+}

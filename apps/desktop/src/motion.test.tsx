@@ -3,7 +3,17 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { useAppearance } from "./appearance";
-import { changePage, glide, keyScroll, LINE_STEP, PAGE_OVERLAP, topWithin } from "./motion";
+import {
+  changePage,
+  give,
+  glide,
+  keyScroll,
+  LINE_STEP,
+  leave,
+  PAGE_OVERLAP,
+  strokeTimes,
+  topWithin,
+} from "./motion";
 import { notesInitialState, useNotes } from "./notes";
 import { initialState, useReader } from "./store";
 import { syncInitialState, useSync } from "./sync";
@@ -274,5 +284,68 @@ describe("moving through the text", () => {
     fireEvent.keyDown(screen.getByRole("button", { name: "John 1" }), { key: "PageDown" });
     fireEvent.keyDown(document.body, { key: "ArrowDown", altKey: true });
     expect(scrollTo).not.toHaveBeenCalled();
+  });
+});
+
+describe("give", () => {
+  it("gives a button about three in a hundred, an icon more and a wide row less", () => {
+    expect(give(120, 32)).toBeCloseTo(0.967);
+    expect(give(28, 28)).toBe(0.94);
+    expect(give(600, 40)).toBeCloseTo(0.993);
+  });
+});
+
+describe("strokeTimes", () => {
+  it("runs one stroke through the pieces at an even speed", () => {
+    expect(strokeTimes([10, 30, 60], 200)).toEqual([
+      { delay: 0, time: 20 },
+      { delay: 20, time: 60 },
+      { delay: 80, time: 120 },
+    ]);
+    expect(strokeTimes([], 200)).toEqual([]);
+  });
+});
+
+describe("leave", () => {
+  const leaving = (name: string) => {
+    let done: () => void = () => {};
+    const finished = new Promise<void>((resolve) => {
+      done = resolve;
+    });
+    return { animationName: name, finished, finish: vi.fn(), done };
+  };
+
+  it("keeps what was taken away as a picture until it has left", async () => {
+    const parent = document.createElement("div");
+    const node = document.createElement("div");
+    node.id = "menu";
+    node.setAttribute("role", "menu");
+    const out = leaving("pop-out");
+    const arriving = leaving("pop");
+    node.getAnimations = () => [out, arriving] as unknown as Animation[];
+    document.body.append(parent);
+
+    leave(node, parent, null);
+    expect(node.parentNode).toBe(parent);
+    expect(node.inert).toBe(true);
+    expect(node.getAttribute("aria-hidden")).toBe("true");
+    // Out of reach: nothing finds it by name or by role while it goes.
+    expect(node.id).toBe("");
+    expect(node.hasAttribute("role")).toBe(false);
+    expect(arriving.finish).toHaveBeenCalled();
+
+    out.done();
+    await out.finished;
+    await Promise.resolve();
+    expect(node.isConnected).toBe(false);
+    parent.remove();
+  });
+
+  it("does not put back what has no leaving of its own", () => {
+    const parent = document.createElement("div");
+    const node = document.createElement("div");
+    node.getAnimations = () => [];
+    leave(node, parent, null);
+    expect(node.parentNode).toBeNull();
   });
 });
