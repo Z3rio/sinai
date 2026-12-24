@@ -322,7 +322,7 @@ over 360ms) to leave the page alone.
 **On a computer the reading pane is a workspace** (`styles/workspace.css`,
 [docs/workspace.md](docs/workspace.md)). Beside the sidebar, the window's own bar (44px, the
 line of the sidebar head) holds what belongs to the whole window: the book list toggle, the
-[places](#navigation) (Today, Read, Watch, Plans, Yours), while reading the place being read as a
+[places](#navigation) (Today, Read, Watch, Plans, Stats, Yours), while reading the place being read as a
 button that opens Go to, and at its right three [named buttons](#buttons): Read aloud, Study and
 View. Below it the panes. Text panes are pages: in Inset each is its own card (12px radius, the
 pane shadow) with 8px of ground between them, and that ground is the border that is dragged; in
@@ -455,11 +455,11 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
 
 ### Navigation
 
-- **Places** (`components/Places.tsx`, `src/places.ts`): the app's five places as plain words
-  across the window's bar, after the book list toggle: Today, Read, Watch, Plans, Yours. Inter
-  12.5px at 500, muted, ink under the pointer; the one showing is in ink with a 5px square in
-  `--accent-mark` under it, as in the dock, which rises 3px into place. Today, Watch, Plans and
-  Yours are [home's pages](#home-and-book-pages); Read is the text where the reader last was, and
+- **Places** (`components/Places.tsx`, `src/places.ts`): the app's six places as plain words
+  across the window's bar, after the book list toggle: Today, Read, Watch, Plans, Stats, Yours.
+  Inter 12.5px at 500, muted, ink under the pointer; the one showing is in ink with a 5px square in
+  `--accent-mark` under it, as in the dock, which rises 3px into place. Today, Watch, Plans, Stats
+  and Yours are [home's pages](#home-and-book-pages); Read is the text where the reader last was, and
   a book's own page counts as reading. While reading, the place being read follows them after a
   14px hairline. Where the bar is short of room the part of the Bible goes first (under 860px),
   then the buttons' words (720px), then the place being read (560px); the places stay. With
@@ -503,7 +503,7 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   verse picked where the bar comes up scrolls clear of it.
 - **The phone's top bars:** over the text, read aloud on the left and the translation and
   appearance on the right; the place, the chapters and the study tools are the dock's. Over
-  home, its places at the left (Today, Watch, Plans, Yours: 14px, 44px tall, the square under
+  home, its places at the left (Today, Watch, Plans, Stats, Yours: 14px, 44px tall, the square under
   the one showing) and Settings at the right. Over a book's page, "‹ Books" at the left, back to the books.
 - **Books and Study** (phone): screens of their own over the page, on the pane colour with the
   grain, ending above the dock; they fade in and out in 160ms. Books has the title in Literata
@@ -614,8 +614,8 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
 ### Home and book pages
 
 The app opens on **home**, at **Today**; a book's name in the sidebar opens its **page**, and a
-second press there folds its chapters. Home has four pages, the [places](#navigation) Today,
-Watch, Plans and Yours (`components/HomePage.tsx`). All sit in the same pane and top bar as the
+second press there folds its chapters. Home has five pages, the [places](#navigation) Today,
+Watch, Plans, Stats and Yours (`components/HomePage.tsx`). All sit in the same pane and top bar as the
 text. Home wears the colour of the place to go back to; a book page wears its book's.
 
 - **Home's pages:** a 62rem column, 92px from the top, 48px at the sides (24px in a narrow pane).
@@ -687,10 +687,48 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   and reads it aloud.
 - **Plans:** the plan card when a plan is followed, then the reading plans panel
   ([Reading plans](#reading-plans)).
-- **Yours:** two columns (one under 760px): **Your reading** (three figures in the serif at 34px:
-  chapters read of all, days in a row (the same streak as Today's), days of reading; the **Bible
-  strip**; one sentence for the last seven days; a meter for each part of the Bible) and a
-  column of **Favourites** and **Recent notes**, five rows each. Rows are flat until hovered:
+- **Stats** (`components/Stats.tsx`, `styles/stats.css`; worked out in `src/stats.ts`): what the
+  reading comes to, the most telling first. All of it is counted from what the notebook already
+  holds; nothing of its own is kept. Panels 36px apart, each under a strong hairline and its
+  heading. One hue throughout, the accent's; words stay in the text colours.
+  - **Days in a row:** the flame at 36px, the days in the serif at 64px and "days in a row"; at
+    the right the week as on Today, in 18px squares over the letters of their days, and a line
+    with the longest row and whether today is kept. When no row stands the longest is the
+    figure, without the flame, and the line says "A chapter today starts a new row."
+  - **The last year:** a square a day, a week to a column from Monday, 53 columns, the months
+    named above and Mon, Wed and Fri at the left. A day without a chapter is `--line`; then
+    four steps of the one hue for 1, 2, 3–4 and 5 or more chapters (`--heat-1` to `--heat-4`:
+    on light paper from 0.71 down to 0.41 in lightness, darker for more; on dark from 0.44 up
+    to 0.8, brighter for more), named in a legend under it. Today has a faint ring. Where the
+    pane is narrower than 742px the year scrolls sideways and opens at today.
+  - **The last 30 days:** bars at most 10px wide with 4px rounded tops in `--accent-mark`,
+    standing on a strong hairline; the most in a day is named at the hairline it reaches, and
+    the average is a dashed 1.5px line in `--muted` named at its end ("average 1.2"). The first
+    day and "Today" stand under it. The bars rise in 500ms, each 12ms after the one before.
+  - **Said in words:** under each chart a line in muted 12.5px says what it shows ("347
+    chapters on 202 days. The most in a day: 7, on 4 April."). The day under the pointer, a
+    tap or the arrow keys (Home, End and Escape too) takes that line ("Wednesday, 7 October
+    2026: 3 chapters") and is ringed in ink; a bar turns `--accent` over a `--hover` column.
+    Nothing floats over the chart, where a finger would cover it.
+  - **What stands out:** a sentence each, the finding in ink at 500 and its count muted: the
+    part of the day and the day of the week read on most, the book read most in, and when the
+    book being read and its testament are finished at the last thirty days' pace, said as a
+    date and never as being behind. Each waits until it can be said honestly (`findingsOf`:
+    seven days of reading; fourteen days over four weeks; ten chapters; eight chapters on four
+    of the last thirty days), and one must lead alone. Until any can, one muted line says what
+    will stand here.
+  - **The whole Bible:** three figures in the serif at 34px (chapters read of all, books
+    finished, days of reading), the **Bible strip**, and "About 21 hours of reading in all."
+    (the words of the chapters read, at 220 a minute); beside them a meter for each part of the
+    Bible, under them in a narrow pane.
+  - **What you have made:** figures for notes, verses highlighted (with a 9px dot and a count
+    for each colour when there is more than one), verses starred and chapters starred; only
+    those there is some of, and a way to Yours.
+  - Milestones and the prints of the books read come last.
+  - **Nothing read:** no figures and no charts. "Nothing to count yet." in the serif at 26px,
+    two lines on what counts, and a button to the next reading.
+- **Yours:** two columns (one under 760px), **Favourites** and **Recent notes**, five rows
+  each. Rows are flat until hovered:
   the reference in ink 500, the verse's words in the serif at 15px, muted, two lines. Empty
   lists say how to fill them, in a dashed hairline box.
 - **Recall:** a panel beside Today's list, once a chapter is read or a verse starred: one

@@ -44,8 +44,8 @@ device.
 
 ## Home, books, favourites and reading
 
-Across the top of the window are the app's places: **Today**, **Read**, **Watch**, **Plans** and
-**Yours**. Read is the text where you last were. On a phone the dock's home button opens Today,
+Across the top of the window are the app's places: **Today**, **Read**, **Watch**, **Plans**,
+**Stats** and **Yours**. Read is the text where you last were. On a phone the dock's home button opens Today,
 and the others are a row at the top of it. They are in Go to as well.
 
 The app opens on **Today**, a short list for the day, each thing with about how long it takes
@@ -73,8 +73,17 @@ from the first letters of its words. Nothing is scored or kept.
 
 **Watch** has the chapters that are films, the ones you have finished ticked, and a way to hear
 the next chapter read aloud. **Plans** has the reading plans. **Yours** has what you have made
-of the Bible: how far you have read, your days in a row, a week of reading, progress through
-each part of the Bible, your favourites and your latest notes.
+of the Bible: your favourites and your latest notes.
+
+**Stats** shows what your reading comes to. First your days in a row, the longest you have had,
+and the last week. Then the last year with a square for each day, darker the more chapters you
+read that day, and the last 30 days as bars with their average. Point at a square or a bar, tap
+it, or go through them with the arrow keys, and the line underneath says the day and its
+chapters. Once there is enough to go on, it says when in the day and on which day of the week
+you read most, which book you have read most in, and when the book you are in and its testament
+are finished at your pace. Below are the chapters and books read of the whole Bible, about how
+long that reading took, each part of the Bible, and how many notes, highlights and stars you
+have made. Everything is counted from what you have marked as read; nothing more is kept.
 
 Each
 book has a page of its own, opened from its name in the book list: what it is about, who wrote
