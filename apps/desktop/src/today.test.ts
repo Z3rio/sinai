@@ -1,0 +1,226 @@
+import { describe, expect, it } from "vitest";
+import VERSES from "./data/verses.json";
+import type { Showing } from "./film";
+import {
+  filmFor,
+  minutesFor,
+  nextReading,
+  ownFor,
+  parseVerse,
+  readOn,
+  rhythm,
+  verseFor,
+  wasOpened,
+  withOpened,
+  wordsIn,
+} from "./today";
+import type { Book, Note, ReadingPlan } from "./types";
+
+const books: Book[] = [
+  { code: "GEN", name: "Genesis", group: "old_testament", chapters: [1, 2, 3] },
+  { code: "JHN", name: "John", group: "new_testament", chapters: [1, 2] },
+];
+
+const at = (date: string, hour = 12) =>
+  new Date(`${date}T${String(hour).padStart(2, "0")}:00`).getTime();
+
+describe("minutes", () => {
+  it("counts the words of the text, not of its headings, and never says no minutes", () => {
+    const chapter = {
+      verses: [
+        {
+          number: 1,
+          nodes: [
+            { heading: "section" as const, text: "The beginning" },
+            { text: "In the  beginning" },
+          ],
+        },
+        { number: 2, nodes: [{ text: "God created" }] },
+      ],
+    };
+    expect(wordsIn(chapter)).toBe(5);
+    expect(minutesFor(5)).toBe(1);
+    expect(minutesFor(0)).toBe(1);
+    expect(minutesFor(221)).toBe(2);
+  });
+});
+
+describe("nextReading", () => {
+  it("is the chapter stopped in, and the one after it once that is read", () => {
+    const stopped = { book: "GEN", chapter: 3 };
+    expect(nextReading(books, stopped, [], null, "2026-12-24")).toEqual({
+      target: stopped,
+      chapters: [stopped],
+      plan: null,
+    });
+    const read = [{ ...stopped, read: at("2026-12-23") }];
+    // On into the next book, by the books' own lists of chapters.
+    expect(nextReading(books, stopped, read, null, "2026-12-24")?.target).toEqual({
+      book: "JHN",
+      chapter: 1,
+    });
+  });
+
+  it("is what is left of the plan's day, while a plan is followed", () => {
+    const plan: ReadingPlan = {
+      id: "first-steps-30",
+      days: [
+        [{ book: "GEN", chapter: 1 }],
+        [
+          { book: "GEN", chapter: 2 },
+          { book: "JHN", chapter: 1 },
+        ],
+      ],
+    };
+    const followed = { plan: plan.id, start: "2026-12-20", updated: 0, since: null };
+    const read = [
+      { book: "GEN", chapter: 1, read: at("2026-12-20") },
+      { book: "GEN", chapter: 2, read: at("2026-12-21") },
+    ];
+    expect(
+      nextReading(books, { book: "JHN", chapter: 2 }, read, { plan, followed }, "2026-12-24"),
+    ).toEqual({
+      target: { book: "JHN", chapter: 1 },
+      chapters: [{ book: "JHN", chapter: 1 }],
+      plan: { id: plan.id, day: 2, days: 2 },
+    });
+    // A plan read to its end gives way to where the reader is.
+    const all = [...read, { book: "JHN", chapter: 1, read: at("2026-12-22") }];
+    expect(
+      nextReading(books, { book: "JHN", chapter: 2 }, all, { plan, followed }, "2026-12-24"),
+    ).toEqual({
+      target: { book: "JHN", chapter: 2 },
+      chapters: [{ book: "JHN", chapter: 2 }],
+      plan: null,
+    });
+  });
+
+  it("is nothing where the translation has no such chapter", () => {
+    expect(nextReading(books, { book: "TOB", chapter: 1 }, [], null, "2026-12-24")).toBeNull();
+  });
+});
+
+describe("the verse for the day", () => {
+  it("has a verse for every day of the year, the 29th of February too", () => {
+    expect(VERSES.map((month) => month.length)).toEqual([
+      31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
+    ]);
+    const all = VERSES.flat();
+    expect(all.every((reference) => parseVerse(reference) !== null)).toBe(true);
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it("is the same for a date in any year", () => {
+    expect(verseFor("2026-12-24")).toEqual({ book: "LUK", chapter: 2, from: 10, to: 11 });
+    expect(verseFor("2031-12-24")).toEqual(verseFor("2026-12-24"));
+    expect(verseFor("2028-02-29")).toEqual({ book: "PSA", chapter: 118, from: 24, to: 24 });
+    expect(verseFor("2026-01-01")).toEqual({ book: "LAM", chapter: 3, from: 22, to: 23 });
+    expect(verseFor("nonsense")).toBeNull();
+  });
+
+  it("reads a verse and a run of verses, and nothing else", () => {
+    expect(parseVerse("1JN 4:19")).toEqual({ book: "1JN", chapter: 4, from: 19, to: 19 });
+    expect(parseVerse("PSA 23:1-3")).toEqual({ book: "PSA", chapter: 23, from: 1, to: 3 });
+    expect(parseVerse("John 3:16")).toBeNull();
+  });
+});
+
+describe("ownFor", () => {
+  const note = (id: string, created: number, body = "A thought"): Note => ({
+    id,
+    title: null,
+    body,
+    passage: null,
+    created,
+    updated: created,
+  });
+  const mine = {
+    highlights: [
+      { book: "JHN", chapter: 1, verse: 1, colour: "yellow" as const, marked: at("2026-11-01") },
+      { book: "JHN", chapter: 1, verse: 2, colour: "yellow" as const, marked: at("2026-11-01") },
+    ],
+    favourites: [{ book: "GEN", chapter: 1, verse: 1, added: at("2026-10-01") }],
+    notes: [note("a", at("2026-09-01")), note("empty", at("2026-09-02"), " ")],
+  };
+
+  it("is nothing when the reader has made nothing", () => {
+    expect(ownFor("2026-12-24", { highlights: [], favourites: [], notes: [] })).toBeNull();
+  });
+
+  it("is the same all day and comes round to everything, verses side by side as one", () => {
+    const seen = new Set<string>();
+    for (let day = 1; day <= 9; day++) {
+      const date = `2026-12-${String(day).padStart(2, "0")}`;
+      const own = ownFor(date, mine);
+      expect(own).toEqual(ownFor(date, mine));
+      if (own === null) throw new Error("something of the reader's own was expected");
+      seen.add(
+        own.kind === "note" ? own.note.id : `${own.kind} ${own.passage.from}-${own.passage.to}`,
+      );
+    }
+    expect([...seen].sort()).toEqual(["a", "favourite 1-1", "highlight 1-2"]);
+  });
+
+  it("leaves what was made on the day itself for another day", () => {
+    const today = { highlights: [], favourites: [], notes: [note("new", at("2026-12-24", 8))] };
+    expect(ownFor("2026-12-24", today)).toBeNull();
+    expect(ownFor("2026-12-25", today)).toMatchObject({ kind: "note" });
+  });
+});
+
+describe("filmFor", () => {
+  const film = (chapter: number): Showing => ({
+    book: "GEN",
+    chapter,
+    minutes: 6,
+    cover: "",
+    tone: { paper: [], ink: [], ember: [] } as unknown as Showing["tone"],
+  });
+  const films = [film(1), film(2)];
+
+  it("offers the first film whose chapter is not read", () => {
+    expect(filmFor(films, [], "2026-12-24")).toEqual({ film: films[0], done: false });
+    const read = [{ book: "GEN", chapter: 1, read: at("2026-12-20") }];
+    expect(filmFor(films, read, "2026-12-24")).toEqual({ film: films[1], done: false });
+  });
+
+  it("keeps the one finished today on the list, done, and offers none once all are read", () => {
+    const read = [
+      { book: "GEN", chapter: 2, read: at("2026-12-24") },
+      { book: "GEN", chapter: 1, read: at("2026-12-20") },
+    ];
+    expect(filmFor(films, read, "2026-12-24")).toEqual({ film: films[1], done: true });
+    expect(filmFor(films, read, "2026-12-25")).toBeNull();
+  });
+});
+
+describe("the week", () => {
+  const week = ["18", "19", "20", "21", "22", "23", "24"].map((day) => ({
+    date: `2026-12-${day}`,
+    count: day === "19" || day === "22" ? 2 : 0,
+  }));
+
+  it("keeps a day by a chapter read or by something opened, and never counts a row", () => {
+    const opened = withOpened({}, "2026-12-24", "verse");
+    expect(rhythm(week, {})).toEqual([false, true, false, false, true, false, false]);
+    expect(rhythm(week, opened)).toEqual([false, true, false, false, true, false, true]);
+  });
+
+  it("remembers what was opened for a week, each row once", () => {
+    let opened = withOpened({}, "2026-12-17", "verse");
+    opened = withOpened(opened, "2026-12-18", "own");
+    opened = withOpened(opened, "2026-12-24", "verse");
+    opened = withOpened(opened, "2026-12-24", "verse");
+    expect(opened).toEqual({ "2026-12-18": ["own"], "2026-12-24": ["verse"] });
+    expect(wasOpened(opened, "2026-12-24", "verse")).toBe(true);
+    expect(wasOpened(opened, "2026-12-24", "own")).toBe(false);
+  });
+
+  it("finds the chapters read on a day", () => {
+    const read = [
+      { book: "GEN", chapter: 2, read: at("2026-12-24", 7) },
+      { book: "GEN", chapter: 1, read: at("2026-12-23", 23) },
+    ];
+    expect(readOn(read, "2026-12-24").map((entry) => entry.chapter)).toEqual([2]);
+  });
+});

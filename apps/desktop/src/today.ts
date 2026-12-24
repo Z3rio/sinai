@@ -1,0 +1,237 @@
+// Today: the short list home opens on. What is on it, and what of it is done, is worked out
+// here from what the notebook already holds: the chapters read with their times, the plan
+// followed, the favourites, highlights and notes. Only two things are kept besides, on this
+// device: that the verse for the day was opened, and that the reader's own words were.
+
+import { create } from "zustand";
+import VERSES from "./data/verses.json";
+import type { Showing } from "./film";
+import { neighbours } from "./navigation";
+import { addDays, countedIn, daysBetween, standingOf } from "./plans";
+import { type Day, type FavouritePassage, favouritePassages, localDate } from "./progress";
+import { recall, remember } from "./remember";
+import type {
+  Book,
+  Chapter,
+  Favourite,
+  FollowedPlan,
+  Highlighted,
+  Location,
+  Note,
+  ReadChapter,
+  ReadingPlan,
+} from "./types";
+
+/** Words read in a minute, to say how long a chapter takes. */
+export const WORDS_A_MINUTE = 220;
+
+/** The words of a chapter's text, without its headings. */
+export function wordsIn(chapter: Pick<Chapter, "verses">): number {
+  let words = 0;
+  for (const verse of chapter.verses) {
+    for (const node of verse.nodes) {
+      if ("text" in node && !("heading" in node))
+        words += node.text.split(/\s+/).filter(Boolean).length;
+    }
+  }
+  return words;
+}
+
+/** The minutes so many words take to read: never none. */
+export const minutesFor = (words: number): number => Math.max(1, Math.ceil(words / WORDS_A_MINUTE));
+
+const placeKey = (place: Location) => `${place.book} ${place.chapter}`;
+
+/** The chapters marked read on a day, the latest first, as the notebook lists them. */
+export const readOn = (read: readonly ReadChapter[], date: string): ReadChapter[] =>
+  read.filter((entry) => localDate(entry.read) === date);
+
+// ---------- The next reading ----------
+
+export interface NextReading {
+  /** The chapter to open. */
+  target: Location;
+  /** All there is to read: what is left of the plan's day, or the one chapter. */
+  chapters: Location[];
+  /** The plan it comes from, with its day from 1. */
+  plan: { id: string; day: number; days: number } | null;
+}
+
+/**
+ * What to read next: the reading of the plan followed, as far as it is not read, else the
+ * chapter the reader stopped in, or the one after it once that is read. Null where the
+ * translation has no such chapter.
+ */
+export function nextReading(
+  books: readonly Book[],
+  stopped: Location,
+  read: readonly ReadChapter[],
+  following: { plan: ReadingPlan; followed: FollowedPlan } | null,
+  today: string,
+): NextReading | null {
+  if (following !== null) {
+    const { plan, followed } = following;
+    const standing = standingOf(plan, followed.start, today, countedIn(followed, read));
+    const unread = standing.reading.filter((item) => !item.read);
+    const target = unread[0];
+    if (!standing.finished && target !== undefined) {
+      return {
+        target: { book: target.book, chapter: target.chapter },
+        chapters: unread.map(({ book, chapter }) => ({ book, chapter })),
+        plan: { id: plan.id, day: standing.next + 1, days: plan.days.length },
+      };
+    }
+  }
+  const done = read.some(
+    (entry) => entry.book === stopped.book && entry.chapter === stopped.chapter,
+  );
+  const next = neighbours(books, stopped).next;
+  const target = done && next !== null ? next : stopped;
+  const book = books.find((candidate) => candidate.code === target.book);
+  if (book?.chapters.includes(target.chapter) !== true) return null;
+  return { target, chapters: [target], plan: null };
+}
+
+// ---------- A verse for the day ----------
+
+/** Verses of one chapter, by the King James Version's numbers. */
+export interface DayVerse extends Location {
+  from: number;
+  to: number;
+}
+
+/** Reads `JHN 3:16` or `PSA 23:1-3`. */
+export function parseVerse(reference: string): DayVerse | null {
+  const found = /^([1-3A-Z]{3}) (\d+):(\d+)(?:-(\d+))?$/.exec(reference);
+  if (found === null) return null;
+  const [, book = "", chapter, from, to = from] = found;
+  return { book, chapter: Number(chapter), from: Number(from), to: Number(to) };
+}
+
+/**
+ * The verse for a date written `2026-12-24`: the same for everyone, every year, from the list in
+ * `data/verses.json`, a month to a line and a verse to a day (29 in February).
+ */
+export function verseFor(date: string): DayVerse | null {
+  const [, month = 0, day = 0] = date.split("-").map(Number);
+  const reference = (VERSES as string[][])[month - 1]?.[day - 1];
+  return reference === undefined ? null : parseVerse(reference);
+}
+
+// ---------- Something of the reader's own ----------
+
+/** A highlight, a favourite or a note the reader made on an earlier day. */
+export type Own =
+  | { kind: "highlight" | "favourite"; passage: FavouritePassage; at: number }
+  | { kind: "note"; note: Note; at: number };
+
+const ownKey = (own: Own) =>
+  own.kind === "note"
+    ? `note ${own.note.id}`
+    : `${own.kind} ${placeKey(own.passage)}:${own.passage.from ?? 0}`;
+
+/**
+ * One thing of the reader's own to bring back on a date: the same all day, another the next.
+ * What was made on the day itself is not from before, so it waits. Null when there is nothing.
+ */
+export function ownFor(
+  date: string,
+  mine: {
+    highlights: readonly Highlighted[];
+    favourites: readonly Favourite[];
+    notes: readonly Note[];
+  },
+): Own | null {
+  const highlights = mine.highlights.map(({ book, chapter, verse, marked }) => ({
+    book,
+    chapter,
+    verse,
+    added: marked,
+  }));
+  const all: Own[] = [
+    ...favouritePassages(highlights).map(
+      (passage): Own => ({ kind: "highlight", passage, at: passage.added }),
+    ),
+    ...favouritePassages(mine.favourites).map(
+      (passage): Own => ({ kind: "favourite", passage, at: passage.added }),
+    ),
+    ...mine.notes
+      .filter((note) => `${note.title ?? ""}${note.body}`.trim() !== "")
+      .map((note): Own => ({ kind: "note", note, at: note.created })),
+  ]
+    .filter((own) => localDate(own.at) < date)
+    .sort((a, b) => a.at - b.at || ownKey(a).localeCompare(ownKey(b)));
+  // A step that is no divisor of any likely count, so one day's is far from the next day's.
+  const day = daysBetween("2000-01-01", date);
+  return all[(((day * 7919) % all.length) + all.length) % all.length] ?? null;
+}
+
+// ---------- A film ----------
+
+/**
+ * The film to offer on a day: one whose chapter was read that day, so it stays on the list as
+ * done, else the first whose chapter is not read yet. Null when every film's chapter is read.
+ */
+export function filmFor(
+  films: readonly Showing[],
+  read: readonly ReadChapter[],
+  date: string,
+): { film: Showing; done: boolean } | null {
+  const today = new Set(readOn(read, date).map(placeKey));
+  const ever = new Set(read.map(placeKey));
+  const done = films.find((film) => today.has(placeKey(film)));
+  if (done !== undefined) return { film: done, done: true };
+  const film = films.find((candidate) => !ever.has(placeKey(candidate)));
+  return film === undefined ? null : { film, done: false };
+}
+
+// ---------- What was opened, and the week ----------
+
+/** The rows that count once opened: nothing in the notebook says they were. */
+export type OpenedRow = "verse" | "own";
+
+/** What was opened on this device, by date. Only the last week is kept. */
+export type Opened = Partial<Record<string, OpenedRow[]>>;
+
+export const wasOpened = (opened: Opened, date: string, row: OpenedRow): boolean =>
+  opened[date]?.includes(row) === true;
+
+/** `opened` with `row` opened on `date`, and the days of more than a week before let go. */
+export function withOpened(opened: Opened, date: string, row: OpenedRow): Opened {
+  const from = addDays(date, -6);
+  const kept = Object.fromEntries(Object.entries(opened).filter(([day]) => day >= from));
+  return { ...kept, [date]: [...new Set([...(kept[date] ?? []), row])] };
+}
+
+/**
+ * The last seven days, oldest first: whether each was kept, by a chapter read (or heard, or
+ * watched) or by something opened here. Days are counted, never a row of them: a day missed
+ * takes nothing away from the others.
+ */
+export const rhythm = (week: readonly Day[], opened: Opened): boolean[] =>
+  week.map((day) => day.count > 0 || (opened[day.date]?.length ?? 0) > 0);
+
+/** What `recall` gave back, if it is what `withOpened` wrote. */
+function stored(): Opened {
+  const found = recall<unknown>("today");
+  if (typeof found !== "object" || found === null) return {};
+  return Object.fromEntries(
+    Object.entries(found).filter(([, rows]) => Array.isArray(rows)),
+  ) as Opened;
+}
+
+interface OpenedState {
+  opened: Opened;
+  /** Notes that a row was opened on `date`. */
+  open: (date: string, row: OpenedRow) => void;
+}
+
+export const useOpened = create<OpenedState>()((set, get) => ({
+  opened: stored(),
+  open(date, row) {
+    if (wasOpened(get().opened, date, row)) return;
+    const opened = withOpened(get().opened, date, row);
+    remember("today", opened);
+    set({ opened });
+  },
+}));
