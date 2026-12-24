@@ -1079,7 +1079,7 @@ A chapter as a script, over the whole window while it is read aloud (`components
 ### A chapter as a film
 
 A chapter that is a story can be watched: linocuts in ink on paper that move while the same voices
-read (`components/Film.tsx`, `src/film/`). Genesis 1 to 3, Genesis 7 and 8 (the flood), Psalm 23 and Luke 2 in the King James Version are made. It is an
+read (`components/Film.tsx`, `src/film/`). Genesis 1 to 3, Genesis 7 and 8 (the flood), Psalm 23, Mark 4 and Luke 2 in the King James Version are made. It is an
 extra beside the listening view, never in its place: **Watch this chapter**, a solid button in the
 accent under the chapter's name, begins it; "Only listen" goes back at the same word; and which of
 the two the reader likes is kept. It is offered only where a natural voice reads.
@@ -1104,7 +1104,8 @@ the two the reader likes is kept. It is offered only where a natural voice reads
   night (the angel, the host, the manger), a warm red by day (the child in arms, the boy's tunic). In
   Psalm 23 the gold is the shepherd's: his crook, his light, the oil and the open door. In the flood
   it is the one light left, and then what comes after it: the lamp carried into the ark and its one
-  lit window in gold, the olive leaf and the first shoots in green, the fire on the altar in red. It keeps its colour when God speaks and the rest turns to light. What
+  lit window in gold, the olive leaf and the first shoots in green, the fire on the altar in red. In Mark 4 the gold is the seed, what grows from it, and the cloak
+  of the one who sows it. It keeps its colour when God speaks and the rest turns to light. What
   comes again looks the same again, with more in it: each evening and morning of Genesis 1 is one
   view of the sea, and by the sixth it holds all that has been made. Films that follow each other
   share drawings: Genesis 2 begins in the night Genesis 1 ends in, and closes on the garden where
