@@ -193,7 +193,11 @@ export function Film({
           {said?.who == null ? null : <span className="listening-who">{said.who}</span>}
           {children}
         </div>
-        <p className="film-line" data-by={said?.who == null ? undefined : "person"}>
+        <p
+          className="film-line"
+          data-line={line}
+          data-by={said?.who == null ? undefined : "person"}
+        >
           {said?.words.map((word, at) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: a line's words never move
             <span key={at} data-word="">
@@ -207,12 +211,15 @@ export function Film({
 }
 
 /** Shows the part of the line said at `time`, lit as far as it is said, and nothing in between. */
-function showWords(view: HTMLElement, film: Laid, time: number) {
+export function showWords(view: HTMLElement, film: Laid, time: number) {
   const { index, said } = lineAt(film, time);
   const line = film.lines[index];
   const first = film.lines[0]?.at ?? 0;
+  // The voice turns to its next line a moment before the film leaves the last one, and the words
+  // written are then the next line's: none of them are shown until the film is there too.
+  const written = view.querySelector<HTMLElement>(".film-line")?.dataset.line === String(index);
   view.toggleAttribute("data-opens", time < first - 1.2);
-  view.toggleAttribute("data-says", said);
+  view.toggleAttribute("data-says", said && written);
   if (line === undefined) return;
   const part = Math.max(
     0,
@@ -220,7 +227,7 @@ function showWords(view: HTMLElement, film: Laid, time: number) {
   );
   const [from, to] = [line.parts[part] ?? 0, line.parts[part + 1] ?? line.words.length];
   for (const [at, word] of view.querySelectorAll<HTMLElement>("[data-word]").entries()) {
-    word.hidden = at < from || at >= to;
+    word.hidden = !written || at < from || at >= to;
     word.toggleAttribute("data-heard", line.at + (line.t[at] ?? 0) <= time + 0.05);
   }
 }

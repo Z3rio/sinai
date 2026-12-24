@@ -37,6 +37,7 @@ import {
   WordsStudyPane,
 } from "../components/StudyTools";
 import { useNotes } from "../notes";
+import { PLACES, showPlace } from "../places";
 import { useSettings } from "../settings";
 import { useReader } from "../store";
 import { openNotes, TOOLS, toggleStudyPane, useStudy } from "../study";
@@ -372,6 +373,25 @@ export function registerBuiltins(): void {
   });
 
   // A pane's tab: open beside, link, close.
+  // The places across the top, by name; last, so a word they share finds the tools first.
+  for (const place of PLACES) {
+    registerCommand({
+      id: `place-${place.id}`,
+      title: place.name,
+      words: place.words,
+      icon: place.icon,
+      when: ready,
+      run: () => {
+        // On a phone the books and the study tools lie over the page.
+        if (isCompact()) {
+          useNotes.getState().setPanelOpen(false);
+          useReader.setState({ sidebarOpen: false });
+        }
+        showPlace(place.id);
+      },
+    });
+  }
+
   registerMenu({
     id: "pane-tab",
     entries: (target) => {

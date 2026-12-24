@@ -1,4 +1,4 @@
-import { Check, ChevronRight, House, Search, Settings } from "lucide-react";
+import { Check, ChevronRight, Search, Settings } from "lucide-react";
 import { type CSSProperties, useEffect, useMemo, useRef } from "react";
 import { useCompact } from "../compact";
 import { useCounted } from "../motion";
@@ -51,7 +51,6 @@ export function Sidebar({ books }: { books: readonly Book[] }) {
         </button>
       </div>
       <nav aria-label="Books" className="book-list min-h-0 flex-1 overflow-y-auto px-2 pb-6">
-        {compact ? null : <HomeRow />}
         {SECTIONS.map((section) => (
           <SectionGroup
             key={section.id}
@@ -84,22 +83,6 @@ export function Sidebar({ books }: { books: readonly Book[] }) {
         </div>
       )}
     </aside>
-  );
-}
-
-function HomeRow() {
-  const home = useReader((state) => state.page.kind === "home");
-  const showHome = useReader((state) => state.showHome);
-  return (
-    <button
-      type="button"
-      aria-current={home ? "page" : undefined}
-      onClick={() => showHome()}
-      className={`index-home ${home ? "bg-active font-medium text-ink" : "text-muted hover:bg-hover hover:text-ink"}`}
-    >
-      <House size={14} strokeWidth={1.9} aria-hidden="true" className="flex-none" />
-      Home
-    </button>
   );
 }
 

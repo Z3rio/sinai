@@ -6,7 +6,8 @@ import { useNotes } from "../notes";
 import { sectionOf } from "../sections";
 import { useReader } from "../store";
 import { noteSeen } from "../study";
-import type { Book, Chapter } from "../types";
+import { WORDS_A_MINUTE, wordsIn } from "../today";
+import type { Book } from "../types";
 import { useFilmed } from "./FilmShelf";
 import { sectionColour } from "./HomePage";
 
@@ -84,20 +85,6 @@ export function goToPlace(place: DockPlace) {
   if (reader.sidebarOpen) useReader.setState({ sidebarOpen: false });
   if (place === "home") reader.showHome();
   else if (reader.page.kind !== "text") void reader.goTo(reader.reading.location);
-}
-
-/** Words read in a minute, to say how long the rest of a chapter takes. */
-const WORDS_A_MINUTE = 220;
-
-function wordsIn(chapter: Chapter): number {
-  let words = 0;
-  for (const verse of chapter.verses) {
-    for (const node of verse.nodes) {
-      if ("text" in node && !("heading" in node))
-        words += node.text.split(/\s+/).filter(Boolean).length;
-    }
-  }
-  return words;
 }
 
 export function Dock({ books }: { books: readonly Book[] }) {
@@ -181,7 +168,7 @@ export function Sheet({
 }) {
   const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    sheet.current?.focus();
+    sheet.current?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };

@@ -203,7 +203,7 @@ jobs:
           # Presses what goes by a name (a pattern) on the screen: of several, the one nearest the
           # middle. What is not in view has no size; then the page is scrolled on.
           press() {
-            for _ in $(seq 10); do
+            for look in $(seq 10); do
               at=$(adb exec-out uiautomator dump /dev/tty | tee pictures/screen.xml | python3 -c '
           import re, sys
           named = r"text=\"%s\"[^>]*?bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]" % sys.argv[1]
@@ -218,14 +218,16 @@ jobs:
                 sleep 4
                 return
               fi
-              adb shell input swipe 540 1700 540 900
+              # The first look can come before the page has told the phone what is on it: look again
+              # before scrolling, or what is wanted ends up under the top bar and the bar is pressed.
+              if [ "$look" -gt 1 ]; then adb shell input swipe 540 1700 540 900; fi
               sleep 2
             done
             adb exec-out screencap -p > pictures/android-stuck.png
             echo "::error::There is no \"$1\" on the screen"
             exit 1
           }
-          press 'Start reading: [^"]*'
+          press 'Read: [^"]*'
           adb exec-out screencap -p > pictures/android-chapter.png
           press 'Select verse \d+'
           adb exec-out screencap -p > pictures/android-verse.png

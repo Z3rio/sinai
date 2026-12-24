@@ -1,0 +1,291 @@
+[
+  {
+    "verse": 1,
+    "who": null,
+    "text": "And the LORD said unto Noah,",
+    "dur": 1.77,
+    "loud": 1.29,
+    "t": [0.0, 0.26, 0.52, 0.83, 1.15, 1.46],
+    "parts": [0]
+  },
+  {
+    "verse": 1,
+    "who": "God",
+    "text": "Come thou and all thy house into the ark; for thee have I seen righteous before me in this generation.",
+    "dur": 6.37,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.3, 0.6, 0.84, 1.09, 1.34, 1.69, 1.99, 2.23, 3.08, 3.31, 3.58, 3.86, 3.98, 4.26, 4.79,
+      5.16, 5.34, 5.52, 5.79
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 2,
+    "who": "God",
+    "text": "Of every clean beast thou shalt take to thee by sevens, the male and his female: and of beasts that are not clean by two, the male and his female.",
+    "dur": 10.79,
+    "loud": 1.52,
+    "t": [
+      0.0, 0.21, 0.6, 0.99, 1.38, 1.71, 2.09, 2.42, 2.63, 2.96, 3.17, 4.32, 4.55, 4.83, 5.06, 5.3,
+      6.46, 6.68, 6.86, 7.23, 7.51, 7.73, 7.96, 8.28, 8.46, 9.45, 9.68, 9.96, 10.18, 10.41
+    ],
+    "parts": [0, 11, 25]
+  },
+  {
+    "verse": 3,
+    "who": "God",
+    "text": "Of fowls also of the air by sevens, the male and the female; to keep seed alive upon the face of all the earth.",
+    "dur": 8.42,
+    "loud": 1.25,
+    "t": [
+      0.0, 0.24, 0.69, 1.07, 1.31, 1.61, 1.92, 2.16, 3.3, 3.54, 3.84, 4.08, 4.32, 5.43, 5.62, 5.91,
+      6.21, 6.56, 6.86, 7.1, 7.4, 7.58, 7.83, 8.07
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 4,
+    "who": "God",
+    "text": "For yet seven days, and I will cause it to rain upon the earth forty days and forty nights; and every living substance that I have made will I destroy from off the face of the earth.",
+    "dur": 12.86,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.35, 0.69, 1.19, 2.07, 2.35, 2.5, 2.84, 3.25, 3.46, 3.68, 4.02, 4.36, 4.64, 5.04, 5.44,
+      5.78, 6.06, 6.47, 7.52, 7.76, 8.11, 8.52, 9.08, 9.38, 9.52, 9.81, 10.11, 10.41, 10.54, 11.0,
+      11.3, 11.54, 11.78, 12.08, 12.27, 12.51
+    ],
+    "parts": [0, 16, 30]
+  },
+  {
+    "verse": 5,
+    "who": null,
+    "text": "And Noah did according unto all that the LORD commanded him.",
+    "dur": 3.38,
+    "loud": 1.31,
+    "t": [0.0, 0.23, 0.52, 0.75, 1.29, 1.57, 1.8, 2.09, 2.32, 2.6, 3.14],
+    "parts": [0]
+  },
+  {
+    "verse": 6,
+    "who": null,
+    "text": "And Noah was six hundred years old when the flood of waters was upon the earth.",
+    "dur": 4.58,
+    "loud": 1.2,
+    "t": [
+      0.0, 0.24, 0.53, 0.76, 1.0, 1.45, 1.79, 2.02, 2.31, 2.55, 2.89, 3.08, 3.47, 3.71, 4.0, 4.23
+    ],
+    "parts": [0]
+  },
+  {
+    "verse": 7,
+    "who": null,
+    "text": "And Noah went in, and his sons, and his wife, and his sons’ wives with him, into the ark, because of the waters of the flood.",
+    "dur": 9.12,
+    "loud": 1.21,
+    "t": [
+      0.0, 0.27, 0.6, 0.93, 1.6, 1.88, 2.16, 2.87, 3.07, 3.27, 4.06, 4.29, 4.51, 4.79, 5.12, 5.39,
+      6.09, 6.35, 6.56, 7.38, 7.77, 7.92, 8.13, 8.47, 8.63, 8.83
+    ],
+    "parts": [0, 10, 19]
+  },
+  {
+    "verse": 8,
+    "who": null,
+    "text": "Of clean beasts, and of beasts that are not clean, and of fowls, and of every thing that creepeth upon the earth,",
+    "dur": 7.85,
+    "loud": 1.47,
+    "t": [
+      0.0, 0.26, 0.73, 1.74, 1.95, 2.11, 2.46, 2.71, 2.92, 3.13, 3.99, 4.26, 4.48, 5.39, 5.6, 5.76,
+      6.07, 6.37, 6.63, 7.08, 7.33, 7.55
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 9,
+    "who": null,
+    "text": "There went in two and two unto Noah into the ark, the male and the female, as God had commanded Noah.",
+    "dur": 7.05,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.33, 0.61, 0.79, 1.02, 1.25, 1.47, 1.75, 2.03, 2.31, 2.54, 3.37, 3.58, 3.84, 4.05, 4.26,
+      5.31, 5.52, 5.8, 6.07, 6.71
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 10,
+    "who": null,
+    "text": "And it came to pass after seven days, that the waters of the flood were upon the earth.",
+    "dur": 5.33,
+    "loud": 1.34,
+    "t": [
+      0.0, 0.25, 0.45, 0.76, 0.96, 1.27, 1.63, 2.0, 2.83, 3.08, 3.29, 3.64, 3.8, 4.01, 4.31, 4.56,
+      4.82, 5.02
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 11,
+    "who": null,
+    "text": "In the six hundredth year of Noah’s life, in the second month, the seventeenth day of the month, the same day were all the fountains of the great deep broken up, and the windows of heaven were opened.",
+    "dur": 12.22,
+    "loud": 1.29,
+    "t": [
+      0.0, 0.18, 0.4, 0.63, 1.16, 1.43, 1.61, 1.93, 2.75, 2.89, 3.07, 3.38, 4.26, 4.44, 4.95, 5.14,
+      5.28, 5.46, 6.41, 6.61, 6.86, 7.06, 7.31, 7.52, 7.72, 8.19, 8.35, 8.55, 8.85, 9.09, 9.43,
+      10.27, 10.48, 10.69, 11.09, 11.26, 11.61, 11.87
+    ],
+    "parts": [0, 8, 18, 31]
+  },
+  {
+    "verse": 12,
+    "who": null,
+    "text": "And the rain was upon the earth forty days and forty nights.",
+    "dur": 3.85,
+    "loud": 1.4,
+    "t": [0.0, 0.26, 0.53, 0.85, 1.11, 1.43, 1.69, 2.07, 2.45, 2.77, 3.03, 3.41],
+    "parts": [0]
+  },
+  {
+    "verse": 13,
+    "who": null,
+    "text": "In the selfsame day entered Noah, and Shem, and Ham, and Japheth, the sons of Noah, and Noah’s wife, and the three wives of his sons with them, into the ark;",
+    "dur": 12.65,
+    "loud": 1.28,
+    "t": [
+      0.0, 0.21, 0.47, 1.04, 1.3, 1.8, 2.77, 3.04, 3.82, 4.1, 4.87, 5.08, 6.23, 6.46, 6.75, 6.93,
+      7.83, 8.05, 8.37, 9.31, 9.5, 9.69, 9.96, 10.23, 10.37, 10.56, 10.79, 11.02, 11.8, 12.12, 12.39
+    ],
+    "parts": [0, 6, 16]
+  },
+  {
+    "verse": 14,
+    "who": null,
+    "text": "They, and every beast after his kind, and all the cattle after their kind, and every creeping thing that creepeth upon the earth after his kind, and every fowl after his kind, every bird of every sort.",
+    "dur": 15.1,
+    "loud": 1.17,
+    "t": [
+      0.0, 0.98, 1.23, 1.58, 1.94, 2.3, 2.55, 3.39, 3.61, 3.82, 4.04, 4.39, 4.71, 5.02, 6.03, 6.26,
+      6.59, 7.08, 7.42, 7.7, 8.19, 8.47, 8.7, 9.03, 9.37, 9.6, 10.49, 10.78, 11.2, 11.55, 11.97,
+      12.26, 13.44, 13.83, 14.16, 14.38, 14.77
+    ],
+    "parts": [0, 7, 14, 26]
+  },
+  {
+    "verse": 15,
+    "who": null,
+    "text": "And they went in unto Noah into the ark, two and two of all flesh, wherein is the breath of life.",
+    "dur": 6.25,
+    "loud": 1.24,
+    "t": [
+      0.0, 0.22, 0.5, 0.77, 0.94, 1.22, 1.49, 1.76, 1.99, 2.69, 2.92, 3.15, 3.37, 3.55, 3.78, 4.64,
+      5.05, 5.23, 5.45, 5.81, 5.98
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 16,
+    "who": null,
+    "text": "And they that went in, went in male and female of all flesh, as God had commanded him: and the LORD shut him in.",
+    "dur": 7.97,
+    "loud": 1.27,
+    "t": [
+      0.0, 0.22, 0.49, 0.76, 1.03, 1.61, 1.93, 2.13, 2.45, 2.71, 3.15, 3.35, 3.61, 4.52, 4.71, 4.95,
+      5.19, 5.76, 6.57, 6.8, 7.02, 7.3, 7.57, 7.8
+    ],
+    "parts": [0, 13]
+  },
+  {
+    "verse": 17,
+    "who": null,
+    "text": "And the flood was forty days upon the earth; and the waters increased, and bare up the ark, and it was lift up above the earth.",
+    "dur": 8.38,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.22, 0.45, 0.77, 0.99, 1.31, 1.58, 1.86, 2.08, 2.96, 3.18, 3.4, 3.77, 4.9, 5.1, 5.35,
+      5.51, 5.71, 6.57, 6.78, 6.94, 7.15, 7.4, 7.57, 7.87, 8.07
+    ],
+    "parts": [0, 9, 18]
+  },
+  {
+    "verse": 18,
+    "who": null,
+    "text": "And the waters prevailed, and were increased greatly upon the earth; and the ark went upon the face of the waters.",
+    "dur": 7.3,
+    "loud": 1.35,
+    "t": [
+      0.0, 0.23, 0.47, 0.86, 2.01, 2.21, 2.46, 2.93, 3.32, 3.56, 3.77, 4.81, 5.03, 5.26, 5.48, 5.76,
+      6.03, 6.25, 6.53, 6.7, 6.93
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 19,
+    "who": null,
+    "text": "And the waters prevailed exceedingly upon the earth; and all the high hills, that were under the whole heaven, were covered.",
+    "dur": 7.97,
+    "loud": 1.25,
+    "t": [
+      0.0, 0.23, 0.47, 0.85, 1.4, 2.05, 2.33, 2.56, 3.35, 3.6, 3.85, 4.1, 4.4, 5.27, 5.49, 5.71,
+      5.97, 6.14, 6.4, 7.25, 7.53
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 20,
+    "who": null,
+    "text": "Fifteen cubits upward did the waters prevail; and the mountains were covered.",
+    "dur": 5.05,
+    "loud": 1.46,
+    "t": [0.0, 0.52, 0.99, 1.45, 1.73, 2.0, 2.47, 3.37, 3.6, 3.82, 4.35, 4.62],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 21,
+    "who": null,
+    "text": "And all flesh died that moved upon the earth, both of fowl, and of cattle, and of beast, and of every creeping thing that creepeth upon the earth, and every man:",
+    "dur": 11.0,
+    "loud": 1.24,
+    "t": [
+      0.0, 0.22, 0.44, 0.75, 1.02, 1.28, 1.6, 1.87, 2.08, 2.99, 3.32, 3.52, 4.34, 4.58, 4.77, 5.72,
+      5.93, 6.09, 6.91, 7.1, 7.25, 7.52, 7.92, 8.2, 8.43, 8.83, 9.07, 9.26, 10.18, 10.42, 10.76
+    ],
+    "parts": [0, 9, 18]
+  },
+  {
+    "verse": 22,
+    "who": null,
+    "text": "All in whose nostrils was the breath of life, of all that was in the dry land, died.",
+    "dur": 5.58,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.21, 0.38, 0.69, 1.14, 1.35, 1.57, 1.92, 2.09, 2.96, 3.11, 3.31, 3.56, 3.75, 3.91, 4.11,
+      4.31, 5.07
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 23,
+    "who": null,
+    "text": "And every living substance was destroyed which was upon the face of the ground, both man, and cattle, and the creeping things, and the fowl of the heaven; and they were destroyed from the earth: and Noah only remained alive, and they that were with him in the ark.",
+    "dur": 17.05,
+    "loud": 1.23,
+    "t": [
+      0.0, 0.22, 0.54, 0.91, 1.43, 1.66, 2.17, 2.5, 2.72, 2.99, 3.21, 3.48, 3.66, 3.88, 4.92, 5.3,
+      6.06, 6.32, 7.3, 7.49, 7.68, 8.08, 9.01, 9.19, 9.37, 9.59, 9.73, 9.91, 10.77, 10.93, 11.13,
+      11.32, 11.7, 11.9, 12.06, 13.01, 13.25, 13.55, 13.84, 14.35, 15.35, 15.53, 15.74, 15.96,
+      16.17, 16.39, 16.56, 16.7, 16.87
+    ],
+    "parts": [0, 14, 22, 35]
+  },
+  {
+    "verse": 24,
+    "who": null,
+    "text": "And the waters prevailed upon the earth an hundred and fifty days.",
+    "dur": 4.1,
+    "loud": 1.28,
+    "t": [0.0, 0.26, 0.51, 0.94, 1.54, 1.85, 2.11, 2.48, 2.68, 3.16, 3.42, 3.79],
+    "parts": [0]
+  }
+]

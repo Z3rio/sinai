@@ -36,6 +36,8 @@ export interface Scene extends Pick<Shown, "art" | "spots" | "rays" | "bits"> {
   round?: { arts: readonly string[]; speed: number };
   /** Who opens their mouth at each word, and that drawing. */
   speaks?: { who: string; art: string };
+  /** It shows what God tells of, not where he speaks: it keeps its own colours while he does. */
+  told?: true;
   /** The point the red block turns round, and from when. */
   spin?: readonly [x: number, y: number, at: At];
   /** The point the stars turn round, and how far in a second (a whole turn is 2π). */
@@ -264,8 +266,11 @@ export function frameAt(film: Film, time: number, glow: number, calm = false) {
     last !== undefined && time - scene.start < long ? ease((time - scene.start) / long) : 1;
   const own = film.tones[scene.tone] ?? film.god;
   let tone = last !== undefined && mix < 1 ? blend(film.tones[last.tone] ?? own, own, mix) : own;
-  // The second colour stays: what it marks is the same whoever speaks.
-  tone = blend(tone, { ...film.god, ember: tone.ember }, glow * 0.85);
+  // The second colour stays: what it marks is the same whoever speaks. So does all of what he
+  // tells of, and the light goes down or comes up as one such scene is printed over another.
+  const lit = (one: LaidScene) => (one.told ? 0 : 1);
+  const light = last === undefined ? lit(scene) : lit(last) + (lit(scene) - lit(last)) * mix;
+  tone = blend(tone, { ...film.god, ember: tone.ember }, glow * 0.85 * light);
   // It ends in the dark.
   const end = (time - (film.total - 4)) / 4;
   if (end > 0) {

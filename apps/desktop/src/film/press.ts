@@ -122,6 +122,7 @@ vec2 print(sampler2D T, vec2 p, vec4 cam, vec4 where[SPOTS], vec4 how[SPOTS], ve
     vec2 d = (at - spin.xy) * vec2(aspect, 1.); float co = cos(spin.z), si = sin(spin.z);
     vec2 from = spin.xy + vec2(co * d.x - si * d.y, si * d.x + co * d.y) / vec2(aspect, 1.);
     c.g = texture(T, from).g * step(length(d), spin.w > .5 ? 1. : .42);
+    c.g *= step(abs(from.x - .5), .5) * step(abs(from.y - .5), .5); // beyond the drawing there is nothing, not its edge drawn out
     float stood = smoothstep(.0, .03, textureLod(T, at, 2.5).g); // no trace of where it stood
     if (spin.w > .5) { c.r = max(c.r, stood); c.g *= step(.5, c.r); lit = from; } // behind what is cut out in white
     else c.r *= 1. - stood;
@@ -147,7 +148,12 @@ vec2 print(sampler2D T, vec2 p, vec4 cam, vec4 where[SPOTS], vec4 how[SPOTS], ve
     if (bits.x < 1.5) black *= 1. - strokes(flat_, 9., vec2(sin(t * .7) * .4, t), bits.y, bits.w, 1.2);                   // motes of light, rising
     else if (bits.x < 2.5) black = abs(black - strokes(flat_, 5., vec2(-t * 1.3, -t + sin(t * 2.) * .3), bits.y, bits.w, .6)); // leaves, blown
     else if (bits.x < 3.5) black = abs(black - strokes(flat_ * vec2(.6, 1.6), 9., vec2(-t * 2.4, sin(t) * .15), bits.y, bits.w, 0.)); // dust, driven
-    else { float s = strokes(flat_, 11., vec2(sin(t) * .5, t * 1.6), bits.y, bits.w, 1.4); red = max(red, s); black *= 1. - s; }  // sparks
+    else if (bits.x < 4.5) { float s = strokes(flat_, 11., vec2(sin(t) * .5, t * 1.6), bits.y, bits.w, 1.4); red = max(red, s); black *= 1. - s; } // sparks
+    else {                                                                                                                         // rain, driven aslant
+      vec2 u = vec2((flat_.x + flat_.y * .42) * 38., flat_.y * 2.2 - t); float n = floor(u.x), h = hash(vec2(n, 3.7));
+      float along = u.y * (.7 + h * .6) + h * 9., f = fract(along) / bits.w; // each swells and tapers, as the gouge cuts it
+      black *= 1. - step(hash(vec2(n, floor(along))), bits.y) * step(f, 1.) * step(abs(fract(u.x) - .5), (.14 + h * .2) * sin(3.1416 * f));
+    }
   }
   return vec2(black, red);
 }

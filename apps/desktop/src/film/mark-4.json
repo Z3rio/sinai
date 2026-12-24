@@ -1,0 +1,579 @@
+[
+  {
+    "verse": 1,
+    "who": null,
+    "text": "And he began again to teach by the sea side: and there was gathered unto him a great multitude, so that he entered into a ship, and sat in the sea; and the whole multitude was by the sea on the land.",
+    "dur": 13.18,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.25, 0.44, 0.8, 1.16, 1.35, 1.71, 1.91, 2.16, 2.41, 3.08, 3.31, 3.64, 3.86, 4.35, 4.62,
+      4.85, 4.98, 5.31, 6.46, 6.62, 6.86, 7.02, 7.4, 7.65, 7.76, 8.61, 8.84, 9.08, 9.26, 9.5, 10.29,
+      10.52, 10.75, 11.08, 11.62, 11.85, 12.03, 12.26, 12.49, 12.66, 12.89
+    ],
+    "parts": [0, 10, 19, 31]
+  },
+  {
+    "verse": 2,
+    "who": null,
+    "text": "And he taught them many things by parables, and said unto them in his doctrine,",
+    "dur": 4.72,
+    "loud": 1.34,
+    "t": [0.0, 0.23, 0.41, 0.8, 1.08, 1.36, 1.75, 1.93, 2.94, 3.15, 3.4, 3.66, 3.91, 4.08, 4.28],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 3,
+    "who": "Jesus",
+    "text": "Hearken; Behold, there went out a sower to sow:",
+    "dur": 4.28,
+    "loud": 1.15,
+    "t": [0.0, 1.14, 2.44, 2.8, 3.1, 3.34, 3.48, 3.84, 4.03],
+    "parts": [0]
+  },
+  {
+    "verse": 4,
+    "who": "Jesus",
+    "text": "And it came to pass, as he sowed, some fell by the way side, and the fowls of the air came and devoured it up.",
+    "dur": 7.8,
+    "loud": 1.1,
+    "t": [
+      0.0, 0.27, 0.48, 0.81, 1.02, 1.77, 1.99, 2.21, 2.98, 3.28, 3.58, 3.77, 4.02, 4.26, 5.05, 5.28,
+      5.5, 5.83, 6.01, 6.24, 6.46, 6.74, 6.97, 7.45, 7.62
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 5,
+    "who": "Jesus",
+    "text": "And some fell on stony ground, where it had not much earth; and immediately it sprang up, because it had no depth of earth:",
+    "dur": 8.45,
+    "loud": 1.21,
+    "t": [
+      0.0, 0.26, 0.58, 0.9, 1.1, 1.48, 2.38, 2.66, 2.81, 3.0, 3.19, 3.42, 4.28, 4.52, 5.17, 5.35,
+      5.75, 6.64, 7.06, 7.24, 7.46, 7.63, 7.95, 8.13
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 6,
+    "who": "Jesus",
+    "text": "But when the sun was up, it was scorched; and because it had no root, it withered away.",
+    "dur": 6.1,
+    "loud": 1.27,
+    "t": [
+      0.0, 0.22, 0.49, 0.71, 0.94, 1.16, 1.7, 1.9, 2.16, 3.05, 3.29, 3.73, 3.91, 4.15, 4.33, 4.98,
+      5.19, 5.77
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 7,
+    "who": "Jesus",
+    "text": "And some fell among thorns, and the thorns grew up, and choked it, and it yielded no fruit.",
+    "dur": 6.6,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.27, 0.59, 0.92, 1.31, 2.08, 2.29, 2.5, 2.86, 3.12, 3.73, 3.94, 4.3, 4.96, 5.24, 5.46,
+      5.98, 6.2
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 8,
+    "who": "Jesus",
+    "text": "And other fell on good ground, and did yield fruit that sprang up and increased; and brought forth, some thirty, and some sixty, and some an hundred.",
+    "dur": 10.7,
+    "loud": 1.09,
+    "t": [
+      0.0, 0.24, 0.6, 0.9, 1.08, 1.38, 2.19, 2.43, 2.66, 3.0, 3.34, 3.63, 4.02, 4.2, 4.44, 5.41,
+      5.61, 6.0, 6.81, 7.22, 8.23, 8.51, 8.86, 9.64, 9.86, 10.12, 10.29
+    ],
+    "parts": [0, 15, 23]
+  },
+  {
+    "verse": 9,
+    "who": null,
+    "text": "And he said unto them,",
+    "dur": 1.2,
+    "loud": 1.54,
+    "t": [0.0, 0.22, 0.39, 0.66, 0.93],
+    "parts": [0]
+  },
+  {
+    "verse": 9,
+    "who": "Jesus",
+    "text": "He that hath ears to hear, let him hear.",
+    "dur": 3.17,
+    "loud": 1.21,
+    "t": [0.0, 0.23, 0.59, 0.94, 1.3, 1.53, 2.28, 2.56, 2.84],
+    "parts": [0]
+  },
+  {
+    "verse": 10,
+    "who": null,
+    "text": "And when he was alone, they that were about him with the twelve asked of him the parable.",
+    "dur": 4.72,
+    "loud": 1.1,
+    "t": [
+      0.0, 0.19, 0.43, 0.58, 0.77, 1.54, 1.78, 2.02, 2.26, 2.55, 2.75, 2.99, 3.19, 3.52, 3.8, 3.96,
+      4.15, 4.35
+    ],
+    "parts": [0, 16]
+  },
+  {
+    "verse": 11,
+    "who": null,
+    "text": "And he said unto them,",
+    "dur": 1.18,
+    "loud": 1.47,
+    "t": [0.0, 0.22, 0.38, 0.65, 0.91],
+    "parts": [0]
+  },
+  {
+    "verse": 11,
+    "who": "Jesus",
+    "text": "Unto you it is given to know the mystery of the kingdom of God: but unto them that are without, all these things are done in parables:",
+    "dur": 8.57,
+    "loud": 1.35,
+    "t": [
+      0.0, 0.28, 0.52, 0.7, 0.88, 1.21, 1.39, 1.68, 1.91, 2.35, 2.53, 2.76, 3.2, 3.38, 4.17, 4.38,
+      4.63, 4.89, 5.14, 5.35, 6.28, 6.53, 6.89, 7.3, 7.55, 7.86, 8.05
+    ],
+    "parts": [0, 14]
+  },
+  {
+    "verse": 12,
+    "who": "Jesus",
+    "text": "That seeing they may see, and not perceive; and hearing they may hear, and not understand; lest at any time they should be converted, and their sins should be forgiven them.",
+    "dur": 12.32,
+    "loud": 1.23,
+    "t": [
+      0.0, 0.33, 0.78, 1.12, 1.39, 2.06, 2.32, 2.59, 3.6, 3.85, 4.32, 4.62, 4.87, 5.62, 5.88, 6.14,
+      7.27, 7.57, 7.76, 8.01, 8.31, 8.61, 9.02, 9.21, 10.28, 10.5, 10.81, 11.07, 11.43, 11.6, 12.06
+    ],
+    "parts": [0, 8, 16, 24]
+  },
+  {
+    "verse": 13,
+    "who": null,
+    "text": "And he said unto them,",
+    "dur": 1.2,
+    "loud": 1.54,
+    "t": [0.0, 0.22, 0.39, 0.66, 0.93],
+    "parts": [0]
+  },
+  {
+    "verse": 13,
+    "who": "Jesus",
+    "text": "Know ye not this parable? and how then will ye know all parables?",
+    "dur": 5.08,
+    "loud": 1.15,
+    "t": [0.0, 0.39, 0.63, 0.95, 1.33, 2.52, 2.79, 3.05, 3.38, 3.71, 3.92, 4.24, 4.51],
+    "parts": [0]
+  },
+  {
+    "verse": 14,
+    "who": "Jesus",
+    "text": "The sower soweth the word.",
+    "dur": 1.62,
+    "loud": 1.1,
+    "t": [0.0, 0.26, 0.63, 1.05, 1.31],
+    "parts": [0]
+  },
+  {
+    "verse": 15,
+    "who": "Jesus",
+    "text": "And these are they by the way side, where the word is sown; but when they have heard, Satan cometh immediately, and taketh away the word that was sown in their hearts.",
+    "dur": 11.6,
+    "loud": 1.16,
+    "t": [
+      0.0, 0.24, 0.59, 0.83, 1.13, 1.32, 1.56, 1.8, 2.62, 2.97, 3.22, 3.51, 3.7, 4.5, 4.7, 4.94,
+      5.18, 5.42, 6.06, 6.52, 7.05, 8.43, 8.67, 9.06, 9.35, 9.58, 9.87, 10.16, 10.39, 10.68, 10.87,
+      11.21
+    ],
+    "parts": [0, 8, 18, 31]
+  },
+  {
+    "verse": 16,
+    "who": "Jesus",
+    "text": "And these are they likewise which are sown on stony ground; who, when they have heard the word, immediately receive it with gladness;",
+    "dur": 8.75,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.25, 0.62, 0.87, 1.19, 1.72, 2.09, 2.34, 2.65, 2.85, 3.22, 4.14, 4.36, 4.63, 4.9, 5.17,
+      5.49, 5.71, 6.38, 7.13, 7.64, 7.85, 8.18
+    ],
+    "parts": [0, 11, 18]
+  },
+  {
+    "verse": 17,
+    "who": "Jesus",
+    "text": "And have no root in themselves, and so endure but for a time: afterward, when affliction or persecution ariseth for the word’s sake, immediately they are offended.",
+    "dur": 11.68,
+    "loud": 1.12,
+    "t": [
+      0.0, 0.26, 0.57, 0.77, 1.08, 1.28, 2.37, 2.64, 2.86, 3.31, 3.59, 3.86, 4.01, 4.79, 5.92, 6.21,
+      6.82, 7.01, 7.67, 8.12, 8.36, 8.59, 8.94, 9.85, 10.56, 10.88, 11.13
+    ],
+    "parts": [0, 13, 23]
+  },
+  {
+    "verse": 18,
+    "who": "Jesus",
+    "text": "And these are they which are sown among thorns; such as hear the word,",
+    "dur": 4.53,
+    "loud": 1.26,
+    "t": [0.0, 0.25, 0.61, 0.85, 1.16, 1.52, 1.76, 2.07, 2.43, 3.12, 3.44, 3.64, 3.95, 4.21],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 19,
+    "who": "Jesus",
+    "text": "And the cares of this world, and the deceitfulness of riches, and the lusts of other things entering in, choke the word, and it becometh unfruitful.",
+    "dur": 10.25,
+    "loud": 1.16,
+    "t": [
+      0.0, 0.23, 0.46, 0.8, 0.97, 1.26, 2.08, 2.33, 2.58, 3.38, 3.57, 4.43, 4.66, 4.88, 5.21, 5.39,
+      5.72, 6.09, 6.57, 7.21, 7.58, 7.84, 8.71, 8.95, 9.13, 9.64
+    ],
+    "parts": [0, 11, 19]
+  },
+  {
+    "verse": 20,
+    "who": "Jesus",
+    "text": "And these are they which are sown on good ground; such as hear the word, and receive it, and bring forth fruit, some thirtyfold, some sixty, and some an hundred.",
+    "dur": 12.15,
+    "loud": 1.25,
+    "t": [
+      0.0, 0.24, 0.58, 0.82, 1.1, 1.45, 1.68, 1.97, 2.16, 2.45, 3.29, 3.58, 3.76, 4.05, 4.29, 5.03,
+      5.25, 5.66, 6.34, 6.59, 6.94, 7.3, 8.05, 8.45, 9.66, 10.07, 10.99, 11.23, 11.52, 11.7
+    ],
+    "parts": [0, 10, 18, 24]
+  },
+  {
+    "verse": 21,
+    "who": null,
+    "text": "And he said unto them,",
+    "dur": 1.2,
+    "loud": 1.54,
+    "t": [0.0, 0.22, 0.39, 0.66, 0.93],
+    "parts": [0]
+  },
+  {
+    "verse": 21,
+    "who": "Jesus",
+    "text": "Is a candle brought to be put under a bushel, or under a bed? and not to be set on a candlestick?",
+    "dur": 6.95,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.19, 0.32, 0.72, 1.17, 1.36, 1.55, 1.79, 2.14, 2.27, 3.14, 3.34, 3.72, 3.87, 4.84, 5.08,
+      5.33, 5.52, 5.71, 5.95, 6.14, 6.27
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 22,
+    "who": "Jesus",
+    "text": "For there is nothing hid, which shall not be manifested; neither was any thing kept secret, but that it should come abroad.",
+    "dur": 7.88,
+    "loud": 1.12,
+    "t": [
+      0.0, 0.25, 0.6, 0.79, 1.25, 1.9, 2.21, 2.53, 2.75, 2.91, 3.93, 4.36, 4.58, 4.81, 5.14, 5.41,
+      6.36, 6.56, 6.81, 6.96, 7.3, 7.54
+    ],
+    "parts": [0, 10, 16]
+  },
+  {
+    "verse": 23,
+    "who": "Jesus",
+    "text": "If any man have ears to hear, let him hear.",
+    "dur": 3.05,
+    "loud": 1.29,
+    "t": [0.0, 0.2, 0.45, 0.71, 1.02, 1.33, 1.53, 2.18, 2.45, 2.72],
+    "parts": [0]
+  },
+  {
+    "verse": 24,
+    "who": null,
+    "text": "And he said unto them,",
+    "dur": 1.2,
+    "loud": 1.54,
+    "t": [0.0, 0.22, 0.39, 0.66, 0.93],
+    "parts": [0]
+  },
+  {
+    "verse": 24,
+    "who": "Jesus",
+    "text": "Take heed what ye hear: with what measure ye mete, it shall be measured to you: and unto you that hear shall more be given.",
+    "dur": 8.3,
+    "loud": 1.13,
+    "t": [
+      0.0, 0.35, 0.69, 1.04, 1.25, 2.08, 2.37, 2.65, 3.09, 3.27, 3.99, 4.15, 4.44, 4.59, 5.01, 5.17,
+      5.86, 6.09, 6.37, 6.6, 6.89, 7.17, 7.5, 7.79, 7.97
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 25,
+    "who": "Jesus",
+    "text": "For he that hath, to him shall be given: and he that hath not, from him shall be taken even that which he hath.",
+    "dur": 8.05,
+    "loud": 1.3,
+    "t": [
+      0.0, 0.23, 0.4, 0.68, 1.45, 1.64, 1.88, 2.23, 2.41, 3.21, 3.48, 3.68, 4.01, 4.33, 5.17, 5.47,
+      5.71, 6.07, 6.26, 6.61, 6.91, 7.21, 7.56, 7.75
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 26,
+    "who": null,
+    "text": "And he said,",
+    "dur": 0.75,
+    "loud": 2.2,
+    "t": [0.0, 0.25, 0.44],
+    "parts": [0]
+  },
+  {
+    "verse": 26,
+    "who": "Jesus",
+    "text": "So is the kingdom of God, as if a man should cast seed into the ground;",
+    "dur": 5.03,
+    "loud": 1.11,
+    "t": [
+      0.0, 0.21, 0.42, 0.69, 1.21, 1.42, 2.2, 2.4, 2.6, 2.74, 2.99, 3.41, 3.73, 4.04, 4.35, 4.6
+    ],
+    "parts": [0]
+  },
+  {
+    "verse": 27,
+    "who": "Jesus",
+    "text": "And should sleep, and rise night and day, and the seed should spring and grow up, he knoweth not how.",
+    "dur": 6.8,
+    "loud": 1.25,
+    "t": [
+      0.0, 0.19, 0.51, 1.25, 1.51, 1.84, 2.22, 2.49, 3.12, 3.32, 3.51, 3.75, 4.08, 4.4, 4.6, 4.84,
+      5.6, 5.8, 6.29, 6.54
+    ],
+    "parts": [0, 8, 16]
+  },
+  {
+    "verse": 28,
+    "who": "Jesus",
+    "text": "For the earth bringeth forth fruit of herself; first the blade, then the ear, after that the full corn in the ear.",
+    "dur": 7.85,
+    "loud": 1.05,
+    "t": [
+      0.0, 0.23, 0.46, 0.8, 1.29, 1.63, 1.96, 2.14, 3.14, 3.51, 3.77, 4.6, 4.88, 5.1, 5.67, 6.02,
+      6.32, 6.57, 6.87, 7.17, 7.36, 7.6
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 29,
+    "who": "Jesus",
+    "text": "But when the fruit is brought forth, immediately he putteth in the sickle, because the harvest is come.",
+    "dur": 6.7,
+    "loud": 1.25,
+    "t": [
+      0.0, 0.21, 0.46, 0.67, 0.97, 1.14, 1.53, 2.3, 2.96, 3.14, 3.59, 3.77, 4.01, 5.0, 5.47, 5.72,
+      6.2, 6.39
+    ],
+    "parts": [0, 7, 13]
+  },
+  {
+    "verse": 30,
+    "who": null,
+    "text": "And he said,",
+    "dur": 0.75,
+    "loud": 2.2,
+    "t": [0.0, 0.25, 0.44],
+    "parts": [0]
+  },
+  {
+    "verse": 30,
+    "who": "Jesus",
+    "text": "Whereunto shall we liken the kingdom of God? or with what comparison shall we compare it?",
+    "dur": 5.85,
+    "loud": 1.07,
+    "t": [
+      0.0, 0.58, 0.93, 1.12, 1.48, 1.73, 2.19, 2.38, 3.23, 3.42, 3.72, 4.02, 4.65, 5.0, 5.2, 5.66
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 31,
+    "who": "Jesus",
+    "text": "It is like a grain of mustard seed, which, when it is sown in the earth, is less than all the seeds that be in the earth:",
+    "dur": 8.18,
+    "loud": 1.21,
+    "t": [
+      0.0, 0.21, 0.43, 0.77, 0.92, 1.32, 1.53, 2.05, 2.76, 3.5, 3.75, 3.91, 4.07, 4.31, 4.47, 4.68,
+      5.46, 5.64, 5.92, 6.2, 6.42, 6.65, 6.98, 7.26, 7.44, 7.62, 7.85
+    ],
+    "parts": [0, 8, 16]
+  },
+  {
+    "verse": 32,
+    "who": "Jesus",
+    "text": "But when it is sown, it groweth up, and becometh greater than all herbs, and shooteth out great branches; so that the fowls of the air may lodge under the shadow of it.",
+    "dur": 11.12,
+    "loud": 1.13,
+    "t": [
+      0.0, 0.25, 0.56, 0.76, 0.95, 1.53, 1.72, 2.18, 2.92, 3.17, 3.69, 4.15, 4.46, 4.7, 5.5, 5.76,
+      6.31, 6.57, 6.95, 7.93, 8.09, 8.35, 8.56, 8.86, 9.02, 9.23, 9.43, 9.64, 9.94, 10.25, 10.45,
+      10.8, 10.96
+    ],
+    "parts": [0, 8, 14, 29]
+  },
+  {
+    "verse": 33,
+    "who": null,
+    "text": "And with many such parables spake he the word unto them, as they were able to hear it.",
+    "dur": 5.33,
+    "loud": 1.27,
+    "t": [
+      0.0, 0.23, 0.52, 0.8, 1.09, 1.58, 1.91, 2.09, 2.33, 2.61, 2.9, 3.75, 3.92, 4.19, 4.45, 4.72,
+      4.89, 5.16
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 34,
+    "who": null,
+    "text": "But without a parable spake he not unto them: and when they were alone, he expounded all things to his disciples.",
+    "dur": 7.38,
+    "loud": 1.18,
+    "t": [
+      0.0, 0.25, 0.71, 0.85, 1.32, 1.68, 1.87, 2.12, 2.42, 3.14, 3.36, 3.62, 3.89, 4.16, 4.88, 5.08,
+      5.66, 5.92, 6.34, 6.53, 6.79
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 35,
+    "who": null,
+    "text": "And the same day, when the even was come, he saith unto them,",
+    "dur": 4.25,
+    "loud": 1.51,
+    "t": [0.0, 0.23, 0.45, 0.73, 1.52, 1.76, 1.95, 2.19, 2.38, 3.11, 3.3, 3.65, 3.95],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 35,
+    "who": "Jesus",
+    "text": "Let us pass over unto the other side.",
+    "dur": 2.45,
+    "loud": 1.2,
+    "t": [0.0, 0.27, 0.48, 0.81, 1.14, 1.46, 1.73, 2.12],
+    "parts": [0]
+  },
+  {
+    "verse": 36,
+    "who": null,
+    "text": "And when they had sent away the multitude, they took him even as he was in the ship. And there were also with him other little ships.",
+    "dur": 7.75,
+    "loud": 1.41,
+    "t": [
+      0.0, 0.2, 0.44, 0.68, 0.88, 1.13, 1.37, 1.57, 2.6, 2.81, 3.03, 3.2, 3.41, 3.55, 3.68, 3.86,
+      3.99, 4.17, 5.4, 5.6, 5.89, 6.14, 6.38, 6.63, 6.83, 7.12, 7.46
+    ],
+    "parts": [0, 8, 18]
+  },
+  {
+    "verse": 37,
+    "who": null,
+    "text": "And there arose a great storm of wind, and the waves beat into the ship, so that it was now full.",
+    "dur": 6.53,
+    "loud": 1.17,
+    "t": [
+      0.0, 0.24, 0.59, 0.94, 1.08, 1.43, 1.78, 1.96, 2.8, 3.01, 3.22, 3.52, 3.78, 4.03, 4.24, 5.2,
+      5.37, 5.64, 5.81, 6.03, 6.26
+    ],
+    "parts": [0, 8, 15]
+  },
+  {
+    "verse": 38,
+    "who": null,
+    "text": "And he was in the hinder part of the ship, asleep on a pillow: and they awake him, and say unto him,",
+    "dur": 6.8,
+    "loud": 1.3,
+    "t": [
+      0.0, 0.19, 0.34, 0.52, 0.67, 0.86, 1.17, 1.4, 1.55, 1.74, 2.55, 2.96, 3.15, 3.29, 4.32, 4.52,
+      4.76, 5.04, 5.78, 6.02, 6.26, 6.56
+    ],
+    "parts": [0, 10, 18]
+  },
+  {
+    "verse": 38,
+    "who": "The disciples",
+    "text": "Master, carest thou not that we perish?",
+    "dur": 3.17,
+    "loud": 1.04,
+    "t": [0.0, 1.13, 1.58, 1.91, 2.18, 2.51, 2.72],
+    "parts": [0]
+  },
+  {
+    "verse": 39,
+    "who": null,
+    "text": "And he arose, and rebuked the wind, and said unto the sea,",
+    "dur": 4.38,
+    "loud": 1.28,
+    "t": [0.0, 0.27, 0.49, 1.46, 1.68, 2.1, 2.32, 3.22, 3.43, 3.69, 3.95, 4.16],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 39,
+    "who": "Jesus",
+    "text": "Peace, be still.",
+    "dur": 1.32,
+    "loud": 1.99,
+    "t": [0.0, 0.54, 0.81],
+    "parts": [0]
+  },
+  {
+    "verse": 39,
+    "who": null,
+    "text": "And the wind ceased, and there was a great calm.",
+    "dur": 3.12,
+    "loud": 1.6,
+    "t": [0.0, 0.22, 0.43, 0.7, 1.67, 1.89, 2.2, 2.42, 2.54, 2.86],
+    "parts": [0]
+  },
+  {
+    "verse": 40,
+    "who": null,
+    "text": "And he said unto them,",
+    "dur": 1.18,
+    "loud": 1.47,
+    "t": [0.0, 0.22, 0.38, 0.65, 0.91],
+    "parts": [0]
+  },
+  {
+    "verse": 40,
+    "who": "Jesus",
+    "text": "Why are ye so fearful? how is it that ye have no faith?",
+    "dur": 4.38,
+    "loud": 1.09,
+    "t": [0.0, 0.31, 0.61, 0.85, 1.09, 2.31, 2.57, 2.77, 2.97, 3.29, 3.49, 3.8, 4.0],
+    "parts": [0]
+  },
+  {
+    "verse": 41,
+    "who": null,
+    "text": "And they feared exceedingly, and said one to another,",
+    "dur": 3.58,
+    "loud": 1.46,
+    "t": [0.0, 0.25, 0.55, 0.96, 2.24, 2.47, 2.74, 2.97, 3.15],
+    "parts": [0]
+  },
+  {
+    "verse": 41,
+    "who": "The disciples",
+    "text": "What manner of man is this, that even the wind and the sea obey him?",
+    "dur": 4.9,
+    "loud": 1.06,
+    "t": [0.0, 0.34, 0.81, 1.02, 1.3, 1.52, 2.34, 2.66, 2.97, 3.23, 3.55, 3.81, 4.07, 4.32, 4.64],
+    "parts": [0]
+  }
+]

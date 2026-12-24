@@ -187,6 +187,21 @@ pub struct Highlight {
     pub colour: Colour,
 }
 
+/// A highlighted verse, wherever it is.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Highlighted {
+    /// The USFM book code.
+    pub book: String,
+    /// The chapter.
+    pub chapter: u16,
+    /// The verse number.
+    pub verse: u16,
+    /// Its colour.
+    pub colour: Colour,
+    /// When it was highlighted, in milliseconds since the Unix epoch.
+    pub marked: i64,
+}
+
 /// A chapter the reader marked as read.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ReadChapter {
@@ -448,6 +463,30 @@ impl Notebook {
                 found.push(Highlight {
                     verse: row.get(0)?,
                     colour,
+                });
+            }
+        }
+        Ok(found)
+    }
+
+    /// Every highlighted verse, the most recently highlighted first.
+    pub fn highlighted(&self) -> Result<Vec<Highlighted>> {
+        let mut statement = self.conn.prepare_cached(
+            "SELECT book, chapter, verse, colour, updated FROM highlights
+             WHERE colour IS NOT NULL
+             ORDER BY updated DESC, book, chapter, verse",
+        )?;
+        let mut rows = statement.query([])?;
+        let mut found = Vec::new();
+        while let Some(row) = rows.next()? {
+            let colour: String = row.get(3)?;
+            if let Some(colour) = Colour::from_name(&colour) {
+                found.push(Highlighted {
+                    book: row.get(0)?,
+                    chapter: row.get(1)?,
+                    verse: row.get(2)?,
+                    colour,
+                    marked: row.get(4)?,
                 });
             }
         }
@@ -1157,6 +1196,21 @@ mod tests {
                     verse: 17,
                     colour: Colour::Blue
                 },
+            ]
+        );
+        // All of them, wherever they are, the latest first.
+        let everywhere: Vec<(String, u16, u16, i64)> = notebook
+            .highlighted()
+            .unwrap()
+            .into_iter()
+            .map(|at| (at.book, at.chapter, at.verse, at.marked))
+            .collect();
+        assert_eq!(
+            everywhere,
+            [
+                ("JHN".into(), 4, 1, 4),
+                ("JHN".into(), 3, 17, 2),
+                ("JHN".into(), 3, 16, 1)
             ]
         );
     }

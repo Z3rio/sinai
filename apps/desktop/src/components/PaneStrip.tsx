@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Columns2, House, Link2, Link2Off, Type, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Columns2, Link2, Link2Off, Type, X } from "lucide-react";
 import {
   type CSSProperties,
   createContext,
@@ -10,8 +10,9 @@ import {
 } from "react";
 import { useGlide } from "../motion";
 import { bookName, chapterBook, neighbours } from "../navigation";
+import { PLACES, placeName, placeOf } from "../places";
 import { sectionOf } from "../sections";
-import { useReader, viewOf } from "../store";
+import { homePlace, useReader, viewOf } from "../store";
 import type { ModuleInfo } from "../types";
 import { paneKind } from "../workspace/registry";
 import { isText, type TextTab, useWorkspace } from "../workspace/store";
@@ -37,7 +38,7 @@ function useTabLabel(id: string): { label: string; book: string | null } {
     if (kind !== "text") return paneKind(kind)?.title ?? kind;
     const view = viewOf(state, id);
     if (view === undefined) return "Loading";
-    if (view.page.kind === "home") return "Home";
+    if (view.page.kind === "home") return placeName(placeOf(view.page));
     if (view.page.kind === "book") return bookName(view.books, view.page.book);
     const { book, chapter } = view.reading.location;
     return `${chapterBook(view.books, book)} ${chapter}`;
@@ -52,20 +53,42 @@ function useTabLabel(id: string): { label: string; book: string | null } {
 }
 
 /**
+ * Whether a pane shows nothing but one of home's places, with no other text beside it: the
+ * window's bar already names the place, so the pane's strip has no tab to show.
+ */
+function useNamedAbove(group: Group): boolean {
+  const alone = useWorkspace(
+    (state) =>
+      group.tabs.length === 1 &&
+      tabsOf(state.root).filter((other) => isText(state.tabs[other])).length === 1,
+  );
+  const home = useReader((state) => {
+    const view = viewOf(state, group.active);
+    return view !== undefined && homePlace(view.page) !== null;
+  });
+  return alone && home;
+}
+
+/**
  * A pane's tab strip: its tabs, which are dragged to another pane or to an edge to split, and
  * what belongs to the pane being shown: for the text, its place, translation, layout and width.
  */
 export function PaneStrip({ group, floating }: { group: Group; floating: boolean }) {
   const active = useWorkspace((state) => state.tabs[group.active]);
+  const named = useNamedAbove(group);
   const tabs = useRef<HTMLDivElement>(null);
   useGlide(tabs, '[aria-selected="true"]');
   return (
     <div className="pane-strip" data-floating={floating ? "" : undefined}>
-      <div ref={tabs} role="tablist" aria-label="Tabs" className="pane-tabs glides">
-        {group.tabs.map((id) => (
-          <PaneTab key={id} id={id} selected={id === group.active} />
-        ))}
-      </div>
+      {named ? (
+        <div className="pane-tabs" />
+      ) : (
+        <div ref={tabs} role="tablist" aria-label="Tabs" className="pane-tabs glides">
+          {group.tabs.map((id) => (
+            <PaneTab key={id} id={id} selected={id === group.active} />
+          ))}
+        </div>
+      )}
       <div className="pane-actions">{isText(active) ? <TextActions tab={active} /> : null}</div>
     </div>
   );
@@ -89,7 +112,11 @@ function PaneTab({ id, selected }: { id: string; selected: boolean }) {
   const text = isText(tab);
   // The last text cannot be closed: the workspace always has the Bible open somewhere.
   const closable = !text || texts > 1;
-  const Icon = text ? (book === null ? House : null) : (kind?.icon ?? null);
+  const Icon = text
+    ? book === null
+      ? (PLACES.find((place) => place.name === label)?.icon ?? null)
+      : null
+    : (kind?.icon ?? null);
 
   return (
     <div

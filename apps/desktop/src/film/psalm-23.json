@@ -1,0 +1,69 @@
+[
+  {
+    "verse": 1,
+    "who": null,
+    "text": "The LORD is my shepherd; I shall not want.",
+    "dur": 2.83,
+    "loud": 1.22,
+    "t": [0.0, 0.22, 0.49, 0.66, 0.83, 1.87, 2.0, 2.32, 2.55],
+    "parts": [0]
+  },
+  {
+    "verse": 2,
+    "who": null,
+    "text": "He maketh me to lie down in green pastures: he leadeth me beside the still waters.",
+    "dur": 5.83,
+    "loud": 1.71,
+    "t": [
+      0.0, 0.21, 0.66, 0.87, 1.08, 1.35, 1.69, 1.9, 2.29, 3.41, 3.61, 4.11, 4.31, 4.75, 5.01, 5.39
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 3,
+    "who": null,
+    "text": "He restoreth my soul: he leadeth me in the paths of righteousness for his name’s sake.",
+    "dur": 5.8,
+    "loud": 1.28,
+    "t": [
+      0.0, 0.24, 0.96, 1.19, 2.21, 2.39, 2.83, 3.02, 3.2, 3.43, 3.77, 3.95, 4.71, 4.94, 5.18, 5.51
+    ],
+    "parts": [0, 14]
+  },
+  {
+    "verse": 4,
+    "who": null,
+    "text": "Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me.",
+    "dur": 9.97,
+    "loud": 1.16,
+    "t": [
+      0.0, 1.0, 1.28, 1.38, 1.58, 1.91, 2.08, 2.36, 2.49, 2.66, 2.94, 3.07, 3.97, 4.11, 4.43, 4.75,
+      4.95, 5.95, 6.15, 6.41, 6.61, 6.86, 7.64, 7.89, 8.14, 8.39, 8.64, 9.0, 9.31, 9.78
+    ],
+    "parts": [0, 12, 22]
+  },
+  {
+    "verse": 5,
+    "who": null,
+    "text": "Thou preparest a table before me in the presence of mine enemies: thou anointest my head with oil; my cup runneth over.",
+    "dur": 8.2,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.29, 0.85, 0.98, 1.33, 1.73, 1.92, 2.1, 2.34, 2.85, 3.03, 3.33, 4.4, 4.69, 5.25, 5.44,
+      5.73, 6.02, 6.82, 7.04, 7.32, 7.85
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 6,
+    "who": null,
+    "text": "Surely goodness and mercy shall follow me all the days of my life: and I will dwell in the house of the LORD for ever.",
+    "dur": 6.95,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.39, 0.88, 1.11, 1.44, 1.78, 2.17, 2.35, 2.58, 2.81, 3.1, 3.28, 3.46, 4.23, 4.44, 4.56,
+      4.83, 5.14, 5.3, 5.52, 5.83, 6.0, 6.21, 6.47, 6.69
+    ],
+    "parts": [0, 13]
+  }
+]
