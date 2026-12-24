@@ -301,7 +301,9 @@ to the list, run `pnpm ios:init` again, or only `node scripts/ios.mjs` in `apps/
 
 What that target needs, and why:
 
-- **Its identifier** is the app's with `.widgets` after it: `dev.sinai.bible.widgets`.
+- **Its identifier** is the app's with `.widgets` after it: `dev.sinai.bible.widgets`. Like
+  the app's, it has to be registered in the Apple account by hand before GitHub can sign a
+  build: step 1 of [TestFlight from GitHub](#testflight-from-github).
 - **Its version and build number** have to be the app's, or Apple refuses the upload. Tauri
   writes the app's into `gen/apple/<app>_iOS/Info.plist` before Xcode starts, and a build phase
   of the target copies them from there. The iPhone workflow checks that they agree before it
@@ -364,9 +366,12 @@ for you, in the cloud), and `altool` uses the same key to upload.
 
 Once, in this order:
 
-1. **Register the app's identifier.** On [developer.apple.com](https://developer.apple.com/account),
+1. **Register the two identifiers.** On [developer.apple.com](https://developer.apple.com/account),
    Certificates, Identifiers & Profiles, Identifiers, add an App ID: App, Explicit, bundle ID
-   `dev.sinai.bible`, description Sinai. It needs no capabilities.
+   `dev.sinai.bible`, description Sinai. Then a second the same way for
+   [the widgets](#the-widgets): bundle ID `dev.sinai.bible.widgets`, description Sinai Widgets.
+   Neither needs any capabilities. Xcode makes the certificate and the profiles by itself, but
+   with an API key it cannot register an identifier.
 2. **Make the app in App Store Connect.** In [App Store Connect](https://appstoreconnect.apple.com),
    Apps, the + button, New App: iOS, the name, your language, the bundle ID `dev.sinai.bible`,
    and any SKU (`sinai` will do). The name is the one on the App Store and has to be free there;
@@ -429,6 +434,11 @@ Store Connect. It is not a secret: `gh variable set APPLE_APP_ID --body "<number
 
 **"No profiles for 'dev.sinai.bible' were found"** or a cloud signing error: the API key needs
 Admin access, and the App ID has to be registered (steps 1 and 3).
+
+**"Automatic signing cannot register bundle identifier "dev.sinai.bible.widgets""**, with "No
+profiles for 'dev.sinai.bible.widgets' were found", after `BUILD SUCCEEDED`: the widgets'
+identifier is not registered (step 1). Register it and run the workflow again; nothing else
+has to change.
 
 **"Not all four Apple secrets are set"**, and no build in TestFlight: `gh secret list` shows
 which are there; set the missing ones (step 5).
