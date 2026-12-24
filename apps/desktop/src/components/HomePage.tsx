@@ -16,6 +16,7 @@ import { streakOf } from "../streak";
 import { openNotes } from "../study";
 import { nextReading } from "../today";
 import type { Book, Location, ModuleInfo, Note, Place } from "../types";
+import { startFrom, useWelcome } from "../welcome";
 import { useIsLead, usePane, useView } from "../workspace/pane";
 import { Explore } from "./Explore";
 import { FilmShelf, useFilms } from "./FilmShelf";
@@ -83,21 +84,24 @@ export function HomePage({
     followed === null ? undefined : plans?.find((candidate) => candidate.id === followed.plan);
   // A plan followed says what is next: until it is there, nothing is said.
   const ready = record.loaded && (followed === null || plans !== null);
+  const isNew = useWelcome((state) => state.newcomer);
   const next = useMemo(
     () =>
       ready
         ? nextReading(
             books,
-            stopped,
+            startFrom(books, stopped, isNew, record.read.length),
             record.read,
             plan === undefined || followed === null ? null : { plan, followed },
             today,
           )
         : null,
-    [ready, books, stopped, record.read, plan, followed, today],
+    [ready, books, stopped, isNew, record.read, plan, followed, today],
   );
+  // The way in by Mark is offered to a reader who has not said the Bible is known to them.
   const newcomer =
     record.loaded &&
+    isNew !== false &&
     followed === null &&
     record.read.length === 0 &&
     plans?.some((candidate) => candidate.id === FIRST_STEPS) === true;

@@ -18,6 +18,7 @@ import { type SettingsPage, useSettings } from "../settings";
 import { useSpeech, watchVoices } from "../speech";
 import { useReader } from "../store";
 import { useSync } from "../sync";
+import { type TakenIn, useWelcome } from "../welcome";
 import { zoomsWindow } from "../zoom";
 import { AboutPage } from "./AboutPage";
 import { LAYOUTS, LOOKS, THEMES, useTextShape, WIDTHS, ZoomSteps } from "./AppearanceMenu";
@@ -205,16 +206,36 @@ function LookPage() {
   );
 }
 
-/** What Today counts and shows. */
+const TAKEN_IN: { value: TakenIn; label: string }[] = [
+  { value: "read", label: "Read" },
+  { value: "listen", label: "Listen" },
+  { value: "watch", label: "Watch" },
+];
+
+/** What Today begins with, and what it counts and shows. */
 function TodayPage() {
   const { streak, set } = useAppearance();
+  const first = useWelcome((state) => state.first);
+  const setWelcome = useWelcome((state) => state.set);
   return (
-    <Toggle
-      title="Days in a row"
-      detail="A flame and a count of the days you have read one after another, on Today and on Stats. The days you have read are kept and shown either way."
-      on={streak === "shown"}
-      onChange={(on) => set({ streak: on ? "shown" : "hidden" })}
-    />
+    <>
+      <Setting
+        title="First on Today"
+        detail="How you like to take the Bible in: the day’s chapter to read, the same chapter read aloud, or a film first where there is one."
+      >
+        <Segments
+          options={TAKEN_IN}
+          value={first}
+          onChange={(value) => setWelcome({ first: value })}
+        />
+      </Setting>
+      <Toggle
+        title="Days in a row"
+        detail="A flame and a count of the days you have read one after another, on Today and on Stats. The days you have read are kept and shown either way."
+        on={streak === "shown"}
+        onChange={(on) => set({ streak: on ? "shown" : "hidden" })}
+      />
+    </>
   );
 }
 

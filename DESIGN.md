@@ -658,7 +658,8 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
     it "First steps, day 4 of 30"), else the chapter the reader stopped in, or the one after it
     once that is read, with its opening words. The minutes are its words at 220 a minute. Once a
     chapter has been marked read that day the row is ticked, names that chapter and says "Read
-    today. Mark 5 is next."; a press reads on.
+    today. Mark 5 is next."; a press reads on. For a reader who likes to listen (see The
+    welcome, below) its kind is "Listen" and a press opens the chapter and reads it aloud.
   - **The season:** while a season of the church's year is on, one row names it, after the
     Read row: Advent (from the fourth Sunday before Christmas), Christmas (the twelve days to
     the 5th of January), Lent (from Ash Wednesday), Holy Week, and Easter (the fifty days to
@@ -689,6 +690,10 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   - **Watch:** a [film](#a-chapter-as-a-film) whose chapter is not read yet, with its minutes
     and its cover; ticked once that chapter is marked read that day. Left out where no film can
     be watched and once all are.
+  - **First:** the reader says how they like to take the Bible in, in the welcome or in
+    Settings, Today (`src/welcome.ts`, kept on the device): reading leaves the list as it is,
+    listening makes the Read row one to hear, and watching puts the day's film first, the
+    season's row where that is the film. All the rows are there either way.
   - **The count**, under the list in muted 12.5px: "1 of 4 done. A chapter read, heard or
     watched keeps the day." Before anything is done, only the second sentence; once a chapter is
     read that day, only the first; at the end, "All 4 done."
@@ -771,6 +776,21 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   each. Rows are flat until hovered:
   the reference in ink 500, the verse's words in the serif at 15px, muted, two lines. An empty
   list invites: Favourites to the next reading, Recent notes to a new note.
+- **The welcome** (`components/Welcome.tsx`), in Today's place the first time it opens for a
+  reader who has read and written nothing: no chapter read, no favourite, highlight or note, no
+  plan. Two questions, then Today; nothing over the app, no mark, no picture. Each is a page
+  like a place's own: "Welcome to Sinai · 1 of 2" in caps where Today has its date, the
+  question as the title, a sentence in muted 14px on what the answer decides (the first also
+  says it stays on the device, with no account and nothing sent), the answers as rows of
+  Today's list (an icon in the accent, the answer in the serif, what it does under it whole,
+  an arrow) and a hairline button, Skip. "Have you read the Bible before?": new to it, and the
+  Read row begins with Mark 1 until a chapter is read; read before, and First steps is not
+  offered beside the list. "How do you like to take it in?": reading, listening or watching,
+  which is what Today puts first. Skipping leaves things as they were. It is over once the
+  second is answered or skipped and never comes back; a reader who has read or written
+  anything never sees it. On a first opening it is there at once, before the notes have
+  answered; elsewhere Today waits to know. It is only ever on Today: a chapter's address opens
+  the chapter. It asks the engine nothing.
 - **An empty place invites** (`components/Invite.tsx`): wherever the reader has made nothing
   yet, a dashed hairline box (`--line-strong`, 2px radius, 36em at most) holds one calm sentence
   in muted 13px on what will stand there, a 15px icon in faint before it, and under it one 34px

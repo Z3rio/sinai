@@ -11,7 +11,7 @@ import { dayInWords, planInfo } from "../plans";
 import { seasonOn } from "../seasons";
 import { sectionOf } from "../sections";
 import { versesIn } from "../selection";
-import { watch } from "../speech";
+import { readAloudAt, watch } from "../speech";
 import type { Streak } from "../streak";
 import {
   filmFor,
@@ -26,12 +26,14 @@ import {
   wordsIn,
 } from "../today";
 import type { Book, Highlighted, Location, ModuleInfo } from "../types";
+import { firstOpening, useWelcome } from "../welcome";
 import { useView } from "../workspace/pane";
 import { Cover, useFilms } from "./FilmShelf";
 import { favouriteName, openNote, PlaceHead, sectionColour, usePaneGoTo } from "./HomePage";
 import { passageName, when } from "./NotesPanel";
 import { Print } from "./Print";
 import { usePicture } from "./VersePicture";
+import { Welcome } from "./Welcome";
 
 const longDate = new Intl.DateTimeFormat("en-GB", {
   weekday: "long",
@@ -172,7 +174,8 @@ export function TodayRow({
   book: string;
   /** What a screen reader calls it. */
   label: string;
-  kind: string;
+  /** What kind of thing it is and how long it takes, small over the title. */
+  kind?: string;
   title: string;
   note?: string | undefined;
   /** The note is words of the text, in the serif. */
@@ -208,7 +211,7 @@ export function TodayRow({
           </span>
         )}
         <span className="today-words">
-          <span className="today-kind caps">{kind}</span>
+          {kind === undefined ? null : <span className="today-kind caps">{kind}</span>}
           <span className="today-title">{title}</span>
           {note === undefined ? null : (
             <span
@@ -349,6 +352,7 @@ export function Today({
   const highlights = useHighlights();
   const [verseOpen, setVerseOpen] = useState(false);
   const counted = useCountsDays();
+  const welcome = useWelcome();
   // Nothing is said of keeping a day where the days in a row are left out.
   const keeps = counted && !streak.today ? KEEPS : "";
   // Yesterday's ticks are not today's.
@@ -369,6 +373,21 @@ export function Today({
     [ready, notes, highlights, record.favourites, today],
   );
   const film = ready ? filmFor(films, record.read, today) : null;
+
+  // What the reader has made is all here: whether there is any of it decides the welcome.
+  const known = record.loaded && notes.loaded && highlights !== null;
+  const untouched =
+    known &&
+    record.read.length === 0 &&
+    record.favourites.length === 0 &&
+    record.plan === null &&
+    notes.notes.length === 0 &&
+    highlights.length === 0;
+  const setWelcome = welcome.set;
+  useEffect(() => {
+    // A reader who has read or written anything is never welcomed.
+    if (known && !untouched && !welcome.seen) setWelcome({ seen: true });
+  }, [known, untouched, welcome.seen, setWelcome]);
   // The season of the church's year, where the translation being read has the day's chapter.
   const season = useMemo(() => {
     const found = seasonOn(today);
@@ -397,7 +416,14 @@ export function Today({
   const words = (passage: ExcerptOf | null) =>
     passage === null ? undefined : (texts.get(excerptKey(passage)) ?? "\u00a0");
 
+  // On a first opening the welcome is there at once, before the notes have answered: on the web
+  // they wait for the engine, and the page must not.
+  if (!welcome.seen && (known ? untouched : firstOpening)) {
+    return <Welcome book={(next?.target ?? stopped).book} />;
+  }
+
   const rows: { id: string; done: boolean; row: ReactNode }[] = [];
+  const listens = welcome.first === "listen";
 
   if (ready && latest !== undefined) {
     const on = next?.target ?? latest;
@@ -430,8 +456,8 @@ export function Today({
         <TodayRow
           id="read"
           book={next.target.book}
-          label={`Read: ${name}`}
-          kind={minutes === null ? "Read" : `Read · ${minutes} min`}
+          label={`${listens ? "Listen" : "Read"}: ${name}`}
+          kind={listens ? "Listen" : minutes === null ? "Read" : `Read · ${minutes} min`}
           title={name}
           note={
             next.plan === null
@@ -441,7 +467,7 @@ export function Today({
           text={next.plan === null}
           language={info.language}
           side={<span className="today-numeral">{next.target.chapter}</span>}
-          onPress={() => void goTo(next.target)}
+          onPress={() => void (listens ? readAloudAt(next.target) : goTo(next.target))}
         />
       ),
     });
@@ -620,6 +646,12 @@ export function Today({
   // One film at a time: where the season's row offers its chapter's, no other is put forward.
   if (film !== null && seasonFilm === undefined)
     rows.push({ id: "film", done: film.done, row: <FilmRow books={books} {...film} /> });
+
+  // A reader who likes to watch has the day's film first, where there is one.
+  if (welcome.first === "watch") {
+    const lead = seasonFilm === undefined ? "film" : "season";
+    rows.sort((a, b) => Number(b.id === lead) - Number(a.id === lead));
+  }
 
   const done = rows.filter((row) => row.done).length;
   const book = books.find((candidate) => candidate.code === (next?.target ?? stopped).book);

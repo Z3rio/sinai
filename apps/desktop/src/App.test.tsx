@@ -27,6 +27,7 @@ import type {
   Theme,
 } from "./types";
 import { updatesInitialState, useUpdates } from "./updates";
+import { useWelcome } from "./welcome";
 import { MAIN, useWorkspace, workspaceInitialState } from "./workspace/store";
 import { tabsOf } from "./workspace/tree";
 
@@ -461,6 +462,8 @@ describe("App", () => {
     useReader.setState({ ...initialState, page: { kind: "text" } });
     useNotes.setState(notesInitialState);
     useOpened.setState({ opened: {} });
+    // A reader who has been welcomed.
+    useWelcome.setState({ seen: true, newcomer: null, first: "read" });
     useStudy.setState(studyInitialState);
     useSync.setState(syncInitialState);
     useSettings.setState({ open: false, page: null });
@@ -1257,6 +1260,76 @@ describe("App", () => {
 
     expect(await screen.findByRole("button", { name: "Easter: John 1" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Read: John 1" })).not.toBeInTheDocument();
+  });
+
+  it("welcomes a first-time reader on Today with two questions, and never again", async () => {
+    useWelcome.setState({ seen: false });
+    useReader.setState({ page: { kind: "home" } });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Have you read the Bible before?" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 1, name: "Today" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "I have read it" }));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "How do you like to take it in?" }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Listening" }));
+
+    // Then Today, with the chapter to hear first and no way in for a newcomer.
+    expect(await screen.findByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Listen: John 1" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Where to start" })).not.toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem("bible.welcome") ?? "{}")).toEqual({
+      seen: true,
+      newcomer: false,
+      first: "listen",
+    });
+  });
+
+  it("lets each step of the welcome be skipped", async () => {
+    useWelcome.setState({ seen: false });
+    useReader.setState({ page: { kind: "home" } });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(await screen.findByRole("button", { name: "Skip" }));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "How do you like to take it in?" }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Skip" }));
+
+    // Today as it is for anyone who has not said: the chapter to read, and the way in by Mark.
+    expect(await screen.findByRole("button", { name: "Read: John 1" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "Where to start" })).toBeInTheDocument();
+    expect(useWelcome.getState()).toMatchObject({ seen: true, newcomer: null, first: "read" });
+  });
+
+  it("does not welcome a reader who has read or written anything", async () => {
+    useWelcome.setState({ seen: false });
+    notebook.read.set("JHN 1", Date.now() - 3 * 24 * 60 * 60 * 1000);
+    useReader.setState({ page: { kind: "home" } });
+    serveModule();
+    render(<App />);
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument();
+    await waitFor(() => expect(useWelcome.getState().seen).toBe(true));
+  });
+
+  it("keeps the welcome for Today: a reader who opens at a chapter reads it", async () => {
+    useWelcome.setState({ seen: false });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(await screen.findByRole("heading", { level: 1, name: "John 1" })).toBeInTheDocument();
+    expect(screen.queryByText(/Welcome to Sinai/)).not.toBeInTheDocument();
+    await user.click(place("Today"));
+    expect(await screen.findByText(/Welcome to Sinai/)).toBeInTheDocument();
   });
 
   it("leaves the days in a row out where the reader has turned them off", async () => {

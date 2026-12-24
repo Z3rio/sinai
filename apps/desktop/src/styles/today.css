@@ -464,6 +464,34 @@
   color: var(--faint);
 }
 
+/* The welcome, in Today's place: a question, what it decides, the answers as rows, and Skip. */
+.welcome {
+  outline: none;
+}
+
+.welcome-words,
+.welcome .today-list {
+  max-width: 38rem;
+}
+
+.welcome-words {
+  margin: 0 0 22px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+/* What an answer decides is said whole, however narrow the page. */
+.welcome .today-note {
+  white-space: normal;
+}
+
+.welcome-skip {
+  margin-top: 20px;
+  color: var(--muted);
+}
+
 .today-count {
   margin: 14px 0 0;
   font-size: 12.5px;

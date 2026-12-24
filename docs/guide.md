@@ -48,6 +48,12 @@ Across the top of the window are the app's places: **Today**, **Read**, **Watch*
 **Plans**, **Stats** and **Yours**. Read is the text where you last were. On a phone the dock's home button opens Today,
 and the others are a row at the top of it. They are in Go to as well.
 
+The first time Today opens, before you have read or written anything, Sinai asks two things:
+whether the Bible is new to you (then Today begins with Mark, the shortest account of the life
+of Jesus) and whether you like best to read, to listen or to watch, which is what Today puts
+first. Either can be skipped, the answers stay on your device, and it does not ask again;
+**Settings, Today** changes what comes first. There is no account to make.
+
 The app opens on **Today**, a short list for the day, each thing with about how long it takes
 and a tick once it is done:
 
@@ -388,7 +394,8 @@ the book list; on a phone, the button at the top right of the home screen.
 - **Reading:** the size, verse by verse or in paragraphs, how wide the text may run, the words of
   Jesus in red or not, and the headings over the text.
 - **Appearance:** light or dark, the paper grain, and the window's look.
-- **Today:** whether your days in a row are counted.
+- **Today:** what comes first, reading, listening or watching, and whether your days in a row
+  are counted.
 - **Bibles:** the translations you have, and adding your own.
 - **Read aloud:** the speed, the voice, and whether chapters you have heard are marked as read.
 - **Sync:** your notes on every device.

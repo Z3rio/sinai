@@ -80,6 +80,19 @@ describe("Settings", () => {
     expect(screen.getByText(/There are no voices on this device/)).toBeInTheDocument();
   });
 
+  it("keeps what Today puts first", async () => {
+    const user = userEvent.setup();
+    render(<Settings />);
+    act(() => useSettings.getState().show("today"));
+    const listen = await screen.findByRole("button", { name: "Listen" });
+    expect(screen.getByRole("button", { name: "Read" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(listen);
+    expect(listen).toHaveAttribute("aria-pressed", "true");
+    expect(JSON.parse(localStorage.getItem("bible.welcome") ?? "{}")).toMatchObject({
+      first: "listen",
+    });
+  });
+
   it("keeps whether chapters heard are marked as read", async () => {
     const user = userEvent.setup();
     vi.mocked(invoke).mockResolvedValue([{ id: "phonon-en", language: "en", usable: true }]);
