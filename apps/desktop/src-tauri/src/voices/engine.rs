@@ -396,4 +396,20 @@ mod tests {
             }
         }
     }
+
+    /// Says the lines of a chapter's film to files, to be measured (apps/desktop/scripts/film.py):
+    /// a name, a voice and the words in each row of LINES, to OUT.
+    #[test]
+    #[ignore = "needs the voices, which are not in the repository"]
+    fn says_a_film() {
+        let path = |name| std::path::PathBuf::from(std::env::var(name).unwrap());
+        let phonon = Phonon::load(&path("PACK")).unwrap();
+        for line in std::fs::read_to_string(path("LINES")).unwrap().lines() {
+            let mut parts = line.split('\t');
+            let [name, voice, text] = [(); 3].map(|()| parts.next().unwrap());
+            let file = path("OUT").join(format!("{name}.wav"));
+            let audio = phonon.synthesize(text, voice, 1.0).unwrap();
+            std::fs::write(file, super::super::wav::encode(&audio)).unwrap();
+        }
+    }
 }

@@ -940,14 +940,16 @@ A chapter as a script, over the whole window while it is read aloud (`components
 ### A chapter as a film
 
 A chapter that is a story can be watched: linocuts in ink on paper that move while the same voices
-read (`components/Film.tsx`, `src/film/`). Genesis 3 in the King James Version is the first. It is an
+read (`components/Film.tsx`, `src/film/`). Genesis 1 and 3 in the King James Version are made. It is an
 extra beside the listening view, never in its place: **Watch this chapter**, a solid button in the
 accent under the chapter's name, begins it; "Only listen" goes back at the same word; and which of
 the two the reader likes is kept. It is offered only where a natural voice reads.
 
 - **The pictures** are block prints like the books', cut as two masks and coloured as they are drawn:
-  one ink, one paper, and at most one more colour, a red kept for what the story turns on (the
-  fruit, the serpent's eye, the sword). The ink is the deep colour of the part of the Bible; the
+  one ink, one paper, and at most one more colour, kept for what the story turns on: a red in
+  Genesis 3 (the fruit, the serpent's eye, the sword), a gold in Genesis 1 (the light and what is lit
+  or good to eat). What comes again looks the same again, with more in it: each evening and morning
+  of Genesis 1 is one view of the sea, and by the sixth it holds all that has been made. The ink is the deep colour of the part of the Bible; the
   paper goes from warm to sickly to grey as the story does. The accent and the reader's theme do not
   change them: a film looks the same in light and dark.
 - **People** are dark shapes seen from behind or far off, clothed or covered, without features. **God
@@ -956,15 +958,18 @@ the two the reader likes is kept. It is offered only where a natural voice reads
   One print soaks through the last in under two seconds. With reduced motion the pictures stand
   still and change with a fade.
 - **The words** stand at the foot, centred, in the serif, a phrase at a time and at most three rows,
-  filling in as they are heard. Over them the speaker's name in capitals, the verse, the star and
+  filling in as they are heard; those to come are at 60%. The picture sinks into its ink behind them,
+  over its lowest third: they have to be read over any drawing. Over them the speaker's name in capitals, the verse, the star and
   the note. The title stands over the opening picture, before the first word.
 - **The voice leads.** The film follows how far the voice has come, at any speed, and stands still when
   it is paused. Every sound gives way while someone speaks: a voice is always the loudest thing.
 - **The controls** are the listening view's own. They and the head fade after 2.8 seconds without the
   pointer, a touch or a key; pressing the picture pauses and goes on. "In plain words" is then only
   the verse in today's English, on a dark card at the top.
-- **Making one:** a story is a list of scenes hung on words of the text (`src/film/genesis-3.ts`), over
-  drawings and sounds of its own. Few drawings, moved well: about thirty for five minutes.
+- **Making one:** a story is a list of scenes hung on words of the text (`src/film/genesis-1.ts`), over
+  drawings of its own and sounds that all films share. `scripts/film.py` measures the lines, cuts the
+  drawings and says how they are asked for. Few drawings, moved well: about forty for six minutes. A
+  phone held upright sees the middle third of a picture, so the camera ends on what matters.
 
 ### About this chapter
 

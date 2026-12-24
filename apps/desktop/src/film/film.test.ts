@@ -2,10 +2,14 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Line } from "../lines";
 import { drawingsNear, frameAt, lay, level, lineAt } from "./film";
+import { GENESIS_1 } from "./genesis-1";
 import { GENESIS_3 } from "./genesis-3";
-import { filmFor } from "./index";
+import { filmFor, STORIES } from "./index";
 
 const film = lay(GENESIS_3);
+const films = Object.entries(STORIES).map(
+  ([name, story]) => [name, story ? lay(story) : film] as const,
+);
 const here = (path: string) => existsSync(`${import.meta.dirname}/${path}`);
 const lines: Line[] = GENESIS_3.lines.map(({ text, verse, who }) => ({
   verse,
@@ -15,15 +19,17 @@ const lines: Line[] = GENESIS_3.lines.map(({ text, verse, who }) => ({
 }));
 
 describe("a film", () => {
-  it("hangs its pictures and sounds on words that are there, in order", () => {
+  it.each(films)("of %s hangs its pictures and sounds on words that are there", (_, film) => {
     // `lay` throws at a word that is not in its line.
-    const starts = film.scenes.map(({ start }) => start);
-    expect(starts).toEqual([...starts].sort((a, b) => a - b));
     expect(film.lines[0]?.at).toBeGreaterThan(5);
     expect(film.total).toBeGreaterThan(film.lines.at(-1)?.at ?? 0);
+    // One after another, and each stays until it is all there: the next begins from it whole.
+    for (const { art, start, end, cut } of film.scenes) {
+      expect(end - start, art).toBeGreaterThanOrEqual(cut === undefined ? 1.7 : 2);
+    }
   });
 
-  it("has every drawing and sound it asks for", () => {
+  it.each(films)("of %s has every drawing and sound it asks for", (_, film) => {
     for (const { start } of film.scenes) {
       for (const name of drawingsNear(film, start)) {
         expect(here(`art/${film.folder}/${name}.webp`), name).toBe(true);
@@ -32,6 +38,14 @@ describe("a film", () => {
     for (const { name } of [...film.sounds, ...film.beds]) {
       expect(here(`sound/${name}.mp3`), name).toBe(true);
     }
+  });
+
+  it("turns a night’s stars, but not for a reader who wants less motion", () => {
+    const first = lay(GENESIS_1);
+    const night = first.scenes.find(({ stars }) => stars !== undefined);
+    const at = (night?.start ?? 0) + 6;
+    expect(frameAt(first, at, 0).a.turned).toBeCloseTo(6 * (night?.stars?.[2] ?? 0), 1);
+    expect(frameAt(first, at, 0, true).a.turned).toBe(0);
   });
 
   it("prints one picture over the next, and ends in the dark", () => {

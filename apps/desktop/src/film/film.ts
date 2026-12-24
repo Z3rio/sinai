@@ -38,6 +38,8 @@ export interface Scene extends Pick<Shown, "art" | "spots" | "rays" | "bits"> {
   speaks?: { who: string; art: string };
   /** The point the red block turns round, and from when. */
   spin?: readonly [x: number, y: number, at: At];
+  /** The point the stars turn round, and how far in a second (a whole turn is 2π). */
+  stars?: readonly [x: number, y: number, speed: number];
 }
 
 /** A line as it was measured: how long it is, when each word begins, and where it is divided. */
@@ -212,7 +214,8 @@ function shown(film: Film, scene: LaidScene, time: number, calm: boolean): Shown
   const a = scene.cam[at] ?? [0, 0.5, 0.5, 1];
   const b = scene.cam[at + 1] ?? a;
   const part = b === a ? 0 : ease((x - a[0]) / (b[0] - a[0]));
-  const { spin, spots, rays, bits } = scene;
+  const { spin, stars, spots, rays, bits } = scene;
+  const step = Math.floor(time * 12) / 12;
   return {
     art: drawing(film, scene, time),
     cam: [
@@ -224,14 +227,15 @@ function shown(film: Film, scene: LaidScene, time: number, calm: boolean): Shown
     spots,
     rays,
     bits,
-    spin: spin && [spin[0], spin[1]],
-    // Slowly off, fast, and slowly to rest, in the steps of a film made by hand.
-    turned:
-      spin === undefined || calm
-        ? 0
-        : ease(Math.min(1, Math.max(0, (Math.floor(time * 12) / 12 - spin[2]) / 15))) *
-          Math.PI *
-          10,
+    spin: stars ? [stars[0], stars[1], 1] : spin && [spin[0], spin[1], 0],
+    turned: calm
+      ? 0
+      : stars
+        ? (step - scene.start) * stars[2]
+        : spin
+          ? // Slowly off, fast, and slowly to rest, in the steps of a film made by hand.
+            ease(Math.min(1, Math.max(0, (step - spin[2]) / 15))) * Math.PI * 10
+          : 0,
   };
 }
 

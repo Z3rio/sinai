@@ -1,0 +1,518 @@
+[
+  {
+    "verse": 1,
+    "who": null,
+    "text": "In the beginning God created the heaven and the earth.",
+    "dur": 2.9,
+    "loud": 1.42,
+    "t": [0.0, 0.17, 0.39, 0.91, 1.13, 1.55, 1.77, 2.14, 2.36, 2.58],
+    "parts": [0]
+  },
+  {
+    "verse": 2,
+    "who": null,
+    "text": "And the earth was without form, and void; and darkness was upon the face of the deep. And the Spirit of God moved upon the face of the waters.",
+    "dur": 9.57,
+    "loud": 1.07,
+    "t": [
+      0.0, 0.22, 0.44, 0.76, 0.98, 1.39, 2.13, 2.42, 3.26, 3.47, 3.92, 4.13, 4.39, 4.6, 4.86, 5.02,
+      5.23, 6.57, 6.79, 7.01, 7.37, 7.54, 7.76, 8.07, 8.34, 8.56, 8.82, 8.99, 9.21
+    ],
+    "parts": [0, 8, 17]
+  },
+  {
+    "verse": 3,
+    "who": null,
+    "text": "And God said,",
+    "dur": 0.95,
+    "loud": 1.42,
+    "t": [0.0, 0.29, 0.59],
+    "parts": [0]
+  },
+  {
+    "verse": 3,
+    "who": "God",
+    "text": "Let there be light:",
+    "dur": 1.17,
+    "loud": 1.41,
+    "t": [0.0, 0.25, 0.61, 0.81],
+    "parts": [0]
+  },
+  {
+    "verse": 3,
+    "who": null,
+    "text": "and there was light.",
+    "dur": 1.05,
+    "loud": 1.53,
+    "t": [0.0, 0.21, 0.53, 0.74],
+    "parts": [0]
+  },
+  {
+    "verse": 4,
+    "who": null,
+    "text": "And God saw the light, that it was good: and God divided the light from the darkness.",
+    "dur": 5.6,
+    "loud": 1.15,
+    "t": [
+      0.0, 0.23, 0.46, 0.68, 0.91, 1.85, 2.06, 2.2, 2.38, 3.11, 3.34, 3.58, 4.02, 4.25, 4.59, 4.87,
+      5.11
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 5,
+    "who": null,
+    "text": "And God called the light Day, and the darkness he called Night. And the evening and the morning were the first day.",
+    "dur": 8.05,
+    "loud": 1.25,
+    "t": [
+      0.0, 0.22, 0.44, 0.81, 1.04, 1.36, 2.18, 2.39, 2.6, 3.05, 3.21, 3.56, 5.49, 5.7, 5.9, 6.29,
+      6.5, 6.7, 7.09, 7.34, 7.55, 7.84
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 6,
+    "who": null,
+    "text": "And God said,",
+    "dur": 0.95,
+    "loud": 1.42,
+    "t": [0.0, 0.29, 0.59],
+    "parts": [0]
+  },
+  {
+    "verse": 6,
+    "who": "God",
+    "text": "Let there be a firmament in the midst of the waters, and let it divide the waters from the waters.",
+    "dur": 5.82,
+    "loud": 1.28,
+    "t": [
+      0.0, 0.22, 0.54, 0.71, 0.84, 1.35, 1.53, 1.75, 2.07, 2.24, 2.46, 3.42, 3.64, 3.86, 4.03, 4.39,
+      4.61, 4.97, 5.24, 5.46
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 7,
+    "who": null,
+    "text": "And God made the firmament, and divided the waters which were under the firmament from the waters which were above the firmament: and it was so.",
+    "dur": 8.68,
+    "loud": 1.15,
+    "t": [
+      0.0, 0.23, 0.46, 0.74, 0.97, 2.11, 2.31, 2.69, 2.89, 3.22, 3.51, 3.75, 4.04, 4.24, 4.71, 4.95,
+      5.15, 5.48, 5.77, 6.02, 6.3, 6.5, 7.8, 8.05, 8.24, 8.48
+    ],
+    "parts": [0, 14]
+  },
+  {
+    "verse": 8,
+    "who": null,
+    "text": "And God called the firmament Heaven. And the evening and the morning were the second day.",
+    "dur": 5.25,
+    "loud": 1.41,
+    "t": [
+      0.0, 0.22, 0.44, 0.81, 1.03, 1.55, 2.76, 2.96, 3.15, 3.52, 3.72, 3.92, 4.29, 4.53, 4.73, 5.05
+    ],
+    "parts": [0, 6]
+  },
+  {
+    "verse": 9,
+    "who": null,
+    "text": "And God said,",
+    "dur": 0.95,
+    "loud": 1.42,
+    "t": [0.0, 0.29, 0.59],
+    "parts": [0]
+  },
+  {
+    "verse": 9,
+    "who": "God",
+    "text": "Let the waters under the heaven be gathered together unto one place, and let the dry land appear:",
+    "dur": 6.04,
+    "loud": 1.11,
+    "t": [
+      0.0, 0.23, 0.46, 0.85, 1.18, 1.41, 1.8, 1.98, 2.46, 2.95, 3.24, 3.47, 4.42, 4.66, 4.89, 5.13,
+      5.36, 5.65
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 9,
+    "who": null,
+    "text": "and it was so.",
+    "dur": 0.88,
+    "loud": 2.2,
+    "t": [0.0, 0.25, 0.44, 0.68],
+    "parts": [0]
+  },
+  {
+    "verse": 10,
+    "who": null,
+    "text": "And God called the dry land Earth; and the gathering together of the waters called he Seas: and God saw that it was good.",
+    "dur": 7.75,
+    "loud": 1.1,
+    "t": [
+      0.0, 0.24, 0.49, 0.9, 1.14, 1.39, 1.69, 2.57, 2.78, 3.0, 3.49, 3.94, 4.11, 4.32, 4.68, 5.03,
+      5.2, 6.06, 6.29, 6.53, 6.76, 7.05, 7.23, 7.46
+    ],
+    "parts": [0, 7, 17]
+  },
+  {
+    "verse": 11,
+    "who": null,
+    "text": "And God said,",
+    "dur": 0.95,
+    "loud": 1.42,
+    "t": [0.0, 0.29, 0.59],
+    "parts": [0]
+  },
+  {
+    "verse": 11,
+    "who": "God",
+    "text": "Let the earth bring forth grass, the herb yielding seed, and the fruit tree yielding fruit after his kind, whose seed is in itself, upon the earth:",
+    "dur": 11.48,
+    "loud": 1.54,
+    "t": [
+      0.0, 0.26, 0.51, 0.89, 1.26, 1.63, 2.5, 2.77, 3.1, 3.66, 4.66, 4.9, 5.14, 5.48, 5.77, 6.27,
+      6.62, 6.96, 7.2, 8.59, 8.95, 9.25, 9.44, 9.63, 10.56, 10.87, 11.12
+    ],
+    "parts": [0, 10, 19]
+  },
+  {
+    "verse": 11,
+    "who": null,
+    "text": "and it was so.",
+    "dur": 0.88,
+    "loud": 2.2,
+    "t": [0.0, 0.25, 0.44, 0.68],
+    "parts": [0]
+  },
+  {
+    "verse": 12,
+    "who": null,
+    "text": "And the earth brought forth grass, and herb yielding seed after his kind, and the tree yielding fruit, whose seed was in itself, after his kind: and God saw that it was good.",
+    "dur": 12.65,
+    "loud": 1.15,
+    "t": [
+      0.0, 0.22, 0.44, 0.76, 1.18, 1.5, 2.3, 2.56, 2.87, 3.41, 3.72, 4.09, 4.35, 5.3, 5.52, 5.74,
+      6.0, 6.46, 7.45, 7.75, 8.0, 8.21, 8.37, 9.37, 9.78, 10.06, 11.05, 11.27, 11.49, 11.71, 11.99,
+      12.16, 12.38
+    ],
+    "parts": [0, 6, 13, 23]
+  },
+  {
+    "verse": 13,
+    "who": null,
+    "text": "And the evening and the morning were the third day.",
+    "dur": 2.6,
+    "loud": 1.65,
+    "t": [0.0, 0.21, 0.42, 0.81, 1.02, 1.23, 1.62, 1.88, 2.09, 2.39],
+    "parts": [0]
+  },
+  {
+    "verse": 14,
+    "who": null,
+    "text": "And God said,",
+    "dur": 0.95,
+    "loud": 1.42,
+    "t": [0.0, 0.29, 0.59],
+    "parts": [0]
+  },
+  {
+    "verse": 14,
+    "who": "God",
+    "text": "Let there be lights in the firmament of the heaven to divide the day from the night; and let them be for signs, and for seasons, and for days, and years:",
+    "dur": 9.58,
+    "loud": 1.43,
+    "t": [
+      0.0, 0.2, 0.49, 0.64, 0.97, 1.13, 1.33, 1.79, 1.95, 2.14, 2.48, 2.63, 2.96, 3.16, 3.36, 3.6,
+      3.8, 4.67, 4.88, 5.1, 5.36, 5.52, 5.73, 6.6, 6.84, 7.07, 7.88, 8.18, 8.48, 8.85, 9.15
+    ],
+    "parts": [0, 15, 23]
+  },
+  {
+    "verse": 15,
+    "who": "God",
+    "text": "And let them be for lights in the firmament of the heaven to give light upon the earth:",
+    "dur": 4.49,
+    "loud": 1.83,
+    "t": [
+      0.0, 0.21, 0.42, 0.68, 0.84, 1.05, 1.4, 1.57, 1.78, 2.27, 2.43, 2.64, 2.99, 3.16, 3.41, 3.72,
+      3.98, 4.19
+    ],
+    "parts": [0, 16]
+  },
+  {
+    "verse": 15,
+    "who": null,
+    "text": "and it was so.",
+    "dur": 0.88,
+    "loud": 2.14,
+    "t": [0.0, 0.25, 0.44, 0.68],
+    "parts": [0]
+  },
+  {
+    "verse": 16,
+    "who": null,
+    "text": "And God made two great lights; the greater light to rule the day, and the lesser light to rule the night: he made the stars also.",
+    "dur": 9.03,
+    "loud": 1.16,
+    "t": [
+      0.0, 0.27, 0.53, 0.86, 1.12, 1.51, 2.52, 2.73, 3.14, 3.45, 3.61, 3.87, 4.09, 4.92, 5.13, 5.34,
+      5.68, 5.98, 6.15, 6.4, 6.61, 7.44, 7.66, 8.0, 8.28, 8.68
+    ],
+    "parts": [0, 13, 21]
+  },
+  {
+    "verse": 17,
+    "who": null,
+    "text": "And God set them in the firmament of the heaven to give light upon the earth,",
+    "dur": 3.95,
+    "loud": 1.24,
+    "t": [
+      0.0, 0.21, 0.42, 0.63, 0.88, 1.05, 1.25, 1.74, 1.91, 2.11, 2.46, 2.63, 2.88, 3.18, 3.44, 3.65
+    ],
+    "parts": [0]
+  },
+  {
+    "verse": 18,
+    "who": null,
+    "text": "And to rule over the day and over the night, and to divide the light from the darkness: and God saw that it was good.",
+    "dur": 7.1,
+    "loud": 1.19,
+    "t": [
+      0.0, 0.21, 0.38, 0.64, 0.9, 1.11, 1.33, 1.54, 1.8, 2.01, 2.87, 3.07, 3.23, 3.57, 3.77, 4.06,
+      4.31, 4.51, 5.42, 5.65, 5.89, 6.12, 6.4, 6.58, 6.82
+    ],
+    "parts": [0, 10, 18]
+  },
+  {
+    "verse": 19,
+    "who": null,
+    "text": "And the evening and the morning were the fourth day.",
+    "dur": 2.62,
+    "loud": 1.75,
+    "t": [0.0, 0.21, 0.41, 0.81, 1.01, 1.22, 1.61, 1.87, 2.07, 2.42],
+    "parts": [0]
+  },
+  {
+    "verse": 20,
+    "who": null,
+    "text": "And God said,",
+    "dur": 0.95,
+    "loud": 1.42,
+    "t": [0.0, 0.29, 0.59],
+    "parts": [0]
+  },
+  {
+    "verse": 20,
+    "who": "God",
+    "text": "Let the waters bring forth abundantly the moving creature that hath life, and fowl that may fly above the earth in the open firmament of heaven.",
+    "dur": 8.73,
+    "loud": 1.19,
+    "t": [
+      0.0, 0.24, 0.49, 0.9, 1.25, 1.6, 2.23, 2.47, 2.88, 3.39, 3.69, 3.99, 4.99, 5.21, 5.48, 5.74,
+      5.96, 6.18, 6.5, 6.71, 7.03, 7.2, 7.42, 7.69, 8.2, 8.37
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 21,
+    "who": null,
+    "text": "And God created great whales, and every living creature that moveth, which the waters brought forth abundantly, after their kind, and every winged fowl after his kind: and God saw that it was good.",
+    "dur": 14.07,
+    "loud": 1.13,
+    "t": [
+      0.0, 0.27, 0.55, 1.07, 1.46, 2.38, 2.6, 2.91, 3.26, 3.72, 3.98, 4.92, 5.25, 5.47, 5.85, 6.28,
+      6.6, 7.82, 8.2, 8.59, 9.41, 9.66, 10.03, 10.46, 10.77, 11.13, 11.39, 12.42, 12.65, 12.88,
+      13.11, 13.39, 13.57, 13.79
+    ],
+    "parts": [0, 11, 17, 27]
+  },
+  {
+    "verse": 22,
+    "who": null,
+    "text": "And God blessed them, saying,",
+    "dur": 1.93,
+    "loud": 1.04,
+    "t": [0.0, 0.23, 0.45, 0.88, 1.32],
+    "parts": [0]
+  },
+  {
+    "verse": 22,
+    "who": "God",
+    "text": "Be fruitful, and multiply, and fill the waters in the seas, and let fowl multiply in the earth.",
+    "dur": 7.69,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.26, 1.44, 1.77, 2.9, 3.14, 3.44, 3.68, 4.08, 4.27, 4.51, 5.61, 5.85, 6.1, 6.39, 6.91,
+      7.1, 7.34
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 23,
+    "who": null,
+    "text": "And the evening and the morning were the fifth day.",
+    "dur": 2.62,
+    "loud": 1.72,
+    "t": [0.0, 0.21, 0.42, 0.82, 1.03, 1.24, 1.64, 1.9, 2.11, 2.41],
+    "parts": [0]
+  },
+  {
+    "verse": 24,
+    "who": null,
+    "text": "And God said,",
+    "dur": 0.95,
+    "loud": 1.42,
+    "t": [0.0, 0.29, 0.59],
+    "parts": [0]
+  },
+  {
+    "verse": 24,
+    "who": "God",
+    "text": "Let the earth bring forth the living creature after his kind, cattle, and creeping thing, and beast of the earth after his kind:",
+    "dur": 9.03,
+    "loud": 1.47,
+    "t": [
+      0.0, 0.24, 0.49, 0.84, 1.19, 1.54, 1.78, 2.19, 2.7, 3.05, 3.29, 4.07, 5.03, 5.22, 5.61, 6.8,
+      7.04, 7.38, 7.57, 7.81, 8.15, 8.5, 8.74
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 24,
+    "who": null,
+    "text": "and it was so.",
+    "dur": 0.88,
+    "loud": 2.14,
+    "t": [0.0, 0.25, 0.44, 0.68],
+    "parts": [0]
+  },
+  {
+    "verse": 25,
+    "who": null,
+    "text": "And God made the beast of the earth after his kind, and cattle after their kind, and every thing that creepeth upon the earth after his kind: and God saw that it was good.",
+    "dur": 11.47,
+    "loud": 1.11,
+    "t": [
+      0.0, 0.26, 0.52, 0.84, 1.11, 1.48, 1.69, 1.95, 2.33, 2.71, 2.97, 3.44, 3.69, 4.11, 4.47, 4.83,
+      5.53, 5.77, 6.12, 6.47, 6.77, 7.28, 7.58, 7.82, 8.17, 8.52, 8.76, 9.65, 9.9, 10.16, 10.41,
+      10.72, 10.91, 11.17
+    ],
+    "parts": [0, 11, 24]
+  },
+  {
+    "verse": 26,
+    "who": null,
+    "text": "And God said,",
+    "dur": 0.95,
+    "loud": 1.42,
+    "t": [0.0, 0.29, 0.59],
+    "parts": [0]
+  },
+  {
+    "verse": 26,
+    "who": "God",
+    "text": "Let us make man in our image, after our likeness: and let them have dominion over the fish of the sea, and over the fowl of the air, and over the cattle, and over all the earth, and over every creeping thing that creepeth upon the earth.",
+    "dur": 15.55,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.24, 0.43, 0.73, 0.97, 1.16, 1.4, 2.19, 2.54, 2.78, 3.94, 4.14, 4.34, 4.59, 4.83, 5.25,
+      5.5, 5.7, 5.94, 6.1, 6.3, 7.17, 7.37, 7.62, 7.82, 8.07, 8.23, 8.43, 9.37, 9.55, 9.77, 9.96,
+      11.0, 11.17, 11.38, 11.55, 11.72, 12.77, 12.97, 13.2, 13.49, 13.9, 14.18, 14.42, 14.83, 15.07,
+      15.27
+    ],
+    "parts": [0, 10, 21, 32, 46]
+  },
+  {
+    "verse": 27,
+    "who": null,
+    "text": "So God created man in his own image, in the image of God created he him; male and female created he them.",
+    "dur": 7.95,
+    "loud": 1.17,
+    "t": [
+      0.0, 0.22, 0.5, 1.03, 1.31, 1.53, 1.81, 2.09, 2.98, 3.17, 3.42, 3.78, 3.97, 4.21, 4.68, 4.87,
+      5.63, 5.99, 6.29, 6.79, 7.35, 7.59
+    ],
+    "parts": [0, 8, 16]
+  },
+  {
+    "verse": 28,
+    "who": null,
+    "text": "And God blessed them, and God said unto them,",
+    "dur": 3.0,
+    "loud": 0.99,
+    "t": [0.0, 0.23, 0.45, 0.88, 1.6, 1.85, 2.09, 2.4, 2.7],
+    "parts": [0]
+  },
+  {
+    "verse": 28,
+    "who": "God",
+    "text": "Be fruitful, and multiply, and replenish the earth, and subdue it: and have dominion over the fish of the sea, and over the fowl of the air, and over every living thing that moveth upon the earth.",
+    "dur": 14.62,
+    "loud": 1.54,
+    "t": [
+      0.0, 0.25, 1.44, 1.75, 2.94, 3.14, 3.6, 3.79, 5.02, 5.26, 5.65, 6.46, 6.67, 6.93, 7.37, 7.62,
+      7.83, 8.09, 8.25, 8.46, 9.42, 9.63, 9.88, 10.08, 10.34, 10.5, 10.7, 11.74, 11.96, 12.22,
+      12.53, 12.89, 13.2, 13.47, 13.83, 14.09, 14.31
+    ],
+    "parts": [0, 8, 20, 35]
+  },
+  {
+    "verse": 29,
+    "who": null,
+    "text": "And God said,",
+    "dur": 0.95,
+    "loud": 1.42,
+    "t": [0.0, 0.29, 0.59],
+    "parts": [0]
+  },
+  {
+    "verse": 29,
+    "who": "God",
+    "text": "Behold, I have given you every herb bearing seed, which is upon the face of all the earth, and every tree, in the which is the fruit of a tree yielding seed; to you it shall be for meat.",
+    "dur": 13.59,
+    "loud": 1.49,
+    "t": [
+      0.0, 1.38, 1.52, 1.83, 2.2, 2.45, 2.81, 3.12, 3.6, 4.48, 4.75, 4.89, 5.11, 5.3, 5.52, 5.67,
+      5.85, 6.03, 7.02, 7.28, 7.66, 8.64, 8.81, 9.02, 9.33, 9.5, 9.71, 10.02, 10.19, 10.31, 10.57,
+      11.03, 12.02, 12.19, 12.42, 12.59, 12.92, 13.09, 13.32
+    ],
+    "parts": [0, 9, 18, 32]
+  },
+  {
+    "verse": 30,
+    "who": "God",
+    "text": "And to every beast of the earth, and to every fowl of the air, and to every thing that creepeth upon the earth, wherein there is life, I have given every green herb for meat:",
+    "dur": 12.55,
+    "loud": 1.47,
+    "t": [
+      0.0, 0.22, 0.38, 0.69, 1.01, 1.17, 1.39, 2.38, 2.62, 2.81, 3.15, 3.44, 3.63, 3.87, 4.94, 5.14,
+      5.3, 5.59, 5.88, 6.12, 6.54, 6.79, 6.99, 8.31, 8.69, 8.97, 9.13, 10.19, 10.33, 10.63, 10.99,
+      11.34, 11.7, 12.0, 12.25
+    ],
+    "parts": [0, 14, 23]
+  },
+  {
+    "verse": 30,
+    "who": null,
+    "text": "and it was so.",
+    "dur": 0.88,
+    "loud": 2.2,
+    "t": [0.0, 0.25, 0.44, 0.68],
+    "parts": [0]
+  },
+  {
+    "verse": 31,
+    "who": null,
+    "text": "And God saw every thing that he had made, and, behold, it was very good. And the evening and the morning were the sixth day.",
+    "dur": 9.75,
+    "loud": 1.24,
+    "t": [
+      0.0, 0.23, 0.46, 0.69, 1.03, 1.36, 1.65, 1.83, 2.06, 2.92, 3.77, 4.9, 5.08, 5.3, 5.58, 7.05,
+      7.27, 7.48, 7.89, 8.11, 8.33, 8.74, 9.0, 9.22, 9.53
+    ],
+    "parts": [0, 9, 24]
+  }
+]

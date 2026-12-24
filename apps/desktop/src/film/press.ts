@@ -36,8 +36,8 @@ export interface Shown {
   rays?: Four | undefined;
   /** Things in the air: their kind, how many, how fast, how large. */
   bits?: Four | undefined;
-  /** The point the red block turns round, and how far it has turned. */
-  spin?: readonly [number, number] | undefined;
+  /** The point the second block turns round, 1 where it is a night's stars; and how far it has turned. */
+  spin?: readonly [x: number, y: number, night: number] | undefined;
   turned: number;
 }
 
@@ -65,7 +65,7 @@ uniform vec4 whereA[SPOTS], whereB[SPOTS]; // x, y, rx, ry
 uniform vec4 howA[SPOTS], howB[SPOTS];     // kind, amount, speed, phase
 uniform vec4 raysA, raysB;          // x, y, strength, in red (1)
 uniform vec4 bitsA, bitsB;          // kind, how many, speed, size
-uniform vec4 spinA, spinB;          // x, y, how far the red block has turned round there
+uniform vec4 spinA, spinB;          // x, y, how far the red block has turned round there, over a night (1)
 uniform vec3 paper, ink, ember;
 out vec4 color;
 
@@ -117,15 +117,19 @@ vec2 print(sampler2D T, vec2 p, vec4 cam, vec4 where[SPOTS], vec4 how[SPOTS], ve
     else at += w * h.y * (vec2(noise(vec2(flat_.x * 2.6 - t, flat_.y * 5.)), noise(vec2(flat_.x * 3.1 - t * 1.2, flat_.y * 4. + 8.))) - .5) * vec2(1.6, .8); // wind
   }
   vec4 c = texture(T, at);
+  vec2 lit = at;
   if (spin.z != 0.) {
     vec2 d = (at - spin.xy) * vec2(aspect, 1.); float co = cos(spin.z), si = sin(spin.z);
-    c.g = texture(T, spin.xy + vec2(co * d.x - si * d.y, si * d.x + co * d.y) / vec2(aspect, 1.)).g * step(length(d), .42);
-    c.r *= 1. - smoothstep(.0, .03, textureLod(T, at, 2.5).g); // no trace of where it stood
+    vec2 from = spin.xy + vec2(co * d.x - si * d.y, si * d.x + co * d.y) / vec2(aspect, 1.);
+    c.g = texture(T, from).g * step(length(d), spin.w > .5 ? 1. : .42);
+    float stood = smoothstep(.0, .03, textureLod(T, at, 2.5).g); // no trace of where it stood
+    if (spin.w > .5) { c.r = max(c.r, stood); c.g *= step(.5, c.r); lit = from; } // behind what is cut out in white
+    else c.r *= 1. - stood;
   }
   float e = clamp(fwidth(at.x) * float(textureSize(T, 0).x) * .6, .05, .5);
   float black = smoothstep(.5 - e, .5 + e, c.r), red = smoothstep(.5 - e, .5 + e, c.g);
   black = max(black * (1. - red), grains);
-  glow = vec2(textureLod(T, at, 5.5).g, 1. - textureLod(T, at, 6.).r);
+  glow = vec2(textureLod(T, lit, 5.5).g, 1. - textureLod(T, at, 6.).r);
   if (rays.z > 0.) {
     vec2 v = (q - rays.xy) * vec2(aspect, 1.); float r = length(v), a = atan(v.y, v.x) * 15.9, t = floor(time * 12.) / 12.;
     float s = 0.;
@@ -175,7 +179,7 @@ void main() {
   c = mix(c, ember * (.94 + .12 * noise(s * .3)), m.y) + ember * g.x * .30 * (1. - m.y);
   float edge = dot(p * vec2(1., 1.05), p * vec2(1., 1.05));
   c *= 1. - edge * (.55 + .5 * dusk);
-  c = mix(c, ink * .62, smoothstep(.06, .5, p.y) * foot);
+  c = mix(c, ink * .62, smoothstep(.06, .36, p.y) * foot);
   color = vec4(c, 1.);
 }`;
 const VERTEX = `#version 300 es
@@ -309,7 +313,8 @@ export class Press {
       }
       gl.uniform4fv(this.at(`where${side}`), where);
       gl.uniform4fv(this.at(`how${side}`), how);
-      gl.uniform4fv(this.at(`spin${side}`), [...(one.spin ?? [0, 0]), one.turned, 0]);
+      const [x, y, night] = one.spin ?? [0, 0, 0];
+      gl.uniform4fv(this.at(`spin${side}`), [x, y, one.turned, night]);
       gl.uniform4fv(this.at(`rays${side}`), one.rays ?? none);
       gl.uniform4fv(this.at(`bits${side}`), one.bits ?? none);
     }
