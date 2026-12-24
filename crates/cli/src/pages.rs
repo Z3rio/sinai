@@ -53,7 +53,7 @@ const SECTIONS: [(&str, &str, &str); 7] = [
 const APOCRYPHA: (&str, &str) = ("270", "0.065");
 
 /// The colour of the part of the canon a book belongs to.
-fn colour(book: &str) -> (&'static str, &'static str) {
+pub fn colour(book: &str) -> (&'static str, &'static str) {
     SECTIONS
         .iter()
         .find(|(_, _, books)| books.split(' ').any(|code| code == book))
@@ -932,7 +932,7 @@ impl Bible {
 }
 
 /// A book's name before a chapter's number, as `chapterBook` in `navigation.ts` gives it.
-fn chapter_book(name: &str) -> &str {
+pub fn chapter_book(name: &str) -> &str {
     if name == "Psalms" { "Psalm" } else { name }
 }
 

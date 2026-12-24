@@ -1,6 +1,7 @@
 //! Command-line tool for building and inspecting module files.
 
 mod pages;
+mod widget;
 
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -150,6 +151,9 @@ enum Command {
         #[arg(long, default_value = "https://www.sinaibible.com/read/")]
         address: String,
     },
+    /// Write the verse for every day of the year in every Bible of a folder of modules, as the
+    /// JSON the iPhone's widgets read.
+    BuildWidget(WidgetSources),
     /// Describe a module, a Bible or a commentary: what it is and which books it holds.
     Info {
         /// The module file.
@@ -207,6 +211,20 @@ struct BuildStudy {
     #[arg(long)]
     spelling: Option<PathBuf>,
     /// Where to write the module.
+    #[arg(long)]
+    out: PathBuf,
+}
+
+/// What the widgets' verses are made from, and where they go.
+#[derive(clap::Args)]
+struct WidgetSources {
+    /// The app's list of a verse for each day, the day named `12-24`.
+    #[arg(long)]
+    verses: PathBuf,
+    /// The folder of modules: every Bible in it is a translation the widgets offer.
+    #[arg(long)]
+    modules: PathBuf,
+    /// Where to write the JSON.
     #[arg(long)]
     out: PathBuf,
 }
@@ -386,6 +404,7 @@ fn describe(
     })
 }
 
+#[allow(clippy::too_many_lines, reason = "an arm for every command")]
 fn main() -> Result<()> {
     match Cli::parse().command {
         Command::BuildModule {
@@ -439,6 +458,7 @@ fn main() -> Result<()> {
         Command::BuildStudy(study) => build_study(&study)?,
         Command::CheckStudy(check) => check_study(&check.bible, &check.study, check.sample)?,
         Command::BuildMap { natural_earth, out } => build_map(&natural_earth, &out)?,
+        Command::BuildWidget(from) => widget::write(&from.verses, &from.modules, &from.out)?,
         Command::Info { module } => print_info(&module)?,
         Command::BuildPages {
             modules,

@@ -13,7 +13,7 @@
     "test": "vitest run",
     "tauri": "tauri",
     "icons": "tauri icon src-tauri/icons/source/icons.json",
-    "ios:init": "pnpm -w modules && tauri ios init && pnpm icons",
+    "ios:init": "pnpm -w modules && tauri ios init && pnpm icons && node scripts/ios.mjs",
     "ios:dev": "pnpm -w modules && tauri ios dev",
     "ios:run": "pnpm -w modules && tauri ios run --release",
     "ios:build": "pnpm -w modules && tauri ios build",
