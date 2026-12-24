@@ -212,9 +212,12 @@ const TAKEN_IN: { value: TakenIn; label: string }[] = [
   { value: "watch", label: "Watch" },
 ];
 
-/** What Today begins with, and what it counts and shows. */
+/**
+ * What Today begins with, and what the reading is given back: the days in a row, and the moment
+ * a chapter is finished.
+ */
 function TodayPage() {
-  const { streak, set } = useAppearance();
+  const { streak, moment, set } = useAppearance();
   const first = useWelcome((state) => state.first);
   const setWelcome = useWelcome((state) => state.set);
   return (
@@ -231,9 +234,15 @@ function TodayPage() {
       </Setting>
       <Toggle
         title="Days in a row"
-        detail="A flame and a count of the days you have read one after another, on Today and on Stats. The days you have read are kept and shown either way."
+        detail="A flame and a count of the days you have read one after another: on Today, on Stats, among the milestones and when a chapter is finished. The days you have read are kept and shown either way."
         on={streak === "shown"}
         onChange={(on) => set({ streak: on ? "shown" : "hidden" })}
+      />
+      <Toggle
+        title="The finished chapter"
+        detail="A moment when you mark a chapter as read: how far the book has come, and the way on."
+        on={moment === "on"}
+        onChange={(on) => set({ moment: on ? "on" : "off" })}
       />
     </>
   );

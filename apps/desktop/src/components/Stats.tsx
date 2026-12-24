@@ -37,6 +37,7 @@ import type { Book, Colour, Location, ModuleInfo, ReadChapter } from "../types";
 import { usePane } from "../workspace/pane";
 import { sectionColour, usePaneGoTo } from "./HomePage";
 import { Invite } from "./Invite";
+import { Milestones } from "./Milestones";
 import { Flame, useHighlights } from "./Today";
 
 const count = new Intl.NumberFormat("en-GB");
@@ -316,7 +317,7 @@ export function Stats({
 
       {made}
 
-      {/* Milestones and the prints of the books read come last, here. */}
+      <Milestones books={books} read={read} />
     </div>
   );
 }
