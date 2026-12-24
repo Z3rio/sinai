@@ -16,8 +16,9 @@ import {
 import { type Section, sectionOf } from "../sections";
 import { readAloudAt } from "../speech";
 import { homePlace, useReader } from "../store";
+import { type Streak, streakOf } from "../streak";
 import { openNotes } from "../study";
-import { nextReading, rhythm, useOpened } from "../today";
+import { nextReading } from "../today";
 import type { Book, Location, ModuleInfo, Note, Place } from "../types";
 import { useIsLead, usePane, useView } from "../workspace/pane";
 import { FilmShelf, useFilms } from "./FilmShelf";
@@ -84,6 +85,7 @@ export function HomePage({
   }, [place]);
 
   const progress = useMemo(() => progressOf(books, record.read, now), [books, record.read, now]);
+  const streak = useMemo(() => streakOf(record.read, now), [record.read, now]);
   const plans = usePlans(info.id);
   const today = localDate(now);
   const followed = record.plan;
@@ -131,7 +133,7 @@ export function HomePage({
               books={books}
               now={now}
               today={today}
-              week={progress.week}
+              streak={streak}
               next={next}
               ready={ready}
             >
@@ -170,7 +172,7 @@ export function HomePage({
               ) : null}
             </>
           ) : (
-            <Yours info={info} books={books} progress={progress} />
+            <Yours info={info} books={books} progress={progress} streak={streak} />
           )}
         </div>
       </div>
@@ -190,10 +192,8 @@ export function PlaceHead({
 }) {
   return (
     <header className="place-head">
-      <div>
-        {date === undefined ? null : <p className="home-date caps">{date}</p>}
-        <h1 className="place-title">{title}</h1>
-      </div>
+      {date === undefined ? null : <p className="home-date caps">{date}</p>}
+      <h1 className="place-title">{title}</h1>
       {children}
     </header>
   );
@@ -247,16 +247,16 @@ function Yours({
   info,
   books,
   progress,
+  streak,
 }: {
   info: ModuleInfo;
   books: readonly Book[];
   progress: Progress;
+  streak: Streak;
 }) {
   const record = useNotes((state) => state.progress);
   const notes = useNotes((state) => state.all);
-  const opened = useOpened((state) => state.opened);
   const favourites = useMemo(() => favouritePassages(record.favourites), [record.favourites]);
-  const kept = rhythm(progress.week, opened).filter(Boolean).length;
   return (
     <>
       <PlaceHead title="Yours" />
@@ -270,7 +270,10 @@ function Yours({
               value={count.format(progress.all.read)}
               label={`of ${count.format(progress.all.total)} chapters read`}
             />
-            <Figure value={String(kept)} label="of the last 7 days" />
+            <Figure
+              value={String(streak.days)}
+              label={streak.days === 1 ? "day in a row" : "days in a row"}
+            />
             <Figure
               value={String(progress.days)}
               label={progress.days === 1 ? "day of reading" : "days of reading"}

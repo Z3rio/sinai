@@ -1,14 +1,15 @@
 // Today: the short list home opens on. What is on it, and what of it is done, is worked out
 // here from what the notebook already holds: the chapters read with their times, the plan
 // followed, the favourites, highlights and notes. Only two things are kept besides, on this
-// device: that the verse for the day was opened, and that the reader's own words were.
+// device: that the verse for the day was opened, and that the reader's own words were. They tick
+// their rows; the days in a row (`streak.ts`) are counted from the chapters read alone.
 
 import { create } from "zustand";
 import VERSES from "./data/verses.json";
 import type { Showing } from "./film";
 import { neighbours } from "./navigation";
 import { addDays, countedIn, daysBetween, standingOf } from "./plans";
-import { type Day, type FavouritePassage, favouritePassages, localDate } from "./progress";
+import { type FavouritePassage, favouritePassages, localDate } from "./progress";
 import { recall, remember } from "./remember";
 import type {
   Book,
@@ -185,7 +186,7 @@ export function filmFor(
   return film === undefined ? null : { film, done: false };
 }
 
-// ---------- What was opened, and the week ----------
+// ---------- What was opened ----------
 
 /** The rows that count once opened: nothing in the notebook says they were. */
 export type OpenedRow = "verse" | "own";
@@ -202,14 +203,6 @@ export function withOpened(opened: Opened, date: string, row: OpenedRow): Opened
   const kept = Object.fromEntries(Object.entries(opened).filter(([day]) => day >= from));
   return { ...kept, [date]: [...new Set([...(kept[date] ?? []), row])] };
 }
-
-/**
- * The last seven days, oldest first: whether each was kept, by a chapter read (or heard, or
- * watched) or by something opened here. Days are counted, never a row of them: a day missed
- * takes nothing away from the others.
- */
-export const rhythm = (week: readonly Day[], opened: Opened): boolean[] =>
-  week.map((day) => day.count > 0 || (opened[day.date]?.length ?? 0) > 0);
 
 /** What `recall` gave back, if it is what `withOpened` wrote. */
 function stored(): Opened {

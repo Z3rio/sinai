@@ -982,9 +982,10 @@ describe("App", () => {
 
     const row = await screen.findByRole("button", { name: "Read: John 2" });
     expect(screen.getByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument();
-    // Nothing is done yet, and nothing is said of it but what keeps the day.
-    expect(screen.getByText("Any one of them keeps the day.")).toBeInTheDocument();
-    expect(screen.queryByText(/of the last 7 days/)).not.toBeInTheDocument();
+    // Nothing is done yet, and nothing is said of it but what keeps the day: no row of days.
+    expect(screen.getByText("A chapter read, heard or watched keeps the day.")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "0 of the last 7 days read" })).toBeInTheDocument();
+    expect(screen.queryByText(/in a row|Longest/)).not.toBeInTheDocument();
 
     await user.click(row);
     expect(await screen.findByRole("heading", { level: 1, name: "John 2" })).toBeInTheDocument();
@@ -1023,7 +1024,7 @@ describe("App", () => {
     expect(place("Read")).toHaveAttribute("aria-current", "page");
   });
 
-  it("ticks the verse for today once it is opened, and counts the day", async () => {
+  it("ticks the verse for today once it is opened, though only a chapter keeps the day", async () => {
     useReader.setState({ page: { kind: "home" } });
     serveModule();
     const user = userEvent.setup();
@@ -1035,8 +1036,10 @@ describe("App", () => {
     expect(verse).toHaveAttribute("aria-expanded", "true");
     expect(verse).toHaveAccessibleName(/, done$/);
     expect(screen.getByRole("button", { name: "Picture" })).toBeInTheDocument();
-    expect(screen.getByText("1 of 2 done. Any one of them keeps the day.")).toBeInTheDocument();
-    expect(screen.getByText("1 of the last 7 days")).toBeInTheDocument();
+    expect(
+      screen.getByText("1 of 2 done. A chapter read, heard or watched keeps the day."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "0 of the last 7 days read" })).toBeInTheDocument();
     // It is kept on this device, for the day.
     expect(localStorage.getItem("bible.today")).toContain(localDate(Date.now()));
   });
@@ -1076,7 +1079,9 @@ describe("App", () => {
     // The reading is done for today, and the row leads on to the next chapter.
     const row = await screen.findByRole("button", { name: "Read: John 1, done" });
     expect(row).toHaveTextContent("Read today. John 2 is next.");
-    expect(screen.getByText("1 of the last 7 days")).toBeInTheDocument();
+    // The day is kept: a row of days has begun.
+    expect(screen.getByRole("img", { name: "1 of the last 7 days read" })).toBeInTheDocument();
+    expect((await screen.findByText("day")).previousSibling).toHaveTextContent("1");
     await user.click(row);
     expect(await screen.findByRole("heading", { level: 1, name: "John 2" })).toBeInTheDocument();
 
@@ -1084,7 +1089,24 @@ describe("App", () => {
     expect((await screen.findByText("of 109 chapters read")).previousSibling).toHaveTextContent(
       "1",
     );
-    expect(screen.getByText("of the last 7 days").previousSibling).toHaveTextContent("1");
+    expect(screen.getByText("day in a row").previousSibling).toHaveTextContent("1");
+  });
+
+  it("shows the days in a row beside the week, and the longest row when it was longer", async () => {
+    useReader.setState({ page: { kind: "home" } });
+    const day = 24 * 60 * 60 * 1000;
+    // Three days in a row a while ago, then yesterday and the day before: today is still open.
+    [12, 11, 10, 2, 1].forEach((ago, at) => {
+      notebook.read.set(`JHN ${at + 1}`, Date.now() - ago * day);
+    });
+    serveModule();
+    render(<App />);
+
+    expect((await screen.findByText("days in a row")).previousSibling).toHaveTextContent("2");
+    expect(screen.getByText("Longest: 3 days")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "2 of the last 7 days read" })).toBeInTheDocument();
+    // Nothing is said of the day not read yet.
+    expect(screen.getByText("A chapter read, heard or watched keeps the day.")).toBeInTheDocument();
   });
 
   it("suggests where to start to a reader who has read nothing, and starts First steps", async () => {

@@ -37,7 +37,6 @@
 .home-count {
   margin-left: auto;
   letter-spacing: 0;
-  text-transform: none;
   font-size: 12px;
   font-weight: 600;
   color: var(--faint);
@@ -175,273 +174,134 @@
   padding: 92px 48px 96px;
 }
 
-/* What a place is called: the one large thing at the head of its page. */
-.place-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 26px;
+.home-head {
+  margin-bottom: 18px;
 }
 
 .home-date {
-  margin: 0 0 8px;
+  margin: 0;
 }
 
-.place-title {
+/*
+ * The way back into the text: the one large thing on the screen. No card: the book's name with
+ * its chapter number large beside it, the book's print under both, the opening words, and a
+ * button in ink.
+ */
+.home-continue {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  justify-items: start;
+  width: 100%;
+  text-align: left;
+}
+
+.home-continue > * {
+  grid-column: 1 / -1;
+}
+
+.home-continue > :is(.home-continue-label, .home-continue-title) {
+  grid-column: 1;
+}
+
+.home-continue-label {
   margin: 0;
+}
+
+.home-continue-title {
+  margin-top: 6px;
   font-family: var(--font-serif);
-  font-size: 44px;
+  font-size: 40px;
   font-weight: 400;
   font-variation-settings: "opsz" 40;
-  line-height: 1.05;
+  line-height: 1.1;
   letter-spacing: -0.015em;
   color: var(--ink);
 }
 
-/* ---------- Today ---------- */
-
-/* The last seven days, a square each: the ones kept are filled. No row of them is counted. */
-.today-week {
-  display: grid;
-  justify-items: end;
-  gap: 9px;
-  margin: 0 0 5px;
-  font-size: 12px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.today-week-days {
-  display: flex;
-  gap: 4px;
-}
-
-.today-week-days > span {
-  width: 11px;
-  height: 11px;
-  border: 1px solid var(--line-strong);
-}
-
-.today-week-days > [data-kept] {
-  background: var(--accent-mark);
-  border-color: transparent;
-}
-
-/* The list, and beside it the book being read and what else home offers. */
-.today {
-  display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 32px 56px;
-}
-
-.today-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--line-strong);
-}
-
-.today-item {
-  border-bottom: 1px solid var(--line);
-}
-
-.today-row {
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 16px;
-  width: 100%;
-  padding: 18px 0;
-  text-align: left;
-}
-
-/* A circle that fills, in the colour of the row's part of the Bible, with a tick. */
-.today-check {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  color: var(--pane);
-  border: 1.5px solid var(--line-strong);
-  border-radius: 50%;
-  transition:
-    background-color 300ms,
-    border-color 300ms;
-}
-
-.today-row:hover .today-check {
-  border-color: var(--faint);
-}
-
-.today-check[data-done] {
-  background: var(--accent-mark);
-  border-color: var(--accent-mark);
-}
-
-.today-icon {
-  display: grid;
-  place-items: center;
-  color: var(--accent);
-}
-
-.today-words {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-
-.today-title {
-  overflow: hidden;
+.home-continue > .home-continue-numeral {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: end;
   font-family: var(--font-serif);
-  font-size: 22px;
-  font-variation-settings: "opsz" 24;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.today-note {
-  overflow: hidden;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Words of the text, in the serif because they are the text itself. */
-.today-note[data-text] {
-  display: -webkit-box;
-  font-family: var(--font-serif);
-  font-size: 15px;
-  font-variation-settings: "opsz" 15;
-  line-height: 1.5;
-  white-space: normal;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-.today-side {
-  display: grid;
-  justify-items: end;
-  min-width: 40px;
-  color: var(--faint);
-}
-
-/* The way on, or down into the row: it moves a little under the pointer. */
-.today-arrow {
-  transition:
-    transform 300ms var(--ease-out),
-    color 120ms;
-}
-
-.today-row:hover .today-arrow {
-  color: var(--ink);
-}
-
-.today-row[aria-expanded="true"] .today-arrow {
-  transform: rotate(180deg);
-}
-
-.today-row:not([aria-expanded]):hover .today-arrow {
-  transform: translateX(3px);
-}
-
-.today-numeral {
-  font-family: var(--font-serif);
-  font-size: 46px;
+  font-size: 104px;
+  font-weight: 400;
   font-variation-settings: "opsz" 72;
   font-variant-numeric: lining-nums;
-  line-height: 0.9;
-  letter-spacing: -0.03em;
+  line-height: 0.78;
+  letter-spacing: -0.04em;
   color: var(--accent-mark);
   transition: color 300ms;
 }
 
-.today-row:hover .today-numeral {
-  color: var(--accent);
-}
-
-/* The verse for the day, opened: large, with the way to its chapter and to its picture. */
-.today-verse {
-  padding: 0 0 24px 38px;
-}
-
-.today-verse-words {
-  max-width: 30em;
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: calc(24px * var(--text-size));
-  font-variation-settings: "opsz" 24;
-  line-height: 1.42;
-  letter-spacing: -0.005em;
-  color: var(--ink);
-  text-wrap: pretty;
-}
-
-.today-ways {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.home-print {
   margin-top: 18px;
 }
 
-.today-way {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 34px;
-  padding: 0 12px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink);
-  border: 1px solid var(--line-strong);
-  border-radius: 7px;
-  transition: background-color 120ms;
-}
-
-.today-way:hover {
-  background: var(--hover);
-}
-
-.today-way-arrow {
+.home-continue:hover .home-continue-numeral {
   color: var(--accent);
 }
 
-.today-count {
-  margin: 14px 0 0;
-  font-size: 12.5px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
+.home-continue-text {
+  display: -webkit-box;
+  max-width: 34em;
+  margin-top: 20px;
+  overflow: hidden;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-style: italic;
+  font-variation-settings: "opsz" 15;
+  line-height: 1.5;
+  color: var(--ink);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
-.today-aside {
-  display: grid;
-  align-content: start;
-  gap: 28px;
-  min-width: 0;
-}
-
-.today-book-foot {
+.home-continue-foot {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 12px 0 0;
+  width: 100%;
+  margin-top: 18px;
   font-size: 12px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
-.today-book-foot .meter {
+.home-continue-foot .meter {
   flex: 1;
 }
 
-.today-aside > :is(.home-plans, .home-recall) {
-  margin-top: 0;
+.home-continue-go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-width: 240px;
+  height: 48px;
+  margin-top: 16px;
+  padding: 0 16px 0 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pane);
+  background: var(--ink);
+  border-radius: 4px;
+}
+
+.home-continue-go svg {
+  transition: transform 300ms var(--ease-out);
+}
+
+:where(.home-continue:hover) .home-continue-go svg {
+  transform: translateX(3px);
+}
+
+/* The way back in, and beside it the plan's reading for today when the reader follows one. */
+.home-today {
+  display: grid;
+  gap: 20px;
+}
+
+.home-today[data-plan] {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
 }
 
 .home-plan {
@@ -845,22 +705,25 @@
   gap: 20px;
 }
 
-/* The chapters that can be watched, side by side, as many to a row as fit. */
+/* The chapters that can be watched, side by side; more than fit are scrolled to. */
+.home-films {
+  margin-top: 40px;
+}
+
 .home-films ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 24px 16px;
-  padding: 0;
+  display: flex;
+  gap: 16px;
+  padding: 0 0 8px;
   margin: 0;
+  overflow-x: auto;
   list-style: none;
 }
 
 .film-card {
-  position: relative;
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: baseline;
-  width: 100%;
+  width: 204px;
   text-align: left;
 }
 
@@ -872,35 +735,8 @@
   transition: filter 160ms;
 }
 
-/* A film's cover small, at the end of its row on Today. */
-.today-side > .film-cover {
-  width: 84px;
-  margin: 0;
-  border-radius: 3px;
-}
-
 .film-card:hover .film-cover {
   filter: brightness(1.08);
-}
-
-/* A film whose chapter is read, heard or watched to the end. */
-.film-card-done {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  border-color: var(--pane);
-}
-
-.home-listen {
-  margin-top: 40px;
-}
-
-.home-listen .today-list {
-  border-top: 0;
-}
-
-.home-listen .today-row {
-  padding-top: 0;
 }
 
 .film-card-name {
@@ -1019,20 +855,17 @@
   }
 
   .home-grid,
-  .today,
+  .home-today[data-plan],
   .home-plan-options {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .place-title {
-    font-size: 38px;
+  .home-continue-title {
+    font-size: 36px;
   }
-}
 
-@container reading (max-width: 480px) {
-  .home-films ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 12px;
+  .home-continue-go {
+    width: 100%;
   }
 }
 

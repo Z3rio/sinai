@@ -8,7 +8,6 @@ import {
   ownFor,
   parseVerse,
   readOn,
-  rhythm,
   verseFor,
   wasOpened,
   withOpened,
@@ -194,18 +193,7 @@ describe("filmFor", () => {
   });
 });
 
-describe("the week", () => {
-  const week = ["18", "19", "20", "21", "22", "23", "24"].map((day) => ({
-    date: `2026-12-${day}`,
-    count: day === "19" || day === "22" ? 2 : 0,
-  }));
-
-  it("keeps a day by a chapter read or by something opened, and never counts a row", () => {
-    const opened = withOpened({}, "2026-12-24", "verse");
-    expect(rhythm(week, {})).toEqual([false, true, false, false, true, false, false]);
-    expect(rhythm(week, opened)).toEqual([false, true, false, false, true, false, true]);
-  });
-
+describe("what was opened", () => {
   it("remembers what was opened for a week, each row once", () => {
     let opened = withOpened({}, "2026-12-17", "verse");
     opened = withOpened(opened, "2026-12-18", "own");

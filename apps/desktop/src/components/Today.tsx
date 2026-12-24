@@ -1,15 +1,16 @@
-import { ArrowRight, Check, ChevronDown } from "lucide-react";
-import { Fragment, type ReactNode, useEffect, useMemo, useState } from "react";
+import { ArrowRight, ChevronDown } from "lucide-react";
+import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { highlighted, verseInTranslations } from "../api";
 import { chapterOf, type ExcerptOf, excerptKey, useExcerpts } from "../excerpts";
 import type { Showing } from "../film";
+import { reducedMotion } from "../motion";
 import { bookName, chapterBook } from "../navigation";
 import { useNotes } from "../notes";
 import { dayInWords, planInfo } from "../plans";
-import type { Day } from "../progress";
 import { sectionOf } from "../sections";
 import { versesIn } from "../selection";
 import { watch } from "../speech";
+import type { Streak } from "../streak";
 import {
   filmFor,
   minutesFor,
@@ -17,7 +18,6 @@ import {
   type Own,
   ownFor,
   readOn,
-  rhythm,
   useOpened,
   verseFor,
   wasOpened,
@@ -36,6 +36,9 @@ const longDate = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "long",
 });
+
+/** What keeps a day in the row: said until it is kept. */
+const KEEPS = "A chapter read, heard or watched keeps the day.";
 
 /** How a thing of the reader's own came to be, before the day it was. */
 const MADE = { highlight: "Highlighted", favourite: "Starred", note: "Written" } as const;
@@ -117,8 +120,36 @@ function useDayVerse(date: string, translation: string): ExcerptOf | null {
   return found;
 }
 
+/** What Today's marks last showed, by name, on the day they are of. */
+const late = { day: "", marks: new Map<string, unknown>() };
+/** As long as a page takes to come in. */
+const SETTLED = 450;
+
+/**
+ * `value`, except when the page opens and it is not what Today last showed: then what it showed
+ * stands until the page has come in, so a tick made while the reader was away reading is seen
+ * being made. At once under reduced motion.
+ */
+function useLate<T>(name: string, value: T): T {
+  const [held, setHeld] = useState<{ value: T } | null>(() =>
+    late.marks.has(name) && !Object.is(late.marks.get(name), value) && !reducedMotion()
+      ? { value: late.marks.get(name) as T }
+      : null,
+  );
+  useEffect(() => {
+    late.marks.set(name, value);
+  }, [name, value]);
+  useEffect(() => {
+    if (held === null) return;
+    const timer = window.setTimeout(() => setHeld(null), SETTLED);
+    return () => window.clearTimeout(timer);
+  }, [held]);
+  return held === null ? value : held.value;
+}
+
 /** One thing on the day's list: pressed to do it, ticked once it is done. */
 export function TodayRow({
+  id,
   book,
   label,
   kind,
@@ -133,6 +164,8 @@ export function TodayRow({
   onPress,
   children,
 }: {
+  /** Which row of the list it is, whatever it names today. */
+  id?: string;
   /** The book it is of, whose part of the Bible colours it. */
   book: string;
   /** What a screen reader calls it. */
@@ -151,6 +184,7 @@ export function TodayRow({
   onPress: () => void;
   children?: ReactNode;
 }) {
+  const ticked = useLate(`row ${id ?? label}`, done);
   return (
     <li className="today-item tint" style={sectionColour(sectionOf({ code: book }))}>
       <button
@@ -161,8 +195,10 @@ export function TodayRow({
         onClick={onPress}
       >
         {icon === undefined ? (
-          <span className="today-check" data-done={done ? "" : undefined} aria-hidden="true">
-            {done ? <Check size={12} strokeWidth={2.75} /> : null}
+          <span className="today-check" data-done={ticked ? "" : undefined} aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false">
+              <path className="today-tick" d="M4 12l5 5L20 6" pathLength={1} />
+            </svg>
           </span>
         ) : (
           <span className="today-icon" aria-hidden="true">
@@ -191,18 +227,70 @@ export function TodayRow({
   );
 }
 
-/** The last seven days as squares, the ones kept filled, and how many that is. */
-function Week({ week, kept }: { week: readonly Day[]; kept: readonly boolean[] }) {
-  const days = kept.filter(Boolean).length;
+/** The flame beside the days in a row, cut in two faces as the mark is: one lit, one in shade. */
+function Flame({ lit }: { lit: boolean }) {
   return (
-    <p className="today-week">
-      <span className="today-week-days" aria-hidden="true">
-        {week.map((day, at) => (
-          <span key={day.date} data-kept={kept[at] === true ? "" : undefined} />
-        ))}
-      </span>
-      {days === 0 ? null : <span>{days} of the last 7 days</span>}
-    </p>
+    <svg
+      className="today-flame"
+      data-lit={lit ? "" : undefined}
+      viewBox="0 0 16 20"
+      width="14.4"
+      height="18"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M10 0 7.2 4.5 6.2 11 3.2 4.5 1.5 11 2 15 4.5 18.5 8 20 10 14 9.2 8Z" />
+      <path d="M10 0 12.3 5 14.5 10.5 14 15 11.5 18.5 8 20 10 14 9.2 8Z" />
+    </svg>
+  );
+}
+
+/**
+ * The days in a row beside the last seven days: a square each, filled where a chapter was read,
+ * outlined in the accent on a day of rest, outlined plainly while today is still open. Under
+ * them the longest row, when it is longer than this one. A row that has ended is not spoken of.
+ */
+function Rhythm({ streak }: { streak: Streak }) {
+  const days = useLate("days", streak.days);
+  const kept = useLate("kept", streak.today);
+  const first = useRef(days);
+  const read = streak.week.filter((day) => day.state === "read").length;
+  const rest = streak.week.filter((day) => day.state === "rest").length;
+  return (
+    <div className="today-rhythm">
+      <div className="today-rhythm-row">
+        {days === 0 ? null : (
+          <p className="today-streak">
+            <Flame lit={kept} />
+            <span
+              key={days}
+              className="today-streak-days"
+              data-up={days > first.current ? "" : undefined}
+            >
+              {days}
+            </span>
+            <span className="today-streak-words">{days === 1 ? "day" : "days in a row"}</span>
+          </p>
+        )}
+        <p
+          className="today-week"
+          role="img"
+          aria-label={`${read} of the last 7 days read${rest === 0 ? "" : `, ${rest} of rest`}`}
+        >
+          {streak.week.map((day, at) => (
+            <span
+              key={day.date}
+              data-state={at === 6 && day.state === "read" && !kept ? "open" : day.state}
+            />
+          ))}
+        </p>
+      </div>
+      {streak.longest > streak.days ? (
+        <p className="today-longest">
+          Longest: {streak.longest} {streak.longest === 1 ? "day" : "days"}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -213,15 +301,15 @@ const verseName = (books: readonly Book[], verse: ExcerptOf) =>
 
 /**
  * Today: a short list for the day, each thing with its kind and its minutes, ticked once it is
- * done, and the week beside the title. Reading, hearing and watching a chapter all count, and
- * any one thing keeps the day; nothing here says what was missed.
+ * done, and the days in a row beside the title. A chapter read, heard or watched keeps the day;
+ * nothing here says what was missed.
  */
 export function Today({
   info,
   books,
   now,
   today,
-  week,
+  streak,
   next,
   ready,
   children,
@@ -231,7 +319,7 @@ export function Today({
   now: number;
   /** The date, as `2026-12-24`. */
   today: string;
-  week: readonly Day[];
+  streak: Streak;
   next: NextReading | null;
   /** The reader's marks and plan are there, so the list will not change under them. */
   ready: boolean;
@@ -247,6 +335,11 @@ export function Today({
   const films = useFilms();
   const highlights = useHighlights();
   const [verseOpen, setVerseOpen] = useState(false);
+  // Yesterday's ticks are not today's.
+  if (late.day !== today) {
+    late.day = today;
+    late.marks.clear();
+  }
 
   const readToday = readOn(record.read, today);
   const latest = readToday[0];
@@ -283,6 +376,7 @@ export function Today({
       done: true,
       row: (
         <TodayRow
+          id="read"
           book={latest.book}
           label={`Read: ${name}`}
           kind="Read"
@@ -301,6 +395,7 @@ export function Today({
       done: false,
       row: (
         <TodayRow
+          id="read"
           book={next.target.book}
           label={`Read: ${name}`}
           kind={minutes === null ? "Read" : `Read · ${minutes} min`}
@@ -338,6 +433,7 @@ export function Today({
       done: wasOpened(opened, today, "verse"),
       row: (
         <TodayRow
+          id="verse"
           book={verse.book}
           label={`Verse for today: ${name}`}
           kind="Verse · 1 min"
@@ -397,6 +493,7 @@ export function Today({
         done,
         row: (
           <TodayRow
+            id="own"
             book={note.passage?.book ?? stopped.book}
             label={`Your note: ${heading}`}
             kind={kind}
@@ -419,6 +516,7 @@ export function Today({
         done,
         row: (
           <TodayRow
+            id="own"
             book={passage.book}
             label={`Your ${own.kind}: ${name}`}
             kind={kind}
@@ -456,7 +554,7 @@ export function Today({
   return (
     <>
       <PlaceHead title="Today" date={longDate.format(now)}>
-        <Week week={week} kept={rhythm(week, opened)} />
+        <Rhythm streak={streak} />
       </PlaceHead>
       <div className="today">
         <div>
@@ -468,12 +566,12 @@ export function Today({
           {rows.length === 0 ? null : (
             <p className="today-count">
               {done === 0
-                ? "Any one of them keeps the day."
+                ? KEEPS
                 : done === rows.length
                   ? done === 1
                     ? "Done."
                     : `All ${done} done.`
-                  : `${done} of ${rows.length} done. Any one of them keeps the day.`}
+                  : `${done} of ${rows.length} done.${streak.today ? "" : ` ${KEEPS}`}`}
             </p>
           )}
         </div>
@@ -490,6 +588,7 @@ function FilmRow({ books, film, done }: { books: readonly Book[]; film: Showing;
   const name = `${chapterBook(books, film.book)} ${film.chapter}`;
   return (
     <TodayRow
+      id="film"
       book={film.book}
       label={`Watch: ${name}`}
       kind={`Watch · ${film.minutes} min`}

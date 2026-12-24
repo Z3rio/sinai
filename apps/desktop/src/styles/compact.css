@@ -263,17 +263,6 @@
     opacity: 1;
   }
 
-  /* Home's places at the head of its pages: words a finger finds. */
-  .topbar .place {
-    height: 44px;
-    padding: 0 10px;
-    font-size: 14px;
-  }
-
-  .topbar .place::after {
-    bottom: 5px;
-  }
-
   .topbar-back {
     display: flex;
     align-items: center;
@@ -364,6 +353,11 @@
   }
 
   /* The index of books, sized for a finger. */
+  .index-home {
+    height: 44px;
+    font-size: 14px;
+  }
+
   .index-group {
     height: 40px;
     margin-top: 22px;
