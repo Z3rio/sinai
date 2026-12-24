@@ -737,10 +737,10 @@ On a phone the chapter cells grow to 42px by 40px and the plan buttons to 36px.
   the soft accent, the box turns solid with a check, and it says "Read". It is the only way a
   chapter counts, besides listening to all of it; opening one does not. Then, in a book of two
   chapters or more, every chapter of the book as a mark in a 28px row (read ones in the accent
-  mark, the one being read ringed in the accent) and "2 of 21 read in John". A chapter just
-  marked has [its moment](#the-finished-chapter) in their place; with the moment turned off, its
-  mark grows up into place. Once the day of a plan ends here, a line like it says so: "First steps:
-  day 1 is read".
+  mark, the one being read ringed in the accent; a chapter just marked grows up into place) and
+  "2 of 21 read in John". A chapter just marked is given [its moment](#the-finished-chapter) over
+  the text. Once the day of a plan ends here, a line like it says so: "First steps: day 1 is
+  read".
 - **Next chapter:** the one large fill in the app, 36px below: a block in the next chapter's
   own section's deep colour (`--accent-deep`), 4px radius, its words in `--on-deep`. "Next" in
   caps, the chapter in the serif at 36px (30px in a narrow pane) with a 44px round arrow in
@@ -758,65 +758,91 @@ On a phone the chapter cells grow to 42px by 40px and the plan buttons to 36px.
 
 ### The finished chapter
 
-Marking a chapter read gives it a moment: about two seconds, begun by the reader's own press, that
-rests where it ends (`components/Finished.tsx`). It is the one place the app gives something back,
-and it stays small: one block, one line, one mark. The reader can turn it off (Settings, Reading,
-"The finished chapter"); a chapter is then marked as it always was.
+Marking a chapter read gives it a moment (`components/Finished.tsx`, `styles/finished.css`): a
+card that springs up over the text, says what the reading came to, and goes by itself. It is the
+one place the app celebrates, and it does so with the things of a print shop, a block and ink,
+never with coloured paper. The reader can turn it off (Settings, Reading, "The finished chapter");
+a chapter is then marked as it always was.
 
-- **The slip:** in the foot of the chapter it takes the place of the marks and the count, 18px
-  under the colophon and as tall as they were, so nothing below it moves: the **block** at the
-  left and, 16px from it, the count in ink (Inter 14px at 500, "12 of 50 in Genesis") over the
-  book's strip of marks. It wears the colour of its book's part wherever it stands.
-- **The block:** the chapter's number cut out of the part's deep ink: a 56px square of
-  `--accent-deep`, 2px radius, the numeral in the serif at 27px in `--on-deep`, turned 3° to the
+- **The card:** raised (`--raised`, a `--line-strong` hairline, 12px radius, the pop shadow), 336px
+  wide, everything in it centred, 10px apart, in the colour of the book's part of the Bible. On a
+  computer it stands in the middle of the text, not of the window. On a phone it is as wide as the
+  screen less 12px a side and stands 4px over the dock.
+- **The block:** the chapter's number cut out of the part's deep ink: a 64px square of
+  `--accent-deep`, 2px radius, the numeral in the serif at 31px in `--on-deep`, turned 3° to the
   left, as a block set down by hand is. Three figures make it wider.
-- **A finished book:** the chapter that completes its book presses the book's own
-  [print](#block-prints) whole in the block's place, 224px wide (as wide as the column, over the
-  words, in a narrow pane), beside "Genesis read" in the serif at 24px, "All 50 chapters" in muted
-  12.5px, and the strip with every mark inked. A book without a print keeps the block.
-- **A milestone** the chapter reached is one more line under the strip, muted 12.5px: "A
-  milestone: the first chapter.", its name in the accent at 600. See [Milestones](#milestones).
-- **The way on** is the next-chapter block below, which was there already. It answers last: its
-  arrow steps 7px out and back.
-- **How it moves:** the block falls 14px from 1.45 times its size, faster and faster, meets the
-  paper at 220ms, gives 4% and settles by 520ms (a print falls from 1.12 times, over 620ms). The
-  count fades in from 200ms, and from 420ms its figure turns over from what it was (460ms). From
-  240ms the chapter's mark fills with ink from its foot (700ms). A milestone's line comes at
-  900ms, and the arrow of the way on steps out at 1200ms (800ms). Two seconds in all.
-- **Not for** a chapter unmarked, which goes back to the plain marks and count; nor one read
-  before and marked "Read again"; nor a chapter another device marked.
-- **Heard or watched to its end,** a chapter has its moment where the toast was (see
-  [Read aloud](#read-aloud)): a raised card 404px wide (the screen less 24px on a phone), with the
-  slip, what happened over the count in ink 13px ("Genesis 3 marked as read") and Undo at its top
-  right. The voice reads on into the next chapter by itself, so the way on is given only where
-  the plan followed goes somewhere else: under a hairline, in the accent, "Next in First steps:
-  Luke 15" and an arrow. With the moment turned off it is the one-line toast.
+- **The flecks:** twelve specks of ink, 5 to 9px, uneven in shape, in the accent and the accent
+  mark, fly 60 to 95px out from under the block and are gone in 600ms. They are set by hand, not
+  drawn by chance, so the burst is the same each time. This is all the confetti there is.
+- **The words:** "Genesis 12 read" in the serif at 23px; the book's strip of marks, 22px tall, with
+  this chapter's mark filling; under it "12 of 50 in Genesis" in muted 13px, its figure turning
+  over from what it was.
+- **The days in a row** ([the streak](#milestones), `src/streak.ts`) are told when the chapter is
+  the first read that day, and only then: a pill of the soft accent with a 17px flame in the accent
+  and "4 days in a row" in ink at 600, the figure turning over from what the row was. The first day
+  of a row says "Day one". A second chapter the same day says nothing of them.
+- **A milestone** the chapter reached is one more line, muted 12.5px: "A milestone: the first
+  chapter.", its name in the accent at 600. See [Milestones](#milestones).
+- **The way on** closes the card: a button as wide as it, 40px, 8px radius, in `--accent-deep` with
+  `--on-deep` words at 600, "Next: Genesis 13" and an arrow that steps 3px out under the pointer.
+  After a chapter of the plan's current day it goes where the plan goes: "Next in First steps: Luke
+  15". The last chapter there is has none.
+- **The fuller version,** for a chapter that finishes its book or reaches a milestone: all twenty
+  flecks, flying a quarter further, and a second longer to read it. A finished book has its own
+  [print](#block-prints) pressed whole in the block's place, as wide as the card, over "Genesis
+  read" and "All 50 chapters", the strip with every mark inked. A book without a print keeps the
+  block.
+- **How it moves,** in order, about 120ms apart. The card springs up (420ms, a little past its
+  place and back; on a phone it rises from under the foot of the screen). At 120ms the block comes
+  down from 1.45 times its size, faster and faster, meets the paper at 340ms, gives 4% and settles
+  by 640ms (a print comes from 1.12 times and lands at 380ms); as it lands the card gives 2% under
+  it and the flecks fly. At 460ms the words that it is read; at 580ms the strip, its mark filling
+  with ink from its foot (600ms), and the count, turning over at 640ms; at 700ms the days in a row,
+  the flame catching from an ember at 760ms (it flares to 1.35 times, leans, and burns evenly,
+  560ms) and the figure turning over at 820ms; at 820ms a milestone; at 940ms the way on. All of it
+  is done by 1.4 seconds.
+- **How it goes:** by itself 2.6 seconds after it came (3.6 in the fuller version), but not while
+  it is pointed at or has the focus; at once on Escape, a tap on it, a press anywhere else, or a
+  finger drawing it down 44px, which it follows. Going takes 180ms: it fades, sinks 10px and
+  shrinks 3%. It never takes the focus or the keys from the text.
+- **Not for** a chapter unmarked, which also sends a card still showing away; nor one read before
+  and marked "Read again"; nor a chapter another device marked.
+- **Heard or watched to its end,** a chapter has the same card in place of the toast (see
+  [Read aloud](#read-aloud)), with **Undo** under it in the accent at 600, since the reader did not
+  press anything. The voice reads on into the next chapter by itself, so the way on is offered only
+  where the plan followed goes somewhere else. With the moment turned off it is the one-line toast.
 - **On a phone** the press comes with a 12ms tap where the web view has one to give (Android; the
   iPhone's has none).
-- A screen reader is told the slip's words when they come. The count as it was, which turns
-  over, is hidden from it.
+- A screen reader is told the card's words when it comes. The figures as they were, which turn
+  over, and the flecks are hidden from it.
 
 ### Milestones
 
-Eight, and no more: the first chapter, the first book finished, a Gospel finished, 7 days of
-reading, 40 days of reading, 100 chapters, the New Testament, the whole Bible. They are worked out
-from the chapters marked read and when (`src/milestones.ts`); nothing of them is stored, so they
-follow the notebook between devices. A day of reading is a day on which a chapter was read, never
-one of a row, so a day missed takes nothing away. The whole Bible is the two testaments, without
-the Apocrypha; a translation with no Gospel or no New Testament is not offered those.
+Twelve, and no more. Eight are of what has been read: the first chapter, the first book finished, a
+Gospel finished, 7 days of reading, 40 days of reading, 100 chapters, the New Testament, the whole
+Bible. Four are of days in a row: 7, 30, 100 and 365. They are worked out from the chapters marked
+read and when (`src/milestones.ts`); nothing of them is stored, so they follow the notebook between
+devices. A day of reading is a day on which a chapter was read, so a day missed takes nothing from
+those. The days in a row are the streak's (`src/streak.ts`), in which one missed day in any seven
+is a day of rest; a row can end, but a row once reached stays reached and keeps its day. The whole
+Bible is the two testaments, without the Apocrypha; a translation with no Gospel or no New
+Testament is not offered those.
 
 - **Said once,** by the chapter that reaches it, as a line of
-  [the finished chapter](#the-finished-chapter). Of several reached at once it is the greatest,
-  the later in the list above.
+  [the finished chapter](#the-finished-chapter). Of several reached at once it is the greatest:
+  the first chapter, the first book, a Gospel, 7 days of reading, 7 and 30 days in a row, 40 days
+  of reading, 100 chapters, 100 days in a row, the New Testament, 365 days in a row, the whole
+  Bible.
 - **Kept** on home at the foot of Your reading (`components/Milestones.tsx`), under a hairline:
   "Milestones" in muted 12px medium, then a line each at 12.5px, in the order reached: the name in
   ink at 500 (with the book that reached it in faint after it: "The first book finished Mark"),
   and at the right its day in muted tabular figures, "8 December 2026".
 - **The nearest one ahead** closes the list in faint: its name, and at the right how far off it
-  is ("3 more days of reading", "5 more chapters of Mark", "1,089 more chapters"). Nearest is
-  fewest days or chapters left. Before anything is read it is the first chapter, with "Mark a
-  chapter as read at its foot". Only that one is shown: no locks, no greyed grid of what is not
-  earned, no count of how many there are.
+  is ("3 more days of reading", "2 more days in a row", "5 more chapters of Mark", "1,089 more
+  chapters"). Nearest is fewest days or chapters left; a row that has ended starts again from
+  nothing. Before anything is read it is the first chapter, with "Mark a chapter as read at its
+  foot". Only that one is shown: no locks, no greyed grid of what is not earned, no count of how
+  many there are.
 - **Books read:** under them the same quiet heading, with a faint count, and the **shelf**: the
   [print](#block-prints) of every book read through, in the Bible's order, each in its own part's
   colour, in columns at least 104px wide, 12px apart and 14px between rows, the book's name under
@@ -949,9 +975,8 @@ the listening view, or on the page: the reader's choice, kept, with the listenin
   says so: "Genesis 3 marked as read" in ink 13px and Undo in the accent, on a 44px raised card with
   the look of the controls, 14px above them. It goes after six seconds, not while it is pointed at
   or has the focus, and reading goes on under it. It is the only toast: a press that shows what it
-  did needs none. With the chapter's moment on, as it is unless the reader turns it off, the card
-  holds [the finished chapter](#the-finished-chapter) in the line's place, with the same Undo and
-  the same six seconds.
+  did needs none. With the chapter's moment on, as it is unless the reader turns it off, the
+  chapter has [its moment](#the-finished-chapter) instead of the toast, with Undo in it.
 - **Natural voices:** where Sinai has voices of its own for the language, the speed card ends
   with a section under a hairline. They come by themselves at the first start (not on mobile data,
   where the device says so) with nothing drawn over the page. While they come, the section has a
@@ -1223,12 +1248,15 @@ gesture. The logic is `apps/desktop/src/gestures.ts`.
 - Chapter arrival is the first of two authored moments: the title fades in from a 6px blur (520ms), the text
   fades and moves in (620ms, 60ms later). A later chapter comes from the right, an earlier one
   from the left, the first one rises 10px. The text is never blurred.
-- The press is the other: a chapter marked read has its number, or its finished book's print,
-  pressed the way a block is pressed on paper. It falls with the one easing that is not
-  `--ease-out` (`cubic-bezier(0.5, 0, 0.9, 0.4)`: a thing let go speeds up), gives a little as it
-  lands, and settles on `--ease-out`; the count, the mark and the way on follow in turn, two
-  seconds in all. The times are under [The finished chapter](#the-finished-chapter). Each part
-  rests where its motion ends, so nothing has to be undone.
+- The finished chapter is the other, and the one place with easings of its own. Its card springs
+  up a little past its place and back (`cubic-bezier(0.34, 1.56, 0.64, 1)`; gentler on a phone,
+  where it has further to come). The chapter's number, or its finished book's print, is pressed
+  the way a block is pressed on paper: it falls faster and faster
+  (`cubic-bezier(0.5, 0, 0.9, 0.4)`: a thing let go speeds up), gives as it lands, and settles on
+  `--ease-out`, and flecks of ink fly from under it. The words, the mark, the days in a row and
+  the way on follow in turn on `--ease-out`. The times are under
+  [The finished chapter](#the-finished-chapter). Each part rests where its motion ends, so nothing
+  has to be undone.
 - Section change recolours the window over 700ms; the sidebar slides over 360ms.
 - Small things: menus and cards pop in 180ms, lists reveal in 220ms, the scrim fades in 200ms,
   loading text waits 250ms before it appears.
@@ -1249,8 +1277,8 @@ gesture. The logic is `apps/desktop/src/gestures.ts`.
   the window itself, and the bar with it, never bounces.
 - Under reduced motion, the slide, the recolour, all entrance animations, the crossfade between
   pages, every glide, the next chapter's nudge, a chapter mark growing in and the whole of the
-  press are switched off: the block, the count, the inked mark and a milestone's line stand there
-  at once. A verse jumped to stays marked instead of fading.
+  finished chapter are switched off: its card stands there at once with every word, no fleck
+  flies, and it goes at once. A verse jumped to stays marked instead of fading.
 
 ## Do's and Don'ts
 
@@ -1271,10 +1299,11 @@ gesture. The logic is `apps/desktop/src/gestures.ts`.
 
 ### Don't:
 
-- **Don't** turn reading into a game: no badges, points, confetti or nagging about a broken
-  streak. Progress is counted quietly for the reader's own sake. The eight
-  [milestones](#milestones) are lines with their days, said once: add no ninth lightly, and
-  never one that can be lost.
+- **Don't** turn reading into a game: no badges, points, coloured confetti or nagging about a
+  broken streak. The one burst is the flecks of ink at
+  [the finished chapter](#the-finished-chapter); the days in a row are told when they grow and
+  never mourned when they end. The twelve [milestones](#milestones) are lines with their days,
+  said once: add no more lightly, and never one that can be taken back.
 - **Don't** spread the mark or the name Sinai beyond the places in [The mark](#the-mark), and
   don't colour it with the icon's cream and gold: in the interface it is `currentColor` and the
   accent.
