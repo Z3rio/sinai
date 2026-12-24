@@ -32,7 +32,7 @@ export type Reading =
   | { status: "error"; location: Location; message: string };
 
 /** The places home is made of. Today is where the app opens, and is the one a page need not name. */
-export type HomePlace = "today" | "watch" | "plans" | "stats" | "yours";
+export type HomePlace = "today" | "watch" | "explore" | "plans" | "stats" | "yours";
 
 /** What a text pane shows: one of home's places, a book's own page, or the text being read. */
 export type Page =

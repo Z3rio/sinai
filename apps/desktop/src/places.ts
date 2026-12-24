@@ -3,6 +3,7 @@ import {
   BookOpen,
   CalendarDays,
   ChartNoAxesColumn,
+  Compass,
   House,
   type LucideIcon,
   Play,
@@ -25,6 +26,12 @@ export const PLACES: readonly PlaceInfo[] = [
   { id: "today", name: "Today", words: "home start day verse", icon: House },
   { id: "read", name: "Read", words: "text bible chapter continue", icon: BookOpen },
   { id: "watch", name: "Watch", words: "films film listen hear chapters", icon: Play },
+  {
+    id: "explore",
+    name: "Explore",
+    words: "study themes people places map recall hebrew greek words",
+    icon: Compass,
+  },
   { id: "plans", name: "Plans", words: "reading plan year days", icon: CalendarDays },
   {
     id: "stats",

@@ -13,8 +13,8 @@ import { StudyMenu } from "./StudyTools";
 
 /**
  * The window's own bar, above the panes: what belongs to the whole window. The book list, the
- * places (Today, Read, Watch, Plans, Stats, Yours) and, while reading, the place being read (which opens
- * Go to) at the left; at the right three things to do, each with its name: read aloud, study
+ * places (Today, Read, Watch, Explore, Plans, Stats, Yours) and, while reading, the place being
+ * read (which opens Go to) at the left; at the right three things to do, each with its name: read aloud, study
  * (every tool, in a menu) and the view. Anything else is there only
  * while it is of use: search while the book list and its field are away, a newer version, sync
  * when it fails. Its empty parts drag the window; the window controls sit at its right end.

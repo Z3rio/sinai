@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { PLACES, placeOf, showPlace } from "../places";
 import { useReader } from "../store";
 
@@ -8,6 +9,12 @@ import { useReader } from "../store";
  */
 export function Places({ compact = false }: { compact?: boolean }) {
   const here = useReader((state) => placeOf(state.page));
+  const current = useRef<HTMLButtonElement>(null);
+  // Where they do not all fit they scroll: the one showing is brought into sight.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: again when the place changes
+  useEffect(() => {
+    current.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [here]);
   return (
     // On a phone the dock is "Places": these are the ones its home button leads to.
     <nav className="places" aria-label={compact ? "Home" : "Places"}>
@@ -16,6 +23,7 @@ export function Places({ compact = false }: { compact?: boolean }) {
           key={place.id}
           type="button"
           className="place"
+          ref={place.id === here ? current : undefined}
           aria-current={place.id === here ? "page" : undefined}
           onClick={() => showPlace(place.id)}
         >

@@ -60,6 +60,7 @@ describe("reading an address", () => {
     expect(placeBy("/read/", "/read/")).toBe("today");
     expect(placeBy("/read/", "/read/watch")).toBe("watch");
     expect(placeBy("/read/", "/read/stats")).toBe("stats");
+    expect(placeBy("/read/", "/read/explore")).toBe("explore");
     expect(placeBy("/read/", "/read/yours/")).toBe("yours");
     expect(placeBy("/read/", "/read/kjv")).toBeNull();
     expect(placeBy("/read/", "/watch")).toBeNull();

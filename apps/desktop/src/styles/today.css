@@ -73,19 +73,19 @@
 
 /* With the places in it the bar is short of room sooner: the place being read gives up its part
    of the Bible first, then the buttons their words, then the place itself. */
-@container windowbar (max-width: 860px) {
+@container windowbar (max-width: 980px) {
   .windowbar .topbar-section {
     display: none;
   }
 }
 
-@container windowbar (max-width: 720px) {
+@container windowbar (max-width: 840px) {
   .bar-word {
     display: none;
   }
 }
 
-@container windowbar (max-width: 560px) {
+@container windowbar (max-width: 680px) {
   .bar-place,
   .bar-rule {
     display: none;
@@ -544,9 +544,10 @@
 
 /* Home's places at the head of its pages: words a finger finds. */
 @media (max-width: 720px), (max-width: 959px) and (max-height: 500px) and (pointer: coarse) {
+  /* Six of them, side by side on a phone 375px wide. */
   .topbar .place {
     height: 44px;
-    padding: 0 10px;
+    padding: 0 6px;
     font-size: 14px;
   }
 

@@ -1098,6 +1098,32 @@ describe("App", () => {
     expect(screen.getByText("day in a row").previousSibling).toHaveTextContent("1");
   });
 
+  it("brings the study tools out on Explore, with what each has for today", async () => {
+    useReader.setState({ page: { kind: "home", place: "explore" } });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Explore" })).toBeInTheDocument();
+    expect(place("Explore")).toHaveAttribute("aria-current", "page");
+    for (const tool of ["Themes", "People and places", "Map", "Recall", "Hebrew and Greek"]) {
+      expect(screen.getByRole("heading", { level: 2, name: tool })).toBeInTheDocument();
+    }
+    // Nothing is read yet, so Recall says what will stand there.
+    expect(screen.getByText(/^A question at a time on what you have read/)).toBeInTheDocument();
+
+    // The day's theme is one of the themes there are, and opens in the themes themselves.
+    await user.click(
+      await screen.findByRole("button", { name: /(Marriage|Wedlock).*Today’s theme/ }),
+    );
+    expect(await screen.findByRole("button", { name: "All themes" })).toBeInTheDocument();
+    // A tool with nothing for today still opens.
+    await user.click(screen.getByRole("button", { name: "Open people and places" }));
+    expect(
+      await screen.findByRole("region", { name: "People and places in this chapter" }),
+    ).toBeInTheDocument();
+  });
+
   it("counts the reading on Stats, and says the day a square stands for", async () => {
     useReader.setState({ page: { kind: "home", place: "stats" } });
     const day = 24 * 60 * 60 * 1000;

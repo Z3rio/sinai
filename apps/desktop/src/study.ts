@@ -157,15 +157,20 @@ export function openNotes(): void {
   useNotes.getState().setPanelOpen(true);
 }
 
-/** Opens the themes at one of them: on a phone the drawer, on a computer the themes pane. */
-export function openTheme(name: string): void {
-  useStudy.setState({ asked: name });
+/** Opens a study tool: on a phone the drawer, at that tool; on a computer its pane. */
+export function openTool(tool: StudyTool): void {
   if (isCompact()) {
-    useStudy.getState().setTool("themes");
+    useStudy.getState().setTool(tool);
     useNotes.getState().setPanelOpen(true);
   } else {
-    useWorkspace.getState().show("themes");
+    useWorkspace.getState().show(tool);
   }
+}
+
+/** Opens the themes at one of them. */
+export function openTheme(name: string): void {
+  useStudy.setState({ asked: name });
+  openTool("themes");
 }
 
 // ---------------------------------------------------------------------------------------------
