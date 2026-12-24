@@ -829,6 +829,7 @@ const SOUNDS: Single[] = [
 
 export const GENESIS_1: Story = {
   folder: "genesis-1",
+  cover: "02-light",
   lines,
   tones: TONES,
   god: TONES.god,

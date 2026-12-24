@@ -7,6 +7,7 @@ import { SECTIONS, type Section, sectionOf } from "../sections";
 import { useSettings } from "../settings";
 import { useReader } from "../store";
 import type { Book } from "../types";
+import { useFilmed } from "./FilmShelf";
 import { SearchPanel } from "./SearchPanel";
 import { Shortcut } from "./Shortcut";
 import { SinaiMark } from "./SinaiMark";
@@ -151,6 +152,7 @@ function BookRow({ book }: { book: Book }) {
     () => new Set(record.filter((entry) => entry.book === book.code).map((entry) => entry.chapter)),
     [record, book.code],
   );
+  const filmed = useFilmed(book.code);
   const finished = book.chapters.every((chapter) => read.has(chapter));
   const onPage = page.kind === "book" && page.book === book.code;
   // The book being read is marked while its text or its own page is showing.
@@ -211,9 +213,10 @@ function BookRow({ book }: { book: Book }) {
               <button
                 key={chapter}
                 type="button"
-                aria-label={`${chapterBook([book], book.code)} ${chapter}${read.has(chapter) ? ", read" : ""}`}
+                aria-label={`${chapterBook([book], book.code)} ${chapter}${read.has(chapter) ? ", read" : ""}${filmed.has(chapter) ? ", can be watched" : ""}`}
                 aria-current={selected ? "page" : undefined}
                 data-read={read.has(chapter) ? "" : undefined}
+                data-film={filmed.has(chapter) ? "" : undefined}
                 onClick={() => void goTo({ book: book.code, chapter })}
                 className="index-chapter"
               >

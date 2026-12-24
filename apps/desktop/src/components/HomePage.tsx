@@ -11,6 +11,7 @@ import { START, useReader } from "../store";
 import { openNotes } from "../study";
 import type { Book, Location, ModuleInfo, Note, Place } from "../types";
 import { useIsLead, usePane, useView } from "../workspace/pane";
+import { FilmShelf } from "./FilmShelf";
 import { passageName, when } from "./NotesPanel";
 import { PageBar } from "./PageBar";
 import { PaneRoot } from "./PaneRoot";
@@ -112,6 +113,8 @@ export function HomePage({
               />
             )}
           </div>
+
+          <FilmShelf books={books} />
 
           <div className="home-grid">
             <section aria-labelledby="home-progress" className="home-panel">

@@ -11,6 +11,7 @@ import { notesInitialState, useNotes } from "../notes";
 import { filmHeld, resetSpeech, useSpeech, watchVoices } from "../speech";
 import { initialState, useReader } from "../store";
 import type { Book, Chapter, ModuleInfo } from "../types";
+import { FilmShelf } from "./FilmShelf";
 import { Heard } from "./Heard";
 import { Listening } from "./Listening";
 import { ReadAloudBar } from "./ReadAloud";
@@ -283,6 +284,25 @@ it("asks once about a chapter heard in full, then says it is marked, and can und
   } finally {
     vi.useRealTimers();
   }
+});
+
+it("shows on home which chapters can be watched, and watches one at a press", async () => {
+  const shelf = render(<FilmShelf books={books} />);
+  // Without a voice that can lead a film there is none to offer.
+  expect(shelf.container).toBeEmptyDOMElement();
+  const pack = { id: "phonon-en", language: "en", name: "Phonon", size: 1, downloading: false };
+  act(() => resetNaturalVoices([{ ...pack, installed: true, usable: true }]));
+  const card = screen.getByRole("button", { name: /^Genesis 3/ });
+  useSpeech.setState({ onPage: true });
+  vi.mocked(invoke).mockImplementation(async (command) =>
+    command === "get_chapter" ? chapter : null,
+  );
+  await act(async () => fireEvent.click(card));
+  expect(useSpeech.getState()).toMatchObject({ onPage: false, watching: true });
+  expect(useReader.getState()).toMatchObject({
+    page: { kind: "text" },
+    reading: { location: { book: "GEN", chapter: 3 } },
+  });
 });
 
 it("offers the film of a chapter only with the voices it was made for, beside listening", async () => {

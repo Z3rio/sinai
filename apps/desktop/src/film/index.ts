@@ -4,11 +4,13 @@
 
 import type { Line } from "../lines";
 import type { Location } from "../types";
-import { type Film, filmOf, type Story } from "./film";
+import { drawingFile, type Film, filmOf, lay, type Story } from "./film";
 import { GENESIS_1 } from "./genesis-1";
 import { GENESIS_2 } from "./genesis-2";
 import { GENESIS_3 } from "./genesis-3";
+import type { Tone } from "./press";
 
+/** In the order of the Bible. */
 export const STORIES: Partial<Record<string, Story>> = {
   "kjv GEN 1": GENESIS_1,
   "kjv GEN 2": GENESIS_2,
@@ -18,5 +20,35 @@ export const STORIES: Partial<Record<string, Story>> = {
 /** The film of a chapter in a translation, if there is one for the lines it is read in. */
 export const filmFor = (translation: string, place: Location, lines: readonly Line[]) =>
   filmOf(STORIES, translation, place, lines);
+
+/** A film as it is offered: the chapter, how long it is, and the picture that stands for it. */
+export interface Showing extends Location {
+  minutes: number;
+  cover: string;
+  tone: Tone;
+}
+
+const showings = new Map<string, readonly Showing[]>();
+
+/** The films there are of a translation's chapters. */
+export function filmsIn(translation: string): readonly Showing[] {
+  let found = showings.get(translation);
+  if (found === undefined) {
+    found = Object.entries(STORIES).flatMap(([key, story]) => {
+      const [of, book, chapter] = key.split(" ");
+      if (of !== translation || book === undefined || story === undefined) return [];
+      const { tone } = story.scenes.find(({ art }) => art === story.cover) ?? {};
+      return {
+        book,
+        chapter: Number(chapter),
+        minutes: Math.round(lay(story).total / 60),
+        cover: drawingFile(story, story.cover),
+        tone: story.tones[tone ?? ""] ?? story.god,
+      };
+    });
+    showings.set(translation, found);
+  }
+  return found;
+}
 
 export type { Film };

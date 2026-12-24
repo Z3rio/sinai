@@ -945,6 +945,15 @@ extra beside the listening view, never in its place: **Watch this chapter**, a s
 accent under the chapter's name, begins it; "Only listen" goes back at the same word; and which of
 the two the reader likes is kept. It is offered only where a natural voice reads.
 
+- **Which chapters have one** is told wherever a chapter is chosen, and only of films that can be
+  watched there and then. In the chapter lists (the book list, a book's page, the phone's sheet) a
+  6px play arrow in the accent stands in the number's lower right corner; a book's page says what it
+  means at the right of its heading. Under the chapter's title, "Watch this chapter" and how many
+  minutes it takes, a 34px hairline button with the icon in the accent. On home, **Chapters to
+  watch**: a ruled panel under Continue with a 204px card for each, side by side and scrolled along
+  when they are more: one drawing of the film in its own colours (its `cover`), the chapter in the
+  serif at 16px and the minutes in faint. A press begins the film at once.
+
 - **The pictures** are block prints like the books', cut as two masks and coloured as they are drawn:
   one ink, one paper, and at most one more colour, kept for what the story turns on: a red in
   Genesis 3 (the fruit, the serpent's eye, the sword), a gold in Genesis 1 (the light and what is lit

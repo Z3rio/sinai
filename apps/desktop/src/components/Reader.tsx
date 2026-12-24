@@ -1,4 +1,12 @@
-import { ArrowRight, Check, ChevronLeft, ChevronRight, PanelLeft, Star } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Clapperboard,
+  PanelLeft,
+  Star,
+} from "lucide-react";
 import {
   type CSSProperties,
   type ReactNode,
@@ -19,7 +27,7 @@ import { useMarked, useNotes } from "../notes";
 import { countedIn, planInfo, stepFrom, usePlans } from "../plans";
 import { sectionOf } from "../sections";
 import { useVerseSelection } from "../selection";
-import { useSpeech } from "../speech";
+import { useSpeech, watch } from "../speech";
 import { useReader } from "../store";
 import { useStudy } from "../study";
 import type { Book, Chapter, Location, ModuleInfo, Place } from "../types";
@@ -30,6 +38,7 @@ import { AppearanceMenu } from "./AppearanceMenu";
 import { ChapterAbout } from "./ChapterAbout";
 import { ChapterText, type Markup } from "./ChapterText";
 import { useDock } from "./Dock";
+import { useFilms } from "./FilmShelf";
 import { sectionColour } from "./HomePage";
 import { PaneRoot } from "./PaneRoot";
 import { ReadAloudBar, ReadAloudButton, useReadAloud, useReadAloudCommand } from "./ReadAloud";
@@ -89,6 +98,10 @@ export function Reader({
   // With panes side by side, the keys and read aloud belong to the one being read.
   const leading = useRef(lead);
   leading.current = lead;
+
+  const film = useFilms().find(
+    ({ book, chapter }) => book === location.book && chapter === location.chapter,
+  );
 
   // Read aloud from the verse picked, or from the first verse on screen.
   const readAloud = () => {
@@ -262,6 +275,13 @@ export function Reader({
             >
               <Star size={19} strokeWidth={1.6} aria-hidden="true" />
             </button>
+            {film === undefined ? null : (
+              <button type="button" className="chapter-watch" onClick={() => void watch(location)}>
+                <Clapperboard size={15} strokeWidth={1.75} aria-hidden="true" />
+                Watch this chapter
+                <span className="text-faint">{film.minutes} min</span>
+              </button>
+            )}
           </div>
 
           {reading.status === "loading" ? (

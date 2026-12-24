@@ -9,6 +9,7 @@ import { sectionOf } from "../sections";
 import { useReader } from "../store";
 import type { Book, ModuleInfo } from "../types";
 import { useIsLead, usePane, useView } from "../workspace/pane";
+import { useFilmed } from "./FilmShelf";
 import { FavouriteList, RecentNotes, sectionColour, usePaneGoTo } from "./HomePage";
 import { PageBar } from "./PageBar";
 import { PaneRoot } from "./PaneRoot";
@@ -72,6 +73,8 @@ export function BookPage({
     () => notes.notes.filter((note) => note.passage?.book === code),
     [notes.notes, code],
   );
+
+  const filmed = useFilmed(code);
 
   if (book === undefined) return null;
   const section = sectionOf(book);
@@ -151,6 +154,9 @@ export function BookPage({
           <section aria-labelledby="book-chapters" className="book-part">
             <h2 id="book-chapters" className="home-heading">
               Chapters
+              {filmed.size === 0 ? null : (
+                <span className="home-count book-filmed">Can be watched</span>
+              )}
             </h2>
             <ol className="book-grid">
               {book.chapters.map((chapter) => {
@@ -158,6 +164,7 @@ export function BookPage({
                   read.has(chapter) ? "read" : null,
                   starred.has(chapter) ? "a favourite" : null,
                   here === chapter ? "where you are" : null,
+                  filmed.has(chapter) ? "can be watched" : null,
                 ].filter((state) => state !== null);
                 return (
                   <li key={chapter}>
@@ -166,6 +173,7 @@ export function BookPage({
                       className="book-cell"
                       data-read={read.has(chapter) ? "" : undefined}
                       data-favourite={starred.has(chapter) ? "" : undefined}
+                      data-film={filmed.has(chapter) ? "" : undefined}
                       aria-current={here === chapter ? "location" : undefined}
                       aria-label={`${chapterBook([book], book.code)} ${chapter}${states.length > 0 ? `, ${states.join(", ")}` : ""}`}
                       onClick={() => void goTo({ book: book.code, chapter })}

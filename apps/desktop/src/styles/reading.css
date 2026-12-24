@@ -15,10 +15,36 @@
 
 /* The title, with the star that makes the whole chapter a favourite beside it. */
 .chapter-head {
-  display: flex;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: auto minmax(34px, 1fr);
+  justify-items: start;
   gap: 10px;
   margin: 0 0 40px;
+}
+
+/* Under the title, where the chapter can be watched. */
+.chapter-watch {
+  display: inline-flex;
+  grid-column: 1 / -1;
+  gap: 8px;
+  align-items: center;
+  height: 34px;
+  padding: 0 13px 0 11px;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  transition: background-color 120ms;
+}
+
+.chapter-watch:hover {
+  background: var(--hover);
+}
+
+.chapter-watch svg {
+  color: var(--accent);
 }
 
 .title-star {
@@ -852,6 +878,15 @@
   /* Up past the title's own margin, to sit under it as it does in a wider window. */
   .chapter-key {
     margin-top: -60px;
+  }
+
+  /* With the film's button under the title, both keep the distances of a wider window. */
+  .chapter-head:has(.chapter-watch) .chapter-title {
+    margin-bottom: 0;
+  }
+
+  .chapter-head:has(.chapter-watch) + * .chapter-key {
+    margin-top: -28px;
   }
 
   .continue-title {

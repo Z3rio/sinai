@@ -10,6 +10,8 @@ const FILES = import.meta.glob<string>("../film/art/*/*.webp", {
   query: "?url",
   import: "default",
 });
+/** Where a drawing is to be fetched, by its file (`drawingFile`). */
+export const drawingUrl = (file: string) => FILES[`../film/${file}`];
 
 /** After this long without a touch the controls go, and leave the picture alone. */
 const IDLE = 2800;

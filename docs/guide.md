@@ -193,6 +193,10 @@ words stand at the foot. The controls go out of the way after a moment; move the
 bring them back, and press the picture to pause. **Only listen** goes back to the script. It needs the
 natural voices. More chapters are to come.
 
+To see which chapters have a film, look for a small play arrow by the chapter's number, in the book
+list and on a book's own page. Home shows them all under **Chapters to watch**, and a chapter that has
+one says so under its title. Press the picture or the button to begin.
+
 | Keys in the listening view | What they do                 |
 | -------------------------- | ---------------------------- |
 | `Space`                    | Pause, and go on             |

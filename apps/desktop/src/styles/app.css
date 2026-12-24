@@ -682,6 +682,7 @@ button.note-place:hover {
 }
 
 .index-chapter {
+  position: relative;
   height: 28px;
   font-size: 12px;
   color: var(--muted);
@@ -701,6 +702,24 @@ button.note-place:hover {
   font-weight: 600;
   color: var(--ink);
   background: var(--accent-soft);
+}
+
+/* A chapter that can be watched carries a small arrow, as on a play button, in its corner. */
+.index-chapter[data-film]::before,
+.book-cell[data-film]::before,
+.book-filmed::before {
+  content: "";
+  width: 6px;
+  height: 7px;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.index-chapter[data-film]::before,
+.book-cell[data-film]::before {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
 }
 
 .index-chapter[aria-current="page"] {

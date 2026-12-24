@@ -56,6 +56,8 @@ interface Measured {
 export interface Story {
   /** Where its drawings are, in `art`. */
   folder: string;
+  /** The drawing that stands for it among the others, as its scene has it. */
+  cover: string;
   lines: readonly Measured[];
   tones: Record<string, Tone>;
   /** The colours while God speaks. */

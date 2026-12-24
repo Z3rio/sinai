@@ -935,6 +935,19 @@ export async function readAloudAt(place: Location): Promise<void> {
   useSpeech.getState().start();
 }
 
+/** Watches the film of a chapter: from its beginning, or from the word it is being read at. */
+export async function watch({ book, chapter }: Location): Promise<void> {
+  const { status, place, setOnPage, setWatching, resume, stop } = useSpeech.getState();
+  setOnPage(false);
+  setWatching(true);
+  if (place?.book === book && place.chapter === chapter) {
+    if (status === "paused") resume();
+    return;
+  }
+  stop();
+  await readAloudAt({ book, chapter });
+}
+
 /** For tests: forgets what is being read without touching the voice. */
 export function resetSpeech(): void {
   generation++;

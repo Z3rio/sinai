@@ -4,7 +4,7 @@ import type { Line } from "../lines";
 import { drawingFile, drawingsNear, frameAt, lay, level, lineAt } from "./film";
 import { GENESIS_1 } from "./genesis-1";
 import { GENESIS_3 } from "./genesis-3";
-import { filmFor, STORIES } from "./index";
+import { filmFor, filmsIn, STORIES } from "./index";
 
 const film = lay(GENESIS_3);
 const films = Object.entries(STORIES).map(
@@ -38,6 +38,16 @@ describe("a film", () => {
     for (const { name } of [...film.sounds, ...film.beds]) {
       expect(here(`sound/${name}.mp3`), name).toBe(true);
     }
+  });
+
+  it("is offered with how long it is and a picture of its own, in its own translation only", () => {
+    const offered = filmsIn("kjv");
+    expect(offered).toHaveLength(films.length);
+    expect(offered[2]).toMatchObject({ book: "GEN", chapter: 3, minutes: 5 });
+    for (const story of Object.values(STORIES)) {
+      expect(story?.scenes.some(({ art }) => art === story.cover)).toBe(true);
+    }
+    expect(filmsIn("bsb")).toEqual([]);
   });
 
   it("turns a night’s stars, but not for a reader who wants less motion", () => {

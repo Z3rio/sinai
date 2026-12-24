@@ -7,6 +7,7 @@ import { sectionOf } from "../sections";
 import { useReader } from "../store";
 import { noteSeen } from "../study";
 import type { Book, Chapter } from "../types";
+import { useFilmed } from "./FilmShelf";
 import { sectionColour } from "./HomePage";
 
 /*
@@ -217,6 +218,7 @@ function PlaceSheet({ books, onClose }: { books: readonly Book[]; onClose: () =>
   const goTo = useReader((state) => state.goTo);
   const record = useNotes((state) => state.progress.read);
   const [code, setCode] = useState(location.book);
+  const filmed = useFilmed(code);
   const at = books.findIndex((book) => book.code === code);
   const book = books[at];
   const readIn = (target: Book) =>
@@ -245,9 +247,10 @@ function PlaceSheet({ books, onClose }: { books: readonly Book[]; onClose: () =>
               key={chapter}
               type="button"
               className="index-chapter"
-              aria-label={`${chapterBook([book], book.code)} ${chapter}${read.has(chapter) ? ", read" : ""}`}
+              aria-label={`${chapterBook([book], book.code)} ${chapter}${read.has(chapter) ? ", read" : ""}${filmed.has(chapter) ? ", can be watched" : ""}`}
               aria-current={here ? "page" : undefined}
               data-read={read.has(chapter) ? "" : undefined}
+              data-film={filmed.has(chapter) ? "" : undefined}
               onClick={() => {
                 onClose();
                 void goTo({ book: book.code, chapter });
