@@ -49,8 +49,8 @@ const languages = (): readonly string[] =>
   typeof navigator === "undefined" ? [] : (navigator.languages ?? [navigator.language]);
 
 /**
- * Read aloud in the reader: keeps the list of voices current, answers the shortcut
- * (Ctrl+Shift+U, as in Edge), and keeps the verse being read on screen.
+ * Read aloud in the reader: answers the shortcut (Ctrl+Shift+U, as in Edge), and keeps the verse
+ * being read on screen.
  */
 export function useReadAloud(
   scroller: RefObject<HTMLElement | null>,
@@ -59,10 +59,6 @@ export function useReadAloud(
   /** Whether this text answers the shortcut: with panes side by side, only the one being read. */
   active = true,
 ) {
-  useEffect(() => watchVoices(), []);
-  useEffect(() => {
-    void useNaturalVoices.getState().load();
-  }, []);
   // Who speaks where, once the page has been drawn, so it is here when reading is asked for.
   const translation = useReader((state) =>
     state.library.status === "ready" ? state.library.info.id : null,
@@ -167,6 +163,11 @@ export function ReadAloudButton({
 export function useReadAloudCommand(run: () => void, lead: boolean) {
   const latest = useRef(run);
   latest.current = run;
+  // Whether anything can read here: the bar shows the button once it is known.
+  useEffect(() => watchVoices(), []);
+  useEffect(() => {
+    void useNaturalVoices.getState().load();
+  }, []);
   useEffect(() => {
     if (!lead) return;
     return registerCommand({
