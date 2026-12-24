@@ -1,0 +1,200 @@
+import { describe, expect, it } from "vitest";
+import {
+  aboutTime,
+  booksFinished,
+  chaptersByDay,
+  findingsOf,
+  lastDays,
+  levelOf,
+  WEEKS,
+  weekdayOf,
+  yearOf,
+} from "./stats";
+import type { Book, ReadChapter } from "./types";
+
+const range = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, index) => from + index);
+
+const books: Book[] = [
+  { code: "GEN", name: "Genesis", group: "old_testament", chapters: range(1, 50) },
+  { code: "MRK", name: "Mark", group: "new_testament", chapters: range(1, 16) },
+  { code: "JHN", name: "John", group: "new_testament", chapters: range(1, 21) },
+  { code: "TOB", name: "Tobit", group: "deuterocanon", chapters: range(1, 14) },
+];
+
+const at = (date: string, hour = 12) =>
+  new Date(`${date}T${String(hour).padStart(2, "0")}:00`).getTime();
+
+/** Thursday. */
+const NOW = at("2026-12-24", 20);
+
+const chapter = (book: string, number: number, date: string, hour = 12): ReadChapter => ({
+  book,
+  chapter: number,
+  read: at(date, hour),
+});
+
+/** A chapter of `book` on each of `days` days up to `last`, from chapter 1. */
+const daily = (book: string, days: number, last: string, hour = 20): ReadChapter[] => {
+  const end = at(last, hour);
+  return range(1, days).map((number) => ({
+    book,
+    chapter: number,
+    read: end - (days - number) * 86_400_000,
+  }));
+};
+
+describe("chapters a day", () => {
+  it("counts the chapters marked on each local date", () => {
+    const days = chaptersByDay([
+      chapter("GEN", 1, "2026-12-24", 1),
+      chapter("GEN", 2, "2026-12-24", 23),
+      chapter("GEN", 3, "2026-12-23"),
+    ]);
+    expect([...days]).toEqual([
+      ["2026-12-24", 2],
+      ["2026-12-23", 1],
+    ]);
+  });
+
+  it("knows the day of the week, Monday first", () => {
+    expect(weekdayOf("2026-12-21")).toBe(0);
+    expect(weekdayOf("2026-12-24")).toBe(3);
+    expect(weekdayOf("2026-12-27")).toBe(6);
+  });
+
+  it("gives the last thirty days, today last, with the best of them", () => {
+    const recent = lastDays(
+      [
+        chapter("GEN", 1, "2026-12-24"),
+        chapter("GEN", 2, "2026-12-10"),
+        chapter("GEN", 3, "2026-12-10"),
+        chapter("GEN", 4, "2026-11-24"),
+      ],
+      NOW,
+    );
+    expect(recent.days).toHaveLength(30);
+    expect(recent.days[0]).toEqual({ date: "2026-11-25", count: 0 });
+    expect(recent.days.at(-1)).toEqual({ date: "2026-12-24", count: 1 });
+    expect(recent.chapters).toBe(3);
+    expect(recent.best).toEqual({ date: "2026-12-10", count: 2 });
+    expect(lastDays([], NOW).best).toBeNull();
+  });
+});
+
+describe("the year", () => {
+  it("runs in whole weeks from a Monday to today", () => {
+    const year = yearOf([], NOW);
+    expect(year.days[0]?.date).toBe("2025-12-22");
+    expect(weekdayOf(year.days[0]?.date ?? "")).toBe(0);
+    expect(year.days.at(-1)?.date).toBe("2026-12-24");
+    // Fifty-two whole weeks, and this one up to Thursday.
+    expect(year.days).toHaveLength(7 * (WEEKS - 1) + 4);
+    expect(year.read).toBe(0);
+    expect(year.best).toBeNull();
+  });
+
+  it("says where each month begins, and what was read", () => {
+    const year = yearOf(
+      [
+        chapter("GEN", 1, "2026-03-01"),
+        chapter("GEN", 2, "2026-03-01"),
+        chapter("GEN", 3, "2026-12-24"),
+        chapter("GEN", 4, "2024-01-01"),
+      ],
+      NOW,
+    );
+    expect(year.months).toHaveLength(12);
+    expect(year.months[0]).toEqual({ week: 1, date: "2026-01-01" });
+    expect(year.months.at(-1)).toEqual({ week: 49, date: "2026-12-01" });
+    expect(year.read).toBe(2);
+    expect(year.chapters).toBe(3);
+    expect(year.best).toEqual({ date: "2026-03-01", count: 2 });
+  });
+
+  it("shades a day by its chapters", () => {
+    expect([0, 1, 2, 3, 4, 5, 12].map(levelOf)).toEqual([0, 1, 2, 3, 3, 4, 4]);
+  });
+});
+
+describe("the whole", () => {
+  it("counts the books of which every chapter is read", () => {
+    const read = [...daily("MRK", 16, "2026-12-24"), ...daily("JHN", 20, "2026-12-24")];
+    expect(booksFinished(books, read)).toBe(1);
+    expect(booksFinished(books, [])).toBe(0);
+  });
+
+  it("says a length of time roundly", () => {
+    expect(aboutTime(2)).toBe("5 minutes");
+    expect(aboutTime(38)).toBe("40 minutes");
+    expect(aboutTime(70)).toBe("1 hour");
+    expect(aboutTime(60 * 13 + 40)).toBe("14 hours");
+  });
+});
+
+describe("findings", () => {
+  it("says nothing of a reader who has only begun", () => {
+    expect(findingsOf(books, daily("MRK", 3, "2026-12-24"), NOW)).toEqual({
+      time: null,
+      weekday: null,
+      book: null,
+      pace: null,
+    });
+  });
+
+  it("finds the part of the day by days, so one long evening is one", () => {
+    const read = [
+      ...daily("MRK", 7, "2026-12-24", 7),
+      // Ten chapters in one evening.
+      ...range(1, 10).map((number) => chapter("GEN", number, "2026-12-24", 21)),
+    ];
+    expect(findingsOf(books, read, NOW).time).toEqual({ part: "morning", days: 7, of: 7 });
+  });
+
+  it("names no part of the day when two are level", () => {
+    const read = [...daily("MRK", 4, "2026-12-24", 7), ...daily("JHN", 4, "2026-12-20", 20)];
+    expect(findingsOf(books, read, NOW).time).toBeNull();
+  });
+
+  it("finds the day of the week once the reading goes back four weeks", () => {
+    // Six Sundays, and nine other days of which no two fall on one day of the week thrice.
+    const sundays = ["11-15", "11-22", "11-29", "12-06", "12-13", "12-20"];
+    const others = ["12-01", "12-02", "12-03", "12-04", "12-05", "12-07", "12-08", "12-09"];
+    const read = [...sundays, ...others].map((day, index) =>
+      chapter("GEN", index + 1, `2026-${day}`),
+    );
+    expect(findingsOf(books, read, NOW).weekday).toEqual({ day: 6, days: 6, of: 14 });
+    // The same days, all within the last four weeks, say nothing yet.
+    expect(findingsOf(books, read.slice(2), NOW).weekday).toBeNull();
+  });
+
+  it("finds the book most read in, among the chapters this translation has", () => {
+    const read = [
+      ...daily("JHN", 6, "2026-12-24"),
+      ...daily("MRK", 4, "2026-12-10"),
+      chapter("SIR", 1, "2026-12-01"),
+    ];
+    expect(findingsOf(books, read, NOW).book).toEqual({ code: "JHN", chapters: 6 });
+    expect(findingsOf(books, read.slice(0, 9), NOW).book).toBeNull();
+  });
+
+  it("says when the book and its testament are finished at the last thirty days' pace", () => {
+    // A chapter a day for ten days: a third of a chapter a day over thirty.
+    const { pace } = findingsOf(books, daily("MRK", 10, "2026-12-24"), NOW);
+    expect(pace?.perDay).toBeCloseTo(1 / 3);
+    // Six chapters of Mark are left, and twenty-seven of the New Testament here.
+    expect(pace?.book).toEqual({ code: "MRK", date: "2027-01-11" });
+    expect(pace?.testament).toEqual({ name: "New Testament", date: "2027-03-15" });
+  });
+
+  it("says no pace for a few chapters, nor a testament for the Apocrypha", () => {
+    expect(findingsOf(books, daily("MRK", 7, "2026-12-24"), NOW).pace).toBeNull();
+    const tobit = findingsOf(books, daily("TOB", 10, "2026-12-24"), NOW).pace;
+    expect(tobit?.book?.code).toBe("TOB");
+    expect(tobit?.testament).toBeNull();
+    // A book that is finished says only its testament.
+    const mark = findingsOf(books, daily("MRK", 16, "2026-12-24"), NOW).pace;
+    expect(mark?.book).toBeNull();
+    expect(mark?.testament?.name).toBe("New Testament");
+  });
+});

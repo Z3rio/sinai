@@ -287,7 +287,7 @@ it("asks once about a chapter heard in full, then says it is marked, and can und
 });
 
 it("shows on home which chapters can be watched, and watches one at a press", async () => {
-  const shelf = render(<FilmShelf books={books} />);
+  const shelf = render(<FilmShelf books={books} read={[]} />);
   // Without a voice that can lead a film there is none to offer.
   expect(shelf.container).toBeEmptyDOMElement();
   const pack = { id: "phonon-en", language: "en", name: "Phonon", size: 1, downloading: false };

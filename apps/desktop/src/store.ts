@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { asked, placeAsked } from "./address";
+import { asked, askedPlace, placeAsked } from "./address";
 import {
   addBible,
   chooseModule,
@@ -31,8 +31,18 @@ export type Reading =
   | { status: "ready"; location: Location; chapter: Chapter }
   | { status: "error"; location: Location; message: string };
 
-/** What a text pane shows: the home screen, a book's own page, or the text being read. */
-export type Page = { kind: "home" } | { kind: "book"; book: string } | { kind: "text" };
+/** The places home is made of. Today is where the app opens, and is the one a page need not name. */
+export type HomePlace = "today" | "watch" | "explore" | "plans" | "stats" | "yours";
+
+/** What a text pane shows: one of home's places, a book's own page, or the text being read. */
+export type Page =
+  | { kind: "home"; place?: Exclude<HomePlace, "today"> }
+  | { kind: "book"; book: string }
+  | { kind: "text" };
+
+/** The place of home a page shows; null on a book's page and on the text. */
+export const homePlace = (page: Page): HomePlace | null =>
+  page.kind === "home" ? (page.place ?? "today") : null;
 
 /** Verses to bring into view and mark, in the chapter being read. */
 export interface Focus extends Location {
@@ -106,7 +116,8 @@ interface ReaderState {
    * page being shown, which stays. Linked panes follow the lead.
    */
   goTo: (place: Place, show?: boolean, pane?: string) => Promise<void>;
-  showHome: (pane?: string) => void;
+  /** Shows one of home's places, Today unless another is named. */
+  showHome: (pane?: string, place?: HomePlace) => void;
   /** Shows a book's own page, with its chapter grid open in the sidebar. */
   showBook: (code: string, pane?: string) => void;
   /** Starts a text pane that is not the lead, where its tab says. */
@@ -368,6 +379,10 @@ export const useReader = create<ReaderState>()((set, get) => {
         return;
       }
       if (named !== null) get().showBook(named.book);
+      // One of home's places has an address too.
+      else if (askedPlace !== null && askedPlace !== "today") {
+        set({ page: { kind: "home", place: askedPlace } });
+      }
       // The app opens on the home screen, with the place the reader stopped made ready behind it,
       // which nothing waits for; a window of its own opens on the text it was opened on.
       const text = ownWindow !== null || get().page.kind === "text";
@@ -449,16 +464,17 @@ export const useReader = create<ReaderState>()((set, get) => {
       await going;
     },
 
-    showHome(pane = get().lead) {
+    showHome(pane = get().lead, place = "today") {
       const state = get();
       const view = viewOf(state, pane);
       if (view === undefined) return;
+      const page: Page = place === "today" ? { kind: "home" } : { kind: "home", place };
       if (pane !== state.lead) {
-        set((now) => patchView(now, pane, { page: { kind: "home" } }));
+        set((now) => patchView(now, pane, { page }));
         return;
       }
-      void turn(view.page.kind !== "home", () =>
-        set({ page: { kind: "home" }, ...(isCompact() ? { sidebarOpen: false } : {}) }),
+      void turn(homePlace(view.page) !== place, () =>
+        set({ page, ...(isCompact() ? { sidebarOpen: false } : {}) }),
       );
     },
 

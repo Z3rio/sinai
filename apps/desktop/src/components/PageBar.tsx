@@ -6,6 +6,7 @@ import { useReader } from "../store";
 import type { ModuleInfo } from "../types";
 import { AppearanceMenu } from "./AppearanceMenu";
 import { goToPlace } from "./Dock";
+import { Places } from "./Places";
 import { StudyButton } from "./StudyTools";
 import { TranslationMenu } from "./TranslationMenu";
 
@@ -22,7 +23,7 @@ export function PageBar({ info, children }: { info: ModuleInfo; children: ReactN
   const compact = useCompact();
 
   // On a phone the dock goes between places: a book's page has the way back to the books, and
-  // home the settings.
+  // home its own places and the settings.
   if (compact) {
     return (
       <header className="topbar">
@@ -32,14 +33,17 @@ export function PageBar({ info, children }: { info: ModuleInfo; children: ReactN
             Books
           </button>
         ) : (
-          <button
-            type="button"
-            className="icon-button ml-auto"
-            aria-label="Settings"
-            onClick={() => useSettings.getState().show()}
-          >
-            <Settings2 size={18} strokeWidth={1.75} aria-hidden="true" />
-          </button>
+          <>
+            <Places compact />
+            <button
+              type="button"
+              className="icon-button ml-auto"
+              aria-label="Settings"
+              onClick={() => useSettings.getState().show()}
+            >
+              <Settings2 size={18} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          </>
         )}
       </header>
     );

@@ -64,8 +64,8 @@ commentaries, highlights and notes.
   downloads these voices by itself, once (about 69 MB). In Swedish the device's own voice reads.
   Either way it is read on the device, and nothing you read leaves it. With the phone locked it reads
   on, and is paused from the lock screen.
-- **A chapter as a film.** The first three chapters of Genesis, Psalm 23 and Luke 2 (the birth of
-  Jesus) can be watched: moving block prints, with sounds, while the cast reads. More are to come.
+- **A chapter as a film.** The first three chapters of Genesis, the flood (Genesis 7 and 8),
+  Exodus 3 (the burning bush), Psalm 23, Mark 4 (the sower and the storm) and Luke 2 (the birth of Jesus) can be watched: moving block prints, with sounds, while the cast reads. More are to come.
 - **Reading plans and progress.** The Bible in a year (a little of each part every day, in the
   order things happened, or cover to cover), the New Testament in 90 days and more, and for
   someone new to the Bible, First steps: a chapter a day for a month, starting with Mark;

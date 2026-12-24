@@ -4,11 +4,15 @@
 
 import type { Line } from "../lines";
 import type { Location } from "../types";
+import { EXODUS_3 } from "./exodus-3";
 import { drawingFile, type Film, filmOf, lay, type Story } from "./film";
 import { GENESIS_1 } from "./genesis-1";
 import { GENESIS_2 } from "./genesis-2";
 import { GENESIS_3 } from "./genesis-3";
+import { GENESIS_7 } from "./genesis-7";
+import { GENESIS_8 } from "./genesis-8";
 import { LUKE_2 } from "./luke-2";
+import { MARK_4 } from "./mark-4";
 import type { Tone } from "./press";
 import { PSALM_23 } from "./psalm-23";
 
@@ -17,7 +21,11 @@ export const STORIES: Partial<Record<string, Story>> = {
   "kjv GEN 1": GENESIS_1,
   "kjv GEN 2": GENESIS_2,
   "kjv GEN 3": GENESIS_3,
+  "kjv GEN 7": GENESIS_7,
+  "kjv GEN 8": GENESIS_8,
+  "kjv EXO 3": EXODUS_3,
   "kjv PSA 23": PSALM_23,
+  "kjv MRK 4": MARK_4,
   "kjv LUK 2": LUKE_2,
 };
 

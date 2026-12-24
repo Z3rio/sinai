@@ -36,6 +36,7 @@ pub const COMMANDS: &[&str] = &[
     "read_chapters",
     "set_favourite",
     "favourites",
+    "highlighted",
     "list_notes",
     "save_note",
     "delete_note",
@@ -183,6 +184,7 @@ impl Service {
                 ))
             })(),
             "favourites" => json(a::favourites(&self.notes)),
+            "highlighted" => json(a::highlighted(&self.notes)),
             "list_notes" => {
                 (|| json(a::list_notes(&self.notes, &arg("filter").get::<String>()?)))()
             }

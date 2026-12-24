@@ -13,6 +13,7 @@ import type {
   DownloadProgress,
   Favourite,
   FollowedPlan,
+  Highlighted,
   LexiconEntries,
   Location,
   MapPlace,
@@ -364,6 +365,11 @@ export function setHighlight(
   colour: Colour | null,
 ): Promise<void> {
   return invoke<void>("set_highlight", { book, chapter, from, to, colour });
+}
+
+/** Every highlighted verse, the most recently highlighted first. */
+export function highlighted(): Promise<Highlighted[]> {
+  return invoke<Highlighted[]>("highlighted");
 }
 
 /** Marks a chapter as read, or as not read again. */
