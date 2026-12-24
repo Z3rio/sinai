@@ -23,8 +23,9 @@ on:
       - crates/cli/src/widget.rs
       - .github/workflows/widgets.yml
 
+# A try of Android's widget stands apart: it and the pictures never cancel each other.
 concurrency:
-  group: widgets-${{ github.ref }}
+  group: widgets-${{ github.ref }}-${{ inputs.android }}
   cancel-in-progress: true
 
 env:
