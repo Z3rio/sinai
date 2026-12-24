@@ -7,6 +7,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useNews } from "../news";
 import { type TakenIn, useWelcome } from "../welcome";
 import { PlaceHead } from "./HomePage";
 import { TodayRow } from "./Today";
@@ -64,6 +65,8 @@ export function Welcome({ book }: { book: string }) {
   const [step, setStep] = useState(1);
   const finish = (first?: TakenIn) => {
     set(first === undefined ? { seen: true } : { seen: true, first });
+    // A reader who is welcomed is not also told what is new.
+    useNews.getState().dismiss();
   };
   return step === 1 ? (
     <Step

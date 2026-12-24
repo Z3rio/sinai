@@ -791,6 +791,13 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   anything never sees it. On a first opening it is there at once, before the notes have
   answered; elsewhere Today waits to know. It is only ever on Today: a chapter's address opens
   the chapter. It asks the engine nothing.
+- **What is new** (`components/WhatsNew.tsx`, the list in `src/news.ts`): once after the app
+  has changed version, a card between Today's head and its list: `--raised` on a hairline,
+  "New in 0.3.23" in caps in the accent, then two or three lines in 13.5px ink, each with its
+  way in the accent ("Watch" and an arrow: a new film opens Watch) and a cross at the top
+  right that puts it away. It stays for the visit and is not there the next time the app
+  opens. The lines are written by hand for a release, the newest first; a version without any
+  says nothing. A first opening is welcomed and not told what is new.
 - **An empty place invites** (`components/Invite.tsx`): wherever the reader has made nothing
   yet, a dashed hairline box (`--line-strong`, 2px radius, 36em at most) holds one calm sentence
   in muted 13px on what will stand there, a 15px icon in faint before it, and under it one 34px

@@ -122,6 +122,9 @@ Bible? First steps is a chapter a day for a month: Mark, the shortest account of
 Jesus, then the chapters the whole story turns on, from Genesis 1 to Revelation 21. Until you
 have read a chapter, Today offers it beside the list.
 
+After an update, Today says once what is new in it, in two or three lines, each with a way to
+the thing. The cross puts it away, and it is gone the next time you open Sinai.
+
 The two long plans come in more than one order, chosen under the plan's name. For the Bible in
 a year:
 

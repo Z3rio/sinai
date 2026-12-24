@@ -17,6 +17,7 @@ import { WindowBar } from "./components/WindowBar";
 import { Workspace } from "./components/Workspace";
 import { useSwipes } from "./gestures";
 import { fetchVoices } from "./naturalVoices";
+import { useNews } from "./news";
 import { useNotes } from "./notes";
 import { ownWindow } from "./remember";
 import { sectionOf } from "./sections";
@@ -140,6 +141,7 @@ export function App() {
     if (ownWindow !== null) return;
     void lookForUpdates();
     void fetchVoices();
+    void useNews.getState().load();
     // Again now and then, for a window left open for days and a look that failed. It is still at
     // most one a day.
     const timer = setInterval(() => void lookForUpdates(), 60 * 60 * 1000);

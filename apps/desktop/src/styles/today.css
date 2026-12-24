@@ -492,6 +492,74 @@
   color: var(--muted);
 }
 
+/* What is new in this version: a few lines over the list, each with its way, and a way out. */
+.today-news {
+  position: relative;
+  margin-bottom: 28px;
+  padding: 14px 44px 14px 16px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+
+.today-news-head {
+  margin: 0 0 8px;
+  color: var(--accent);
+}
+
+.today-news ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today-news li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.today-news-way {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+  border-radius: 4px;
+}
+
+.today-news-way:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.today-news-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--faint);
+  border-radius: 6px;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+
+.today-news-close:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+
 .today-count {
   margin: 14px 0 0;
   font-size: 12.5px;
@@ -612,6 +680,18 @@
 
   .topbar .place::after {
     bottom: 5px;
+  }
+
+  /* Room for a thumb. */
+  .today-news-way {
+    min-height: 36px;
+  }
+
+  .today-news-close {
+    top: 4px;
+    right: 4px;
+    width: 40px;
+    height: 40px;
   }
 }
 

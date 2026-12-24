@@ -34,6 +34,7 @@ import { passageName, when } from "./NotesPanel";
 import { Print } from "./Print";
 import { usePicture } from "./VersePicture";
 import { Welcome } from "./Welcome";
+import { WhatsNew } from "./WhatsNew";
 
 const longDate = new Intl.DateTimeFormat("en-GB", {
   weekday: "long",
@@ -661,6 +662,7 @@ export function Today({
       <PlaceHead title="Today" date={longDate.format(now)}>
         <Rhythm streak={streak} counted={counted} />
       </PlaceHead>
+      <WhatsNew />
       <div className="today">
         <div>
           <ul className="today-list" aria-label="For today">

@@ -16,7 +16,9 @@ How a new version of Sinai gets from `main` to people's computers and phones. On
 
 1. Set the new version in `apps/desktop/src-tauri/tauri.conf.json` (`"version": "0.2.0"`).
    That is the version the app reports and compares with; the workflow refuses a tag that
-   does not match it.
+   does not match it. Say what is new in it at the top of `apps/desktop/src/news.ts`, under
+   the same version: two or three lines, each with a way to the thing. Today shows them once
+   to a reader who has updated; without them it says nothing.
 2. Commit, then tag and push:
 
    ```powershell

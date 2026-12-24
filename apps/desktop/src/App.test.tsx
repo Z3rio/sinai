@@ -6,6 +6,7 @@ import { App } from "./App";
 import { useAppearance } from "./appearance";
 import { COMPACT } from "./compact";
 import { useDock } from "./components/Dock";
+import { useNews } from "./news";
 import { notesInitialState, useNotes } from "./notes";
 import { addDays, forgetPlans } from "./plans";
 import { localDate } from "./progress";
@@ -32,6 +33,7 @@ import { MAIN, useWorkspace, workspaceInitialState } from "./workspace/store";
 import { tabsOf } from "./workspace/tree";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
+vi.mock("@tauri-apps/api/app", () => ({ getVersion: async () => "0.3.23" }));
 // The season of the church's year is the test's to say, not the day's the tests run on.
 const season = vi.hoisted(() => ({ on: null as import("./seasons").SeasonDay | null }));
 vi.mock("./seasons", async (original) => ({
@@ -462,8 +464,9 @@ describe("App", () => {
     useReader.setState({ ...initialState, page: { kind: "text" } });
     useNotes.setState(notesInitialState);
     useOpened.setState({ opened: {} });
-    // A reader who has been welcomed.
+    // A reader who has been welcomed, with nothing new to be told.
     useWelcome.setState({ seen: true, newcomer: null, first: "read" });
+    useNews.setState({ news: null, current: null });
     useStudy.setState(studyInitialState);
     useSync.setState(syncInitialState);
     useSettings.setState({ open: false, page: null });
@@ -1264,6 +1267,8 @@ describe("App", () => {
 
   it("welcomes a first-time reader on Today with two questions, and never again", async () => {
     useWelcome.setState({ seen: false });
+    // The version has changed too: a reader who is welcomed is not also told what is new.
+    localStorage.setItem("bible.version", JSON.stringify("0.3.22"));
     useReader.setState({ page: { kind: "home" } });
     serveModule();
     const user = userEvent.setup();
@@ -1283,6 +1288,7 @@ describe("App", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "Listen: John 1" })).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Where to start" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /^New in/ })).not.toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem("bible.welcome") ?? "{}")).toEqual({
       seen: true,
       newcomer: false,
@@ -1330,6 +1336,37 @@ describe("App", () => {
     expect(screen.queryByText(/Welcome to Sinai/)).not.toBeInTheDocument();
     await user.click(place("Today"));
     expect(await screen.findByText(/Welcome to Sinai/)).toBeInTheDocument();
+  });
+
+  it("says what is new once after the version has changed, with a way to it", async () => {
+    localStorage.setItem("bible.version", JSON.stringify("0.3.22"));
+    useReader.setState({ page: { kind: "home" } });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    const card = await screen.findByRole("region", { name: "New in 0.3.23" });
+    expect(within(card).getByText(/Exodus 14, is a film/)).toBeInTheDocument();
+    // Shown is seen: the next time the app opens it has nothing to say.
+    expect(localStorage.getItem("bible.version")).toBe('"0.3.23"');
+    await user.click(within(card).getByRole("button", { name: "Watch" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Watch" })).toBeInTheDocument();
+
+    // It stays for the visit, until it is put away.
+    await user.click(place("Today"));
+    const again = await screen.findByRole("region", { name: "New in 0.3.23" });
+    await user.click(within(again).getByRole("button", { name: "Put away" }));
+    expect(screen.queryByRole("region", { name: "New in 0.3.23" })).not.toBeInTheDocument();
+  });
+
+  it("has nothing new to say on a first opening, or when the version is the same", async () => {
+    useReader.setState({ page: { kind: "home" } });
+    serveModule();
+    render(<App />);
+
+    expect(await screen.findByRole("button", { name: "Read: John 1" })).toBeInTheDocument();
+    await waitFor(() => expect(localStorage.getItem("bible.version")).toBe('"0.3.23"'));
+    expect(screen.queryByRole("region", { name: /^New in/ })).not.toBeInTheDocument();
   });
 
   it("leaves the days in a row out where the reader has turned them off", async () => {
