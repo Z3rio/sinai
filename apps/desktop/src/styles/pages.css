@@ -849,6 +849,89 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- Milestones, and the shelf of prints ---------- */
+
+/* What the reading has come to, kept: a few lines with their days, never a grid to fill. */
+.milestones {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.milestones-heading {
+  display: flex;
+  align-items: baseline;
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.milestones-heading:not(:first-child) {
+  margin-top: 22px;
+}
+
+.milestones-list {
+  display: grid;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.milestones-list li {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.milestones-name {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.milestones-book {
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--faint);
+}
+
+.milestones-list time {
+  flex: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The nearest one ahead, faintly: how far off it is, and nothing about what is not done. */
+.milestones-ahead {
+  color: var(--faint);
+}
+
+.milestones-ahead > :last-child {
+  text-align: right;
+}
+
+/* The print of every book read through, in the colour of its part. */
+.print-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 14px 12px;
+}
+
+.print-shelf-book {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: left;
+  border-radius: 2px;
+  transition: color 120ms;
+}
+
+.print-shelf-book:hover {
+  color: var(--ink);
+}
+
 @container reading (max-width: 760px) {
   .home {
     padding: 80px 24px 80px;

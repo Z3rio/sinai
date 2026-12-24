@@ -12,6 +12,7 @@ import { openNotes } from "../study";
 import type { Book, Location, ModuleInfo, Note, Place } from "../types";
 import { useIsLead, usePane, useView } from "../workspace/pane";
 import { FilmShelf } from "./FilmShelf";
+import { Milestones } from "./Milestones";
 import { passageName, when } from "./NotesPanel";
 import { PageBar } from "./PageBar";
 import { PaneRoot } from "./PaneRoot";
@@ -151,6 +152,7 @@ export function HomePage({
                   </li>
                 ))}
               </ul>
+              <Milestones books={books} read={record.read} />
             </section>
 
             <div className="home-column">
