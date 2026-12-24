@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeAudioContext, wave } from "../fakeAudio";
 import { FakeSynth, FakeUtterance, voice } from "../fakeSpeech";
@@ -7,8 +7,9 @@ import { resetNaturalVoices, useNaturalVoices } from "../naturalVoices";
 import { resetSpeech, useSpeech, watchVoices } from "../speech";
 import { initialState, useReader } from "../store";
 import type { Book, Chapter, DownloadProgress, ModuleInfo, NaturalVoice } from "../types";
+import { runCommand } from "../workspace/registry";
 import { ChapterText } from "./ChapterText";
-import { ReadAloudBar, ReadAloudButton } from "./ReadAloud";
+import { ReadAloudBar, ReadAloudButton, ReadsAloud } from "./ReadAloud";
 
 vi.mock("@tauri-apps/api/core", () => ({
   invoke: vi.fn(),
@@ -81,6 +82,21 @@ describe("ReadAloudButton", () => {
     fireEvent.click(screen.getByRole("button", { name: "Stop reading aloud" }));
     expect(useSpeech.getState().status).toBe("idle");
     expect(synth.speaking).toBe(false);
+  });
+
+  it("opens the chapter to continue with when there is no text to read, as at home", async () => {
+    vi.mocked(invoke).mockResolvedValue(chapter);
+    useReader.setState({ page: { kind: "home" } });
+    act(() => watchVoices()());
+    render(
+      <>
+        <ReadsAloud book="JHN" chapter={1} />
+        <ReadAloudButton onStart={() => runCommand("read-aloud")} />
+      </>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Read aloud" }));
+    await waitFor(() => expect(synth.said).toEqual(["I begynnelsen var Ordet."]));
+    expect(useReader.getState().page).toEqual({ kind: "text" });
   });
 });
 

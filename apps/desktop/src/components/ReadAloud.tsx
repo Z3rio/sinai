@@ -24,6 +24,7 @@ import {
   pickReader,
   RATES,
   rateLabel,
+  readAloudAt,
   readsWithSystem,
   useSpeech,
   voiceName,
@@ -32,7 +33,9 @@ import {
   watchVoices,
 } from "../speech";
 import { useReader } from "../store";
-import type { Book } from "../types";
+import type { Book, Location } from "../types";
+import { useIsLead } from "../workspace/pane";
+import { registerCommand } from "../workspace/registry";
 import { BAR_ROOM } from "../workspace/scrolling";
 import { Segments } from "./Segments";
 import { commandKey } from "./Shortcut";
@@ -158,6 +161,29 @@ export function ReadAloudButton({
       {named ? <span className="bar-word">{active ? "Stop" : "Read aloud"}</span> : null}
     </button>
   );
+}
+
+/** What the window's bar and Go to read aloud: the leading pane, as `run` starts it. */
+export function useReadAloudCommand(run: () => void, lead: boolean) {
+  const latest = useRef(run);
+  latest.current = run;
+  useEffect(() => {
+    if (!lead) return;
+    return registerCommand({
+      id: "read-aloud",
+      title: "Read aloud",
+      words: "listen speech voice",
+      icon: Headphones,
+      when: () => useSpeech.getState().available,
+      run: () => latest.current(),
+    });
+  }, [lead]);
+}
+
+/** On a page that shows no text, home or a book's own: Read aloud opens this chapter and reads it. */
+export function ReadsAloud({ book, chapter }: Location) {
+  useReadAloudCommand(() => void readAloudAt({ book, chapter }), useIsLead());
+  return null;
 }
 
 /** Where a voice for a language Sinai has none for is to be had. */

@@ -1,12 +1,4 @@
-import {
-  ArrowRight,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Headphones,
-  PanelLeft,
-  Star,
-} from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, PanelLeft, Star } from "lucide-react";
 import {
   type CSSProperties,
   type ReactNode,
@@ -32,7 +24,6 @@ import { useReader } from "../store";
 import { useStudy } from "../study";
 import type { Book, Chapter, Location, ModuleInfo, Place } from "../types";
 import { useIsLead, usePane, useTextTab, useView } from "../workspace/pane";
-import { registerCommand } from "../workspace/registry";
 import { firstVerseInView, keepPlace, linkScroller } from "../workspace/scrolling";
 import { measureOf } from "../workspace/width";
 import { AppearanceMenu } from "./AppearanceMenu";
@@ -41,7 +32,7 @@ import { ChapterText, type Markup } from "./ChapterText";
 import { useDock } from "./Dock";
 import { sectionColour } from "./HomePage";
 import { PaneRoot } from "./PaneRoot";
-import { ReadAloudBar, ReadAloudButton, useReadAloud } from "./ReadAloud";
+import { ReadAloudBar, ReadAloudButton, useReadAloud, useReadAloudCommand } from "./ReadAloud";
 import { behindBar } from "./SelectionBar";
 import { StudyButton } from "./StudyTools";
 import { TranslationMenu } from "./TranslationMenu";
@@ -106,6 +97,7 @@ export function Reader({
     useSpeech.getState().start(from);
   };
   useReadAloud(scroller, speaking, readAloud, lead);
+  useReadAloudCommand(readAloud, lead);
 
   // On a touch screen the bar lies over the foot of the text, and so over a verse picked there.
   useLayoutEffect(() => {
@@ -126,20 +118,6 @@ export function Reader({
     useStudy.setState({ picked: { book: atBook, chapter: atChapter, verse: picked } });
     return () => useStudy.setState({ picked: null });
   }, [picked, atBook, atChapter]);
-  const reader = useRef(readAloud);
-  reader.current = readAloud;
-  // The window's bar reads the leading pane aloud.
-  useEffect(() => {
-    if (!lead) return;
-    return registerCommand({
-      id: "read-aloud",
-      title: "Read aloud",
-      words: "listen speech voice",
-      icon: Headphones,
-      when: () => useSpeech.getState().available,
-      run: () => reader.current(),
-    });
-  }, [lead]);
 
   // The reader's own notes and highlights for the chapter come with it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: loaded again only for a new place

@@ -13,6 +13,7 @@ import { FavouriteList, RecentNotes, sectionColour, usePaneGoTo } from "./HomePa
 import { PageBar } from "./PageBar";
 import { PaneRoot } from "./PaneRoot";
 import { Print } from "./Print";
+import { ReadsAloud } from "./ReadAloud";
 
 const range = (from: number, to: number) => (from === to ? `${from}` : `${from}\u2013${to}`);
 
@@ -127,6 +128,7 @@ export function BookPage({
             </p>
             <h1 className="chapter-title book-title">{book.name}</h1>
             {intro === null ? null : <p className="book-summary">{intro.summary}</p>}
+            <ReadsAloud book={book.code} chapter={start} />
             <div className="book-actions">
               <button
                 type="button"

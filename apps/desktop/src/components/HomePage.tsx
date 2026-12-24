@@ -15,6 +15,7 @@ import { passageName, when } from "./NotesPanel";
 import { PageBar } from "./PageBar";
 import { PaneRoot } from "./PaneRoot";
 import { Print } from "./Print";
+import { ReadsAloud } from "./ReadAloud";
 import { FirstSteps, PlanCard, PlanChooser } from "./ReadingPlan";
 import { RecallPanel } from "./Recall";
 
@@ -306,6 +307,7 @@ function ContinueCard({
       onClick={() => void goTo(target)}
       aria-label={`${label}: ${name} ${target.chapter}`}
     >
+      <ReadsAloud {...target} />
       <span className="home-continue-label caps">
         {label} · {section.label}
       </span>

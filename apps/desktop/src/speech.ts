@@ -920,6 +920,14 @@ export function readAloudFrom(from: number): void {
   useSpeech.getState().start(from);
 }
 
+/** Opens a chapter and reads it aloud, from a page that shows no text. */
+export async function readAloudAt(place: Location): Promise<void> {
+  // Inside the press, before the chapter is there: on the iPhone sound may only start so.
+  audio().wake();
+  await useReader.getState().goTo(place);
+  useSpeech.getState().start();
+}
+
 /** For tests: forgets what is being read without touching the voice. */
 export function resetSpeech(): void {
   generation++;
