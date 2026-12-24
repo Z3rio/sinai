@@ -378,7 +378,7 @@ function Script({ books, place }: { books: readonly Book[]; place: Location }) {
       aria-modal="true"
       aria-label={`Listening to ${name}`}
       tabIndex={-1}
-      className="listening"
+      className="listening tint"
       data-by={by}
       data-told={told ? "" : undefined}
       data-plain={plain && !notes ? "" : undefined}

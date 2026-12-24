@@ -58,13 +58,15 @@
 }
 
 .listening-head {
+  --tall: 52px;
+  --beside: 14px;
+
   display: flex;
   grid-area: head;
   gap: 2px;
   align-items: center;
-  height: 52px;
-  padding: 0 14px;
-  margin-top: env(safe-area-inset-top);
+  height: calc(var(--tall) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) var(--beside) 0;
 }
 
 :root[data-frame="overlay"] .listening-head {
@@ -570,8 +572,8 @@ li[data-highlight] .listening-number span {
   }
 
   .listening-head {
-    height: 46px;
-    padding: 0 8px;
+    --tall: 46px;
+    --beside: 8px;
   }
 
   .listening-side {
@@ -994,7 +996,7 @@ li[data-highlight] .listening-number span {
 
 @media (max-height: 500px) {
   .listening-head {
-    height: 40px;
+    --tall: 40px;
   }
 
   .listening-side {
