@@ -1010,9 +1010,15 @@ describe("App", () => {
 
     await user.click(place("Plans"));
     expect(await screen.findByRole("region", { name: "Reading plans" })).toBeInTheDocument();
+    // Nothing is read: Stats asks the reader in, with no page of noughts.
+    await user.click(place("Stats"));
+    expect(await screen.findByRole("heading", { level: 1, name: "Stats" })).toBeInTheDocument();
+    expect(screen.getByText("Nothing to count yet.")).toBeInTheDocument();
+    expect(screen.queryByText(/chapters read$/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Read John 1" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "John 1" })).toBeInTheDocument();
     await user.click(place("Yours"));
     expect(await screen.findByRole("heading", { level: 1, name: "Yours" })).toBeInTheDocument();
-    expect(screen.getByText("of 109 chapters read").previousSibling).toHaveTextContent("0");
 
     // The palette knows them too.
     await user.keyboard("{Control>}k{/Control}");
@@ -1085,11 +1091,43 @@ describe("App", () => {
     await user.click(row);
     expect(await screen.findByRole("heading", { level: 1, name: "John 2" })).toBeInTheDocument();
 
-    await user.click(place("Yours"));
+    await user.click(place("Stats"));
     expect((await screen.findByText("of 109 chapters read")).previousSibling).toHaveTextContent(
       "1",
     );
     expect(screen.getByText("day in a row").previousSibling).toHaveTextContent("1");
+  });
+
+  it("counts the reading on Stats, and says the day a square stands for", async () => {
+    useReader.setState({ page: { kind: "home", place: "stats" } });
+    const day = 24 * 60 * 60 * 1000;
+    notebook.read.set("JHN 1", Date.now() - day);
+    notebook.read.set("JHN 2", Date.now() - day);
+    notebook.read.set("JHN 3", Date.now());
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    // What the charts show is also there in words.
+    expect(
+      await screen.findByText(/^3 chapters on 2 days\. The most in a day: 2, on /),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/^3 chapters, about one every 10 days\. The best day was /),
+    ).toBeVisible();
+    expect(screen.getByText("days in a row").previousSibling).toHaveTextContent("2");
+    expect(screen.getByText("This is your longest row. Today is kept.")).toBeInTheDocument();
+    // Too little is read to say anything of the reader's habits.
+    expect(screen.getByText(/^After a week or two of reading/)).toBeInTheDocument();
+
+    // The arrow keys go from day to day, and the line under the year says each.
+    screen.getByRole("group", { name: /^The last year/ }).focus();
+    await user.keyboard("{End}");
+    expect(screen.getByText(/: 1 chapter$/)).toBeInTheDocument();
+    await user.keyboard("{ArrowUp}");
+    expect(screen.getByText(/: 2 chapters$/)).toBeInTheDocument();
+    await user.keyboard("{ArrowUp}");
+    expect(screen.getByText(/: none$/)).toBeInTheDocument();
   });
 
   it("shows the days in a row beside the week, and the longest row when it was longer", async () => {
@@ -1282,7 +1320,7 @@ describe("App", () => {
     expect(
       await plans.findByRole("button", { name: "Start the Gospels in 30 days" }),
     ).toBeVisible();
-    await user.click(place("Yours"));
+    await user.click(place("Stats"));
     expect((await screen.findByText("of 109 chapters read")).previousSibling).toHaveTextContent(
       "1",
     );
@@ -1307,7 +1345,7 @@ describe("App", () => {
       await again.findByRole("heading", { name: "Day 1 · 2 chapters today" }),
     ).toBeInTheDocument();
     // The chapters read stay read.
-    await user.click(place("Yours"));
+    await user.click(place("Stats"));
     expect((await screen.findByText("of 109 chapters read")).previousSibling).toHaveTextContent(
       "21",
     );

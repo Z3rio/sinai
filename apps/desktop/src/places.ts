@@ -1,7 +1,15 @@
-import { BookMarked, BookOpen, CalendarDays, House, type LucideIcon, Play } from "lucide-react";
+import {
+  BookMarked,
+  BookOpen,
+  CalendarDays,
+  ChartNoAxesColumn,
+  House,
+  type LucideIcon,
+  Play,
+} from "lucide-react";
 import { type HomePlace, homePlace, type Page, useReader, viewOf } from "./store";
 
-/** The places across the top of the window: home's four, and the text. */
+/** The places across the top of the window: home's, and the text. */
 export type PlaceId = HomePlace | "read";
 
 export interface PlaceInfo {
@@ -19,11 +27,12 @@ export const PLACES: readonly PlaceInfo[] = [
   { id: "watch", name: "Watch", words: "films film listen hear chapters", icon: Play },
   { id: "plans", name: "Plans", words: "reading plan year days", icon: CalendarDays },
   {
-    id: "yours",
-    name: "Yours",
-    words: "your reading progress favourites notes days",
-    icon: BookMarked,
+    id: "stats",
+    name: "Stats",
+    words: "statistics your reading progress streak days chapters year",
+    icon: ChartNoAxesColumn,
   },
+  { id: "yours", name: "Yours", words: "favourites starred notes", icon: BookMarked },
 ];
 
 /** The place a page belongs to. A book's own page is part of reading. */

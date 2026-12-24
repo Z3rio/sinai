@@ -6,17 +6,11 @@ import { chapterBook } from "../navigation";
 import { useNotes } from "../notes";
 import { placeName } from "../places";
 import { FIRST_STEPS, usePlans } from "../plans";
-import {
-  type FavouritePassage,
-  favouritePassages,
-  localDate,
-  type Progress,
-  progressOf,
-} from "../progress";
+import { type FavouritePassage, favouritePassages, localDate, progressOf } from "../progress";
 import { type Section, sectionOf } from "../sections";
 import { readAloudAt } from "../speech";
 import { homePlace, useReader } from "../store";
-import { type Streak, streakOf } from "../streak";
+import { streakOf } from "../streak";
 import { openNotes } from "../study";
 import { nextReading } from "../today";
 import type { Book, Location, ModuleInfo, Note, Place } from "../types";
@@ -28,6 +22,7 @@ import { PaneRoot } from "./PaneRoot";
 import { ReadsAloud } from "./ReadAloud";
 import { FirstSteps, PlanCard, PlanChooser } from "./ReadingPlan";
 import { RecallPanel } from "./Recall";
+import { Stats } from "./Stats";
 import { Today, TodayRow } from "./Today";
 
 /** How many favourites and notes the home screen shows before "show all". */
@@ -36,18 +31,9 @@ const SHOWN = 5;
 export const sectionColour = (section: Section) =>
   ({ "--accent-h": section.hue, "--accent-c": section.chroma }) as CSSProperties;
 
-const count = new Intl.NumberFormat("en-GB");
-
-/** The strip of the whole Bible: a mark for every chapter, so many to a row. */
-const PER_ROW = 120;
-const MARK = 2;
-const STEP = 3;
-const MARK_HEIGHT = 11;
-const ROW = 15;
-
 /**
- * Home, the pages around the text: Today, where the app opens, and Watch, Plans and Yours beside
- * it. Which of them shows is the pane's page (`homePlace`).
+ * Home, the pages around the text: Today, where the app opens, and Watch, Plans, Stats and Yours
+ * beside it. Which of them shows is the pane's page (`homePlace`).
  */
 export function HomePage({
   info,
@@ -171,8 +157,21 @@ export function HomePage({
                 />
               ) : null}
             </>
+          ) : place === "stats" ? (
+            <>
+              <PlaceHead title="Stats" />
+              <Stats
+                info={info}
+                books={books}
+                progress={progress}
+                streak={streak}
+                now={now}
+                today={today}
+                next={next}
+              />
+            </>
           ) : (
-            <Yours info={info} books={books} progress={progress} streak={streak} />
+            <Yours info={info} books={books} />
           )}
         </div>
       </div>
@@ -242,18 +241,8 @@ function Watch({ books, target }: { books: readonly Book[]; target: Location }) 
   );
 }
 
-/** Yours: what the reader has made of the Bible. Their reading, their favourites, their notes. */
-function Yours({
-  info,
-  books,
-  progress,
-  streak,
-}: {
-  info: ModuleInfo;
-  books: readonly Book[];
-  progress: Progress;
-  streak: Streak;
-}) {
+/** Yours: what the reader has made of the Bible. Their favourites and their notes. */
+function Yours({ info, books }: { info: ModuleInfo; books: readonly Book[] }) {
   const record = useNotes((state) => state.progress);
   const notes = useNotes((state) => state.all);
   const favourites = useMemo(() => favouritePassages(record.favourites), [record.favourites]);
@@ -261,127 +250,10 @@ function Yours({
     <>
       <PlaceHead title="Yours" />
       <div className="home-grid">
-        <section aria-labelledby="home-progress" className="home-panel">
-          <h2 id="home-progress" className="home-heading">
-            Your reading
-          </h2>
-          <div className="home-figures">
-            <Figure
-              value={count.format(progress.all.read)}
-              label={`of ${count.format(progress.all.total)} chapters read`}
-            />
-            <Figure
-              value={String(streak.days)}
-              label={streak.days === 1 ? "day in a row" : "days in a row"}
-            />
-            <Figure
-              value={String(progress.days)}
-              label={progress.days === 1 ? "day of reading" : "days of reading"}
-            />
-          </div>
-          <BibleStrip books={books} read={record.read} done={progress.all.read} />
-          <WeekLine week={progress.week} />
-          <ul className="home-sections" aria-label="Chapters read in each part of the Bible">
-            {progress.sections.map((tally) => (
-              <li key={tally.section.id} className="tint" style={sectionColour(tally.section)}>
-                <span className="home-section-name">{tally.section.label}</span>
-                <span className="meter" aria-hidden="true">
-                  <span style={{ width: `${(tally.read / tally.total) * 100}%` }} />
-                </span>
-                <span className="home-section-count">
-                  {tally.read}
-                  <span className="text-faint"> / {tally.total}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <div className="home-column">
-          <FavouriteList info={info} books={books} passages={favourites} />
-          <RecentNotes books={books} notes={notes.notes} loaded={notes.loaded} />
-        </div>
+        <FavouriteList info={info} books={books} passages={favourites} />
+        <RecentNotes books={books} notes={notes.notes} loaded={notes.loaded} />
       </div>
     </>
-  );
-}
-
-/**
- * Every chapter of the Bible as a mark, in order, the ones read in the colour of their part of
- * the Bible: what has been read, and where, at a glance.
- */
-function BibleStrip({
-  books,
-  read,
-  done,
-}: {
-  books: readonly Book[];
-  read: readonly { book: string; chapter: number }[];
-  done: number;
-}) {
-  const strip = useMemo(() => {
-    const isRead = new Set(read.map((entry) => `${entry.book} ${entry.chapter}`));
-    const parts = new Map<string, { section: Section; path: string }>();
-    let unread = "";
-    let at = 0;
-    for (const book of books) {
-      const section = sectionOf(book);
-      for (const chapter of book.chapters) {
-        const mark = `M${(at % PER_ROW) * STEP} ${Math.floor(at / PER_ROW) * ROW}h${MARK}v${MARK_HEIGHT}h-${MARK}z`;
-        if (isRead.has(`${book.code} ${chapter}`)) {
-          const part = parts.get(section.id) ?? { section, path: "" };
-          part.path += mark;
-          parts.set(section.id, part);
-        } else {
-          unread += mark;
-        }
-        at += 1;
-      }
-    }
-    return { parts: [...parts.values()], unread, chapters: at };
-  }, [books, read]);
-  const rows = Math.ceil(strip.chapters / PER_ROW);
-  if (strip.chapters === 0) return null;
-  return (
-    <svg
-      className="bible-strip"
-      viewBox={`0 0 ${PER_ROW * STEP - (STEP - MARK)} ${rows * ROW - (ROW - MARK_HEIGHT)}`}
-      shapeRendering="crispEdges"
-      role="img"
-      aria-label={`${count.format(done)} of ${count.format(strip.chapters)} chapters read, each in the colour of its part of the Bible`}
-    >
-      <path d={strip.unread} className="bible-strip-unread" />
-      {strip.parts.map(({ section, path }) => (
-        <path
-          key={section.id}
-          d={path}
-          className="tint bible-strip-read"
-          style={sectionColour(section)}
-        />
-      ))}
-    </svg>
-  );
-}
-
-/** What the last seven days came to, said plainly; nothing when nothing was read. */
-function WeekLine({ week }: { week: readonly { date: string; count: number }[] }) {
-  const chapters = week.reduce((sum, day) => sum + day.count, 0);
-  const days = week.filter((day) => day.count > 0).length;
-  if (chapters === 0) return null;
-  return (
-    <p className="home-week-line">
-      The last seven days: {chapters} {chapters === 1 ? "chapter" : "chapters"}, on {days}{" "}
-      {days === 1 ? "day" : "days"}.
-    </p>
-  );
-}
-
-function Figure({ value, label }: { value: string; label: string }) {
-  return (
-    <p className="home-figure">
-      <span className="home-figure-value">{value}</span>
-      <span className="home-figure-label">{label}</span>
-    </p>
   );
 }
 

@@ -1,5 +1,5 @@
 // Sinai on the web gives every place an address of its own under the folder it is served from:
-// /read/ is Today, /read/watch, /read/plans and /read/yours home's other places, /read/kjv/john a
+// /read/ is Today, /read/watch, /read/plans, /read/stats and /read/yours home's other places, /read/kjv/john a
 // book's page and /read/kjv/john/3 a chapter, with #v16 for a verse. The app opens where the
 // address says and keeps the address at what is being read, so a chapter can be shared as a link.
 // The server has a ready-made page at each book and chapter (crates/cli/src/pages.rs), which
@@ -30,7 +30,7 @@ export interface Asked {
 }
 
 /** Home's places that have an address of their own; Today is the top. */
-const PLACES: readonly HomePlace[] = ["watch", "plans", "yours"];
+const PLACES: readonly HomePlace[] = ["watch", "plans", "stats", "yours"];
 
 /** The place of home an address names: Today at the top, null anywhere else. */
 export function placeBy(base: string, path: string): HomePlace | null {

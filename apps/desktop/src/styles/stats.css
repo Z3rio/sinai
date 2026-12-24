@@ -1,0 +1,460 @@
+/*
+ * Stats: the days in a row, the year with a square for each day, the last thirty days as bars,
+ * and what the reading comes to. It comes after pages.css and today.css and builds on them: the
+ * panels, the figures, the strip and the meters are drawn there. One hue throughout, the accent
+ * of the part of the Bible being read; words are in the text colours, never in the accent.
+ */
+
+.stats {
+  display: grid;
+  gap: 36px;
+
+  /* A day's chapters: one hue, light to dark. On dark paper more is brighter instead. */
+  --heat-1: light-dark(
+    oklch(0.71 calc(var(--accent-c) * 0.8) var(--accent-h)),
+    oklch(0.44 calc(var(--accent-c) * 0.8) var(--accent-h))
+  );
+  --heat-2: light-dark(
+    oklch(0.61 var(--accent-c) var(--accent-h)),
+    oklch(0.56 var(--accent-c) var(--accent-h))
+  );
+  --heat-3: light-dark(
+    oklch(0.51 var(--accent-c) var(--accent-h)),
+    oklch(0.68 var(--accent-c) var(--accent-h))
+  );
+  --heat-4: light-dark(
+    oklch(0.41 var(--accent-c) var(--accent-h)),
+    oklch(0.8 var(--accent-c) var(--accent-h))
+  );
+}
+
+.stats > .home-grid {
+  gap: 36px 44px;
+  margin-top: 0;
+}
+
+/* ---------- The days in a row ---------- */
+
+.stats-row-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 40px;
+}
+
+.stats-row-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+}
+
+.stats-row-figure .today-flame {
+  flex: none;
+  align-self: center;
+}
+
+.stats-row-days {
+  font-family: var(--font-serif);
+  font-size: 64px;
+  font-weight: 400;
+  font-variation-settings: "opsz" 40;
+  font-variant-numeric: lining-nums;
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.stats-row-words {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.stats-row-side {
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+}
+
+/* The week as on Today, larger, each day over its letter. */
+.stats-week {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-week > li {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--faint);
+}
+
+.stats-week-mark {
+  width: 18px;
+  height: 18px;
+  background: var(--line-strong);
+  border: 1px solid transparent;
+}
+
+.stats-week-mark[data-state="open"] {
+  background: transparent;
+  border-color: var(--faint);
+}
+
+.stats-week-mark[data-state="rest"] {
+  background: transparent;
+  border-color: var(--accent-mark);
+}
+
+.stats-week-mark[data-state="read"] {
+  background: var(--accent-mark);
+}
+
+.stats-row-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- A chart, and the line that says what is picked in it ---------- */
+
+.stats-chart {
+  margin: 0;
+}
+
+.stats-readout {
+  min-height: 3em;
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- The year ---------- */
+
+.stats-year {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 8px;
+}
+
+/* Mon, Wed and Fri beside their rows, under the height the months take. */
+.stats-year-days {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  align-items: center;
+  margin-top: 20px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--faint);
+}
+
+/* Where the year is wider than the page it scrolls, and opens at today. */
+.stats-year-scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.stats-year-inner {
+  min-width: 742px;
+}
+
+.stats-year-months {
+  display: grid;
+  grid-template-columns: repeat(53, minmax(0, 1fr));
+  height: 20px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--faint);
+}
+
+.stats-year-months > span {
+  grid-row: 1;
+  white-space: nowrap;
+}
+
+/* A week to a column, Monday at the top. A square's whole slot is its target; the gap between
+   squares is the slot's padding, and the ring of the one picked is drawn in it. */
+.stats-year-grid {
+  display: grid;
+  grid-template-rows: repeat(7, auto);
+  grid-template-columns: repeat(53, minmax(0, 1fr));
+  grid-auto-flow: column;
+}
+
+.stats-year-grid > span {
+  aspect-ratio: 1;
+  padding: 1.5px;
+  background: var(--line) content-box;
+}
+
+.stats [data-level="1"] {
+  background-color: var(--heat-1);
+}
+
+.stats [data-level="2"] {
+  background-color: var(--heat-2);
+}
+
+.stats [data-level="3"] {
+  background-color: var(--heat-3);
+}
+
+.stats [data-level="4"] {
+  background-color: var(--heat-4);
+}
+
+.stats-year-grid > [data-today] {
+  box-shadow: inset 0 0 0 1px var(--faint);
+}
+
+.stats-year-grid > [data-picked] {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.stats-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+.stats-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.stats-legend i {
+  width: 10px;
+  height: 10px;
+}
+
+/* ---------- The last thirty days ---------- */
+
+/* The plot, with room at its end for the name of the average. */
+.stats-bars-plot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 5px 8px;
+  padding-right: 66px;
+}
+
+/* The most in a day, at the hairline it reaches. */
+.stats-bars-top {
+  margin-top: -4px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-bars {
+  position: relative;
+  display: flex;
+  height: 112px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+/* A day's slot is its target, the full height of the plot; its bar stands in it, thin. */
+.stats-bars > [data-at] {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+}
+
+.stats-bars i {
+  width: min(100% - 2px, 10px);
+  min-height: 3px;
+  background: var(--accent-mark);
+  border-radius: 4px 4px 0 0;
+  transform-origin: bottom;
+  animation: stats-rise 500ms var(--ease-out) backwards;
+  transition: background-color 120ms;
+}
+
+.stats-bars > [data-picked] {
+  background: var(--hover);
+}
+
+.stats-bars > [data-picked] > i {
+  background: var(--accent);
+}
+
+@keyframes stats-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* The average: a dashed line across, named at its end. */
+.stats-bars-average {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 1.5px;
+  pointer-events: none;
+  background: repeating-linear-gradient(to right, var(--muted) 0 6px, transparent 6px 10px);
+}
+
+.stats-bars-average > span {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  padding-left: 6px;
+  font-size: 10px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--muted);
+  transform: translateY(-50%);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-bars-axis {
+  display: flex;
+  grid-column: 2;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--faint);
+}
+
+.stats-year-grid:focus-visible,
+.stats-bars:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* ---------- What stands out, and what the reader has made ---------- */
+
+.stats-findings {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  list-style: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-findings strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.stats-finding-none {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* The parts stand beside the strip, so they need no line of their own above them. */
+.stats-whole {
+  gap: 28px 44px;
+  margin-top: 0;
+}
+
+.stats-whole > .home-sections {
+  align-content: start;
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.stats-made {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px 12px;
+  margin-bottom: 8px;
+}
+
+/* The highlights of each colour: its dot and how many. */
+.stats-colours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-colours > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stats-colours .swatch {
+  width: 9px;
+  height: 9px;
+  transform: none;
+}
+
+/* ---------- Nothing read yet ---------- */
+
+.stats-invite {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding-top: 28px;
+}
+
+.stats-invite-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-variation-settings: "opsz" 40;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.stats-invite-text {
+  max-width: 34rem;
+  margin: 0 0 6px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* ---------- In a narrow pane ---------- */
+
+@container reading (max-width: 480px) {
+  .stats-row-days {
+    font-size: 52px;
+  }
+
+  .stats-row-side {
+    justify-items: start;
+  }
+
+  .stats-made {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stats-bars i {
+    animation: none;
+  }
+}

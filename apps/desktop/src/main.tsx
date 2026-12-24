@@ -13,6 +13,7 @@ import "./styles/settings.css";
 import "./styles/listening.css";
 import "./styles/ahead.css";
 import "./styles/today.css";
+import "./styles/stats.css";
 // Last: a phone or narrow window overrides the rest.
 import "./styles/compact.css";
 import { StrictMode } from "react";

@@ -44,7 +44,7 @@ const KEEPS = "A chapter read, heard or watched keeps the day.";
 const MADE = { highlight: "Highlighted", favourite: "Starred", note: "Written" } as const;
 
 /** Every highlight the reader has made; null until they are there. None where they cannot be had. */
-function useHighlights(): readonly Highlighted[] | null {
+export function useHighlights(): readonly Highlighted[] | null {
   const [found, setFound] = useState<readonly Highlighted[] | null>(null);
   useEffect(() => {
     let live = true;
@@ -228,14 +228,14 @@ export function TodayRow({
 }
 
 /** The flame beside the days in a row, cut in two faces as the mark is: one lit, one in shade. */
-function Flame({ lit }: { lit: boolean }) {
+export function Flame({ lit, size = 18 }: { lit: boolean; size?: number }) {
   return (
     <svg
       className="today-flame"
       data-lit={lit ? "" : undefined}
       viewBox="0 0 16 20"
-      width="14.4"
-      height="18"
+      width={size * 0.8}
+      height={size}
       aria-hidden="true"
       focusable="false"
     >
