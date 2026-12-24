@@ -170,7 +170,8 @@ few places listed under [The mark](#the-mark).
 
 The page is the product. Scripture and anything named as scripture is set in Literata; everything
 that operates the app is set small in Inter, so the chrome stays out of the way. Density is low,
-motion is brief, and the only choreographed moment is a chapter settling into view. Light and
+motion is brief, and there are two choreographed moments: a chapter settling into view, and a
+chapter marked read. Light and
 dark are equal citizens. Nothing is churchy, ornamental, heavy or moody: the paper is a colour
 and a grain, never a texture of old pages.
 
@@ -210,7 +211,7 @@ One live accent per screen, drawn from the section, laid over warm paper and ink
 - **Accent mark** (`--accent-mark`, 0.58 in light, 0.68 in dark): the colour set large or in
   marks: the strip of chapters read, meters, the numeral on home.
 - **Accent deep** (`--accent-deep`, with `--accent-echo` and `--on-deep`): the one large fill, the
-  next chapter at the end of a chapter. Deep enough in light and dark that paper-coloured words
+  next chapter at the end of a chapter, and the small block pressed when a chapter is marked read. Deep enough in light and dark that paper-coloured words
   (`--on-deep`) sit on it; the echo is the numeral set behind them.
 - **Wash** (`--wash`): a pastel of the section hue in light, a thin mix of the accent in dark: the
   soft radial in the top-left of the Inset ground.
@@ -396,7 +397,8 @@ Inset) or floats over it (pop). There is no third level.
 
 ## Shapes
 
-Gently rounded and small: 2px for the book list's rows and chapter cells and the marks, 4px for
+Gently rounded and small: 2px for the book list's rows and chapter cells, the marks and the
+block pressed at a finished chapter, 4px for
 footnote markers, Mark as read, the Continue button and the next-chapter block, 5px for keys, 6px
 for other rows, 7px for icon buttons, 8px for fields, 10px for the footnote card, 12px for the
 Inset pane and the menu, 16px for the palette. Section markers are 7px dots (8px in the palette),
@@ -650,9 +652,11 @@ John" crumb). Home wears the colour of the place to go back to; a book page wear
 ### Block prints
 
 Every book with an introduction has a linocut print: one thing or place from it (Genesis the oak and the
-tent under the stars, Exodus the way through the sea, Jonah the fish). They stand in two places,
-the way back in on home and the head of a book's page, as wide as the column, and nowhere near
-scripture: a chapter on the page has no pictures. They say nothing the text beside them does not, so they are
+tent under the stars, Exodus the way through the sea, Jonah the fish). They stand in two places
+as wide as the column, the way back in on home and the head of a book's page, and small where a
+book read through is told or kept: [the finished chapter](#the-finished-chapter) that completes it,
+and the shelf of [books read](#milestones) on home. Never beside scripture: the text of a chapter
+has no pictures. They say nothing the text beside them does not, so they are
 hidden from screen readers.
 
 - **Drawing:** bold, simplified shapes and confident gouge marks, black and white with no greys,
@@ -733,8 +737,9 @@ On a phone the chapter cells grow to 42px by 40px and the plan buttons to 36px.
   the soft accent, the box turns solid with a check, and it says "Read". It is the only way a
   chapter counts, besides listening to all of it; opening one does not. Then, in a book of two
   chapters or more, every chapter of the book as a mark in a 28px row (read ones in the accent
-  mark, the one being read ringed in the accent; a chapter just marked grows up into place) and
-  "2 of 21 read in John". Once the day of a plan ends here, a line like it says so: "First steps:
+  mark, the one being read ringed in the accent) and "2 of 21 read in John". A chapter just
+  marked has [its moment](#the-finished-chapter) in their place; with the moment turned off, its
+  mark grows up into place. Once the day of a plan ends here, a line like it says so: "First steps:
   day 1 is read".
 - **Next chapter:** the one large fill in the app, 36px below: a block in the next chapter's
   own section's deep colour (`--accent-deep`), 4px radius, its words in `--on-deep`. "Next" in
@@ -750,6 +755,73 @@ On a phone the chapter cells grow to 42px by 40px and the plan buttons to 36px.
   picked verse is a favourite, and pressing it then takes them out.
 - **Favourite verses** carry their number in the full accent and a 7px star (`--star`, a mask)
   just left of it; in paragraphs a 6px star before the raised number.
+
+### The finished chapter
+
+Marking a chapter read gives it a moment: about two seconds, begun by the reader's own press, that
+rests where it ends (`components/Finished.tsx`). It is the one place the app gives something back,
+and it stays small: one block, one line, one mark. The reader can turn it off (Settings, Reading,
+"The finished chapter"); a chapter is then marked as it always was.
+
+- **The slip:** in the foot of the chapter it takes the place of the marks and the count, 18px
+  under the colophon and as tall as they were, so nothing below it moves: the **block** at the
+  left and, 16px from it, the count in ink (Inter 14px at 500, "12 of 50 in Genesis") over the
+  book's strip of marks. It wears the colour of its book's part wherever it stands.
+- **The block:** the chapter's number cut out of the part's deep ink: a 56px square of
+  `--accent-deep`, 2px radius, the numeral in the serif at 27px in `--on-deep`, turned 3° to the
+  left, as a block set down by hand is. Three figures make it wider.
+- **A finished book:** the chapter that completes its book presses the book's own
+  [print](#block-prints) whole in the block's place, 224px wide (as wide as the column, over the
+  words, in a narrow pane), beside "Genesis read" in the serif at 24px, "All 50 chapters" in muted
+  12.5px, and the strip with every mark inked. A book without a print keeps the block.
+- **A milestone** the chapter reached is one more line under the strip, muted 12.5px: "A
+  milestone: the first chapter.", its name in the accent at 600. See [Milestones](#milestones).
+- **The way on** is the next-chapter block below, which was there already. It answers last: its
+  arrow steps 7px out and back.
+- **How it moves:** the block falls 14px from 1.45 times its size, faster and faster, meets the
+  paper at 220ms, gives 4% and settles by 520ms (a print falls from 1.12 times, over 620ms). The
+  count fades in from 200ms, and from 420ms its figure turns over from what it was (460ms). From
+  240ms the chapter's mark fills with ink from its foot (700ms). A milestone's line comes at
+  900ms, and the arrow of the way on steps out at 1200ms (800ms). Two seconds in all.
+- **Not for** a chapter unmarked, which goes back to the plain marks and count; nor one read
+  before and marked "Read again"; nor a chapter another device marked.
+- **Heard or watched to its end,** a chapter has its moment where the toast was (see
+  [Read aloud](#read-aloud)): a raised card 404px wide (the screen less 24px on a phone), with the
+  slip, what happened over the count in ink 13px ("Genesis 3 marked as read") and Undo at its top
+  right. The voice reads on into the next chapter by itself, so the way on is given only where
+  the plan followed goes somewhere else: under a hairline, in the accent, "Next in First steps:
+  Luke 15" and an arrow. With the moment turned off it is the one-line toast.
+- **On a phone** the press comes with a 12ms tap where the web view has one to give (Android; the
+  iPhone's has none).
+- A screen reader is told the slip's words when they come. The count as it was, which turns
+  over, is hidden from it.
+
+### Milestones
+
+Eight, and no more: the first chapter, the first book finished, a Gospel finished, 7 days of
+reading, 40 days of reading, 100 chapters, the New Testament, the whole Bible. They are worked out
+from the chapters marked read and when (`src/milestones.ts`); nothing of them is stored, so they
+follow the notebook between devices. A day of reading is a day on which a chapter was read, never
+one of a row, so a day missed takes nothing away. The whole Bible is the two testaments, without
+the Apocrypha; a translation with no Gospel or no New Testament is not offered those.
+
+- **Said once,** by the chapter that reaches it, as a line of
+  [the finished chapter](#the-finished-chapter). Of several reached at once it is the greatest,
+  the later in the list above.
+- **Kept** on home at the foot of Your reading (`components/Milestones.tsx`), under a hairline:
+  "Milestones" in muted 12px medium, then a line each at 12.5px, in the order reached: the name in
+  ink at 500 (with the book that reached it in faint after it: "The first book finished Mark"),
+  and at the right its day in muted tabular figures, "8 December 2026".
+- **The nearest one ahead** closes the list in faint: its name, and at the right how far off it
+  is ("3 more days of reading", "5 more chapters of Mark", "1,089 more chapters"). Nearest is
+  fewest days or chapters left. Before anything is read it is the first chapter, with "Mark a
+  chapter as read at its foot". Only that one is shown: no locks, no greyed grid of what is not
+  earned, no count of how many there are.
+- **Books read:** under them the same quiet heading, with a faint count, and the **shelf**: the
+  [print](#block-prints) of every book read through, in the Bible's order, each in its own part's
+  colour, in columns at least 104px wide, 12px apart and 14px between rows, the book's name under
+  each in muted 12px. A print opens its book's page, and its title says the day the book was
+  finished. A book not finished is simply not there.
 
 ### Settings
 
@@ -877,7 +949,9 @@ the listening view, or on the page: the reader's choice, kept, with the listenin
   says so: "Genesis 3 marked as read" in ink 13px and Undo in the accent, on a 44px raised card with
   the look of the controls, 14px above them. It goes after six seconds, not while it is pointed at
   or has the focus, and reading goes on under it. It is the only toast: a press that shows what it
-  did needs none.
+  did needs none. With the chapter's moment on, as it is unless the reader turns it off, the card
+  holds [the finished chapter](#the-finished-chapter) in the line's place, with the same Undo and
+  the same six seconds.
 - **Natural voices:** where Sinai has voices of its own for the language, the speed card ends
   with a section under a hairline. They come by themselves at the first start (not on mobile data,
   where the device says so) with nothing drawn over the page. While they come, the section has a
@@ -1146,9 +1220,15 @@ gesture. The logic is `apps/desktop/src/gestures.ts`.
 ### Motion
 
 - One easing everywhere: `--ease-out`, `cubic-bezier(0.16, 1, 0.3, 1)`.
-- Chapter arrival is the one authored moment: the title fades in from a 6px blur (520ms), the text
+- Chapter arrival is the first of two authored moments: the title fades in from a 6px blur (520ms), the text
   fades and moves in (620ms, 60ms later). A later chapter comes from the right, an earlier one
   from the left, the first one rises 10px. The text is never blurred.
+- The press is the other: a chapter marked read has its number, or its finished book's print,
+  pressed the way a block is pressed on paper. It falls with the one easing that is not
+  `--ease-out` (`cubic-bezier(0.5, 0, 0.9, 0.4)`: a thing let go speeds up), gives a little as it
+  lands, and settles on `--ease-out`; the count, the mark and the way on follow in turn, two
+  seconds in all. The times are under [The finished chapter](#the-finished-chapter). Each part
+  rests where its motion ends, so nothing has to be undone.
 - Section change recolours the window over 700ms; the sidebar slides over 360ms.
 - Small things: menus and cards pop in 180ms, lists reveal in 220ms, the scrim fades in 200ms,
   loading text waits 250ms before it appears.
@@ -1168,8 +1248,9 @@ gesture. The logic is `apps/desktop/src/gestures.ts`.
 - On a phone the text, the lists and the notes scroll with momentum and give at their own ends;
   the window itself, and the bar with it, never bounces.
 - Under reduced motion, the slide, the recolour, all entrance animations, the crossfade between
-  pages, every glide, the next chapter's nudge and a chapter mark growing in are switched off. A
-  verse jumped to stays marked instead of fading.
+  pages, every glide, the next chapter's nudge, a chapter mark growing in and the whole of the
+  press are switched off: the block, the count, the inked mark and a milestone's line stand there
+  at once. A verse jumped to stays marked instead of fading.
 
 ## Do's and Don'ts
 
@@ -1191,7 +1272,9 @@ gesture. The logic is `apps/desktop/src/gestures.ts`.
 ### Don't:
 
 - **Don't** turn reading into a game: no badges, points, confetti or nagging about a broken
-  streak. Progress is counted quietly for the reader's own sake.
+  streak. Progress is counted quietly for the reader's own sake. The eight
+  [milestones](#milestones) are lines with their days, said once: add no ninth lightly, and
+  never one that can be lost.
 - **Don't** spread the mark or the name Sinai beyond the places in [The mark](#the-mark), and
   don't colour it with the icon's cream and gold: in the interface it is `currentColor` and the
   accent.
@@ -1200,10 +1283,10 @@ gesture. The logic is `apps/desktop/src/gestures.ts`.
 - **Don't** introduce a fixed brand colour or a plain grey; colour comes from the section.
 - **Don't** set the root `--accent-h` directly; let `App.tsx` turn it the short way round.
 - **Don't** use the accent for body text or large fills. The next-chapter block is the one large
-  fill, in the deep colour; a book's print, the numeral on home and the marks are the only big
-  colour besides.
-- **Don't** put pictures beside scripture on the page, or prints anywhere but home, a book's page and
-  the listening view. A film of a chapter is watched instead of read, and only when asked for.
+  fill, in the deep colour; a book's print, the numeral on home, the marks and the block pressed
+  at a finished chapter are the only big colour besides.
+- **Don't** put pictures beside scripture on the page, or prints anywhere but home, a book's page,
+  the listening view and the finished chapter of a book read through. A film of a chapter is watched instead of read, and only when asked for.
 - **Don't** add a Previous and Next pager at the foot of a chapter; the next-chapter block is the
   way on.
 - **Don't** wrap the translation, counts or section names in pills or badges; they are plain

@@ -58,6 +58,22 @@ filled in. The introductions are written for Sinai, in English for now.
 At the end of a chapter, **Mark as read** counts it. A star beside the chapter title makes the
 whole chapter a favourite; the star in the selection bar does the same for verses.
 
+A chapter you mark as read gets a short moment: its number is pressed in like a block on paper,
+beside how far the book has come ("12 of 50 in Genesis") and the book's row of chapters filling
+by one, over the way on to the next chapter. The chapter that finishes a book presses the book's
+own print instead, with "Genesis read". Taking the mark away again shows none of it. On an
+Android phone the press comes with a short tap. **The finished chapter** in Settings, under
+Reading, turns the moment off.
+
+**Milestones** are few: the first chapter, the first book finished, a Gospel finished, 7 and 40
+days of reading, 100 chapters, the New Testament and the whole Bible. The chapter that reaches
+one says so, once, and home keeps them under Your reading with the day of each, and faintly the
+nearest one ahead with how far off it is ("3 more days of reading"). Days of reading are days on
+which you read a chapter, not days in a row, so a day missed takes nothing away. Under them,
+**Books read** is a shelf of the prints of the books you have read through, each in the colour of
+its part of the Bible; a print opens its book's page. None of this is kept on its own: it is
+worked out from the chapters you have marked as read, so it follows them to your other devices.
+
 **Reading plans** spread a part of the Bible over days: the whole Bible in a year, the New
 Testament in 90 days, the Gospels in 30 days, or Psalms and Proverbs in a month. New to the
 Bible? First steps is a chapter a day for a month: Mark, the shortest account of the life of
@@ -208,9 +224,10 @@ the page follows it when it runs off the screen. The controls there step verse b
 **Listening view** opens the script again. Sinai remembers which of the two you like.
 
 The first time you have listened to a chapter from beginning to end, reading waits and Sinai asks
-whether to **mark chapters as read** by itself once you have heard them. If you say yes, a line at
-the foot says so each time ("Genesis 3 marked as read") and goes after a few seconds; **Undo** in it
-takes the mark away again. A chapter begun in the middle, or with verses skipped, is not marked. You
+whether to **mark chapters as read** by itself once you have heard them. If you say yes, a card at
+the foot says so each time ("Genesis 3 marked as read"), with the chapter's moment as when you mark
+one yourself, and goes after a few seconds; **Undo** in it takes the mark away again. Where your
+reading plan goes somewhere other than the next chapter, the card leads there too. A chapter begun in the middle, or with verses skipped, is not marked. You
 can change your answer in Settings, Read aloud.
 
 With the natural voices, a phone reads on when you lock it or leave Sinai for another app, and the
@@ -334,7 +351,8 @@ Everything you can choose is in **Settings**: `Ctrl ,` (`⌘ ,` on a Mac), or th
 the book list; on a phone, the button at the top right of the home screen.
 
 - **Reading:** the size, verse by verse or in paragraphs, how wide the text may run, the words of
-  Jesus in red or not, and the headings over the text.
+  Jesus in red or not, the headings over the text, and the moment a chapter marked as read is
+  given.
 - **Appearance:** light or dark, the paper grain, and the window's look.
 - **Bibles:** the translations you have, and adding your own.
 - **Read aloud:** the speed, the voice, and whether chapters you have heard are marked as read.
