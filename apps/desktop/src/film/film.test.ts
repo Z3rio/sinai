@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Line } from "../lines";
-import { drawingsNear, frameAt, lay, level, lineAt } from "./film";
+import { drawingFile, drawingsNear, frameAt, lay, level, lineAt } from "./film";
 import { GENESIS_1 } from "./genesis-1";
 import { GENESIS_3 } from "./genesis-3";
 import { filmFor, STORIES } from "./index";
@@ -32,7 +32,7 @@ describe("a film", () => {
   it.each(films)("of %s has every drawing and sound it asks for", (_, film) => {
     for (const { start } of film.scenes) {
       for (const name of drawingsNear(film, start)) {
-        expect(here(`art/${film.folder}/${name}.webp`), name).toBe(true);
+        expect(here(drawingFile(film, name)), name).toBe(true);
       }
     }
     for (const { name } of [...film.sounds, ...film.beds]) {

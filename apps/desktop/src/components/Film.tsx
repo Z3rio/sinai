@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Film as Laid } from "../film";
-import { drawingsNear, frameAt, lastIndex, lineAt } from "../film/film";
+import { drawingFile, drawingsNear, frameAt, lastIndex, lineAt } from "../film/film";
 import { Press } from "../film/press";
 import { reducedMotion } from "../motion";
 import { filmHeld, filmTime, soundsAt, useSpeech } from "../speech";
@@ -75,7 +75,7 @@ export function Film({
     const need = (names: ReadonlySet<string>) => {
       press.keepOnly(names);
       for (const name of names) {
-        const file = FILES[`../film/art/${film.folder}/${name}.webp`];
+        const file = FILES[`../film/${drawingFile(film, name)}`];
         if (file === undefined || press.has(name) || coming.has(name)) continue;
         coming.add(name);
         load(file)

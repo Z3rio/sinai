@@ -1,0 +1,321 @@
+[
+  {
+    "verse": 1,
+    "who": null,
+    "text": "Thus the heavens and the earth were finished, and all the host of them.",
+    "dur": 4.17,
+    "loud": 1.27,
+    "t": [0.0, 0.25, 0.46, 0.85, 1.06, 1.26, 1.56, 1.81, 2.88, 3.09, 3.3, 3.5, 3.76, 3.92],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 2,
+    "who": null,
+    "text": "And on the seventh day God ended his work which he had made; and he rested on the seventh day from all his work which he had made.",
+    "dur": 8.38,
+    "loud": 1.19,
+    "t": [
+      0.0, 0.26, 0.46, 0.72, 1.21, 1.47, 1.73, 2.11, 2.37, 2.69, 3.06, 3.26, 3.52, 4.41, 4.64, 4.82,
+      5.21, 5.39, 5.63, 6.07, 6.3, 6.59, 6.82, 7.05, 7.34, 7.68, 7.86, 8.09
+    ],
+    "parts": [0, 13]
+  },
+  {
+    "verse": 3,
+    "who": null,
+    "text": "And God blessed the seventh day, and sanctified it: because that in it he had rested from all his work which God created and made.",
+    "dur": 8.7,
+    "loud": 1.15,
+    "t": [
+      0.0, 0.23, 0.47, 0.91, 1.14, 1.59, 2.27, 2.5, 3.09, 3.83, 4.31, 4.62, 4.82, 5.02, 5.22, 5.47,
+      5.9, 6.21, 6.46, 6.72, 7.03, 7.4, 7.65, 8.13, 8.39
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 4,
+    "who": null,
+    "text": "These are the generations of the heavens and of the earth when they were created, in the day that the LORD God made the earth and the heavens,",
+    "dur": 8.12,
+    "loud": 1.24,
+    "t": [
+      0.0, 0.3, 0.51, 0.72, 1.3, 1.46, 1.67, 2.07, 2.28, 2.44, 2.65, 2.95, 3.2, 3.46, 3.72, 4.71,
+      4.89, 5.12, 5.35, 5.63, 5.87, 6.15, 6.38, 6.66, 6.89, 7.23, 7.46, 7.69
+    ],
+    "parts": [0, 15]
+  },
+  {
+    "verse": 5,
+    "who": null,
+    "text": "And every plant of the field before it was in the earth, and every herb of the field before it grew: for the LORD God had not caused it to rain upon the earth, and there was not a man to till the ground.",
+    "dur": 12.57,
+    "loud": 1.3,
+    "t": [
+      0.0, 0.21, 0.5, 0.8, 0.96, 1.17, 1.47, 1.81, 1.97, 2.18, 2.34, 2.54, 3.28, 3.54, 3.92, 4.24,
+      4.44, 4.7, 5.07, 5.51, 5.71, 6.59, 6.81, 7.03, 7.29, 7.51, 7.73, 7.95, 8.31, 8.48, 8.65, 8.92,
+      9.19, 9.4, 10.26, 10.48, 10.79, 11.01, 11.22, 11.35, 11.56, 11.73, 12.0, 12.21
+    ],
+    "parts": [0, 12, 21, 34]
+  },
+  {
+    "verse": 6,
+    "who": null,
+    "text": "But there went up a mist from the earth, and watered the whole face of the ground.",
+    "dur": 4.53,
+    "loud": 1.28,
+    "t": [
+      0.0, 0.17, 0.43, 0.64, 0.77, 0.87, 1.08, 1.29, 1.47, 2.26, 2.49, 2.91, 3.14, 3.47, 3.74, 3.92,
+      4.15
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 7,
+    "who": null,
+    "text": "And the LORD God formed man of the dust of the ground, and breathed into his nostrils the breath of life; and man became a living soul.",
+    "dur": 8.43,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.22, 0.45, 0.72, 0.94, 1.31, 1.53, 1.71, 1.93, 2.2, 2.38, 2.6, 3.45, 3.66, 4.11, 4.37,
+      4.58, 5.03, 5.24, 5.6, 5.76, 6.58, 6.84, 7.1, 7.53, 7.68, 8.11
+    ],
+    "parts": [0, 12, 21]
+  },
+  {
+    "verse": 8,
+    "who": null,
+    "text": "And the LORD God planted a garden eastward in Eden; and there he put the man whom he had formed.",
+    "dur": 6.05,
+    "loud": 1.18,
+    "t": [
+      0.0, 0.26, 0.53, 0.85, 1.11, 1.61, 1.76, 2.2, 2.75, 2.96, 3.83, 4.03, 4.33, 4.49, 4.69, 4.89,
+      5.1, 5.35, 5.51, 5.71
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 9,
+    "who": null,
+    "text": "And out of the ground made the LORD God to grow every tree that is pleasant to the sight, and good for food; the tree of life also in the midst of the garden, and the tree of knowledge of good and evil.",
+    "dur": 12.38,
+    "loud": 1.2,
+    "t": [
+      0.0, 0.22, 0.44, 0.62, 0.84, 1.21, 1.48, 1.7, 1.97, 2.19, 2.36, 2.63, 2.95, 3.23, 3.5, 3.67,
+      4.14, 4.31, 4.53, 5.41, 5.62, 5.88, 6.08, 6.93, 7.15, 7.43, 7.6, 7.88, 8.15, 8.33, 8.55, 8.88,
+      9.05, 9.28, 10.18, 10.39, 10.6, 10.85, 11.01, 11.5, 11.66, 11.91, 12.12
+    ],
+    "parts": [0, 16, 33]
+  },
+  {
+    "verse": 10,
+    "who": null,
+    "text": "And a river went out of Eden to water the garden; and from thence it was parted, and became into four heads.",
+    "dur": 6.88,
+    "loud": 1.14,
+    "t": [
+      0.0, 0.22, 0.35, 0.67, 0.94, 1.16, 1.34, 1.61, 1.78, 2.11, 2.33, 3.25, 3.45, 3.69, 4.02, 4.17,
+      4.37, 5.19, 5.45, 5.88, 6.19, 6.5
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 11,
+    "who": null,
+    "text": "The name of the first is Pison: that is it which compasseth the whole land of Havilah, where there is gold;",
+    "dur": 7.1,
+    "loud": 1.4,
+    "t": [
+      0.0, 0.25, 0.54, 0.74, 0.98, 1.34, 1.53, 2.44, 2.7, 2.87, 3.04, 3.35, 3.9, 4.11, 4.42, 4.69,
+      4.85, 6.03, 6.35, 6.66, 6.83
+    ],
+    "parts": [0, 15]
+  },
+  {
+    "verse": 12,
+    "who": null,
+    "text": "And the gold of that land is good: there is bdellium and the onyx stone.",
+    "dur": 5.0,
+    "loud": 1.16,
+    "t": [0.0, 0.22, 0.45, 0.72, 0.89, 1.16, 1.43, 1.61, 2.5, 2.9, 3.12, 3.7, 3.98, 4.26, 4.6],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 13,
+    "who": null,
+    "text": "And the name of the second river is Gihon: the same is it that compasseth the whole land of Ethiopia.",
+    "dur": 6.62,
+    "loud": 1.52,
+    "t": [
+      0.0, 0.25, 0.5, 0.8, 1.0, 1.25, 1.66, 2.03, 2.22, 3.19, 3.43, 3.73, 3.92, 4.11, 4.41, 5.03,
+      5.27, 5.62, 5.92, 6.11
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 14,
+    "who": null,
+    "text": "And the name of the third river is Hiddekel: that is it which goeth toward the east of Assyria. And the fourth river is Euphrates.",
+    "dur": 8.72,
+    "loud": 1.24,
+    "t": [
+      0.0, 0.24, 0.47, 0.76, 0.94, 1.18, 1.52, 1.86, 2.04, 3.2, 3.46, 3.63, 3.8, 4.11, 4.42, 4.78,
+      4.99, 5.26, 5.42, 6.79, 7.03, 7.26, 7.65, 7.99, 8.18
+    ],
+    "parts": [0, 9, 19]
+  },
+  {
+    "verse": 15,
+    "who": null,
+    "text": "And the LORD God took the man, and put him into the garden of Eden to dress it and to keep it.",
+    "dur": 5.83,
+    "loud": 1.12,
+    "t": [
+      0.0, 0.24, 0.47, 0.76, 0.99, 1.28, 1.51, 2.27, 2.5, 2.72, 2.95, 3.23, 3.46, 3.83, 4.01, 4.29,
+      4.46, 4.79, 4.97, 5.19, 5.37, 5.65
+    ],
+    "parts": [0, 17]
+  },
+  {
+    "verse": 16,
+    "who": null,
+    "text": "And the LORD God commanded the man, saying,",
+    "dur": 2.83,
+    "loud": 1.17,
+    "t": [0.0, 0.24, 0.48, 0.78, 1.02, 1.59, 1.83, 2.28],
+    "parts": [0]
+  },
+  {
+    "verse": 16,
+    "who": "God",
+    "text": "Of every tree of the garden thou mayest freely eat:",
+    "dur": 3.19,
+    "loud": 1.54,
+    "t": [0.0, 0.2, 0.57, 0.88, 1.08, 1.34, 1.77, 2.08, 2.51, 2.93],
+    "parts": [0]
+  },
+  {
+    "verse": 17,
+    "who": "God",
+    "text": "But of the tree of the knowledge of good and evil, thou shalt not eat of it: for in the day that thou eatest thereof thou shalt surely die.",
+    "dur": 9.43,
+    "loud": 1.35,
+    "t": [
+      0.0, 0.21, 0.37, 0.58, 0.83, 1.0, 1.2, 1.69, 1.85, 2.11, 2.32, 3.28, 3.54, 3.85, 4.06, 4.28,
+      4.44, 5.36, 5.63, 5.84, 6.11, 6.38, 6.71, 7.04, 7.48, 7.99, 8.32, 8.71, 9.16
+    ],
+    "parts": [0, 11, 27]
+  },
+  {
+    "verse": 18,
+    "who": null,
+    "text": "And the LORD God said,",
+    "dur": 1.43,
+    "loud": 1.29,
+    "t": [0.0, 0.26, 0.52, 0.84, 1.11],
+    "parts": [0]
+  },
+  {
+    "verse": 18,
+    "who": "God",
+    "text": "It is not good that the man should be alone; I will make him an help meet for him.",
+    "dur": 5.49,
+    "loud": 1.55,
+    "t": [
+      0.0, 0.2, 0.4, 0.65, 0.96, 1.28, 1.53, 1.79, 2.21, 2.41, 3.52, 3.64, 3.9, 4.16, 4.37, 4.54,
+      4.8, 5.06, 5.28
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 19,
+    "who": null,
+    "text": "And out of the ground the LORD God formed every beast of the field, and every fowl of the air; and brought them unto Adam to see what he would call them: and whatsoever Adam called every living creature, that was the name thereof.",
+    "dur": 15.12,
+    "loud": 1.21,
+    "t": [
+      0.0, 0.26, 0.52, 0.73, 0.99, 1.42, 1.69, 2.0, 2.27, 2.7, 3.08, 3.46, 3.66, 3.92, 4.91, 5.13,
+      5.44, 5.71, 5.88, 6.1, 6.89, 7.08, 7.45, 7.68, 7.92, 8.15, 8.3, 8.5, 8.73, 8.88, 9.16, 9.39,
+      10.31, 10.54, 11.14, 11.42, 11.81, 12.15, 12.54, 13.64, 13.93, 14.16, 14.4, 14.68
+    ],
+    "parts": [0, 14, 30, 39]
+  },
+  {
+    "verse": 20,
+    "who": null,
+    "text": "And Adam gave names to all cattle, and to the fowl of the air, and to every beast of the field; but for Adam there was not found an help meet for him.",
+    "dur": 9.8,
+    "loud": 1.32,
+    "t": [
+      0.0, 0.25, 0.55, 0.85, 1.21, 1.4, 1.65, 2.62, 2.81, 2.96, 3.16, 3.39, 3.54, 3.74, 4.51, 4.73,
+      4.9, 5.21, 5.52, 5.69, 5.91, 6.9, 7.12, 7.34, 7.6, 7.92, 8.13, 8.35, 8.66, 8.83, 9.1, 9.37,
+      9.58
+    ],
+    "parts": [0, 7, 21]
+  },
+  {
+    "verse": 21,
+    "who": null,
+    "text": "And the LORD God caused a deep sleep to fall upon Adam, and he slept: and he took one of his ribs, and closed up the flesh instead thereof;",
+    "dur": 9.3,
+    "loud": 1.15,
+    "t": [
+      0.0, 0.24, 0.49, 0.79, 1.03, 1.44, 1.57, 1.87, 2.22, 2.41, 2.71, 3.01, 3.92, 4.16, 4.34, 5.2,
+      5.39, 5.53, 5.76, 5.94, 6.09, 6.27, 6.96, 7.2, 7.61, 7.79, 8.04, 8.39, 8.84
+    ],
+    "parts": [0, 12, 22]
+  },
+  {
+    "verse": 22,
+    "who": null,
+    "text": "And the rib, which the LORD God had taken from man, made he a woman, and brought her unto the man.",
+    "dur": 6.8,
+    "loud": 1.23,
+    "t": [
+      0.0, 0.21, 0.42, 1.09, 1.44, 1.68, 1.98, 2.22, 2.47, 2.82, 3.12, 3.9, 4.17, 4.34, 4.46, 5.3,
+      5.51, 5.91, 6.12, 6.38, 6.59
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 23,
+    "who": null,
+    "text": "And Adam said,",
+    "dur": 0.95,
+    "loud": 1.81,
+    "t": [0.0, 0.28, 0.61],
+    "parts": [0]
+  },
+  {
+    "verse": 23,
+    "who": "Adam",
+    "text": "This is now bone of my bones, and flesh of my flesh: she shall be called Woman, because she was taken out of Man.",
+    "dur": 8.18,
+    "loud": 1.13,
+    "t": [
+      0.0, 0.36, 0.6, 0.89, 1.26, 1.49, 1.72, 2.46, 2.74, 3.15, 3.37, 3.59, 4.31, 4.55, 4.89, 5.08,
+      5.48, 6.3, 6.74, 6.97, 7.2, 7.53, 7.76, 7.94
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 24,
+    "who": null,
+    "text": "Therefore shall a man leave his father and his mother, and shall cleave unto his wife: and they shall be one flesh.",
+    "dur": 6.88,
+    "loud": 1.26,
+    "t": [
+      0.0, 0.51, 0.82, 0.94, 1.16, 1.47, 1.68, 2.05, 2.26, 2.48, 3.19, 3.42, 3.74, 4.12, 4.39, 4.62,
+      5.44, 5.65, 5.9, 6.2, 6.37, 6.57
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 25,
+    "who": null,
+    "text": "And they were both naked, the man and his wife, and were not ashamed.",
+    "dur": 4.75,
+    "loud": 1.24,
+    "t": [0.0, 0.21, 0.47, 0.73, 0.99, 1.84, 2.05, 2.25, 2.46, 2.67, 3.53, 3.77, 4.06, 4.3],
+    "parts": [0, 10]
+  }
+]

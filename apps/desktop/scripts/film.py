@@ -165,15 +165,25 @@ def time(work, name):
 def cut(name, drawing, *pictures):
     """The two blocks of a print, as src/film/press.ts takes them: black in red, red in green."""
     height = round(WIDTH * 2 / 3)
-    whole = np.zeros((height, WIDTH, 3))
-    for n, picture in enumerate(pictures):
+    shots = []
+    for picture in pictures:
         image = Image.open(picture).convert("RGB")
         size = (WIDTH, round(image.height * WIDTH / image.width))
-        shot = np.asarray(image.resize(size, Image.LANCZOS), float)[:height]
-        # The second lies at the foot; it is joined on where the first is well over.
-        top = height - len(shot) if n else 0
-        begin = max(top, 400) if n else 0
-        whole[begin : top + len(shot)] = shot[begin - top :]
+        shots.append(np.asarray(image.resize(size, Image.LANCZOS), float))
+    whole = shots[0]
+    if len(shots) == 2:
+        # They overlap, by how much depends on how tall the drawing came: where they agree says it.
+        foot, over = shots[1], len(whole)
+        apart = lambda top: np.abs(whole[top:, ::4] - foot[: over - top, ::4]).mean()
+        top = min(range(over - len(foot) + 1, over - 100), key=apart)
+        if apart(top) > 12:
+            sys.exit(f"{drawing}: the two pictures do not meet")
+        join = (top + over) // 2
+        whole = np.concatenate([whole[:join], foot[join - top :]])
+    if len(whole) < height - 2:
+        sys.exit(f"{drawing}: too low, {len(whole)} of {height} rows")
+    spare = max(0, len(whole) - height) // 2
+    whole = whole[spare : spare + height]
     r, g, b = (whole[..., i] for i in range(3))
     red = np.clip((r - np.maximum(g, b) - 60) / 110, 0, 1)
     black = np.clip((200 - whole @ [0.3, 0.59, 0.11]) / 150, 0, 1) * (1 - red)

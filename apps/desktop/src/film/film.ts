@@ -91,6 +91,10 @@ export interface Film extends Pick<Story, "folder" | "tones" | "god" | "after"> 
 /** How loud the sounds are left under a voice. */
 const DUCK = 0.35;
 
+/** The file of a drawing, by its name; one of another film's is named with that film's folder. */
+export const drawingFile = ({ folder }: Pick<Story, "folder">, name: string) =>
+  `art/${name.includes("/") ? name : `${folder}/${name}`}.webp`;
+
 export function lay(story: Story): Film {
   let time = 0;
   const lines = story.lines.map((line, index) => {
@@ -258,7 +262,8 @@ export function frameAt(film: Film, time: number, glow: number, calm = false) {
     last !== undefined && time - scene.start < long ? ease((time - scene.start) / long) : 1;
   const own = film.tones[scene.tone] ?? film.god;
   let tone = last !== undefined && mix < 1 ? blend(film.tones[last.tone] ?? own, own, mix) : own;
-  tone = blend(tone, film.god, glow * 0.85);
+  // The second colour stays: what it marks is the same whoever speaks.
+  tone = blend(tone, { ...film.god, ember: tone.ember }, glow * 0.85);
   // It ends in the dark.
   const end = (time - (film.total - 4)) / 4;
   if (end > 0) {
