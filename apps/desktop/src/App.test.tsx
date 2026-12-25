@@ -6,6 +6,7 @@ import { App } from "./App";
 import { useAppearance } from "./appearance";
 import { COMPACT } from "./compact";
 import { useDock } from "./components/Dock";
+import { useNews } from "./news";
 import { notesInitialState, useNotes } from "./notes";
 import { addDays, forgetPlans } from "./plans";
 import { localDate } from "./progress";
@@ -27,10 +28,18 @@ import type {
   Theme,
 } from "./types";
 import { updatesInitialState, useUpdates } from "./updates";
+import { useWelcome } from "./welcome";
 import { MAIN, useWorkspace, workspaceInitialState } from "./workspace/store";
 import { tabsOf } from "./workspace/tree";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
+vi.mock("@tauri-apps/api/app", () => ({ getVersion: async () => "0.3.23" }));
+// The season of the church's year is the test's to say, not the day's the tests run on.
+const season = vi.hoisted(() => ({ on: null as import("./seasons").SeasonDay | null }));
+vi.mock("./seasons", async (original) => ({
+  ...(await original<typeof import("./seasons")>()),
+  seasonOn: () => season.on,
+}));
 
 const range = (first: number, last: number) =>
   Array.from({ length: last - first + 1 }, (_, i) => first + i);
@@ -435,6 +444,7 @@ function serveModule({ translations = [info] }: { translations?: ModuleInfo[] } 
 describe("App", () => {
   beforeEach(() => {
     mockedInvoke.mockReset();
+    season.on = null;
     useAppearance.getState().set({
       theme: "system",
       look: "inset",
@@ -443,6 +453,7 @@ describe("App", () => {
       wordsOfJesus: "red",
       headings: "shown",
       grain: "on",
+      streak: "shown",
       moment: "on",
     });
     // Back to one pane with nothing remembered. A change of lead remembers its place, so the
@@ -454,6 +465,9 @@ describe("App", () => {
     useReader.setState({ ...initialState, page: { kind: "text" } });
     useNotes.setState(notesInitialState);
     useOpened.setState({ opened: {} });
+    // A reader who has been welcomed, with nothing new to be told.
+    useWelcome.setState({ seen: true, newcomer: null, first: "read" });
+    useNews.setState({ news: null, current: null });
     useStudy.setState(studyInitialState);
     useSync.setState(syncInitialState);
     useSettings.setState({ open: false, page: null });
@@ -619,6 +633,9 @@ describe("App", () => {
     expect(field).toHaveFocus();
     await user.type(field, "nowhere");
     expect(await screen.findByText("No verses have “nowhere”.")).toBeInTheDocument();
+    // Words no verse has and no theme is called by still lead somewhere: the themes.
+    await user.click(await screen.findByRole("button", { name: "Open the themes" }));
+    expect(await screen.findByLabelText("Find a theme")).toBeInTheDocument();
   });
 
   it("quotes the theme that the one asked about only points to", async () => {
@@ -1006,8 +1023,13 @@ describe("App", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Watch" })).toBeInTheDocument();
     expect(place("Watch")).toHaveAttribute("aria-current", "page");
     // No natural voice reads here, so there is no film; a chapter can still be heard.
-    expect(screen.getByText(/none to watch here yet/)).toBeInTheDocument();
+    expect(screen.getByText(/once one of Sinai’s natural voices is here/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Listen: John 1" })).toBeInTheDocument();
+    // What is missing has a way to it: the voices are among the settings.
+    await user.click(screen.getByRole("button", { name: "Voices" }));
+    const settings = within(screen.getByRole("dialog", { name: "Settings" }));
+    expect(settings.getByRole("heading", { name: "Read aloud" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
 
     await user.click(place("Plans"));
     expect(await screen.findByRole("region", { name: "Reading plans" })).toBeInTheDocument();
@@ -1029,6 +1051,30 @@ describe("App", () => {
     await user.click(place("Read"));
     expect(await screen.findByRole("heading", { level: 1, name: "John 1" })).toBeInTheDocument();
     expect(place("Read")).toHaveAttribute("aria-current", "page");
+  });
+
+  it("asks a reader in who has made nothing, with a way to what fills each place", async () => {
+    useReader.setState({ page: { kind: "home", place: "yours" } });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    // Nothing starred: the way is to the text, where a star is given.
+    const favourites = within(await screen.findByRole("region", { name: "Favourites" }));
+    expect(favourites.getByText(/you star while reading is kept here/)).toBeInTheDocument();
+    expect(favourites.getByRole("button", { name: "Read John 1" })).toBeInTheDocument();
+
+    // Nothing written: one press starts a note.
+    const notes = within(screen.getByRole("region", { name: "Recent notes" }));
+    await user.click(notes.getByRole("button", { name: "Write a note" }));
+    const panel = within(await screen.findByRole("complementary", { name: "Notes" }));
+    expect(panel.getByRole("textbox", { name: "Note" })).toBeInTheDocument();
+
+    // Nothing read: Recall says what will stand there, and where to begin.
+    await user.click(place("Explore"));
+    const recall = within(await screen.findByRole("region", { name: "Recall" }));
+    await user.click(recall.getByRole("button", { name: "Read John 1" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "John 1" })).toBeInTheDocument();
   });
 
   it("ticks the verse for today once it is opened, though only a chapter keeps the day", async () => {
@@ -1137,8 +1183,10 @@ describe("App", () => {
     expect(screen.getByText(/^A question at a time on what you have read/)).toBeInTheDocument();
 
     // The day's theme is one of the themes there are, and opens in the themes themselves.
+    // The picks are looked up one after another, so they are given time when the tests are many.
+    const slow = { timeout: 5000 };
     await user.click(
-      await screen.findByRole("button", { name: /(Marriage|Wedlock).*Today’s theme/ }),
+      await screen.findByRole("button", { name: /(Marriage|Wedlock).*Today’s theme/ }, slow),
     );
     // On some days the theme is one that only leads to another, and that one is drawn anew.
     await waitFor(() =>
@@ -1147,7 +1195,7 @@ describe("App", () => {
     // A tool with nothing for today still opens.
     await user.click(screen.getByRole("button", { name: "Open people and places" }));
     expect(
-      await screen.findByRole("region", { name: "People and places in this chapter" }),
+      await screen.findByRole("region", { name: "People and places in this chapter" }, slow),
     ).toBeInTheDocument();
   });
 
@@ -1202,6 +1250,182 @@ describe("App", () => {
     expect(screen.getByRole("img", { name: "2 of the last 7 days read" })).toBeInTheDocument();
     // Nothing is said of the day not read yet.
     expect(screen.getByText("A chapter read, heard or watched keeps the day.")).toBeInTheDocument();
+  });
+
+  it("names the season of the church's year on Today, with the chapter for its day", async () => {
+    season.on = {
+      id: "christmas",
+      name: "Christmas",
+      day: 2,
+      said: "The second day of Christmas",
+      reading: { book: "JHN", chapter: 2 },
+    };
+    useReader.setState({ page: { kind: "home" } });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    // One row for the season, beside the reader's own next reading.
+    const row = await screen.findByRole("button", { name: "Christmas: John 2" });
+    expect(within(row).getByText("The second day of Christmas")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Read: John 1" })).toBeInTheDocument();
+    await user.click(row);
+    expect(await screen.findByRole("heading", { level: 1, name: "John 2" })).toBeInTheDocument();
+
+    // Reading it counts like any reading, and ticks the row.
+    await user.click(screen.getByRole("button", { name: "Mark John 2 as read" }));
+    await user.click(place("Today"));
+    expect(
+      await screen.findByRole("button", { name: "Christmas: John 2, done" }),
+    ).toBeInTheDocument();
+  });
+
+  it("says the season and the next reading in one row when they are the same chapter", async () => {
+    season.on = {
+      id: "easter",
+      name: "Easter",
+      day: 1,
+      said: "Easter Day",
+      reading: { book: "JHN", chapter: 1 },
+    };
+    useReader.setState({ page: { kind: "home" } });
+    serveModule();
+    render(<App />);
+
+    expect(await screen.findByRole("button", { name: "Easter: John 1" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Read: John 1" })).not.toBeInTheDocument();
+  });
+
+  it("welcomes a first-time reader on Today with two questions, and never again", async () => {
+    useWelcome.setState({ seen: false });
+    // The version has changed too: a reader who is welcomed is not also told what is new.
+    localStorage.setItem("bible.version", JSON.stringify("0.3.22"));
+    useReader.setState({ page: { kind: "home" } });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Have you read the Bible before?" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 1, name: "Today" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "I have read it" }));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "How do you like to take it in?" }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Listening" }));
+
+    // Then Today, with the chapter to hear first and no way in for a newcomer.
+    expect(await screen.findByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Listen: John 1" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Where to start" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /^New in/ })).not.toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem("bible.welcome") ?? "{}")).toEqual({
+      seen: true,
+      newcomer: false,
+      first: "listen",
+    });
+  });
+
+  it("lets each step of the welcome be skipped", async () => {
+    useWelcome.setState({ seen: false });
+    useReader.setState({ page: { kind: "home" } });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(await screen.findByRole("button", { name: "Skip" }));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "How do you like to take it in?" }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Skip" }));
+
+    // Today as it is for anyone who has not said: the chapter to read, and the way in by Mark.
+    expect(await screen.findByRole("button", { name: "Read: John 1" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "Where to start" })).toBeInTheDocument();
+    expect(useWelcome.getState()).toMatchObject({ seen: true, newcomer: null, first: "read" });
+  });
+
+  it("does not welcome a reader who has read or written anything", async () => {
+    useWelcome.setState({ seen: false });
+    notebook.read.set("JHN 1", Date.now() - 3 * 24 * 60 * 60 * 1000);
+    useReader.setState({ page: { kind: "home" } });
+    serveModule();
+    render(<App />);
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument();
+    await waitFor(() => expect(useWelcome.getState().seen).toBe(true));
+  });
+
+  it("keeps the welcome for Today: a reader who opens at a chapter reads it", async () => {
+    useWelcome.setState({ seen: false });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(await screen.findByRole("heading", { level: 1, name: "John 1" })).toBeInTheDocument();
+    expect(screen.queryByText(/Welcome to Sinai/)).not.toBeInTheDocument();
+    await user.click(place("Today"));
+    expect(await screen.findByText(/Welcome to Sinai/)).toBeInTheDocument();
+  });
+
+  it("says what is new once after the version has changed, with a way to it", async () => {
+    localStorage.setItem("bible.version", JSON.stringify("0.3.22"));
+    useReader.setState({ page: { kind: "home" } });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    const card = await screen.findByRole("region", { name: "New in 0.3.23" });
+    expect(within(card).getByText(/Exodus 14, is a film/)).toBeInTheDocument();
+    // Shown is seen: the next time the app opens it has nothing to say.
+    expect(localStorage.getItem("bible.version")).toBe('"0.3.23"');
+    await user.click(within(card).getByRole("button", { name: "Watch" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Watch" })).toBeInTheDocument();
+
+    // It stays for the visit, until it is put away.
+    await user.click(place("Today"));
+    const again = await screen.findByRole("region", { name: "New in 0.3.23" });
+    await user.click(within(again).getByRole("button", { name: "Put away" }));
+    expect(screen.queryByRole("region", { name: "New in 0.3.23" })).not.toBeInTheDocument();
+  });
+
+  it("has nothing new to say on a first opening, or when the version is the same", async () => {
+    useReader.setState({ page: { kind: "home" } });
+    serveModule();
+    render(<App />);
+
+    expect(await screen.findByRole("button", { name: "Read: John 1" })).toBeInTheDocument();
+    await waitFor(() => expect(localStorage.getItem("bible.version")).toBe('"0.3.23"'));
+    expect(screen.queryByRole("region", { name: /^New in/ })).not.toBeInTheDocument();
+  });
+
+  it("leaves the days in a row out where the reader has turned them off", async () => {
+    useReader.setState({ page: { kind: "home" } });
+    const day = 24 * 60 * 60 * 1000;
+    [12, 11, 10, 2, 1].forEach((ago, at) => {
+      notebook.read.set(`JHN ${at + 1}`, Date.now() - ago * day);
+    });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(await screen.findByText("days in a row")).toBeInTheDocument();
+    await user.keyboard("{Control>},{/Control}");
+    const settings = within(screen.getByRole("dialog", { name: "Settings" }));
+    await user.click(settings.getByRole("button", { name: "Today" }));
+    await user.click(settings.getByRole("switch", { name: "Days in a row" }));
+    expect(localStorage.getItem("bible.appearance")).toContain('"streak":"hidden"');
+    await user.keyboard("{Escape}");
+
+    // No count, no longest row and nothing about keeping a day: the days read stay.
+    expect(screen.queryByText(/in a row|Longest|keeps the day/)).not.toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "2 of the last 7 days read" })).toBeInTheDocument();
+
+    await user.click(place("Stats"));
+    expect(await screen.findByRole("heading", { name: "The last year" })).toBeInTheDocument();
+    expect(screen.queryByText(/in a row|longest row/i)).not.toBeInTheDocument();
+    expect(screen.getByText("days of reading")).toBeInTheDocument();
   });
 
   it("suggests where to start to a reader who has read nothing, and starts First steps", async () => {

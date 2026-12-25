@@ -48,11 +48,23 @@ Across the top of the window are the app's places: **Today**, **Read**, **Watch*
 **Plans**, **Stats** and **Yours**. Read is the text where you last were. On a phone the dock's home button opens Today,
 and the others are a row at the top of it. They are in Go to as well.
 
+The first time Today opens, before you have read or written anything, Sinai asks two things:
+whether the Bible is new to you (then Today begins with Mark, the shortest account of the life
+of Jesus) and whether you like best to read, to listen or to watch, which is what Today puts
+first. Either can be skipped, the answers stay on your device, and it does not ask again;
+**Settings, Today** changes what comes first. There is no account to make.
+
 The app opens on **Today**, a short list for the day, each thing with about how long it takes
 and a tick once it is done:
 
 - **Read**: your plan's reading for today if you follow one, otherwise the chapter you stopped
   in, or the next one if you marked that read.
+- **The season**: in Advent, the twelve days of Christmas, Lent, Holy Week and the fifty days
+  from Easter to Pentecost, a row names the season and has one chapter for that day: Luke 2 on
+  Christmas Day, the days of Holy Week as Mark tells them. Where the chapter is a film you can
+  watch it instead. Reading it counts like any other reading, and nothing is said of a day you
+  let pass. Easter is reckoned the Western way, by the Gregorian calendar; the Orthodox
+  churches often keep it later.
 - **Verse**: a verse for the day, the same for everyone on that date, in the translation you are
   reading. Press it to see it large, with the way to its chapter and to a picture of it.
 - **Something of your own**: a highlight, a favourite or a note from an earlier day, a different
@@ -65,11 +77,15 @@ squares: filled for a day you read, outlined in colour for a day of rest, outlin
 today until you have read. One missed day in any seven is a day of rest and does not end the
 row, and today does not end it before it is over. When a row has ended nothing is said of it:
 the next day you read starts a new one, and your longest row is named under the squares while
-it is longer. The verse and your own are ticked once you have opened them (kept on this device
+it is longer. If you would sooner not count, **Settings, Today** turns the days in a row off:
+the flame and the count go from Today and from Stats, and the days you have read stay. The verse and your own are ticked once you have opened them (kept on this device
 only), but only a chapter keeps the day. Beside the list,
 **Recall** asks one short question at a time on what you have read: which book a verse is
 from, who said it (in an English translation), or one of your favourite verses to say by heart
 from the first letters of its words. Nothing is scored or kept.
+
+A place you have not filled yet says in a sentence what will stand there, with a button to the
+thing that fills it: the next reading, a new note, the voices.
 
 **Watch** has the chapters that are films, the ones you have finished ticked, and a way to hear
 the next chapter read aloud. **Plans** has the reading plans. **Yours** has what you have made
@@ -110,7 +126,7 @@ reading of your plan. The chapter that finishes a book presses the book's own pr
 "Genesis read". The card goes by itself after a few seconds, and at once if you press Escape, tap
 it, press anywhere else or draw it down with a finger. Taking the mark away again shows none of it.
 On an Android phone the press comes with a short tap. **The finished chapter** in Settings, under
-Reading, turns the moment off.
+Today, turns the moment off.
 
 **Milestones** are few: the first chapter, the first book finished, a Gospel finished, 7 and 40
 days of reading, 100 chapters, the New Testament and the whole Bible, and 7, 30, 100 and 365 days
@@ -128,6 +144,9 @@ Testament in 90 days, the Gospels in 30 days, or Psalms and Proverbs in a month.
 Bible? First steps is a chapter a day for a month: Mark, the shortest account of the life of
 Jesus, then the chapters the whole story turns on, from Genesis 1 to Revelation 21. Until you
 have read a chapter, Today offers it beside the list.
+
+After an update, Today says once what is new in it, in two or three lines, each with a way to
+the thing. The cross puts it away, and it is gone the next time you open Sinai.
 
 The two long plans come in more than one order, chosen under the plan's name. For the Bible in
 a year:
@@ -402,9 +421,10 @@ Everything you can choose is in **Settings**: `Ctrl ,` (`⌘ ,` on a Mac), or th
 the book list; on a phone, the button at the top right of the home screen.
 
 - **Reading:** the size, verse by verse or in paragraphs, how wide the text may run, the words of
-  Jesus in red or not, the headings over the text, and the moment a chapter marked as read is
-  given.
+  Jesus in red or not, and the headings over the text.
 - **Appearance:** light or dark, the paper grain, and the window's look.
+- **Today:** what comes first, reading, listening or watching; whether your days in a row are
+  counted; and the moment a chapter marked as read is given.
 - **Bibles:** the translations you have, and adding your own.
 - **Read aloud:** the speed, the voice, and whether chapters you have heard are marked as read.
 - **Sync:** your notes on every device.

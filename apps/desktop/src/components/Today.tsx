@@ -1,15 +1,17 @@
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, Play } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { highlighted, verseInTranslations } from "../api";
+import { useCountsDays } from "../appearance";
 import { chapterOf, type ExcerptOf, excerptKey, useExcerpts } from "../excerpts";
 import type { Showing } from "../film";
 import { reducedMotion } from "../motion";
 import { bookName, chapterBook } from "../navigation";
 import { useNotes } from "../notes";
 import { dayInWords, planInfo } from "../plans";
+import { seasonOn } from "../seasons";
 import { sectionOf } from "../sections";
 import { versesIn } from "../selection";
-import { watch } from "../speech";
+import { readAloudAt, watch } from "../speech";
 import type { Streak } from "../streak";
 import {
   filmFor,
@@ -24,12 +26,15 @@ import {
   wordsIn,
 } from "../today";
 import type { Book, Highlighted, Location, ModuleInfo } from "../types";
+import { firstOpening, useWelcome } from "../welcome";
 import { useView } from "../workspace/pane";
 import { Cover, useFilms } from "./FilmShelf";
 import { favouriteName, openNote, PlaceHead, sectionColour, usePaneGoTo } from "./HomePage";
 import { passageName, when } from "./NotesPanel";
 import { Print } from "./Print";
 import { usePicture } from "./VersePicture";
+import { Welcome } from "./Welcome";
+import { WhatsNew } from "./WhatsNew";
 
 const longDate = new Intl.DateTimeFormat("en-GB", {
   weekday: "long",
@@ -170,7 +175,8 @@ export function TodayRow({
   book: string;
   /** What a screen reader calls it. */
   label: string;
-  kind: string;
+  /** What kind of thing it is and how long it takes, small over the title. */
+  kind?: string;
   title: string;
   note?: string | undefined;
   /** The note is words of the text, in the serif. */
@@ -206,7 +212,7 @@ export function TodayRow({
           </span>
         )}
         <span className="today-words">
-          <span className="today-kind caps">{kind}</span>
+          {kind === undefined ? null : <span className="today-kind caps">{kind}</span>}
           <span className="today-title">{title}</span>
           {note === undefined ? null : (
             <span
@@ -249,17 +255,19 @@ export function Flame({ lit, size = 18 }: { lit: boolean; size?: number }) {
  * The days in a row beside the last seven days: a square each, filled where a chapter was read,
  * outlined in the accent on a day of rest, outlined plainly while today is still open. Under
  * them the longest row, when it is longer than this one. A row that has ended is not spoken of.
+ * Where the reader has the days in a row left out, only the squares stand, and a day of rest is
+ * a day like any other not read.
  */
-function Rhythm({ streak }: { streak: Streak }) {
+function Rhythm({ streak, counted }: { streak: Streak; counted: boolean }) {
   const days = useLate("days", streak.days);
   const kept = useLate("kept", streak.today);
   const first = useRef(days);
   const read = streak.week.filter((day) => day.state === "read").length;
-  const rest = streak.week.filter((day) => day.state === "rest").length;
+  const rest = counted ? streak.week.filter((day) => day.state === "rest").length : 0;
   return (
     <div className="today-rhythm">
       <div className="today-rhythm-row">
-        {days === 0 ? null : (
+        {days === 0 || !counted ? null : (
           <p className="today-streak">
             <Flame lit={kept} />
             <span
@@ -280,12 +288,18 @@ function Rhythm({ streak }: { streak: Streak }) {
           {streak.week.map((day, at) => (
             <span
               key={day.date}
-              data-state={at === 6 && day.state === "read" && !kept ? "open" : day.state}
+              data-state={
+                at === 6 && day.state === "read" && !kept
+                  ? "open"
+                  : day.state === "rest" && !counted
+                    ? "missed"
+                    : day.state
+              }
             />
           ))}
         </p>
       </div>
-      {streak.longest > streak.days ? (
+      {counted && streak.longest > streak.days ? (
         <p className="today-longest">
           Longest: {streak.longest} {streak.longest === 1 ? "day" : "days"}
         </p>
@@ -294,6 +308,8 @@ function Rhythm({ streak }: { streak: Streak }) {
   );
 }
 
+const same = (a: Location, b: Location) => a.book === b.book && a.chapter === b.chapter;
+
 const verseName = (books: readonly Book[], verse: ExcerptOf) =>
   `${chapterBook(books, verse.book)} ${verse.chapter}:${verse.from}${
     verse.to === verse.from || verse.to === null ? "" : `\u2013${verse.to}`
@@ -301,7 +317,8 @@ const verseName = (books: readonly Book[], verse: ExcerptOf) =>
 
 /**
  * Today: a short list for the day, each thing with its kind and its minutes, ticked once it is
- * done, and the days in a row beside the title. A chapter read, heard or watched keeps the day;
+ * done, and the days in a row beside the title. In a season of the church's year one row names
+ * it, with the chapter for that day (`seasons.ts`). A chapter read, heard or watched keeps the day;
  * nothing here says what was missed.
  */
 export function Today({
@@ -335,6 +352,10 @@ export function Today({
   const films = useFilms();
   const highlights = useHighlights();
   const [verseOpen, setVerseOpen] = useState(false);
+  const counted = useCountsDays();
+  const welcome = useWelcome();
+  // Nothing is said of keeping a day where the days in a row are left out.
+  const keeps = counted && !streak.today ? KEEPS : "";
   // Yesterday's ticks are not today's.
   if (late.day !== today) {
     late.day = today;
@@ -354,6 +375,38 @@ export function Today({
   );
   const film = ready ? filmFor(films, record.read, today) : null;
 
+  // What the reader has made is all here: whether there is any of it decides the welcome.
+  const known = record.loaded && notes.loaded && highlights !== null;
+  const untouched =
+    known &&
+    record.read.length === 0 &&
+    record.favourites.length === 0 &&
+    record.plan === null &&
+    notes.notes.length === 0 &&
+    highlights.length === 0;
+  const setWelcome = welcome.set;
+  useEffect(() => {
+    // A reader who has read or written anything is never welcomed.
+    if (known && !untouched && !welcome.seen) setWelcome({ seen: true });
+  }, [known, untouched, welcome.seen, setWelcome]);
+  // The season of the church's year, where the translation being read has the day's chapter.
+  const season = useMemo(() => {
+    const found = seasonOn(today);
+    const book = books.find(({ code }) => code === found?.reading.book);
+    return found !== null && book?.chapters.includes(found.reading.chapter) === true ? found : null;
+  }, [today, books]);
+  const seasonMinutes = useMinutes(season === null ? [] : [season.reading], info.id);
+  // The next reading is the season's own chapter: one row says both.
+  const seasonal =
+    season !== null &&
+    latest === undefined &&
+    next !== null &&
+    next.plan === null &&
+    same(next.target, season.reading);
+  // The film of the season's chapter, which its row offers.
+  const seasonFilm =
+    season === null ? undefined : films.find((candidate) => same(candidate, season.reading));
+
   const opening: ExcerptOf | null =
     next === null || next.plan !== null ? null : { ...next.target, from: 1, to: 1 };
   const ownPassage = own === null || own.kind === "note" ? null : own.passage;
@@ -364,7 +417,14 @@ export function Today({
   const words = (passage: ExcerptOf | null) =>
     passage === null ? undefined : (texts.get(excerptKey(passage)) ?? "\u00a0");
 
+  // On a first opening the welcome is there at once, before the notes have answered: on the web
+  // they wait for the engine, and the page must not.
+  if (!welcome.seen && (known ? untouched : firstOpening)) {
+    return <Welcome book={(next?.target ?? stopped).book} />;
+  }
+
   const rows: { id: string; done: boolean; row: ReactNode }[] = [];
+  const listens = welcome.first === "listen";
 
   if (ready && latest !== undefined) {
     const on = next?.target ?? latest;
@@ -388,7 +448,7 @@ export function Today({
         />
       ),
     });
-  } else if (ready && next !== null) {
+  } else if (ready && next !== null && !seasonal) {
     const name = dayInWords(books, next.chapters);
     rows.push({
       id: "read",
@@ -397,8 +457,8 @@ export function Today({
         <TodayRow
           id="read"
           book={next.target.book}
-          label={`Read: ${name}`}
-          kind={minutes === null ? "Read" : `Read · ${minutes} min`}
+          label={`${listens ? "Listen" : "Read"}: ${name}`}
+          kind={listens ? "Listen" : minutes === null ? "Read" : `Read · ${minutes} min`}
           title={name}
           note={
             next.plan === null
@@ -408,8 +468,47 @@ export function Today({
           text={next.plan === null}
           language={info.language}
           side={<span className="today-numeral">{next.target.chapter}</span>}
-          onPress={() => void goTo(next.target)}
+          onPress={() => void (listens ? readAloudAt(next.target) : goTo(next.target))}
         />
+      ),
+    });
+  }
+
+  if (ready && season !== null) {
+    const { reading } = season;
+    const name = `${chapterBook(books, reading.book)} ${reading.chapter}`;
+    const done = readToday.some((entry) => same(entry, reading));
+    const showing = seasonFilm;
+    rows.push({
+      id: "season",
+      done,
+      row: (
+        <TodayRow
+          id="season"
+          book={reading.book}
+          label={`${season.name}: ${name}`}
+          kind={seasonMinutes === null ? season.name : `${season.name} · ${seasonMinutes} min`}
+          title={name}
+          note={season.said}
+          done={done}
+          side={
+            showing === undefined ? (
+              <span className="today-numeral">{reading.chapter}</span>
+            ) : (
+              <Cover film={showing} />
+            )
+          }
+          onPress={() => void goTo(reading)}
+        >
+          {showing === undefined ? null : (
+            <div className="today-season">
+              <button type="button" className="today-way" onClick={() => void watch(showing)}>
+                <Play className="today-way-arrow" size={13} strokeWidth={2} aria-hidden="true" />
+                Watch the film · {showing.minutes} min
+              </button>
+            </div>
+          )}
+        </TodayRow>
       ),
     });
   }
@@ -545,8 +644,15 @@ export function Today({
     }
   }
 
-  if (film !== null)
+  // One film at a time: where the season's row offers its chapter's, no other is put forward.
+  if (film !== null && seasonFilm === undefined)
     rows.push({ id: "film", done: film.done, row: <FilmRow books={books} {...film} /> });
+
+  // A reader who likes to watch has the day's film first, where there is one.
+  if (welcome.first === "watch") {
+    const lead = seasonFilm === undefined ? "film" : "season";
+    rows.sort((a, b) => Number(b.id === lead) - Number(a.id === lead));
+  }
 
   const done = rows.filter((row) => row.done).length;
   const book = books.find((candidate) => candidate.code === (next?.target ?? stopped).book);
@@ -554,8 +660,9 @@ export function Today({
   return (
     <>
       <PlaceHead title="Today" date={longDate.format(now)}>
-        <Rhythm streak={streak} />
+        <Rhythm streak={streak} counted={counted} />
       </PlaceHead>
+      <WhatsNew />
       <div className="today">
         <div>
           <ul className="today-list arrive" aria-label="For today">
@@ -563,15 +670,15 @@ export function Today({
               <Fragment key={id}>{row}</Fragment>
             ))}
           </ul>
-          {rows.length === 0 ? null : (
+          {rows.length === 0 || (done === 0 && keeps === "") ? null : (
             <p className="today-count">
               {done === 0
-                ? KEEPS
+                ? keeps
                 : done === rows.length
                   ? done === 1
                     ? "Done."
                     : `All ${done} done.`
-                  : `${done} of ${rows.length} done.${streak.today ? "" : ` ${KEEPS}`}`}
+                  : `${done} of ${rows.length} done. ${keeps}`.trim()}
             </p>
           )}
         </div>

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export type SettingsPage = "reading" | "look" | "bibles" | "aloud" | "sync" | "about";
+export type SettingsPage = "reading" | "look" | "today" | "bibles" | "aloud" | "sync" | "about";
 
 interface SettingsState {
   open: boolean;

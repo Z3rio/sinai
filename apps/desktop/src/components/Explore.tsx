@@ -72,12 +72,15 @@ export function Explore({
   today,
   read,
   favourites,
+  target,
 }: {
   info: ModuleInfo;
   books: readonly Book[];
   today: string;
   read: readonly ReadChapter[];
   favourites: readonly Favourite[];
+  /** Where reading goes on: what Recall sends a reader to who has read nothing. */
+  target: Location;
 }) {
   const goTo = usePaneGoTo();
   const theme = useFound(`theme ${today}`, async () => {
@@ -161,9 +164,13 @@ export function Explore({
           Recall
         </h2>
         <p className="explore-about">
-          A question at a time on what you have read. Once a chapter is marked as read, the first
-          one stands here.
+          A question at a time on what you have read: the first stands here once a chapter is marked
+          as read.
         </p>
+        <button type="button" className="today-way" onClick={() => void goTo(target)}>
+          Read {chapterBook(books, target.book)} {target.chapter}
+          <ArrowRight className="today-way-arrow" size={15} strokeWidth={1.75} aria-hidden="true" />
+        </button>
       </section>
     ) : (
       <RecallPanel info={info} books={books} read={read} favourites={favourites} />

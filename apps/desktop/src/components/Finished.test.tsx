@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
+import { useAppearance } from "../appearance";
 import type { Book } from "../types";
 import { Finished } from "./Finished";
 
@@ -37,6 +38,21 @@ test("presses the chapter's number and says it is read, how far the book is, the
   await userEvent.click(screen.getByRole("button", { name: "Next: Jonah 1" }));
   expect(onGo).toHaveBeenCalledWith({ book: "JON", chapter: 1 });
   expect(onClose).toHaveBeenCalled();
+});
+
+test("says nothing of the days in a row to a reader who has them left out", () => {
+  useAppearance.getState().set({ streak: "hidden" });
+  const { container } = render(
+    <Finished
+      books={books}
+      read={[{ book: "GEN", chapter: 1, read: yesterday }]}
+      place={{ book: "GEN", chapter: 3 }}
+      onClose={() => {}}
+    />,
+  );
+  useAppearance.getState().set({ streak: "shown" });
+  expect(screen.getByText("Genesis 3 read")).toBeInTheDocument();
+  expect(container.querySelector(".finished-streak")).toBeNull();
 });
 
 test("says nothing of the days in a row for a second chapter of the day", () => {

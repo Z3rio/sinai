@@ -116,6 +116,10 @@
   margin: 0;
 }
 
+.explore-card > .today-way {
+  margin-top: 14px;
+}
+
 .explore-card > .home-more {
   margin-top: 10px;
 }
