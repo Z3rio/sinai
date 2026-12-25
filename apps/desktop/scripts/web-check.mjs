@@ -8,7 +8,7 @@
 // runs it; CHROME names the browser when it is not where this looks.
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -17,17 +17,23 @@ import { fileURLToPath } from "node:url";
 
 const dist = fileURLToPath(new URL("../dist-web/", import.meta.url));
 
-// The apps fetch a film's drawings from here by these names, and keep only what matches
-// (src-tauri/src/films.rs).
-const films = JSON.parse(readFileSync(new URL("../src/data/films.json", import.meta.url), "utf8"));
-for (const { art, sha256 } of Object.values(films).flat()) {
-  const file = `films/${art}.${sha256.slice(0, 12)}.webp`;
-  const found = createHash("sha256")
-    .update(readFileSync(`${dist}${file}`))
-    .digest("hex");
-  if (found !== sha256) throw new Error(`${file} is not the drawing the apps expect.`);
+// The apps fetch a film's drawings from here, each by its name with the start of its checksum,
+// and keep only what matches (src-tauri/src/films.rs, which has the checksums from the drawings
+// themselves). So every drawing in the films' folders must be here, as it is there.
+const art = fileURLToPath(new URL("../src/film/art/", import.meta.url));
+const sum = (file) => createHash("sha256").update(readFileSync(file)).digest("hex");
+const films = readdirSync(art);
+if (films.length === 0) throw new Error("There are no films to look for in the build.");
+for (const film of films) {
+  for (const name of readdirSync(`${art}${film}`).filter((name) => name.endsWith(".webp"))) {
+    const sha256 = sum(`${art}${film}/${name}`);
+    const file = `films/${film}/${name.slice(0, -5)}.${sha256.slice(0, 12)}.webp`;
+    if (sum(`${dist}${file}`) !== sha256) {
+      throw new Error(`${file} is not the drawing the apps expect.`);
+    }
+  }
 }
-console.log(`The drawings of ${Object.keys(films).length} films are as the apps expect them.`);
+console.log(`The drawings of ${films.length} films are as the apps expect them.`);
 const PORT = 4173;
 const DEBUG = 9229;
 const EXPECTED = "In the beginning was the Word";

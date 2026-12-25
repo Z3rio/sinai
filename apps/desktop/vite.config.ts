@@ -6,6 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import type { Plugin, UserConfig } from "vite";
 import { defineConfig } from "vitest/config";
+import { filmArt } from "./scripts/film-art.ts";
 
 const host = process.env.TAURI_DEV_HOST;
 
@@ -100,8 +101,14 @@ const webOffline: Plugin = {
   },
 };
 
-export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss(), ...(mode === "web" ? [webHead, webOffline] : [])],
+export default defineConfig(({ mode, command }) => ({
+  plugins: [
+    react(),
+    tailwindcss(),
+    // Every drawing while Sinai is worked on; what a built app has when it is built or tested.
+    filmArt(command === "serve" && mode !== "test" && process.env.FILMS !== "app"),
+    ...(mode === "web" ? [webHead, webOffline] : []),
+  ],
   // Tauri prints Rust compiler errors to the same terminal; clearing it would hide them.
   clearScreen: false,
   server: {

@@ -1531,11 +1531,13 @@ and the rest of its drawings are fetched from Sinai's site the first time it is 
 - **Making one:** a story is a list of scenes hung on words of the text (`src/film/genesis-1.ts`), over
   drawings of its own, or another film's, and sounds that all films share. `scripts/film.py` measures the lines, cuts the
   drawings and says how they are asked for. Few drawings, moved well: about forty for six minutes. A
-  phone held upright sees the middle third of a picture, so the camera ends on what matters. A new
-  film's cover is named in `film/kept.ts`, to come with the app; `vitest -u` then writes what the
-  shell fetches, with its checksums, into `src/data/films.json`, and the web build puts those
-  drawings on the site under names that carry the checksum (`scripts/web.mjs`). A film drawn anew
-  has new names there, so an app from before it says that the film needs a newer Sinai.
+  phone held upright sees the middle third of a picture, so the camera ends on what matters. Nothing
+  is listed by hand for a new film: its cover is read out of its story, to come with the app
+  (`scripts/film-art.ts`), the build writes every drawing's checksum for the shell
+  (`src-tauri/build.rs`), and the web build puts every drawing on the site under a name that
+  carries the checksum (`scripts/web.mjs`). While it is made, `pnpm dev` has all its drawings at
+  hand. A film drawn anew has new names on the site, so an app from before it says that the film
+  needs a newer Sinai.
 
 ### About this chapter
 
