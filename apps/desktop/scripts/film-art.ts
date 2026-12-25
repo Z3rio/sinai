@@ -13,13 +13,19 @@ export const FILMS_IN_APP = ["genesis-1", "psalm-23", "luke-2"];
 
 const FILMS = `${import.meta.dirname}/../src/film/`;
 
-/** Every drawing there is: its film's folder, and its file as `drawingFile` gives it. */
+/**
+ * Every drawing there is: its film's folder, and its file as `drawingFile` gives it. In the order
+ * of their names on every computer, so one build is like another.
+ */
 const drawings = (films: string) =>
-  readdirSync(`${films}art`).flatMap((folder) =>
-    readdirSync(`${films}art/${folder}`)
-      .filter((name) => name.endsWith(".webp"))
-      .map((name) => ({ folder, file: `art/${folder}/${name}` })),
-  );
+  readdirSync(`${films}art`)
+    .sort()
+    .flatMap((folder) =>
+      readdirSync(`${films}art/${folder}`)
+        .filter((name) => name.endsWith(".webp"))
+        .sort()
+        .map((name) => ({ folder, file: `art/${folder}/${name}` })),
+    );
 
 /** The drawing that stands for each film on Watch, as its story names it (`folder` and `cover`). */
 const covers = (films: string) =>
