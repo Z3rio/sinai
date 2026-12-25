@@ -27,6 +27,24 @@ const watch = { way: "Watch", to: { place: "watch" } } as const;
 
 export const NEWS: readonly News[] = [
   {
+    version: "0.3.29",
+    lines: [
+      {
+        text: "Sinai is smaller: three films come with it, and the others are fetched the first time you watch them.",
+        ...watch,
+      },
+      {
+        text: "Three new films: the cross (Mark 15), the empty tomb (John 20) and the new heaven and the new earth (Revelation 21).",
+        ...watch,
+      },
+      {
+        text: "Milestones are a ladder of twenty now, each with a print of its own. Today shows the next one and how far off it is.",
+        way: "Stats",
+        to: { place: "stats" },
+      },
+    ],
+  },
+  {
     version: "0.3.28",
     lines: [
       {
