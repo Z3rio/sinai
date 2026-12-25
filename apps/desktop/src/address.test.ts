@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import {
   addressOf,
@@ -119,6 +120,28 @@ describe("an address in the app's own scheme", () => {
     expect(askedByApp("sinai://read/kjv/john/3")?.verse).toBeNull();
     expect(askedByApp("sinai://read/")).toBeNull();
     expect(askedByApp("https://www.sinaibible.com/read/kjv/john/3")).toBeNull();
+  });
+
+  // The plugin is told of the scheme in one file and the iPhone in another (docs/apple.md).
+  it("is a scheme the iPhone app names", () => {
+    // From apps/desktop, where the tests are run.
+    const file = (name: string) => readFileSync(`src-tauri/${name}`, "utf8");
+    const config = JSON.parse(file("tauri.conf.json")) as {
+      identifier: string;
+      plugins: { "deep-link": { mobile: { scheme: string[] }[] } };
+    };
+    const schemes = config.plugins["deep-link"].mobile.flatMap((link) => link.scheme);
+    expect(schemes).toEqual(["sinai"]);
+    const named =
+      /<key>CFBundleURLTypes<\/key>\s*<array>([\s\S]*?)<\/array>\s*<\/dict>\s*<\/array>/.exec(
+        file("Info.ios.plist"),
+      )?.[1];
+    for (const scheme of schemes) {
+      expect(named).toContain(`<string>${config.identifier}.${scheme}</string>`);
+      expect(named).toMatch(
+        new RegExp(`<key>CFBundleURLSchemes</key>\\s*<array>\\s*<string>${scheme}</string>`),
+      );
+    }
   });
 
   it("leads to the verse in the translation being read, without asking when it is the same", async () => {

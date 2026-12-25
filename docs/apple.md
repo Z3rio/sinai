@@ -293,9 +293,12 @@ it: an extension, written in SwiftUI, in `apps/desktop/src-tauri/ios/Widgets`.
 A press on a widget opens the app at the verse. The widget's link is the verse's address on the
 web under the app's own scheme, `sinai://read/kjv/john/3#v16` (`bible build-widget` writes the
 address beside each verse; `apps/desktop/src/address.ts` reads it). Tauri's deep-link plugin
-hands it to the interface, on phones only, and writes the scheme into the app's `Info.plist`
-when the app is built, from `plugins.deep-link` in `tauri.conf.json`. A scheme asks nothing of
-the Apple account: no associated domain, no capability.
+hands it to the interface, on phones only. The scheme is named twice, and the two must agree
+(`address.test.ts` sees to it): in `plugins.deep-link` in `tauri.conf.json`, for the plugin, and
+in `src-tauri/Info.ios.plist`, which Tauri adds to the app's `Info.plist` at every build. The
+plugin writes it there as well, but only while the plugin itself is compiled: a build that has
+it compiled already, as GitHub's cache gives a release, would name no scheme (0.3.24's iPhone
+build did not). A scheme asks nothing of the Apple account: no associated domain, no capability.
 
 Tauri knows nothing of extensions, so `apps/desktop/scripts/ios.mjs` adds this one to the
 project that `tauri ios init` makes; `pnpm ios:init` and the iPhone workflow both run it. It
