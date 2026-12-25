@@ -7,9 +7,23 @@
   questions, so a new build does not wait as "Missing Compliance": standard algorithms only, and
   not distributed in France. See docs/apple.md, step 7, before offering the app in France.
   The background mode lets reading aloud go on when the phone locks.
+  The URL scheme is the one a widget's verse opens the app by, as `plugins.deep-link` in
+  tauri.conf.json has it. The deep-link plugin writes it too, but only while the plugin is
+  compiled: a build that has it compiled already, from a cache, would name no scheme.
 -->
 <plist version="1.0">
 <dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>dev.sinai.bible.sinai</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>sinai</string>
+			</array>
+		</dict>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSPhotoLibraryAddUsageDescription</key>
