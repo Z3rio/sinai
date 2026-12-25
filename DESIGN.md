@@ -588,10 +588,12 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   verses wait in an 11% wash of the section's colour and their numbers take the accent.
 - **Selection bar:** a 40px raised pill above the selection (below it near the top bar): the
   verse numbers in faint tabular figures, five 20px swatches (the current colour gets a ring),
-  an eraser when something is highlighted, a hairline, then Note, the star, Copy and Picture. It
+  an eraser when something is highlighted, a hairline, then Note, the star, By heart (a book
+  with a heart, in the accent while the verses are being learnt, not filled so the heart shows;
+  left out for more than ten), Copy and Picture. It
   follows the text as it scrolls and keeps the text selection when pressed. On a touch screen it
   lies across the foot of the screen, clear of the system's own menu, with 26px swatches and 44px
-  buttons that say what they do, an 11px word under each icon: Note, Favourite, Copy, Picture and,
+  buttons that say what they do, an 11px word under each icon: Note, Favourite, By heart, Copy, Picture and,
   where the system can send things on, Share (the verses, their reference and a link to them on the
   web). They go on a second row where one is too narrow, as on every phone held upright, and all
   five fit a phone 320px wide.
@@ -630,7 +632,8 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
 - **Today** (`components/Today.tsx`, `src/today.ts`; its styles, and the places', are
   `styles/today.css`): a short, finite list for the day. The date in caps over the name, and at
   the right of the name **the days in a row** (the streak; its rules are `src/streak.ts`, and it
-  is counted from the chapters read alone, so it is the same on every device):
+  is counted from the chapters read and the verses gone over by heart alone, so it is the same
+  on every device):
   - **The flame and the number:** a flame 14px wide drawn as the mark is, in two straight-edged
     faces, one in the accent mark and one in the accent, never an emoji; the number in the serif
     at 22px; "days in a row" in muted 12px (in a pane under 480px the words are for screen
@@ -650,10 +653,10 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
     squares stay, a day of rest as a day not read, and so do the year's calendar and the days
     of reading: what was read cannot be lost. Anything new that shows the row asks the same hook.
 
-  A day is kept by a chapter read, heard or watched. The verse and the reader's own are ticked
-  but keep no day. Nothing on the page says what was not done. Under the head, two columns (1.7
+  A day is kept by a chapter read, heard or watched, or by verses gone over by heart. The verse
+  and the reader's own are ticked but keep no day. Nothing on the page says what was not done. Under the head, two columns (1.7
   to 1, 56px apart; one under 760px).
-  - **The list**, at the left: at most four rows, five in a season of the church's year,
+  - **The list**, at the left: at most five rows, six in a season of the church's year,
     between hairlines under a `--line-strong` rule. A row is one button: a 22px circle with a 1.5px hairline, which fills with the colour
     of the row's own part of the Bible and takes a tick in the pane colour once the row is done;
     its kind and minutes in caps ("Read · 4 min"); its title in the serif at 22px; a muted line
@@ -696,13 +699,18 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   - **Watch:** a [film](#a-chapter-as-a-film) whose chapter is not read yet, with its minutes
     and its cover; ticked once that chapter is marked read that day. Left out where no film can
     be watched and once all are.
+  - **By heart:** on a day [verses by heart](#verses-by-heart) are due, "By heart · 2 min" (40
+    seconds a verse), "3 verses to go over", and their references in the muted line, coloured
+    by the first one's part of the Bible; an arrow at the right, and a press opens Explore.
+    Once they are gone over it is ticked and says "3 verses gone over". Left out on a day none
+    are due or gone over.
   - **First:** the reader says how they like to take the Bible in, in the welcome or in
     Settings, Today (`src/welcome.ts`, kept on the device): reading leaves the list as it is,
     listening makes the Read row one to hear, and watching puts the day's film first, the
     season's row where that is the film. All the rows are there either way.
   - **The count**, under the list in muted 12.5px: "1 of 4 done. A chapter read, heard or
-    watched keeps the day." Before anything is done, only the second sentence; once a chapter is
-    read that day, only the first; at the end, "All 4 done."
+    watched keeps the day, and so do verses gone over by heart." Before anything is done, only the
+    second sentence; once the day is kept, only the first; at the end, "All 4 done."
   - **Motion** (see Motion for the tokens): the rows come in one after another as every list
     does. A row done fills its circle in `--brisk` and the tick is drawn through it, short
     stroke first (`--brisk`, `--quick` later); today's square fills and the flame brightens in
@@ -722,8 +730,9 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
 - **Explore** (`components/Explore.tsx`, `styles/explore.css`; the day's picks in
   `src/explore.ts`): the study tools out of their menu, a card each, and no tool of its own.
   Two columns 44px apart, each as long as its own cards (Themes, Map, Hebrew and Greek; Five
-  minutes on a theme, People and places, Recall); under 760px one column, in the order Five
-  minutes on a theme, Themes, People and places, Map, Recall, Hebrew and Greek. A card is a panel under a strong hairline: the tool's icon at 13px
+  minutes on a theme, By heart, People and places, Recall); under 760px one column, in the order
+  Five minutes on a theme, Themes, People and places, Map, By heart, Recall, Hebrew and Greek,
+  but By heart first of all on a day verses are due, so that Today's row leads straight to it. A card is a panel under a strong hairline: the tool's icon at 13px
   and its name as the heading, a muted 13px line on what it is, what it has for today, and
   "Open the themes" in muted 12.5px at 500, which opens the tool as the Study menu does.
   - **What it has for today** is a row the width of the card: the name in the serif at 24px, a
@@ -739,6 +748,8 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
     italic 14px, and opens the verse with the Hebrew and Greek beside it.
   - **Recall** is home's own panel, a question right there. Before anything is read or starred
     a line says what will stand there, over a button to the next reading.
+  - **By heart** ([verses by heart](#verses-by-heart)) is practice, as Recall is, so it stands
+    with the tools rather than under Yours: what the reader learns, not what they made.
   - A tool with nothing for the day keeps its card, its line and its way in.
   - **Five minutes on a theme** is the one card that is no tool: an hourglass and its name as
     the heading, "A few short passages for how you are today." and eight plain words as hairline
@@ -756,7 +767,8 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
     the next take turns by the day. They come in as every list does. Under a strong hairline, the
     ways on as Today's are drawn: "Read Psalm 34" with an arrow in the accent, the chapter the
     last passage is from, opened at it, and "Back to Today". Nothing is kept of a sitting, it
-    has no address of its own, and it keeps no day: only a chapter read, heard or watched does.
+    has no address of its own, and it keeps no day: only a chapter read, heard or watched does,
+    or verses gone over by heart.
 - **Plans:** the plan card when a plan is followed, then the reading plans panel
   ([Reading plans](#reading-plans)).
 - **Stats** (`components/Stats.tsx`, `styles/stats.css`; worked out in `src/stats.ts`): what the
@@ -803,9 +815,42 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   - **Nothing read:** no figures and no charts. "Nothing to count yet." in the serif at 26px,
     two lines on what counts, and a button to the next reading.
 - **Yours:** two columns (one under 760px), **Favourites** and **Recent notes**, five rows
-  each. Rows are flat until hovered:
+  each, then **Prayers**. Rows are flat until hovered:
   the reference in ink 500, the verse's words in the serif at 15px, muted, two lines. An empty
   list invites: Favourites to the next reading, Recent notes to a new note.
+  - **Prayers** (`components/Prayers.tsx`): private, and synced sealed like the notes. A line to
+    add one: a 34px field "Who or what to pray for" (300 letters at most), a narrower
+    one "Verse, if any" read as Go to reads a reference, and a solid accent "Add". A verse it
+    cannot read says so under them in ink and is not added. Then a line each between `--line`
+    hairlines: the words in ink 14.5px, under them in faint 12px "Added 3 Dec" and the verse in
+    the accent, opening it; at the right two 30px quiet buttons, a tick (Mark answered) and a
+    cross (take it off the list). An answered prayer leaves the list for **Answered (2)**, a
+    muted 12.5px button under it that opens them, the newest answered first: the words muted,
+    "Answered 24 Dec, added 3 Dec", and an arrow back (still praying for it) in place of the
+    tick. Nothing counts prayers, here or on Stats. With none, the list invites with the sentence
+    alone: the field above is the way in.
+- **Verses by heart** (`components/ByHeart.tsx`, `src/byHeart.ts`; the gaps are the core's,
+  `crates/core/src/by_heart.rs`): a panel on Explore with Recall's heading and a book with a
+  heart, and "3 today" at the right on a day some are due. A verse or a run of at most ten in
+  one chapter is taken up from the selection bar, from a favourite here ("Take up a favourite",
+  five at a time, a row each with a plus in the accent), or from Recall's "Learn it by heart".
+  - **Going over one:** its reference in the serif at 24px, then the help in Recall's verse
+    style (Literata 18px): the whole text, its first letters spaced, every other word left out
+    (each keeping its room over a 1.5px `--line-strong` line; a screen reader says "blank"), or
+    "Say it, then see how it went." in faint. A new verse starts with the words; steps 1 and 2
+    with the letters, 3 and 4 with the gaps, and from 5 nothing. "More help or show the words"
+    under it in Recall's muted line gives more. Then "Knew it", "Nearly" and "Not yet" as
+    Recall's 32px hairline buttons. Nothing is scored and nothing scolds: "Not yet" brings the
+    verse back tomorrow, "Nearly" a step back, "Knew it" a step on, along gaps of 1, 2, 4, 7,
+    14, 30, 60 and 120 days. A line says when the one just gone over comes back ("Psalm 23:1
+    comes back in 4 days.").
+  - **A day's share:** at most five, the longest waiting first; more wait for tomorrow, and
+    missed days do not pile up. With none left: "All gone over for today. Psalm 23:1 comes back
+    tomorrow." or "Nothing to go over today." and when the next comes; before any is taken up, a
+    muted line on how to take one up.
+  - **Your verses (4)**, a muted button, lists them with when each comes back, and a quiet
+    cross to stop learning one; what was gone over is kept.
+  - The words are always those of the translation being read.
 - **The welcome** (`components/Welcome.tsx`), in Today's place the first time it opens for a
   reader who has read and written nothing: no chapter read, no favourite, highlight or note, no
   plan. Two questions, then Today; nothing over the app, no mark, no picture. Each is a page
@@ -850,8 +895,9 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   others go faint, and a line says "Yes: John 3:16." or "It is John 3:16, read in its place.",
   the place in the accent opening it. One time in three, a favourite to say by heart: "Say it by
   heart: Psalm 23:1–2" over the first letters of its words, spaced, and "Each letter starts a
-  word. Show the words". Otherwise, half the time in an English translation, "Who said this?"
-  over a verse read that is wholly one speaker's words, with four names as the same buttons (the
+  word. Show the words"; once shown, "Learn it by heart" takes it up
+  ([verses by heart](#verses-by-heart)), or a line says it is being learnt. Otherwise, half the
+  time in an English translation, "Who said this?" over a verse read that is wholly one speaker's words, with four names as the same buttons (the
   speaker, and others who speak in the same book) and "Yes: God, in Genesis 20:7." or "It was
   God, in Genesis 20:7.". Another (muted 12.5px) asks the next.
 - **Bible strip:** every chapter of the Bible as a 2px by 11px mark, 120 to a row, in order:
@@ -1170,8 +1216,8 @@ Twelve, and no more. Eight are of what has been read: the first chapter, the fir
 Gospel finished, 7 days of reading, 40 days of reading, 100 chapters, the New Testament, the whole
 Bible. Four are of days in a row: 7, 30, 100 and 365. They are worked out from the chapters marked
 read and when (`src/milestones.ts`); nothing of them is stored, so they follow the notebook between
-devices. A day of reading is a day on which a chapter was read, so a day missed takes nothing from
-those. The days in a row are the streak's (`src/streak.ts`), in which one missed day in any seven
+devices. A day of reading is a day kept, by a chapter read or by verses gone over by heart, as on
+home, so a day missed takes nothing from those. The days in a row are the streak's (`src/streak.ts`), in which one missed day in any seven
 is a day of rest; a row can end, but a row once reached stays reached and keeps its day. The whole
 Bible is the two testaments, without the Apocrypha; a translation with no Gospel or no New
 Testament is not offered those.

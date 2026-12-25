@@ -315,6 +315,33 @@ export interface Favourite {
   added: number;
 }
 
+/** How going over a verse by heart went, as the reader says. */
+export type HowItWent = "knew" | "nearly" | "not_yet";
+
+/** A verse, or a short run of verses in one chapter, learnt by heart. */
+export interface ByHeart {
+  passage: Passage;
+  added: number;
+  /** How far along the widening gaps it has come, from 0. */
+  step: number;
+  /** The local date it is next due, such as `2026-12-26`; null once taken out. */
+  due: string | null;
+  /** When it was gone over, oldest first. */
+  gone_over: number[];
+  updated: number;
+}
+
+/** A line on the prayer list, perhaps on a verse. */
+export interface Prayer {
+  id: string;
+  body: string;
+  passage: Passage | null;
+  created: number;
+  /** When it was marked answered, or null while still prayed for. */
+  answered: number | null;
+  updated: number;
+}
+
 /** A chapter to read on some day of a reading plan. */
 export interface PlanChapter {
   book: string;

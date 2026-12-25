@@ -1,4 +1,4 @@
-import { Copy, Eraser, Image, NotebookPen, Share2, Star } from "lucide-react";
+import { BookHeart, Copy, Eraser, Image, NotebookPen, Share2, Star } from "lucide-react";
 import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { Colour } from "../types";
@@ -51,8 +51,8 @@ interface Position {
 }
 
 /**
- * The small bar over selected verses: colour them, write a note on them, copy or share them, or make a
- * picture of them.
+ * The small bar over selected verses: colour them, write a note on them, star them, learn them by
+ * heart, copy or share them, or make a picture of them.
  *
  * `measure` says where the selection is on screen now. The bar follows it as the text scrolls,
  * and steps aside while it is out of view. On a touch screen it is docked at the foot instead,
@@ -70,6 +70,8 @@ export function SelectionBar({
   onShare,
   favourite,
   onFavourite,
+  byHeart = null,
+  onByHeart,
 }: {
   /** The verses selected, as a reference: `16–18`. */
   label: string;
@@ -88,6 +90,9 @@ export function SelectionBar({
   /** Every selected verse is already a favourite. */
   favourite: boolean;
   onFavourite: () => void;
+  /** The verses are being learnt by heart; null where they are too many to learn at once. */
+  byHeart?: boolean | null;
+  onByHeart?: () => void;
 }) {
   const docked = useTouch();
   const [position, setPosition] = useState<Position | null>(null);
@@ -184,6 +189,20 @@ export function SelectionBar({
           <Star size={15} strokeWidth={1.75} aria-hidden="true" />
           {docked ? "Favourite" : null}
         </button>
+        {byHeart === null || onByHeart === undefined ? null : (
+          <button
+            type="button"
+            className={action}
+            aria-label={byHeart ? "Stop learning by heart" : "Learn by heart"}
+            title={byHeart ? "Stop learning by heart" : "Learn by heart"}
+            aria-pressed={byHeart}
+            data-learning={byHeart ? "" : undefined}
+            onClick={onByHeart}
+          >
+            <BookHeart size={15} strokeWidth={1.75} aria-hidden="true" />
+            {docked ? "By heart" : null}
+          </button>
+        )}
         <button
           type="button"
           className={action}

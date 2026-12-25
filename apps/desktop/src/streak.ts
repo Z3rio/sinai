@@ -1,5 +1,6 @@
-// The streak: days in a row on which a chapter was read. It is worked out from the chapters read
-// and nothing of its own is stored, so it follows the reader between devices with them. One
+// The streak: days in a row kept by reading a chapter, or by going over verses learnt by heart. It
+// is worked out from the times of those and nothing of its own is stored, so it follows the reader
+// between devices with them. One
 // missed day in any seven is a day of rest and does not end the row, and today does not end it
 // before it is over.
 
@@ -14,7 +15,7 @@ export interface Streak {
   days: number;
   /** The longest row there has been. */
   longest: number;
-  /** Whether a chapter has been read today. */
+  /** Whether the day has been kept: a chapter read today, or verses gone over. */
   today: boolean;
   /** The last seven days, oldest first, ending today. */
   week: { date: string; state: DayState }[];
@@ -41,8 +42,11 @@ const mayRest = (row: Row, day: number) => {
   return last === undefined || day - last >= REST_EVERY;
 };
 
+/** A time a day was kept: a chapter read, or verses gone over by heart (`byHeart.ts`). */
+export type Kept = Pick<ReadChapter, "read">;
+
 /** The days read on, each once, oldest first. */
-const daysOf = (read: readonly ReadChapter[]) =>
+const daysOf = (read: readonly Kept[]) =>
   [...new Set(read.map((entry) => dayOf(localDate(entry.read))))].sort((a, b) => a - b);
 
 function rowsOf(days: readonly number[]): Row[] {
@@ -58,7 +62,7 @@ function rowsOf(days: readonly number[]): Row[] {
   return rows;
 }
 
-export function streakOf(read: readonly ReadChapter[], now: number): Streak {
+export function streakOf(read: readonly Kept[], now: number): Streak {
   const days = daysOf(read);
   const rows = rowsOf(days);
   const today = dayOf(localDate(now));
@@ -90,7 +94,7 @@ export function streakOf(read: readonly ReadChapter[], now: number): Streak {
 }
 
 /** The date on which a row of days first became `days` long, or null if none has. */
-export function rowReached(read: readonly ReadChapter[], days: number): string | null {
+export function rowReached(read: readonly Kept[], days: number): string | null {
   for (const row of rowsOf(daysOf(read))) {
     if (row.end - row.start + 1 < days) continue;
     const day = row.start + days - 1;

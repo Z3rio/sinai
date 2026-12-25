@@ -843,6 +843,11 @@ button.note-place:hover {
   animation: pop-once var(--slide) var(--spring);
 }
 
+/* Verses being learnt by heart: the book in the accent, not filled, so its heart still shows. */
+.bar-button[data-learning] {
+  color: var(--accent);
+}
+
 .bar-button:hover {
   color: var(--ink);
   background: var(--hover);

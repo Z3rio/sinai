@@ -1,13 +1,14 @@
 import { bookName } from "./navigation";
 import { localDate } from "./progress";
-import { rowReached, streakOf } from "./streak";
+import { type Kept, rowReached, streakOf } from "./streak";
 import type { Book, Location, ReadChapter } from "./types";
 
 /*
  * The few milestones of reading. Nothing of them is stored: they are worked out from the chapters
  * read and when, so they follow the reader between devices with the chapters. The days of reading
- * are days on which a chapter was read, and a day missed takes nothing from them. The days in a
- * row are the streak's (streak.ts): a row can end, but one reached stays reached.
+ * are days kept, by a chapter read or by verses gone over by heart, and a day missed takes nothing
+ * from them. The days in a row are the streak's (streak.ts): a row can end, but one reached stays
+ * reached.
  */
 
 export type MilestoneId =
@@ -116,25 +117,29 @@ export function booksRead(books: readonly Book[], read: readonly ReadChapter[]):
  * `now` is for the days in a row: whether the row still stands, and so how far the next is.
  * Without `rows` the milestones that are days in a row are left out, reached or ahead, as for a
  * reader who has the days in a row left out.
+ * `kept` is the other times that keep a day: verses gone over by heart.
  */
 export function milestonesOf(
   books: readonly Book[],
   read: readonly ReadChapter[],
   now: number,
   rows = true,
+  kept: readonly Kept[] = [],
 ): Milestones {
   const shelf = shelfOf(books, read);
   const all = [...read].sort((a, b) => a.read - b.read);
   const has = new Map(books.map((book) => [book.code, new Set(book.chapters)]));
   const counted = all.filter((entry) => has.get(entry.book)?.has(entry.chapter) === true);
-  // When each day of reading began, in order. Any chapter read makes a day, as on home.
+  // When each day of reading began, in order. Any chapter read makes a day, as on home, and so
+  // do verses gone over by heart.
+  const keeping = [...read, ...kept];
   const began = new Map<string, number>();
-  for (const entry of all) {
+  for (const entry of [...keeping].sort((a, b) => a.read - b.read)) {
     const date = localDate(entry.read);
     if (!began.has(date)) began.set(date, entry.read);
   }
   const days = [...began.values()];
-  const row = streakOf(read, now).days;
+  const row = streakOf(keeping, now).days;
 
   const states: (Ahead & { at: number })[] = [];
   const count = (id: MilestoneId, times: readonly number[], goal: number) =>
@@ -171,7 +176,7 @@ export function milestonesOf(
   /** That many days in a row, once: a row that ended later takes nothing back. */
   const inRow = (id: MilestoneId, goal: number) => {
     if (!rows) return;
-    const date = rowReached(read, goal);
+    const date = rowReached(keeping, goal);
     states.push({
       id,
       at: date === null ? 0 : (began.get(date) ?? 0),
@@ -260,6 +265,7 @@ export function finishedOf(
   read: readonly ReadChapter[],
   place: Location,
   now: number,
+  kept: readonly Kept[] = [],
 ): Finished | null {
   const book = books.find((candidate) => candidate.code === place.book);
   if (book === undefined) return null;
@@ -269,9 +275,11 @@ export function finishedOf(
     ...before,
     read.find(here) ?? { book: place.book, chapter: place.chapter, read: now },
   ];
-  const had = new Set(milestonesOf(books, before, now).reached.map(({ id }) => id));
-  const fresh = milestonesOf(books, after, now).reached.filter(({ id }) => !had.has(id));
-  const [was, is] = [streakOf(before, now), streakOf(after, now)];
+  const had = new Set(milestonesOf(books, before, now, true, kept).reached.map(({ id }) => id));
+  const fresh = milestonesOf(books, after, now, true, kept).reached.filter(
+    ({ id }) => !had.has(id),
+  );
+  const [was, is] = [streakOf([...before, ...kept], now), streakOf([...after, ...kept], now)];
   const mine = new Set(after.filter((entry) => entry.book === book.code).map((e) => e.chapter));
   return {
     read: book.chapters.filter((chapter) => mine.has(chapter)).length,

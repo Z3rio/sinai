@@ -1,7 +1,8 @@
 //! Syncing a [`Notebook`] between devices through a server that cannot read it.
 //!
-//! Every note, highlighted verse, mark and the reading plan travels as a sealed record, encrypted on the device with a
-//! key derived from the reader's [`SyncKey`]. The server only stores records and hands them out
+//! Every note, highlighted verse, mark, verse learnt by heart, prayer and the reading plan
+//! travels as a sealed record, encrypted on the device with a key derived from the reader's
+//! [`SyncKey`]. The server only stores records and hands them out
 //! in order; devices decide what wins. The protocol is written down in `docs/sync.md`.
 //!
 //! This module does no networking itself. A [`Transport`] does, so each platform can talk to
@@ -19,7 +20,9 @@ use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
 use sha2::Sha256;
 
+use crate::by_heart::{SELECT_BY_HEART, by_heart_from_row};
 use crate::notes::{Notebook, Passage};
+use crate::prayers::{SELECT_PRAYER, prayer_from_row};
 use crate::{Error, Result};
 
 /// The version of the sealed format and of the records inside.
@@ -250,7 +253,8 @@ pub struct Report {
     pub sent: usize,
 }
 
-/// A note, a highlighted verse, a mark or the reading plan, as it travels between devices.
+/// A note, a highlighted verse, a mark, the reading plan, a passage learnt by heart or a prayer,
+/// as it travels between devices.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 enum Entry {
@@ -293,6 +297,26 @@ enum Entry {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         since: Option<i64>,
     },
+    /// A passage learnt by heart, known by its place. Taken out, it has no `due` and keeps
+    /// `gone_over`, the times it was gone over, which keep their days.
+    ByHeart {
+        passage: Passage,
+        added: i64,
+        step: u8,
+        due: Option<String>,
+        gone_over: Vec<i64>,
+        updated: i64,
+    },
+    /// A thing to pray for. A removed one has `deleted` and its words and passage cleared.
+    Prayer {
+        id: String,
+        body: String,
+        passage: Option<Passage>,
+        created: i64,
+        answered: Option<i64>,
+        updated: i64,
+        deleted: bool,
+    },
 }
 
 #[derive(Serialize, Deserialize)]
@@ -320,6 +344,15 @@ impl Entry {
                 ..
             } => format!("mark:{mark}:{book}.{chapter}.{verse}"),
             Self::Plan { .. } => "plan".to_owned(),
+            Self::ByHeart { passage, .. } => format!(
+                "by_heart:{}.{}.{}-{}.{}",
+                passage.book,
+                passage.chapter,
+                passage.verse,
+                passage.end_chapter,
+                passage.end_verse
+            ),
+            Self::Prayer { id, .. } => format!("prayer:{id}"),
         }
     }
 
@@ -328,7 +361,9 @@ impl Entry {
             Self::Note { updated, .. }
             | Self::Highlight { updated, .. }
             | Self::Mark { updated, .. }
-            | Self::Plan { updated, .. } => *updated,
+            | Self::Plan { updated, .. }
+            | Self::ByHeart { updated, .. }
+            | Self::Prayer { updated, .. } => *updated,
         }
     }
 
@@ -452,6 +487,25 @@ fn send(
                 "UPDATE plan SET dirty = 0 WHERE slot = 1 AND updated = ?1",
                 [updated],
             )?,
+            Entry::ByHeart {
+                passage, updated, ..
+            } => transaction.execute(
+                "UPDATE by_heart SET dirty = 0
+                 WHERE book = ?1 AND chapter = ?2 AND verse = ?3 AND end_chapter = ?4
+                     AND end_verse = ?5 AND updated = ?6",
+                params![
+                    passage.book,
+                    passage.chapter,
+                    passage.verse,
+                    passage.end_chapter,
+                    passage.end_verse,
+                    updated
+                ],
+            )?,
+            Entry::Prayer { id, updated, .. } => transaction.execute(
+                "UPDATE prayers SET dirty = 0 WHERE id = ?1 AND updated = ?2",
+                params![id, updated],
+            )?,
         };
     }
     transaction.commit()?;
@@ -460,7 +514,8 @@ fn send(
     Ok(sent)
 }
 
-/// Every note, highlight, mark and plan changed here since it was last sent.
+/// Every note, highlight, mark, plan, passage learnt by heart and prayer changed here since it
+/// was last sent.
 fn outgoing(conn: &Connection) -> Result<Vec<Entry>> {
     let mut entries = Vec::new();
     let mut notes = conn.prepare(&format!("{SELECT_NOTE} WHERE dirty = 1"))?;
@@ -478,6 +533,14 @@ fn outgoing(conn: &Connection) -> Result<Vec<Entry>> {
     let mut plan = conn.prepare(&format!("{SELECT_PLAN} WHERE dirty = 1"))?;
     for plan in plan.query_map([], plan_entry)? {
         entries.push(plan?);
+    }
+    let mut learnt = conn.prepare(&format!("{SELECT_BY_HEART} WHERE dirty = 1"))?;
+    for learnt in learnt.query_map([], by_heart_entry)? {
+        entries.push(learnt?);
+    }
+    let mut prayers = conn.prepare(&format!("{SELECT_PRAYER} WHERE dirty = 1"))?;
+    for prayer in prayers.query_map([], prayer_entry)? {
+        entries.push(prayer?);
     }
     Ok(entries)
 }
@@ -532,6 +595,31 @@ fn note_entry(row: &rusqlite::Row<'_>) -> rusqlite::Result<Entry> {
     })
 }
 
+fn by_heart_entry(row: &rusqlite::Row<'_>) -> rusqlite::Result<Entry> {
+    let learnt = by_heart_from_row(row)?;
+    Ok(Entry::ByHeart {
+        passage: learnt.passage,
+        added: learnt.added,
+        step: learnt.step,
+        due: learnt.due,
+        gone_over: learnt.gone_over,
+        updated: learnt.updated,
+    })
+}
+
+fn prayer_entry(row: &rusqlite::Row<'_>) -> rusqlite::Result<Entry> {
+    let prayer = prayer_from_row(row)?;
+    Ok(Entry::Prayer {
+        id: prayer.id,
+        body: prayer.body,
+        passage: prayer.passage,
+        created: prayer.created,
+        answered: prayer.answered,
+        updated: prayer.updated,
+        deleted: row.get(10)?,
+    })
+}
+
 fn highlight_entry(row: &rusqlite::Row<'_>) -> rusqlite::Result<Entry> {
     Ok(Entry::Highlight {
         book: row.get(0)?,
@@ -582,6 +670,27 @@ fn merge(transaction: &Transaction<'_>, incoming: &Entry) -> Result<Merged> {
                 Ok((plan_entry(row)?, row.get::<_, bool>(3)?))
             })
             .optional()?,
+        Entry::ByHeart { passage, .. } => transaction
+            .query_row(
+                &format!(
+                    "{SELECT_BY_HEART} WHERE book = ?1 AND chapter = ?2 AND verse = ?3
+                         AND end_chapter = ?4 AND end_verse = ?5"
+                ),
+                params![
+                    passage.book,
+                    passage.chapter,
+                    passage.verse,
+                    passage.end_chapter,
+                    passage.end_verse
+                ],
+                |row| Ok((by_heart_entry(row)?, row.get::<_, bool>(10)?)),
+            )
+            .optional()?,
+        Entry::Prayer { id, .. } => transaction
+            .query_row(&format!("{SELECT_PRAYER} WHERE id = ?1"), [id], |row| {
+                Ok((prayer_entry(row)?, row.get::<_, bool>(11)?))
+            })
+            .optional()?,
     };
 
     let winner = match &local {
@@ -611,6 +720,10 @@ fn merge(transaction: &Transaction<'_>, incoming: &Entry) -> Result<Merged> {
     }
 }
 
+#[allow(
+    clippy::too_many_lines,
+    reason = "one arm a kind of record, each one statement"
+)]
 fn write(transaction: &Transaction<'_>, entry: &Entry) -> Result<()> {
     match entry {
         Entry::Note {
@@ -692,6 +805,69 @@ fn write(transaction: &Transaction<'_>, entry: &Entry) -> Result<()> {
                 params![plan, start, since, updated],
             )?;
         }
+        Entry::ByHeart {
+            passage,
+            added,
+            step,
+            due,
+            gone_over,
+            updated,
+        } => {
+            transaction.execute(
+                "INSERT INTO by_heart (book, chapter, verse, end_chapter, end_verse, added, step,
+                     due, gone_over, updated, dirty)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, 0)
+                 ON CONFLICT (book, chapter, verse, end_chapter, end_verse) DO UPDATE SET
+                     added = excluded.added, step = excluded.step, due = excluded.due,
+                     gone_over = excluded.gone_over, updated = excluded.updated, dirty = 0",
+                params![
+                    passage.book,
+                    passage.chapter,
+                    passage.verse,
+                    passage.end_chapter,
+                    passage.end_verse,
+                    added,
+                    step,
+                    due,
+                    serde_json::to_string(gone_over)?,
+                    updated
+                ],
+            )?;
+        }
+        Entry::Prayer {
+            id,
+            body,
+            passage,
+            created,
+            answered,
+            updated,
+            deleted,
+        } => {
+            let passage = passage.as_ref();
+            transaction.execute(
+                "INSERT INTO prayers (id, body, book, chapter, verse, end_chapter, end_verse,
+                     created, answered, updated, deleted, dirty)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 0)
+                 ON CONFLICT (id) DO UPDATE SET body = excluded.body, book = excluded.book,
+                     chapter = excluded.chapter, verse = excluded.verse,
+                     end_chapter = excluded.end_chapter, end_verse = excluded.end_verse,
+                     created = excluded.created, answered = excluded.answered,
+                     updated = excluded.updated, deleted = excluded.deleted, dirty = 0",
+                params![
+                    id,
+                    body,
+                    passage.map(|p| p.book.as_str()),
+                    passage.map(|p| p.chapter),
+                    passage.map(|p| p.verse),
+                    passage.map(|p| p.end_chapter),
+                    passage.map(|p| p.end_verse),
+                    created,
+                    answered,
+                    updated,
+                    deleted
+                ],
+            )?;
+        }
     }
     Ok(())
 }
@@ -725,6 +901,23 @@ fn mark(transaction: &Transaction<'_>, entry: &Entry, dirty: bool) -> Result<()>
         Entry::Plan { .. } => {
             transaction.execute("UPDATE plan SET dirty = ?1 WHERE slot = 1", [dirty])?
         }
+        Entry::ByHeart { passage, .. } => transaction.execute(
+            "UPDATE by_heart SET dirty = ?6
+             WHERE book = ?1 AND chapter = ?2 AND verse = ?3 AND end_chapter = ?4
+                 AND end_verse = ?5",
+            params![
+                passage.book,
+                passage.chapter,
+                passage.verse,
+                passage.end_chapter,
+                passage.end_verse,
+                dirty
+            ],
+        )?,
+        Entry::Prayer { id, .. } => transaction.execute(
+            "UPDATE prayers SET dirty = ?2 WHERE id = ?1",
+            params![id, dirty],
+        )?,
     };
     Ok(())
 }
@@ -838,6 +1031,7 @@ mod tests {
     use std::rc::Rc;
 
     use super::*;
+    use crate::by_heart::HowItWent;
     use crate::notes::{Colour, NoteDraft};
 
     /// A sync server in memory that hands out pages of two, to exercise paging. Like the real
@@ -1049,6 +1243,80 @@ mod tests {
             .map(|favourite| favourite.verse)
             .collect();
         assert_eq!(left, [Some(16)]);
+    }
+
+    #[test]
+    fn verses_by_heart_and_prayers_travel_between_two_devices() {
+        let key = SyncKey::generate().unwrap();
+        let link = Link::default();
+        let mut desk = device(&key);
+        let mut phone = device(&key);
+        let psalm = Passage {
+            book: "PSA".into(),
+            chapter: 23,
+            verse: 1,
+            end_chapter: 23,
+            end_verse: 2,
+        };
+
+        desk.add_by_heart(&psalm, "2026-12-25", 10).unwrap();
+        let prayer = desk
+            .add_prayer("For Anna's new work", Some(&psalm), 11)
+            .unwrap();
+        desk.add_prayer("Rain for the farm", None, 12).unwrap();
+        assert_eq!(run(&mut desk, &link, 100).sent, 3);
+        assert_eq!(run(&mut desk, &link, 101).sent, 0);
+
+        assert_eq!(run(&mut phone, &link, 102).changed, 3);
+        assert_eq!(
+            phone.by_heart().unwrap()[0].due.as_deref(),
+            Some("2026-12-25")
+        );
+        let prayers = phone.prayers().unwrap();
+        assert_eq!(prayers.len(), 2);
+        assert_eq!(prayers[1].passage.as_ref(), Some(&psalm));
+
+        let gone = phone
+            .go_over(&psalm, HowItWent::Knew, "2026-12-25", 20)
+            .unwrap();
+        phone.set_answered(&prayer.id, true, 21).unwrap();
+        phone.remove_prayer(&prayers[0].id, 22).unwrap();
+        run(&mut phone, &link, 103);
+
+        assert_eq!(run(&mut desk, &link, 104).changed, 3);
+        let learnt = &desk.by_heart().unwrap()[0];
+        assert_eq!(
+            (learnt.step, learnt.due.as_deref()),
+            (1, Some("2026-12-26"))
+        );
+        assert_eq!(learnt.gone_over, gone.gone_over);
+        let left = desk.prayers().unwrap();
+        assert_eq!(left.len(), 1);
+        assert_eq!(left[0].answered, Some(21));
+        // The removed prayer stays on the server as a marker that keeps only its id.
+        let sealed = link.0.borrow().records.len();
+        assert_eq!(sealed, 3);
+    }
+
+    #[test]
+    fn a_record_of_a_kind_this_version_does_not_know_is_passed_over() {
+        let unknown = r#"{"v":1,"kind":"something_new","id":"x","updated":5}"#;
+        assert!(serde_json::from_str::<Versioned>(unknown).is_err());
+
+        let key = SyncKey::generate().unwrap();
+        let keys = key.keys();
+        let link = Link::default();
+        let id = keys.id("something_new:x");
+        let data = keys.seal(&id, unknown.as_bytes()).unwrap();
+        link.0.borrow_mut().records.push((1, Sealed { id, data }));
+        link.0.borrow_mut().written = 1;
+        let mut desk = device(&key);
+        desk.set_read("JHN", 1, true, 10).unwrap();
+        let report = run(&mut desk, &link, 100);
+        assert_eq!((report.changed, report.sent), (0, 1));
+        assert_eq!(desk.read_chapters().unwrap().len(), 1);
+        // It stays on the server for a version that knows it.
+        assert_eq!(link.0.borrow().records.len(), 2);
     }
 
     #[test]

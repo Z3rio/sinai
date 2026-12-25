@@ -18,12 +18,15 @@ import { syncInitialState, useSync } from "./sync";
 import { useOpened } from "./today";
 import type {
   Book,
+  ByHeart,
   Chapter,
   Colour,
   FollowedPlan,
   ModuleInfo,
   Note,
   NoteDraft,
+  Passage,
+  Prayer,
   ReadingPlan,
   SearchResults,
   Theme,
@@ -197,6 +200,21 @@ let notebook: {
   elsewhere: Note[];
   /** The reading plan followed. */
   plan: FollowedPlan | null;
+  byHeart: ByHeart[];
+  prayers: Prayer[];
+};
+
+const samePassage = (a: Passage, b: Passage) =>
+  a.book === b.book &&
+  a.chapter === b.chapter &&
+  a.verse === b.verse &&
+  a.end_verse === b.end_verse;
+
+/** The local date `days` after `date`. */
+const daysAfter = (date: string, days: number) => {
+  const day = new Date(`${date}T12:00:00`);
+  day.setDate(day.getDate() + days);
+  return localDate(day.getTime());
 };
 
 const KEY = "7K3Q-M2XD-0W3G-E1R7-0W3G-E1R7-0W3G-E1R7";
@@ -353,6 +371,65 @@ function notebookCommand(
       }
       return { value: null };
     }
+    case "by_heart":
+      return { value: notebook.byHeart };
+    case "add_by_heart": {
+      const { passage, today } = args as { passage: Passage; today: string };
+      const old = notebook.byHeart.find((verse) => samePassage(verse.passage, passage));
+      if (old === undefined) {
+        const now = ++notebook.clock;
+        notebook.byHeart.push({
+          passage,
+          added: now,
+          step: 0,
+          due: today,
+          gone_over: [],
+          updated: now,
+        });
+      } else if (old.due === null) old.due = today;
+      return { value: null };
+    }
+    case "go_over": {
+      const { passage, how, today } = args as { passage: Passage; how: string; today: string };
+      const verse = notebook.byHeart.find((found) => samePassage(found.passage, passage));
+      if (verse === undefined) throw "not learnt by heart";
+      // The core's gaps, cut short: knowing it goes a step on, a miss back to tomorrow.
+      verse.step = how === "knew" ? verse.step + 1 : how === "nearly" ? verse.step : 0;
+      verse.due = daysAfter(today, how === "knew" ? 2 : 1);
+      verse.gone_over.push(Date.now());
+      return { value: verse };
+    }
+    case "remove_by_heart": {
+      const { passage } = args as { passage: Passage };
+      const verse = notebook.byHeart.find((found) => samePassage(found.passage, passage));
+      if (verse !== undefined) verse.due = null;
+      return { value: null };
+    }
+    case "prayers":
+      return { value: [...notebook.prayers].sort((a, b) => b.created - a.created) };
+    case "add_prayer": {
+      const { body, passage } = args as { body: string; passage: Passage | null };
+      const now = ++notebook.clock;
+      const prayer = {
+        id: `prayer-${now}`,
+        body,
+        passage,
+        created: now,
+        answered: null,
+        updated: now,
+      };
+      notebook.prayers.push(prayer);
+      return { value: prayer };
+    }
+    case "set_answered": {
+      const { id, answered } = args as { id: string; answered: boolean };
+      const prayer = notebook.prayers.find((found) => found.id === id);
+      if (prayer !== undefined) prayer.answered = answered ? ++notebook.clock : null;
+      return { value: null };
+    }
+    case "remove_prayer":
+      notebook.prayers = notebook.prayers.filter((prayer) => prayer.id !== args.id);
+      return { value: null };
     default:
       return undefined;
   }
@@ -493,6 +570,8 @@ describe("App", () => {
       last: null,
       elsewhere: [],
       plan: null,
+      byHeart: [],
+      prayers: [],
     };
   });
 
@@ -1010,7 +1089,11 @@ describe("App", () => {
     const row = await screen.findByRole("button", { name: "Read: John 2" });
     expect(screen.getByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument();
     // Nothing is done yet, and nothing is said of it but what keeps the day: no row of days.
-    expect(screen.getByText("A chapter read, heard or watched keeps the day.")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "A chapter read, heard or watched keeps the day, and so do verses gone over by heart.",
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "0 of the last 7 days read" })).toBeInTheDocument();
     expect(screen.queryByText(/in a row|Longest/)).not.toBeInTheDocument();
 
@@ -1110,7 +1193,9 @@ describe("App", () => {
     expect(verse).toHaveAccessibleName(/, done$/);
     expect(screen.getByRole("button", { name: "Picture" })).toBeInTheDocument();
     expect(
-      screen.getByText("1 of 2 done. A chapter read, heard or watched keeps the day."),
+      screen.getByText(
+        "1 of 2 done. A chapter read, heard or watched keeps the day, and so do verses gone over by heart.",
+      ),
     ).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "0 of the last 7 days read" })).toBeInTheDocument();
     // It is kept on this device, for the day.
@@ -1303,7 +1388,11 @@ describe("App", () => {
     expect(screen.getByText("Longest: 3 days")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "2 of the last 7 days read" })).toBeInTheDocument();
     // Nothing is said of the day not read yet.
-    expect(screen.getByText("A chapter read, heard or watched keeps the day.")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "A chapter read, heard or watched keeps the day, and so do verses gone over by heart.",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("names the season of the church's year on Today, with the chapter for its day", async () => {
@@ -1756,6 +1845,93 @@ describe("App", () => {
 
     await user.click(favourites.getByText("John 1:1"));
     expect(await screen.findByRole("heading", { level: 1, name: "John 1" })).toBeInTheDocument();
+  });
+
+  it("learns verses by heart from the bar, goes over them on Explore, and keeps the day", async () => {
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("In");
+    const page = within(screen.getByRole("main"));
+
+    await user.click(page.getByRole("button", { name: "Select verse 1" }));
+    const bar = screen.getByRole("toolbar", { name: "Verses 1" });
+    await user.click(within(bar).getByRole("button", { name: "Learn by heart" }));
+    const today = localDate(Date.now());
+    expect(mockedInvoke).toHaveBeenCalledWith("add_by_heart", {
+      passage: { book: "JHN", chapter: 1, verse: 1, end_chapter: 1, end_verse: 1 },
+      today,
+    });
+
+    // Today has a row for it, which leads to Explore.
+    await user.click(place("Today"));
+    const row = await screen.findByRole("button", { name: "By heart: 1 verse to go over" });
+    expect(row).toHaveTextContent("John 1:1");
+    await user.click(row);
+    const panel = within(await screen.findByRole("region", { name: /By heart/ }));
+    // A new verse starts with its words, then less help may be asked for.
+    expect(await panel.findByText("In the beginning was the Word.")).toBeInTheDocument();
+    await user.click(panel.getByRole("button", { name: "Knew it" }));
+    expect(mockedInvoke).toHaveBeenCalledWith("go_over", {
+      passage: { book: "JHN", chapter: 1, verse: 1, end_chapter: 1, end_verse: 1 },
+      how: "knew",
+      today,
+    });
+    expect(
+      await panel.findByText(/All gone over for today\. John 1:1 comes back in 2 days\./),
+    ).toBeInTheDocument();
+
+    // Gone over, the day is kept as a chapter read keeps it.
+    await user.click(place("Today"));
+    expect(
+      await screen.findByRole("button", { name: "By heart: 1 verse gone over, done" }),
+    ).toBeInTheDocument();
+    // Nothing more is said of keeping the day: it is kept.
+    expect(screen.getByText(/^1 of \d done\.$/)).toBeInTheDocument();
+
+    await user.click(place("Explore"));
+    const again = within(await screen.findByRole("region", { name: /By heart/ }));
+    await user.click(again.getByRole("button", { name: "Your verses (1)" }));
+    await user.click(again.getByRole("button", { name: "Stop learning John 1:1" }));
+    expect(mockedInvoke).toHaveBeenCalledWith("remove_by_heart", {
+      passage: { book: "JHN", chapter: 1, verse: 1, end_chapter: 1, end_verse: 1 },
+    });
+  });
+
+  it("keeps a prayer list under Yours, with the answered kept apart", async () => {
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("In");
+    await user.click(place("Yours"));
+    const prayers = within(await screen.findByRole("region", { name: "Prayers" }));
+    expect(prayers.getByText(/Keep a line for each person/)).toBeInTheDocument();
+
+    await user.type(prayers.getByRole("textbox", { name: "A prayer" }), "For Anna's new work");
+    await user.type(prayers.getByRole("textbox", { name: "On a verse, if you like" }), "nowhere 9");
+    await user.click(prayers.getByRole("button", { name: "Add" }));
+    expect(prayers.getByRole("alert")).toHaveTextContent("That is not a verse Sinai knows.");
+
+    const verse = prayers.getByRole("textbox", { name: "On a verse, if you like" });
+    await user.clear(verse);
+    await user.type(verse, "jn 1:1");
+    await user.click(prayers.getByRole("button", { name: "Add" }));
+    expect(mockedInvoke).toHaveBeenCalledWith("add_prayer", {
+      body: "For Anna's new work",
+      passage: { book: "JHN", chapter: 1, verse: 1, end_chapter: 1, end_verse: 1 },
+    });
+    const list = within(await prayers.findByRole("list", { name: "Still praying for" }));
+    expect(list.getByText("For Anna's new work")).toBeInTheDocument();
+    expect(list.getByRole("button", { name: "John 1:1" })).toBeInTheDocument();
+
+    await user.click(list.getByRole("button", { name: "Mark answered" }));
+    const answered = await prayers.findByRole("button", { name: "Answered (1)" });
+    expect(prayers.queryByRole("list", { name: "Still praying for" })).not.toBeInTheDocument();
+    await user.click(answered);
+    const kept = within(prayers.getByRole("list", { name: "Answered" }));
+    expect(kept.getByText(/^Answered /)).toBeInTheDocument();
+    await user.click(kept.getByRole("button", { name: "Still praying for it" }));
+    expect(await prayers.findByRole("list", { name: "Still praying for" })).toBeInTheDocument();
   });
 
   it("gives each book a page of its own that leads into its chapters", async () => {

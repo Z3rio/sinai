@@ -2,11 +2,13 @@ import { ArrowRight, ChevronDown, Play } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { highlighted, verseInTranslations } from "../api";
 import { useCountsDays } from "../appearance";
+import { dueToday, goneOverOn, minutesToGoOver } from "../byHeart";
 import { chapterOf, type ExcerptOf, excerptKey, useExcerpts } from "../excerpts";
 import type { Showing } from "../film";
 import { reducedMotion } from "../motion";
 import { bookName, chapterBook } from "../navigation";
 import { useNotes } from "../notes";
+import { showPlace } from "../places";
 import { dayInWords, planInfo } from "../plans";
 import { seasonOn } from "../seasons";
 import { sectionOf } from "../sections";
@@ -27,7 +29,7 @@ import {
 } from "../today";
 import type { Book, Highlighted, Location, ModuleInfo } from "../types";
 import { firstOpening, useWelcome } from "../welcome";
-import { useView } from "../workspace/pane";
+import { usePane, useView } from "../workspace/pane";
 import { Cover, useFilms } from "./FilmShelf";
 import { favouriteName, openNote, PlaceHead, sectionColour, usePaneGoTo } from "./HomePage";
 import { passageName, when } from "./NotesPanel";
@@ -43,7 +45,8 @@ const longDate = new Intl.DateTimeFormat("en-GB", {
 });
 
 /** What keeps a day in the row: said until it is kept. */
-const KEEPS = "A chapter read, heard or watched keeps the day.";
+const KEEPS =
+  "A chapter read, heard or watched keeps the day, and so do verses gone over by heart.";
 
 /** How a thing of the reader's own came to be, before the day it was. */
 const MADE = { highlight: "Highlighted", favourite: "Starred", note: "Written" } as const;
@@ -318,8 +321,8 @@ const verseName = (books: readonly Book[], verse: ExcerptOf) =>
 /**
  * Today: a short list for the day, each thing with its kind and its minutes, ticked once it is
  * done, and the days in a row beside the title. In a season of the church's year one row names
- * it, with the chapter for that day (`seasons.ts`). A chapter read, heard or watched keeps the day;
- * nothing here says what was missed.
+ * it, with the chapter for that day (`seasons.ts`). A chapter read, heard or watched keeps the day,
+ * and so do verses gone over by heart; nothing here says what was missed.
  */
 export function Today({
   info,
@@ -347,6 +350,7 @@ export function Today({
   const notes = useNotes((state) => state.all);
   const stopped = useView("reading").location;
   const goTo = usePaneGoTo();
+  const pane = usePane();
   const opened = useOpened((state) => state.opened);
   const open = useOpened((state) => state.open);
   const films = useFilms();
@@ -647,6 +651,35 @@ export function Today({
   // One film at a time: where the season's row offers its chapter's, no other is put forward.
   if (film !== null && seasonFilm === undefined)
     rows.push({ id: "film", done: film.done, row: <FilmRow books={books} {...film} /> });
+
+  // Verses by heart: a row on a day some are due, ticked once they are gone over.
+  const due = ready ? dueToday(record.byHeart, today) : [];
+  const goneOver = ready ? goneOverOn(record.byHeart, today) : [];
+  const first = due[0] ?? goneOver[0];
+  if (first !== undefined) {
+    const finished = due.length === 0;
+    const count = finished ? goneOver.length : due.length;
+    const title = `${count} ${count === 1 ? "verse" : "verses"} ${finished ? "gone over" : "to go over"}`;
+    rows.push({
+      id: "by-heart",
+      done: finished,
+      row: (
+        <TodayRow
+          id="by-heart"
+          book={first.passage.book}
+          label={`By heart: ${title}`}
+          kind={finished ? "By heart" : `By heart · ${minutesToGoOver(due.length)} min`}
+          title={title}
+          note={(finished ? goneOver : due)
+            .map((verse) => passageName(books, verse.passage))
+            .join(", ")}
+          done={finished}
+          side={<ArrowRight className="today-arrow" size={18} strokeWidth={1.75} />}
+          onPress={() => showPlace("explore", pane.id)}
+        />
+      ),
+    });
+  }
 
   // A reader who likes to watch has the day's film first, where there is one.
   if (welcome.first === "watch") {

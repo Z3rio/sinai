@@ -11,9 +11,11 @@ import {
 } from "react";
 import { create } from "zustand";
 import { useCountsDays } from "../appearance";
+import { timesGoneOver } from "../byHeart";
 import { finishedOf, milestoneName } from "../milestones";
 import { reducedMotion } from "../motion";
 import { chapterBook } from "../navigation";
+import { useNotes } from "../notes";
 import { sectionOf } from "../sections";
 import { useReader } from "../store";
 import type { Book, Location, ReadChapter } from "../types";
@@ -138,7 +140,11 @@ export function Finished({
   const book = books.find((candidate) => candidate.code === place.book);
   const counted = useCountsDays();
   const [at] = useState(() => Date.now());
-  const finished = useMemo(() => finishedOf(books, read, place, at), [books, read, place, at]);
+  const byHeart = useNotes((state) => state.progress.byHeart);
+  const finished = useMemo(
+    () => finishedOf(books, read, place, at, timesGoneOver(byHeart)),
+    [books, read, place, at, byHeart],
+  );
   const mine = useMemo(
     () =>
       new Set([

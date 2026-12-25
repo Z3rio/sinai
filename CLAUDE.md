@@ -39,8 +39,8 @@ Write commits and pull request descriptions with the human author only: leave ou
   a thread at startup. The index and the highlighter share one word splitter, so what matches and
   what gets marked cannot drift apart: change words there, not in one place. Accents count on
   purpose (Swedish å, ä, ö are letters of their own).
-- **Notes are made to sync.** The reader's notes, highlights and marks (favourites, chapters
-  read) live in their own file (`crates/core/src/notes.rs`, `notes.sqlite` in the app data
+- **Notes are made to sync.** The reader's notes, highlights, marks (favourites, chapters
+  read), verses by heart and prayers live in their own file (`crates/core/src/notes.rs`, `notes.sqlite` in the app data
   folder), never in a module. Rows
   are never deleted: a removal clears the content and keeps the id as a marker. Every change
   sets `dirty` and `updated`, and times come in from the caller (WebAssembly has no clock the

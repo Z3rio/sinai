@@ -1,5 +1,6 @@
 import { ArrowRight, Clapperboard, Headphones, NotebookPen, Star } from "lucide-react";
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { timesGoneOver } from "../byHeart";
 import { excerptKey, useExcerpts } from "../excerpts";
 import { filmsIn } from "../film";
 import { useKeyboardScroll } from "../motion";
@@ -27,6 +28,7 @@ import { LookBackOffer } from "./LookBack";
 import { passageName, when } from "./NotesPanel";
 import { PageBar } from "./PageBar";
 import { PaneRoot } from "./PaneRoot";
+import { PrayerList } from "./Prayers";
 import { ReadsAloud } from "./ReadAloud";
 import { FirstSteps, PlanCard, PlanChooser } from "./ReadingPlan";
 import { RecallPanel } from "./Recall";
@@ -79,7 +81,10 @@ export function HomePage({
   }, [place]);
 
   const progress = useMemo(() => progressOf(books, record.read, now), [books, record.read, now]);
-  const streak = useMemo(() => streakOf(record.read, now), [record.read, now]);
+  const streak = useMemo(
+    () => streakOf([...record.read, ...timesGoneOver(record.byHeart)], now),
+    [record.read, record.byHeart, now],
+  );
   const plans = usePlans(info.id);
   const today = localDate(now);
   const followed = record.plan;
@@ -299,7 +304,7 @@ function Watch({
   );
 }
 
-/** Yours: what the reader has made of the Bible. Their favourites and their notes. */
+/** Yours: what the reader has made of the Bible. Their favourites, their notes and their prayers. */
 function Yours({
   info,
   books,
@@ -342,6 +347,7 @@ function Yours({
             </Invite>
           }
         />
+        <PrayerList books={books} />
       </div>
     </>
   );

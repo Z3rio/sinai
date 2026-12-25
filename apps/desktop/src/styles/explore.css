@@ -196,3 +196,94 @@
     transition: none;
   }
 }
+
+/*
+ * By heart: going over a verse. Its reference in the serif, the help asked for under it as
+ * Recall's verse is drawn, and how it went as Recall's answers are.
+ */
+.by-heart {
+  justify-items: stretch;
+}
+
+.by-heart-place {
+  margin: 0 0 10px;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-variation-settings: "opsz" 24;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+/* A word left out keeps its room, a line under it to say it. */
+.by-heart-gap {
+  box-shadow: inset 0 -1.5px 0 var(--line-strong);
+}
+
+.by-heart-gap > [aria-hidden] {
+  visibility: hidden;
+}
+
+.by-heart-say {
+  color: var(--faint);
+}
+
+.by-heart-back {
+  min-height: 1.5em;
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.by-heart-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+
+.by-heart-ways:empty {
+  display: none;
+}
+
+.by-heart-list {
+  margin-top: 6px;
+}
+
+.by-heart-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 10px;
+  font-size: 13.5px;
+}
+
+.by-heart-item > .home-row-title {
+  flex: 1;
+}
+
+.by-heart-add {
+  font-size: 13.5px;
+}
+
+.by-heart-add .home-row-meta {
+  display: grid;
+  color: var(--accent);
+}
+
+.by-heart-remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--faint);
+  border-radius: 6px;
+  transition:
+    color 120ms,
+    background-color 120ms;
+}
+
+.by-heart-remove:hover {
+  color: var(--ink);
+  background: var(--hover);
+}

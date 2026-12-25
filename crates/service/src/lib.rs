@@ -14,6 +14,7 @@ mod tests;
 
 use std::path::{Path, PathBuf};
 
+use bible_core::notes::Passage;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
@@ -46,6 +47,14 @@ pub const COMMANDS: &[&str] = &[
     "start_plan",
     "restart_plan",
     "stop_plan",
+    "by_heart",
+    "add_by_heart",
+    "go_over",
+    "remove_by_heart",
+    "prayers",
+    "add_prayer",
+    "set_answered",
+    "remove_prayer",
     "module_info",
     "list_modules",
     "use_module",
@@ -81,6 +90,12 @@ pub const WRITES: &[&str] = &[
     "start_plan",
     "restart_plan",
     "stop_plan",
+    "add_by_heart",
+    "go_over",
+    "remove_by_heart",
+    "add_prayer",
+    "set_answered",
+    "remove_prayer",
     "stop_sync",
 ];
 
@@ -226,6 +241,51 @@ impl Service {
                 ))
             })(),
             "stop_plan" => json(a::stop_plan(&self.notes, now)),
+            "by_heart" => json(a::by_heart(&self.notes)),
+            "add_by_heart" => (|| {
+                json(a::add_by_heart(
+                    &self.notes,
+                    &arg("passage").get()?,
+                    &arg("today").get::<String>()?,
+                    now,
+                ))
+            })(),
+            "go_over" => (|| {
+                json(a::go_over(
+                    &self.notes,
+                    &arg("passage").get()?,
+                    arg("how").get()?,
+                    &arg("today").get::<String>()?,
+                    now,
+                ))
+            })(),
+            "remove_by_heart" => {
+                (|| json(a::remove_by_heart(&self.notes, &arg("passage").get()?, now)))()
+            }
+            "prayers" => json(a::prayers(&self.notes)),
+            "add_prayer" => (|| {
+                json(a::add_prayer(
+                    &self.notes,
+                    &arg("body").get::<String>()?,
+                    arg("passage").get::<Option<Passage>>()?.as_ref(),
+                    now,
+                ))
+            })(),
+            "set_answered" => (|| {
+                json(a::set_answered(
+                    &self.notes,
+                    &arg("id").get::<String>()?,
+                    arg("answered").get()?,
+                    now,
+                ))
+            })(),
+            "remove_prayer" => (|| {
+                json(a::remove_prayer(
+                    &self.notes,
+                    &arg("id").get::<String>()?,
+                    now,
+                ))
+            })(),
             "module_info" => json(a::module_info(&self.library)),
             "list_modules" => json(a::list_modules(&self.library)),
             "use_module" => (|| json(a::use_module(&self.library, &arg("id").get::<String>()?)))(),

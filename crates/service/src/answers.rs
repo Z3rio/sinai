@@ -7,6 +7,7 @@
 use std::cmp::Reverse;
 use std::collections::HashSet;
 
+use bible_core::by_heart::{ByHeart, HowItWent};
 use bible_core::content::{Node, plain_text};
 use bible_core::module::{
     Book, Chapter, CrossReference, Entry, LexiconEntry, ModuleInfo, OutlinePart, Topic, TopicGroup,
@@ -14,10 +15,11 @@ use bible_core::module::{
 };
 use bible_core::notes::{
     ChapterMarks, Colour, Favourite, FollowedPlan, Highlight, Highlighted, Note, NoteDraft,
-    ReadChapter,
+    Passage, ReadChapter,
 };
 use bible_core::numbering::{Numbered, Way, renumber};
 use bible_core::plans::Plan;
+use bible_core::prayers::Prayer;
 use bible_core::search::SearchResults;
 use bible_core::study::names::NamedWord;
 use bible_core::study::{Card, MapPlace, Mention};
@@ -263,6 +265,70 @@ pub fn stop_plan(notes: &Notes, now: i64) -> Result<(), String> {
     notes
         .notebook()?
         .stop_plan(now)
+        .map_err(|error| error.to_string())
+}
+/// Every verse the reader learns by heart, those taken away too (with no day due), the next due
+/// first.
+pub fn by_heart(notes: &Notes) -> Result<Vec<ByHeart>, String> {
+    notes
+        .notebook()?
+        .by_heart()
+        .map_err(|error| error.to_string())
+}
+/// Takes up a verse or a short run to learn by heart, due `today` (the reader's own date).
+pub fn add_by_heart(notes: &Notes, passage: &Passage, today: &str, now: i64) -> Result<(), String> {
+    notes
+        .notebook()?
+        .add_by_heart(passage, today, now)
+        .map_err(|error| error.to_string())
+}
+/// Records going over a verse and when it is due next.
+pub fn go_over(
+    notes: &Notes,
+    passage: &Passage,
+    how: HowItWent,
+    today: &str,
+    now: i64,
+) -> Result<ByHeart, String> {
+    notes
+        .notebook()?
+        .go_over(passage, how, today, now)
+        .map_err(|error| error.to_string())
+}
+pub fn remove_by_heart(notes: &Notes, passage: &Passage, now: i64) -> Result<(), String> {
+    notes
+        .notebook()?
+        .remove_by_heart(passage, now)
+        .map_err(|error| error.to_string())
+}
+/// The prayers on the list, answered or not, the newest first.
+pub fn prayers(notes: &Notes) -> Result<Vec<Prayer>, String> {
+    notes
+        .notebook()?
+        .prayers()
+        .map_err(|error| error.to_string())
+}
+pub fn add_prayer(
+    notes: &Notes,
+    body: &str,
+    passage: Option<&Passage>,
+    now: i64,
+) -> Result<Prayer, String> {
+    notes
+        .notebook()?
+        .add_prayer(body, passage, now)
+        .map_err(|error| error.to_string())
+}
+pub fn set_answered(notes: &Notes, id: &str, answered: bool, now: i64) -> Result<(), String> {
+    notes
+        .notebook()?
+        .set_answered(id, answered, now)
+        .map_err(|error| error.to_string())
+}
+pub fn remove_prayer(notes: &Notes, id: &str, now: i64) -> Result<(), String> {
+    notes
+        .notebook()?
+        .remove_prayer(id, now)
         .map_err(|error| error.to_string())
 }
 pub fn module_info(library: &Library) -> Result<ModuleInfo, String> {

@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { getChapter } from "../api";
+import { isLearning } from "../byHeart";
 import { bookName, chapterBook } from "../navigation";
+import { useNotes } from "../notes";
+import { localDate } from "../progress";
 import { initials, loadSpeakers, nextQuestion, type Question, type VersePlace } from "../quiz";
-import type { Book, Favourite, ModuleInfo, ReadChapter } from "../types";
+import type { Book, ByHeart, Favourite, ModuleInfo, ReadChapter } from "../types";
 import { usePaneGoTo } from "./HomePage";
 
 /** The answer to a question of choices: the verse's book, or who said it. */
@@ -32,6 +35,7 @@ export function RecallPanel({
   favourites: readonly Favourite[];
 }) {
   const goTo = usePaneGoTo();
+  const deck = useNotes((state) => state.progress.byHeart);
   const [question, setQuestion] = useState<Question | null | undefined>(undefined);
   const [answer, setAnswer] = useState<string | null>(null);
   // What was read is taken as it stands when a question is asked, not followed as it changes.
@@ -155,7 +159,9 @@ export function RecallPanel({
                   Show the words
                 </button>
               </>
-            ) : null}
+            ) : (
+              <LearnIt deck={deck} place={question.place} />
+            )}
           </p>
         </>
       )}
@@ -163,5 +169,26 @@ export function RecallPanel({
         Another
       </button>
     </section>
+  );
+}
+
+/** Takes up a verse said by heart in Recall, to come back at widening gaps (`ByHeart.tsx`). */
+function LearnIt({ deck, place }: { deck: readonly ByHeart[]; place: VersePlace }) {
+  const passage = {
+    book: place.book,
+    chapter: place.chapter,
+    verse: place.verse,
+    end_chapter: place.chapter,
+    end_verse: place.to,
+  };
+  if (isLearning(deck, passage)) return <>You are learning it by heart, on Explore.</>;
+  return (
+    <button
+      type="button"
+      className="home-recall-place"
+      onClick={() => void useNotes.getState().addByHeart(passage, localDate(Date.now()))}
+    >
+      Learn it by heart
+    </button>
   );
 }

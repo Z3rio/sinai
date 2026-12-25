@@ -1,7 +1,9 @@
 import { verseLink } from "../address";
 import { wayToShare } from "../api";
+import { isLearning, LONGEST } from "../byHeart";
 import { chapterBook } from "../navigation";
 import { useNotes } from "../notes";
+import { localDate } from "../progress";
 import { type Selection, verseLabel, versesAsText, versesIn } from "../selection";
 import type { Book, Chapter, Colour, ModuleInfo } from "../types";
 import { SelectionBar } from "./SelectionBar";
@@ -34,7 +36,10 @@ export function VerseBar({
   const text = () => versesAsText(chapter.verses, from, to, reference);
   const favourite = allFavourite(favourites, from, to);
   const share = wayToShare();
-  const { highlight, startNote, setFavourite } = useNotes.getState();
+  const deck = useNotes((state) => state.progress.byHeart);
+  const passage = { ...location, verse: from, end_chapter: location.chapter, end_verse: to };
+  const learning = isLearning(deck, passage);
+  const { highlight, startNote, setFavourite, addByHeart, removeByHeart } = useNotes.getState();
   return (
     <SelectionBar
       label={verseLabel(from, to)}
@@ -46,7 +51,12 @@ export function VerseBar({
         clear();
       }}
       onNote={() => {
-        void startNote({ ...location, verse: from, end_chapter: location.chapter, end_verse: to });
+        void startNote(passage);
+        clear();
+      }}
+      byHeart={to - from < LONGEST ? learning : null}
+      onByHeart={() => {
+        void (learning ? removeByHeart(passage) : addByHeart(passage, localDate(Date.now())));
         clear();
       }}
       favourite={favourite}

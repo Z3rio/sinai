@@ -4,6 +4,7 @@ import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import type {
   AvailableUpdate,
   Book,
+  ByHeart,
   Chapter,
   ChapterGuide,
   ChapterLinks,
@@ -15,6 +16,7 @@ import type {
   Favourite,
   FollowedPlan,
   Highlighted,
+  HowItWent,
   LexiconEntries,
   Location,
   MapPlace,
@@ -24,7 +26,9 @@ import type {
   NaturalVoice,
   Note,
   NoteDraft,
+  Passage,
   PersonOrPlace,
+  Prayer,
   ReadChapter,
   ReadingPlan,
   SearchResults,
@@ -445,6 +449,46 @@ export function restartPlan(plan: string, start: string): Promise<void> {
 /** Stops following the plan. The chapters read stay read. */
 export function stopPlan(): Promise<void> {
   return invoke<void>("stop_plan");
+}
+
+/** Every verse learnt by heart, those taken out too (due null), the next due first. */
+export function byHeart(): Promise<ByHeart[]> {
+  return invoke<ByHeart[]>("by_heart");
+}
+
+/** Takes up a passage to learn by heart, due `today`, a local date. */
+export function addByHeart(passage: Passage, today: string): Promise<void> {
+  return invoke<void>("add_by_heart", { passage, today });
+}
+
+/** Records going over a passage on `today`, and gives it back with its next day. */
+export function goOver(passage: Passage, how: HowItWent, today: string): Promise<ByHeart> {
+  return invoke<ByHeart>("go_over", { passage, how, today });
+}
+
+/** Stops learning a passage by heart. When it was gone over is kept. */
+export function removeByHeart(passage: Passage): Promise<void> {
+  return invoke<void>("remove_by_heart", { passage });
+}
+
+/** The prayers on the list, answered or not, the newest first. */
+export function prayers(): Promise<Prayer[]> {
+  return invoke<Prayer[]>("prayers");
+}
+
+/** Puts a prayer on the list, perhaps on a passage. */
+export function addPrayer(body: string, passage: Passage | null): Promise<Prayer> {
+  return invoke<Prayer>("add_prayer", { body, passage });
+}
+
+/** Marks a prayer answered, today, or as still prayed for. */
+export function setAnswered(id: string, answered: boolean): Promise<void> {
+  return invoke<void>("set_answered", { id, answered });
+}
+
+/** Takes a prayer off the list. */
+export function removePrayer(id: string): Promise<void> {
+  return invoke<void>("remove_prayer", { id });
 }
 
 /** Whether the notebook syncs, and how it stands. */

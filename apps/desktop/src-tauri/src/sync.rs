@@ -101,7 +101,7 @@ mod tests {
         reason = "a test should stop at the first thing that is not as expected"
     )]
 
-    use bible_core::notes::{Colour, NoteDraft};
+    use bible_core::notes::{Colour, NoteDraft, Passage};
     use bible_core::sync::{Setup, SyncKey, Transport, sync};
     use bible_service::sync::{Server, address, check};
 
@@ -140,6 +140,15 @@ mod tests {
             .unwrap();
         desk.set_highlight("PSA", 23, 1..=6, Some(Colour::Green), 11)
             .unwrap();
+        let psalm = Passage {
+            book: "PSA".into(),
+            chapter: 23,
+            verse: 1,
+            end_chapter: 23,
+            end_verse: 2,
+        };
+        desk.add_by_heart(&psalm, "2026-12-25", 12).unwrap();
+        let prayer = desk.add_prayer("For the family", Some(&psalm), 13).unwrap();
         let sent = sync(
             &mut desk,
             &keys,
@@ -147,7 +156,7 @@ mod tests {
             100,
         )
         .unwrap();
-        assert_eq!(sent.sent, 7);
+        assert_eq!(sent.sent, 9);
 
         let got = sync(
             &mut phone,
@@ -156,9 +165,11 @@ mod tests {
             101,
         )
         .unwrap();
-        assert_eq!((got.received, got.changed), (7, 7));
+        assert_eq!((got.received, got.changed), (9, 9));
         assert_eq!(phone.note(&written.id).unwrap(), Some(written.clone()));
         assert_eq!(phone.highlights("PSA", 23).unwrap().len(), 6);
+        assert_eq!(phone.by_heart().unwrap()[0].passage, psalm);
+        assert_eq!(phone.prayers().unwrap(), [prayer]);
 
         phone.delete_note(&written.id, 20).unwrap();
         sync(
