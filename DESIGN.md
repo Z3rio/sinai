@@ -685,6 +685,8 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   - **Beside the list:** the book being read, as its [print](#block-prints) over its name, a
     meter and "3 of 16 chapters read" in muted 12px; under it Recall, or for a newcomer
     [Where to start](#reading-plans).
+  - **A look back,** while one is offered ([A look back](#a-look-back)), stands beside the list
+    too, under the book and over Recall: never among the day's rows.
 - **Watch:** **Chapters to watch** ([A chapter as a film](#a-chapter-as-a-film)), then
   **Listen**: a row like Today's with headphones in the accent in place of the circle, "Read
   aloud", the next chapter to read and "The page follows the voice."; a press opens the chapter
@@ -715,6 +717,7 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   reading comes to, the most telling first. All of it is counted from what the notebook already
   holds; nothing of its own is kept. Panels 36px apart, each under a strong hairline and its
   heading. One hue throughout, the accent's; words stay in the text colours.
+  - **A look back** leads the page while one is offered ([A look back](#a-look-back)).
   - **Days in a row:** the flame at 36px, the days in the serif at 64px and "days in a row"; at
     the right the week as on Today, in 18px squares over the letters of their days, and a line
     with the longest row and whether today is kept. When no row stands the longest is the
@@ -748,7 +751,9 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   - **What you have made:** figures for notes, verses highlighted (with a 9px dot and a count
     for each colour when there is more than one), verses starred and chapters starred; only
     those there is some of, and a way to Yours.
-  - [Milestones](#milestones) and the prints of the books read come last, side by side.
+  - [Milestones](#milestones) and the prints of the books read come after, side by side, and
+    last **As a picture**: this month and this year, to keep or share
+    ([A look back](#a-look-back)).
   - **Nothing read:** no figures and no charts. "Nothing to count yet." in the serif at 26px,
     two lines on what counts, and a button to the next reading.
 - **Yours:** two columns (one under 760px), **Favourites** and **Recent notes**, five rows
@@ -831,6 +836,38 @@ choose fewer.
 It opens over the app as the settings do: a 420px window with the picture, Paper, Night and Ink
 under it, then Save (in the accent) and Copy. On a phone it is a sheet, and the button is Share;
 the system's share sheet also keeps and copies it.
+
+### A look back
+
+A month or a year of reading can be made a picture too (`lookBackPicture.ts`,
+`components/LookBack.tsx`): the size, margins, three looks, grain and window of
+[a verse's picture](#a-verse-as-a-picture), with the mark where it stands there. Nothing of it is
+stored: it is counted from the chapters marked read and when (`lookBackOf` in `src/stats.ts`).
+
+- **On it,** from the top: what it is of, in 24px semibold capitals set apart ("A YEAR OF
+  READING", "A MONTH OF READING"); its name in Literata at 500, a year at 196px and a month with
+  its year at 108px; then the figures two abreast, each a number in Literata at 112px over its
+  name in Inter at 26px: chapters read, days of reading, books finished, and days in a row, the
+  longest row in it as [the streak](#milestones) counts one, a day of rest counted in. A figure
+  of nothing is left out, and so is a row of one day. Under them, in Literata at 38px, the book
+  read most in, where one leads alone: "Most in Psalms, 80 chapters".
+- **Its days** are squares in the four steps of Stats' calendar, darker the more chapters were
+  read (brighter on dark paper and on the colour). A year is a row to a month, a square a day,
+  the month's name before it at 20px, and ends over the mark. A month is its calendar: a week a
+  row from Monday, under the letters of the days, in 56px squares that stand on the line the mark
+  stands on. Days still to come are not drawn.
+- **One accent:** the colour of the part of the Bible most was read in, or where no book leads,
+  of the part being read.
+- **Whenever wanted:** "As a picture" closes Stats, with "This month" and "This year" as
+  bordered buttons; a month or a year with nothing read in it has none.
+- **Offered** when it is worth having, in a panel headed "A look back" that leads Stats and
+  stands beside Today's list: "Your 2026 in Sinai" from 20 December to 10 January (in January,
+  the year that ended), and in a month's first three days "Your November in Sinai". The words
+  are in the serif at 22px, over one muted line ("193 chapters on 116 days, as a picture to keep
+  or share.") and "See it" with an arrow in the accent. It waits for enough to show: five days
+  of reading in the month, twelve in the year. It says what was read and nothing of what was
+  not. A cross at its corner ("Not now", 44px under a finger) puts it away for that year or
+  month, on this device; "As a picture" still makes it.
 
 ### Widgets
 
@@ -1409,6 +1446,7 @@ It appears in four places, and nowhere else:
   typefaces and the icons. The CC BY sources must stay credited here.
 - **A verse's picture:** at its bottom right, across from the reference, as a printer's mark. It
   is all that says where a picture sent on comes from: no name, no address.
+  [A look back](#a-look-back) carries it in the same place.
 
 The name is not written anywhere else in the chrome, and the mark is never a watermark, a
 background or a decoration of the reading surface.

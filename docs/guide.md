@@ -90,8 +90,18 @@ chapters. Once there is enough to go on, it says when in the day and on which da
 you read most, which book you have read most in, and when the book you are in and its testament
 are finished at your pace. Below are the chapters and books read of the whole Bible, about how
 long that reading took, each part of the Bible, and how many notes, highlights and stars you
-have made. Last come your milestones and the prints of the books you have read through.
-Everything is counted from what you have marked as read; nothing more is kept.
+have made. Then come your milestones and the prints of the books you have read through, and last
+**As a picture**. Everything is counted from what you have marked as read; nothing more is kept.
+
+**This month** and **This year** under As a picture make your reading a picture to keep or share,
+like the picture of a verse ([Notes and highlights](#notes-and-highlights)): the chapters you
+read, the days you read on, the books you finished, your longest row of days, the book you read
+most in, and a square for each day, darker the more you read. Choose light paper, dark paper or
+colour, then save it, copy it, or on a phone share it. Around the end of the year (from 20
+December to 10 January) Stats and Today offer **Your 2026 in Sinai**, and in the first three days
+of a month the month just ended, once there is enough to show: five days of reading in a month,
+twelve in a year. The cross puts the offer away on that device; the picture can still be made
+from Stats.
 
 Each
 book has a page of its own, opened from its name in the book list: what it is about, who wrote
