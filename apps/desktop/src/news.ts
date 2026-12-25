@@ -27,6 +27,20 @@ const watch = { way: "Watch", to: { place: "watch" } } as const;
 
 export const NEWS: readonly News[] = [
   {
+    version: "0.3.30",
+    lines: [
+      { text: "Watch says which films are new since you last looked.", ...watch },
+      {
+        text: "Yours lists your highlights by colour. A prayer’s words can be changed, and taking one off can be undone.",
+        way: "Yours",
+        to: { place: "yours" },
+      },
+      {
+        text: "On Android the verse widget can be in the translation you choose: hold it and press the pencil.",
+      },
+    ],
+  },
+  {
     version: "0.3.29",
     lines: [
       {
