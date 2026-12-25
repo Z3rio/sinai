@@ -167,7 +167,8 @@ jobs:
           adb shell dumpsys alarm | grep -B 2 -A 12 'dev.sinai.bible' > pictures/alarm.txt || true
           shown() {
             adb exec-out uiautomator dump /dev/tty 2> /dev/null |
-              grep -o 'text="[^"]*" resource-id="dev.sinai.bible:id/\(verse\|reference\)"' | sed 's/ resource-id.*//' | sort -u
+              grep -o 'text="[^"]*" resource-id="dev.sinai.bible:id/reference"\|resource-id="dev.sinai.bible:id/verse"[^>]*content-desc="[^"]*"' |
+              sed 's/ resource-id.*//; s/.* content-desc=/words=/' | sort -u
           }
           shown | tee pictures/shown.txt
           grep -q . pictures/shown.txt || { echo "::error::No widget of Sinai shows a verse"; exit 1; }

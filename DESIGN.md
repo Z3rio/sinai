@@ -887,8 +887,10 @@ the year's verses inside the app, as on the iPhone.
 - **The day** changes within ten minutes of midnight, once the phone is awake, and when the
   clock, the time zone or the language is set anew. A press opens Sinai at the verse, as on the
   iPhone.
-- Before Android 8 a widget cannot be given a typeface of the app's, and the words are in the
-  system's serif.
+- **The words are drawn** by the app and shown as a picture: the launcher sets a widget's text,
+  and it cannot be given a typeface of the app's. A screen reader is given the words. The list
+  of widgets shows a psalm in the system's serif instead, and so are the words before Android 8,
+  which cannot read a typeface from the app.
 
 ### Reading plans
 

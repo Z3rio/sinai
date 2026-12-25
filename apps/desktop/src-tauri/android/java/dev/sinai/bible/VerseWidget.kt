@@ -7,15 +7,17 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.util.TypedValue
+import android.view.View
 import android.widget.RemoteViews
 import java.util.Calendar
 import java.util.Locale
@@ -107,13 +109,13 @@ private class Lab(val l: Double, val a: Double, val b: Double) {
 private fun lch(lightness: Double, chroma: Double, hue: Double) =
   Lab(lightness, chroma * cos(Math.toRadians(hue)), chroma * sin(Math.toRadians(hue)))
 
-/** A verse set to fit: its size in dp, and its words, cut at a word if they were too many. */
-private class Setting(val size: Float, val words: String, val lines: Int)
-
 /**
  * The verse for today on the home screen, small or wide: ink, the words in Literata, the reference
  * in caps in the colour of the verse's part of the Bible. It changes at midnight by itself, and a
  * press opens Sinai at the verse (`sinai://read/...`, which `address.ts` reads).
+ *
+ * The words are drawn here and shown as a picture: a widget's text is set by the launcher, which
+ * cannot be given a typeface of the app's.
  */
 open class VerseWidget : AppWidgetProvider() {
   override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -197,16 +199,18 @@ open class VerseWidget : AppWidgetProvider() {
     // The room the words have: the margins, the reference and the gap above it taken away.
     val reference = lines(context, "Ag", caps, Typeface.create("sans-serif-medium", Typeface.NORMAL), 1000)
     val room = ((height - 2 * MARGIN - GAP) * density).toInt() - reference.height
-    val set = fit(context, verse.text, if (wide) SIZES_WIDE else SIZES, ((width - 2 * MARGIN) * density).toInt(), room)
+    val words =
+      fit(context, verse.text, if (wide) SIZES_WIDE else SIZES, ((width - 2 * MARGIN) * density).toInt(), room)
+    val picture =
+      Bitmap.createBitmap(context.resources.displayMetrics, words.width, words.height, Bitmap.Config.ARGB_8888)
+    words.draw(Canvas(picture))
 
     val paper = lch(0.15, 0.006, 85.0)
     return RemoteViews(context.packageName, R.layout.verse_widget).apply {
-      // `--ground` of the Inset window in dark, `--scripture-ink` and `--accent`.
+      // `--ground` of the Inset window in dark, and `--accent`.
       setInt(R.id.ground, "setColorFilter", paper.mixed(lch(0.15, 0.05, verse.hue), 0.24).colour)
-      setTextViewText(R.id.verse, set.words)
-      setTextViewTextSize(R.id.verse, TypedValue.COMPLEX_UNIT_DIP, set.size)
-      setInt(R.id.verse, "setMaxLines", set.lines)
-      setTextColor(R.id.verse, lch(0.88, 0.008, 85.0).colour)
+      setViewVisibility(R.id.sample, View.GONE)
+      setImageViewBitmap(R.id.verse, picture)
       // A screen reader reads the whole verse.
       setContentDescription(R.id.verse, verse.text)
       setTextViewText(R.id.reference, verse.reference)
@@ -230,18 +234,18 @@ open class VerseWidget : AppWidgetProvider() {
   }
 
   /**
-   * The largest of `sizes` that shows the whole verse in a box so wide and so high, in pixels. One
-   * too long at the smallest is cut at the end of a word with an ellipsis, with no comma or
-   * semicolon before it, and never set smaller.
+   * The words set in the largest of `sizes` that shows the whole verse in a box so wide and so
+   * high, in pixels. One too long at the smallest is cut at the end of a word with an ellipsis,
+   * with no comma or semicolon before it, and never set smaller.
    */
-  private fun fit(context: Context, text: String, sizes: FloatArray, width: Int, height: Int): Setting {
-    // Before Android 8 a widget cannot be given a typeface of the app's: the system's serif.
+  private fun fit(context: Context, text: String, sizes: FloatArray, width: Int, height: Int): StaticLayout {
+    // Before Android 8 a typeface cannot be read from the app's resources: the system's serif.
     val face =
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.resources.getFont(R.font.literata)
       else Typeface.SERIF
     for (size in sizes) {
       val set = lines(context, text, size, face, width)
-      if (set.height <= height) return Setting(size, text, set.lineCount)
+      if (set.height <= height) return set
     }
     val smallest = sizes.last()
     var words = text.split(' ')
@@ -249,22 +253,20 @@ open class VerseWidget : AppWidgetProvider() {
       words = words.dropLast(1)
       val cut = words.joinToString(" ").trimEnd(',', ';', ':', '.', '–', '—') + "…"
       val set = lines(context, cut, smallest, face, width)
-      if (set.height <= height) return Setting(smallest, cut, set.lineCount)
+      if (set.height <= height) return set
     }
-    return Setting(smallest, text, 1)
+    return lines(context, text, smallest, face, width)
   }
 
-  /** Words broken into lines as the widget's own text view breaks them (`verse_widget.xml`). */
+  /** Words broken into lines so wide, in pixels, at a size in dp, in `--scripture-ink`. */
   private fun lines(context: Context, words: String, size: Float, face: Typeface, width: Int): StaticLayout {
     val paint =
       TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
         typeface = face
         textSize = size * context.resources.displayMetrics.density
+        color = lch(0.88, 0.008, 85.0).colour
       }
-    return StaticLayout.Builder.obtain(words, 0, words.length, paint, width.coerceAtLeast(1))
-      .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
-      .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
-      .build()
+    return StaticLayout.Builder.obtain(words, 0, words.length, paint, width.coerceAtLeast(1)).build()
   }
 
   private companion object {

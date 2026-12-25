@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The verse for today (VerseWidget.kt): ink, the words in Literata, the reference in caps. As it
+<!-- The verse for today (VerseWidget.kt): ink, the words in a serif, the reference in caps. As it
      stands here it is what the list of widgets shows: a psalm, in the colour of the poetry. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget"
@@ -22,19 +22,30 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Broken into lines as VerseWidget.kt counts them. -->
-        <TextView
-            android:id="@+id/verse"
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            android:breakStrategy="simple"
-            android:ellipsize="end"
-            android:fontFamily="@font/literata"
-            android:hyphenationFrequency="none"
-            android:text="@string/verse_widget_sample"
-            android:textColor="#DAD7D2"
-            android:textSize="15dp" />
+            android:layout_weight="1">
+
+            <!-- What the list of widgets shows, in the system's serif: text here cannot be given
+                 the app's typeface. -->
+            <TextView
+                android:id="@+id/sample"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="serif"
+                android:text="@string/verse_widget_sample"
+                android:textColor="#DAD7D2"
+                android:textSize="15dp" />
+
+            <!-- A day's words, drawn in Literata (VerseWidget.kt), never larger than drawn. -->
+            <ImageView
+                android:id="@+id/verse"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitStart" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/reference"
