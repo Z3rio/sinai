@@ -199,6 +199,11 @@ it("says that a film drawn anew needs a newer Sinai, with nothing to try again",
   fireEvent.click(within(dialog()).getByRole("button", { name: "Close" }));
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(useSpeech.getState().watching).toBe(false);
+
+  // It is not held against the film: pressed again, it is asked about afresh.
+  await act(async () => fireEvent.click(card(/^Genesis 3/)));
+  expect(within(dialog()).queryByRole("alert")).toBeNull();
+  expect(within(dialog()).getByRole("button", { name: "Fetch and watch" })).toBeEnabled();
 });
 
 it("watches a film that came with the app without the shell or the network", async () => {

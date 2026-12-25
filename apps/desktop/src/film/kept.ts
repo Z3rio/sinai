@@ -76,7 +76,10 @@ interface KeptState {
   asked: Location | null;
   /** Asks the app which films are on this device. */
   load: () => Promise<void>;
-  /** Asks the reader about fetching a chapter's film; null takes the question away. */
+  /**
+   * Asks the reader about fetching a chapter's film; null takes the question away. Either way
+   * what went wrong before is forgotten, so a film can always be asked for again.
+   */
   ask: (place: Location | null) => void;
   /** Fetches a film. True once it is on the device. */
   fetch: (id: string) => Promise<boolean>;
@@ -111,7 +114,7 @@ export const useKept = create<KeptState>()((set, get) => ({
     }
   },
 
-  ask: (asked) => set({ asked }),
+  ask: (asked) => set({ asked, problems: {} }),
 
   async fetch(id) {
     if (id in get().progress) return false;
