@@ -63,8 +63,8 @@ export const useFinished = create<{
 /** How long the moment stays (ms) unless it is held, and how much longer with more to say. */
 const STAY = 2600;
 const STAY_FULL = 3600;
-/** How long it takes to go. The same is in finished.css. */
-const LEAVE = 180;
+/** How long it takes to go: `--quick`, as in finished.css. */
+const LEAVE = 120;
 /** How far down a finger takes it before letting go sends it away, in pixels. */
 const SWIPE = 44;
 

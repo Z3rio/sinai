@@ -1,11 +1,12 @@
 import { type RefObject, useEffect } from "react";
+import { time, token } from "./motion";
 import { neighbours } from "./navigation";
 import { useReader } from "./store";
 
 /*
- * Swipes on a phone: across the text the reader turns the chapter. Only a finger does this, and
- * only in the compact layout. Up and down stay the browser's own scrolling: a press that starts
- * that way is left alone from its first few pixels.
+ * Swipes on a phone: across the text the reader turns the chapter, and a sheet is pulled down
+ * to put it away. Only a finger does this, and only in the compact layout. Up and down stay the
+ * browser's own scrolling: a press that starts that way is left alone from its first few pixels.
  *
  * The decisions are plain functions below, tested on their own. `useSwipes` wires them to the
  * page.
@@ -57,13 +58,23 @@ export function chapterTurn(dx: number, speed: number, width: number): "next" | 
   return dx < 0 ? "next" : "previous";
 }
 
+/**
+ * Whether a sheet let go `dy` pixels down from where it rests, moving at `speed` (px per ms,
+ * downwards), is put away: pulled a third of its height, or flicked down. Otherwise it settles
+ * back.
+ */
+export function sheetCloses(dy: number, speed: number, height: number): boolean {
+  return dy >= height / 3 || (speed >= FLICK && dy >= 24);
+}
+
 export interface Sample {
   /** When, in ms. */
   t: number;
+  /** Where along the way it moves: across for the text, down for a sheet. */
   x: number;
 }
 
-/** The finger's speed across the screen (px per ms) over its last 100 ms. */
+/** The finger's speed along its way (px per ms) over its last 100 ms. */
 export function speedOf(samples: readonly Sample[]): number {
   const last = samples.at(-1);
   if (last === undefined) return 0;
@@ -252,11 +263,124 @@ export function watchSwipes(root: HTMLElement): () => void {
   };
 }
 
+/**
+ * Lets a finger pull a sheet (`.sheet`, with its `.sheet-scrim` before it) down: it follows the
+ * finger, and let go it either settles back or is put away, as a tap on the scrim puts it away;
+ * the rest of its way down is its leaving (motion.css). A sheet scrolled down scrolls back up
+ * first. Touch events, not pointer events: a pull the browser takes for scrolling cancels those.
+ * Returns what stops it.
+ */
+export function watchSheets(root: HTMLElement): () => void {
+  let pull: {
+    id: number;
+    sheet: HTMLElement;
+    scrim: HTMLElement | null;
+    x: number;
+    y: number;
+    samples: Sample[];
+    following: boolean;
+  } | null = null;
+
+  const fingerOf = (event: TouchEvent, id: number) =>
+    Array.from(event.changedTouches).find((touch) => touch.identifier === id);
+
+  function onStart(event: TouchEvent) {
+    const touch = event.touches[0];
+    const sheet =
+      event.target instanceof Element ? event.target.closest<HTMLElement>(".sheet") : null;
+    pull = null;
+    if (event.touches.length !== 1 || touch === undefined || sheet === null) return;
+    if ("leaving" in sheet.dataset || selecting()) return;
+    // Scrolled down, in the sheet or in a list inside it, a pull scrolls back up instead.
+    for (let at = event.target as Element | null; at !== null; at = at.parentElement) {
+      if (at.scrollTop > 0) return;
+      if (at === sheet) break;
+    }
+    const before = sheet.previousElementSibling;
+    pull = {
+      id: touch.identifier,
+      sheet,
+      scrim: before instanceof HTMLElement && before.matches(".sheet-scrim") ? before : null,
+      x: touch.clientX,
+      y: touch.clientY,
+      samples: [{ t: performance.now(), x: touch.clientY }],
+      following: false,
+    };
+  }
+
+  function onMove(event: TouchEvent) {
+    const touch = pull === null ? undefined : fingerOf(event, pull.id);
+    if (pull === null || touch === undefined) return;
+    const dx = touch.clientX - pull.x;
+    const dy = touch.clientY - pull.y;
+    if (!pull.following) {
+      if (Math.hypot(dx, dy) < SLOP) return;
+      // Upwards or across: the sheet's own scrolling, or a control inside it.
+      if (dy <= 0 || Math.abs(dx) > dy) {
+        pull = null;
+        return;
+      }
+      pull.following = true;
+      pull.sheet.style.transition = "none";
+    }
+    // Ours now: the browser must not scroll or stretch the sheet as well.
+    if (event.cancelable) event.preventDefault();
+    const down = Math.max(0, dy);
+    pull.sheet.style.transform = `translateY(${down}px)`;
+    if (pull.scrim !== null) {
+      pull.scrim.style.opacity = String(1 - Math.min(1, down / pull.sheet.offsetHeight) * 0.7);
+    }
+    pull.samples.push({ t: performance.now(), x: touch.clientY });
+    if (pull.samples.length > 12) pull.samples.shift();
+  }
+
+  function onEnd(event: TouchEvent) {
+    const current = pull;
+    if (current === null || fingerOf(event, current.id) === undefined) return;
+    pull = null;
+    if (!current.following) return;
+    const { sheet, scrim, samples } = current;
+    const down = Math.max(0, (samples.at(-1)?.x ?? current.y) - current.y);
+    if (event.type === "touchend" && sheetCloses(down, speedOf(samples), sheet.offsetHeight)) {
+      scrim?.click();
+      return;
+    }
+    // Back where it stood (no spring, which would lift it off the foot of the screen). Not a
+    // transition: the sheet's own entrance still holds its place, and a web view starts no
+    // transition on what an animation holds.
+    const settle = { duration: time("--brisk"), easing: token("--ease-out") };
+    sheet.style.transition = "";
+    sheet.style.transform = "";
+    sheet.animate?.({ transform: [`translateY(${down}px)`, "none"] }, settle);
+    if (scrim !== null) {
+      const dimmed = scrim.style.opacity;
+      scrim.style.opacity = "";
+      scrim.animate?.({ opacity: [dimmed, "1"] }, settle);
+    }
+  }
+
+  root.addEventListener("touchstart", onStart, { passive: true });
+  root.addEventListener("touchmove", onMove, { passive: false });
+  root.addEventListener("touchend", onEnd);
+  root.addEventListener("touchcancel", onEnd);
+  return () => {
+    root.removeEventListener("touchstart", onStart);
+    root.removeEventListener("touchmove", onMove);
+    root.removeEventListener("touchend", onEnd);
+    root.removeEventListener("touchcancel", onEnd);
+  };
+}
+
 /** Swipes on `root` while `enabled`: in the compact layout. */
 export function useSwipes(root: RefObject<HTMLElement | null>, enabled: boolean) {
   useEffect(() => {
     const element = root.current;
     if (!enabled || element === null) return;
-    return watchSwipes(element);
+    const stopSwipes = watchSwipes(element);
+    const stopSheets = watchSheets(element);
+    return () => {
+      stopSwipes();
+      stopSheets();
+    };
   }, [root, enabled]);
 }

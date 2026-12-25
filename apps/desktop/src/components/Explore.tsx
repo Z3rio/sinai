@@ -90,12 +90,20 @@ export function Explore({
     return Array.isArray(places) ? placeFor(places, today) : null;
   });
   const word = useFound(`word ${today} ${info.id}`, () => findWord(today, info.id));
-  // The card of the person or the place, opened under its name.
+  // The card of the person or the place, opened under its name: it opens its own room.
   const [opened, setOpened] = useState<string | null>(null);
   const card = (id: string) =>
     opened === id ? (
-      <div className="names-pane-card">
-        <PeoplePlacesCard id={id} onGo={(at) => void goTo(at)} onClose={() => setOpened(null)} />
+      <div className="unfold">
+        <div>
+          <div className="names-pane-card">
+            <PeoplePlacesCard
+              id={id}
+              onGo={(at) => void goTo(at)}
+              onClose={() => setOpened(null)}
+            />
+          </div>
+        </div>
       </div>
     ) : null;
   const toggle = (id: string) => setOpened(opened === id ? null : id);

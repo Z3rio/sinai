@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { useAppearance } from "../appearance";
+import { mark } from "../motion";
 import { useReader } from "../store";
 import { PaneContext, usePane, useView } from "../workspace/pane";
 import { paneKind } from "../workspace/registry";
@@ -113,6 +114,12 @@ function dropAt(x: number, y: number, tab: string): Pick<Drag, "target" | "box">
   return { target: { kind: "join", group: id }, box: half };
 }
 
+/** Which panes there are, to tell when one has opened or closed. */
+const panesOf = (root: Parameters<typeof groups>[0]) =>
+  groups(root)
+    .map((group) => group.id)
+    .join(" ");
+
 export function Workspace() {
   const root = useWorkspace((state) => state.root);
   const tabs = useWorkspace((state) => state.tabs);
@@ -134,6 +141,37 @@ export function Workspace() {
     watcher.observe(box);
     return () => watcher.disconnect();
   }, []);
+
+  // A pane opening or closing: the others glide to their new places (workspace.css). They are
+  // told before they are drawn anew, to glide from where they stand; while a border or the
+  // window's edge is dragged they follow at once.
+  useEffect(
+    () =>
+      useWorkspace.subscribe((state, was) => {
+        if (frame.current !== null && panesOf(state.root) !== panesOf(was.root)) {
+          mark([frame.current], "data-settling", "", 400);
+        }
+      }),
+    [],
+  );
+
+  // A pane that holds a tab which was not there fades in.
+  const drawn = useRef(Object.keys(tabs));
+  useLayoutEffect(() => {
+    const were = drawn.current;
+    drawn.current = Object.keys(tabs);
+    const alone = groups(root).flatMap((group) => (group.tabs.length === 1 ? group.tabs : []));
+    const fresh = alone.filter((tab) => !were.includes(tab));
+    if (frame.current === null || fresh.length === 0) return;
+    mark(
+      [...frame.current.querySelectorAll<HTMLElement>(":scope > .pane-slot")].filter((slot) =>
+        fresh.includes(slot.dataset.holds ?? ""),
+      ),
+      "data-arriving",
+      "",
+      400,
+    );
+  });
 
   // Inset floats each pane as a card with the ground between; Edge divides them by hairlines.
   const gap = look === "inset" ? 8 : 1;
@@ -308,6 +346,7 @@ function Slot({ tab, group, rect, shown }: { tab: Tab; group: Group; rect: Rect;
     <div
       className="pane-slot"
       data-group={group.id}
+      data-holds={tab.id}
       data-focused={focused ? "" : undefined}
       hidden={!shown}
       style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}

@@ -568,7 +568,7 @@ function MenuSurface({ menu, onClose }: { menu: Menu; onClose: () => void }) {
       role="menu"
       aria-label={menu.label}
       tabIndex={-1}
-      className="context-menu"
+      className="context-menu pop"
       style={{
         left: place?.left ?? menu.left,
         top: place?.top ?? menu.top,

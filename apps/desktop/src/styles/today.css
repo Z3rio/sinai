@@ -42,24 +42,14 @@
   color: var(--ink);
 }
 
-.place::after {
-  position: absolute;
+/* The square under the one showing, which glides to the next one shown. */
+.places::before {
+  top: auto;
   bottom: 4px;
-  left: calc(50% - 2.5px);
   width: 5px;
   height: 5px;
-  content: "";
   background: var(--accent-mark);
-  opacity: 0;
-  transform: translateY(3px);
-  transition:
-    opacity 200ms,
-    transform 300ms var(--ease-out);
-}
-
-.place[aria-current="page"]::after {
-  opacity: 1;
-  transform: none;
+  translate: calc(var(--mark-x, 0px) + var(--mark-w, 0px) / 2 - 2.5px) 0;
 }
 
 /* While reading, where: parted from the places by a short rule. */
@@ -157,7 +147,7 @@
   flex: none;
   align-self: center;
   opacity: 0.45;
-  transition: opacity 400ms;
+  transition: opacity var(--slide);
 }
 
 .today-flame[data-lit] {
@@ -199,8 +189,8 @@
   background: var(--line-strong);
   border: 1px solid transparent;
   transition:
-    background-color 400ms,
-    border-color 400ms;
+    background-color var(--slide),
+    border-color var(--slide);
 }
 
 .today-week > [data-state="open"] {
@@ -265,8 +255,8 @@
   border: 1.5px solid var(--line-strong);
   border-radius: 50%;
   transition:
-    background-color 300ms,
-    border-color 300ms;
+    background-color var(--brisk),
+    border-color var(--brisk);
 }
 
 .today-row:hover .today-check {
@@ -287,7 +277,7 @@
   stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset 320ms var(--ease-out) 120ms;
+  transition: stroke-dashoffset var(--brisk) var(--ease-out) var(--quick);
 }
 
 .today-check[data-done] .today-tick {
@@ -349,7 +339,7 @@
 /* The way on, or down into the row: it moves a little under the pointer. */
 .today-arrow {
   transition:
-    transform 300ms var(--ease-out),
+    transform var(--brisk) var(--ease-out),
     color 120ms;
 }
 
@@ -373,7 +363,7 @@
   line-height: 0.9;
   letter-spacing: -0.03em;
   color: var(--accent-mark);
-  transition: color 300ms;
+  transition: color 120ms;
 }
 
 .today-row:hover .today-numeral {
@@ -551,40 +541,18 @@
     font-size: 14px;
   }
 
-  .topbar .place::after {
+  .topbar .places::before {
     bottom: 5px;
   }
 }
 
 /* ---------- Motion ---------- */
 
-/* The rows come in one after another. */
-.today-item {
-  animation: today-row 420ms var(--ease-out) backwards;
-}
-
-.today-item:nth-child(2) {
-  animation-delay: 35ms;
-}
-
-.today-item:nth-child(3) {
-  animation-delay: 70ms;
-}
-
-.today-item:nth-child(4) {
-  animation-delay: 105ms;
-}
-
-@keyframes today-row {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
+/* The rows come in one after another, as every list does (`.arrive` in motion.css). */
 
 /* The days in a row, counted up: the new number rises into place. */
 .today-streak-days[data-up] {
-  animation: today-count 480ms var(--ease-out);
+  animation: today-count var(--slide) var(--ease-out);
 }
 
 @keyframes today-count {
@@ -595,12 +563,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .today-item,
   .today-streak-days[data-up] {
     animation: none;
   }
 
-  .place::after,
   .today-check,
   .today-tick,
   .today-flame,

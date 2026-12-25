@@ -3,6 +3,7 @@ import "@fontsource-variable/literata/opsz.css";
 import "@fontsource-variable/literata/opsz-italic.css";
 import "@fontsource-variable/noto-serif-hebrew";
 import "./styles/app.css";
+import "./styles/motion.css";
 import "./styles/reading.css";
 import "./styles/pages.css";
 import "./styles/commentary.css";
@@ -24,6 +25,7 @@ import { App } from "./App";
 import { applyAppearance, useAppearance } from "./appearance";
 import { ContextMenu } from "./components/ContextMenu";
 import { drawsOwnTitleBar, overlaysTitleBar, WindowControls } from "./components/WindowControls";
+import { startMotion } from "./motion";
 import { applyZoom, useZoom } from "./zoom";
 
 // Before the first paint, so the window never flashes in the wrong theme.
@@ -35,6 +37,8 @@ document.documentElement.dataset.frame = ownTitleBar
   : overlaysTitleBar()
     ? "overlay"
     : "system";
+
+startMotion();
 
 const root = document.getElementById("root");
 if (root === null) {

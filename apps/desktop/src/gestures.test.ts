@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chapterTurn, direction, FLICK, HOLD, speedOf, textOffset } from "./gestures";
+import { chapterTurn, direction, FLICK, HOLD, sheetCloses, speedOf, textOffset } from "./gestures";
 
 describe("direction", () => {
   it("waits for the first few pixels", () => {
@@ -66,5 +66,18 @@ describe("speedOf", () => {
         { t: 300, x: 50 },
       ]),
     ).toBe(0.5);
+  });
+});
+
+describe("sheetCloses", () => {
+  it("closes a sheet pulled a third of the way down, or flicked", () => {
+    expect(sheetCloses(160, 0, 480)).toBe(true);
+    expect(sheetCloses(159, 0, 480)).toBe(false);
+    expect(sheetCloses(40, FLICK, 480)).toBe(true);
+  });
+
+  it("leaves it open after a twitch, or a flick back up", () => {
+    expect(sheetCloses(12, 2, 480)).toBe(false);
+    expect(sheetCloses(100, -FLICK, 480)).toBe(false);
   });
 });

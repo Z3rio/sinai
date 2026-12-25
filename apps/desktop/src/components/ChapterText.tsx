@@ -11,6 +11,7 @@ import {
   withoutSectionHeadings,
 } from "../layout";
 import { MARK_CLASS } from "../marks";
+import { mark, moves, stroke } from "../motion";
 import { nameKey, namesByWord, nameWords, useChapterNames, useNamesInText } from "../people";
 import { useReader } from "../store";
 import { smallCapitals } from "../text";
@@ -100,6 +101,15 @@ interface Context {
   hide: (id: number, evenIfPinned: boolean) => void;
 }
 
+/** How long after a chapter arrives its marks may still be coming with it, in ms. */
+const ARRIVING = 600;
+
+/** The parts of the text that carry a verse's marks: the verse, or its number and runs of words. */
+const piecesOf = (box: HTMLElement, verse: number) =>
+  Array.from(box.querySelectorAll<HTMLElement>(`[data-v="${verse}"]`)).filter(
+    (piece) => !piece.matches(".footnote") && piece.querySelector(".verse-number") === null,
+  );
+
 const inRange = (range: VerseRange | null, verse: number | undefined) =>
   range !== null && verse !== undefined && verse >= range.from && verse <= range.to;
 
@@ -171,6 +181,41 @@ export function ChapterText({
   const scripture = useRef<HTMLDivElement>(null);
   const [named, setNamed] = useState<ShownName | null>(null);
   useTappedNames(scripture, names.size > 0, setNamed);
+
+  // A highlight made while the chapter is read is drawn across its verses like a stroke of a
+  // marker pen, one taken away is rubbed out the same way, and a new favourite's star pops
+  // (reading.css). The marks a chapter arrives with are simply there.
+  const { highlights, favourites } = markup;
+  const before = useRef({ verses, highlights, favourites, at: 0 });
+  useEffect(() => {
+    const was = before.current;
+    const arrived = was.verses === verses ? was.at : performance.now();
+    before.current = { verses, highlights, favourites, at: arrived };
+    const box = scripture.current;
+    if (box === null || !moves() || performance.now() - arrived < ARRIVING) return;
+    const drawn: HTMLElement[] = [];
+    const rubbed = new Map<Colour, HTMLElement[]>();
+    let made = 0;
+    for (const { number } of verses) {
+      const old = was.highlights[number];
+      const now = highlights[number];
+      if (old === undefined && now !== undefined) {
+        drawn.push(...piecesOf(box, number));
+        made++;
+      } else if (old !== undefined && now === undefined) {
+        rubbed.set(old, [...(rubbed.get(old) ?? []), ...piecesOf(box, number)]);
+      }
+    }
+    if (made > 0) stroke(drawn, "data-painting", "", Math.min(360, 200 + 40 * (made - 1)));
+    for (const [colour, pieces] of rubbed) stroke(pieces, "data-rubbed", colour, 120);
+    const starred = [...(favourites ?? [])].filter((verse) => was.favourites?.has(verse) !== true);
+    mark(
+      starred.flatMap((verse) => piecesOf(box, verse)),
+      "data-starred",
+      "",
+      400,
+    );
+  }, [verses, highlights, favourites]);
 
   const order = useMemo(() => {
     const found = new Map<Inline, number>();
@@ -263,6 +308,7 @@ export function ChapterText({
                 left: shown.left,
                 top: shown.top,
                 translate: shown.above ? "0 -100%" : undefined,
+                transformOrigin: shown.above ? "bottom" : "top",
               }}
             >
               {shown.text}
@@ -373,6 +419,7 @@ function NameCard({
         width: named.width,
         maxHeight: named.room,
         translate: named.above ? "0 -100%" : undefined,
+        transformOrigin: named.above ? "bottom" : "top",
       }}
     >
       <PeoplePlacesCard id={named.id} onGo={onGo} onClose={onClose} />

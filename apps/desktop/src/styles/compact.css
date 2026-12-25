@@ -53,9 +53,7 @@
   font-size: 14px;
   font-weight: 500;
   color: var(--faint);
-  transition:
-    color 120ms,
-    box-shadow 160ms;
+  transition: color 120ms;
 }
 
 .drawer-tab:hover {
@@ -65,7 +63,15 @@
 .drawer-tab[aria-selected="true"] {
   font-weight: 600;
   color: var(--ink);
-  box-shadow: inset 0 -2px 0 var(--accent-mark);
+}
+
+/* The line under the tool shown, which glides to the next one. */
+.drawer-tabs::before {
+  top: auto;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent-mark);
+  translate: var(--mark-x, 0) 0;
 }
 
 .drawer-body {
@@ -104,6 +110,14 @@
     --dock-room: 92px;
     position: relative;
     overflow: hidden;
+  }
+
+  /* Cut off and never scrolled, where a web view can: a sheet coming up from below the screen
+     takes the focus, and the whole app would be scrolled up to show it. */
+  @supports (overflow: clip) {
+    .shell {
+      overflow: clip;
+    }
   }
 
   /* Sideways swipes are the app's own (gestures.ts); up, down and pinching stay the browser's. */
@@ -555,7 +569,7 @@
   inset: 0;
   z-index: 50;
   background: oklch(0.15 0.01 85 / 0.32);
-  animation: scrim 200ms ease-out both;
+  animation: scrim var(--brisk) ease-out both;
 }
 
 .sheet {
@@ -572,13 +586,13 @@
   border-radius: 14px 14px 0 0;
   outline: none;
   box-shadow: 0 -12px 40px -12px oklch(0.15 0.01 85 / 0.35);
-  animation: sheet-in 300ms var(--ease-out) both;
+  /* Up from the foot of the screen; a finger pulls it down again (gestures.ts). */
+  animation: sheet-in var(--slide) var(--ease-out) both;
 }
 
 @keyframes sheet-in {
   from {
-    opacity: 0;
-    transform: translateY(48px);
+    transform: translateY(100%);
   }
 }
 

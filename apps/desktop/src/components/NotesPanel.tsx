@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { jump } from "../jump";
-import { scrollBehaviour } from "../motion";
+import { closeUp, scrollBehaviour } from "../motion";
 import { chapterBook } from "../navigation";
 import { type Editing, useNotes } from "../notes";
 import { sectionOf } from "../sections";
@@ -191,8 +191,12 @@ function ChapterNotes({ books }: { books: readonly Book[] }) {
   const name = `${chapterBook(books, location.book)} ${location.chapter}`;
 
   return (
-    <div className="notes-list">
-      {fresh === null ? null : <Editor key="editor" editing={fresh} books={books} />}
+    <div className="notes-list arrive">
+      {fresh === null ? null : (
+        <div key="editor" className="unfold">
+          <Editor editing={fresh} books={books} />
+        </div>
+      )}
       {notes.map((note) =>
         note.id === editing?.draft.id ? (
           editing.fresh ? null : (
@@ -245,8 +249,12 @@ function AllNotes({ books }: { books: readonly Book[] }) {
           className="search-field h-full min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-faint"
         />
       </div>
-      <div className="notes-list">
-        {fresh === null ? null : <Editor key="editor" editing={fresh} books={books} />}
+      <div className="notes-list arrive">
+        {fresh === null ? null : (
+          <div key="editor" className="unfold">
+            <Editor editing={fresh} books={books} />
+          </div>
+        )}
         {all.notes.map((note) =>
           note.id === editing?.draft.id ? (
             editing.fresh ? null : (
@@ -352,6 +360,7 @@ function Editor({ editing, books }: { editing: Editing; books: readonly Book[] }
   const remove = useNotes((state) => state.remove);
   const [confirming, setConfirming] = useState(false);
   const text = useRef<HTMLTextAreaElement>(null);
+  const card = useRef<HTMLElement>(null);
   const { draft } = editing;
   const study = draft.passage === null;
 
@@ -372,6 +381,7 @@ function Editor({ editing, books }: { editing: Editing; books: readonly Book[] }
 
   return (
     <article
+      ref={card}
       className="note note-editing tint"
       style={tint(books, draft.passage)}
       aria-label="Writing a note"
@@ -414,7 +424,10 @@ function Editor({ editing, books }: { editing: Editing; books: readonly Book[] }
             onBlur={() => setConfirming(false)}
             onClick={() => {
               if (!confirming) setConfirming(true);
-              else if (draft.id !== null) void remove(draft.id);
+              else if (draft.id !== null) {
+                closeUp(card.current);
+                void remove(draft.id);
+              }
             }}
           >
             <Trash2 size={13} strokeWidth={1.75} aria-hidden="true" />

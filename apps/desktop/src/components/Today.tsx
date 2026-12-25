@@ -558,7 +558,7 @@ export function Today({
       </PlaceHead>
       <div className="today">
         <div>
-          <ul className="today-list" aria-label="For today">
+          <ul className="today-list arrive" aria-label="For today">
             {rows.map(({ id, row }) => (
               <Fragment key={id}>{row}</Fragment>
             ))}
