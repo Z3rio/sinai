@@ -80,14 +80,16 @@ Write commits and pull request descriptions with the human author only: leave ou
   the text of either, or `spokenText`, and it must run again. A voice named in `scripts/casting.mjs`
   must be in the pack (`voices/mod.rs`) and have its pace measured (`CAST` in `voices/engine.rs`).
 - **Three films come with the app; the others are fetched.** Genesis 1, Psalm 23 and Luke 2, and
-  the cover of every film, are in the app (the list in `apps/desktop/src/film/kept.ts`). Every
-  other drawing is listed with its size and checksum in `apps/desktop/src/data/films.json`,
-  which `film.test.ts` writes (`pnpm --filter desktop exec vitest run src/film -u`). The shell
-  fetches and checks them by that list (`apps/desktop/src-tauri/src/films.rs`, with the voices'
-  `download.rs`), and the web build puts them on the site under names that carry the checksum
-  (`scripts/web.mjs`). A drawing changed is a new name, so an app from before it finds nothing
-  and says the film needs a newer Sinai. A new film: name its cover in `kept.ts`, then write the
-  list again.
+  the cover of every film, are in the app: `apps/desktop/scripts/film-art.ts` names the three and
+  reads each cover out of its story. The shell knows drawings and no films: its `build.rs` lists
+  every drawing with its size and checksum at each build, and the interface says which of them a
+  film is made of beyond the app (`apps/desktop/src/film/kept.ts`). The shell fetches and checks
+  them (`apps/desktop/src-tauri/src/films.rs`, with the voices' `download.rs`), and the web build
+  puts every drawing on the site under a name that carries the checksum (`scripts/web.mjs`). A
+  drawing changed is a new name, so an app from before it finds nothing and says the film needs
+  a newer Sinai. A new film needs no step for any of this. `pnpm dev` has every drawing at hand,
+  so a film being made is watched before it is on the site; `FILMS=app pnpm dev` leaves out what
+  a built app does.
 - **The look is designed, not a placeholder.** The window takes the colour of the part of the
   Bible being read (`apps/desktop/src/sections.ts`; tokens in `styles/app.css`). Read
   [DESIGN.md](DESIGN.md) and [PRODUCT.md](PRODUCT.md) before changing how anything looks.
