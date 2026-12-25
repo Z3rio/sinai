@@ -3,7 +3,9 @@ import { create } from "zustand";
 import { waysWithPictures } from "../api";
 import { useAppearance } from "../appearance";
 import { useCompact } from "../compact";
+import { drawLookBack, type Looked, readyLookBack } from "../lookBackPicture";
 import { recall, remember } from "../remember";
+import { periodName } from "../stats";
 import {
   drawPicture,
   PICTURE,
@@ -18,10 +20,17 @@ import { Modal } from "./Modal";
 import { Segments } from "./Segments";
 import { useTouch } from "./SelectionBar";
 
+/** What is made a picture of: verses, or a month or a year of reading looked back at. */
+type Subject = Pictured | Looked;
+
+/** What a picture is called: in its window, to a screen reader and as a file. */
+const nameOf = (subject: Subject) =>
+  "back" in subject ? `Reading in ${periodName(subject.back.period)}` : subject.reference;
+
 interface PictureState {
-  /** The verses being made a picture of; null while none are. */
-  pictured: Pictured | null;
-  show: (pictured: Pictured) => void;
+  /** What is being made a picture of; null while nothing is. */
+  pictured: Subject | null;
+  show: (pictured: Subject) => void;
   close: () => void;
 }
 
@@ -31,9 +40,9 @@ export const usePicture = create<PictureState>()((set) => ({
   close: () => set({ pictured: null }),
 }));
 
-const LABEL = "Verse picture";
+const LABEL = "Picture";
 
-/** Verses as a picture, to look at and keep or send on: a window on a computer, a sheet on a phone. */
+/** A picture to look at and keep or send on: a window on a computer, a sheet on a phone. */
 export function VersePicture() {
   const { pictured, close } = usePicture();
   const compact = useCompact();
@@ -50,13 +59,13 @@ export function VersePicture() {
     </Sheet>
   ) : (
     <Modal label={LABEL} className="picture-window" onClose={close}>
-      <h2 className="picture-title">{pictured.reference} as a picture</h2>
+      <h2 className="picture-title">{nameOf(pictured)} as a picture</h2>
       <PictureMaker pictured={pictured} />
     </Modal>
   );
 }
 
-function PictureMaker({ pictured }: { pictured: Pictured }) {
+function PictureMaker({ pictured }: { pictured: Subject }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const touch = useTouch();
   const grain = useAppearance((state) => state.grain) === "on";
@@ -71,16 +80,26 @@ function PictureMaker({ pictured }: { pictured: Pictured }) {
     let live = true;
     setFile(null);
     setSaid("");
-    void readyPicture(pictured, look).then((made) => {
+    const ready =
+      "back" in pictured
+        ? readyLookBack().then(
+            () => (context: CanvasRenderingContext2D) =>
+              drawLookBack(context, pictured, look, grain),
+          )
+        : readyPicture(pictured, look).then(
+            (made) => (context: CanvasRenderingContext2D) =>
+              drawPicture(context, pictured, look, made, grain),
+          );
+    void ready.then((draw) => {
       const context = canvas.current?.getContext("2d");
       if (!live || context == null) return;
-      if (!drawPicture(context, pictured, look, made, grain)) {
+      if (!draw(context)) {
         setSaid("These verses are too long for one picture. Choose fewer.");
         return;
       }
       context.canvas.toBlob((blob) => {
         if (!live || blob === null) return;
-        setFile(new File([blob], pictureName(pictured.reference), { type: "image/png" }));
+        setFile(new File([blob], pictureName(nameOf(pictured)), { type: "image/png" }));
       }, "image/png");
     });
     return () => {
@@ -96,7 +115,7 @@ function PictureMaker({ pictured }: { pictured: Pictured }) {
         height={PICTURE.height}
         className="picture-canvas"
         role="img"
-        aria-label={`${pictured.reference} on ${look === "ink" ? "coloured" : look === "night" ? "dark" : "light"} paper`}
+        aria-label={`${nameOf(pictured)} on ${look === "ink" ? "coloured" : look === "night" ? "dark" : "light"} paper`}
       />
       <fieldset>
         <legend className="sr-only">Look</legend>

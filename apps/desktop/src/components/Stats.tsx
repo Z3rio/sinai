@@ -37,6 +37,7 @@ import type { Book, Colour, Location, ModuleInfo, ReadChapter } from "../types";
 import { usePane } from "../workspace/pane";
 import { sectionColour, usePaneGoTo } from "./HomePage";
 import { Invite } from "./Invite";
+import { LookBackOffer, LookBackWays } from "./LookBack";
 import { Milestones } from "./Milestones";
 import { Flame, useHighlights } from "./Today";
 
@@ -250,6 +251,7 @@ export function Stats({
 
   return (
     <div className="stats">
+      <LookBackOffer books={books} read={read} now={now} />
       {counted ? <Row streak={streak} /> : null}
 
       <section className="home-panel" aria-labelledby="stats-year">
@@ -318,6 +320,7 @@ export function Stats({
       {made}
 
       <Milestones books={books} read={read} />
+      <LookBackWays books={books} read={read} now={now} />
     </div>
   );
 }

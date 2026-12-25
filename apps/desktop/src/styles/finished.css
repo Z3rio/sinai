@@ -1,6 +1,7 @@
 /*
- * What reading gives back: the moment of a chapter marked read (components/Finished.tsx), and the
- * milestones and the shelf of books read at the foot of Stats (components/Milestones.tsx).
+ * What reading gives back: the moment of a chapter marked read (components/Finished.tsx), the
+ * milestones and the shelf of books read at the foot of Stats (components/Milestones.tsx), and a
+ * month or a year looked back at as a picture (components/LookBack.tsx).
  */
 
 /* ---------- The finished chapter ---------- */
@@ -475,4 +476,63 @@
 
 .print-shelf-book:hover {
   color: var(--ink);
+}
+
+/* ---------- A look back ---------- */
+
+/* Offered when a year or a month has ended: a panel like its neighbours, with a cross to put it away. */
+.look-back {
+  position: relative;
+}
+
+.look-back-title {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-variation-settings: "opsz" 24;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.look-back-note {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.look-back-away {
+  position: absolute;
+  top: 9px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--faint);
+  border-radius: 7px;
+  transition:
+    color 120ms,
+    background-color 120ms;
+}
+
+.look-back-away:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+/* A finger needs more to press. */
+@media (pointer: coarse) {
+  .look-back-away {
+    top: 1px;
+    right: -12px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.look-back-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
