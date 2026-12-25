@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { dayNumber, KNOWN_PLACES, personFor, placeFor, themeFor, wordFor } from "./explore";
+import {
+  dayNumber,
+  KNOWN_PLACES,
+  personFor,
+  placeFor,
+  sittingOf,
+  themeFor,
+  wordFor,
+} from "./explore";
 import type { Named } from "./people";
 import type { MapPlace, ModuleInfo, ThemeNames } from "./types";
 
@@ -83,5 +91,26 @@ describe("the day's picks", () => {
     // The first of equals, and never a word the translators added.
     expect(wordFor(words.slice(0, 5))?.strong).toBe("G5213");
     expect(wordFor([{ english: "In the beginning" }])).toBeNull();
+  });
+
+  it("sits down with four short passages of a theme, and others the day after", () => {
+    const verse = (number: number, length = 1) => ({
+      book: "PSA",
+      chapter: 1,
+      verse: number,
+      end_chapter: 1,
+      end_verse: number + length - 1,
+    });
+    const best = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((number) => verse(number));
+    const firsts = (date: string, of = best) => sittingOf(of, date).map((to) => to.verse);
+    // 2000-01-01 is day 0.
+    expect(firsts("2000-01-01")).toEqual([1, 2, 3, 4]);
+    expect(firsts("2000-01-02")).toEqual([5, 6, 7, 8]);
+    expect(firsts("2000-01-03")).toEqual([1, 2, 3, 4]);
+    // With fewer than eight, the same every day.
+    expect(firsts("2000-01-02", best.slice(0, 6))).toEqual([1, 2, 3, 4]);
+    // A long passage, and one that runs into the next chapter, are left to the themes.
+    const long = [verse(1, 13), { ...verse(2), end_chapter: 2 }, verse(3, 12), verse(4)];
+    expect(firsts("2000-01-01", long)).toEqual([3, 4]);
   });
 });

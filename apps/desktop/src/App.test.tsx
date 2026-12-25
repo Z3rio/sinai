@@ -388,7 +388,14 @@ const wedlock: Theme = {
   best: [],
 };
 
-function serveModule({ translations = [info] }: { translations?: ModuleInfo[] } = {}) {
+function serveModule({
+  translations = [info],
+  themes = ["Marriage", "Wedlock"],
+}: {
+  translations?: ModuleInfo[];
+  /** The names of the topical index. Any but Wedlock has Marriage's lines and passages. */
+  themes?: string[];
+} = {}) {
   let reading = translations[0] ?? info;
   mockedInvoke.mockImplementation(async (command, args) => {
     const inSwedish = reading.id === swedish.id;
@@ -414,11 +421,12 @@ function serveModule({ translations = [info] }: { translations?: ModuleInfo[] } 
     }
     if (command === "theme_names") {
       const nave = { ...info, id: "nave", name: "Nave's Topical Bible" };
-      return { info: nave, names: ["Marriage", "Wedlock"], groups: [] };
+      return { info: nave, names: themes, groups: [] };
     }
     if (command === "theme") {
       const { name } = args as { name: string };
-      return name === "Marriage" ? marriage : name === "Wedlock" ? wedlock : null;
+      if (!themes.includes(name)) return null;
+      return name === "Wedlock" ? wedlock : { ...marriage, name };
     }
     if (command === "chapter_themes") return [];
     if (command === "search") {
@@ -1149,6 +1157,40 @@ describe("App", () => {
     expect(
       await screen.findByRole("region", { name: "People and places in this chapter" }),
     ).toBeInTheDocument();
+  });
+
+  it("gives five minutes on a theme for how the reader is, and a way on", async () => {
+    useReader.setState({ page: { kind: "home", place: "explore" } });
+    serveModule({ themes: ["Joy", "Sorrow"] });
+    const user = userEvent.setup();
+    render(<App />);
+
+    // Only the words whose theme the index has.
+    const words = within(await screen.findByRole("list", { name: "How you are" }));
+    expect(words.getAllByRole("button").map((word) => word.textContent)).toEqual([
+      "grieving",
+      "glad",
+    ]);
+    await user.click(words.getByRole("button", { name: "glad" }));
+
+    // The sitting stands in the place of the cards: the theme's best passages, in full.
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "When you are glad" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 2, name: "Themes" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 2, name: "John 2:1" })).toBeInTheDocument();
+    expect(screen.getByText("And the third day there was a marriage.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "John 1:1–5" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Back to Today" })).toBeInTheDocument();
+
+    // The way back, and the way on: the chapter the last passage is from.
+    await user.click(screen.getByRole("button", { name: "Back to Explore" }));
+    await user.click(await screen.findByRole("button", { name: "glad" }));
+    await user.click(await screen.findByRole("button", { name: "Read John 1" }));
+    await waitFor(() =>
+      expect(useReader.getState().reading.location).toEqual({ book: "JHN", chapter: 1 }),
+    );
+    expect(useReader.getState().page.kind).toBe("text");
   });
 
   it("counts the reading on Stats, and says the day a square stands for", async () => {

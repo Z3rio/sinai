@@ -82,6 +82,14 @@ right there, the place with a small map. A word from today's verse opens that ve
 Hebrew or Greek beside it. Recall asks its question on the page. Under each, **Open** shows the
 tool itself beside what you are reading.
 
+**Five minutes on a theme**, on Explore too, is for a day when you would rather not choose a
+chapter. Press the word for how you are: afraid, anxious, thankful, grieving, tired, lonely,
+tempted or glad. Four short passages on it follow one after another on one quiet page, in the
+translation you are reading; the day after, the same word has four others. At the end, go on
+into the chapter the last passage is from, or back to Today. **Explore**, above the heading,
+leads back to the cards. Sinai keeps nothing of it, and it does not count as a day's reading:
+only a chapter read, heard or watched does.
+
 **Stats** shows what your reading comes to. First your days in a row, the longest you have had,
 and the last week. Then the last year with a square for each day, darker the more chapters you
 read that day, and the last 30 days as bars with their average. Point at a square or a bar, tap

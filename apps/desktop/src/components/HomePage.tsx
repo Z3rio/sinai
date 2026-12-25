@@ -159,16 +159,13 @@ export function HomePage({
               ) : null}
             </>
           ) : place === "explore" ? (
-            <>
-              <PlaceHead title="Explore" />
-              <Explore
-                info={info}
-                books={books}
-                today={today}
-                read={record.read}
-                favourites={record.favourites}
-              />
-            </>
+            <Explore
+              info={info}
+              books={books}
+              today={today}
+              read={record.read}
+              favourites={record.favourites}
+            />
           ) : place === "stats" ? (
             <>
               <PlaceHead title="Stats" />
