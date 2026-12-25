@@ -198,24 +198,34 @@ jobs:
           if grep -A 1 'panicked at' pictures/logcat.txt; then echo "::error::Part of Sinai crashed"; exit 1; fi
           if [ "$second" -ge 120 ]; then echo "::error::Sinai showed nothing"; exit 1; fi
           echo "Open after $second s"
-      - name: Read a chapter, share a verse and a picture of one
+      - name: See each place, read a chapter, share a verse and a picture of one
         run: |
-          # Presses what goes by a name (a pattern) on the screen: of several, the one nearest the
-          # middle. What is not in view has no size; then the page is scrolled on.
-          press() {
-            for look in $(seq 10); do
-              at=$(adb exec-out uiautomator dump /dev/tty | tee pictures/screen.xml | python3 -c '
+          # Where what goes by a name (a pattern) is on the screen: of several, the one nearest the
+          # middle, or nearest the height given. What is not in view has no size, and is not found.
+          seen() {
+            adb exec-out uiautomator dump /dev/tty | tee pictures/screen.xml | python3 -c '
           import re, sys
           named = r"text=\"%s\"[^>]*?bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]" % sys.argv[1]
-          boxes = [tuple(map(int, box)) for box in re.findall(named, sys.stdin.read())]
-          places = [((l + r) // 2, (t + b) // 2) for l, t, r, b in boxes if b > t]
+          screen = sys.stdin.buffer.read().decode("utf-8", "replace")
+          boxes = [tuple(map(int, box)) for box in re.findall(named, screen)]
+          places = [((l + r) // 2, (t + b) // 2) for l, t, r, b in boxes if b > t and r > l]
           if places:
-              print(*min(places, key=lambda place: abs(place[1] - 1200)))
-          ' "$1")
+              print(*min(places, key=lambda place: abs(place[1] - int(sys.argv[2]))))
+          ' "$1" "${2:-1200}"
+          }
+          keep() { adb exec-out screencap -p > "pictures/$1.png"; }
+          # Stops, with a picture of the screen as it was.
+          stuck() {
+            keep android-stuck
+            echo "::error::$1"
+            exit 1
+          }
+          # Looks for it, scrolling the page on while it is not in view, and says where it is.
+          look_for() {
+            for look in $(seq 10); do
+              at=$(seen "$1")
               if [ -n "$at" ]; then
                 echo "$1: $at"
-                adb shell input tap $at
-                sleep 4
                 return
               fi
               # The first look can come before the page has told the phone what is on it: look again
@@ -223,9 +233,51 @@ jobs:
               if [ "$look" -gt 1 ]; then adb shell input swipe 540 1700 540 900; fi
               sleep 2
             done
-            adb exec-out screencap -p > pictures/android-stuck.png
-            echo "::error::There is no \"$1\" on the screen"
-            exit 1
+            stuck "There is no \"$1\" on the screen"
+          }
+          press() {
+            look_for "$1"
+            adb shell input tap $at
+            sleep 4
+          }
+          # Waits until the page has it, in view or further down, a minute at most. A picture is
+          # taken only once what it is of has come: one taken right after a press can be of a page
+          # still loading.
+          there() {
+            for look in $(seq 30); do
+              if adb exec-out uiautomator dump /dev/tty | tee pictures/screen.xml | python3 -c '
+          import re, sys
+          screen = sys.stdin.buffer.read().decode("utf-8", "replace")
+          sys.exit(not re.search("text=\"%s\"" % sys.argv[1], screen))
+          ' "$1"; then return; fi
+              sleep 2
+            done
+            stuck "\"$1\" never came on the screen"
+          }
+          # Goes to one of the home's places by its name in the row at the top. Where the names do
+          # not all fit, the row scrolls sideways: one out of sight is looked for further along,
+          # then back towards the start.
+          place() {
+            for look in $(seq 8); do
+              at=$(seen "$1" 0)
+              if [ -n "$at" ]; then
+                echo "$1: $at"
+                adb shell input tap $at
+                sleep 2
+                return
+              fi
+              row=$(seen '(?:Today|Watch|Explore|Plans|Stats|Yours)' 0)
+              if [ -z "$row" ]; then
+                # The top bar, with the row in it, comes back when the page is scrolled up.
+                adb shell input swipe 540 900 540 1700
+              elif [ "$look" -le 3 ]; then
+                adb shell input swipe 900 ${row#* } 300 ${row#* } 500
+              else
+                adb shell input swipe 300 ${row#* } 900 ${row#* } 500
+              fi
+              sleep 1
+            done
+            stuck "There is no \"$1\" among the places"
           }
           # A first opening is welcomed, in Today's place: each of its questions is skipped, as a
           # reader may, and Today is what follows.
@@ -239,17 +291,60 @@ jobs:
               sleep 2
             fi
           done
-          adb exec-out screencap -p > pictures/android-today.png
+          keep android-today
+          # A film that did not come with the app asks before it is fetched. The answer is no, so
+          # the try-out fetches nothing.
+          place 'Watch'
+          press '[^"]*Genesis 2(?:[^"0-9][^"]*)?'
+          there 'Fetch and watch'
+          keep android-watch
+          press 'Not now'
+          # The day's theme is looked up once the page is drawn.
+          place 'Explore'
+          there '[^"]*Today[^"]{1,6}s theme[^"]*'
+          keep android-explore
+          # A heading is in capitals on the screen.
+          place 'Yours'
+          there '(?i:Prayers)[^"]*'
+          keep android-yours
+          place 'Today'
           press 'Read: [^"]*'
-          adb exec-out screencap -p > pictures/android-chapter.png
+          there 'Select verse \d+'
+          keep android-chapter
           press 'Select verse \d+'
-          adb exec-out screencap -p > pictures/android-verse.png
-          # The share sheet is another app's window, over Sinai.
+          there 'Share verses'
+          keep android-verse
+          # The share sheet is another app's window, over Sinai. A picture shared is shown in it once
+          # the sheet has read it: its one large image, which until then is a flat colour or not there.
           shared() {
-            adb exec-out screencap -p > "pictures/$1.png"
+            for look in $(seq 15); do
+              adb shell dumpsys activity activities | grep -i 'ResumedActivity' > pictures/front.txt || true
+              if grep -q -i 'chooser\|resolver' pictures/front.txt; then break; fi
+              sleep 2
+            done
+            cat pictures/front.txt
+            grep -q -i 'chooser\|resolver' pictures/front.txt || stuck "The share sheet did not open"
+            sleep 2
+            if [ "${2:-}" = picture ]; then
+              for look in $(seq 30); do
+                box=$(adb exec-out uiautomator dump /dev/tty | tee pictures/screen.xml | python3 -c '
+          import re, sys
+          screen = sys.stdin.buffer.read().decode("utf-8", "replace")
+          image = r"class=\"android.widget.ImageView\"[^>]*?bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]"
+          boxes = [tuple(map(int, box)) for box in re.findall(image, screen)]
+          sizes = [(r - l, b - t, l, t) for l, t, r, b in boxes if r - l >= 300 and b - t >= 300]
+          if sizes:
+              print("%dx%d+%d+%d" % max(sizes))
+          ')
+                keep "$1"
+                if [ -n "$box" ] && [ "$(convert "pictures/$1.png" -crop "$box" +repage -format '%k' info:)" -gt 16 ]; then break; fi
+                sleep 2
+              done
+              echo "The picture in the share sheet: $box"
+              [ "$look" -lt 30 ] || stuck "The share sheet never showed the picture"
+            fi
+            keep "$1"
             adb logcat -d > pictures/logcat.txt
-            adb shell dumpsys activity activities | grep -i 'ResumedActivity' | tee pictures/front.txt
-            grep -q -i 'chooser\|resolver' pictures/front.txt || { echo "::error::The share sheet did not open"; exit 1; }
           }
           press 'Share verses'
           shared android-share
@@ -257,16 +352,55 @@ jobs:
           sleep 2
           press 'Select verse \d+'
           press 'Make a picture'
-          adb exec-out screencap -p > pictures/android-picture.png
+          # Share can be pressed once the picture is drawn.
+          there 'Share"[^>]*enabled="true'
+          keep android-picture
           press 'Share'
-          shared android-share-picture
+          shared android-share-picture picture
+          adb shell input keyevent KEYCODE_BACK
+          sleep 2
+          press 'Done'
+          # Stats has nothing to show until a chapter is read: on to the chapter's end, where it is
+          # marked. Quick strokes carry the page far; under the dock at the foot a press would
+          # land on the dock, so there the page is moved a little more.
+          for look in $(seq 30); do
+            at=$(seen 'Mark [^"]* as read')
+            if [ -n "$at" ] && [ "${at#* }" -lt 2000 ]; then break; fi
+            if [ -n "$at" ]; then
+              adb shell input swipe 540 1500 540 900 600
+            else
+              adb shell input swipe 540 1800 540 400 150
+            fi
+            sleep 1
+          done
+          [ "$look" -lt 30 ] || stuck "The chapter's end never came"
+          echo "Mark as read: $at"
+          adb shell input tap $at
+          sleep 4
+          # From a chapter the dock's Home leads to the places. Folded while reading, the dock is a
+          # pill that opens it first; and the first press may only send away what marking gave.
+          for look in $(seq 8); do
+            if [ -n "$(seen '(?:Today|Watch|Explore|Plans|Stats|Yours)' 0)" ]; then break; fi
+            at=$(seen '(?:Home|Show the places[^"]*)' 2400)
+            if [ -n "$at" ]; then adb shell input tap $at; fi
+            sleep 3
+          done
+          [ "$look" -lt 8 ] || stuck "Home did not open from the chapter"
+          # Milestones are far down the page: brought up to its top, slowly, so the page stops where
+          # the finger does, by a stroke that starts above the dock.
+          place 'Stats'
+          look_for '(?i:Milestones)[^"]*'
+          adb shell input swipe 540 1900 540 $((2400 - ${at#* })) 1500
+          sleep 2
+          keep android-stats
+          # Back to a chapter at its top, to be read aloud.
+          place 'Today'
+          press 'Read: [^"]*'
+          there 'Select verse \d+'
           # Reads aloud with the natural voices, which Sinai has downloaded by itself meanwhile, or
           # reads once they are here. Two pictures, to see the words fill in. Only a warning: the
           # processor is not a real phone's, and is slow.
-          adb shell input keyevent KEYCODE_BACK
-          sleep 2
           (
-            press 'Done'
             # The top bar comes back when the page is scrolled up.
             adb shell input swipe 540 900 540 1700
             sleep 2
