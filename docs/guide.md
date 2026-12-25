@@ -82,7 +82,9 @@ row, and today does not end it before it is over. When a row has ended nothing i
 the next day you read starts a new one, and your longest row is named under the squares while
 it is longer. If you would sooner not count, **Settings, Today** turns the days in a row off:
 the flame and the count go from Today and from Stats, and the days you have read stay. The verse and your own are ticked once you have opened them (kept on this device
-only), but they do not keep the day. Beside the list,
+only), but they do not keep the day. Beside the list, under the book you are reading, is your
+**next milestone**: its print in grey, a thin meter and how far off it is ("3 more chapters").
+Press it to see them all on Stats. Beside the list too,
 **Recall** asks one short question at a time on what you have read: which book a verse is
 from, who said it (in an English translation), or one of your favourite verses to say by heart
 from the first letters of its words. Nothing is scored or kept, but a verse you said by heart
@@ -135,7 +137,7 @@ chapters. Once there is enough to go on, it says when in the day and on which da
 you read most, which book you have read most in, and when the book you are in and its testament
 are finished at your pace. Below are the chapters and books read of the whole Bible, about how
 long that reading took, each part of the Bible, and how many notes, highlights and stars you
-have made. Then come your milestones and the prints of the books you have read through, and last
+have made. Then come your milestones, the prints of the books you have read through, and last
 **As a picture**. Everything is counted from what you have marked as read; nothing more is kept.
 
 **This month** and **This year** under As a picture make your reading a picture to keep or share,
@@ -163,21 +165,29 @@ chapter is read ("Genesis 12 read"), how far the book has come ("12 of 50 in Gen
 book's row of chapters filling by one, and, for the first chapter you read that day, how many days
 in a row you have read ("4 days in a row"). Its button leads on to the next chapter, or to the next
 reading of your plan. The chapter that finishes a book presses the book's own print instead, with
-"Genesis read". The card goes by itself after a few seconds, and at once if you press Escape, tap
+"Genesis read". A chapter that reaches a milestone has the milestone's print pressed onto the
+card as well, beside its name, a line about it and the next one to come; and when the next
+milestone is five chapters or days off or nearer, the card says so ("3 more chapters to 50").
+The card goes by itself after a few seconds, and at once if you press Escape, tap
 it, press anywhere else or draw it down with a finger. Taking the mark away again shows none of it.
 On an Android phone the press comes with a short tap. **The finished chapter** in Settings, under
 Today, turns the moment off.
 
-**Milestones** are few: the first chapter, the first book finished, a Gospel finished, 7 and 40
-days of reading, 100 chapters, the New Testament and the whole Bible, and 7, 30, 100 and 365 days
-in a row. The chapter that reaches one says so, once, and Stats keeps them at its foot with
-the day of each, and faintly the nearest one ahead with how far off it is ("3 more days of
-reading"). Days of reading are days you kept, by reading a chapter or going over verses by heart,
+**Milestones** are twenty, from the first chapter to the whole Bible, each with a small print of
+its own: the first chapter, 50, 100 and 500 chapters; the first book finished and 10 books; a
+Gospel, the Psalms, the Law (Genesis to Deuteronomy), the New Testament and the whole Bible; 7,
+40, 100 and 365 days of reading; 7, 30, 100 and 365 days in a row; and a verse by heart (one
+verse gone over five times). The chapter that reaches one says so, once. Stats shows them all:
+those you have reached in colour with the day of each, then those ahead in grey, the nearest
+first, each over a meter and how far off it is ("3 more days of reading"). Press one to read
+what it is for. With the days in a row turned off, the four of days in a row are not there.
+Days of reading are days you kept, by reading a chapter or going over verses by heart,
 in a row or not, so a day missed takes nothing from them; and a row of days you have reached stays reached after the row ends.
-Beside them,
+Under them,
 **Books read** is a shelf of the prints of the books you have read through, each in the colour of
 its part of the Bible; a print opens its book's page. None of this is kept on its own: it is
-worked out from the chapters you have marked as read, so it follows them to your other devices.
+worked out from the chapters you have marked as read and the verses you have gone over, so it
+follows them to your other devices.
 
 **Reading plans** spread a part of the Bible over days: the whole Bible in a year, the New
 Testament in 90 days, the Gospels in 30 days, or Psalms and Proverbs in a month. New to the

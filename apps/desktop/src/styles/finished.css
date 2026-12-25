@@ -10,8 +10,8 @@
  * A card over the text: in the middle of it on a computer, up from the foot on a phone. It springs
  * up, and then in order, about 120 ms apart: the chapter's number is pressed in like a block on
  * paper and the card gives a little under it, flecks of ink fly from the press, the chapter is
- * said to be read, the book's strip fills by one, the day's flame catches, a milestone is said,
- * and the way on is offered. Each part rests where its motion ends, so with less motion asked for
+ * said to be read, the book's strip fills by one, the day's flame catches, a milestone's print
+ * is pressed in beside its name, and the way on is offered. Each part rests where its motion ends, so with less motion asked for
  * the card simply stands there.
  */
 .finished {
@@ -42,7 +42,15 @@
     finished-give 320ms var(--ease-out) 340ms;
 }
 
-.finished > p {
+/* It gives once more, under a milestone's print. */
+.finished[data-reached] {
+  animation:
+    finished-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    finished-give 320ms var(--ease-out) 340ms,
+    finished-give 320ms var(--ease-out) 1120ms;
+}
+
+.finished p {
   margin: 0;
 }
 
@@ -191,6 +199,10 @@
   animation-delay: 0ms, 380ms;
 }
 
+.finished[data-done][data-reached] {
+  animation-delay: 0ms, 380ms, 1120ms;
+}
+
 .finished[data-done] .finished-flecks > i {
   animation-delay: 380ms;
 }
@@ -292,15 +304,81 @@
   }
 }
 
+/*
+ * A milestone the chapter reached: its print pressed in at the left, as the block was above, with
+ * its name and a quiet line beside it. Any others it reached with it stand small underneath.
+ */
+.finished-milestones {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
+  padding-top: 14px;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  animation: arrive 300ms var(--ease-out) 820ms backwards;
+}
+
 .finished-milestone {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: center;
+}
+
+.finished-milestone > .print {
+  --press-from: 1.35;
+  grid-row: 1 / 3;
+  rotate: -2deg;
+  animation: finished-press 520ms 900ms both;
+}
+
+.finished-milestone-name {
+  align-self: end;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-variation-settings: "opsz" 24;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.finished-milestone-said {
+  align-self: start;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.finished-also {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.finished-also-prints {
+  display: flex;
+  flex: none;
+  gap: 5px;
+}
+
+.finished-also-prints > .print {
+  width: 32px;
+  animation: finished-press 420ms 1060ms both;
+}
+
+/* How near the next milestone is. */
+.finished-ahead {
   font-size: 12.5px;
   color: var(--muted);
   animation: arrive 300ms var(--ease-out) 820ms backwards;
 }
 
-.finished-milestone > span {
-  font-weight: 600;
-  color: var(--accent);
+.finished[data-reached] :is(.finished-ahead, .finished-next, .finished-undo) {
+  animation-delay: 1180ms;
 }
 
 /* The way on: the next chapter, or the plan's next reading. */
@@ -360,6 +438,11 @@
     animation-name: finished-rise, finished-give;
     animation-timing-function: cubic-bezier(0.3, 1.3, 0.5, 1), var(--ease-out);
   }
+
+  .finished[data-reached] {
+    animation-name: finished-rise, finished-give, finished-give;
+    animation-timing-function: cubic-bezier(0.3, 1.3, 0.5, 1), var(--ease-out), var(--ease-out);
+  }
 }
 
 /* With little height (a phone held sideways) the block stands beside the words, not over them. */
@@ -386,10 +469,31 @@
   .finished[data-done] .finished-press {
     width: 152px;
   }
+
+  /* A milestone has room there for its print and its name, and takes the count's place. */
+  .finished-milestones {
+    margin-top: 0;
+    padding-top: 10px;
+  }
+
+  .finished-milestone {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .finished-milestone-name {
+    align-self: center;
+  }
+
+  .finished-milestone-said,
+  .finished-also,
+  .finished[data-reached] :is(.finished-count, .finished-ahead) {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .finished,
+  .finished[data-reached],
   .finished[data-leaving],
   .finished-stamp,
   .finished .finished-print,
@@ -401,7 +505,9 @@
   .finished-tick > span,
   .finished-streak,
   .finished-flame,
-  .finished-milestone,
+  .finished-milestones,
+  .finished-milestones .print,
+  .finished-ahead,
   .finished-next,
   .finished-next > svg,
   .finished-undo {
@@ -413,47 +519,82 @@
 /* ---------- Milestones, and the shelf of prints ---------- */
 
 /*
- * What the reading has come to, kept, at the foot of Stats: a few lines with their days, never a
- * grid to fill. No wider than a day is easily read beside its name.
+ * Every milestone, at the foot of Stats: those reached in colour with their day, those ahead
+ * without their ink over a meter and how far off they are. As many to a row as fit; a press on
+ * one says what it is for.
  */
-.milestones-list {
+/* Opened at from Today's row: clear of the pane's bar. */
+.home-panel:has(> .milestones) {
+  scroll-margin-top: 64px;
+}
+
+.milestones {
   display: grid;
-  gap: 8px;
-  max-width: 28rem;
-  font-size: 12.5px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 4px 24px;
+  align-items: start;
+  margin: 0 -8px;
 }
 
-.milestones-list li {
-  display: flex;
-  gap: 12px;
-  align-items: baseline;
-  justify-content: space-between;
+.milestone {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  padding: 8px;
+  text-align: left;
+  border-radius: 8px;
+  transition: background-color 120ms;
 }
 
-.milestones-name {
-  font-weight: 500;
-  color: var(--ink);
+.milestone:hover,
+.milestone[aria-expanded="true"] {
+  background: var(--hover);
 }
 
-.milestones-book {
-  margin-left: 8px;
-  font-weight: 400;
-  color: var(--faint);
+/* Smaller on a phone, where they stand one under another. */
+@media (max-width: 720px) {
+  .milestone {
+    grid-template-columns: 56px minmax(0, 1fr);
+    padding: 6px 8px;
+  }
 }
 
-.milestones-list time {
-  flex: none;
+.milestone-words {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.4;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
-/* The nearest one ahead, faintly: how far off it is, and nothing about what is not done. */
-.milestones-ahead {
-  color: var(--faint);
+.milestone-name {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink);
 }
 
-.milestones-ahead > :last-child {
-  text-align: right;
+.milestone-words > .meter {
+  margin: 3px 0 2px;
+}
+
+/* What it is for, once it is pressed. */
+.milestone-about {
+  margin-top: 2px;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+/* How many are reached, beside the heading. */
+.home-heading-count {
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
 }
 
 /* The print of every book read through, in the colour of its part. */

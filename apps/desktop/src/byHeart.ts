@@ -41,7 +41,7 @@ export function dueToday(deck: readonly ByHeart[], today: string): ByHeart[] {
 }
 
 /** Every time verses were gone over, which keeps the day as a chapter read does (`streak.ts`). */
-export const timesGoneOver = (deck: readonly ByHeart[]): { read: number }[] =>
+export const timesGoneOver = (deck: readonly Pick<ByHeart, "gone_over">[]): { read: number }[] =>
   deck.flatMap((verse) => verse.gone_over.map((read) => ({ read })));
 
 /** The minutes so many verses take to go over: never none. */
