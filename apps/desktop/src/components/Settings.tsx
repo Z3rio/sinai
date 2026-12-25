@@ -14,6 +14,7 @@ import { canAddBibles } from "../api";
 import { useAppearance } from "../appearance";
 import { useCompact } from "../compact";
 import { useNaturalVoices } from "../naturalVoices";
+import { canRemind, useReminder } from "../reminder";
 import { type SettingsPage, useSettings } from "../settings";
 import { useSpeech, watchVoices } from "../speech";
 import { useReader } from "../store";
@@ -244,6 +245,46 @@ function TodayPage() {
         on={moment === "on"}
         onChange={(on) => set({ moment: on ? "on" : "off" })}
       />
+      {canRemind() ? <Reminder /> : null}
+    </>
+  );
+}
+
+/** The day’s reminder, where the phone can show one: off until asked for, then its hour. */
+function Reminder() {
+  const { on, at, allowed, set, look } = useReminder();
+  useEffect(look, [look]);
+  return (
+    <>
+      <Toggle
+        title="A reminder each day"
+        detail="One notice a day with the day’s verse, at an hour you choose. It says nothing of days missed, and it stops by itself when Sinai has not been opened for two weeks."
+        on={on}
+        onChange={(on) => set({ on })}
+      />
+      {on ? (
+        <Setting
+          title="The hour"
+          detail="By the phone’s clock. A day you have already read is left alone."
+        >
+          <input
+            type="time"
+            className="sync-field setting-time"
+            aria-label="The hour of the reminder"
+            value={at}
+            onChange={(event) => {
+              // Emptied, the field keeps the hour it had.
+              if (event.target.value !== "") set({ at: event.target.value });
+            }}
+          />
+        </Setting>
+      ) : null}
+      {on && !allowed ? (
+        <p className="settings-words">
+          The phone does not let Sinai show notices. Allow them in the phone’s settings, under Apps
+          and Sinai.
+        </p>
+      ) : null}
     </>
   );
 }

@@ -27,8 +27,8 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import org.json.JSONObject
 
-/** The verse for a day, as the widget shows it. */
-private class Verse(
+/** The verse for a day, as the widget and the reminder show it. */
+internal class Verse(
   /** The place as the translation names and numbers it: `Psalm 23:1–2`. */
   val reference: String,
   val text: String,
@@ -43,8 +43,9 @@ private class Verse(
  * The day's verse where the phone is, from `res/raw/verses.json`: every day's verse in every
  * bundled translation, which `bible build-widget` writes when the app is built
  * (`scripts/android.mjs`). A widget asks nothing of the app or the network, so this is all it knows.
+ * The reminder (`Reminder.kt`) asks for the translation being read.
  */
-private fun today(context: Context): Verse? {
+internal fun today(context: Context, translation: String? = null): Verse? {
   val all =
     JSONObject(context.resources.openRawResource(R.raw.verses).bufferedReader().use { it.readText() })
   val now = Calendar.getInstance()
@@ -59,11 +60,12 @@ private fun today(context: Context): Verse? {
   val translations = all.getJSONArray("translations").let { list ->
     (0 until list.length()).map { list.getJSONObject(it) }
   }
-  // The translation in the phone's language; the King James Version for English and for a
-  // language no bundled translation is in; else the first that has the verse.
+  // The translation asked for; the one in the phone's language; the King James Version for
+  // English and for a language no bundled translation is in; else the first that has the verse.
   val spoken = Locale.getDefault().language
   val wanted =
     listOfNotNull(
+      translation,
       translations.firstOrNull { spoken != "en" && it.getString("language") == spoken }?.getString("id"),
       "kjv",
     ) + translations.map { it.getString("id") }

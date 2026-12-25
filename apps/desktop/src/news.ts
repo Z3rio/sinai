@@ -26,6 +26,16 @@ const watch = { way: "Watch", to: { place: "watch" } } as const;
 
 export const NEWS: readonly News[] = [
   {
+    version: "0.3.25",
+    lines: [
+      {
+        text: "On an Android phone Sinai can remind you once a day, with the day’s verse, at an hour you choose.",
+        way: "Settings",
+        to: { settings: "today" },
+      },
+    ],
+  },
+  {
     version: "0.3.24",
     lines: [
       {

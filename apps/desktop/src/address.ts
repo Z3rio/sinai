@@ -86,6 +86,9 @@ export function placeAsked(
   return { book: book.code, chapter, verse: chapter === null ? null : address.verse };
 }
 
+/** What a press on the day's reminder opens the app with (`reminder.ts`): Today. */
+export const TODAY = "sinai://today";
+
 /** The app's own scheme, which a widget's verse is at: the web's address under another name. */
 const APP = "sinai://read/";
 

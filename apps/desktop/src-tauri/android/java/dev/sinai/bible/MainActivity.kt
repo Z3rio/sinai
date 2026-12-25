@@ -1,5 +1,8 @@
 package dev.sinai.bible
 
+import android.Manifest
+import android.app.NotificationManager
+import android.os.Build
 import android.os.Bundle
 import android.util.Base64
 import android.graphics.BitmapFactory
@@ -9,7 +12,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.annotation.Keep
 
 // In the place of the one `tauri android init` makes (`scripts/android.mjs`), with what a chapter
-// read aloud needs: to be heard with the phone locked, and to be shown there.
+// read aloud needs: to be heard with the phone locked, and to be shown there. And with what the
+// day's reminder needs: the phone's leave, and its times (`Reminder.kt`).
 class MainActivity : TauriActivity() {
   private var page: WebView? = null
 
@@ -21,6 +25,7 @@ class MainActivity : TauriActivity() {
   override fun onWebViewCreate(webView: WebView) {
     page = webView
     webView.addJavascriptInterface(Media(), "SinaiMedia")
+    webView.addJavascriptInterface(Remind(), "SinaiReminder")
     ReadingService.press = { command ->
       webView.evaluateJavascript(
         "window.dispatchEvent(new CustomEvent('mediacommand', { detail: '$command' }))",
@@ -33,6 +38,16 @@ class MainActivity : TauriActivity() {
     super.onPause()
     // Tauri rests the page when Sinai leaves the front, and the voice with it.
     if (ReadingService.shown?.playing == true) page?.onResume()
+  }
+
+  /** The reader has answered whether Sinai may show notices: the page looks again. */
+  override fun onRequestPermissionsResult(
+    requestCode: Int,
+    permissions: Array<out String>,
+    grantResults: IntArray,
+  ) {
+    super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    page?.evaluateJavascript("window.dispatchEvent(new CustomEvent('reminderallowed'))", null)
   }
 
   /** `SinaiMedia` in the page (`src/mediaControls.ts`), which calls it on a thread of its own. */
@@ -57,5 +72,24 @@ class MainActivity : TauriActivity() {
     fun hide() {
       runOnUiThread { ReadingService.hide(this@MainActivity) }
     }
+  }
+
+  /** `SinaiReminder` in the page (`src/reminder.ts`). */
+  @Keep
+  inner class Remind {
+    @JavascriptInterface
+    fun allowed(): Boolean =
+      getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+
+    /** From Android 13 the reader is asked; before, notices are allowed until they turn them off. */
+    @JavascriptInterface
+    fun ask() {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !allowed()) {
+        runOnUiThread { requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1) }
+      }
+    }
+
+    @JavascriptInterface
+    fun set(times: String, translation: String) = Reminder.set(this@MainActivity, times, translation)
   }
 }
