@@ -274,6 +274,10 @@ jobs:
           adb exec-out screencap -p > pictures/android-reminder-settings.png
           adb shell dumpsys alarm | grep -B 2 -A 8 'dev.sinai.bible.NOTICE' | tee pictures/reminder-alarm.txt || true
           grep -q NOTICE pictures/reminder-alarm.txt || { echo "::error::No reminder is waited for"; exit 1; }
+          # Left at the chapter, so that Today afterwards is the press's doing and no other's.
+          press 'text="Done"'
+          press 'text="Read Luke 2"'
+          adb exec-out screencap -p > pictures/android-left-at.png
           adb shell input keyevent KEYCODE_HOME
           # Closed as the phone closes an app it needs the room of: what it waits for is kept.
           for again in $(seq 10); do
