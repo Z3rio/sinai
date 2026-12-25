@@ -272,6 +272,69 @@ describe("reading aloud", () => {
   });
 });
 
+describe("the sleep timer", () => {
+  const MINUTES = 15 * 60_000;
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(0);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("stops at the end of the chapter instead of going on", () => {
+    useSpeech.getState().start(3);
+    useSpeech.getState().setSleep("chapter");
+    synth.finish();
+    expect(useSpeech.getState()).toMatchObject({ status: "idle", sleep: null });
+    expect(useReader.getState().reading.location).toEqual({ book: "JHN", chapter: 1 });
+  });
+
+  it("lets the system's voice grow quiet verse by verse, then waits where it fell silent", () => {
+    useSpeech.getState().start(1);
+    expect(synth.current?.volume).toBe(1);
+    useSpeech.getState().setSleep(15);
+    expect(useSpeech.getState().sleepAt).toBe(MINUTES);
+
+    // A verse begun a quarter of a minute before the end is said at half strength.
+    vi.setSystemTime(MINUTES - 15_000);
+    synth.finish();
+    expect(synth.current?.volume).toBeCloseTo(0.5);
+
+    // The time is up: nothing more is said, and reading waits at the verse to come.
+    vi.setSystemTime(MINUTES);
+    synth.finish();
+    expect(synth.said).toHaveLength(2);
+    expect(useSpeech.getState()).toMatchObject({
+      status: "paused",
+      verse: 3,
+      sleep: null,
+      sleepAt: null,
+    });
+
+    // Gone on with by hand, it is read in full again.
+    useSpeech.getState().resume();
+    expect(synth.said.at(-1)).toBe("All things were made by him.");
+    expect(synth.current?.volume).toBe(1);
+  });
+
+  it("is over once the reader reads on by hand after it ran out", () => {
+    useSpeech.getState().start(1);
+    useSpeech.getState().setSleep(15);
+    vi.setSystemTime(MINUTES + 1000);
+    useSpeech.getState().step(1);
+    expect(useSpeech.getState()).toMatchObject({ status: "playing", verse: 2, sleep: null });
+    expect(synth.current?.volume).toBe(1);
+  });
+
+  it("ends with the reading", () => {
+    useSpeech.getState().start(1);
+    useSpeech.getState().setSleep(30);
+    useSpeech.getState().stop();
+    expect(useSpeech.getState()).toMatchObject({ sleep: null, sleepAt: null });
+  });
+});
+
 describe("a chapter heard in full", () => {
   const john1 = { book: "JHN", chapter: 1 };
   /** The chapters marked as read, or as not, in the notebook. */
@@ -637,6 +700,34 @@ describe("reading with a natural voice", () => {
     await vi.waitFor(() => expect(context.scheduled).toHaveLength(1));
     context.advance(2);
     expect(useSpeech.getState()).toMatchObject({ status: "paused", asking: true });
+  });
+
+  it("fades out on the sound's own clock as a sleep timer runs out, and comes back in full", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(0);
+    try {
+      useSpeech.getState().start(1);
+      useSpeech.getState().setSleep(15);
+      // Everything goes out through one gain: full until half a minute before the end, then down.
+      const [out] = context.gains;
+      expect(out?.asked).toEqual([
+        [1, 0],
+        [1, 870],
+        [0, 900],
+      ]);
+
+      // The time is up when a line ends: what was lined up is silenced, and reading waits.
+      await vi.waitFor(() => expect(context.scheduled).toHaveLength(2));
+      vi.setSystemTime(15 * 60_000);
+      context.advance(1);
+      expect(useSpeech.getState()).toMatchObject({ status: "paused", verse: 2, sleep: null });
+      expect(context.scheduled).toHaveLength(0);
+
+      useSpeech.getState().resume();
+      expect(out?.asked).toEqual([[1, context.currentTime]]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("says a verse in one go with a system's voice, following who speaks as it goes", async () => {

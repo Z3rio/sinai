@@ -15,6 +15,7 @@ export class FakeUtterance {
   voice: VoiceLike | null = null;
   lang = "";
   rate = 1;
+  volume = 1;
   onend: ((event: unknown) => void) | null = null;
   onboundary: ((event: { charIndex: number }) => void) | null = null;
   onerror: ((event: { error: string }) => void) | null = null;

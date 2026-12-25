@@ -234,7 +234,16 @@ Where it comes from, and the credits, are in the [README](../README.md#people-an
 
 **Read aloud**, at the top right (the headphones on a phone), reads the chapter aloud, from the
 verse you picked or from the first verse on screen. Right-clicking a verse offers **Read aloud
-from here**. At the end of a chapter reading goes on into the next.
+from here**. At the end of a chapter reading goes on into the next, and at the end of a book
+into the next book, until you stop it.
+
+To fall asleep to it, set the **sleep timer**: press the speed (**1×**) in the controls and choose
+**Chapter**, **15m**, **30m** or **1h** under Sleep timer. Chapter stops the reading at the end of
+the chapter being read. The others let the voice fade out over the last half minute and then
+pause where it fell silent, so that play goes on from there the next day. A small moon by the
+speed shows that a timer is set, and the card says how long is left; **Off** takes it away. With
+the natural voices it works with the phone locked. One of the system's voices cannot fade while
+it speaks, so it reads each of the last verses a little more quietly instead.
 
 It opens the **listening view**: the chapter as a script. What is said stands large under the name
 of the one who says it, the telling small between, and the words fill in as they are heard. When
