@@ -343,7 +343,10 @@ iPhone's own local notices, set from Rust: `src-tauri/src/notices.rs` has the th
 page calls (`src/reminder.ts`), and `src-tauri/src/notices/phone.rs` talks to
 `UNUserNotificationCenter` through the `objc2` crates Tauri already uses. There is no Swift for
 it and nothing for `ios.mjs` to add: a local notice needs no capability, no entitlement, no line
-in `Info.plist` and no new identifier.
+in `Info.plist` and no new identifier. The one thing the Xcode project needs is Apple's
+`UserNotifications` among the frameworks the app links, which `bundle.iOS.frameworks` in
+`tauri.conf.json` asks for. Rust finds Apple's classes by name when the app runs, so nothing at
+build time says a framework is missing: without that line the app could stop at its start.
 
 - **Leave is asked when the reader turns it on**, in Settings or in the welcome, and never at
   the start. The phone puts its question once; after a no, only the phone's own settings
