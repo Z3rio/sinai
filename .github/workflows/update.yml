@@ -30,7 +30,7 @@ jobs:
       - name: Install the older release and press Update
         run: |
           New-Item -ItemType Directory pictures | Out-Null
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes, WindowsBase
           function Save-Screen($name) {
             $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
             $picture = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
@@ -64,6 +64,30 @@ jobs:
             if ($version -eq $newest -and (Get-Process $app.BaseName -ErrorAction SilentlyContinue)) { break }
           }
           Start-Sleep 20
+          # The new Sinai opens behind whatever window was in front, and the picture is of the whole
+          # screen: a window that lies over the middle of it and is not Sinai's is put away first.
+          $mine = $false
+          try {
+            $put = Add-Type -Name Window -Namespace Sinai -PassThru -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int how);'
+            $desktop = [System.Windows.Automation.AutomationElement]::RootElement
+            $walker = [System.Windows.Automation.TreeWalker]::ControlViewWalker
+            $all = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $middle = New-Object System.Windows.Point ($all.Width / 2), ($all.Height / 2)
+            foreach ($try in 1..5) {
+              # The window itself, from whatever part of it is in the middle.
+              $top = [System.Windows.Automation.AutomationElement]::FromPoint($middle)
+              for ($up = $walker.GetParent($top); $up -and -not [System.Windows.Automation.Automation]::Compare($up, $desktop); $up = $walker.GetParent($top)) { $top = $up }
+              $mine = @((Get-Process $app.BaseName -ErrorAction SilentlyContinue).Id) -contains $top.Current.ProcessId
+              "In the middle of the screen: '$($top.Current.Name)' ($($top.Current.ClassName)). Sinai's: $mine"
+              if ($mine -or $top.Current.NativeWindowHandle -eq 0 -or $top.Current.ClassName -in 'Progman', 'WorkerW') { break }
+              # 6 makes it small, down to the taskbar.
+              [void]$put::ShowWindow([IntPtr]$top.Current.NativeWindowHandle, 6)
+              Start-Sleep 2
+            }
+          } catch {
+            "Could not see what lies over Sinai: $_"
+          }
+          if (-not $mine) { "::warning::The picture after the update is not of Sinai: another window lies over it" }
           Save-Screen after
           "Installed: $($app.Name) $version"
           if ($version -ne $newest) { throw "Sinai is still $version" }
