@@ -1140,7 +1140,9 @@ describe("App", () => {
     await user.click(
       await screen.findByRole("button", { name: /(Marriage|Wedlock).*Today’s theme/ }),
     );
-    expect(await screen.findByRole("button", { name: "All themes" })).toBeInTheDocument();
+    // Every other day the theme is one that only leads to another, which takes its place and
+    // its way back with it: finding the way back is the check, whichever of the two it is.
+    await screen.findByRole("button", { name: "All themes" });
     // A tool with nothing for today still opens.
     await user.click(screen.getByRole("button", { name: "Open people and places" }));
     expect(
