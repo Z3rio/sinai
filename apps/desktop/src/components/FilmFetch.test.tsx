@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { FakeSynth, FakeUtterance, voice } from "../fakeSpeech";
-import { filmAt } from "../film";
+import { filmAt, filmsIn } from "../film";
 import { drawing, resetKept, useKept } from "../film/kept";
 import { loadLines } from "../lines";
 import { resetNaturalVoices } from "../naturalVoices";
@@ -103,6 +103,12 @@ it("says what a film that is not here weighs, and fetches nothing before the pre
   // Every film is offered, the ones to fetch with what there is to fetch.
   expect(card(/^Genesis 3/)).toHaveTextContent("5 min · to fetch: 2 MB");
   expect(card(/^Genesis 1/)).not.toHaveTextContent("MB");
+  // Every film there is, each under its cover out of the app, which no one named for it.
+  const cards = [...document.querySelectorAll(".film-card")];
+  expect(cards).toHaveLength(filmsIn("kjv").length);
+  for (const one of cards) {
+    expect(one.querySelector("image")?.getAttribute("href"), one.textContent ?? "").toBeTruthy();
+  }
 
   await act(async () => fireEvent.click(card(/^Genesis 3/)));
   expect(dialog()).toHaveTextContent(
