@@ -1749,5 +1749,97 @@
    "size": 59296,
    "sha256": "acfb04be6c5041c777ba6d94ebf1f1a74deb91518f3321863f9d15cedabfb61a"
   }
+ ],
+ "revelation-21": [
+  {
+   "art": "revelation-21/02-newearth",
+   "size": 82010,
+   "sha256": "e869dca98f836cf8d8b5dd6e5ada415dc1d8c9763badbedd68fa77d825c34b72"
+  },
+  {
+   "art": "revelation-21/01-passed",
+   "size": 64412,
+   "sha256": "de672c95ac843111dc344e203a4f217305161edcbed499d745883038fa3b44a7"
+  },
+  {
+   "art": "revelation-21/03-city",
+   "size": 119586,
+   "sha256": "f964eb648e7fe899f1fb4e815aed1df8a54c94276e13369126714791d59e2ec6"
+  },
+  {
+   "art": "revelation-21/05-nomore",
+   "size": 100610,
+   "sha256": "9fbba8fb0d8d4ef2f937ff469ce97f9d43e6396b2cb0d4f32b17677bc8340070"
+  },
+  {
+   "art": "revelation-21/06-throne",
+   "size": 54460,
+   "sha256": "2c42211de849ef7d079b390ea60f0538d686565b5c66511c9b4650e5d8419e9c"
+  },
+  {
+   "art": "revelation-21/07-write",
+   "size": 70356,
+   "sha256": "1adfc61073a025542ef4341a29a139496307b46e85ae8f17a214d372463826a2"
+  },
+  {
+   "art": "revelation-21/08-fountain",
+   "size": 169900,
+   "sha256": "d5c2ce9191cca8af64855d1d0209cca2962df0f6f303fb97fc0f88995321a057"
+  },
+  {
+   "art": "genesis-2/06-river",
+   "size": 142706,
+   "sha256": "9b40276be8d049ffc5af001373087cb021db6b00af3db628060f7f2304d8bdfc"
+  },
+  {
+   "art": "revelation-21/09-lake",
+   "size": 98726,
+   "sha256": "346afeeefba721a9a28156279491416308196478352035e5089c83d66a3c3e5a"
+  },
+  {
+   "art": "revelation-21/10-mountain",
+   "size": 132572,
+   "sha256": "1fa240b05a1bdc7cf862dac37e39df2c9d1f56e9c9c755cde1dd5b1f1038a965"
+  },
+  {
+   "art": "revelation-21/12-wall",
+   "size": 128466,
+   "sha256": "124202cc1a03cf7946040609c871025af41fa662226538854994855e2170e2b7"
+  },
+  {
+   "art": "revelation-21/13-foundations",
+   "size": 92498,
+   "sha256": "4566010bb765ca8e58bdd74a58310be57dee789a7c61db80339c7b0ac1f86817"
+  },
+  {
+   "art": "revelation-21/15-foursquare",
+   "size": 174966,
+   "sha256": "f336a3f8a7782564fe9b0c540a79205f5329a58f8c2a378a308f4563bff8b71f"
+  },
+  {
+   "art": "revelation-21/16-pearl",
+   "size": 127510,
+   "sha256": "b9a2048a3b53d02c00e4ec664123b13e257790d17833716c7aafd6d0c6197cae"
+  },
+  {
+   "art": "revelation-21/17-street",
+   "size": 132446,
+   "sha256": "255d4962a9eb26914c8c7a6a8017c82480321a433b8b438e19c578e630b47b33"
+  },
+  {
+   "art": "revelation-21/18-lamb",
+   "size": 99008,
+   "sha256": "15fc1655cd4c4b97f564e18367a617543af2a5f5e0a1b67df3128e6479360d9a"
+  },
+  {
+   "art": "revelation-21/19-nations",
+   "size": 130160,
+   "sha256": "a10645a8912b7b1b4327b7654515bc22612f2e8e92f1e589b26418044932f406"
+  },
+  {
+   "art": "revelation-21/20-book",
+   "size": 72910,
+   "sha256": "8b81ca3403955ab50be1ae86999b00fd42ec9228716e92a47c6eaf830621ebb4"
+  }
  ]
 }

@@ -22,6 +22,7 @@ import { MARK_4 } from "./mark-4";
 import { MARK_15 } from "./mark-15";
 import type { Tone } from "./press";
 import { PSALM_23 } from "./psalm-23";
+import { REVELATION_21 } from "./revelation-21";
 
 /** In the order of the Bible. */
 export const STORIES: Partial<Record<string, Story>> = {
@@ -41,6 +42,7 @@ export const STORIES: Partial<Record<string, Story>> = {
   "kjv LUK 2": LUKE_2,
   "kjv LUK 15": LUKE_15,
   "kjv JHN 20": JOHN_20,
+  "kjv REV 21": REVELATION_21,
 };
 
 /** The film of a chapter in a translation, if there is one for the lines it is read in. */

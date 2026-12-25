@@ -1503,7 +1503,7 @@ A chapter as a script, over the whole window while it is read aloud (`components
 ### A chapter as a film
 
 A chapter that is a story can be watched: linocuts in ink on paper that move while the same voices
-read (`components/Film.tsx`, `src/film/`). Genesis 1 to 3, Genesis 7 and 8 (the flood), Exodus 3 and 14, Psalm 23, Daniel 6, Jonah 1 and 2, Mark 4 and 15, Luke 2 and 15 and John 20 in the King James Version are made. It is an
+read (`components/Film.tsx`, `src/film/`). Genesis 1 to 3, Genesis 7 and 8 (the flood), Exodus 3 and 14, Psalm 23, Daniel 6, Jonah 1 and 2, Mark 4 and 15, Luke 2 and 15, John 20 and Revelation 21 in the King James Version are made. It is an
 extra beside the listening view, never in its place: **Watch this chapter**, a solid button in the
 accent under the chapter's name, begins it; "Only listen" goes back at the same word; and which of
 the two the reader likes is kept. It is offered only where a natural voice reads. Genesis 1, Psalm 23
@@ -1551,12 +1551,12 @@ and the rest of its drawings are fetched from Sinai's site the first time it is 
   is the king's gold, which seals a law that cannot be changed (his crown, his signet, the seals),
   and in the den the light from above, which the seal could not shut out; no angel is shown. In
   Jonah 1 and 2 it is the cloak of the man who flees, so that he can be followed down to Joppa, into
-  the hold, into the sea, into the fish and out on the dry land. In Mark 15 it is the purple they dress him in to mock him, the writing set over him and the veil of the temple; the crosses stand far off and small, he is seen only from behind, and the three hours of darkness are nearly black. In John 20 it is what the morning leaves to be seen: the linen lying in the tomb, the two lights where the body lay, the sun coming up and the cloak of the one she takes for the gardener, who stands with his back to us. It keeps its colour when God speaks and the rest turns to light;
+  the hold, into the sea, into the fish and out on the dry land. In Mark 15 it is the purple they dress him in to mock him, the writing set over him and the veil of the temple; the crosses stand far off and small, he is seen only from behind, and the three hours of darkness are nearly black. In John 20 it is what the morning leaves to be seen: the linen lying in the tomb, the two lights where the body lay, the sun coming up and the cloak of the one she takes for the gardener, who stands with his back to us. In Revelation 21 it is the light of the city, which has no need of the sun: the one on the throne is only that light at the head of a stair, and the angel a flame beside the man who sees it. It keeps its colour when God speaks and the rest turns to light;
   what he tells of (Egypt, the land, the way out) is seen in its own colours while he does. What
   comes again looks the same again, with more in it: each evening and morning of Genesis 1 is one
   view of the sea, and by the sixth it holds all that has been made. Films that follow each other
   share drawings: Genesis 2 begins in the night Genesis 1 ends in, and closes on the garden where
-  Genesis 3 opens; Genesis 8 begins with the ark alone on the water, where Genesis 7 leaves it. The ink is the deep colour of the part of the Bible; the
+  Genesis 3 opens; Genesis 8 begins with the ark alone on the water, where Genesis 7 leaves it; and where the water of life is given, Revelation 21 looks again on the river and the garden of Genesis 2. The ink is the deep colour of the part of the Bible; the
   paper goes from warm to sickly to grey as the story does. The accent and the reader's theme do not
   change them: a film looks the same in light and dark.
 - **People** are dark shapes seen from behind or far off, clothed or covered, without features. **God

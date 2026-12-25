@@ -30,6 +30,7 @@ const HERE = import.meta.glob<string>(
     "./art/mark-15/20-three.webp",
     "./art/luke-15/24-neck.webp",
     "./art/john-20/07-clothes.webp",
+    "./art/revelation-21/11-descending.webp",
   ],
   { eager: true, query: "?url", import: "default" },
 );
