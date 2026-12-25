@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { askedNow, leaveAhead, placeAsked, placeNow, placeOpened, showAddress } from "./address";
+import {
+  askedNow,
+  leaveAhead,
+  placeAsked,
+  placeNow,
+  placeOpened,
+  showAddress,
+  TODAY,
+} from "./address";
 import { onOpenedAt, openedAt } from "./api";
 import { useCompact } from "./compact";
 import { BookPage } from "./components/BookPage";
@@ -20,7 +28,9 @@ import { useSwipes } from "./gestures";
 import { fetchVoices } from "./naturalVoices";
 import { useNews } from "./news";
 import { useNotes } from "./notes";
+import { showPlace } from "./places";
 import { ownWindow } from "./remember";
+import { keepReminder } from "./reminder";
 import { sectionOf } from "./sections";
 import { useReader } from "./store";
 import { keepInSync, useSync } from "./sync";
@@ -91,8 +101,12 @@ async function returnToAddress(): Promise<void> {
   followAddress(reader(), true);
 }
 
-/** Goes to the verse a widget was pressed at, in the translation being read. */
+/**
+ * Goes to the verse a widget was pressed at, in the translation being read; a press on the day's
+ * reminder goes to Today.
+ */
 async function openFromOutside(url: string): Promise<void> {
+  if (url === TODAY) return showPlace("today");
   const { library, goTo } = useReader.getState();
   if (library.status !== "ready") return;
   const place = await placeOpened(url, library.info.id, library.books);
@@ -139,6 +153,8 @@ export function App() {
   // And one while the app is open goes there.
   useEffect(() => onOpenedAt((url) => void openFromOutside(url)), []);
   useEffect(() => useReader.subscribe((state) => followAddress(state)), []);
+  // The day's reminder is set afresh each time the app is opened.
+  useEffect(() => (ownWindow === null ? keepReminder() : undefined), []);
   useEffect(() => {
     const back = () => void returnToAddress();
     window.addEventListener("popstate", back);

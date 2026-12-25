@@ -1013,6 +1013,32 @@ the year's verses inside the app, as on the iPhone.
   of widgets shows a psalm in the system's serif instead, and so are the words before Android 8,
   which cannot read a typeface from the app.
 
+### The reminder
+
+One notice a day with the day's verse, at an hour the reader chooses: off until asked for, and on
+an Android phone only for now. Where it cannot be shown its settings are not there
+(`canRemind` in `reminder.ts`).
+
+- **In the settings** (Today, under the three there): a switch, "A reminder each day", whose line
+  says all it does. Turned on, it asks the phone's leave to show notices, and a second row, "The
+  hour", shows under it with the phone's own time field (the sync page's field, as wide as its
+  figures, in tabular figures; 08:00 until chosen). If the phone does not let Sinai show notices,
+  one line in `--muted` under the rows says so and where to allow them. No dialog of Sinai's own.
+- **The notice** is the phone's, not drawn by Sinai: the phone names Sinai over it, with the
+  mountain in one colour that Android asks every notice to carry (the one a chapter read aloud
+  shows there); the title is the verse's reference and the text is the verse, whole when the
+  notice is opened out. It is the verse on Today and on the widget, in the translation being
+  read where the year's verses are in the app in it. Nothing else: no call to read, no days in a
+  row, no days missed, no button. A press opens Today.
+- **Calm by construction.** Each time Sinai is opened it sets the coming fourteen days and no
+  more, so a reader who stops opening Sinai stops being reminded two weeks later, without having
+  to turn anything off. A day already read before its hour has its notice taken back. A new
+  day's notice takes the place of the last, so they never pile up. The phone chooses the minute,
+  near the hour and within the hour at the latest: to the minute, the reader would have to allow
+  exact alarms, and a verse is not worth asking that.
+- **Private:** the choice and the hour are kept on the device with the appearance, not in the
+  notes, and the verses are in the app. Nothing is fetched or sent.
+
 ### Reading plans
 
 A plan spreads a part of the Bible over days. Progress in it is never a score: the meter and
@@ -1362,7 +1388,7 @@ A chapter as a script, over the whole window while it is read aloud (`components
   words, and the print to its light side. Only then: it is the one thing the view does with colour.
 - **In plain words:** help to follow along, in the place of the cast; on from the start, and kept as
   the reader leaves it. "What is happening" is the guide's words on this part of the chapter, 15px in
-  muted; beside an older English translation, "In today’s English" is the same verse from the Berean
+  muted; beside an older English translation, "In today's English" is the same verse from the Berean
   Standard Bible, 18.5px serif in ink. Both labels are 12px in the accent. The column then starts at
   the top, so that the print and the title stand still however long a verse is. On a phone it takes
   30% of the height, the print's room, and fades at its foot; a long verse is scrolled.

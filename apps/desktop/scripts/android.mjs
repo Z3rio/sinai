@@ -113,4 +113,33 @@ if (!manifest.includes(".VerseWidget")) {
     `${widget("VerseWidget", "small")}${widget("WideVerseWidget", "wide")}${end}`,
   );
 }
+// The day's reminder (`Reminder.kt`): the phone's leave to show a notice, which the reader is
+// asked for, and word of a restart or an update, which forget the notice waited for.
+if (!manifest.includes(".Reminder")) {
+  const application = "    <application\n";
+  const end = "    </application>";
+  if (!manifest.includes(application) || !manifest.includes(end)) {
+    throw new Error("Tauri's Android manifest has changed.");
+  }
+  manifest = manifest
+    .replace(
+      application,
+      `    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+${application}`,
+    )
+    .replace(
+      end,
+      `        <receiver
+            android:name=".Reminder"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+${end}`,
+    );
+}
 writeFileSync(file, manifest);

@@ -6,6 +6,7 @@ import { getVersion } from "@tauri-apps/api/app";
 import { create } from "zustand";
 import type { PlaceId } from "./places";
 import { recall, remember } from "./remember";
+import { canRemind } from "./reminder";
 import type { SettingsPage } from "./settings";
 import { firstOpening } from "./welcome";
 
@@ -25,6 +26,16 @@ export interface News {
 const watch = { way: "Watch", to: { place: "watch" } } as const;
 
 export const NEWS: readonly News[] = [
+  {
+    version: "0.3.25",
+    lines: [
+      {
+        text: "On an Android phone Sinai can remind you once a day, with the day’s verse, at an hour you choose.",
+        // The way is given only where it leads to the reminder.
+        ...(canRemind() ? { way: "Settings", to: { settings: "today" } } : {}),
+      },
+    ],
+  },
   {
     version: "0.3.24",
     lines: [

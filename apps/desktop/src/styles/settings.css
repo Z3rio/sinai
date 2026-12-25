@@ -147,6 +147,13 @@ label.setting {
   flex: 1;
 }
 
+/* The hour of the day's reminder: as wide as its figures, in the size a phone's rows are set in. */
+.setting-time {
+  width: auto;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
 .setting-button {
   height: 30px;
   padding: 0 14px;
