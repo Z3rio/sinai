@@ -7,7 +7,8 @@ license.workspace = true
 publish.workspace = true
 
 # The workspace's lints, except that unsafe code is denied rather than forbidden: src/snap.rs,
-# which has to call Windows itself, allows it there and nowhere else. Keep the rest in step with
+# which has to call Windows itself, and src/notices/phone.rs, which calls an iPhone's own notices,
+# allow it there and nowhere else. Keep the rest in step with
 # the workspace's Cargo.toml.
 [lints.rust]
 unsafe_code = "deny"
@@ -63,6 +64,13 @@ tauri-plugin-deep-link = "2"
 [target.'cfg(target_os = "android")'.dependencies]
 tauri-plugin-fs = "2"
 jni = "0.21"
+
+# The iPhone's own notices, for the day's reminder (src/notices.rs). The versions Tauri uses.
+[target.'cfg(target_os = "ios")'.dependencies]
+block2 = "0.6"
+objc2 = "0.6"
+objc2-foundation = "0.3"
+objc2-user-notifications = "0.3"
 
 # Windows 11's snap layouts on our own maximise button (src/snap.rs). The version Tauri uses.
 [target.'cfg(windows)'.dependencies]

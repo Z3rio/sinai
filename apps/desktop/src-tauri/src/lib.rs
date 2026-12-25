@@ -6,6 +6,8 @@ mod adding;
 mod android;
 mod download;
 mod films;
+#[cfg(target_os = "ios")]
+mod notices;
 #[cfg(desktop)]
 mod own_windows;
 #[cfg(desktop)]
@@ -233,6 +235,12 @@ fn shell(invoke: Invoke) -> bool {
         android::share,
         #[cfg(target_os = "android")]
         android::share_picture,
+        #[cfg(target_os = "ios")]
+        notices::reminder_allowed,
+        #[cfg(target_os = "ios")]
+        notices::ask_reminder,
+        #[cfg(target_os = "ios")]
+        notices::set_reminder,
         #[cfg(desktop)]
         updates::check_update,
         #[cfg(desktop)]
@@ -275,6 +283,8 @@ fn fetched_home(app: &tauri::App) -> tauri::Result<PathBuf> {
 pub fn run() {
     with_plugins(tauri::Builder::default())
         .setup(|app| {
+            #[cfg(target_os = "ios")]
+            notices::watch(app.handle());
             let data = app.path().app_data_dir();
             let added = data.as_ref().ok().map(|folder| folder.join(ADDED_MODULES));
             let folder = app.path().resolve(MODULES_PATH, BaseDirectory::Resource);

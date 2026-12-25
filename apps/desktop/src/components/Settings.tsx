@@ -15,7 +15,7 @@ import { useAppearance } from "../appearance";
 import { useCompact } from "../compact";
 import { fetchSize, useKept } from "../film/kept";
 import { useNaturalVoices } from "../naturalVoices";
-import { canRemind, useReminder } from "../reminder";
+import { canRemind, onIphone, useReminder } from "../reminder";
 import { type SettingsPage, useSettings } from "../settings";
 import { useSpeech, watchVoices } from "../speech";
 import { useReader } from "../store";
@@ -282,8 +282,8 @@ function Reminder() {
       ) : null}
       {on && !allowed ? (
         <p className="settings-words">
-          The phone does not let Sinai show notices. Allow them in the phone’s settings, under Apps
-          and Sinai.
+          The phone does not let Sinai show notices. Allow them in the phone’s settings, under{" "}
+          {onIphone() ? "Notifications" : "Apps"} and Sinai.
         </p>
       ) : null}
     </>
