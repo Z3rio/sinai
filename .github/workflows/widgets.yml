@@ -275,9 +275,12 @@ jobs:
           adb shell dumpsys alarm | grep -B 2 -A 8 'dev.sinai.bible.NOTICE' | tee pictures/reminder-alarm.txt || true
           grep -q NOTICE pictures/reminder-alarm.txt || { echo "::error::No reminder is waited for"; exit 1; }
           adb shell input keyevent KEYCODE_HOME
-          sleep 2
-          adb shell am kill dev.sinai.bible
-          sleep 2
+          # Closed as the phone closes an app it needs the room of: what it waits for is kept.
+          for again in $(seq 10); do
+            sleep 2
+            adb shell am kill dev.sinai.bible
+            adb shell pidof dev.sinai.bible > /dev/null || break
+          done
           if adb shell pidof dev.sinai.bible; then echo "::warning::Sinai is still running"; else echo "Sinai is closed"; fi
           shown='pkg=dev.sinai.bible.*channel=reminder'
           for waited in $(seq 10 10 900); do
@@ -288,6 +291,8 @@ jobs:
           echo "At $(adb shell date), after $waited s:"
           grep -A 80 "$shown" pictures/notices.txt | grep -E 'android\.(title|text|bigText)=' | head -n 3 || true
           grep -q "$shown" pictures/notices.txt || { echo "::error::No reminder was shown"; exit 1; }
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
           adb shell cmd statusbar expand-notifications
           sleep 3
           adb exec-out screencap -p > pictures/android-reminder.png
