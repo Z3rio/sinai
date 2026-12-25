@@ -1,0 +1,388 @@
+[
+  {
+    "verse": 1,
+    "who": null,
+    "text": "Then drew near unto him all the publicans and sinners for to hear him.",
+    "dur": 3.85,
+    "loud": 1.39,
+    "t": [0.0, 0.27, 0.55, 0.82, 1.1, 1.32, 1.55, 1.77, 2.3, 2.53, 2.95, 3.18, 3.35, 3.63],
+    "parts": [0]
+  },
+  {
+    "verse": 2,
+    "who": null,
+    "text": "And the Pharisees and scribes murmured, saying,",
+    "dur": 3.08,
+    "loud": 1.55,
+    "t": [0.0, 0.23, 0.46, 0.99, 1.22, 1.65, 2.48],
+    "parts": [0]
+  },
+  {
+    "verse": 2,
+    "who": "The Pharisees and the teachers",
+    "text": "This man receiveth sinners, and eateth with them.",
+    "dur": 3.62,
+    "loud": 1.31,
+    "t": [0.0, 0.39, 0.71, 1.45, 2.38, 2.62, 3.03, 3.33],
+    "parts": [0]
+  },
+  {
+    "verse": 3,
+    "who": null,
+    "text": "And he spake this parable unto them, saying,",
+    "dur": 2.88,
+    "loud": 1.21,
+    "t": [0.0, 0.23, 0.41, 0.75, 1.03, 1.46, 1.75, 2.27],
+    "parts": [0]
+  },
+  {
+    "verse": 4,
+    "who": "Jesus",
+    "text": "What man of you, having an hundred sheep, if he lose one of them, doth not leave the ninety and nine in the wilderness, and go after that which is lost, until he find it?",
+    "dur": 11.8,
+    "loud": 1.01,
+    "t": [
+      0.0, 0.31, 0.57, 0.77, 1.28, 1.66, 1.83, 2.26, 3.1, 3.27, 3.43, 3.69, 3.9, 4.07, 4.87, 5.16,
+      5.4, 5.74, 5.98, 6.38, 6.62, 6.91, 7.09, 7.33, 8.43, 8.66, 8.84, 9.17, 9.45, 9.78, 9.96,
+      10.79, 11.14, 11.32, 11.61
+    ],
+    "parts": [0, 8, 24]
+  },
+  {
+    "verse": 5,
+    "who": "Jesus",
+    "text": "And when he hath found it, he layeth it on his shoulders, rejoicing.",
+    "dur": 4.55,
+    "loud": 1.17,
+    "t": [0.0, 0.21, 0.47, 0.64, 0.9, 1.2, 1.71, 1.89, 2.27, 2.44, 2.62, 2.85, 3.68],
+    "parts": [0]
+  },
+  {
+    "verse": 6,
+    "who": "Jesus",
+    "text": "And when he cometh home, he calleth together his friends and neighbours, saying unto them, Rejoice with me; for I have found my sheep which was lost.",
+    "dur": 10.12,
+    "loud": 1.14,
+    "t": [
+      0.0, 0.24, 0.52, 0.71, 1.1, 1.77, 1.95, 2.39, 2.88, 3.11, 3.55, 3.79, 4.71, 5.12, 5.43, 6.27,
+      6.81, 7.16, 7.79, 8.02, 8.15, 8.43, 8.77, 8.94, 9.28, 9.61, 9.84
+    ],
+    "parts": [0, 12, 18]
+  },
+  {
+    "verse": 7,
+    "who": "Jesus",
+    "text": "I say unto you, that likewise joy shall be in heaven over one sinner that repenteth, more than over ninety and nine just persons, which need no repentance.",
+    "dur": 11.38,
+    "loud": 1.15,
+    "t": [
+      0.0, 0.16, 0.45, 0.8, 1.62, 1.92, 2.45, 2.7, 3.05, 3.25, 3.44, 3.85, 4.16, 4.4, 4.82, 5.12,
+      6.32, 6.65, 6.99, 7.32, 7.78, 8.05, 8.38, 8.71, 9.7, 10.1, 10.44, 10.66
+    ],
+    "parts": [0, 15, 24]
+  },
+  {
+    "verse": 8,
+    "who": "Jesus",
+    "text": "Either what woman having ten pieces of silver, if she lose one piece, doth not light a candle, and sweep the house, and seek diligently till she find it?",
+    "dur": 11.12,
+    "loud": 1.01,
+    "t": [
+      0.0, 0.45, 0.78, 1.17, 1.62, 1.89, 2.34, 2.55, 3.45, 3.65, 3.9, 4.22, 4.47, 5.34, 5.68, 5.95,
+      6.35, 6.5, 7.34, 7.58, 7.92, 8.16, 8.94, 9.18, 9.48, 10.1, 10.4, 10.64, 10.94
+    ],
+    "parts": [0, 8, 18]
+  },
+  {
+    "verse": 9,
+    "who": "Jesus",
+    "text": "And when she hath found it, she calleth her friends and her neighbours together, saying, Rejoice with me; for I have found the piece which I had lost.",
+    "dur": 10.12,
+    "loud": 1.15,
+    "t": [
+      0.0, 0.21, 0.47, 0.69, 0.95, 1.25, 1.65, 1.89, 2.33, 2.57, 3.02, 3.26, 3.49, 4.1, 5.12, 6.14,
+      6.72, 7.09, 7.74, 7.96, 8.08, 8.35, 8.66, 8.88, 9.2, 9.52, 9.64, 9.86
+    ],
+    "parts": [0, 14]
+  },
+  {
+    "verse": 10,
+    "who": "Jesus",
+    "text": "Likewise, I say unto you, there is joy in the presence of the angels of God over one sinner that repenteth.",
+    "dur": 7.33,
+    "loud": 1.0,
+    "t": [
+      0.0, 0.93, 1.09, 1.38, 1.74, 2.53, 2.88, 3.07, 3.31, 3.5, 3.74, 4.25, 4.44, 4.69, 5.09, 5.28,
+      5.52, 5.82, 6.06, 6.46, 6.76
+    ],
+    "parts": [0, 16]
+  },
+  {
+    "verse": 11,
+    "who": null,
+    "text": "And he said,",
+    "dur": 0.75,
+    "loud": 2.2,
+    "t": [0.0, 0.25, 0.44],
+    "parts": [0]
+  },
+  {
+    "verse": 11,
+    "who": "Jesus",
+    "text": "A certain man had two sons:",
+    "dur": 2.38,
+    "loud": 1.0,
+    "t": [0.0, 0.2, 0.87, 1.23, 1.58, 1.94],
+    "parts": [0]
+  },
+  {
+    "verse": 12,
+    "who": "Jesus",
+    "text": "And the younger of them said to his father, Father, give me the portion of goods that falleth to me. And he divided unto them his living.",
+    "dur": 9.4,
+    "loud": 1.18,
+    "t": [
+      0.0, 0.22, 0.43, 0.84, 1.0, 1.27, 1.53, 1.7, 1.91, 2.73, 3.77, 4.04, 4.21, 4.43, 4.85, 5.03,
+      5.35, 5.62, 6.04, 6.21, 7.2, 7.45, 7.65, 8.12, 8.43, 8.73, 8.98
+    ],
+    "parts": [0, 9, 20]
+  },
+  {
+    "verse": 13,
+    "who": "Jesus",
+    "text": "And not many days after the younger son gathered all together, and took his journey into a far country, and there wasted his substance with riotous living.",
+    "dur": 10.0,
+    "loud": 1.13,
+    "t": [
+      0.0, 0.25, 0.49, 0.79, 1.1, 1.45, 1.7, 2.17, 2.41, 2.93, 3.18, 4.11, 4.36, 4.66, 4.9, 5.36,
+      5.66, 5.8, 6.05, 7.01, 7.25, 7.61, 8.02, 8.26, 8.83, 9.13, 9.59
+    ],
+    "parts": [0, 11, 19]
+  },
+  {
+    "verse": 14,
+    "who": "Jesus",
+    "text": "And when he had spent all, there arose a mighty famine in that land; and he began to be in want.",
+    "dur": 6.38,
+    "loud": 1.04,
+    "t": [
+      0.0, 0.22, 0.49, 0.66, 0.88, 1.19, 1.89, 2.24, 2.59, 2.73, 3.13, 3.54, 3.73, 4.02, 4.75, 4.99,
+      5.18, 5.52, 5.71, 5.9, 6.08
+    ],
+    "parts": [0, 14]
+  },
+  {
+    "verse": 15,
+    "who": "Jesus",
+    "text": "And he went and joined himself to a citizen of that country; and he sent him into his fields to feed swine.",
+    "dur": 6.58,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.23, 0.41, 0.7, 0.93, 1.32, 1.76, 1.94, 2.07, 2.51, 2.69, 2.97, 3.83, 4.07, 4.26, 4.56,
+      4.8, 5.09, 5.34, 5.74, 5.93, 6.23
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 16,
+    "who": "Jesus",
+    "text": "And he would fain have filled his belly with the husks that the swine did eat: and no man gave unto him.",
+    "dur": 6.5,
+    "loud": 1.23,
+    "t": [
+      0.0, 0.22, 0.4, 0.72, 0.99, 1.26, 1.63, 1.86, 2.18, 2.45, 2.67, 3.0, 3.27, 3.49, 3.81, 4.04,
+      4.73, 5.01, 5.24, 5.52, 5.87, 6.22
+    ],
+    "parts": [0, 15]
+  },
+  {
+    "verse": 17,
+    "who": "Jesus",
+    "text": "And when he came to himself, he said, How many hired servants of my father’s have bread enough and to spare, and I perish with hunger!",
+    "dur": 9.18,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.23, 0.5, 0.68, 0.96, 1.13, 1.93, 2.13, 2.89, 3.14, 3.45, 3.81, 4.34, 4.53, 4.73, 5.2,
+      5.5, 5.87, 6.28, 6.53, 6.73, 7.71, 7.95, 8.08, 8.48, 8.78
+    ],
+    "parts": [0, 8, 21]
+  },
+  {
+    "verse": 18,
+    "who": "Jesus",
+    "text": "I will arise and go to my father, and will say unto him, Father, I have sinned against heaven, and before thee,",
+    "dur": 8.57,
+    "loud": 1.15,
+    "t": [
+      0.0, 0.16, 0.5, 0.91, 1.19, 1.4, 1.62, 1.84, 2.72, 2.95, 3.23, 3.46, 3.74, 4.44, 5.43, 5.56,
+      5.84, 6.23, 6.67, 7.53, 7.8, 8.25
+    ],
+    "parts": [0, 8, 19]
+  },
+  {
+    "verse": 19,
+    "who": "Jesus",
+    "text": "And am no more worthy to be called thy son: make me as one of thy hired servants.",
+    "dur": 5.67,
+    "loud": 1.1,
+    "t": [
+      0.0, 0.26, 0.45, 0.65, 0.97, 1.39, 1.59, 1.79, 2.22, 2.47, 3.3, 3.62, 3.82, 4.02, 4.28, 4.49,
+      4.75, 5.12
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 20,
+    "who": "Jesus",
+    "text": "And he arose, and came to his father. But when he was yet a great way off, his father saw him, and had compassion, and ran, and fell on his neck, and kissed him.",
+    "dur": 12.32,
+    "loud": 1.01,
+    "t": [
+      0.0, 0.32, 0.57, 1.41, 1.63, 1.91, 2.08, 2.31, 3.66, 3.88, 4.14, 4.31, 4.52, 4.74, 4.86, 5.17,
+      5.38, 5.99, 6.26, 6.7, 6.96, 7.52, 7.77, 8.01, 9.02, 9.32, 10.02, 10.2, 10.42, 10.55, 10.73,
+      11.5, 11.72, 12.1
+    ],
+    "parts": [0, 8, 17, 24]
+  },
+  {
+    "verse": 21,
+    "who": "Jesus",
+    "text": "And the son said unto him, Father, I have sinned against heaven, and in thy sight, and am no more worthy to be called thy son.",
+    "dur": 9.35,
+    "loud": 1.16,
+    "t": [
+      0.0, 0.24, 0.47, 0.71, 1.0, 1.28, 2.05, 2.97, 3.1, 3.38, 3.77, 4.2, 5.14, 5.39, 5.59, 5.84,
+      6.65, 6.9, 7.1, 7.3, 7.61, 8.03, 8.22, 8.42, 8.84, 9.1
+    ],
+    "parts": [0, 7, 16]
+  },
+  {
+    "verse": 22,
+    "who": "Jesus",
+    "text": "But the father said to his servants, Bring forth the best robe, and put it on him; and put a ring on his hand, and shoes on his feet:",
+    "dur": 9.45,
+    "loud": 1.16,
+    "t": [
+      0.0, 0.24, 0.49, 0.89, 1.19, 1.38, 1.62, 2.59, 2.94, 3.28, 3.52, 3.82, 4.61, 4.81, 5.01, 5.17,
+      5.33, 6.11, 6.32, 6.54, 6.66, 6.92, 7.08, 7.3, 8.03, 8.29, 8.67, 8.87, 9.13
+    ],
+    "parts": [0, 7, 17]
+  },
+  {
+    "verse": 23,
+    "who": "Jesus",
+    "text": "And bring hither the fatted calf, and kill it; and let us eat, and be merry:",
+    "dur": 5.5,
+    "loud": 1.26,
+    "t": [
+      0.0, 0.22, 0.55, 0.92, 1.14, 1.52, 2.3, 2.49, 2.71, 3.39, 3.62, 3.85, 4.02, 4.69, 4.94, 5.14
+    ],
+    "parts": [0, 6]
+  },
+  {
+    "verse": 24,
+    "who": "Jesus",
+    "text": "For this my son was dead, and is alive again; he was lost, and is found. And they began to be merry.",
+    "dur": 8.07,
+    "loud": 1.15,
+    "t": [
+      0.0, 0.26, 0.57, 0.77, 1.03, 1.29, 2.03, 2.29, 2.49, 2.87, 3.58, 3.79, 4.07, 4.78, 5.03, 5.22,
+      6.58, 6.8, 7.08, 7.4, 7.58, 7.75
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 25,
+    "who": "Jesus",
+    "text": "Now his elder son was in the field: and as he came and drew nigh to the house, he heard musick and dancing.",
+    "dur": 7.3,
+    "loud": 1.08,
+    "t": [
+      0.0, 0.25, 0.51, 0.87, 1.12, 1.38, 1.57, 1.82, 2.68, 2.91, 3.08, 3.25, 3.53, 3.75, 4.03, 4.31,
+      4.48, 4.71, 5.44, 5.65, 6.05, 6.51, 6.78
+    ],
+    "parts": [0, 8, 18]
+  },
+  {
+    "verse": 26,
+    "who": "Jesus",
+    "text": "And he called one of the servants, and asked what these things meant.",
+    "dur": 4.12,
+    "loud": 1.07,
+    "t": [0.0, 0.22, 0.39, 0.76, 0.98, 1.15, 1.37, 2.22, 2.45, 2.79, 3.07, 3.4, 3.79],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 27,
+    "who": "Jesus",
+    "text": "And he said unto him, Thy brother is come; and thy father hath killed the fatted calf, because he hath received him safe and sound.",
+    "dur": 8.88,
+    "loud": 0.95,
+    "t": [
+      0.0, 0.23, 0.4, 0.68, 0.95, 1.69, 1.92, 2.34, 2.52, 3.29, 3.52, 3.74, 4.12, 4.4, 4.78, 5.0,
+      5.38, 6.31, 6.76, 6.95, 7.25, 7.75, 7.99, 8.29, 8.53
+    ],
+    "parts": [0, 9, 17]
+  },
+  {
+    "verse": 28,
+    "who": "Jesus",
+    "text": "And he was angry, and would not go in: therefore came his father out, and intreated him.",
+    "dur": 6.78,
+    "loud": 1.13,
+    "t": [
+      0.0, 0.27, 0.48, 0.74, 1.56, 1.8, 2.14, 2.37, 2.56, 3.23, 3.86, 4.19, 4.45, 4.9, 5.61, 5.88,
+      6.51
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 29,
+    "who": "Jesus",
+    "text": "And he answering said to his father, Lo, these many years do I serve thee, neither transgressed I at any time thy commandment: and yet thou never gavest me a kid, that I might make merry with my friends:",
+    "dur": 14.35,
+    "loud": 1.12,
+    "t": [
+      0.0, 0.32, 0.57, 1.31, 1.7, 1.95, 2.27, 3.33, 3.51, 3.85, 4.13, 4.47, 4.65, 4.78, 5.12, 5.85,
+      6.34, 7.11, 7.26, 7.46, 7.72, 8.03, 8.29, 9.57, 9.81, 10.05, 10.34, 10.69, 11.09, 11.28,
+      11.41, 12.21, 12.48, 12.6, 12.92, 13.18, 13.5, 13.77, 13.94
+    ],
+    "parts": [0, 7, 15, 23, 31]
+  },
+  {
+    "verse": 30,
+    "who": "Jesus",
+    "text": "But as soon as this thy son was come, which hath devoured thy living with harlots, thou hast killed for him the fatted calf.",
+    "dur": 7.97,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.23, 0.4, 0.68, 0.86, 1.14, 1.37, 1.59, 1.82, 2.65, 2.99, 3.28, 3.78, 4.01, 4.41, 4.69,
+      5.63, 5.92, 6.2, 6.59, 6.83, 7.06, 7.3, 7.69
+    ],
+    "parts": [0, 9, 16]
+  },
+  {
+    "verse": 31,
+    "who": "Jesus",
+    "text": "And he said unto him, Son, thou art ever with me, and all that I have is thine.",
+    "dur": 6.12,
+    "loud": 1.01,
+    "t": [
+      0.0, 0.23, 0.4, 0.68, 0.95, 1.56, 2.69, 2.99, 3.23, 3.53, 3.82, 4.43, 4.66, 4.9, 5.19, 5.32,
+      5.6, 5.79
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 32,
+    "who": "Jesus",
+    "text": "It was meet that we should make merry, and be glad: for this thy brother was dead, and is alive again; and was lost, and is found.",
+    "dur": 9.65,
+    "loud": 1.18,
+    "t": [
+      0.0, 0.17, 0.38, 0.65, 0.91, 1.08, 1.44, 1.7, 2.41, 2.71, 2.94, 3.75, 3.97, 4.24, 4.46, 4.87,
+      5.09, 5.87, 6.13, 6.33, 6.7, 7.47, 7.73, 8.0, 8.73, 9.02, 9.24
+    ],
+    "parts": [0, 8, 17]
+  }
+]
