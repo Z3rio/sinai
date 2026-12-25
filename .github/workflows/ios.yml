@@ -7,6 +7,11 @@ name: iPhone
 
 on:
   workflow_dispatch:
+    inputs:
+      unsigned:
+        description: Build unsigned, as without the Apple secrets, and send nothing to TestFlight
+        type: boolean
+        default: false
   # The installers workflow calls this one for a release, with its secrets.
   workflow_call:
   push:
@@ -39,8 +44,12 @@ jobs:
           KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           ISSUER: ${{ secrets.APPLE_API_ISSUER }}
           KEY: ${{ secrets.APPLE_API_KEY_P8 }}
+          # Set only by a run by hand that asks for the unsigned build.
+          UNSIGNED: ${{ inputs.unsigned }}
         run: |
-          if [ -n "$TEAM" ] && [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -n "$KEY" ]; then
+          if [ "$UNSIGNED" = "true" ]; then
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          elif [ -n "$TEAM" ] && [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -n "$KEY" ]; then
             echo "signed=true" >> "$GITHUB_OUTPUT"
           else
             if [ -n "$TEAM$KEY_ID$ISSUER$KEY" ]; then
@@ -129,6 +138,8 @@ jobs:
             echo "$key: the app $of_app, the widgets $of_widgets"
             test "$of_app" = "$of_widgets" || { echo "::error::The widgets' $key is not the app's"; exit 1; }
           done
+          # The scheme a widget's verse opens the app by (the deep-link plugin writes it).
+          /usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes" "$app/Info.plist" || echo "::warning::The app names no URL scheme"
           xcrun altool --upload-app --type ios --file "$ipa" \
             --apiKey "$KEY_ID" --apiIssuer "$ISSUER" ${APP_ID:+--apple-id "$APP_ID"}
 
@@ -169,6 +180,12 @@ jobs:
             echo "::error::The app has no Bible module inside it"
             exit 1
           }
+          test -f "$app/PlugIns/Widgets.appex/verses.json" || {
+            echo "::error::The app has no widgets inside it"
+            exit 1
+          }
+          # The scheme a widget's verse opens the app by (the deep-link plugin writes it).
+          /usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes" "$app/Info.plist" || echo "::warning::The app names no URL scheme"
           mkdir -p ipa/Payload
           cp -R "$app" ipa/Payload/
           (cd ipa && zip -qry ../Sinai.ipa Payload)

@@ -52,6 +52,10 @@ tauri-plugin-dialog = "2"
 tauri-plugin-updater = "2"
 zip = { version = "9", default-features = false, features = ["deflate"] }
 
+# A press on a widget opens the app at the widget's verse (`sinai://read/...`): phones only.
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+tauri-plugin-deep-link = "2"
+
 # On Android the bundled modules are assets inside the app package, read only through the first.
 # The second calls Android itself, in the version the web view (wry) hands over.
 [target.'cfg(target_os = "android")'.dependencies]

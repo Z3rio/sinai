@@ -116,8 +116,72 @@
   margin: 0;
 }
 
+.explore-card > .today-way {
+  margin-top: 14px;
+}
+
 .explore-card > .home-more {
   margin-top: 10px;
+}
+
+/* Five minutes on a theme: the words for how the reader is, as Today's ways on are drawn. */
+.explore-feelings {
+  margin-top: 14px;
+}
+
+.explore-feelings .today-way {
+  text-transform: capitalize;
+}
+
+/*
+ * The sitting: a few passages one after another in the place of the cards, as wide as a page of
+ * text is, and at their end the ways on.
+ */
+.sitting-back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 3px;
+  margin-left: -3px;
+  border-radius: 4px;
+  transition: color var(--quick);
+}
+
+.sitting-back:hover {
+  color: var(--ink);
+}
+
+.sitting-passages {
+  display: grid;
+  gap: 40px;
+  max-width: 38rem;
+  margin: 8px 0 0;
+}
+
+.sitting-name {
+  margin: 0 0 8px;
+  font-size: calc(12px * var(--text-size));
+  font-weight: 600;
+  font-feature-settings: "tnum";
+  line-height: 1.5;
+  color: var(--accent);
+}
+
+.sitting-words {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: calc(21px * var(--text-size));
+  font-variation-settings: "opsz" 24;
+  line-height: 1.6;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.sitting-ways {
+  max-width: 38rem;
+  margin-top: 44px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-strong);
 }
 
 /* In one column the cards stand in their own order, not a column after a column. */

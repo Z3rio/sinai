@@ -3,6 +3,7 @@ import {
   Check,
   Download,
   Headphones,
+  Moon,
   Pause,
   Play,
   SkipBack,
@@ -297,11 +298,12 @@ export function ReadAloudBar({ books }: { books: readonly Book[] }) {
   );
 }
 
-/** The speed and the voice, behind the speed shown in the controls. */
+/** The speed, the sleep timer and the voice, behind the speed shown in the controls. */
 export function SpeechSettings() {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const rate = useSpeech((state) => state.rate);
+  const sleeping = useSpeech((state) => state.sleep !== null);
 
   useEffect(() => {
     if (!open) return;
@@ -323,12 +325,13 @@ export function SpeechSettings() {
     <div ref={box} className="speech-settings relative flex-none">
       <button
         type="button"
-        className="bar-button min-w-9 justify-center px-1.5 font-medium tabular-nums"
-        aria-label={`Speed ${rateLabel(rate)}, and voice`}
-        title="Speed and voice"
+        className="bar-button min-w-9 justify-center gap-1 px-1.5 font-medium tabular-nums"
+        aria-label={`Speed ${rateLabel(rate)}, sleep timer${sleeping ? " on" : ""} and voice`}
+        title="Speed, sleep timer and voice"
         aria-expanded={open}
         onClick={() => setOpen((was) => !was)}
       >
+        {sleeping ? <Moon size={13} strokeWidth={1.75} aria-hidden="true" /> : null}
         {rateLabel(rate)}
       </button>
       {open ? (
@@ -336,6 +339,10 @@ export function SpeechSettings() {
           <fieldset>
             <legend className="mb-1.5 font-medium text-[11.5px] text-faint">Speed</legend>
             <SpeedChoice />
+          </fieldset>
+          <fieldset>
+            <legend className="mb-1.5 font-medium text-[11.5px] text-faint">Sleep timer</legend>
+            <SleepChoice />
           </fieldset>
           <VoiceChoice />
         </div>
@@ -350,6 +357,46 @@ const SPEEDS = RATES.map((rate) => ({ value: rate, label: rateLabel(rate) }));
 export function SpeedChoice() {
   const rate = useSpeech((state) => state.rate);
   return <Segments options={SPEEDS} value={rate} onChange={useSpeech.getState().setRate} />;
+}
+
+const SLEEP_CHOICES = [
+  { value: 0, label: "Off" },
+  { value: "chapter", label: "Chapter" },
+  { value: 15, label: "15m" },
+  { value: 30, label: "30m" },
+  { value: 60, label: "1h" },
+] as const;
+
+/** When reading stops by itself: at the end of the chapter, or after a while, the voice fading out. */
+function SleepChoice() {
+  const sleep = useSpeech((state) => state.sleep);
+  const sleepAt = useSpeech((state) => state.sleepAt);
+  // The time left is said to the minute, so it is looked at again now and then.
+  const [, look] = useState(0);
+  useEffect(() => {
+    if (sleepAt === null) return;
+    const timer = setInterval(() => look((looked) => looked + 1), 10_000);
+    return () => clearInterval(timer);
+  }, [sleepAt]);
+  const minutes = sleepAt === null ? 0 : Math.max(1, Math.ceil((sleepAt - Date.now()) / 60_000));
+  return (
+    <>
+      <Segments
+        options={SLEEP_CHOICES}
+        value={sleep ?? 0}
+        onChange={(chosen) => useSpeech.getState().setSleep(chosen === 0 ? null : chosen)}
+        // Its one word needs more room than the numbers.
+        className="[&>button:nth-child(2)]:flex-[1.7]"
+      />
+      {sleep === null ? null : (
+        <p role="status" className="mt-1.5 text-[11.5px] text-faint leading-[1.35]">
+          {sleep === "chapter"
+            ? "Reading stops at the end of this chapter."
+            : `The voice fades out in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`}
+        </p>
+      )}
+    </>
+  );
 }
 
 /** The voices for the language being read, and the natural one to download where there is one. */

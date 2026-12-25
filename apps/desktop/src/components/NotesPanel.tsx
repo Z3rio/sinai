@@ -1,4 +1,4 @@
-import { Cloud, CloudOff, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Cloud, CloudOff, NotebookPen, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import {
   type CSSProperties,
   type ReactNode,
@@ -16,6 +16,7 @@ import { useSettings } from "../settings";
 import { useReader } from "../store";
 import { useSync } from "../sync";
 import type { Book, Location, Note, Passage } from "../types";
+import { Invite } from "./Invite";
 import { Segments } from "./Segments";
 
 /** `John 3:16`, `John 3:16–18`, `John 2:23–3:2`; without the book when `short`. */
@@ -207,15 +208,12 @@ function ChapterNotes({ books }: { books: readonly Book[] }) {
         ),
       )}
       {notes.length === 0 && fresh === null ? (
-        <div className="px-3 pt-4 text-[12.5px] leading-relaxed text-faint">
-          <p className="font-medium text-muted">Nothing written on {name} yet.</p>
-          <p className="mt-1.5">
-            Select some verses, or press a verse number, and choose Note.
-            <span className="pointer-coarse:hidden">
-              {" "}
-              Shift-click another number to take in a range.
-            </span>
-          </p>
+        <div className="px-3 pt-3">
+          {/* The way in is the text beside it, so there is no button. */}
+          <Invite icon={NotebookPen}>
+            Select verses in {name}, or press a verse number, and choose Note: what you write on
+            them stands here.
+          </Invite>
         </div>
       ) : null}
     </div>
@@ -265,11 +263,19 @@ function AllNotes({ books }: { books: readonly Book[] }) {
           ),
         )}
         {all.loaded && all.notes.length === 0 && fresh === null ? (
-          <p className="px-3 pt-4 text-[12.5px] text-faint">
-            {all.filter.trim() === ""
-              ? "No notes yet. Write one on a verse, or start a study note with +."
-              : `No note has “${all.filter.trim()}”.`}
-          </p>
+          all.filter.trim() === "" ? (
+            <div className="px-3 pt-3">
+              <Invite
+                icon={NotebookPen}
+                way="Write a note"
+                onPress={() => void useNotes.getState().startNote(null)}
+              >
+                What you write is kept here: on a verse, or as a study note about anything.
+              </Invite>
+            </div>
+          ) : (
+            <p className="px-3 pt-4 text-[12.5px] text-faint">No note has “{all.filter.trim()}”.</p>
+          )
         ) : null}
       </div>
     </>

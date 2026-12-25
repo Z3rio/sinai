@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import { create } from "zustand";
+import { useCountsDays } from "../appearance";
 import { finishedOf, milestoneName } from "../milestones";
 import { reducedMotion } from "../motion";
 import { chapterBook } from "../navigation";
@@ -135,6 +136,7 @@ export function Finished({
   onClose: () => void;
 }) {
   const book = books.find((candidate) => candidate.code === place.book);
+  const counted = useCountsDays();
   const [at] = useState(() => Date.now());
   const finished = useMemo(() => finishedOf(books, read, place, at), [books, read, place, at]);
   const mine = useMemo(
@@ -209,8 +211,12 @@ export function Finished({
   };
 
   if (book === undefined || finished === null) return null;
-  const milestone = finished.milestone === null ? null : milestoneName(finished.milestone.id);
-  const { streak } = finished;
+  // A reader who has the days in a row left out is told nothing of them here either: not the
+  // row, and not a milestone that is one.
+  const row = !counted && finished.milestone?.id.startsWith("row-") === true;
+  const milestone =
+    finished.milestone === null || row ? null : milestoneName(finished.milestone.id);
+  const streak = counted ? finished.streak : null;
   /** Presses take no focus (the listening view keeps its keys), and Tab's is given back. */
   const pressed = (act: () => void) => () => {
     act();

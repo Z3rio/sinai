@@ -46,11 +46,13 @@ export class Desk {
   constructor(
     readonly film: Film,
     readonly context: AudioContext,
+    /** Where it all goes out: with the voices, so that a sleep timer fades both. */
+    to: AudioNode = context.destination,
   ) {
     const out = context.createDynamicsCompressor();
     out.threshold.value = -10;
     out.ratio.value = 3;
-    out.connect(context.destination);
+    out.connect(to);
     this.effects = context.createGain();
     this.effects.gain.value = 0;
     this.duck = context.createGain();

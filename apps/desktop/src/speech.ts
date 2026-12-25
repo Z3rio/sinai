@@ -13,7 +13,7 @@
 
 import { create } from "zustand";
 import { synthesize } from "./api";
-import { AudioVoice, type Context } from "./audioVoice";
+import { AudioVoice, type Context, FADE } from "./audioVoice";
 import { type Film, filmFor } from "./film";
 import { Desk } from "./film/desk";
 import { type Line, linesOf, loadLines, NARRATOR, wordsBegun } from "./lines";
@@ -31,6 +31,10 @@ export type Rate = (typeof RATES)[number];
 
 /** `1×`, `1.25×`. */
 export const rateLabel = (rate: Rate) => `${rate}\u00d7`;
+
+/** When a sleep timer stops the reading: at the end of the chapter, or after so many minutes. */
+export const SLEEPS = ["chapter", 15, 30, 60] as const;
+export type Sleep = (typeof SLEEPS)[number];
 
 /** Where in `queue` reading starts for verse `verse`: there, or at the next verse read. */
 export function startIndex(queue: readonly Line[], verse: number): number {
@@ -232,6 +236,10 @@ interface SpeechState extends Saved {
   asking: boolean;
   /** The chapter just marked as read by itself, while the reader is told so. */
   marked: Location | null;
+  /** The sleep timer, while one is set. It is not kept: it ends with the reading. */
+  sleep: Sleep | null;
+  /** When a timer of minutes runs out, in milliseconds since 1970. */
+  sleepAt: number | null;
   /**
    * Starts reading the chapter open in the reader, at verse `from` or at its start. Call it
    * straight from a click or key press: on the iPhone speech may only start from one.
@@ -254,6 +262,8 @@ interface SpeechState extends Saved {
   setMarkHeard: (markHeard: boolean) => void;
   /** Watches the films there are, or only listens. */
   setWatching: (watching: boolean) => void;
+  /** Sets the sleep timer, from now; null takes it away. */
+  setSleep: (sleep: Sleep | null) => void;
 }
 
 function saved(): Saved {
@@ -397,8 +407,40 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     return lead === undefined ? UNHEARD : { part: -lead / get().rate, words: 0 };
   };
 
+  /** Seconds until a sleep timer of minutes runs out; null without one. */
+  const sleepLeft = () => {
+    const { sleepAt } = get();
+    return sleepAt === null ? null : (sleepAt - Date.now()) / 1000;
+  };
+  const slept = () => (sleepLeft() ?? 1) <= 0;
+
+  /** The sleep timer has run out and the voice has faded: reading waits at the line to come. */
+  const rest = () => {
+    const entry = session?.queue[session.index];
+    generation++;
+    hush();
+    held = UNHEARD;
+    set({
+      status: "paused",
+      sleep: null,
+      sleepAt: null,
+      ...(entry === undefined ? {} : { verse: entry.verse, line: session?.index ?? 0 }),
+    });
+  };
+
+  /** Reads on by itself, as long as the sleep timer lets it. */
+  const readOnward = () => (slept() ? rest() : speakCurrent());
+
+  /** After a chapter: on to the next, unless the sleep timer ends the reading here. */
+  const onward = () => {
+    if (get().sleep === "chapter" || slept()) get().stop();
+    else void turn();
+  };
+
   /** Reads the line the session is at, from where it was held if it was. */
   const speakCurrent = () => {
+    // Read on by hand after the sleep timer ran out: the reader is awake, and it is over.
+    if (slept()) set({ sleep: null, sleepAt: null });
     const { part } = held;
     held = UNHEARD;
     const now = session;
@@ -464,10 +506,11 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       audio().through =
         film === null
           ? null
-          : (text, context) => {
-              if (desk?.film !== film) desk = new Desk(film, context as AudioContext);
+          : (text, context, out) => {
+              if (desk?.film !== film) desk = new Desk(film, context as AudioContext, out);
               return desk.voice(text);
             };
+      audio().fade(sleepLeft());
       audio().say(line, after, heard, part);
       return;
     }
@@ -493,6 +536,8 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     utterance.voice = voice;
     utterance.lang = voice.lang;
     utterance.rate = get().rate;
+    // A system's voice cannot fade while it speaks: each verse of the last ones is quieter.
+    utterance.volume = Math.min(1, Math.max(0, (sleepLeft() ?? FADE) / FADE));
     spokenTo = null;
     spokenSince = performance.now();
     utterance.onboundary = (event) => {
@@ -546,7 +591,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     if (now === null) return;
     readOn(now, to);
     if (to < now.queue.length) {
-      speakCurrent();
+      readOnward();
       return;
     }
     const { markHeard } = get();
@@ -558,7 +603,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       }
       markRead(now.place);
     }
-    void turn();
+    onward();
   };
 
   const markRead = (place: Location) => {
@@ -590,7 +635,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     session = { ...session, queue: queueOf(session), index: 0 };
     held = opening(session);
     if (session.queue.length === 0) void turn();
-    else speakCurrent();
+    else readOnward();
   };
 
   return {
@@ -607,6 +652,8 @@ export const useSpeech = create<SpeechState>()((set, get) => {
     problem: null,
     asking: false,
     marked: null,
+    sleep: null,
+    sleepAt: null,
 
     start(from) {
       const { library, reading } = useReader.getState();
@@ -666,7 +713,7 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       if (get().asking) {
         set({ asking: false });
         if (get().markHeard) markRead(session.place);
-        void turn();
+        onward();
         return;
       }
       // Paused on the way to the next chapter: pick the chapter up where it now stands.
@@ -702,6 +749,8 @@ export const useSpeech = create<SpeechState>()((set, get) => {
         missing: null,
         problem: null,
         asking: false,
+        sleep: null,
+        sleepAt: null,
       });
     },
 
@@ -776,6 +825,12 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       // Turned to at the first words, a film is seen from its beginning.
       if (watching && session.index === 0 && held.part < 0.5) held = opening(session);
       speakCurrent();
+    },
+
+    setSleep(sleep) {
+      set({ sleep, sleepAt: typeof sleep === "number" ? Date.now() + sleep * 60_000 : null });
+      // A natural voice takes it up in the line it is reading; the system's, at its next verse.
+      if (get().status === "playing" && session?.natural) natural?.fade(sleepLeft());
     },
   };
 });
@@ -976,5 +1031,7 @@ export function resetSpeech(): void {
     film: null,
     asking: false,
     marked: null,
+    sleep: null,
+    sleepAt: null,
   });
 }

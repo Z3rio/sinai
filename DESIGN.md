@@ -642,12 +642,19 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
     does not end the row), `--faint` while today is still open.
   - **The longest row**, under both in faint 12px, only while it is longer than this one:
     "Longest: 23 days".
+  - **Left out:** the reader can turn the days in a row off (Settings, Today; kept on the device
+    with the appearance, `useCountsDays`). Then there is no flame, no number and no longest row
+    on Today, no Days in a row panel on Stats, no row and no milestone of a row on
+    [the finished chapter](#the-finished-chapter) or among the milestones kept on Stats, and no
+    line about keeping the day. The week's
+    squares stay, a day of rest as a day not read, and so do the year's calendar and the days
+    of reading: what was read cannot be lost. Anything new that shows the row asks the same hook.
 
   A day is kept by a chapter read, heard or watched. The verse and the reader's own are ticked
   but keep no day. Nothing on the page says what was not done. Under the head, two columns (1.7
   to 1, 56px apart; one under 760px).
-  - **The list**, at the left: at most four rows between hairlines under a `--line-strong`
-    rule. A row is one button: a 22px circle with a 1.5px hairline, which fills with the colour
+  - **The list**, at the left: at most four rows, five in a season of the church's year,
+    between hairlines under a `--line-strong` rule. A row is one button: a 22px circle with a 1.5px hairline, which fills with the colour
     of the row's own part of the Bible and takes a tick in the pane colour once the row is done;
     its kind and minutes in caps ("Read · 4 min"); its title in the serif at 22px; a muted line
     (Inter 13px, or the text's own words in the serif at 15px, two lines); and at the right one
@@ -657,7 +664,21 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
     it "First steps, day 4 of 30"), else the chapter the reader stopped in, or the one after it
     once that is read, with its opening words. The minutes are its words at 220 a minute. Once a
     chapter has been marked read that day the row is ticked, names that chapter and says "Read
-    today. Mark 5 is next."; a press reads on.
+    today. Mark 5 is next."; a press reads on. For a reader who likes to listen (see The
+    welcome, below) its kind is "Listen" and a press opens the chapter and reads it aloud.
+  - **The season:** while a season of the church's year is on, one row names it, after the
+    Read row: Advent (from the fourth Sunday before Christmas), Christmas (the twelve days to
+    the 5th of January), Lent (from Ash Wednesday), Holy Week, and Easter (the fifty days to
+    Pentecost). Its kind is the season and the minutes ("Christmas · 6 min"), its title the
+    chapter for that day from a short list made by hand (`src/seasons.ts`), and its line the
+    day's own name ("Christmas Day", "The third day of Christmas", "Good Friday", "Ascension
+    Day") or how far the feast is ("9 days to Easter"). At the right the chapter's number, as
+    on the Read row, or the film's cover where the chapter is a film; then a 34px hairline
+    button under the row, "Watch the film · 8 min" with a play mark in the accent, and no other
+    film is put forward that day. A press reads the chapter, which counts like any reading and
+    ticks the row. Where the next reading is that same chapter the one row stands for both.
+    Easter is reckoned as the Western churches do. A translation without the chapter has no
+    row, and nothing is ever said of a day of the season not read.
   - **Verse:** the verse for the day, the same for everyone on a date: a year of well-known
     verses kept as references (`src/data/daily.json`, keyed by month and day, by the King James
     Version's numbers), in the words of the translation being read. The iPhone's widget shows
@@ -675,6 +696,10 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   - **Watch:** a [film](#a-chapter-as-a-film) whose chapter is not read yet, with its minutes
     and its cover; ticked once that chapter is marked read that day. Left out where no film can
     be watched and once all are.
+  - **First:** the reader says how they like to take the Bible in, in the welcome or in
+    Settings, Today (`src/welcome.ts`, kept on the device): reading leaves the list as it is,
+    listening makes the Read row one to hear, and watching puts the day's film first, the
+    season's row where that is the film. All the rows are there either way.
   - **The count**, under the list in muted 12.5px: "1 of 4 done. A chapter read, heard or
     watched keeps the day." Before anything is done, only the second sentence; once a chapter is
     read that day, only the first; at the end, "All 4 done."
@@ -684,18 +709,21 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
     `--slide`; the number of days, gone up, rises into place (`--slide`). What was done away
     from the page (a chapter read in the text) is held as it last stood until the page has come
     in (450ms), so it is seen being ticked. None of it under reduced motion.
-  - **Beside the list:** the book being read, as its [print](#block-prints) over its name, a
-    meter and "3 of 16 chapters read" in muted 12px; under it Recall, or for a newcomer
-    [Where to start](#reading-plans).
+  - **Beside the list** (under it on a phone), in this order: what is new, while it is said;
+    the book being read, as its [print](#block-prints) over its name, a meter and "3 of 16
+    chapters read" in muted 12px; for a newcomer [Where to start](#reading-plans); a look back,
+    while one is offered ([A look back](#a-look-back)); Recall. The day's list comes first and
+    nothing stands over it or among its rows. Only one thing is offered unasked at a time: a
+    first opening has the welcome alone, and the look back waits while what is new is said.
 - **Watch:** **Chapters to watch** ([A chapter as a film](#a-chapter-as-a-film)), then
   **Listen**: a row like Today's with headphones in the accent in place of the circle, "Read
   aloud", the next chapter to read and "The page follows the voice."; a press opens the chapter
   and reads it aloud.
 - **Explore** (`components/Explore.tsx`, `styles/explore.css`; the day's picks in
   `src/explore.ts`): the study tools out of their menu, a card each, and no tool of its own.
-  Two columns 44px apart, each as long as its own cards (Themes, Map, Hebrew and Greek; People
-  and places, Recall); under 760px one column, in the order Themes, People and places, Map,
-  Recall, Hebrew and Greek. A card is a panel under a strong hairline: the tool's icon at 13px
+  Two columns 44px apart, each as long as its own cards (Themes, Map, Hebrew and Greek; Five
+  minutes on a theme, People and places, Recall); under 760px one column, in the order Five
+  minutes on a theme, Themes, People and places, Map, Recall, Hebrew and Greek. A card is a panel under a strong hairline: the tool's icon at 13px
   and its name as the heading, a muted 13px line on what it is, what it has for today, and
   "Open the themes" in muted 12.5px at 500, which opens the tool as the Study menu does.
   - **What it has for today** is a row the width of the card: the name in the serif at 24px, a
@@ -710,14 +738,32 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
     day's verse that is longest in English stands in its own script, with how it is said in
     italic 14px, and opens the verse with the Hebrew and Greek beside it.
   - **Recall** is home's own panel, a question right there. Before anything is read or starred
-    a line says what will stand there.
+    a line says what will stand there, over a button to the next reading.
   - A tool with nothing for the day keeps its card, its line and its way in.
+  - **Five minutes on a theme** is the one card that is no tool: an hourglass and its name as
+    the heading, "A few short passages for how you are today." and eight plain words as hairline
+    buttons like Today's ways on, wrapping: Afraid, Anxious, Thankful, Grieving, Tired, Lonely,
+    Tempted, Glad. Each stands for a theme of the topical index (`FEELINGS` in `src/explore.ts`:
+    the only thing kept for it); a word whose theme the index lacks is not drawn, and without
+    the index there is no card.
+  - **The sitting** (`components/Sitting.tsx`) takes the place of the cards, crossfading as
+    pages do and opening at its head. Where a page's date stands, "Explore" in caps with a
+    chevron leads back; the name is "When you are afraid". Under it, four short passages one
+    after another, 40px apart in a column of 38rem: each has its name in 12px at 600 in the
+    colour of its part of the Bible, and its words in full in the serif at 21px with a line
+    height of 1.6, in the translation being read. They are the passages that say most of the
+    theme, those of at most twelve verses in one chapter; where it has eight, the first four and
+    the next take turns by the day. They come in as every list does. Under a strong hairline, the
+    ways on as Today's are drawn: "Read Psalm 34" with an arrow in the accent, the chapter the
+    last passage is from, opened at it, and "Back to Today". Nothing is kept of a sitting, it
+    has no address of its own, and it keeps no day: only a chapter read, heard or watched does.
 - **Plans:** the plan card when a plan is followed, then the reading plans panel
   ([Reading plans](#reading-plans)).
 - **Stats** (`components/Stats.tsx`, `styles/stats.css`; worked out in `src/stats.ts`): what the
   reading comes to, the most telling first. All of it is counted from what the notebook already
   holds; nothing of its own is kept. Panels 36px apart, each under a strong hairline and its
   heading. One hue throughout, the accent's; words stay in the text colours.
+  - **A look back** leads the page while one is offered ([A look back](#a-look-back)).
   - **Days in a row:** the flame at 36px, the days in the serif at 64px and "days in a row"; at
     the right the week as on Today, in 18px squares over the letters of their days, and a line
     with the longest row and whether today is kept. When no row stands the longest is the
@@ -751,13 +797,50 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   - **What you have made:** figures for notes, verses highlighted (with a 9px dot and a count
     for each colour when there is more than one), verses starred and chapters starred; only
     those there is some of, and a way to Yours.
-  - [Milestones](#milestones) and the prints of the books read come last, side by side.
+  - [Milestones](#milestones) and the prints of the books read come after, side by side, and
+    last **As a picture**: this month and this year, to keep or share
+    ([A look back](#a-look-back)).
   - **Nothing read:** no figures and no charts. "Nothing to count yet." in the serif at 26px,
     two lines on what counts, and a button to the next reading.
 - **Yours:** two columns (one under 760px), **Favourites** and **Recent notes**, five rows
   each. Rows are flat until hovered:
-  the reference in ink 500, the verse's words in the serif at 15px, muted, two lines. Empty
-  lists say how to fill them, in a dashed hairline box.
+  the reference in ink 500, the verse's words in the serif at 15px, muted, two lines. An empty
+  list invites: Favourites to the next reading, Recent notes to a new note.
+- **The welcome** (`components/Welcome.tsx`), in Today's place the first time it opens for a
+  reader who has read and written nothing: no chapter read, no favourite, highlight or note, no
+  plan. Two questions, then Today; nothing over the app, no mark, no picture. Each is a page
+  like a place's own: "Welcome to Sinai · 1 of 2" in caps where Today has its date, the
+  question as the title, a sentence in muted 14px on what the answer decides (the first also
+  says it stays on the device, with no account and nothing sent), the answers as rows of
+  Today's list (an icon in the accent, the answer in the serif, what it does under it whole,
+  an arrow) and a hairline button, Skip. "Have you read the Bible before?": new to it, and the
+  Read row begins with Mark 1 until a chapter is read; read before, and First steps is not
+  offered beside the list. "How do you like to take it in?": reading, listening or watching,
+  which is what Today puts first. Skipping leaves things as they were. It is over once the
+  second is answered or skipped and never comes back; a reader who has read or written
+  anything never sees it. On a first opening it is there at once, before the notes have
+  answered; elsewhere Today waits to know. It is only ever on Today: a chapter's address opens
+  the chapter. It asks the engine nothing.
+- **What is new** (`components/WhatsNew.tsx`, the list in `src/news.ts`): once after the app
+  has changed version, a card that leads what stands beside Today's list: `--raised` on a hairline,
+  "New in 0.3.23" in caps in the accent, then two or three lines in 13.5px ink, each with its
+  way in the accent ("Watch" and an arrow: a new film opens Watch) and a cross at the top
+  right that puts it away. It stays for the visit and is not there the next time the app
+  opens. The lines are written by hand for a release, the newest first; a version without any
+  says nothing. A first opening is welcomed and not told what is new.
+- **An empty place invites** (`components/Invite.tsx`): wherever the reader has made nothing
+  yet, a dashed hairline box (`--line-strong`, 2px radius, 36em at most) holds one calm sentence
+  in muted 13px on what will stand there, a 15px icon in faint before it, and under it one 34px
+  hairline button with an arrow in the accent, to the thing that fills it. Never a nought, never
+  what was not done, and no second button. They are: Favourites ("Read Luke 2", the next
+  reading), Recent notes and All notes ("Write a note", a study note opened ready), Recall on
+  Explore (the next reading), Watch without a film ("Voices", or "Bibles" where the films are
+  of another translation), a search no verse and no theme answers ("Open the themes"), and
+  Stats' last 30 days when none of them was read ("The bars begin again with the next chapter
+  you read."). The notes of a chapter have the sentence alone: the way in is the text beside
+  them. A place that waits on the text and not on the reader (a chapter no commentary covers,
+  a book without an introduction) says so plainly and has no button. Drawings for these boxes
+  come later; this is where they go.
 - **Recall:** a panel beside Today's list, once a chapter is read or a verse starred: one
   question at a time on what was read, and no score. "Which book is this from?" in muted 13px,
   a verse of a chapter read in Literata 18px, and four books as 32px hairline buttons (the
@@ -835,6 +918,40 @@ It opens over the app as the settings do: a 420px window with the picture, Paper
 under it, then Save (in the accent) and Copy. On a phone it is a sheet, and the button is Share;
 the system's share sheet also keeps and copies it.
 
+### A look back
+
+A month or a year of reading can be made a picture too (`lookBackPicture.ts`,
+`components/LookBack.tsx`): the size, margins, three looks, grain and window of
+[a verse's picture](#a-verse-as-a-picture), with the mark where it stands there. Nothing of it is
+stored: it is counted from the chapters marked read and when (`lookBackOf` in `src/stats.ts`).
+
+- **On it,** from the top: what it is of, in 24px semibold capitals set apart ("A YEAR OF
+  READING", "A MONTH OF READING"); its name in Literata at 500, a year at 196px and a month with
+  its year at 108px; then the figures two abreast, each a number in Literata at 112px over its
+  name in Inter at 26px: chapters read, days of reading, books finished, and days in a row, the
+  longest row in it as [the streak](#milestones) counts one, a day of rest counted in. A figure
+  of nothing is left out, and so is a row of one day, and any row for a reader who has the days
+  in a row left out. Under them, in Literata at 38px, the book
+  read most in, where one leads alone: "Most in Psalms, 80 chapters".
+- **Its days** are squares in the four steps of Stats' calendar, darker the more chapters were
+  read (brighter on dark paper and on the colour). A year is a row to a month, a square a day,
+  the month's name before it at 20px, and ends over the mark. A month is its calendar: a week a
+  row from Monday, under the letters of the days, in 56px squares that stand on the line the mark
+  stands on. Days still to come are not drawn.
+- **One accent:** the colour of the part of the Bible most was read in, or where no book leads,
+  of the part being read.
+- **Whenever wanted:** "As a picture" closes Stats, with "This month" and "This year" as
+  bordered buttons; a month or a year with nothing read in it has none.
+- **Offered** when it is worth having, in a panel headed "A look back" that leads Stats and
+  stands beside Today's list: "Your 2026 in Sinai" from 20 December to 10 January (in January,
+  the year that ended), and in a month's first three days "Your November in Sinai". The words
+  are in the serif at 22px, over one muted line ("193 chapters on 116 days, as a picture to keep
+  or share.") and "See it" with an arrow in the accent. It waits for enough to show: five days
+  of reading in the month, twelve in the year. It says what was read and nothing of what was
+  not. A cross at its corner ("Not now", 44px under a finger) puts it away for that year or
+  month, on this device; "As a picture" still makes it. On Today it waits while what is new is
+  said; Stats has it either way.
+
 ### Widgets
 
 On an iPhone and an iPad the verse for the day, the one on Today, is also a widget: three sizes
@@ -863,7 +980,8 @@ have been opened. The verse changes at midnight where the phone is.
 - **The translation** is chosen in the widget's own settings (hold it, Edit Widget) from the
   bundled ones. Until then it is the one in the phone's language, and the King James Version for
   English and for a language none of them is in.
-- A press opens Sinai, whose Today has the same verse.
+- A press opens Sinai at the verse in its chapter, in the translation being read there,
+  whichever the widget is in: a press changes no setting.
 
 The Widgets workflow (`.github/workflows/widgets.yml`) draws every one of them on a Mac of
 GitHub's and keeps the pictures: look at them after changing anything here.
@@ -936,7 +1054,7 @@ On a phone the chapter cells grow to 42px by 40px and the plan buttons to 36px.
 Marking a chapter read gives it a moment (`components/Finished.tsx`, `styles/finished.css`): a
 card that springs up over the text, says what the reading came to, and goes by itself. It is the
 one place the app celebrates, and it does so with the things of a print shop, a block and ink,
-never with coloured paper. The reader can turn it off (Settings, Reading, "The finished chapter");
+never with coloured paper. The reader can turn it off (Settings, Today, "The finished chapter", beside the days in a row);
 a chapter is then marked as it always was.
 
 - **The card:** raised (`--raised`, a `--line-strong` hairline, 12px radius, the pop shadow), 336px
@@ -1035,8 +1153,8 @@ the foot of the book list, `Ctrl ,` (`⌘ ,`), "All settings" under View, Not sy
 the sync line (at Sync) and Sinai's name (at About Sinai).
 
 - **Window:** 760 by 580px, raised, 16px radius, over the scrim. Down the left, 184px on the hover
-  tint: "Settings" and the pages, 32px rows with an icon (Reading, Appearance, Bibles, Read aloud,
-  Sync, About Sinai), the one open on the active tint. At the right the page: its name in Inter 17px
+  tint: "Settings" and the pages, 32px rows with an icon (Reading, Appearance, Today, Bibles, Read
+  aloud, Sync, About Sinai), the one open on the active tint. At the right the page: its name in Inter 17px
   semibold, then its settings. A close button at the top right, no Done: a choice holds at once.
 - **A setting** is a row on a hairline: its name (13.5px medium) over one line saying what it does
   (12.5px muted), and at its end the control: a segmented control, or a switch for what is on or off.
@@ -1129,7 +1247,7 @@ the listening view, or on the page: the reader's choice, kept, with the listenin
   previous verse, a 32px round play or pause in solid accent with accent ink, next verse, the
   place being read in ink 500 tabular figures ("John 3:16"), a hairline, the speed ("1×"), the
   listening view and close. The speed opens a 256px raised card above it: a segmented Speed (0.8×, 1×, 1.25×,
-  1.5×) and the voices for the language as rows like the translation menu's (name in ink,
+  1.5×), the sleep timer, and the voices for the language as rows like the translation menu's (name in ink,
   region in faint, an accent check). Speed and voice (per language) are remembered.
 - **No voice:** when the device has none for the translation's language, the pill says so in a
   sentence ("There is no Swedish voice on this device.") instead of reading in another
@@ -1146,8 +1264,26 @@ the listening view, or on the page: the reader's choice, kept, with the listenin
   pause, next verse. The picture is the book's print in its pale ink across a square of the deep
   fill of its part of the Bible, as in the Ink look of a verse's picture. Android's notice has
   Sinai's mark in one colour.
-- **Going on:** at the end of a chapter reading turns to the next in the book.
-  Going anywhere else, or to another translation, stops it.
+- **Going on:** at the end of a chapter reading turns to the next in the book, and from a
+  book's last chapter to the next book's first (`neighbours`, which steps through each book's
+  own list of chapters). Going anywhere else, or to another translation, stops it.
+- **Sleep timer** (`setSleep` in `speech.ts`), in the speed card under Speed: a segmented Off,
+  Chapter, 15m, 30m, 1h, Chapter a little wider than the others, and under it one faint 11.5px
+  line while it is on: "Reading stops at the end of this chapter." or "The voice fades out in
+  12 minutes." A 13px moon stands before the speed in the controls while a timer is set, on the
+  page and in the listening view's dock.
+  - **Chapter** ends the reading where it would have turned to the next chapter, after the
+    chapter is marked as read; nothing fades, since the chapter ends by itself.
+  - **The minutes** count from the press, by the clock, also while reading is paused. The voice
+    sinks to nothing over the last 30 seconds (`FADE` in `audioVoice.ts`): the natural voices,
+    and a film's sounds with them, through one gain set on the sound's own clock, so it holds
+    with the screen off; a system's voice, which cannot change while it speaks, a verse at a
+    time, each quieter than the last. When the time is up reading waits, paused, at the line to
+    come, so that play goes on from there; at the end of a chapter it stops instead. The end is
+    looked for where a line ends, never with a timer of the web view's, which a locked phone may
+    hold back.
+  - It is not remembered: it ends with the reading, and once it has run out. Reading on by hand
+    after it ran out (a line pressed, play) ends it too, at full strength.
 - **A chapter heard in full** is marked as read (`components/Heard.tsx`). The first time, reading
   pauses at its end and a 420px window asks whether to, with "Don't mark them" and "Mark them as
   read"; closed without an answer, it goes on and asks again another time. After a yes, a **toast**
@@ -1232,8 +1368,8 @@ the two the reader likes is kept. It is offered only where a natural voice reads
   phone): one drawing of the film in its own colours (its `cover`), the chapter in the
   serif at 16px and the minutes in faint. A film whose chapter is marked read wears Today's
   ticked circle in the cover's corner, in its book's colour, and the heading counts them ("1 of 3
-  finished"). A press begins the film at once. Where none can be watched, a dashed hairline box
-  says so.
+  finished"). A press begins the film at once. Where none can be watched, the box
+  of an empty place says what is missing and leads to it: the voices, or the Bibles.
 
 - **The pictures** are block prints like the books', cut as two masks and coloured as they are drawn:
   one ink, one paper, and at most one more colour, kept for what the story turns on: a red in
@@ -1412,6 +1548,7 @@ It appears in four places, and nowhere else:
   typefaces and the icons. The CC BY sources must stay credited here.
 - **A verse's picture:** at its bottom right, across from the reference, as a printer's mark. It
   is all that says where a picture sent on comes from: no name, no address.
+  [A look back](#a-look-back) carries it in the same place.
 
 The name is not written anywhere else in the chrome, and the mark is never a watermark, a
 background or a decoration of the reading surface.

@@ -2,8 +2,10 @@
 // they were marked, so nothing of its own is stored and it is the same on every device. A
 // chapter read again keeps only its latest time, so a day's count is the chapters last read then.
 
+import { booksRead } from "./milestones";
 import { addDays, daysBetween } from "./plans";
 import { localDate } from "./progress";
+import { streakOf } from "./streak";
 import type { Book, ReadChapter } from "./types";
 
 /** A local date, as `2026-12-24`, and the chapters marked read on it. */
@@ -254,3 +256,90 @@ export function findingsOf(
         : null,
   };
 }
+
+// ---------- A look back ----------
+
+/** A month or a year, from its first day to its last. */
+export interface Period {
+  kind: "month" | "year";
+  /** `2026-12` or `2026`: what it is told apart by. */
+  id: string;
+  from: string;
+  to: string;
+}
+
+/** The month or the year that holds a local date. */
+export function periodOf(kind: Period["kind"], date: string): Period {
+  const year = date.slice(0, 4);
+  if (kind === "year") return { kind, id: year, from: `${year}-01-01`, to: `${year}-12-31` };
+  const id = date.slice(0, 7);
+  // Four days past the 28th is always in the month after.
+  const after = `${addDays(`${id}-28`, 4).slice(0, 7)}-01`;
+  return { kind, id, from: `${id}-01`, to: addDays(after, -1) };
+}
+
+const monthAndYear = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
+
+/** A period as it is called: "2026", "December 2026". */
+export const periodName = (period: Period): string =>
+  period.kind === "year" ? period.id : monthAndYear.format(new Date(`${period.from}T12:00`));
+
+/**
+ * The period a look back is offered for on a date: the year from 20 December to 10 January, and
+ * otherwise, in a month's first three days, the month just ended.
+ */
+export function offeredPeriod(today: string): Period | null {
+  const month = Number(today.slice(5, 7));
+  const day = Number(today.slice(8, 10));
+  if (month === 12 && day >= 20) return periodOf("year", today);
+  if (month === 1 && day <= 10) return periodOf("year", addDays(today, -31));
+  return day <= 3 ? periodOf("month", addDays(today, -day)) : null;
+}
+
+/** What a month or a year of reading came to. */
+export interface LookBack {
+  period: Period;
+  /** Its days, oldest first: all of them, or those up to today while it is not over. */
+  days: DayCount[];
+  chapters: number;
+  /** The days read on. */
+  read: number;
+  /** The books whose last chapter was read in it. */
+  books: number;
+  /** Its longest row of days, as the streak counts one. */
+  row: number;
+  /** The book the most chapters were read in, if one leads alone. */
+  most: { code: string; chapters: number } | null;
+}
+
+export function lookBackOf(
+  books: readonly Book[],
+  read: readonly ReadChapter[],
+  period: Period,
+  today: string,
+): LookBack {
+  const within = (time: number) => {
+    const date = localDate(time);
+    return date >= period.from && date <= period.to;
+  };
+  const mine = read.filter((entry) => within(entry.read));
+  const days = span(chaptersByDay(mine), period.from, today < period.to ? today : period.to);
+  const leading = leader(
+    tally([...readIn(books, mine)].map((key) => key.slice(0, key.indexOf(" ")))),
+  );
+  return {
+    period,
+    days,
+    chapters: mine.length,
+    read: days.filter((day) => day.count > 0).length,
+    books: booksRead(books, read).filter(({ at }) => within(at)).length,
+    row: streakOf(mine, 0).longest,
+    most: leading === null ? null : { code: leading[0], chapters: leading[1] },
+  };
+}
+
+/** The days of reading a period needs before a picture of it is worth offering. */
+const WORTH = { month: 5, year: 12 } as const;
+
+/** Whether there is enough in a look back to offer it unasked. */
+export const worthOffering = (back: LookBack): boolean => back.read >= WORTH[back.period.kind];

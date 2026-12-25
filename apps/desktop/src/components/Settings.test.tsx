@@ -50,7 +50,7 @@ describe("Settings", () => {
 
     const settings = within(screen.getByRole("dialog", { name: "Settings" }));
     expect(settings.getByRole("heading", { name: "Reading" })).toBeInTheDocument();
-    for (const page of ["Appearance", "Bibles", "Read aloud", "Sync", "About Sinai"]) {
+    for (const page of ["Appearance", "Today", "Bibles", "Read aloud", "Sync", "About Sinai"]) {
       await user.click(settings.getByRole("button", { name: page }));
       expect(settings.getByRole("heading", { name: page })).toBeInTheDocument();
       expect(settings.getByRole("button", { name: page })).toHaveAttribute("aria-current", "page");
@@ -78,6 +78,19 @@ describe("Settings", () => {
     render(<Settings />);
     act(() => useSettings.getState().show("aloud"));
     expect(screen.getByText(/There are no voices on this device/)).toBeInTheDocument();
+  });
+
+  it("keeps what Today puts first", async () => {
+    const user = userEvent.setup();
+    render(<Settings />);
+    act(() => useSettings.getState().show("today"));
+    const listen = await screen.findByRole("button", { name: "Listen" });
+    expect(screen.getByRole("button", { name: "Read" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(listen);
+    expect(listen).toHaveAttribute("aria-pressed", "true");
+    expect(JSON.parse(localStorage.getItem("bible.welcome") ?? "{}")).toMatchObject({
+      first: "listen",
+    });
   });
 
   it("keeps whether chapters heard are marked as read", async () => {

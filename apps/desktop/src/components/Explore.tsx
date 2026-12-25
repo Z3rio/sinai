@@ -1,17 +1,19 @@
-import { ArrowRight, ChevronDown } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import { ArrowRight, ChevronDown, Hourglass } from "lucide-react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { getChapter, lexiconEntries, placesOnMap, themeNames } from "../api";
-import { personFor, placeFor, themeFor, wordFor } from "../explore";
+import { FEELINGS, type Feeling, personFor, placeFor, themeFor, wordFor } from "../explore";
+import { changePage } from "../motion";
 import { bookName, chapterBook } from "../navigation";
 import { loadChapterNames, namedInChapter } from "../people";
 import { addDays } from "../plans";
 import { openTheme, openTool, type StudyTool, TOOLS } from "../study";
 import { verseFor } from "../today";
 import type { Book, Favourite, Location, ModuleInfo, ReadChapter } from "../types";
-import { usePaneGoTo } from "./HomePage";
+import { PlaceHead, usePaneGoTo } from "./HomePage";
 import { TAGGED } from "./PassageList";
 import { PeoplePlacesCard } from "./PeoplePlacesCard";
 import { RecallPanel } from "./Recall";
+import { Sitting } from "./Sitting";
 import { Lemma, wordsOf } from "./WordsPane";
 
 const count = new Intl.NumberFormat("en-GB");
@@ -64,7 +66,8 @@ async function findWord(today: string, translation: string) {
 /**
  * Explore: the study tools, out of their menu. A card each with what it is and what it has for
  * today, which changes at midnight (`src/explore.ts`); a press opens it in the tool itself.
- * Nothing here is a tool of its own.
+ * Nothing here is a tool of its own. With them, five minutes on a theme: a word for how the
+ * reader is opens a sitting in the place of the cards (`Sitting.tsx`).
  */
 export function Explore({
   info,
@@ -72,18 +75,30 @@ export function Explore({
   today,
   read,
   favourites,
+  target,
 }: {
   info: ModuleInfo;
   books: readonly Book[];
   today: string;
   read: readonly ReadChapter[];
   favourites: readonly Favourite[];
+  /** Where reading goes on: what Recall sends a reader to who has read nothing. */
+  target: Location;
 }) {
   const goTo = usePaneGoTo();
-  const theme = useFound(`theme ${today}`, async () => {
-    const index = await themeNames();
-    return index == null ? null : themeFor(index, today);
-  });
+  const index = useFound("themes", themeNames);
+  const theme = index === null ? null : themeFor(index, today);
+  // Only the words whose theme is in the index that is here.
+  const feelings = FEELINGS.filter(({ topic }) => index?.names.includes(topic));
+  // The sitting open in the place of the cards. Either opens at its head.
+  const [sitting, setSitting] = useState<Feeling | null>(null);
+  const page = useRef<HTMLDivElement>(null);
+  const sit = (feeling: Feeling | null) =>
+    void changePage(() => {
+      setSitting(feeling);
+      const scroller = page.current?.closest(".scroller");
+      if (scroller != null) scroller.scrollTop = 0;
+    });
   const named = useFound(`person ${today} ${info.id}`, () => findPerson(today, info.id));
   const place = useFound(`place ${today}`, async () => {
     const places = await placesOnMap();
@@ -108,6 +123,29 @@ export function Explore({
     ) : null;
   const toggle = (id: string) => setOpened(opened === id ? null : id);
 
+  const five =
+    feelings.length === 0 ? null : (
+      <section
+        className="home-panel explore-card"
+        style={{ order: -1 }}
+        aria-labelledby="explore-five"
+      >
+        <h2 id="explore-five" className="home-heading">
+          <Hourglass size={13} strokeWidth={1.75} aria-hidden="true" />
+          Five minutes on a theme
+        </h2>
+        <p className="explore-about">A few short passages for how you are today.</p>
+        <ul className="today-ways explore-feelings" aria-label="How you are">
+          {feelings.map((feeling) => (
+            <li key={feeling.word}>
+              <button type="button" className="today-way" onClick={() => sit(feeling)}>
+                {feeling.word}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
   const themes = (
     <Card tool="themes" order={0} about="What the Bible says on a subject, passage by passage.">
       {theme === null ? null : (
@@ -161,9 +199,13 @@ export function Explore({
           Recall
         </h2>
         <p className="explore-about">
-          A question at a time on what you have read. Once a chapter is marked as read, the first
-          one stands here.
+          A question at a time on what you have read: the first stands here once a chapter is marked
+          as read.
         </p>
+        <button type="button" className="today-way" onClick={() => void goTo(target)}>
+          Read {chapterBook(books, target.book)} {target.chapter}
+          <ArrowRight className="today-way-arrow" size={15} strokeWidth={1.75} aria-hidden="true" />
+        </button>
       </section>
     ) : (
       <RecallPanel info={info} books={books} read={read} favourites={favourites} />
@@ -198,16 +240,32 @@ export function Explore({
   // Two columns, so a card opened under a name lengthens its own column alone. In a narrow
   // pane they are one, in the cards' own order.
   return (
-    <div className="home-grid explore">
-      <div className="explore-column">
-        {themes}
-        {map}
-        {words}
-      </div>
-      <div className="explore-column">
-        {people}
-        {recall}
-      </div>
+    <div ref={page}>
+      {sitting === null ? (
+        <>
+          <PlaceHead title="Explore" />
+          <div className="home-grid explore">
+            <div className="explore-column">
+              {themes}
+              {map}
+              {words}
+            </div>
+            <div className="explore-column">
+              {five}
+              {people}
+              {recall}
+            </div>
+          </div>
+        </>
+      ) : (
+        <Sitting
+          feeling={sitting}
+          info={info}
+          books={books}
+          today={today}
+          onBack={() => sit(null)}
+        />
+      )}
     </div>
   );
 }

@@ -394,6 +394,11 @@
   text-wrap: pretty;
 }
 
+/* Under a season's row whose chapter is a film: the way to watching it. */
+.today-season {
+  padding: 0 0 20px 38px;
+}
+
 .today-ways {
   display: flex;
   flex-wrap: wrap;
@@ -421,6 +426,127 @@
 
 .today-way-arrow {
   color: var(--accent);
+}
+
+/* An empty place: one sentence on what will stand there, and one way to what fills it. */
+.invite {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  max-width: 36em;
+  padding: 14px 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 2px;
+}
+
+.invite-words {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.invite-words svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--faint);
+}
+
+/* The welcome, in Today's place: a question, what it decides, the answers as rows, and Skip. */
+.welcome {
+  outline: none;
+}
+
+.welcome-words,
+.welcome .today-list {
+  max-width: 38rem;
+}
+
+.welcome-words {
+  margin: 0 0 22px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+/* What an answer decides is said whole, however narrow the page. */
+.welcome .today-note {
+  white-space: normal;
+}
+
+.welcome-skip {
+  margin-top: 20px;
+  color: var(--muted);
+}
+
+/* What is new in this version: a few lines over the list, each with its way, and a way out. */
+.today-news {
+  position: relative;
+  padding: 14px 44px 14px 16px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+
+.today-news-head {
+  margin: 0 0 8px;
+  color: var(--accent);
+}
+
+.today-news ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today-news li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.today-news-way {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+  border-radius: 4px;
+}
+
+.today-news-way:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.today-news-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--faint);
+  border-radius: 6px;
+  transition:
+    background-color var(--quick),
+    color var(--quick);
+}
+
+.today-news-close:hover {
+  color: var(--ink);
+  background: var(--hover);
 }
 
 .today-count {
@@ -543,6 +669,18 @@
 
   .topbar .places::before {
     bottom: 5px;
+  }
+
+  /* Room for a thumb. */
+  .today-news-way {
+    min-height: 36px;
+  }
+
+  .today-news-close {
+    top: 4px;
+    right: 4px;
+    width: 40px;
+    height: 40px;
   }
 }
 

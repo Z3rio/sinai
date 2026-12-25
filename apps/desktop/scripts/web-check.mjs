@@ -129,8 +129,14 @@ async function check() {
     const shown = String(await evaluate("document.body.innerText")).slice(0, 600);
     throw new Error(`${failure} The page shows:\n${shown}\n${problems.join("\n")}`);
   };
-  const showsJohn = async () =>
-    String(await evaluate("document.body.innerText")).includes(EXPECTED);
+  // A first opening is welcomed, in Today's place: each of its questions is skipped, as a reader
+  // may, and Today is what follows.
+  const skipWelcome = `[...document.querySelectorAll(".welcome button")]
+    .find((button) => button.textContent.trim() === "Skip")?.click()`;
+  const showsJohn = async () => {
+    await evaluate(skipWelcome);
+    return String(await evaluate("document.body.innerText")).includes(EXPECTED);
+  };
 
   const online = await until(showsJohn, `No "${EXPECTED}" after two minutes.`);
   console.log(`The web version shows John 1 after ${online} ms.`);
