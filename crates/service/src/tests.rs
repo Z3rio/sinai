@@ -518,6 +518,21 @@ fn the_service_answers_by_name_with_the_arguments_the_interface_sends() {
     .unwrap();
     let prayers = call("prayers", serde_json::json!({})).unwrap();
     assert_eq!(prayers[0]["answered"], 1_000);
+    // Its words are changed, and taken off it is put back, under the id it has.
+    let rewritten = serde_json::json!({
+        "id": prayer["id"], "body": "For the whole family", "passage": null, "answered": 1_000,
+    });
+    call("change_prayer", rewritten.clone()).unwrap();
+    call("remove_prayer", serde_json::json!({ "id": prayer["id"] })).unwrap();
+    assert_eq!(
+        call("prayers", serde_json::json!({})).unwrap(),
+        serde_json::json!([])
+    );
+    call("change_prayer", rewritten).unwrap();
+    let prayers = call("prayers", serde_json::json!({})).unwrap();
+    assert_eq!(prayers[0]["id"], prayer["id"]);
+    assert_eq!(prayers[0]["body"], "For the whole family");
+    assert_eq!(prayers[0]["answered"], 1_000);
 
     // A wrong argument is said, by name.
     let wrong = call(

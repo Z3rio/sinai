@@ -832,8 +832,13 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
     one "Verse, if any" read as Go to reads a reference, and a solid accent "Add". A verse it
     cannot read says so under them in ink and is not added. Then a line each between `--line`
     hairlines: the words in ink 14.5px, under them in faint 12px "Added 3 Dec" and the verse in
-    the accent, opening it; at the right two 30px quiet buttons, a tick (Mark answered) and a
-    cross (take it off the list). An answered prayer leaves the list for **Answered (2)**, a
+    the accent, opening it; at the right three 30px quiet buttons, a pencil (Change the words),
+    a tick (Mark answered) and a cross (take it off the list). The pencil, or a press on the
+    words, puts them in the list's own field where they stand, as a note is edited in its place:
+    Enter or leaving the field keeps them, Escape leaves them as they were, and so does emptying
+    it. The verse and the days stay. Taken off, a prayer can be put back for six seconds:
+    [the toast](#read-aloud) "Taken off the list" with Undo, which puts it back as it was,
+    answered or not. An answered prayer leaves the list for **Answered (2)**, a
     muted 12.5px button under it that opens them, the newest answered first: the words muted,
     "Answered 24 Dec, added 3 Dec", and an arrow back (still praying for it) in place of the
     tick. Nothing counts prayers, here or on Stats. With none, the list invites with the sentence
@@ -1377,7 +1382,9 @@ resizing and leaving the window.
 - **On a verse, or on selected verses:** Copy (when text is selected: the text as it is), Copy
   with the reference ("Copy John 3:16–18", as the selection bar copies), Make a picture, a row of
   the five highlight swatches (Left and Right move along it, the current colour has its ring, the
-  active one an accent outline), Remove highlight when there is one, Write a note, and Search for
+  active one an accent outline), Remove highlight when there is one, Write a note, Learn by
+  heart (Stop learning by heart for one being learnt; not for more than ten verses, as on the
+  selection bar), and Search for
   the selected words (a phrase when there are several, verse numbers left out). A right-click on
   picked verses keeps them picked; on another verse, the menu is about that verse alone.
 - **Anywhere else:** Copy when text is selected, and Go to a passage… (the palette).
@@ -1445,8 +1452,10 @@ the listening view, or on the page: the reader's choice, kept, with the listenin
   read"; closed without an answer, it goes on and asks again another time. After a yes, a **toast**
   says so: "Genesis 3 marked as read" in ink 13px and Undo in the accent, on a 44px raised card with
   the look of the controls, 14px above them. It goes after six seconds, not while it is pointed at
-  or has the focus, and reading goes on under it. It is the only toast: a press that shows what it
-  did needs none. With the chapter's moment on, as it is unless the reader turns it off, the
+  or has the focus, and reading goes on under it. A toast is for what cannot otherwise be taken
+  back: this, and a prayer taken off its list ("Taken off the list"). A press that shows what it
+  did, and can be pressed again, needs none. With the chapter's moment on, as it is unless the
+  reader turns it off, the
   chapter has [its moment](#the-finished-chapter) instead of the toast, with Undo in it.
 - **Natural voices:** where Sinai has voices of its own for the language, the speed card ends
   with a section under a hairline. They come by themselves at the first start (not on mobile data,

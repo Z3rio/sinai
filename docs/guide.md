@@ -103,8 +103,10 @@ are one passage, and the latest comes first. Press one to open it.
 **Prayers**, under Yours, is a private list: a line for each person or thing you pray for, on a
 verse if you like (type it as you would in Go to, such as `phil 4:6`), with the day you added it.
 When a prayer is answered, press the tick: it moves, with the day, into **Answered**, a quiet list
-of its own under the rest, and can be moved back. The list is kept with your notes and syncs as
-they do, sealed.
+of its own under the rest, and can be moved back. To change a prayer's words, press them or the
+pencil beside them, write, and press Enter; Escape leaves them as they were. The cross takes a
+prayer off the list, and for a few seconds **Undo** at the foot of the window puts it back. The
+list is kept with your notes and syncs as they do, sealed.
 
 **Explore** brings the study tools out where you can see them: Themes, People and places, the
 Map, Recall and the Hebrew and Greek words. Each has something for today, which changes at
@@ -251,9 +253,9 @@ places and widths are remembered. On a phone the app stays one page at a time.
 ## Notes and highlights
 
 Click a verse number to pick that verse, Shift-click another to take in a range, or select some
-text. A small bar offers five highlight colours, a note, a star, and copying the verses; so does
-right-clicking a verse (or the context-menu key, or Shift F10), which also searches for the words
-you selected. Notes sit beside the text: the notes of the chapter you are reading, or all of them,
+text. A small bar offers five highlight colours, a note, a star, learning the verses by heart,
+and copying them; so does right-clicking a verse (or the context-menu key, or Shift F10), which
+also searches for the words you selected. Notes sit beside the text: the notes of the chapter you are reading, or all of them,
 newest first, with a filter. On a phone or tablet the bar also has **Share**, wherever the system
 can send things on: the verses, with a link that opens at them.
 

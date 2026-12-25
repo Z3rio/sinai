@@ -87,8 +87,11 @@ export function Heard({ books }: { books: readonly Book[] }) {
 const forget = () => useSpeech.setState({ marked: null });
 const taken = () => useFinished.setState({ given: null });
 
-/** A line over the foot of the window. It goes by itself, but not while pointed at or focused. */
-function Toast({
+/**
+ * A line over the foot of the window, with a way to undo what it says. It goes by itself, but not
+ * while pointed at or focused. Also the word that a prayer was taken off its list (Prayers.tsx).
+ */
+export function Toast({
   text,
   onUndo,
   onClose,

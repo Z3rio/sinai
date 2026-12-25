@@ -1,4 +1,5 @@
 import {
+  BookHeart,
   BookOpen,
   Copy,
   Eraser,
@@ -11,8 +12,10 @@ import {
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { isLearning, LONGEST } from "../byHeart";
 import { chapterBook } from "../navigation";
 import { useNotes } from "../notes";
+import { localDate } from "../progress";
 import { clearVerseSelection, verseAt, verseLabel, versesAsText, versesIn } from "../selection";
 import { readAloudFrom, useSpeech } from "../speech";
 import { useReader } from "../store";
@@ -198,6 +201,13 @@ function verseMenu(range: Range, text: string | null): Pick<Menu, "label" | "ent
       },
     });
   }
+  const passage = {
+    book: location.book,
+    chapter: location.chapter,
+    verse: from,
+    end_chapter: location.chapter,
+    end_verse: to,
+  };
   entries.push(
     { kind: "line" },
     {
@@ -206,17 +216,27 @@ function verseMenu(range: Range, text: string | null): Pick<Menu, "label" | "ent
       label: "Write a note",
       icon: NotebookPen,
       run: () => {
-        void notes.startNote({
-          book: location.book,
-          chapter: location.chapter,
-          verse: from,
-          end_chapter: location.chapter,
-          end_verse: to,
-        });
+        void notes.startNote(passage);
         clearVerseSelection();
       },
     },
   );
+  // As the selection bar does: not for a stretch too long to learn.
+  if (to - from < LONGEST) {
+    const learning = isLearning(notes.progress.byHeart, passage);
+    entries.push({
+      kind: "action",
+      key: "by-heart",
+      label: learning ? "Stop learning by heart" : "Learn by heart",
+      icon: BookHeart,
+      run: () => {
+        void (learning
+          ? notes.removeByHeart(passage)
+          : notes.addByHeart(passage, localDate(Date.now())));
+        clearVerseSelection();
+      },
+    });
+  }
   if (useSpeech.getState().available) {
     entries.push({
       kind: "action",

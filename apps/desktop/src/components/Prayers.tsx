@@ -1,8 +1,10 @@
-import { Check, HandHeart, Undo2, X } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { Check, HandHeart, Pencil, Undo2, X } from "lucide-react";
+import { type FormEvent, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { jump } from "../jump";
 import { useNotes } from "../notes";
 import type { Book, Passage, Prayer } from "../types";
+import { Toast } from "./Heard";
 import { usePaneGoTo } from "./HomePage";
 import { Invite } from "./Invite";
 import { passageName } from "./NotesPanel";
@@ -46,6 +48,8 @@ export function PrayerList({ books }: { books: readonly Book[] }) {
   const [verse, setVerse] = useState("");
   const [wrong, setWrong] = useState(false);
   const [answeredOpen, setAnsweredOpen] = useState(false);
+  /** The prayer just taken off, while it can still be put back. */
+  const [taken, setTaken] = useState<Prayer | null>(null);
   const [now] = useState(() => Date.now());
   const praying = prayers.filter((prayer) => prayer.answered === null);
   const answered = prayers
@@ -115,7 +119,7 @@ export function PrayerList({ books }: { books: readonly Book[] }) {
       ) : (
         <ul className="prayers-list" aria-label="Still praying for">
           {praying.map((prayer) => (
-            <PrayerRow key={prayer.id} prayer={prayer} books={books} now={now} />
+            <PrayerRow key={prayer.id} prayer={prayer} books={books} now={now} onTaken={setTaken} />
           ))}
         </ul>
       )}
@@ -132,11 +136,32 @@ export function PrayerList({ books }: { books: readonly Book[] }) {
           {answeredOpen ? (
             <ul className="prayers-list" data-answered="" aria-label="Answered">
               {answered.map((prayer) => (
-                <PrayerRow key={prayer.id} prayer={prayer} books={books} now={now} />
+                <PrayerRow
+                  key={prayer.id}
+                  prayer={prayer}
+                  books={books}
+                  now={now}
+                  onTaken={setTaken}
+                />
               ))}
             </ul>
           ) : null}
         </>
+      )}
+      {/* Always here, so that a screen reader says what comes into it; and outside the page,
+          which scrolls, so that it stands at the foot of the window. */}
+      {createPortal(
+        <div role="status">
+          {taken === null ? null : (
+            <Toast
+              key={taken.id}
+              text="Taken off the list"
+              onUndo={() => void useNotes.getState().changePrayer(taken)}
+              onClose={() => setTaken(null)}
+            />
+          )}
+        </div>,
+        document.body,
       )}
     </section>
   );
@@ -146,18 +171,60 @@ function PrayerRow({
   prayer,
   books,
   now,
+  onTaken,
 }: {
   prayer: Prayer;
   books: readonly Book[];
   now: number;
+  /** Told the prayer as it was, once it is taken off, so that it can be put back. */
+  onTaken: (prayer: Prayer) => void;
 }) {
   const goTo = usePaneGoTo();
-  const { setAnswered, removePrayer } = useNotes.getState();
+  const { setAnswered, changePrayer, removePrayer } = useNotes.getState();
   const { passage, answered } = prayer;
+  /** The words being changed, or null while they are only shown. */
+  const [words, setWords] = useState<string | null>(null);
+  const left = useRef(false);
+  /** Keeps the words as they now stand; emptied, or the same, they stay as they were. */
+  const keep = () => {
+    if (left.current || words === null) return;
+    left.current = true;
+    const body = words.trim();
+    if (body !== "" && body !== prayer.body) void changePrayer({ ...prayer, body });
+    setWords(null);
+  };
+  const change = () => {
+    left.current = false;
+    setWords(prayer.body);
+  };
   return (
     <li className="prayers-item">
       <div className="prayers-words">
-        <p className="prayers-body">{prayer.body}</p>
+        {words === null ? (
+          // biome-ignore lint/a11y/useKeyWithClickEvents: the pencil is the keyboard's way in
+          <p className="prayers-body" onClick={change}>
+            {prayer.body}
+          </p>
+        ) : (
+          <input
+            // biome-ignore lint/a11y/noAutofocus: the reader asked to change these words
+            autoFocus
+            className="prayers-field prayers-change"
+            aria-label="The prayer’s words"
+            maxLength={LONGEST}
+            value={words}
+            onChange={(event) => setWords(event.target.value)}
+            onBlur={keep}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") keep();
+              // Escape leaves the words as they were.
+              else if (event.key === "Escape") {
+                left.current = true;
+                setWords(null);
+              }
+            }}
+          />
+        )}
         <p className="prayers-meta">
           {answered === null
             ? `Added ${dayOf(prayer.created, now)}`
@@ -186,6 +253,15 @@ function PrayerRow({
       <button
         type="button"
         className="prayers-action"
+        aria-label="Change the words"
+        title="Change the words"
+        onClick={change}
+      >
+        <Pencil size={14} strokeWidth={1.75} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        className="prayers-action"
         aria-label={answered === null ? "Mark answered" : "Still praying for it"}
         title={answered === null ? "Mark answered" : "Still praying for it"}
         onClick={() => void setAnswered(prayer.id, answered === null)}
@@ -201,7 +277,10 @@ function PrayerRow({
         className="prayers-action"
         aria-label="Take it off the list"
         title="Take it off the list"
-        onClick={() => void removePrayer(prayer.id)}
+        onClick={() => {
+          void removePrayer(prayer.id);
+          onTaken(prayer);
+        }}
       >
         <X size={15} strokeWidth={1.75} aria-hidden="true" />
       </button>
