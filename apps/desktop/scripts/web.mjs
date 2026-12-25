@@ -1,7 +1,8 @@
 // Prepares Sinai on the web: builds the engine (crates/web) for WebAssembly, and puts it in
 // web-files/ with the bundled modules gzipped, under names that carry a hash of what they hold,
 // and files.json, which names them, the translations apart and each with what it is, so all can be
-// offered before they are fetched. The web build (`vite --mode web`)
+// offered before they are fetched. Beside them go the drawings of the films an app fetches the
+// first time one is watched (src-tauri/src/films.rs). The web build (`vite --mode web`)
 // serves that folder as it is. A file's name changes whenever it does, so a browser may keep
 // any of them for good; only files.json is asked for again. Needs clang, which compiles SQLite for the
 // browser, and wasm-bindgen's command (`cargo install wasm-bindgen-cli`, at the version in
@@ -18,6 +19,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
@@ -75,6 +77,14 @@ for (const name of readdirSync(modules)
   else files.study.push(kind === "guide" ? { ...fetched, guides: info.language } : fetched);
 }
 writeFileSync(`${out}files.json`, JSON.stringify(files));
+// The films' drawings, each under the name an app asks for it by: with the start of its checksum,
+// so a film drawn anew has new addresses and an older app finds nothing at the old ones.
+const films = JSON.parse(readFileSync(`${root}apps/desktop/src/data/films.json`, "utf8"));
+for (const { art, sha256 } of Object.values(films).flat()) {
+  const to = `${out}films/${art}.${sha256.slice(0, 12)}.webp`;
+  mkdirSync(dirname(to), { recursive: true });
+  copyFileSync(`${root}apps/desktop/src/film/art/${art}.webp`, to);
+}
 const icons = `${root}apps/desktop/src-tauri/icons/`;
 copyFileSync(`${icons}128x128.png`, `${out}icon.png`);
 copyFileSync(`${icons}icon.png`, `${out}icon-512.png`);
@@ -95,4 +105,6 @@ writeFileSync(
     ],
   }),
 );
-console.log(`Web files: ${files.bibles.length} translations, ${files.study.length} study modules.`);
+console.log(
+  `Web files: ${files.bibles.length} translations, ${files.study.length} study modules, ${Object.keys(films).length} films.`,
+);

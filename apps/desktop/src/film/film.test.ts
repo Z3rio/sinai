@@ -1,4 +1,5 @@
-import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Line } from "../lines";
 import { EXODUS_3 } from "./exodus-3";
@@ -6,6 +7,9 @@ import { drawingFile, drawingsNear, frameAt, lay, level, lineAt } from "./film";
 import { GENESIS_1 } from "./genesis-1";
 import { GENESIS_3 } from "./genesis-3";
 import { filmFor, filmsIn, STORIES } from "./index";
+import { drawingUrl, toFetch } from "./kept";
+import { LUKE_2 } from "./luke-2";
+import { PSALM_23 } from "./psalm-23";
 
 const film = lay(GENESIS_3);
 const films = Object.entries(STORIES).map(
@@ -49,6 +53,28 @@ describe("a film", () => {
       expect(story?.scenes.some(({ art }) => art === story.cover)).toBe(true);
     }
     expect(filmsIn("bsb")).toEqual([]);
+  });
+
+  it("comes with the app whole, or with its cover and a list of what the shell fetches", async () => {
+    // Three films need nothing but the app: they are watched with no network at all.
+    for (const story of [GENESIS_1, PSALM_23, LUKE_2]) expect(toFetch(lay(story))).toEqual([]);
+    for (const story of Object.values(STORIES)) {
+      expect(story && drawingUrl(drawingFile(story, story.cover)), story?.folder).toBeDefined();
+    }
+    // The others, each with the drawings to fetch: where from, how large, and their checksums.
+    // After a film is made or drawn anew, `vitest -u` writes the list afresh.
+    const listed = Object.fromEntries(
+      films.flatMap(([, film]) => {
+        const drawings = toFetch(film).map((art) => {
+          const bytes = readFileSync(`${import.meta.dirname}/art/${art}.webp`);
+          const sha256 = createHash("sha256").update(bytes).digest("hex");
+          return { art, size: bytes.length, sha256 };
+        });
+        return drawings.length === 0 ? [] : [[film.folder, drawings] as const];
+      }),
+    );
+    expect(Object.keys(listed)).toHaveLength(films.length - 3);
+    await expect(`${JSON.stringify(listed, null, 1)}\n`).toMatchFileSnapshot("../data/films.json");
   });
 
   it("turns a night’s stars, but not for a reader who wants less motion", () => {

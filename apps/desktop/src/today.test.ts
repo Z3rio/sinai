@@ -193,6 +193,7 @@ describe("filmFor", () => {
   const film = (chapter: number): Showing => ({
     book: "GEN",
     chapter,
+    folder: `genesis-${chapter}`,
     minutes: 6,
     cover: "",
     tone: { paper: [], ink: [], ember: [] } as unknown as Showing["tone"],

@@ -5,6 +5,7 @@ import { forgetAbouts, usePlainWords } from "../chapterAbout";
 import { FakeAudioContext, wave } from "../fakeAudio";
 import { FakeSynth, FakeUtterance, voice } from "../fakeSpeech";
 import { GENESIS_3 } from "../film/genesis-3";
+import { resetKept, useKept } from "../film/kept";
 import { loadLines } from "../lines";
 import { resetNaturalVoices } from "../naturalVoices";
 import { notesInitialState, useNotes } from "../notes";
@@ -53,6 +54,8 @@ beforeEach(async () => {
   vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance);
   resetNaturalVoices();
   resetSpeech();
+  // The film of Genesis 3 does not come with the app: here it has been fetched.
+  resetKept(["genesis-3"]);
   watchVoices()();
   await loadLines("kjv");
   useReader.setState({
@@ -366,4 +369,11 @@ it("offers the film of a chapter only with the voices it was made for, beside li
   act(() => seek(4));
   const { film } = useSpeech.getState();
   expect(film && filmHeld(film)).toBe(film?.lines[4]?.at);
+
+  // Taken off this device, the film is still offered, and a press only asks about fetching it.
+  act(() => resetKept());
+  act(() => useSpeech.getState().setWatching(true));
+  expect(again).not.toHaveAttribute("data-film");
+  fireEvent.click(within(again).getByRole("button", { name: "Watch this chapter" }));
+  expect(useKept.getState().asked).toEqual({ book: "GEN", chapter: 3 });
 });

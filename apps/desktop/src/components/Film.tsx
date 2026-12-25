@@ -1,26 +1,20 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Film as Laid } from "../film";
-import { drawingFile, drawingsNear, frameAt, lastIndex, lineAt } from "../film/film";
+import { drawingsNear, frameAt, lastIndex, lineAt } from "../film/film";
+import { drawing } from "../film/kept";
 import { Press } from "../film/press";
 import { reducedMotion } from "../motion";
 import { filmHeld, filmTime, soundsAt, useSpeech } from "../speech";
 
-const FILES = import.meta.glob<string>("../film/art/*/*.webp", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
-/** Where a drawing is to be fetched, by its file (`drawingFile`). */
-export const drawingUrl = (file: string) => FILES[`../film/${file}`];
-
 /** After this long without a touch the controls go, and leave the picture alone. */
 const IDLE = 2800;
 
-const load = async (file: string): Promise<ImageBitmap> => {
-  const bytes = await (await fetch(file)).blob();
+const load = async (film: Laid, name: string): Promise<ImageBitmap> =>
   // The colours are the two inks, not to be touched.
-  return createImageBitmap(bytes, { premultiplyAlpha: "none", colorSpaceConversion: "none" });
-};
+  createImageBitmap(await drawing(film, name), {
+    premultiplyAlpha: "none",
+    colorSpaceConversion: "none",
+  });
 
 /**
  * The film of the chapter being read: its pictures over the whole view, and what is said, a part of
@@ -77,10 +71,9 @@ export function Film({
     const need = (names: ReadonlySet<string>) => {
       press.keepOnly(names);
       for (const name of names) {
-        const file = FILES[`../film/${drawingFile(film, name)}`];
-        if (file === undefined || press.has(name) || coming.has(name)) continue;
+        if (press.has(name) || coming.has(name)) continue;
         coming.add(name);
-        load(file)
+        load(film, name)
           .then((picture) => {
             if (live) press.add(name, picture);
             picture.close();

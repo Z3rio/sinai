@@ -753,6 +753,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+.film-card-fetch {
+  display: inline;
+  margin-right: 2px;
+  vertical-align: -1px;
+}
+
 .book-filmed {
   display: inline-flex;
   gap: 7px;

@@ -361,6 +361,16 @@ label.setting {
   flex-basis: max-content;
 }
 
+/* The question before a film is fetched: its cover between the name and the words. */
+.film-fetch .film-cover {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.film-fetch [role="progressbar"] {
+  margin-top: 12px;
+}
+
 .picture-said {
   min-height: 1.4em;
   font-size: 12.5px;

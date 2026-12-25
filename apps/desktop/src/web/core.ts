@@ -8,6 +8,8 @@ const HERE: Record<string, unknown> = {
   // A web page is always the latest version.
   updates_here: false,
   natural_voices: [],
+  // Without those voices a browser shows no films, so it has none to fetch.
+  kept_films: [],
   place_maximise_button: null,
 };
 

@@ -1,6 +1,6 @@
-//! Fetching a voice pack: every file is streamed to disk through a SHA-256 check, into a folder
-//! of its own that only takes the pack's name once every file has passed. A pack is therefore
-//! either all there and checked, or not there at all.
+//! Fetching a pack of files, as the natural voices and the films are: every file is streamed to
+//! disk through a SHA-256 check, into a folder of its own that only takes the pack's name once
+//! every file has passed. A pack is therefore either all there and checked, or not there at all.
 
 use std::fs::{self, File};
 use std::io::{BufWriter, Read, Write};
@@ -10,12 +10,30 @@ use std::time::Duration;
 
 use sha2::{Digest, Sha256};
 
-use super::{Pack, RemoteFile};
+/// One file of a pack, at a fixed address.
+#[derive(Debug)]
+pub struct RemoteFile {
+    /// The name it is saved under in the pack's folder.
+    pub name: &'static str,
+    pub url: &'static str,
+    /// Its size in bytes.
+    pub size: u64,
+    /// Its SHA-256 in hex. `None` where none is published yet: such a pack is not downloaded
+    /// until it is written in (see the research notes).
+    pub sha256: Option<&'static str>,
+}
+
+/// How far a download has come.
+#[derive(Debug, Clone, Copy, serde::Serialize)]
+pub struct Progress {
+    pub received: u64,
+    pub total: u64,
+}
 
 /// How a pack's files are fetched. The real one speaks HTTPS; tests hand over bytes directly.
 pub trait Fetch {
     /// A reader of the whole file at `url`.
-    fn open(&self, url: &str) -> Result<Box<dyn Read + Send>, String>;
+    fn open(&self, url: &str) -> Result<Box<dyn Read + Send>, Failure>;
 }
 
 /// Fetches over HTTPS with the same client as sync.
@@ -38,16 +56,16 @@ impl Https {
 }
 
 impl Fetch for Https {
-    fn open(&self, url: &str) -> Result<Box<dyn Read + Send>, String> {
-        let response = self.0.get(url).call().map_err(|error| match error {
-            ureq::Error::Timeout(_) => "The download took too long to start.".to_owned(),
-            other => format!("The voice could not be downloaded ({other})."),
+    fn open(&self, url: &str) -> Result<Box<dyn Read + Send>, Failure> {
+        let response = self.0.get(url).call().map_err(|error| {
+            Failure::Network(match error {
+                ureq::Error::Timeout(_) => "it took too long to start".to_owned(),
+                other => other.to_string(),
+            })
         })?;
         let status = response.status();
         if !status.is_success() {
-            return Err(format!(
-                "The voice could not be downloaded: the server answered {status}."
-            ));
+            return Err(Failure::Status(status.as_u16()));
         }
         Ok(Box::new(response.into_body().into_reader()))
     }
@@ -62,11 +80,16 @@ pub enum Failure {
     NotReady,
     /// A file arrived, but not the one expected.
     Mismatch(&'static str),
-    /// The network or the disk let it down.
-    Other(String),
+    /// The server answered, but not with the file: its status.
+    Status(u16),
+    /// The server was not reached, or the download broke off: why.
+    Network(String),
+    /// The file could not be written: why.
+    Disk(String),
 }
 
 impl Failure {
+    /// As it is said of a voice.
     pub fn message(&self) -> String {
         match self {
             Self::Cancelled => "The download was cancelled.".to_owned(),
@@ -76,13 +99,17 @@ impl Failure {
             Self::Mismatch(name) => format!(
                 "The voice was not what Sinai expected ({name} did not match its checksum), so it was not kept."
             ),
-            Self::Other(message) => message.clone(),
+            Self::Status(status) => {
+                format!("The voice could not be downloaded: the server answered {status}.")
+            }
+            Self::Network(why) => format!("The voice could not be downloaded ({why})."),
+            Self::Disk(why) => format!("The voice could not be saved: {why}."),
         }
     }
 }
 
 fn io(error: &std::io::Error) -> Failure {
-    Failure::Other(format!("The voice could not be saved: {error}."))
+    Failure::Disk(error.to_string())
 }
 
 /// The SHA-256 of `bytes`, in lower-case hex.
@@ -99,40 +126,41 @@ pub fn checksum_matches(expected: &str, actual: &str) -> bool {
     expected.len() == 64 && expected.eq_ignore_ascii_case(actual)
 }
 
-/// The folder a pack lives in once installed.
-pub fn pack_folder(voices: &Path, pack: &Pack) -> PathBuf {
-    voices.join(pack.id)
+/// The folder pack `id` lives in once installed, in `home`.
+pub fn pack_folder(home: &Path, id: &str) -> PathBuf {
+    home.join(id)
 }
 
-/// Whether every file of `pack` is in `voices`, at its full size. Checksums were checked on the
-/// way in; they are not read again at every start.
-pub fn installed(voices: &Path, pack: &Pack) -> bool {
-    let folder = pack_folder(voices, pack);
-    pack.files.iter().all(|file| {
+/// Whether every one of pack `id`'s `files` is in `home`, at its full size. Checksums were checked
+/// on the way in; they are not read again at every start.
+pub fn installed(home: &Path, id: &str, files: &[RemoteFile]) -> bool {
+    let folder = pack_folder(home, id);
+    files.iter().all(|file| {
         fs::metadata(folder.join(file.name))
             .is_ok_and(|meta| meta.is_file() && meta.len() == file.size)
     })
 }
 
-/// Downloads `pack` into `voices`, calling `progress` with the bytes received so far and the
-/// total. `cancel` is looked at between reads. Nothing is left behind if it fails.
+/// Downloads pack `id`, its `files`, into `home`, calling `progress` with the bytes received so
+/// far and the total. `cancel` is looked at between reads. Nothing is left behind if it fails.
 pub fn install(
-    voices: &Path,
-    pack: &Pack,
+    home: &Path,
+    id: &str,
+    files: &[RemoteFile],
     fetch: &dyn Fetch,
     cancel: &AtomicBool,
     progress: &mut dyn FnMut(u64, u64),
 ) -> Result<(), Failure> {
-    if pack.files.iter().any(|file| file.sha256.is_none()) {
+    if files.iter().any(|file| file.sha256.is_none()) {
         return Err(Failure::NotReady);
     }
-    let part = voices.join(format!(".{}.part", pack.id));
+    let part = home.join(format!(".{id}.part"));
     if part.exists() {
         fs::remove_dir_all(&part).map_err(|error| io(&error))?;
     }
     fs::create_dir_all(&part).map_err(|error| io(&error))?;
-    let fetched = fetch_all(&part, pack, fetch, cancel, progress).and_then(|()| {
-        let folder = pack_folder(voices, pack);
+    let fetched = fetch_all(&part, files, fetch, cancel, progress).and_then(|()| {
+        let folder = pack_folder(home, id);
         if folder.exists() {
             fs::remove_dir_all(&folder).map_err(|error| io(&error))?;
         }
@@ -146,18 +174,18 @@ pub fn install(
 
 fn fetch_all(
     part: &Path,
-    pack: &Pack,
+    files: &[RemoteFile],
     fetch: &dyn Fetch,
     cancel: &AtomicBool,
     progress: &mut dyn FnMut(u64, u64),
 ) -> Result<(), Failure> {
-    let total: u64 = pack.files.iter().map(|file| file.size).sum();
+    let total: u64 = files.iter().map(|file| file.size).sum();
     let mut before = 0;
-    for file in pack.files {
+    for file in files {
         if cancel.load(Ordering::Relaxed) {
             return Err(Failure::Cancelled);
         }
-        let reader = fetch.open(file.url).map_err(Failure::Other)?;
+        let reader = fetch.open(file.url)?;
         fetch_one(part, file, reader, cancel, &mut |got| {
             progress(before + got, total);
         })?;
@@ -191,9 +219,7 @@ fn fetch_one(
             Ok(read) => read,
             Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
             Err(error) => {
-                return Err(Failure::Other(format!(
-                    "The download stopped half-way ({error})."
-                )));
+                return Err(Failure::Network(format!("it stopped half-way: {error}")));
             }
         };
         let chunk = buffer.get(..read).unwrap_or_default();
@@ -228,8 +254,9 @@ mod tests {
     use std::io::{BufRead, BufReader, Cursor};
     use std::net::TcpListener;
 
-    use super::super::EngineKind;
     use super::*;
+
+    const ID: &str = "test-voice";
 
     fn sha(bytes: &[u8]) -> String {
         hex(&Sha256::digest(bytes))
@@ -237,16 +264,6 @@ mod tests {
 
     fn leak(text: String) -> &'static str {
         Box::leak(text.into_boxed_str())
-    }
-
-    fn pack(files: Vec<RemoteFile>) -> Pack {
-        Pack {
-            id: "test-voice",
-            language: "en",
-            name: "Test",
-            engine: EngineKind::Tone,
-            files: Box::leak(files.into_boxed_slice()),
-        }
     }
 
     fn file(name: &'static str, url: &'static str, bytes: &[u8]) -> RemoteFile {
@@ -262,12 +279,12 @@ mod tests {
     struct Bytes(Vec<(&'static str, Vec<u8>)>);
 
     impl Fetch for Bytes {
-        fn open(&self, url: &str) -> Result<Box<dyn Read + Send>, String> {
+        fn open(&self, url: &str) -> Result<Box<dyn Read + Send>, Failure> {
             self.0
                 .iter()
                 .find(|(at, _)| *at == url)
                 .map(|(_, bytes)| Box::new(Cursor::new(bytes.clone())) as Box<dyn Read + Send>)
-                .ok_or_else(|| format!("nothing at {url}"))
+                .ok_or(Failure::Status(404))
         }
     }
 
@@ -288,10 +305,10 @@ mod tests {
     fn a_pack_is_installed_once_every_file_has_passed() {
         let voices = tempfile::tempdir().unwrap();
         let model = vec![7u8; 700_000];
-        let pack = pack(vec![
+        let files = vec![
             file("model.bin", "https://example.org/model", &model),
             file("config.json", "https://example.org/config", b"{}"),
-        ]);
+        ];
         let fetch = Bytes(vec![
             ("https://example.org/model", model.clone()),
             ("https://example.org/config", b"{}".to_vec()),
@@ -299,7 +316,8 @@ mod tests {
         let mut seen = Vec::new();
         install(
             voices.path(),
-            &pack,
+            ID,
+            &files,
             &fetch,
             &AtomicBool::new(false),
             &mut |got, total| {
@@ -308,7 +326,7 @@ mod tests {
         )
         .unwrap();
 
-        assert!(installed(voices.path(), &pack));
+        assert!(installed(voices.path(), ID, &files));
         assert_eq!(
             fs::read(voices.path().join("test-voice/model.bin")).unwrap(),
             model
@@ -324,21 +342,18 @@ mod tests {
     #[test]
     fn a_file_that_does_not_match_its_checksum_is_not_kept() {
         let voices = tempfile::tempdir().unwrap();
-        let pack = pack(vec![file(
-            "model.bin",
-            "https://example.org/model",
-            b"right",
-        )]);
+        let files = vec![file("model.bin", "https://example.org/model", b"right")];
         let fetch = Bytes(vec![("https://example.org/model", b"wrong".to_vec())]);
         let failed = install(
             voices.path(),
-            &pack,
+            ID,
+            &files,
             &fetch,
             &AtomicBool::new(false),
             &mut |_, _| {},
         );
         assert_eq!(failed, Err(Failure::Mismatch("model.bin")));
-        assert!(!installed(voices.path(), &pack));
+        assert!(!installed(voices.path(), ID, &files));
         assert_eq!(fs::read_dir(voices.path()).unwrap().count(), 0);
 
         // Nor is one longer than it should be.
@@ -348,7 +363,8 @@ mod tests {
         )]);
         let failed = install(
             voices.path(),
-            &pack,
+            ID,
+            &files,
             &fetch,
             &AtomicBool::new(false),
             &mut |_, _| {},
@@ -359,16 +375,17 @@ mod tests {
     #[test]
     fn a_pack_without_its_checksums_is_never_fetched() {
         let voices = tempfile::tempdir().unwrap();
-        let pack = pack(vec![RemoteFile {
+        let files = vec![RemoteFile {
             name: "model.bin",
             url: "https://example.org/model",
             size: 5,
             sha256: None,
-        }]);
+        }];
         let fetch = Bytes(vec![]);
         let failed = install(
             voices.path(),
-            &pack,
+            ID,
+            &files,
             &fetch,
             &AtomicBool::new(false),
             &mut |_, _| {},
@@ -380,10 +397,10 @@ mod tests {
     fn a_cancelled_download_leaves_nothing_and_an_earlier_install_is_replaced_whole() {
         let voices = tempfile::tempdir().unwrap();
         let bytes = vec![1u8; 600_000];
-        let pack = pack(vec![file("model.bin", "https://example.org/model", &bytes)]);
+        let files = vec![file("model.bin", "https://example.org/model", &bytes)];
         let fetch = Bytes(vec![("https://example.org/model", bytes.clone())]);
         let cancel = AtomicBool::new(false);
-        let failed = install(voices.path(), &pack, &fetch, &cancel, &mut |got, _| {
+        let failed = install(voices.path(), ID, &files, &fetch, &cancel, &mut |got, _| {
             if got > 0 {
                 cancel.store(true, Ordering::Relaxed);
             }
@@ -393,7 +410,8 @@ mod tests {
 
         install(
             voices.path(),
-            &pack,
+            ID,
+            &files,
             &fetch,
             &AtomicBool::new(false),
             &mut |_, _| {},
@@ -401,15 +419,16 @@ mod tests {
         .unwrap();
         install(
             voices.path(),
-            &pack,
+            ID,
+            &files,
             &fetch,
             &AtomicBool::new(false),
             &mut |_, _| {},
         )
         .unwrap();
-        assert!(installed(voices.path(), &pack));
+        assert!(installed(voices.path(), ID, &files));
         fs::write(voices.path().join("test-voice/model.bin"), b"cut short").unwrap();
-        assert!(!installed(voices.path(), &pack));
+        assert!(!installed(voices.path(), ID, &files));
     }
 
     /// A one-request-at-a-time HTTP server on this machine, answering every request with `body`.
@@ -451,22 +470,35 @@ mod tests {
         let bytes: Vec<u8> = (0..300_000u32).map(|n| (n % 251) as u8).collect();
         let server = serve(bytes.clone(), 2);
         let voices = tempfile::tempdir().unwrap();
-        let pack = pack(vec![file(
+        let files = vec![file(
             "model.bin",
             leak(format!("{server}/model.bin")),
             &bytes,
-        )]);
+        )];
         install(
             voices.path(),
-            &pack,
+            ID,
+            &files,
             &Https::new(),
             &AtomicBool::new(false),
             &mut |_, _| {},
         )
         .unwrap();
-        assert!(installed(voices.path(), &pack));
+        assert!(installed(voices.path(), ID, &files));
 
         let missing = Https::new().open(&format!("{server}/missing")).err();
-        assert!(missing.is_some_and(|message| message.contains("404")));
+        assert_eq!(missing, Some(Failure::Status(404)));
+        assert!(Failure::Status(404).message().contains("404"));
+    }
+
+    #[test]
+    fn a_server_that_cannot_be_reached_is_the_network_letting_it_down() {
+        // A port nothing listens at: taken, then given back.
+        let free = TcpListener::bind("127.0.0.1:0")
+            .unwrap()
+            .local_addr()
+            .unwrap();
+        let failed = Https::new().open(&format!("http://{free}/model.bin")).err();
+        assert!(matches!(failed, Some(Failure::Network(_))), "{failed:?}");
     }
 }

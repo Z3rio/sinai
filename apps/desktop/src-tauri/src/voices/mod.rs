@@ -6,7 +6,6 @@
 //! reader presses Download. Every file has a fixed address and a fixed SHA-256, written below; a
 //! file that does not match is not kept.
 
-mod download;
 mod engine;
 mod sound;
 mod wav;
@@ -18,11 +17,11 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use serde::Serialize;
 
-pub use download::{Fetch, Https};
+use crate::download::{self, Fetch, Progress, RemoteFile};
 pub use engine::Engine;
 
 /// The folder that holds the packs: in the app's data folder, beside `notes.sqlite`, or on a phone
-/// where its backup leaves them out (`voices_home` in `lib.rs`).
+/// where its backup leaves them out (`fetched_home` in `lib.rs`).
 pub const FOLDER: &str = "voices";
 
 /// The software that speaks with a pack.
@@ -38,19 +37,6 @@ pub enum EngineKind {
         expect(dead_code, reason = "only tests have a pack for the tone")
     )]
     Tone,
-}
-
-/// One file of a pack, at a fixed address.
-#[derive(Debug)]
-pub struct RemoteFile {
-    /// The name it is saved under in the pack's folder.
-    pub name: &'static str,
-    pub url: &'static str,
-    /// Its size in bytes.
-    pub size: u64,
-    /// Its SHA-256 in hex. `None` where none is published yet: such a pack is not downloaded
-    /// until it is written in (see the research notes).
-    pub sha256: Option<&'static str>,
 }
 
 /// A voice the reader can download, for one language.
@@ -238,13 +224,6 @@ pub struct PackStatus {
     downloading: bool,
 }
 
-/// How far a download has come.
-#[derive(Debug, Clone, Copy, Serialize)]
-pub struct Progress {
-    received: u64,
-    total: u64,
-}
-
 /// The voice packs on this device, and the engines loaded for them.
 pub struct Voices {
     /// The `voices` folder, if the app's data folder could be found.
@@ -255,7 +234,7 @@ pub struct Voices {
     downloads: Mutex<HashMap<&'static str, Arc<AtomicBool>>>,
 }
 
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+pub(crate) fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
@@ -302,7 +281,7 @@ impl Voices {
                 installed: self
                     .folder
                     .as_deref()
-                    .is_some_and(|folder| download::installed(folder, pack)),
+                    .is_some_and(|folder| download::installed(folder, pack.id, pack.files)),
                 usable: engine::built_in(pack.engine)
                     && pack.files.iter().all(|file| file.sha256.is_some()),
                 downloading: downloads.contains_key(pack.id),
@@ -331,9 +310,14 @@ impl Voices {
         let done = std::fs::create_dir_all(folder)
             .map_err(|error| format!("The folder for voices could not be made: {error}."))
             .and_then(|()| {
-                download::install(folder, pack, fetch, &cancel, &mut |received, total| {
-                    progress(Progress { received, total });
-                })
+                download::install(
+                    folder,
+                    pack.id,
+                    pack.files,
+                    fetch,
+                    &cancel,
+                    &mut |received, total| progress(Progress { received, total }),
+                )
                 .map_err(|failure| failure.message())
             });
         lock(&self.downloads).remove(pack.id);
@@ -354,7 +338,7 @@ impl Voices {
         let pack = self.pack(id)?;
         self.cancel(id);
         lock(&self.engines).remove(pack.id);
-        let folder = download::pack_folder(self.folder()?, pack);
+        let folder = download::pack_folder(self.folder()?, pack.id);
         if folder.exists() {
             std::fs::remove_dir_all(&folder)
                 .map_err(|error| format!("The voice could not be removed: {error}."))?;
@@ -366,7 +350,7 @@ impl Voices {
     pub fn speak(&self, id: &str, text: &str, voice: &str, speed: f32) -> Result<Vec<u8>, String> {
         let pack = self.pack(id)?;
         let folder = self.folder()?;
-        if !download::installed(folder, pack) {
+        if !download::installed(folder, pack.id, pack.files) {
             return Err(format!("The {} voice is not on this device.", pack.name));
         }
         let engine = {
@@ -374,7 +358,7 @@ impl Voices {
             if let Some(engine) = engines.get(pack.id) {
                 Arc::clone(engine)
             } else {
-                let loaded = engine::load(pack, &download::pack_folder(folder, pack))?;
+                let loaded = engine::load(pack, &download::pack_folder(folder, pack.id))?;
                 engines.insert(pack.id, Arc::clone(&loaded));
                 loaded
             }
@@ -389,31 +373,17 @@ impl Voices {
     reason = "Tauri hands managed state and arguments to commands by value"
 )]
 pub mod commands {
-    use tauri::async_runtime::spawn_blocking;
     use tauri::ipc::{Channel, Response};
-    use tauri::{AppHandle, Manager, State};
+    use tauri::{AppHandle, State};
 
-    use super::{Https, PackStatus, Progress, Voices};
-
-    /// Does `work` with the voices on a thread of its own, once the setup is done: the page can ask
-    /// before that on a phone. The threads of `command(async)` are shared with whatever waits for
-    /// the network, such as the look for an update, and a download would hold that up.
-    async fn apart<T: Send + 'static>(
-        app: AppHandle,
-        work: impl FnOnce(&Voices) -> Result<T, String> + Send + 'static,
-    ) -> Result<T, String> {
-        spawn_blocking(move || {
-            crate::READY.wait();
-            work(&app.state::<Voices>())
-        })
-        .await
-        .map_err(|error| error.to_string())?
-    }
+    use super::{PackStatus, Voices};
+    use crate::apart;
+    use crate::download::{Https, Progress};
 
     /// The natural voices on offer, and which are on this device.
     #[tauri::command]
     pub async fn natural_voices(app: AppHandle) -> Result<Vec<PackStatus>, String> {
-        apart(app, |voices| Ok(voices.statuses())).await
+        apart(app, |voices: &Voices| Ok(voices.statuses())).await
     }
 
     /// Downloads a voice, sending progress on `progress`.
@@ -423,7 +393,7 @@ pub mod commands {
         id: String,
         progress: Channel<Progress>,
     ) -> Result<Vec<PackStatus>, String> {
-        apart(app, move |voices| {
+        apart(app, move |voices: &Voices| {
             voices.download(&id, &Https::new(), &mut |step| {
                 // The window may have gone; the download goes on regardless.
                 let _ = progress.send(step);
@@ -453,7 +423,7 @@ pub mod commands {
         voice: String,
         speed: f32,
     ) -> Result<Response, String> {
-        apart(app, move |voices| {
+        apart(app, move |voices: &Voices| {
             voices.speak(&id, &text, &voice, speed).map(Response::new)
         })
         .await
@@ -469,8 +439,8 @@ mod tests {
 
     use std::io::{Cursor, Read};
 
-    use super::download::hex;
     use super::*;
+    use crate::download::{Failure, hex};
 
     const TONE_FILE: &[u8] = b"a tone needs no model";
 
@@ -494,7 +464,7 @@ mod tests {
     struct Fixed;
 
     impl Fetch for Fixed {
-        fn open(&self, _url: &str) -> Result<Box<dyn Read + Send>, String> {
+        fn open(&self, _url: &str) -> Result<Box<dyn Read + Send>, Failure> {
             Ok(Box::new(Cursor::new(TONE_FILE)))
         }
     }

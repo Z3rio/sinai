@@ -12,6 +12,7 @@ import { onOpenedAt, openedAt } from "./api";
 import { useCompact } from "./compact";
 import { BookPage } from "./components/BookPage";
 import { Dock, DockSheets, useDock } from "./components/Dock";
+import { FilmFetch } from "./components/FilmFetch";
 import { Heard } from "./components/Heard";
 import { HomePage } from "./components/HomePage";
 import { Listening } from "./components/Listening";
@@ -24,6 +25,7 @@ import { StudyDrawer } from "./components/StudyDrawer";
 import { VersePicture } from "./components/VersePicture";
 import { WindowBar } from "./components/WindowBar";
 import { Workspace } from "./components/Workspace";
+import { useKept } from "./film/kept";
 import { useSwipes } from "./gestures";
 import { fetchVoices } from "./naturalVoices";
 import { useNews } from "./news";
@@ -171,6 +173,8 @@ export function App() {
     if (ownWindow !== null) return;
     void lookForUpdates();
     void fetchVoices();
+    // Which films are on this device; none is fetched before the reader asks for it.
+    void useKept.getState().load();
     void useNews.getState().load();
     // Again now and then, for a window left open for days and a look that failed. It is still at
     // most one a day.
@@ -265,6 +269,7 @@ export function App() {
           <VersePicture />
           <Listening books={library.books} />
           <Heard books={library.books} />
+          <FilmFetch />
         </>
       ) : library.status === "ready" ? (
         <>
@@ -285,6 +290,7 @@ export function App() {
           <VersePicture />
           <Listening books={library.books} />
           <Heard books={library.books} />
+          <FilmFetch />
         </>
       ) : (
         <>

@@ -4,6 +4,8 @@
 mod adding;
 #[cfg(target_os = "android")]
 mod android;
+mod download;
+mod films;
 #[cfg(desktop)]
 mod own_windows;
 #[cfg(desktop)]
@@ -142,6 +144,27 @@ fn warm_index(app: &tauri::AppHandle) {
 /// before that on a phone, where Android copies the Bibles out of the app package first.
 static READY: OnceLock<()> = OnceLock::new();
 
+/// Does `work` with what the app keeps of kind `S` (the voices, the films) on a thread of its own,
+/// once the setup is done: the page can ask before that on a phone. The threads of
+/// `command(async)` are shared with whatever waits for the network, such as the look for an
+/// update, and a download would hold that up.
+async fn apart<S, T, E>(
+    app: tauri::AppHandle,
+    work: impl FnOnce(&S) -> Result<T, E> + Send + 'static,
+) -> Result<T, E>
+where
+    S: Send + Sync + 'static,
+    T: Send + 'static,
+    E: From<String> + Send + 'static,
+{
+    tauri::async_runtime::spawn_blocking(move || {
+        READY.wait();
+        work(&app.state::<S>())
+    })
+    .await
+    .map_err(|error| E::from(error.to_string()))?
+}
+
 /// Answers a command of the service's (`bible-service`) with it, on a thread away from the
 /// window's.
 fn answer(invoke: Invoke) {
@@ -200,6 +223,11 @@ fn shell(invoke: Invoke) -> bool {
         voices::commands::cancel_voice_download,
         voices::commands::remove_voice,
         voices::commands::synthesize,
+        films::commands::kept_films,
+        films::commands::fetch_film,
+        films::commands::cancel_film_fetch,
+        films::commands::remove_films,
+        films::commands::film_drawing,
         updates::updates_here,
         #[cfg(target_os = "android")]
         android::share,
@@ -223,9 +251,10 @@ fn shell(invoke: Invoke) -> bool {
     handler(invoke)
 }
 
-/// The folder the natural voices are kept under. A phone's backup takes the app's own folder, and
-/// they can be downloaded again, so there they go where a backup does not look.
-fn voices_home(app: &tauri::App) -> tauri::Result<PathBuf> {
+/// The folder what Sinai fetches is kept under: the natural voices and the films. A phone's backup
+/// takes the app's own folder, and they can be fetched again, so there they go where a backup does
+/// not look.
+fn fetched_home(app: &tauri::App) -> tauri::Result<PathBuf> {
     if cfg!(target_os = "ios") {
         return app.path().app_cache_dir();
     }
@@ -272,7 +301,9 @@ pub fn run() {
                 notes,
             ));
             app.manage(sync::Syncing::new(path));
-            app.manage(voices::Voices::new(voices_home(app).ok().as_deref()));
+            let fetched = fetched_home(app).ok();
+            app.manage(voices::Voices::new(fetched.as_deref()));
+            app.manage(films::Films::new(fetched.as_deref()));
             READY.set(()).ok();
             warm_index(app.handle());
             Ok(())

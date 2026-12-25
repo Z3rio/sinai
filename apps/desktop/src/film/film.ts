@@ -286,17 +286,20 @@ export function frameAt(film: Film, time: number, glow: number, calm = false) {
 /** The drawings needed at `time` and soon after it. */
 export function drawingsNear(film: Film, time: number): Set<string> {
   const index = sceneAt(film, time);
-  return new Set(
-    film.scenes
-      .slice(Math.max(0, index - 1), index + 3)
-      .flatMap(({ art, poses, round, speaks }) => [
-        art,
-        ...poses.flatMap(([, arts]) => arts),
-        ...(round?.arts ?? []),
-        ...(speaks === undefined ? [] : [speaks.art]),
-      ]),
-  );
+  return new Set(film.scenes.slice(Math.max(0, index - 1), index + 3).flatMap(drawingsOf));
 }
+
+/** The drawings a scene shows, by name. */
+const drawingsOf = ({ art, poses, round, speaks }: Film["scenes"][number]) => [
+  art,
+  ...poses.flatMap(([, arts]) => arts),
+  ...(round?.arts ?? []),
+  ...(speaks === undefined ? [] : [speaks.art]),
+];
+
+/** Every drawing of a film, by its file (`drawingFile`). */
+export const drawingsIn = (film: Film): string[] =>
+  [...new Set(film.scenes.flatMap(drawingsOf))].map((name) => drawingFile(film, name));
 
 /** The line being said at `time`, or last said; and whether it is said now, give or take a moment. */
 export function lineAt(film: Film, time: number): { index: number; said: boolean } {
@@ -312,15 +315,11 @@ export function lineAt(film: Film, time: number): { index: number; said: boolean
 
 const laid = new Map<string, Film>();
 
-/**
- * The film of a chapter, if there is one and `lines`, as they are to be read, are those it was
- * made for.
- */
-export function filmOf(
+/** The film of a chapter as it is laid out, if there is one, whatever lines it is read in. */
+export function filmAt(
   stories: Partial<Record<string, Story>>,
   translation: string,
   { book, chapter }: Location,
-  lines: readonly Line[],
 ): Film | null {
   const key = `${translation} ${book} ${chapter}`;
   const story = stories[key];
@@ -330,6 +329,21 @@ export function filmOf(
     film = lay(story);
     laid.set(key, film);
   }
+  return film;
+}
+
+/**
+ * The film of a chapter, if there is one and `lines`, as they are to be read, are those it was
+ * made for.
+ */
+export function filmOf(
+  stories: Partial<Record<string, Story>>,
+  translation: string,
+  place: Location,
+  lines: readonly Line[],
+): Film | null {
+  const film = filmAt(stories, translation, place);
+  if (film === null) return null;
   const fits =
     film.lines.length === lines.length &&
     film.lines.every(({ words }, index) => lines[index]?.shown.split(" ").length === words.length);

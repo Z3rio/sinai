@@ -412,6 +412,22 @@ export interface DownloadProgress {
   total: number;
 }
 
+/** A film whose drawings are fetched, the first time it is watched. */
+export interface KeptFilm {
+  /** The film's folder: `jonah-1`. */
+  id: string;
+  /** What there is to fetch, in bytes. */
+  size: number;
+  /** Fetched, checked and on this device. */
+  kept: boolean;
+}
+
+/** Why a film was not fetched, and whether trying again can help. */
+export interface FilmProblem {
+  message: string;
+  again: boolean;
+}
+
 /** Whether one of the people and places is a person or a place. */
 export type NameKind = "person" | "place";
 

@@ -65,7 +65,7 @@ commentaries, highlights and notes.
   Either way it is read on the device, and nothing you read leaves it. With the phone locked it reads
   on, and is paused from the lock screen.
 - **A chapter as a film.** The first three chapters of Genesis, the flood (Genesis 7 and 8),
-  Exodus 3 (the burning bush), Exodus 14 (through the sea), Psalm 23, Daniel 6 (the den of lions), Jonah 1 and 2 (the storm and the great fish), Mark 4 (the sower and the storm), Luke 2 (the birth of Jesus) and Luke 15 (the lost sheep, the piece of silver and the two sons) can be watched: moving block prints, with sounds, while the cast reads. More are to come.
+  Exodus 3 (the burning bush), Exodus 14 (through the sea), Psalm 23, Daniel 6 (the den of lions), Jonah 1 and 2 (the storm and the great fish), Mark 4 (the sower and the storm), Luke 2 (the birth of Jesus) and Luke 15 (the lost sheep, the piece of silver and the two sons) can be watched: moving block prints, with sounds, while the cast reads. Genesis 1, Psalm 23 and Luke 2 come with the app; the others are fetched the first time you watch them, a few megabytes each, and then play offline. More are to come.
 - **Reading plans and progress.** The Bible in a year (a little of each part every day, in the
   order things happened, or cover to cover), the New Testament in 90 days and more, and for
   someone new to the Bible, First steps: a chapter a day for a month, starting with Mark;
@@ -108,8 +108,10 @@ then go to System Settings, Privacy & Security, and choose **Open Anyway**.
 Sinai works offline: the Bibles, commentaries, map and typefaces are all in the app. It has no
 account and no analytics. The only requests it makes are, on a computer, a look at GitHub for a
 new version once a day (Settings, About Sinai turns it off; it sends nothing about you); the
-natural voices, once, from Hugging Face (Settings, Read aloud removes them); and, if you set it up, sync with your own server,
-which only ever receives what it cannot read.
+natural voices, once, from Hugging Face (Settings, Read aloud removes them); the drawings of a
+film that did not come with the app, once, from Sinai's own site, when you press to watch it and
+never before (Settings, Read aloud removes those too); and, if you set it up, sync with your own
+server, which only ever receives what it cannot read.
 
 ## Build it yourself
 

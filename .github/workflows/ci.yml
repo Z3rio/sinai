@@ -102,7 +102,7 @@ jobs:
       - name: Put it online
         if: env.VERCEL_TOKEN != ''
         run: |
-          # Every file under assets, engine and modules is named by what it holds, so a
+          # Every file under assets, engine, modules and films is named by what it holds, so a
           # browser may keep it for good; the service worker must be asked for each time. A
           # book's and a chapter's address has no ending: /read/kjv/john/3 is the page
           # kjv/john/3.html. Home's other places (/read/watch) are the first page, where the app
@@ -118,7 +118,7 @@ jobs:
                 "headers": { "Location": "https://www.sinaibible.com/read/$1" }
               },
               {
-                "src": "/read/(assets|engine|modules)/.*",
+                "src": "/read/(assets|engine|modules|films)/.*",
                 "headers": { "cache-control": "public, max-age=31536000, immutable" },
                 "continue": true
               },

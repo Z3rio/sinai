@@ -1,0 +1,1464 @@
+{
+ "genesis-2": [
+  {
+   "art": "genesis-2/01-rest",
+   "size": 105854,
+   "sha256": "106120676b6b42e7f145b693297445eb46c6d03c7bbd84f03c5d96e381fc0c8a"
+  },
+  {
+   "art": "genesis-2/02-bare",
+   "size": 32976,
+   "sha256": "282ebb235ad38926f3591cc65ef2736c818483392f1aa7be9a1a77bf1d7a3677"
+  },
+  {
+   "art": "genesis-2/02-mist",
+   "size": 51086,
+   "sha256": "cda6e57016d4016bb2dc9d6553b9638166c8bf05a063e6f9d15b9f5b8bde0ffa"
+  },
+  {
+   "art": "genesis-2/03-man",
+   "size": 38210,
+   "sha256": "44a6b5271d960fdeafad1ddf584931cd563cd3c12664ce0b1811a57f6afeb073"
+  },
+  {
+   "art": "genesis-2/03-breath",
+   "size": 50142,
+   "sha256": "e5f8ece38c6cabcde9cb6572f2d640b5fff42f633022d5e8c039f13ecc6ad100"
+  },
+  {
+   "art": "genesis-2/03-soul",
+   "size": 66642,
+   "sha256": "a58d5e574522bb6abd561e739a7a690fcd478a3406379c936bd8f1a4737c51de"
+  },
+  {
+   "art": "genesis-2/04-man",
+   "size": 119148,
+   "sha256": "65629a3cdb479280e2419c637dc4f2e8160f092a5599a5081fcc1d0e3feec2c5"
+  },
+  {
+   "art": "genesis-2/05-trees",
+   "size": 160302,
+   "sha256": "046138797fea2074da9467888764e35fceeeeadd647110f5ae607d137dc9b545"
+  },
+  {
+   "art": "genesis-3/15-life",
+   "size": 104830,
+   "sha256": "8e8a73662fd545e7aaffa6b11e97602312ed4bb1c19968884c59a8c5b018b716"
+  },
+  {
+   "art": "genesis-2/05-knowledge",
+   "size": 134746,
+   "sha256": "f4cf2dd81c3f94f03ef5bf73b4cdc0b031c0a5c98c69e77143717e550537d98c"
+  },
+  {
+   "art": "genesis-2/06-river",
+   "size": 142706,
+   "sha256": "9b40276be8d049ffc5af001373087cb021db6b00af3db628060f7f2304d8bdfc"
+  },
+  {
+   "art": "genesis-2/07-gold",
+   "size": 112308,
+   "sha256": "ae19d8da444ca52379baaf25743f99f7b718c3ebe93b3c1ad70a643db54f43ab"
+  },
+  {
+   "art": "genesis-2/08-gihon",
+   "size": 135314,
+   "sha256": "b8d6df3c0606e0ead40304b4ce16f5f1ac10c6324907c856d82608b234288167"
+  },
+  {
+   "art": "genesis-2/09-tigris",
+   "size": 104678,
+   "sha256": "9f3e3d69b06e14897082c34bb4dc9e76eb606b25af214624e7395146e377acaf"
+  },
+  {
+   "art": "genesis-2/10-tend",
+   "size": 142128,
+   "sha256": "1f3587f1cdc46a8940da0ba2eeda8101c269658788cab0c39d8824592dbc6287"
+  },
+  {
+   "art": "genesis-2/10-tend-2",
+   "size": 134934,
+   "sha256": "9daf995e34a4b89825e921218ae73ed1e4e4a02661715d203d6ae88af8f9908d"
+  },
+  {
+   "art": "genesis-2/05-lane",
+   "size": 151446,
+   "sha256": "c4af3f264c909555fdcba24b26240bf29697da158731b1cbea421f93e8bea06f"
+  },
+  {
+   "art": "genesis-2/12-wither",
+   "size": 131120,
+   "sha256": "65ca8be9a9fc0f415cb0cca7b721ac6c6c9afa93d2ad17f93fa2a667a9daa546"
+  },
+  {
+   "art": "genesis-2/13-alone",
+   "size": 48402,
+   "sha256": "5fbfd62c3e72183ebc65d26d982ea9ec448f5391ecb9e3d0ae22e7b008ac0193"
+  },
+  {
+   "art": "genesis-2/14-names",
+   "size": 181042,
+   "sha256": "2c2889cb82baa8eb3ea4140838bda12a09d7fa4567b7b4fe6965dde461ad0fc5"
+  },
+  {
+   "art": "genesis-2/14-lion",
+   "size": 177682,
+   "sha256": "180b7a69e1f7d281cb76a12c597dabe7f12a08858d4c0d892aa4da1031878693"
+  },
+  {
+   "art": "genesis-2/15-hand",
+   "size": 74728,
+   "sha256": "b62b2b99d1173a1de4432ce970db5ed8ae8610cf3512e664ca07020532c1df55"
+  },
+  {
+   "art": "genesis-2/15-hand-2",
+   "size": 61440,
+   "sha256": "d8315da5f3fba73ad6746b0b19a8deaa06f7921a603113c6be24c13585c3a900"
+  },
+  {
+   "art": "genesis-2/16-sleep",
+   "size": 151912,
+   "sha256": "c8d793b9e05708a6ad5a0ef5ae7f93ef1220470bc05b068aac57e16b65427c4d"
+  },
+  {
+   "art": "genesis-2/16-light",
+   "size": 147432,
+   "sha256": "216e998f5112c8bb932e5bd0093da9c172bcb91d68d88d3199c538e020395b11"
+  },
+  {
+   "art": "genesis-2/17-woman",
+   "size": 236706,
+   "sha256": "71b8a528a81e47c9a4328c8fb891dc363845e59b7a6d813ab915dd927fb454ec"
+  },
+  {
+   "art": "genesis-2/18-meet",
+   "size": 170758,
+   "sha256": "a6921d0ad6bc3925d744c59368ef766edbad37d9a1a0b7a7218e825517ab715a"
+  },
+  {
+   "art": "genesis-2/19-hands",
+   "size": 90448,
+   "sha256": "fb6176980fb8ff644043837bef9f8ea048b7611bb38abd5c8f52119af37283e8"
+  },
+  {
+   "art": "genesis-2/18-meet-2",
+   "size": 168498,
+   "sha256": "09379d8beded2b915ae5065f446dd9ccc48dd76720e56b9f743b494dfcea3e7c"
+  },
+  {
+   "art": "genesis-2/20-house",
+   "size": 101306,
+   "sha256": "879ffbc3def98e9bb490d94b0f7a7a70fdca2af10afeadb2b57c0dc1b32a704e"
+  },
+  {
+   "art": "genesis-2/20-one",
+   "size": 141078,
+   "sha256": "59548482f3d2a1bf8e2ad6ed9ceca52be7d0965a6c120ce14a16db4f73bf3cbb"
+  },
+  {
+   "art": "genesis-2/21-two",
+   "size": 194044,
+   "sha256": "9b2e719369c74d8a3358a8c58cec1f69c953df37cf1adfffab76c27cb4ed153c"
+  },
+  {
+   "art": "genesis-3/01-garden",
+   "size": 88690,
+   "sha256": "fb1e65781b92d0af2a7dfc631572c04e2698d981ec03b8c8c8adc7ed982f758d"
+  }
+ ],
+ "genesis-3": [
+  {
+   "art": "genesis-3/01-garden",
+   "size": 88690,
+   "sha256": "fb1e65781b92d0af2a7dfc631572c04e2698d981ec03b8c8c8adc7ed982f758d"
+  },
+  {
+   "art": "genesis-3/02-serpent-open",
+   "size": 68256,
+   "sha256": "fe36878050f6795fc2ed223781cb1d0c6c86595da235b84b08b1706e23be1cd3"
+  },
+  {
+   "art": "genesis-3/03-woman",
+   "size": 96614,
+   "sha256": "440e43c2f2baf9c8795851b8d2de89b01bee090695b83cc66b92237da2340ab3"
+  },
+  {
+   "art": "genesis-3/04-lie",
+   "size": 44200,
+   "sha256": "d0b249a61f32251f5e0f645c438c87fdf7b03c2e60a0c1658ffb776b6a36b006"
+  },
+  {
+   "art": "genesis-3/04-lie-open",
+   "size": 43338,
+   "sha256": "32ee7b52f5a0ed64c65e5b661f02dd7b9e4a3891723daead391f2f17f81fd4d1"
+  },
+  {
+   "art": "genesis-3/03-woman-up",
+   "size": 94938,
+   "sha256": "0840da07aa40ef13b2ceb48d2756e0f33f240032520f94ec70fa1d961aad71fb"
+  },
+  {
+   "art": "genesis-3/05-fruit-reach",
+   "size": 45860,
+   "sha256": "206be261ca952cb442a9e988cf5ed4b2b6ab43f4902bbb0bdf96968b59521551"
+  },
+  {
+   "art": "genesis-3/05-fruit",
+   "size": 47008,
+   "sha256": "ecaabd683ee656501f36f66e84a4f4e15b82144496ca410f13ced067143b8071"
+  },
+  {
+   "art": "genesis-3/05-fruit-bare",
+   "size": 34926,
+   "sha256": "f5b548a394f4be45837da38f002203ccbe46ec300af8b3088e482b4dc305852f"
+  },
+  {
+   "art": "genesis-3/06-leaves",
+   "size": 90164,
+   "sha256": "1f35bacbb922543ffac1737cd0dfe95cd0a8faf7f8e2b9c8df0fd33900f96b80"
+  },
+  {
+   "art": "genesis-3/06-leaves-turn",
+   "size": 84134,
+   "sha256": "a537c71e40913beb82214cad05fac7846c54e75f2df84297b86d676258d90db5"
+  },
+  {
+   "art": "genesis-3/07-hiding",
+   "size": 75088,
+   "sha256": "101b36b0764e8060f7bab7317dbd7b594e5b2ba7a8e68e79924242e6d8e22563"
+  },
+  {
+   "art": "genesis-3/08-before",
+   "size": 97526,
+   "sha256": "a926df4bd41b70dc309613134b9f225ae52895621231ac75fa3a4339dd3709bc"
+  },
+  {
+   "art": "genesis-3/08-before-point",
+   "size": 86714,
+   "sha256": "5172ae6d095dd6af943e14b49558c6a2ab63180ce8bbcb7c224de104f3fecc9b"
+  },
+  {
+   "art": "genesis-3/09-dust",
+   "size": 23742,
+   "sha256": "0b24b099082502e0dcfc310e964c436e8f3ef426bda35e79e80565345ae65acd"
+  },
+  {
+   "art": "genesis-3/09-dust-on",
+   "size": 23046,
+   "sha256": "00c585b2317ee62fe475d560ba23fa012ce731fe1df6b71789441da0878ff5d5"
+  },
+  {
+   "art": "genesis-3/10-heel-back",
+   "size": 30410,
+   "sha256": "31c6082f5fdb50107078ca346cef38cb9a0522fe98195681bf5472493a6a0e52"
+  },
+  {
+   "art": "genesis-3/10-heel",
+   "size": 37730,
+   "sha256": "162ebc17645e7322f24167b54ee38111a51f4daf02581fe850cd5a08658b975c"
+  },
+  {
+   "art": "genesis-3/11-mother",
+   "size": 35424,
+   "sha256": "6f7e9053e23fc579137e8f879847ade013e7898f116e466301f0bb2e170006e6"
+  },
+  {
+   "art": "genesis-3/12-toil",
+   "size": 74738,
+   "sha256": "4d14bb948212b61cf5e45f18ab1ce697517a2cb1f89d0f4507e4f82b826657db"
+  },
+  {
+   "art": "genesis-3/12-toil-up",
+   "size": 74246,
+   "sha256": "056e14b89883b54fe51427fec18dfd2e6c524601dc101c022392c8abcb2e8b8c"
+  },
+  {
+   "art": "genesis-3/12-toil-mid",
+   "size": 73828,
+   "sha256": "3e96f21864b3625104e0496e1a1e441488e2242907c96999d3a64a60612a7e55"
+  },
+  {
+   "art": "genesis-3/13-hand",
+   "size": 20502,
+   "sha256": "ba82ef28f4fb0cc040ecd3c2863243c59778e8c94ada537b552ed1b60b16736a"
+  },
+  {
+   "art": "genesis-3/14-skins",
+   "size": 50272,
+   "sha256": "6e1362fbdfcef1f4d1a621774c89d3ff069daee43098cdec7d23fe794b87bcac"
+  },
+  {
+   "art": "genesis-3/14-skins-fire",
+   "size": 51634,
+   "sha256": "72abb025a299091ce168a706db4ad295edb1ce850dac15c84039efd82137fea6"
+  },
+  {
+   "art": "genesis-3/14-skins-wind",
+   "size": 51614,
+   "sha256": "3e7d864fd27967603814363405b2bedcd43151b2564db5847366a3eba9a05642"
+  },
+  {
+   "art": "genesis-3/15-life",
+   "size": 104830,
+   "sha256": "8e8a73662fd545e7aaffa6b11e97602312ed4bb1c19968884c59a8c5b018b716"
+  },
+  {
+   "art": "genesis-3/15-life-hand",
+   "size": 104106,
+   "sha256": "83d630e7c7ebec8bb4a3bd9fb3bcf3916f44ecfe1f0a63f7d5e6981b8532ef13"
+  },
+  {
+   "art": "genesis-3/16-out",
+   "size": 35014,
+   "sha256": "6b1ba8f4490e86f1609e24897610b383b78fdeec3ff68144a1e91de7c9d1319d"
+  },
+  {
+   "art": "genesis-3/16-out-step",
+   "size": 35348,
+   "sha256": "2046953cb084dfaf8d59718773efd91e63c237284c91e3d16d502b9c8b993b2c"
+  },
+  {
+   "art": "genesis-3/16-out-step2",
+   "size": 35546,
+   "sha256": "3ca4573ab0c3615970d42289d91fbe73fe1eb8d0b91facae810fff128aaf4f1b"
+  },
+  {
+   "art": "genesis-3/17-gate",
+   "size": 90938,
+   "sha256": "c6ae8ad349a251f96a8fd764b273b8193c8dc610dc773de9fb9dccf07f0eb7dc"
+  }
+ ],
+ "genesis-7": [
+  {
+   "art": "genesis-7/01-ark",
+   "size": 161304,
+   "sha256": "ceec982ab4e0c1cbd50fe80c34cf37c193d4b26ab74a1a5007628a5307a18772"
+  },
+  {
+   "art": "genesis-7/02-called",
+   "size": 138078,
+   "sha256": "131abc9c44b3f26be34593b2c53878a8d7a96a079c41d98a6e04e2d92cc71b1b"
+  },
+  {
+   "art": "genesis-7/03-beasts",
+   "size": 134156,
+   "sha256": "72f27f0eefabdc70ca5714f7abc91d314355e22a22bfec9872cca3a4c0688bce"
+  },
+  {
+   "art": "genesis-7/04-fowls",
+   "size": 121398,
+   "sha256": "80e74deaeceffdbaefb63be0c85db2993821e1b1179a86b4bcc3cadff343bda1"
+  },
+  {
+   "art": "genesis-7/05-cloud",
+   "size": 102320,
+   "sha256": "13e937516228d476e6aaf2fcd6f07bd63cd4d289bbdc60205c9bee9a7285fed4"
+  },
+  {
+   "art": "genesis-7/06-family",
+   "size": 151486,
+   "sha256": "0407732c79dc0f531c1cdcc8efce8ff7e1da470017077c10edca21708c42782a"
+  },
+  {
+   "art": "genesis-7/06-family-2",
+   "size": 135960,
+   "sha256": "43182d756862cf8f8621b01f4a0c5fa592eef052858f231d84898d74eab55e9f"
+  },
+  {
+   "art": "genesis-7/07-two",
+   "size": 203862,
+   "sha256": "85ba5247ad88079c03cccde1e379cdd1a20850edb70610cf6d9124e8d1609bbf"
+  },
+  {
+   "art": "genesis-7/07-two-2",
+   "size": 197282,
+   "sha256": "81b49655f4023b4153ea4dfbdf03b3cc058c12a50f241d0a52e0fd188c601357"
+  },
+  {
+   "art": "genesis-7/08-creeping",
+   "size": 205348,
+   "sha256": "da6b4a26bc5336d135d3b682a0e4eba23e5a918b43776322396fbbb6fedd02fb"
+  },
+  {
+   "art": "genesis-7/10-drops",
+   "size": 179444,
+   "sha256": "ba9dfffc387b5317607afed448066af195b6c7a90620248f4e3348a3a104b565"
+  },
+  {
+   "art": "genesis-7/11-fountains",
+   "size": 153964,
+   "sha256": "54a8f7d76a9433bc7a3344468aa6d7a14181eb229cf64817df16c9a80352b152"
+  },
+  {
+   "art": "genesis-7/12-windows",
+   "size": 138770,
+   "sha256": "5e3af4b3a7d35be484eedd959b9ab85b02c113a266886450857c65809aeeb9c4"
+  },
+  {
+   "art": "genesis-7/13-rain",
+   "size": 155726,
+   "sha256": "f77a3ba5c45c702edeaa9560431b080e104effa3979efdd95cf00c5b5e9a2057"
+  },
+  {
+   "art": "genesis-7/09-door",
+   "size": 156272,
+   "sha256": "99c8554cac8c28285636a323bb0ae9d09d38fff80376b66f9489a2323be78f2f"
+  },
+  {
+   "art": "genesis-7/09-door-2",
+   "size": 168928,
+   "sha256": "ca9635de872b27970640c267e99febc52920a9f9f5e3a977707be78a8d85f1b2"
+  },
+  {
+   "art": "genesis-7/15-waters",
+   "size": 143424,
+   "sha256": "ca56b0035af1349a2a43e7881fe268336a7386baca49f1587bc2bd0d2ec9791e"
+  },
+  {
+   "art": "genesis-7/15-waters-2",
+   "size": 119836,
+   "sha256": "eb5f30c7ccc98b7a6df5581fbcec9966e969322bd189bbeb262c854398784a1a"
+  },
+  {
+   "art": "genesis-7/16-hills",
+   "size": 135426,
+   "sha256": "fa828f353141038b94b4b446c3becf81148c760641870cf0c801aed7ab9ba96c"
+  },
+  {
+   "art": "genesis-7/17-mountains",
+   "size": 78564,
+   "sha256": "14da6640cf9e3c45be989e99b96d3274d9394c5bed29dbde3a4aa1f0c5bfab8d"
+  },
+  {
+   "art": "genesis-7/18-below",
+   "size": 134308,
+   "sha256": "086fb9d26b9194665d9c7bf339cc00ebf878a8c239511ba83b7c32d79e2ae877"
+  },
+  {
+   "art": "genesis-7/19-alone",
+   "size": 20078,
+   "sha256": "31732e28e9b9210bfa7430e7c824e323494491f882789be864e2d548ffc7f242"
+  },
+  {
+   "art": "genesis-7/20-within",
+   "size": 115624,
+   "sha256": "de548776251c9558ec68bc39d1560f367f22c2d10fc963732b345509398a7e2a"
+  }
+ ],
+ "genesis-8": [
+  {
+   "art": "genesis-7/19-alone",
+   "size": 20078,
+   "sha256": "31732e28e9b9210bfa7430e7c824e323494491f882789be864e2d548ffc7f242"
+  },
+  {
+   "art": "genesis-7/20-within",
+   "size": 115624,
+   "sha256": "de548776251c9558ec68bc39d1560f367f22c2d10fc963732b345509398a7e2a"
+  },
+  {
+   "art": "genesis-8/01-wind",
+   "size": 99572,
+   "sha256": "9b9e2f410c693305be1a7063e2030b2521331f36f7ae5ed7b199eac8d75d1097"
+  },
+  {
+   "art": "genesis-8/02-stopped",
+   "size": 62366,
+   "sha256": "91fb40a8af62f6fb7ed2955aee8b16cf84ab373c060f7c85a1b5a822a103d147"
+  },
+  {
+   "art": "genesis-7/17-mountains",
+   "size": 78564,
+   "sha256": "14da6640cf9e3c45be989e99b96d3274d9394c5bed29dbde3a4aa1f0c5bfab8d"
+  },
+  {
+   "art": "genesis-8/03-ararat",
+   "size": 94316,
+   "sha256": "beec049e9862e1cf7edaa9a6380c92f33fb8129f3f9bbfc7f8973d6ba4f6f709"
+  },
+  {
+   "art": "genesis-8/04-tops",
+   "size": 72706,
+   "sha256": "d22fc6f1d37087c6cca6473d839c05c344a49f0b070d8f8019fd67c93bc9de1a"
+  },
+  {
+   "art": "genesis-8/05-window",
+   "size": 91854,
+   "sha256": "2423e764f45c99e5e5ba0f297af9bc1895a2824368d2a5971432236462988237"
+  },
+  {
+   "art": "genesis-8/06-raven",
+   "size": 112748,
+   "sha256": "de28f1cc352638fbb4319e748d418c4a60bdea1faa49f1c34c3d96520236d7d9"
+  },
+  {
+   "art": "genesis-8/06-raven-2",
+   "size": 94698,
+   "sha256": "3b54a6224be6fd67ba043c58d1261b49fd1c6fee052d86ea7870e1074624a9d6"
+  },
+  {
+   "art": "genesis-8/07-dove",
+   "size": 129286,
+   "sha256": "e88671be02072acfb65b694739adfeb6ac27a005c314020b7e28390ddddc69b8"
+  },
+  {
+   "art": "genesis-8/08-norest",
+   "size": 11752,
+   "sha256": "42f450e2612a4cdddad60e625453387b57f4aa460ee727d3d92882f6f02d1da7"
+  },
+  {
+   "art": "genesis-8/09-hand",
+   "size": 144122,
+   "sha256": "0c80abe83296eac0986458cf180a51d8ca05be44b45e37acee8d359d70231fd4"
+  },
+  {
+   "art": "genesis-8/11-knew",
+   "size": 108762,
+   "sha256": "1f751ef452da37b544cefa0fccab9fdd398b3bff6e827be32b30b5c0215f88a2"
+  },
+  {
+   "art": "genesis-8/12-gone",
+   "size": 199616,
+   "sha256": "58ff176ed7238e021f9c226618104a0e1d5c774bfe2702c6ec223c5a08b84349"
+  },
+  {
+   "art": "genesis-8/13-covering",
+   "size": 104990,
+   "sha256": "d55484c8e450a2f15b11c7b9023a2030b116b30eaac346d0d3eb38d6aa071cfb"
+  },
+  {
+   "art": "genesis-8/14-dry",
+   "size": 66122,
+   "sha256": "ebc1565ced5ce17eed8c364de46bc0357fbc62a24141b51b4741661b7bd4f426"
+  },
+  {
+   "art": "genesis-8/15-forth",
+   "size": 127262,
+   "sha256": "e5202ebe05e775dd566cda77212739ab46aaa90d9002658769bfe4d1e6ec34e1"
+  },
+  {
+   "art": "genesis-8/16-family",
+   "size": 157914,
+   "sha256": "6b482b20b48d074b5a7c9842df4ff09bb11278b2ca3c9c81870731f6ca61a5c7"
+  },
+  {
+   "art": "genesis-8/17-beasts",
+   "size": 150636,
+   "sha256": "325d7b32a83a740372f509981b8c34f910d7629b2d9418f97c2da3f5531ba984"
+  },
+  {
+   "art": "genesis-8/17-beasts-2",
+   "size": 145872,
+   "sha256": "746e5a38f0965f6fa40a9849a519d81ec54445ffa80e967defe5f823cbe08987"
+  },
+  {
+   "art": "genesis-8/18-altar",
+   "size": 78580,
+   "sha256": "bd5b4bc7633bdaf02d8780c7c9b62cb28ec443cb703a6f5d97157a319affe68c"
+  },
+  {
+   "art": "genesis-8/19-smoke",
+   "size": 123754,
+   "sha256": "704240f4b8692496d90dd41920e5acf845b24a0531cca3447f78759c4eab0d57"
+  },
+  {
+   "art": "genesis-8/20-seasons",
+   "size": 142520,
+   "sha256": "d3469903f573f1c0f8e91d1b5906a0a91ef6f2626298841b055260385ad70d7f"
+  },
+  {
+   "art": "genesis-8/20-seasons-2",
+   "size": 182862,
+   "sha256": "b7251e02c73cabec5c7b8440e0801b2e383290e79ee9d056c6dc94c0286528e0"
+  },
+  {
+   "art": "genesis-8/20-seasons-3",
+   "size": 105812,
+   "sha256": "9684a917f2afced88d479c71517c500bc548849bd17a049dcb5498804047b994"
+  },
+  {
+   "art": "genesis-8/21-daynight",
+   "size": 116056,
+   "sha256": "a51937b77daa826d33946c273badebb82fd5a6389707d40b78d5780d7461e933"
+  }
+ ],
+ "exodus-3": [
+  {
+   "art": "exodus-3/01-flock",
+   "size": 115950,
+   "sha256": "899f12bb0dfde3808d1ed7b0ab0fff3a2343b28696f9c4a2d8897f36a72cb673"
+  },
+  {
+   "art": "exodus-3/02-horeb",
+   "size": 92262,
+   "sha256": "c11d36a70daa870e7217e80b121e556cf004d4bffcf410a6de6e97c05bcac9d0"
+  },
+  {
+   "art": "exodus-3/04-looked",
+   "size": 83052,
+   "sha256": "17bfb26e0196311952d5797bf9f887f9d0a37e14645bdfe28581e1b2307c4fb0"
+  },
+  {
+   "art": "exodus-3/03-bush-2",
+   "size": 82354,
+   "sha256": "d62e56cad857793ad7d1de77dcb7fad19cea10c8f98194e0c6f286cb1d326f7f"
+  },
+  {
+   "art": "exodus-3/05-aside",
+   "size": 71734,
+   "sha256": "0ca98eb07f3bb2d105e288ae2fa5d7a1d434cfaefbfbbc5ac60e0e8ead7c31a3"
+  },
+  {
+   "art": "exodus-3/03-bush-3",
+   "size": 77118,
+   "sha256": "99761646cbf0f996ce0cc9536367b0b49c6266ba3ea0198f983b0d0f0a49e79e"
+  },
+  {
+   "art": "exodus-3/24-small",
+   "size": 95646,
+   "sha256": "1219a831aeb2d1ecd16dfcd4851cbfb1b9573eb4503d29354824fe31ba02e826"
+  },
+  {
+   "art": "exodus-3/06-shoes",
+   "size": 70770,
+   "sha256": "35e71cf24f0c879c7c37d2ba5f065653ebf2ec90db59f2bff4c1a67b12dcc85c"
+  },
+  {
+   "art": "exodus-3/19-fathers",
+   "size": 89836,
+   "sha256": "126787d7d8feca2e024efcf9321849138bbaf6be2ebacefdc0a8472fe854505c"
+  },
+  {
+   "art": "exodus-3/07-hid",
+   "size": 77638,
+   "sha256": "097155f58b071d8cff5d24fab7a379f7999064d89bc71730b5d5d0c6836b5fee"
+  },
+  {
+   "art": "exodus-3/08-affliction",
+   "size": 186808,
+   "sha256": "0c8a924c55af8b7211f0ad494118137ec51411c8f4e3b6bd30a5c6591526fc5f"
+  },
+  {
+   "art": "exodus-3/09-cry",
+   "size": 188078,
+   "sha256": "1e9c0560f7b63012446c2af2fa3c10aee06fe11319ff057b6eb9e42e41fd130d"
+  },
+  {
+   "art": "exodus-3/22-sorrows",
+   "size": 114320,
+   "sha256": "4f5592c486c8a942167142a80c32b447db7948ac1bee08ff1f2e6b780d5aaafd"
+  },
+  {
+   "art": "exodus-3/13-letgo",
+   "size": 158172,
+   "sha256": "b1afa94075c5a1b242e6acf26060a163680bc183a47d4bfd0fef287d3de2d5d6"
+  },
+  {
+   "art": "exodus-3/15-land",
+   "size": 206570,
+   "sha256": "8a53b0b3421aa220b3e627f5e5842b8210314aa5daac6b2cd6e7ed762bd88230"
+  },
+  {
+   "art": "exodus-3/23-milk",
+   "size": 125194,
+   "sha256": "7ee01f3892d0b25c0fabd8ae234648c2af9c4c761c263d5226a2fb4831231d4f"
+  },
+  {
+   "art": "exodus-3/10-pharaoh",
+   "size": 121456,
+   "sha256": "a3b78f600d3e0621908f1f6164c015f5ef4d2922c623283c5e303d5fc1a72c44"
+  },
+  {
+   "art": "exodus-3/17-token",
+   "size": 158580,
+   "sha256": "4f306c0b055435c06e304ee1a65a14c9c26ca6863412bb2eaffd9e5941736730"
+  },
+  {
+   "art": "exodus-3/11-elders",
+   "size": 86322,
+   "sha256": "a594a4962db2d32f614ea39eb6d9a0931ae248b636c68ed4c432b286ae2e34e0"
+  },
+  {
+   "art": "exodus-3/18-name",
+   "size": 68176,
+   "sha256": "fb8902230e14107b527b14eccd24f2fc68d6bcc7df3ed81ba0d3b1d2fc11e805"
+  },
+  {
+   "art": "exodus-3/26-generations",
+   "size": 81128,
+   "sha256": "c85d49f3a2b27b5eddf01049fba2109d6a39adb335810bb157d051a8d65133e1"
+  },
+  {
+   "art": "exodus-3/27-before",
+   "size": 107764,
+   "sha256": "a22882ffb77cf50a1e5e4c84281495d4b72b35d25903fdd6125dd1a0b070d91a"
+  },
+  {
+   "art": "exodus-3/20-journey",
+   "size": 52444,
+   "sha256": "3b1e8b30d838a1047e5abd89f9ca54c6b224c407e4ff7836208b8f1902d06efc"
+  },
+  {
+   "art": "exodus-3/28-shut",
+   "size": 140656,
+   "sha256": "b36dddae569139c7a186678302fc6c1e4a511a19374ddffef0fd3b73c77c74e8"
+  },
+  {
+   "art": "exodus-3/12-wonders",
+   "size": 146962,
+   "sha256": "d41cdca6acd0007899779a42499ba2d4edec49deb4759ffc05185474c89f451e"
+  },
+  {
+   "art": "exodus-3/14-jewels",
+   "size": 85284,
+   "sha256": "e2c4f62161e181d455e93eaead85883fceda718610d132321fd50ae1f798e737"
+  },
+  {
+   "art": "exodus-3/29-laden",
+   "size": 134424,
+   "sha256": "967e72f60a326f8618eae6cd8bb5d8595b320441d1cf5e946ab3335f25d3f6ca"
+  }
+ ],
+ "exodus-14": [
+  {
+   "art": "exodus-14/08-highhand",
+   "size": 167626,
+   "sha256": "8499f303247597d8da56634094b40f972b8ec2dddff6ca413b9d81371f2dd01d"
+  },
+  {
+   "art": "exodus-14/01-camp",
+   "size": 134042,
+   "sha256": "94c9bcd8dedeb04d93765358b3a5b598b320acbbe1168f338e4f565d6a9ce8e2"
+  },
+  {
+   "art": "exodus-14/04-told",
+   "size": 138850,
+   "sha256": "b433491cebfb45c857b86437365266a3a48e3a0f8a112056c0e0c1a26cfe62fd"
+  },
+  {
+   "art": "exodus-14/03-entangled",
+   "size": 93368,
+   "sha256": "1c5e6e71459de7b1eb79c6167ddbed901e395166c101be3e18ea472062d93e60"
+  },
+  {
+   "art": "exodus-14/05-chariot",
+   "size": 113870,
+   "sha256": "474cf7bc0dc83b1f3935d00b135d52bab5eee0118fdb72eeea857d834e4dfdae"
+  },
+  {
+   "art": "exodus-14/06-sixhundred",
+   "size": 185288,
+   "sha256": "2d3f5ea795db8bd3e83649000863af4fd9e5ab6132011a6c928cc59b59d11898"
+  },
+  {
+   "art": "exodus-14/02-moses",
+   "size": 118972,
+   "sha256": "48e66cdce30fb922a8b6f2ed0166a2ca675ab3ecbd040f80becc0dfc8ff5fc5b"
+  },
+  {
+   "art": "exodus-14/07-pursued",
+   "size": 156088,
+   "sha256": "3dd4bd33c42897b354f00f38127112f1eb2ffacce20be085459cbafc1bef6026"
+  },
+  {
+   "art": "exodus-14/09-overtook",
+   "size": 119052,
+   "sha256": "ced5dd3b97c19867cba98c822165742e05d5eb785219e66e1b4b30788f1b53fb"
+  },
+  {
+   "art": "exodus-14/11-afraid",
+   "size": 110250,
+   "sha256": "c4fb2daaff87cc73fa58a96f81ccdda700933c305f8fd81ac4cf729bd0a4a1c2"
+  },
+  {
+   "art": "exodus-14/12-cried",
+   "size": 99364,
+   "sha256": "3f2acd13ea6554dc586b511a795f4d2decc18e05b4783f4ebd7cc6f758244a07"
+  },
+  {
+   "art": "exodus-3/13-letgo",
+   "size": 158172,
+   "sha256": "b1afa94075c5a1b242e6acf26060a163680bc183a47d4bfd0fef287d3de2d5d6"
+  },
+  {
+   "art": "exodus-3/08-affliction",
+   "size": 186808,
+   "sha256": "0c8a924c55af8b7211f0ad494118137ec51411c8f4e3b6bd30a5c6591526fc5f"
+  },
+  {
+   "art": "exodus-14/13-stand",
+   "size": 78018,
+   "sha256": "8c299f9f34874ab0b55adf53898323f09eeab89700e709ecc00afaf1162d58cc"
+  },
+  {
+   "art": "exodus-14/27-rod",
+   "size": 63288,
+   "sha256": "cb0f1b592c0f0b0a17a7719a0201be1ab197bfeff84660b67772b8f5540c5782"
+  },
+  {
+   "art": "exodus-14/28-moved",
+   "size": 134348,
+   "sha256": "b4e688f108728cba5544b722ccb47628ee5ccaaafb7194e74f27c54ecac2ed71"
+  },
+  {
+   "art": "exodus-14/14-pillar",
+   "size": 140016,
+   "sha256": "9e7f75f8d0c880ba53c1b442824dfbb8031ca4e15c2664faf8244bf49dba9ee7"
+  },
+  {
+   "art": "exodus-14/15-hand",
+   "size": 54078,
+   "sha256": "67cd2d21418a2a26877871bba7e5ac052dd5c5e9239e802eaa55e64aaf05f5a5"
+  },
+  {
+   "art": "exodus-14/16-wind",
+   "size": 58394,
+   "sha256": "965725812b40dfb8707da73a335061d6642804b3572550f7bf35fec7c17e3ddc"
+  },
+  {
+   "art": "exodus-14/18-walls",
+   "size": 137804,
+   "sha256": "fc1f22705614cb5ea89c920adecc8bfa270fffabded4a2943350ba11cff5e4a4"
+  },
+  {
+   "art": "exodus-14/19-followed",
+   "size": 134416,
+   "sha256": "881983d90fd977d80d855282cbd28987b65b4f2a77cf9faf24428bef3a927759"
+  },
+  {
+   "art": "exodus-14/20-looked",
+   "size": 122860,
+   "sha256": "14e819500b872d7e74b08778d6b4307f3595ae6a65a00a7b2b9db57e56565aa1"
+  },
+  {
+   "art": "exodus-14/21-wheels",
+   "size": 125892,
+   "sha256": "6483cc37e379c154b60a134bb9a3e8274cff9979ff89482c952b13f36159cdcc"
+  },
+  {
+   "art": "exodus-14/22-flee",
+   "size": 148250,
+   "sha256": "b4331e0710327dd911bfa7f499e360a406c464b43af4b6b49f17ed0a133a6910"
+  },
+  {
+   "art": "exodus-14/23-returned",
+   "size": 120540,
+   "sha256": "f0f5223dde2713e1e40afbaf527ac64efac6b366bc162dc6295c2cf29ac92b9a"
+  },
+  {
+   "art": "exodus-14/24-covered",
+   "size": 88890,
+   "sha256": "5ea66e49f4c11e6543f0a0dadbed794013b99c8175ca24a3cb43f022d92797b9"
+  },
+  {
+   "art": "exodus-14/25-shore",
+   "size": 150392,
+   "sha256": "695100a27bfad08cfabb3ef72079fe4cf8b712e8d1680d06415abea6586563f7"
+  },
+  {
+   "art": "exodus-14/26-believed",
+   "size": 107562,
+   "sha256": "152910f9ee35b4727b8fc74e4403670b7e3b371759a1303d35aa6b3d4962e7e5"
+  }
+ ],
+ "daniel-6": [
+  {
+   "art": "daniel-6/01-kingdom",
+   "size": 191136,
+   "sha256": "01de1f65b80b1db18f453d405ffa3f3231423d4134e56263ea6b9da9a5a1e616"
+  },
+  {
+   "art": "daniel-6/02-daniel",
+   "size": 150346,
+   "sha256": "f63a76067f4eac7c24714a924d2227b59c48ea5951bf4b32e69f6668baeacb08"
+  },
+  {
+   "art": "daniel-6/03-sought",
+   "size": 140576,
+   "sha256": "a368d6dbf287d9765986f48a9c56209500192581be7d8b5880e31ac3a08d8e9a"
+  },
+  {
+   "art": "daniel-6/04-law",
+   "size": 128584,
+   "sha256": "4f7c052094e81a9e11510251dea64aa9127db96103e5071b73a92a6142c50bba"
+  },
+  {
+   "art": "daniel-6/05-assembled",
+   "size": 194126,
+   "sha256": "689248fab4ed31a0db2bf98908bdd90fdd1cfdf66d53f7cc999228b929810285"
+  },
+  {
+   "art": "daniel-6/26-mouth",
+   "size": 120784,
+   "sha256": "131cf1a96dc2093a653f62bc2b98fcdd64037f9e20e49fb6393d64d442d60902"
+  },
+  {
+   "art": "daniel-6/06-decree",
+   "size": 114398,
+   "sha256": "fd7bf50cbb2909caf4a9b4a193e01bc88315c9c140cdebef783949848d77fc23"
+  },
+  {
+   "art": "daniel-6/07-windows",
+   "size": 149290,
+   "sha256": "f60289039950b397486aed23ac0ebc3e2103146ad5eecb3e35e215dde7b12901"
+  },
+  {
+   "art": "daniel-6/08-found",
+   "size": 162174,
+   "sha256": "6a751b60e7ff193772fde2cdd2a11e388cca0910a9141fca1afae9e80be4488c"
+  },
+  {
+   "art": "daniel-6/09-accuse",
+   "size": 144078,
+   "sha256": "d770b10f5b0e69af5834c9b4af0ec2da8f1e1b54092595ac637d29c3bcd10852"
+  },
+  {
+   "art": "daniel-6/10-laboured",
+   "size": 139782,
+   "sha256": "5ec52d2623d87a2f9aea1e1ee9d0373d78367a83d9e1653c21a49465fb0405bd"
+  },
+  {
+   "art": "daniel-6/11-changed",
+   "size": 130918,
+   "sha256": "1d6b1673d8320f9e9bbc4eb4483b442301bdaa75d2a3f6de712fed6c67d94230"
+  },
+  {
+   "art": "daniel-6/12-cast",
+   "size": 152044,
+   "sha256": "78c1706f7b3ccaac4535e0626ed1facb7a04097ef90e9ef72d5ee5c0001c6383"
+  },
+  {
+   "art": "daniel-6/13-thygod",
+   "size": 154748,
+   "sha256": "f7a300339261f08bd56ad32214ba46be9dff6d33ced0fede1fe7a9a54389248b"
+  },
+  {
+   "art": "daniel-6/14-stone",
+   "size": 154970,
+   "sha256": "b21bccb47c0760f72c5aa62e813b1432f357ce821042372e3e79de856e0cd2b4"
+  },
+  {
+   "art": "daniel-6/15-seal",
+   "size": 134092,
+   "sha256": "a3d22dac6c9b4dc1ce85b4ccb3d99194b982cb054e0b738e1b3b70dfaac146c6"
+  },
+  {
+   "art": "daniel-6/16-fasting",
+   "size": 146746,
+   "sha256": "28bcecc0357d102ff2ab93c8710549e1527a441ee4b09c6e14bc48171bbf8591"
+  },
+  {
+   "art": "daniel-6/17-sleepless",
+   "size": 113162,
+   "sha256": "682af4b5b001be11e2e3749b222c5e531e911dcb578b1a8ea0d911489a1d39cd"
+  },
+  {
+   "art": "daniel-6/19-haste",
+   "size": 102930,
+   "sha256": "c5a4d25669b587e670d77d1203cb5833e3972c1d84b73eeb3d0fdd59064f75d0"
+  },
+  {
+   "art": "daniel-6/20-cried",
+   "size": 94542,
+   "sha256": "b2cb5176431e00bb7de52ea5c9778993cfa64fd6f7646ac59f8c72b2331698e5"
+  },
+  {
+   "art": "daniel-6/21-answer",
+   "size": 118376,
+   "sha256": "5cbc9a86f5b9e0a3929461acc08f1cf4d9bdbfce61c2e80e4af870c4d89e579b"
+  },
+  {
+   "art": "daniel-6/22-shut",
+   "size": 97816,
+   "sha256": "6ad4edb07a8248df334bcbf0e76aa8429ef616fd5f091dc856de1c794976b398"
+  },
+  {
+   "art": "daniel-6/23-takenup",
+   "size": 124192,
+   "sha256": "3b28f226c5930e07c27f2aeea3c665aa5257344995fb22dd1430cbda4091fc4a"
+  },
+  {
+   "art": "daniel-6/24-nohurt",
+   "size": 115498,
+   "sha256": "b352f7a98b4945b893ef932244e1126d007a22b591ef5a8f7d5507b217c213c0"
+  },
+  {
+   "art": "daniel-6/25-accusers",
+   "size": 143258,
+   "sha256": "56d4c81aa7a0f071627840a0d6b8ebf2f2e8afe93a2d520ccb54e92930558cd4"
+  },
+  {
+   "art": "daniel-6/27-wrote",
+   "size": 165772,
+   "sha256": "09a6e41f6703093a41daba80e4e2d2bc12177b35e9e5cfb60ae288aa8bce6cfa"
+  },
+  {
+   "art": "daniel-6/28-allpeople",
+   "size": 170148,
+   "sha256": "860e954ac29b450c6c85dfc21de55f09e38ccaaaf8daf439697b7c2a7ebf36b2"
+  },
+  {
+   "art": "daniel-6/29-prospered",
+   "size": 121460,
+   "sha256": "db150fd6d8233b27241bc578927661332fec56b79e1a163080d7c816e7e17f7f"
+  }
+ ],
+ "jonah-1": [
+  {
+   "art": "jonah-1/01-word",
+   "size": 159148,
+   "sha256": "9a2ff3739115a1e9220d2ec644ecc765169fff84e2a045d111fccdd97187b67f"
+  },
+  {
+   "art": "jonah-1/02-nineveh",
+   "size": 130422,
+   "sha256": "1962c1b88c74ed19eca8b48cc6d5e756bca6e273d838bb4b1cb4fe1d526a210c"
+  },
+  {
+   "art": "jonah-1/03-flee",
+   "size": 144756,
+   "sha256": "c8c3cf8645d04f41cb56e8737fdd71e637c7def165f4fbfdf36ab5c834779dc7"
+  },
+  {
+   "art": "jonah-1/04-joppa",
+   "size": 138416,
+   "sha256": "edab00abee8923d0a6410c02a2d77a6a9a523116aa1db80d8c9000a8bac048a4"
+  },
+  {
+   "art": "jonah-1/05-down",
+   "size": 153258,
+   "sha256": "b0b8ffae07a574580c7b6044a0099500f4ad2295bcea48569b2ce9eb26dda28f"
+  },
+  {
+   "art": "jonah-1/07-mariners",
+   "size": 159676,
+   "sha256": "9c760bfbf8066bf2767525c99877142418a8a9be8476287f4561add1f8123ea9"
+  },
+  {
+   "art": "jonah-1/08-asleep",
+   "size": 200904,
+   "sha256": "bd2658770188bf7c0de68ce1b08dcfc195e61afbd767c51e722772c29079a2f6"
+  },
+  {
+   "art": "jonah-1/09-captain",
+   "size": 160054,
+   "sha256": "c92388b5270ae3d9257b80cd4f3cb81839694c981b69b05c9136e3216ad17604"
+  },
+  {
+   "art": "jonah-1/10-lots",
+   "size": 147582,
+   "sha256": "3e183d2ff2fa7e81a5e774dd746ea22049283c43b1f8049b8da78d03f09b1a56"
+  },
+  {
+   "art": "jonah-1/11-questions",
+   "size": 176050,
+   "sha256": "07f4bfc0fe1bc6f6223c4fa179d6f8571906321ea09248f55c4c5bc1056ace3e"
+  },
+  {
+   "art": "jonah-1/12-hebrew",
+   "size": 146696,
+   "sha256": "acbc74e174d9b540b0b09dbf341bc273f4fe7f4be52970c1a33a8679a51f72f0"
+  },
+  {
+   "art": "jonah-1/13-rowed",
+   "size": 192982,
+   "sha256": "28deccdabdbc3cfba4b5f698c25c64d8e09310a72ac535f9877f3b1fb67d39f8"
+  },
+  {
+   "art": "jonah-1/14-cried",
+   "size": 135468,
+   "sha256": "4aa1f76ffd2227b7e5c94b84fac6d538aa34e21c5bf6444ac6de9d0ed6d6d5f1"
+  },
+  {
+   "art": "jonah-1/15-cast",
+   "size": 101916,
+   "sha256": "c6266d54c7752658130dd6eceaa860d0d85c8ad670a919f1523130d495bd7ac2"
+  },
+  {
+   "art": "jonah-1/16-ceased",
+   "size": 133186,
+   "sha256": "7e45b87b5f59934f0f61c2f9c40f544434bd054792c62cff27c44558c315873f"
+  },
+  {
+   "art": "jonah-1/17-vows",
+   "size": 101774,
+   "sha256": "273fcb79999b01b23b9e33195af9f2bf0b9a95bd1d935f9dbb22549bee5f48aa"
+  },
+  {
+   "art": "jonah-1/18-fish",
+   "size": 83022,
+   "sha256": "51ac0934431f75a19b622890c543e5120f6f64fc24feb17ee828f6343f1b64dd"
+  },
+  {
+   "art": "jonah-1/19-belly",
+   "size": 69652,
+   "sha256": "efa25072d228f234b9ab593e5a5b76216b81275557d4857b3db31a752ee99363"
+  }
+ ],
+ "jonah-2": [
+  {
+   "art": "jonah-1/19-belly",
+   "size": 69652,
+   "sha256": "efa25072d228f234b9ab593e5a5b76216b81275557d4857b3db31a752ee99363"
+  },
+  {
+   "art": "jonah-2/01-deep",
+   "size": 107066,
+   "sha256": "13c3e602a42cc5956d65eade536ab5f8ebcfa7fc3efeaeab3f6a029723be768e"
+  },
+  {
+   "art": "jonah-2/03-temple",
+   "size": 89824,
+   "sha256": "574ee96792bc2ef78fca9a6b4e069e0dd56e61ff588511eb96c531ccd7a23e3b"
+  },
+  {
+   "art": "jonah-2/02-weeds",
+   "size": 151060,
+   "sha256": "02b32a53f8a56f9d31e1a8253fde2798554943de8a9d7d1dc4f8f0c3abe54c83"
+  },
+  {
+   "art": "jonah-2/04-broughtup",
+   "size": 122162,
+   "sha256": "69b6d06db489a13a294913b4bb5603924b7ed8d4f4383d0566a49688e006c0a3"
+  },
+  {
+   "art": "jonah-2/06-dryland",
+   "size": 146478,
+   "sha256": "e95a0720c7ec9ead4d8c6e933a4845772c3e41c057973fa1d6b1f48afd31f424"
+  }
+ ],
+ "mark-4": [
+  {
+   "art": "mark-4/01-shore",
+   "size": 125838,
+   "sha256": "34325c4f2389741c1ff733ac6bd2d9fc92fde831e329bd779fc415a61e7781ee"
+  },
+  {
+   "art": "mark-4/02-boat",
+   "size": 111972,
+   "sha256": "f90893494d40d9b0a89a93b377523b5933bdd5d35c1bd34b82382bda1659012a"
+  },
+  {
+   "art": "mark-4/03-sower-2",
+   "size": 123536,
+   "sha256": "a1585108e701e11c269b0ae950f0990403127412b56b3a0e82c79f6d6faa830b"
+  },
+  {
+   "art": "mark-4/04-wayside",
+   "size": 137210,
+   "sha256": "b4dbeac5d4fd9ba78eb530d75f78e221915286d48dfdb15d0d2a65d13e6b45a7"
+  },
+  {
+   "art": "mark-4/04-wayside-2",
+   "size": 115540,
+   "sha256": "720a8fb31d9742fe0623b3610eff999420d3f7e1e5445ad236dd27a9b6afe398"
+  },
+  {
+   "art": "mark-4/05-stony",
+   "size": 88818,
+   "sha256": "14a89ea334d86918fa35ae6fd70520f4db815d623055f34c868f5319c4eaef2b"
+  },
+  {
+   "art": "mark-4/05-stony-2",
+   "size": 88662,
+   "sha256": "e33f403203b6aa3c70d557fe2c45f8abcb1af67248a80d23249af86e55e050f0"
+  },
+  {
+   "art": "mark-4/06-thorns",
+   "size": 85160,
+   "sha256": "3b353cd3c4929f03454f3c2f9d9114e47162062995c56a3cb075962e08cd51cb"
+  },
+  {
+   "art": "mark-4/06-thorns-2",
+   "size": 71494,
+   "sha256": "31b8740338cc360b18a47e946d3fd9183d5afd141540088a7694b8766c262fe5"
+  },
+  {
+   "art": "mark-4/07-good",
+   "size": 118550,
+   "sha256": "a295bab5446fcbd9a491ec74614158ee1d31cc6964002b6dafceaf38131b6cec"
+  },
+  {
+   "art": "mark-4/08-ears",
+   "size": 78290,
+   "sha256": "9c2db3a087fc7b930b3a8ade9ccf147be7fe7a7f14e9334d6b6e0e6356573871"
+  },
+  {
+   "art": "mark-4/10-alone",
+   "size": 137418,
+   "sha256": "7224bb91cd1a085bb4ee480d9f0f83abc692d3ae65c0f93dc77b6996c6ca4aba"
+  },
+  {
+   "art": "mark-4/11-outside",
+   "size": 118750,
+   "sha256": "a1a071dbcf6a74819f05fd7eee5e57a7298736fec159cb0ea8833dcb24686c58"
+  },
+  {
+   "art": "mark-4/13-snatch",
+   "size": 99822,
+   "sha256": "d2149517093e95cd18cb3d82120fcdb29830a4445880f97a25af13994f567120"
+  },
+  {
+   "art": "mark-4/15-candle",
+   "size": 111394,
+   "sha256": "aa1e3d264e3913a62cd9fbc7df6bf746bac9b7dd6dac900d54680dfbc9c292cd"
+  },
+  {
+   "art": "mark-4/15-candle-2",
+   "size": 107512,
+   "sha256": "2c479d896701d829b67bebfb430e41721c119f461d3c67c78572acabcc302cb5"
+  },
+  {
+   "art": "mark-4/16-measure",
+   "size": 108280,
+   "sha256": "d32bbabe4778d47e4536a2829dafc9ba4e2d0cf81e28ff558b52e88b9282db0a"
+  },
+  {
+   "art": "mark-4/17-cast",
+   "size": 100004,
+   "sha256": "a3adaa0755b4930653fa78fabe2fdec773442bb50ae7c034813401265bc1661d"
+  },
+  {
+   "art": "mark-4/18-night",
+   "size": 89338,
+   "sha256": "a8ab007c01c02fcec4cc68b34a1c018cb6dfa73b59388c0408c58c87da2ae51a"
+  },
+  {
+   "art": "mark-4/18-day",
+   "size": 91532,
+   "sha256": "e88fdc91a5bd8759481f34cbf298082532e1ae696d8b43a9cf908901817b4f9d"
+  },
+  {
+   "art": "mark-4/19-blade",
+   "size": 25188,
+   "sha256": "2ad9e62244d992f5780b127f9890f9c7a73060970d4b6ced0fc697e65531f316"
+  },
+  {
+   "art": "mark-4/19-ear",
+   "size": 26466,
+   "sha256": "4a9d755333e51a867ef5c801820485318218f4886179b0438dde4338125989ae"
+  },
+  {
+   "art": "mark-4/19-corn",
+   "size": 30500,
+   "sha256": "eccd295d00c168c29f6928c724ff876937b538e811e54653ea45e10c7dcbc903"
+  },
+  {
+   "art": "mark-4/20-sickle",
+   "size": 132468,
+   "sha256": "fb835af34389213006064cc2cd18ec84008535ebd8e5641b0600cdfc7c6b7c6e"
+  },
+  {
+   "art": "mark-4/21-mustard",
+   "size": 109348,
+   "sha256": "811a918c3a45baa0b2d5fb246d27e645a1858d49941412aef7167deeb4613a5b"
+  },
+  {
+   "art": "mark-4/22-tree",
+   "size": 192988,
+   "sha256": "94d4bd360d04a2d89c6d22b63119bf122306c7ddc76beb3f47515a93688d6a1b"
+  },
+  {
+   "art": "mark-4/22-tree-2",
+   "size": 184216,
+   "sha256": "c5b5cf4af2fcc2da67c0b8e9d751c741dea94384cd88b4e1772ab3a393c20c14"
+  },
+  {
+   "art": "mark-4/23-evening",
+   "size": 107998,
+   "sha256": "9d6072fbadc740eedc1c2eb3f0221d22779d0759f5861f93476017bea250e203"
+  },
+  {
+   "art": "mark-4/24-setout",
+   "size": 85678,
+   "sha256": "2fa8abbfb5a18ff20b3790c591c41a0eb0fecf7b192ebfd1cf845c84b78bde27"
+  },
+  {
+   "art": "mark-4/25-storm-2",
+   "size": 167946,
+   "sha256": "e2e495e6dffaebd3ebd319c49c500bcc4b3145a36b902c0e9581a820cf11687d"
+  },
+  {
+   "art": "mark-4/25-storm",
+   "size": 168894,
+   "sha256": "7fc8708f76c8b725a1eb405e8f209e5ea1e4b1868b70898a8474b880bfa94307"
+  },
+  {
+   "art": "mark-4/26-asleep",
+   "size": 128558,
+   "sha256": "c842c348107731c04b9e6a87e83a86c2ebac7bf290ff2b95ead12b696afb04d2"
+  },
+  {
+   "art": "mark-4/27-arose",
+   "size": 148046,
+   "sha256": "ab9823135e8ade46b16e8d2b272c9d10cdb751fc18791158eb1b27daa8fbf4d2"
+  },
+  {
+   "art": "mark-4/28-calm",
+   "size": 78594,
+   "sha256": "27759cc5aa47a670ce8d1c5246ae0dc5a773c048653fef3f2cab9c9f4b2b5dec"
+  },
+  {
+   "art": "mark-4/29-fear",
+   "size": 83560,
+   "sha256": "82171169c746139add349d713df95bb7c199c5a133d57f47f524d453daf1e82f"
+  }
+ ],
+ "luke-15": [
+  {
+   "art": "luke-15/01-near",
+   "size": 117522,
+   "sha256": "66b3cef12c7df27ca5ea5a8d135489635d01cacaf9556bf44f808187c8db7d35"
+  },
+  {
+   "art": "luke-15/02-murmur",
+   "size": 98880,
+   "sha256": "fd230f6c74fb8dfbf7d406361f6a338e0e0234b16340786930835b4562653f24"
+  },
+  {
+   "art": "luke-15/03-hundred",
+   "size": 102390,
+   "sha256": "3b3ffa7a3c895304e1ebd0e193d3dfafc7ae7800f5be2c66ac02361f7a19d972"
+  },
+  {
+   "art": "luke-15/04-lost",
+   "size": 73610,
+   "sha256": "2aaae53716a128719708d8106ad54e8f535080c6c9e45de544374c6b8b63ae67"
+  },
+  {
+   "art": "luke-15/05-seek",
+   "size": 116102,
+   "sha256": "eab9fb26a4ffd9a6b1bcf5e3b82cd2a65df37e291a166444c4dc2d6ae1c6609d"
+  },
+  {
+   "art": "luke-15/06-shoulders",
+   "size": 86080,
+   "sha256": "c827192d04ad616addd085470e07caf6eaf8293dcf3586418cb6cae34f3d82a9"
+  },
+  {
+   "art": "luke-15/07-rejoice",
+   "size": 101666,
+   "sha256": "41957389151e97d2d139919bf3866c76a8fcb2c74dec7c70d0854db52d7b771b"
+  },
+  {
+   "art": "luke-15/08-fold",
+   "size": 154738,
+   "sha256": "e31b37d93bc79aaf77740d5a2e17b79cb8160f20ec1d3886b90cccf674f60f7a"
+  },
+  {
+   "art": "luke-15/09-ten",
+   "size": 78424,
+   "sha256": "55b7ad291d66f664dd35f82c3c3bfa6db0a0fa902667e1bbdefe1b50b432db15"
+  },
+  {
+   "art": "luke-15/10-candle",
+   "size": 100104,
+   "sha256": "9b47f629c7b042ee48165c1de7c66f69ace5fc0396d5791e737528ae7ce804fd"
+  },
+  {
+   "art": "luke-15/11-sweep",
+   "size": 116372,
+   "sha256": "6c1a579daaf2c5b92a3c72e901c291f7b97e39a50ae600913a1a4fde35368e37"
+  },
+  {
+   "art": "luke-15/12-found",
+   "size": 58864,
+   "sha256": "c9213b76b0b0a62c3e8083334137ff58337912bcea8e9c30bac32037a93f7ff1"
+  },
+  {
+   "art": "luke-15/13-neighbours",
+   "size": 124306,
+   "sha256": "59d6be3bd18dbfe596ac57524183a211cdd3ba1cf98b95d21652a24b496c2f9a"
+  },
+  {
+   "art": "luke-15/14-twosons",
+   "size": 119380,
+   "sha256": "7b4392944d9f60bc662b63df9aac8628c9d80b7e4ee29eb144bab077e762f53f"
+  },
+  {
+   "art": "luke-15/15-divided",
+   "size": 97314,
+   "sha256": "a7861f24446e4677f97bf8e28f7d27cd70a1edff1eeeee15550f9c14d3d1e7d5"
+  },
+  {
+   "art": "luke-15/16-journey",
+   "size": 167058,
+   "sha256": "4a4d3c5f3df4801d1a30a1597079374712a57ee782a61c7fe12836626fec3433"
+  },
+  {
+   "art": "luke-15/17-riotous",
+   "size": 155444,
+   "sha256": "54be621bca791f132f6aafdf52500310a8fe5488348e24371916f22dc345d100"
+  },
+  {
+   "art": "luke-15/18-famine",
+   "size": 167734,
+   "sha256": "69e88087d9edf77650a814a9330552adac4f064f3ee3c75cd24aab5df2480584"
+  },
+  {
+   "art": "luke-15/19-swine",
+   "size": 125218,
+   "sha256": "c2de2d0037716817543365fe4cb01667ce2caa93554f4c56afffc1d1ce488fc5"
+  },
+  {
+   "art": "luke-15/20-husks",
+   "size": 237704,
+   "sha256": "4848927d86fc89357801b021c3f02c144ecbc66acabc44bc9cd0e9f7933ca658"
+  },
+  {
+   "art": "luke-15/21-came",
+   "size": 197486,
+   "sha256": "f684c607e10a582a65ef6c39d337035d44354e0001fdcd5c99c9a28e0fc182c8"
+  },
+  {
+   "art": "luke-15/22-arise",
+   "size": 167522,
+   "sha256": "c516a4dc4f2a69495299da5c5fa3ac1f8f954bea8ddc490b9cbdb8c0839d0c73"
+  },
+  {
+   "art": "luke-15/23-ran",
+   "size": 143512,
+   "sha256": "4b5fbb7c2177eeea7a1121ee7d633aa2689b554e967cef08cdad3a38db502f41"
+  },
+  {
+   "art": "luke-15/25-robe",
+   "size": 135078,
+   "sha256": "332a0e405479640e7e521dc25e5e7e9afeed5954b2b351351afd0aa848835540"
+  },
+  {
+   "art": "luke-15/26-merry",
+   "size": 128202,
+   "sha256": "c95e6b036ef21025572bf326296dd631af64214f5aa5abc35b670d7e24683083"
+  },
+  {
+   "art": "luke-15/27-field",
+   "size": 151540,
+   "sha256": "b07d4df8eeb89cbe76b6ddd182971eb9c00002cf3eb639037112a9b29d557ec0"
+  },
+  {
+   "art": "luke-15/28-servant",
+   "size": 129034,
+   "sha256": "f48d539eb093cafee44218c1fa1ac510f65ed97ca4b87583ff50b9022b6ff7f8"
+  },
+  {
+   "art": "luke-15/29-angry",
+   "size": 105256,
+   "sha256": "9c2b50350efc945dca4b16f21eb897830c6e383f8203e8b22f65e31b94e01f20"
+  },
+  {
+   "art": "luke-15/30-intreat",
+   "size": 130560,
+   "sha256": "5588c45d280588fcb0eb8de23c8a63ec99ad2901bc84cc5b467c1e1711feb2f8"
+  },
+  {
+   "art": "luke-15/31-thine",
+   "size": 158574,
+   "sha256": "8c38576dec030d4eb942ef35e701c102aa46c49e9a45b3e6f787499fb6533260"
+  },
+  {
+   "art": "luke-15/32-found",
+   "size": 132002,
+   "sha256": "9d79005555969ab19e774c94aa31aab97a4765210f58b6eeb990e0f91995555b"
+  }
+ ]
+}
