@@ -14,8 +14,9 @@
 import { create } from "zustand";
 import { synthesize } from "./api";
 import { AudioVoice, type Context, FADE } from "./audioVoice";
-import { type Film, filmFor } from "./film";
+import { type Film, filmAt, filmFor } from "./film";
 import { Desk } from "./film/desk";
+import { onDevice, useKept } from "./film/kept";
 import { type Line, linesOf, loadLines, NARRATOR, wordsBegun } from "./lines";
 import { showControls } from "./mediaControls";
 import { installedFor, NATURAL, useNaturalVoices } from "./naturalVoices";
@@ -398,8 +399,11 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       ? filmFor(now.module, now.place, now.queue)
       : null;
 
-  /** That film, if it is being watched. */
-  const watched = (now: Session) => (get().watching && !get().onPage ? filmHere(now) : null);
+  /** That film, if it is being watched: one that is not on this device yet is only heard. */
+  const watched = (now: Session) => {
+    const film = get().watching && !get().onPage ? filmHere(now) : null;
+    return film !== null && onDevice(film) ? film : null;
+  };
 
   /** From the beginning of the chapter a film has a while to itself before the first word. */
   const opening = (now: Session) => {
@@ -990,8 +994,17 @@ export async function readAloudAt(place: Location): Promise<void> {
   useSpeech.getState().start();
 }
 
-/** Watches the film of a chapter: from its beginning, or from the word it is being read at. */
+/**
+ * Watches the film of a chapter: from its beginning, or from the word it is being read at. A film
+ * that is not on this device is asked about first (`FilmFetch`), and nothing is fetched or begun.
+ */
 export async function watch({ book, chapter }: Location): Promise<void> {
+  const { library } = useReader.getState();
+  const film = library.status === "ready" ? filmAt(library.info.id, { book, chapter }) : null;
+  if (film !== null && !onDevice(film)) {
+    useKept.getState().ask({ book, chapter });
+    return;
+  }
   const { status, place, setOnPage, setWatching, resume, stop } = useSpeech.getState();
   setOnPage(false);
   setWatching(true);
@@ -1001,6 +1014,18 @@ export async function watch({ book, chapter }: Location): Promise<void> {
   }
   stop();
   await readAloudAt({ book, chapter });
+}
+
+/** Fetches the film of a chapter, at the reader's press, and watches it once it is here. */
+export async function fetchAndWatch(place: Location, film: Film): Promise<void> {
+  // Inside the press: on the iPhone sound may only start so, and the film comes a while after.
+  audio().wake();
+  if (!(await useKept.getState().fetch(film.folder))) return;
+  // Asked about something else, or nothing, in the meantime: it is kept, and not begun.
+  const { asked, ask } = useKept.getState();
+  if (asked?.book !== place.book || asked.chapter !== place.chapter) return;
+  ask(null);
+  await watch(place);
 }
 
 /** For tests: forgets what is being read without touching the voice. */

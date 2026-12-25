@@ -45,13 +45,16 @@ Write commits and pull request descriptions with the human author only: leave ou
   are never deleted: a removal clears the content and keeps the id as a marker. Every change
   sets `dirty` and `updated`, and times come in from the caller (WebAssembly has no clock the
   core can read). Keep to that when adding anything the reader writes; sync depends on it.
-- **Offline, except sync, updates and the natural voices.** Fonts are bundled and there is no
-  telemetry. The only network requests are to the reader's own sync server, once they have set it
-  up; on a computer, a look at GitHub for a new version at most once a day
+- **Offline, except sync, updates, the natural voices and a film's drawings.** Fonts are bundled
+  and there is no telemetry. The only network requests are to the reader's own sync server, once
+  they have set it up; on a computer, a look at GitHub for a new version at most once a day
   (`apps/desktop/src/updates.ts`; the reader can turn it off in About Sinai, and it sends nothing
-  about them); and the natural voices, once, from Hugging Face, by itself at the start
+  about them); the natural voices, once, from Hugging Face, by itself at the start
   (`fetchVoices` in `apps/desktop/src/naturalVoices.ts`), never again once the reader has removed
-  them. The server (`apps/sync`) must never see a note in the clear: everything is sealed in
+  them; and the drawings of a film that did not come with the app, once, from Sinai's own site
+  (www.sinaibible.com/read/films), only when the reader presses to watch it and says yes, never
+  at the start and never by itself (`apps/desktop/src/film/kept.ts`). It sends nothing about the
+  reader. The server (`apps/sync`) must never see a note in the clear: everything is sealed in
   `crates/core/src/sync.rs` first. The protocol is [docs/sync.md](docs/sync.md); change the
   server, the core and that page together.
 - **The core must run everywhere.** `crates/core`, `crates/import` and `crates/service` take no
@@ -76,6 +79,15 @@ Write commits and pull request descriptions with the human author only: leave ou
   `apps/desktop/src/data/lines`, for the KJV and the Berean, as places in a verse's words: change
   the text of either, or `spokenText`, and it must run again. A voice named in `scripts/casting.mjs`
   must be in the pack (`voices/mod.rs`) and have its pace measured (`CAST` in `voices/engine.rs`).
+- **Three films come with the app; the others are fetched.** Genesis 1, Psalm 23 and Luke 2, and
+  the cover of every film, are in the app (the list in `apps/desktop/src/film/kept.ts`). Every
+  other drawing is listed with its size and checksum in `apps/desktop/src/data/films.json`,
+  which `film.test.ts` writes (`pnpm --filter desktop exec vitest run src/film -u`). The shell
+  fetches and checks them by that list (`apps/desktop/src-tauri/src/films.rs`, with the voices'
+  `download.rs`), and the web build puts them on the site under names that carry the checksum
+  (`scripts/web.mjs`). A drawing changed is a new name, so an app from before it finds nothing
+  and says the film needs a newer Sinai. A new film: name its cover in `kept.ts`, then write the
+  list again.
 - **The look is designed, not a placeholder.** The window takes the colour of the part of the
   Bible being read (`apps/desktop/src/sections.ts`; tokens in `styles/app.css`). Read
   [DESIGN.md](DESIGN.md) and [PRODUCT.md](PRODUCT.md) before changing how anything looks.

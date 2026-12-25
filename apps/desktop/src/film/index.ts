@@ -7,7 +7,7 @@ import type { Location } from "../types";
 import { DANIEL_6 } from "./daniel-6";
 import { EXODUS_3 } from "./exodus-3";
 import { EXODUS_14 } from "./exodus-14";
-import { drawingFile, type Film, filmOf, lay, type Story } from "./film";
+import { drawingFile, type Film, filmAt as filmAtIn, filmOf, lay, type Story } from "./film";
 import { GENESIS_1 } from "./genesis-1";
 import { GENESIS_2 } from "./genesis-2";
 import { GENESIS_3 } from "./genesis-3";
@@ -43,8 +43,14 @@ export const STORIES: Partial<Record<string, Story>> = {
 export const filmFor = (translation: string, place: Location, lines: readonly Line[]) =>
   filmOf(STORIES, translation, place, lines);
 
+/** The film of a chapter in a translation, if there is one, whatever lines it is read in. */
+export const filmAt = (translation: string, place: Location) =>
+  filmAtIn(STORIES, translation, place);
+
 /** A film as it is offered: the chapter, how long it is, and the picture that stands for it. */
 export interface Showing extends Location {
+  /** The film's folder, which the shell knows a fetched film by. */
+  folder: string;
   minutes: number;
   cover: string;
   tone: Tone;
@@ -63,6 +69,7 @@ export function filmsIn(translation: string): readonly Showing[] {
       return {
         book,
         chapter: Number(chapter),
+        folder: story.folder,
         minutes: Math.round(lay(story).total / 60),
         cover: drawingFile(story, story.cover),
         tone: story.tones[tone ?? ""] ?? story.god,

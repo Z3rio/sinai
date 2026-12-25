@@ -13,6 +13,7 @@ import { type ComponentType, useEffect } from "react";
 import { canAddBibles } from "../api";
 import { useAppearance } from "../appearance";
 import { useCompact } from "../compact";
+import { fetchSize, useKept } from "../film/kept";
 import { useNaturalVoices } from "../naturalVoices";
 import { canRemind, useReminder } from "../reminder";
 import { type SettingsPage, useSettings } from "../settings";
@@ -337,6 +338,40 @@ function AloudPage() {
       <div className="settings-list">
         <VoiceChoice />
       </div>
+      <KeptFilms />
     </>
+  );
+}
+
+/**
+ * The films fetched to this device, together: what they weigh, and a way to take them off. The
+ * ones that came with the app are not among them. A browser, which fetches none, has no such row.
+ */
+function KeptFilms() {
+  const films = useKept((state) => state.films);
+  useEffect(() => {
+    void useKept.getState().load();
+  }, []);
+  if (films.length === 0) return null;
+  const kept = films.filter((film) => film.kept);
+  const size = kept.reduce((sum, film) => sum + film.size, 0);
+  return (
+    <Setting
+      title="Films on this device"
+      detail={
+        kept.length === 0
+          ? "None fetched yet. A film that did not come with Sinai is fetched once, the first time you watch it, and kept here."
+          : `${kept.length} fetched, ${fetchSize(size)}. A film taken off is fetched again the next time you watch it.`
+      }
+    >
+      <button
+        type="button"
+        className="setting-button"
+        disabled={kept.length === 0}
+        onClick={() => void useKept.getState().remove()}
+      >
+        Remove
+      </button>
+    </Setting>
   );
 }

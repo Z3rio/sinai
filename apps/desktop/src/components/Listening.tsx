@@ -25,6 +25,7 @@ import {
 import { verseInTranslations } from "../api";
 import { happeningAt, languageOf, useChapterAbout, usePlainWords } from "../chapterAbout";
 import { useCompact } from "../compact";
+import { useKept, useOnDevice } from "../film/kept";
 import type { Line, Speaker } from "../lines";
 import { chapterBook } from "../navigation";
 import { useMarked, useNotes } from "../notes";
@@ -161,7 +162,9 @@ function Script({ books, place }: { books: readonly Book[]; place: Location }) {
   const strip = useRef<HTMLButtonElement>(null);
   const touched = useRef(Number.NEGATIVE_INFINITY);
   const { toggle, seek, step, stop, setOnPage, setWatching } = useSpeech.getState();
-  const watched = watching ? film : null;
+  // A film that is not on this device yet is only heard, until the reader has it fetched.
+  const here = useOnDevice(film);
+  const watched = watching && here ? film : null;
   const plain = usePlainWords((state) => state.on);
   const compact = useCompact();
 
@@ -463,7 +466,11 @@ function Script({ books, place }: { books: readonly Book[]; place: Location }) {
           {starAndNote}
         </div>
         {film === null || watched !== null || notes ? null : (
-          <button type="button" className="listening-watch" onClick={() => setWatching(true)}>
+          <button
+            type="button"
+            className="listening-watch"
+            onClick={() => (here ? setWatching(true) : useKept.getState().ask(place))}
+          >
             <Clapperboard size={16} strokeWidth={1.75} aria-hidden="true" />
             Watch this chapter
           </button>

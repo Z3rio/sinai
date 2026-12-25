@@ -3,10 +3,12 @@
 // modules sent both ways a host may send a .gz file. The app manifest must read. A chapter's own
 // address must come ready-made, with its text and its guide, before any script runs, and the
 // app must then open on that chapter in that translation. Then, once the service worker has
-// kept everything, the server goes away and the chapter's address must open again. CI runs it;
-// CHROME names the browser when it is not where this looks.
+// kept everything, the server goes away and the chapter's address must open again. Before all
+// that, every drawing an app fetches for a film must be in the build, as the app expects it. CI
+// runs it; CHROME names the browser when it is not where this looks.
 import { spawn } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -14,6 +16,18 @@ import { basename, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const dist = fileURLToPath(new URL("../dist-web/", import.meta.url));
+
+// The apps fetch a film's drawings from here by these names, and keep only what matches
+// (src-tauri/src/films.rs).
+const films = JSON.parse(readFileSync(new URL("../src/data/films.json", import.meta.url), "utf8"));
+for (const { art, sha256 } of Object.values(films).flat()) {
+  const file = `films/${art}.${sha256.slice(0, 12)}.webp`;
+  const found = createHash("sha256")
+    .update(readFileSync(`${dist}${file}`))
+    .digest("hex");
+  if (found !== sha256) throw new Error(`${file} is not the drawing the apps expect.`);
+}
+console.log(`The drawings of ${Object.keys(films).length} films are as the apps expect them.`);
 const PORT = 4173;
 const DEBUG = 9229;
 const EXPECTED = "In the beginning was the Word";

@@ -1,13 +1,13 @@
-import { Check } from "lucide-react";
+import { Check, Download } from "lucide-react";
 import { useId } from "react";
 import { filmsIn, type Showing } from "../film";
+import { drawingUrl, useKept } from "../film/kept";
 import { useNaturalVoices } from "../naturalVoices";
 import { chapterBook } from "../navigation";
 import { sectionOf } from "../sections";
 import { pickReader, useSpeech, watch } from "../speech";
 import { useReader } from "../store";
 import type { Book, Location } from "../types";
-import { drawingUrl } from "./Film";
 import { sectionColour } from "./HomePage";
 
 const NONE: readonly Showing[] = [];
@@ -56,6 +56,19 @@ export function Cover({ film: { cover, tone } }: { film: Showing }) {
   );
 }
 
+/** Beside a film's length where it is not on this device yet: what there is to fetch. */
+function ToFetch({ size }: { size: number | undefined }) {
+  if (size === undefined) return null;
+  return (
+    <>
+      {" · "}
+      <Download size={11} strokeWidth={2} aria-hidden="true" className="film-card-fetch" />
+      <span className="sr-only">to fetch: </span>
+      {Math.max(1, Math.round(size / 1_000_000))} MB
+    </>
+  );
+}
+
 /** On Watch: the chapters that can be watched, each begun by a press, the finished ones ticked. */
 export function FilmShelf({
   books,
@@ -66,6 +79,8 @@ export function FilmShelf({
   read: readonly Location[];
 }) {
   const films = useFilms();
+  // What a film that is not on this device yet weighs: it is fetched at the first press.
+  const fetched = useKept((state) => state.films);
   if (films.length === 0) return null;
   const finished = new Set(read.map(({ book, chapter }) => `${book} ${chapter}`));
   const done = films.filter((film) => finished.has(`${film.book} ${film.chapter}`)).length;
@@ -95,7 +110,10 @@ export function FilmShelf({
               <span className="film-card-name">
                 {chapterBook(books, film.book)} {film.chapter}
               </span>
-              <span className="film-card-time">{film.minutes} min</span>
+              <span className="film-card-time">
+                {film.minutes} min
+                <ToFetch size={fetched.find(({ id, kept }) => !kept && id === film.folder)?.size} />
+              </span>
             </button>
           </li>
         ))}

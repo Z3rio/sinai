@@ -142,6 +142,8 @@ it counts is in [apple.md](apple.md#testflight-from-github), step 7.
 > needed to review the app. Reading aloud uses the voices installed on the device until the
 > natural voices are here: about 69 MB of data, no code, downloaded once in the background from
 > Hugging Face. The app works without them, and Settings, Read aloud shows them and removes them.
+> Three of the films come with the app. The drawings of any other (1 to 4 MB of pictures, no code)
+> are fetched from www.sinaibible.com only when the reader presses to watch that film and agrees.
 
 ## Screenshots
 

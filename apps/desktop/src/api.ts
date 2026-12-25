@@ -17,6 +17,7 @@ import type {
   FollowedPlan,
   Highlighted,
   HowItWent,
+  KeptFilm,
   LexiconEntries,
   Location,
   MapPlace,
@@ -550,6 +551,35 @@ export function synthesize(
   speed: number,
 ): Promise<ArrayBuffer> {
   return invoke<ArrayBuffer>("synthesize", { id, text, voice, speed });
+}
+
+/** The films whose drawings are fetched, and which of them are on this device. */
+export function keptFilms(): Promise<KeptFilm[]> {
+  return invoke<KeptFilm[]>("kept_films");
+}
+
+/** Fetches a film's drawings, telling `onProgress` how far it has come. Fails with a `FilmProblem`. */
+export function fetchFilm(
+  id: string,
+  onProgress: (progress: DownloadProgress) => void,
+): Promise<KeptFilm[]> {
+  const progress = new Channel<DownloadProgress>();
+  progress.onmessage = onProgress;
+  return invoke<KeptFilm[]>("fetch_film", { id, progress });
+}
+
+export function cancelFilmFetch(id: string): Promise<void> {
+  return invoke<void>("cancel_film_fetch", { id });
+}
+
+/** Takes the fetched films off this device. */
+export function removeFilms(): Promise<KeptFilm[]> {
+  return invoke<KeptFilm[]>("remove_films");
+}
+
+/** Drawing `art` (`jonah-1/19-belly`) of fetched film `id`, as the bytes of its file. */
+export function filmDrawing(id: string, art: string): Promise<ArrayBuffer> {
+  return invoke<ArrayBuffer>("film_drawing", { id, art });
 }
 
 /** Whether this copy updates itself: a release on a computer. */

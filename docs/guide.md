@@ -327,6 +327,13 @@ words stand at the foot. The controls go out of the way after a moment; move the
 bring them back, and press the picture to pause. **Only listen** goes back to the script. It needs the
 natural voices. More chapters are to come.
 
+Genesis 1, Psalm 23 and Luke 2 come with Sinai. Any other film is fetched the first time you watch
+it: Sinai says how large it is (1 to 4 MB) and asks first, fetches its drawings once from
+sinaibible.com, and keeps them, so the film plays without the internet from then on. Without a
+connection it says so, and **Try again** fetches it when there is one. Nothing is fetched before you
+press. In Settings, Read aloud, **Films on this device** shows how much room the fetched films take,
+and **Remove** takes them off; a film taken off is fetched again the next time you watch it.
+
 To see which chapters have a film, look for a small play arrow by the chapter's number, in the book
 list and on a book's own page. **Watch** shows them all under **Chapters to watch**, and a chapter that has
 one says so under its title. Press the picture or the button to begin.

@@ -1456,7 +1456,10 @@ A chapter that is a story can be watched: linocuts in ink on paper that move whi
 read (`components/Film.tsx`, `src/film/`). Genesis 1 to 3, Genesis 7 and 8 (the flood), Exodus 3 and 14, Psalm 23, Daniel 6, Jonah 1 and 2, Mark 4, Luke 2 and Luke 15 in the King James Version are made. It is an
 extra beside the listening view, never in its place: **Watch this chapter**, a solid button in the
 accent under the chapter's name, begins it; "Only listen" goes back at the same word; and which of
-the two the reader likes is kept. It is offered only where a natural voice reads.
+the two the reader likes is kept. It is offered only where a natural voice reads. Genesis 1, Psalm 23
+and Luke 2 come with the app, whole; of every other film the cover does, so all are offered alike,
+and the rest of its drawings are fetched from Sinai's site the first time it is watched
+(`film/kept.ts`).
 
 - **Which chapters have one** is told wherever a chapter is chosen, and only of films that can be
   watched there and then. In the chapter lists (the book list, a book's page, the phone's sheet) a
@@ -1465,10 +1468,22 @@ the two the reader likes is kept. It is offered only where a natural voice reads
   minutes it takes, a 34px hairline button with the icon in the accent. On Watch, **Chapters to
   watch**: a ruled panel with a card for each, as many to a row as fit at 190px or more (two on a
   phone): one drawing of the film in its own colours (its `cover`), the chapter in the
-  serif at 16px and the minutes in faint. A film whose chapter is marked read wears Today's
+  serif at 16px and the minutes in faint, and after them, where the film is not on this device yet,
+  an 11px download mark and what there is to fetch ("5 min · 4 MB"). A film whose chapter is marked read wears Today's
   ticked circle in the cover's corner, in its book's colour, and the heading counts them ("1 of 3
-  finished"). A press begins the film at once. Where none can be watched, the box
+  finished"). A press begins the film at once, or asks first where it has to be fetched. Where none can be watched, the box
   of an empty place says what is missing and leads to it: the voices, or the Bibles.
+- **A film that is not on the device** is never fetched by itself. Every way to watch it asks
+  first, in the small window of the question about chapters heard: the chapter "as a film" at 15px
+  semibold, its cover, one sentence in muted (it is not on this device yet; its drawings, about so
+  many MB, are fetched once from Sinai's site and kept here; after that it plays without the
+  internet), and "Not now" beside "Fetch and watch" in the accent. While it comes, one line and the
+  4px bar in the accent on the hover tint, with Cancel; the film begins by itself once it is all
+  here. Where it could not be fetched, the reason stands there instead: without a connection it
+  says so, with "Try again"; a film drawn anew since this version says that it needs a newer Sinai,
+  with Close alone. A reader who likes to watch hears such a chapter until they ask for its film.
+  Settings, Read aloud, ends with one row for them all, "Films on this device": how many are
+  fetched and what they weigh, and Remove.
 
 - **The pictures** are block prints like the books', cut as two masks and coloured as they are drawn:
   one ink, one paper, and at most one more colour, kept for what the story turns on: a red in
@@ -1516,7 +1531,11 @@ the two the reader likes is kept. It is offered only where a natural voice reads
 - **Making one:** a story is a list of scenes hung on words of the text (`src/film/genesis-1.ts`), over
   drawings of its own, or another film's, and sounds that all films share. `scripts/film.py` measures the lines, cuts the
   drawings and says how they are asked for. Few drawings, moved well: about forty for six minutes. A
-  phone held upright sees the middle third of a picture, so the camera ends on what matters.
+  phone held upright sees the middle third of a picture, so the camera ends on what matters. A new
+  film's cover is named in `film/kept.ts`, to come with the app; `vitest -u` then writes what the
+  shell fetches, with its checksums, into `src/data/films.json`, and the web build puts those
+  drawings on the site under names that carry the checksum (`scripts/web.mjs`). A film drawn anew
+  has new names there, so an app from before it says that the film needs a newer Sinai.
 
 ### About this chapter
 
@@ -1828,4 +1847,5 @@ control takes one of the kinds below; it does not bring an animation of its own.
 - **Don't** spread caps beyond the places listed under Caps, and never set a title, a button or a
   sentence in them.
 - **Don't** blur or animate whole chapters of text, and don't add motion the reader did not cause.
-- **Don't** load fonts, icons or anything else from the network.
+- **Don't** load fonts, icons or anything else from the network. A film's drawings are the one
+  thing fetched, by the shell and at the reader's press ([A chapter as a film](#a-chapter-as-a-film)).
