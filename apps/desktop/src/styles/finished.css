@@ -203,7 +203,7 @@
   line-height: 1.2;
   letter-spacing: -0.01em;
   text-wrap: balance;
-  animation: reveal 260ms var(--ease-out) 460ms backwards;
+  animation: arrive 260ms var(--ease-out) 460ms backwards;
 }
 
 .finished .chapter-marks {
@@ -211,7 +211,7 @@
   width: 100%;
   height: 22px;
   margin-top: 4px;
-  animation: reveal 260ms var(--ease-out) 580ms backwards;
+  animation: arrive 260ms var(--ease-out) 580ms backwards;
 }
 
 /* The chapter's own mark fills with ink from its foot. */
@@ -231,7 +231,7 @@
   margin-top: -3px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  animation: reveal 260ms var(--ease-out) 580ms backwards;
+  animation: arrive 260ms var(--ease-out) 580ms backwards;
 }
 
 /* A figure turns over: what it was goes up and out, what it is comes up into its place. */
@@ -266,7 +266,7 @@
   background: var(--accent-soft);
   border-radius: 999px;
   font-variant-numeric: tabular-nums;
-  animation: reveal 260ms var(--ease-out) 700ms backwards;
+  animation: arrive 260ms var(--ease-out) 700ms backwards;
 }
 
 /* The flame catches: from an ember it flares, leans, and burns evenly. */
@@ -295,7 +295,7 @@
 .finished-milestone {
   font-size: 12.5px;
   color: var(--muted);
-  animation: reveal 300ms var(--ease-out) 820ms backwards;
+  animation: arrive 300ms var(--ease-out) 820ms backwards;
 }
 
 .finished-milestone > span {
@@ -318,7 +318,7 @@
   background: var(--accent-deep);
   border-radius: 8px;
   transition: background-color 120ms;
-  animation: reveal 260ms var(--ease-out) 940ms backwards;
+  animation: arrive 260ms var(--ease-out) 940ms backwards;
 }
 
 .finished-next:hover {
@@ -343,7 +343,7 @@
   color: var(--accent);
   border-radius: 7px;
   transition: background-color 120ms;
-  animation: reveal 260ms var(--ease-out) 940ms backwards;
+  animation: arrive 260ms var(--ease-out) 940ms backwards;
 }
 
 .finished-undo:hover {
