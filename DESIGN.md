@@ -718,9 +718,9 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   and reads it aloud.
 - **Explore** (`components/Explore.tsx`, `styles/explore.css`; the day's picks in
   `src/explore.ts`): the study tools out of their menu, a card each, and no tool of its own.
-  Two columns 44px apart, each as long as its own cards (Themes, Map, Hebrew and Greek; People
-  and places, Recall); under 760px one column, in the order Themes, People and places, Map,
-  Recall, Hebrew and Greek. A card is a panel under a strong hairline: the tool's icon at 13px
+  Two columns 44px apart, each as long as its own cards (Themes, Map, Hebrew and Greek; Five
+  minutes on a theme, People and places, Recall); under 760px one column, in the order Five
+  minutes on a theme, Themes, People and places, Map, Recall, Hebrew and Greek. A card is a panel under a strong hairline: the tool's icon at 13px
   and its name as the heading, a muted 13px line on what it is, what it has for today, and
   "Open the themes" in muted 12.5px at 500, which opens the tool as the Study menu does.
   - **What it has for today** is a row the width of the card: the name in the serif at 24px, a
@@ -737,6 +737,23 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   - **Recall** is home's own panel, a question right there. Before anything is read or starred
     a line says what will stand there, over a button to the next reading.
   - A tool with nothing for the day keeps its card, its line and its way in.
+  - **Five minutes on a theme** is the one card that is no tool: an hourglass and its name as
+    the heading, "A few short passages for how you are today." and eight plain words as hairline
+    buttons like Today's ways on, wrapping: Afraid, Anxious, Thankful, Grieving, Tired, Lonely,
+    Tempted, Glad. Each stands for a theme of the topical index (`FEELINGS` in `src/explore.ts`:
+    the only thing kept for it); a word whose theme the index lacks is not drawn, and without
+    the index there is no card.
+  - **The sitting** (`components/Sitting.tsx`) takes the place of the cards, crossfading as
+    pages do and opening at its head. Where a page's date stands, "Explore" in caps with a
+    chevron leads back; the name is "When you are afraid". Under it, four short passages one
+    after another, 40px apart in a column of 38rem: each has its name in 12px at 600 in the
+    colour of its part of the Bible, and its words in full in the serif at 21px with a line
+    height of 1.6, in the translation being read. They are the passages that say most of the
+    theme, those of at most twelve verses in one chapter; where it has eight, the first four and
+    the next take turns by the day. They come in as every list does. Under a strong hairline, the
+    ways on as Today's are drawn: "Read Psalm 34" with an arrow in the accent, the chapter the
+    last passage is from, opened at it, and "Back to Today". Nothing is kept of a sitting, it
+    has no address of its own, and it keeps no day: only a chapter read, heard or watched does.
 - **Plans:** the plan card when a plan is followed, then the reading plans panel
   ([Reading plans](#reading-plans)).
 - **Stats** (`components/Stats.tsx`, `styles/stats.css`; worked out in `src/stats.ts`): what the
