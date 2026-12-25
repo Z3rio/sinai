@@ -1093,8 +1093,9 @@
   margin-bottom: 14px;
 }
 
+/* The words take most of the room; the verse field (below) is set on its own. */
 .prayers-field {
-  flex: 1 1 14em;
+  flex: 3 1 15em;
   min-width: 0;
   height: 34px;
   padding: 0 11px;
@@ -1118,12 +1119,15 @@
 /* The verse and Add keep together: beside the words where there is room, under them if not. */
 .prayers-end {
   display: flex;
-  flex: 1 1 13em;
+  flex: 1 1 12em;
   gap: 8px;
+  min-width: 0;
 }
 
+/* No width of its own, so an input's built-in one does not widen the row. */
 .prayers-verse {
   flex: 1 1 7em;
+  width: 0;
 }
 
 .prayers-verse[aria-invalid="true"] {
