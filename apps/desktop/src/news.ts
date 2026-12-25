@@ -26,6 +26,26 @@ const watch = { way: "Watch", to: { place: "watch" } } as const;
 
 export const NEWS: readonly News[] = [
   {
+    version: "0.3.24",
+    lines: [
+      {
+        text: "Explore has five minutes on a theme: a few passages, one after another.",
+        way: "Explore",
+        to: { place: "explore" },
+      },
+      {
+        text: "Stats keeps your milestones, and makes a month or a year a picture to keep or share.",
+        way: "Stats",
+        to: { place: "stats" },
+      },
+      {
+        text: "Reading aloud can stop by itself, with a sleep timer beside the speed. The days in a row can be left out.",
+        way: "Settings",
+        to: { settings: "today" },
+      },
+    ],
+  },
+  {
     version: "0.3.23",
     lines: [{ text: "The crossing of the sea, Exodus 14, is a film.", ...watch }],
   },
