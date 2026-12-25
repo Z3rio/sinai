@@ -481,7 +481,8 @@ iPhone or an iPad, so that it is there without opening Sinai. It changes at midn
 A long verse is cut at a word in a small widget; a larger one shows more of it. To choose the
 translation, hold the widget and press **Edit Widget** (on the lock screen, press it while
 customising). Until you choose, it is the translation in the phone's language: Svenska 1917 for
-Swedish, the King James Version otherwise. A press on a widget opens Sinai.
+Swedish, the King James Version otherwise. A press on a widget opens Sinai at that verse, in
+the translation you are reading there.
 
 A widget asks nothing of the network and tells no one anything: the year's verses are in the app.
 

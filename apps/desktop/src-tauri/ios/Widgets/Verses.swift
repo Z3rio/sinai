@@ -5,6 +5,8 @@ struct Verse: Equatable {
     /// The place as the translation names and numbers it: `Psalm 23:1–2`.
     var reference: String
     var text: String
+    /// The verse's address on the web, after `/read/`: `kjv/psalms/23#v1`.
+    var address: String
     /// The colour of the part of the Bible it is from, as `sections.ts` gives it.
     var hue: Double
     var chroma: Double
@@ -24,6 +26,7 @@ struct Verses: Decodable {
         struct Words: Decodable {
             let reference: String
             let text: String
+            let address: String
         }
 
         let hue: Double
@@ -69,7 +72,10 @@ struct Verses: Decodable {
         guard let found = days[day] else { return nil }
         let wanted = [translation, preferred?.id].compactMap { $0 } + translations.map(\.id)
         guard let words = wanted.lazy.compactMap({ found.verses[$0] }).first else { return nil }
-        return Verse(reference: words.reference, text: words.text, hue: found.hue, chroma: found.chroma)
+        return Verse(
+            reference: words.reference, text: words.text, address: words.address,
+            hue: found.hue, chroma: found.chroma
+        )
     }
 }
 

@@ -7,6 +7,7 @@
 // spells the books and the titles the same way: change them together. Home's places are all
 // served the first page (the routes in .github/workflows/ci.yml).
 
+import { listBooks, verseInTranslations } from "./api";
 import { chapterBook } from "./navigation";
 import type { HomePlace, Page } from "./store";
 import type { Book, Location, ModuleInfo } from "./types";
@@ -83,6 +84,46 @@ export function placeAsked(
   const chapter =
     address.chapter !== null && book.chapters.includes(address.chapter) ? address.chapter : null;
   return { book: book.code, chapter, verse: chapter === null ? null : address.verse };
+}
+
+/** The app's own scheme, which a widget's verse is at: the web's address under another name. */
+const APP = "sinai://read/";
+
+/** Reads an address in the app's own scheme, `sinai://read/kjv/john/3#v16`: null for any other. */
+export function askedByApp(url: string): Asked | null {
+  if (!url.startsWith(APP)) return null;
+  const [path = "", verse] = url.slice(APP.length).split("#");
+  return askedBy("/", `/${path}`, verse === undefined ? "" : `#${verse}`);
+}
+
+/**
+ * Where an address in the app's own scheme leads for a reader of the translation `mine`, whose
+ * books are `books`: the same verse in that translation, since a press on a widget changes no
+ * setting. The address names the book and counts the verses as its own translation does, so both
+ * are looked up there. Null when it names no chapter the reader's translation has.
+ */
+export async function placeOpened(
+  url: string,
+  mine: string,
+  books: readonly Book[],
+): Promise<{ book: string; chapter: number; verse?: number } | null> {
+  const asked = askedByApp(url);
+  if (asked === null) return null;
+  const same = asked.translation === mine;
+  const theirs = same ? books : await listBooks(asked.translation).catch(() => []);
+  const place = placeAsked(theirs, asked);
+  if (place === null || place.chapter === null) return null;
+  let { chapter, verse } = place;
+  if (!same && verse !== null) {
+    const all = await verseInTranslations(place.book, chapter, verse, asked.translation).catch(
+      () => [],
+    );
+    const here = all.find((entry) => entry.module === mine);
+    if (here !== undefined) ({ chapter, verse } = here);
+  }
+  const book = books.find((candidate) => candidate.code === place.book);
+  if (book === undefined || !book.chapters.includes(chapter)) return null;
+  return { book: book.code, chapter, ...(verse === null ? {} : { verse }) };
 }
 
 /** What the leading pane shows, as its address and the tab's title say it. */
