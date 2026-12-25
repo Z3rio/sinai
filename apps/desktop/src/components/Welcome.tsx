@@ -1,5 +1,7 @@
 import {
   ArrowRight,
+  Bell,
+  BellOff,
   BookOpen,
   Clapperboard,
   Footprints,
@@ -8,6 +10,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNews } from "../news";
+import { canRemind, useReminder } from "../reminder";
 import { type TakenIn, useWelcome } from "../welcome";
 import { PlaceHead } from "./HomePage";
 import { TodayRow } from "./Today";
@@ -55,23 +58,42 @@ const WAYS: readonly Choice<TakenIn>[] = [
   },
 ];
 
+const REMIND: readonly Choice<boolean>[] = [
+  {
+    value: true,
+    title: "Yes, remind me",
+    note: "The phone asks whether Sinai may show notices. Settings changes the hour.",
+    icon: Bell,
+  },
+  {
+    value: false,
+    title: "No reminder",
+    note: "Sinai stays quiet until you open it.",
+    icon: BellOff,
+  },
+];
+
 /**
  * The welcome, in Today's place the first time it opens for a reader who has read and written
- * nothing: two questions, each of which can be skipped, then Today. What is answered stays on
- * the device, and it is never shown again.
+ * nothing: two questions, and a third on a phone that can remind (`reminder.ts`), each of which
+ * can be skipped, then Today. What is answered stays on the device, and it is never shown again.
  */
 export function Welcome({ book }: { book: string }) {
   const set = useWelcome((state) => state.set);
   const [step, setStep] = useState(1);
-  const finish = (first?: TakenIn) => {
-    set(first === undefined ? { seen: true } : { seen: true, first });
+  const reminds = canRemind();
+  const of = reminds ? 3 : 2;
+  const finish = () => {
+    set({ seen: true });
     // A reader who is welcomed is not also told what is new.
     useNews.getState().dismiss();
   };
+  const afterWay = () => (reminds ? setStep(3) : finish());
   return step === 1 ? (
     <Step
       key={1}
       at={1}
+      of={of}
       book={book}
       title="Have you read the Bible before?"
       words="Either answer is a good one. It decides where Today begins, and it stays on this device: there is no account, and nothing is sent anywhere."
@@ -82,22 +104,43 @@ export function Welcome({ book }: { book: string }) {
       }}
       onSkip={() => setStep(2)}
     />
-  ) : (
+  ) : step === 2 ? (
     <Step
       key={2}
       at={2}
+      of={of}
       book={book}
       title="How do you like to take it in?"
       words="Today puts that first. All three are always there, and Settings changes it."
       choices={WAYS}
-      onPick={finish}
-      onSkip={() => finish()}
+      onPick={(first) => {
+        set({ first });
+        afterWay();
+      }}
+      onSkip={afterWay}
+    />
+  ) : (
+    <Step
+      key={3}
+      at={3}
+      of={of}
+      book={book}
+      title="Would you like a reminder each day?"
+      words="One notice a day with the day’s verse, at eight in the morning. It says nothing of days missed, and it stops by itself when Sinai has not been opened for two weeks."
+      choices={REMIND}
+      onPick={(on) => {
+        // Yes asks the phone's leave now; no leaves it off, to be turned on in Settings.
+        if (on) useReminder.getState().set({ on: true });
+        finish();
+      }}
+      onSkip={finish}
     />
   );
 }
 
 function Step<T>({
   at,
+  of,
   book,
   title,
   words,
@@ -106,6 +149,8 @@ function Step<T>({
   onSkip,
 }: {
   at: number;
+  /** How many questions there are. */
+  of: number;
   /** The book being read, whose part of the Bible colours the page. */
   book: string;
   title: string;
@@ -121,7 +166,7 @@ function Step<T>({
   }, [at]);
   return (
     <section ref={step} className="welcome chapter-enter" aria-label="Welcome" tabIndex={-1}>
-      <PlaceHead title={title} date={`Welcome to Sinai · ${at} of 2`} />
+      <PlaceHead title={title} date={`Welcome to Sinai · ${at} of ${of}`} />
       <p className="welcome-words">{words}</p>
       <ul className="today-list">
         {choices.map(({ title: name, note, icon: Icon, value }) => (

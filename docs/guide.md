@@ -51,8 +51,12 @@ and the others are a row at the top of it. They are in Go to as well.
 The first time Today opens, before you have read or written anything, Sinai asks two things:
 whether the Bible is new to you (then Today begins with Mark, the shortest account of the life
 of Jesus) and whether you like best to read, to listen or to watch, which is what Today puts
-first. Either can be skipped, the answers stay on your device, and it does not ask again;
-**Settings, Today** changes what comes first. There is no account to make.
+first. On a phone it asks a third: whether you would like [a reminder each
+day](#a-reminder-each-day). Yes turns it on at eight in the morning, and the phone then asks
+whether Sinai may show notices; no leaves it off. Each can be skipped, the answers stay on your
+device, and it does not ask again;
+**Settings, Today** changes what comes first, and the reminder and its hour. There is no account
+to make.
 
 The app opens on **Today**, a short list for the day, each thing with about how long it takes
 and a tick once it is done:

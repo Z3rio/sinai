@@ -11,6 +11,7 @@ import { useNews } from "./news";
 import { notesInitialState, useNotes } from "./notes";
 import { addDays, forgetPlans } from "./plans";
 import { localDate } from "./progress";
+import { useReminder } from "./reminder";
 import { useSettings } from "./settings";
 import { initialState, useReader } from "./store";
 import { studyInitialState, useStudy } from "./study";
@@ -1493,6 +1494,67 @@ describe("App", () => {
     });
   });
 
+  it("asks a third question on a phone that can remind, and turns the reminder on", async () => {
+    const ask = vi.fn();
+    Object.assign(globalThis, { SinaiReminder: { allowed: () => false, ask, set: vi.fn() } });
+    useReminder.setState({ on: false, at: "08:00" });
+    try {
+      useWelcome.setState({ seen: false });
+      useReader.setState({ page: { kind: "home" } });
+      serveModule();
+      const user = userEvent.setup();
+      render(<App />);
+
+      await user.click(await screen.findByRole("button", { name: "I have read it" }));
+      expect(screen.getByText("Welcome to Sinai · 2 of 3")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Reading" }));
+      expect(
+        await screen.findByRole("heading", {
+          level: 1,
+          name: "Would you like a reminder each day?",
+        }),
+      ).toBeInTheDocument();
+      // Nothing is asked of the phone until the reader says yes.
+      expect(ask).not.toHaveBeenCalled();
+      await user.click(screen.getByRole("button", { name: "Yes, remind me" }));
+
+      expect(await screen.findByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument();
+      expect(ask).toHaveBeenCalledTimes(1);
+      expect(JSON.parse(localStorage.getItem("bible.reminder") ?? "{}")).toEqual({
+        on: true,
+        at: "08:00",
+      });
+      expect(useWelcome.getState()).toMatchObject({ seen: true, first: "read" });
+    } finally {
+      Reflect.deleteProperty(globalThis, "SinaiReminder");
+      useReminder.setState({ on: false, at: "08:00" });
+    }
+  });
+
+  it("leaves the reminder off for a reader who says no, and does not ask again", async () => {
+    const ask = vi.fn();
+    Object.assign(globalThis, { SinaiReminder: { allowed: () => false, ask, set: vi.fn() } });
+    useReminder.setState({ on: false, at: "08:00" });
+    try {
+      useWelcome.setState({ seen: false });
+      useReader.setState({ page: { kind: "home" } });
+      serveModule();
+      const user = userEvent.setup();
+      render(<App />);
+
+      await user.click(await screen.findByRole("button", { name: "Skip" }));
+      await user.click(await screen.findByRole("button", { name: "Skip" }));
+      await user.click(await screen.findByRole("button", { name: "No reminder" }));
+
+      expect(await screen.findByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument();
+      expect(ask).not.toHaveBeenCalled();
+      expect(useReminder.getState().on).toBe(false);
+      expect(useWelcome.getState().seen).toBe(true);
+    } finally {
+      Reflect.deleteProperty(globalThis, "SinaiReminder");
+    }
+  });
+
   it("lets each step of the welcome be skipped", async () => {
     useWelcome.setState({ seen: false });
     useReader.setState({ page: { kind: "home" } });
@@ -1510,6 +1572,8 @@ describe("App", () => {
     expect(await screen.findByRole("button", { name: "Read: John 1" })).toBeInTheDocument();
     expect(await screen.findByRole("region", { name: "Where to start" })).toBeInTheDocument();
     expect(useWelcome.getState()).toMatchObject({ seen: true, newcomer: null, first: "read" });
+    // A computer has no reminder to ask about.
+    expect(screen.queryByText(/of 3$/)).not.toBeInTheDocument();
   });
 
   it("does not welcome a reader who has read or written anything", async () => {

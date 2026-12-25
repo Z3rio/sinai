@@ -862,16 +862,22 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   - The words are always those of the translation being read.
 - **The welcome** (`components/Welcome.tsx`), in Today's place the first time it opens for a
   reader who has read and written nothing: no chapter read, no favourite, highlight or note, no
-  plan. Two questions, then Today; nothing over the app, no mark, no picture. Each is a page
-  like a place's own: "Welcome to Sinai · 1 of 2" in caps where Today has its date, the
+  plan. Two questions, three on a phone that can remind, then Today; nothing over the app, no
+  mark, no picture. Each is a page
+  like a place's own: "Welcome to Sinai · 1 of 2" (of 3 on such a phone) in caps where Today has
+  its date, the
   question as the title, a sentence in muted 14px on what the answer decides (the first also
   says it stays on the device, with no account and nothing sent), the answers as rows of
   Today's list (an icon in the accent, the answer in the serif, what it does under it whole,
   an arrow) and a hairline button, Skip. "Have you read the Bible before?": new to it, and the
   Read row begins with Mark 1 until a chapter is read; read before, and First steps is not
   offered beside the list. "How do you like to take it in?": reading, listening or watching,
-  which is what Today puts first. Skipping leaves things as they were. It is over once the
-  second is answered or skipped and never comes back; a reader who has read or written
+  which is what Today puts first. On a phone with [the reminder](#the-reminder), and nowhere
+  else, "Would you like a reminder each day?", whose sentence says what the notice is and that it
+  comes at eight in the morning: "Yes, remind me" turns it on at 08:00 and the phone asks its
+  leave there and then; "No reminder" leaves it off, for Settings to turn on.
+  Skipping leaves things as they were. It is over once the
+  last is answered or skipped and never comes back; a reader who has read or written
   anything never sees it. On a first opening it is there at once, before the notes have
   answered; elsewhere Today waits to know. It is only ever on Today: a chapter's address opens
   the chapter. It asks the engine nothing.
@@ -1080,7 +1086,7 @@ the year's verses inside the app, as on the iPhone.
 
 One notice a day with the day's verse, at an hour the reader chooses: off until asked for, on an
 Android phone and an iPhone. Where it cannot be shown (a computer, the web) its settings are not
-there (`canRemind` in `reminder.ts`).
+there (`canRemind` in `reminder.ts`), and [the welcome](#home-and-book-pages) does not ask about it.
 
 - **In the settings** (Today, under the three there): a switch, "A reminder each day", whose line
   says all it does. Turned on, it asks the phone's leave to show notices (the phone's own
