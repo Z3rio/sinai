@@ -2,6 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { drawLookBack } from "../lookBackPicture";
+import { lookBackOf, periodOf } from "../stats";
 import { drawPicture } from "../versePicture";
 import { usePicture, VersePicture } from "./VersePicture";
 
@@ -10,6 +12,11 @@ vi.mock(import("../versePicture"), async (original) => ({
   ...(await original()),
   readyPicture: vi.fn(async () => ({ words: [], print: null })),
   drawPicture: vi.fn(() => true),
+}));
+vi.mock(import("../lookBackPicture"), async (original) => ({
+  ...(await original()),
+  readyLookBack: vi.fn(async () => {}),
+  drawLookBack: vi.fn(() => true),
 }));
 
 beforeEach(() => {
@@ -88,4 +95,22 @@ it("says so when the verses are too long for one picture", async () => {
   open();
   await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Choose fewer."));
   expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+});
+
+it("draws a year looked back at, and saves it under the year's name", async () => {
+  render(<VersePicture />);
+  const back = lookBackOf([], [], periodOf("year", "2026-12-25"), "2026-12-25");
+  act(() => usePicture.getState().show({ back, book: "PSA", most: null }));
+  expect(screen.getByRole("heading")).toHaveTextContent("Reading in 2026 as a picture");
+  const save = screen.getByRole("button", { name: "Save" });
+  await waitFor(() => expect(save).toBeEnabled());
+  expect(vi.mocked(drawLookBack).mock.lastCall?.[1]).toMatchObject({ back, book: "PSA" });
+
+  vi.mocked(invoke).mockResolvedValueOnce(true);
+  await userEvent.click(save);
+  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Saved."));
+  expect(invoke).toHaveBeenLastCalledWith("save_picture", {
+    name: "Reading-in-2026.png",
+    picture: expect.any(Uint8Array),
+  });
 });
