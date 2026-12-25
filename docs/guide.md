@@ -452,7 +452,8 @@ the book list; on a phone, the button at the top right of the home screen.
   Jesus in red or not, and the headings over the text.
 - **Appearance:** light or dark, the paper grain, and the window's look.
 - **Today:** what comes first, reading, listening or watching; whether your days in a row are
-  counted; and the moment a chapter marked as read is given.
+  counted; the moment a chapter marked as read is given; and, on an Android phone,
+  [a reminder each day](#a-reminder-each-day).
 - **Bibles:** the translations you have, and adding your own.
 - **Read aloud:** the speed, the voice, and whether chapters you have heard are marked as read.
 - **Sync:** your notes on every device.
@@ -497,6 +498,25 @@ It changes at midnight by itself, shows the verse in the translation of the phon
 (Svenska 1917 for Swedish, the King James Version otherwise), and a press opens Sinai at that
 verse, in the translation you are reading there. Like the iPhone's it asks nothing of the
 network.
+
+## A reminder each day
+
+On an Android phone Sinai can remind you once a day, with the verse for the day. In **Settings**,
+under **Today**, turn on **A reminder each day**, say yes when the phone asks whether Sinai may
+show notices, and choose **The hour**. Around that hour the verse and its reference show among
+the phone's notices, and a press on it opens Sinai on Today. The phone chooses the minute:
+usually within a few minutes of the hour, later if it is saving its battery.
+
+It is made to stay quiet:
+
+- There is one notice a day at most, and a new day's takes the place of the last.
+- It says nothing about days missed or days in a row.
+- On a day you have already read before the hour, it does not come.
+- When Sinai has not been opened for two weeks it stops by itself, until you open Sinai again.
+
+Nothing is sent anywhere: the verses are in the app, and your choice and the hour stay on the
+phone. If the notice never comes, look in the phone's settings, under Apps and Sinai, that
+notices are allowed. An iPhone has no reminder yet.
 
 ## Zooming
 

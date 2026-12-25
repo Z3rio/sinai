@@ -250,7 +250,7 @@ function TodayPage() {
   );
 }
 
-/** The day’s reminder, where the phone can show one: off until asked for, then its hour. */
+/** The day's reminder, where the phone can show one: off until asked for, then its hour. */
 function Reminder() {
   const { on, at, allowed, set, look } = useReminder();
   useEffect(look, [look]);
