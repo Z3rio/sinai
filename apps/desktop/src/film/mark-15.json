@@ -1,0 +1,669 @@
+[
+  {
+    "verse": 1,
+    "who": null,
+    "text": "And straightway in the morning the chief priests held a consultation with the elders and scribes and the whole council, and bound Jesus, and carried him away, and delivered him to Pilate.",
+    "dur": 13.25,
+    "loud": 1.3,
+    "t": [
+      0.0, 0.26, 0.98, 1.19, 1.45, 1.94, 2.2, 2.57, 3.06, 3.38, 3.53, 4.31, 4.63, 4.89, 5.32, 5.58,
+      6.07, 6.33, 6.59, 6.97, 8.15, 8.44, 8.85, 9.8, 10.02, 10.44, 10.66, 11.65, 11.89, 12.44,
+      12.67, 12.86
+    ],
+    "parts": [0, 12, 20, 27]
+  },
+  {
+    "verse": 2,
+    "who": null,
+    "text": "And Pilate asked him,",
+    "dur": 1.45,
+    "loud": 1.63,
+    "t": [0.0, 0.28, 0.76, 1.17],
+    "parts": [0]
+  },
+  {
+    "verse": 2,
+    "who": "Pilate",
+    "text": "Art thou the King of the Jews?",
+    "dur": 2.3,
+    "loud": 1.12,
+    "t": [0.0, 0.31, 0.69, 1.0, 1.37, 1.61, 1.92],
+    "parts": [0]
+  },
+  {
+    "verse": 2,
+    "who": null,
+    "text": "And he answering said unto him,",
+    "dur": 1.73,
+    "loud": 1.36,
+    "t": [0.0, 0.23, 0.41, 0.94, 1.22, 1.5],
+    "parts": [0]
+  },
+  {
+    "verse": 2,
+    "who": "Jesus",
+    "text": "Thou sayest it.",
+    "dur": 1.07,
+    "loud": 1.33,
+    "t": [0.0, 0.36, 0.85],
+    "parts": [0]
+  },
+  {
+    "verse": 3,
+    "who": null,
+    "text": "And the chief priests accused him of many things: but he answered nothing.",
+    "dur": 4.6,
+    "loud": 1.55,
+    "t": [0.0, 0.23, 0.47, 0.8, 1.24, 1.68, 1.92, 2.1, 2.38, 3.33, 3.55, 3.72, 4.18],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 4,
+    "who": null,
+    "text": "And Pilate asked him again, saying,",
+    "dur": 2.65,
+    "loud": 1.51,
+    "t": [0.0, 0.27, 0.71, 1.09, 1.36, 2.05],
+    "parts": [0]
+  },
+  {
+    "verse": 4,
+    "who": "Pilate",
+    "text": "Answerest thou nothing? behold how many things they witness against thee.",
+    "dur": 5.25,
+    "loud": 1.35,
+    "t": [0.0, 0.72, 1.1, 2.33, 2.74, 2.99, 3.29, 3.71, 4.01, 4.48, 4.95],
+    "parts": [0]
+  },
+  {
+    "verse": 5,
+    "who": null,
+    "text": "But Jesus yet answered nothing; so that Pilate marvelled.",
+    "dur": 4.1,
+    "loud": 1.35,
+    "t": [0.0, 0.25, 0.61, 0.87, 1.4, 2.4, 2.62, 2.97, 3.44],
+    "parts": [0]
+  },
+  {
+    "verse": 6,
+    "who": null,
+    "text": "Now at that feast he released unto them one prisoner, whomsoever they desired.",
+    "dur": 5.2,
+    "loud": 1.2,
+    "t": [0.0, 0.24, 0.42, 0.72, 1.06, 1.25, 1.75, 2.04, 2.34, 2.58, 3.62, 4.33, 4.67],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 7,
+    "who": null,
+    "text": "And there was one named Barabbas, which lay bound with them that had made insurrection with him, who had committed murder in the insurrection.",
+    "dur": 8.4,
+    "loud": 1.36,
+    "t": [
+      0.0, 0.22, 0.54, 0.77, 0.99, 1.31, 2.3, 2.6, 2.8, 3.1, 3.35, 3.6, 3.85, 4.05, 4.3, 4.92, 5.17,
+      6.03, 6.25, 6.47, 6.98, 7.35, 7.52, 7.74
+    ],
+    "parts": [0, 6, 17]
+  },
+  {
+    "verse": 8,
+    "who": null,
+    "text": "And the multitude crying aloud began to desire him to do as he had ever done unto them.",
+    "dur": 5.17,
+    "loud": 1.4,
+    "t": [
+      0.0, 0.24, 0.49, 1.05, 1.46, 1.81, 2.16, 2.34, 2.75, 2.99, 3.18, 3.37, 3.56, 3.75, 3.99, 4.29,
+      4.58, 4.88
+    ],
+    "parts": [0, 16]
+  },
+  {
+    "verse": 9,
+    "who": null,
+    "text": "But Pilate answered them, saying,",
+    "dur": 2.12,
+    "loud": 1.27,
+    "t": [0.0, 0.23, 0.61, 1.09, 1.55],
+    "parts": [0]
+  },
+  {
+    "verse": 9,
+    "who": "Pilate",
+    "text": "Will ye that I release unto you the King of the Jews?",
+    "dur": 3.67,
+    "loud": 1.32,
+    "t": [0.0, 0.34, 0.56, 0.9, 1.06, 1.59, 1.93, 2.21, 2.49, 2.83, 3.05, 3.33],
+    "parts": [0]
+  },
+  {
+    "verse": 10,
+    "who": null,
+    "text": "For he knew that the chief priests had delivered him for envy.",
+    "dur": 3.33,
+    "loud": 1.74,
+    "t": [0.0, 0.22, 0.39, 0.66, 0.93, 1.15, 1.47, 1.88, 2.1, 2.62, 2.84, 3.06],
+    "parts": [0]
+  },
+  {
+    "verse": 11,
+    "who": null,
+    "text": "But the chief priests moved the people, that he should rather release Barabbas unto them.",
+    "dur": 5.15,
+    "loud": 1.23,
+    "t": [0.0, 0.22, 0.44, 0.75, 1.17, 1.49, 1.7, 2.67, 2.93, 3.09, 3.44, 3.79, 4.19, 4.64, 4.89],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 12,
+    "who": null,
+    "text": "And Pilate answered and said again unto them,",
+    "dur": 2.67,
+    "loud": 1.38,
+    "t": [0.0, 0.25, 0.66, 1.17, 1.42, 1.72, 2.07, 2.37],
+    "parts": [0]
+  },
+  {
+    "verse": 12,
+    "who": "Pilate",
+    "text": "What will ye then that I shall do unto him whom ye call the King of the Jews?",
+    "dur": 5.03,
+    "loud": 1.38,
+    "t": [
+      0.0, 0.32, 0.64, 0.85, 1.17, 1.49, 1.64, 2.02, 2.22, 2.54, 2.8, 3.13, 3.33, 3.65, 3.91, 4.24,
+      4.44, 4.7
+    ],
+    "parts": [0]
+  },
+  {
+    "verse": 13,
+    "who": null,
+    "text": "And they cried out again,",
+    "dur": 1.48,
+    "loud": 1.62,
+    "t": [0.0, 0.24, 0.54, 0.89, 1.13],
+    "parts": [0]
+  },
+  {
+    "verse": 13,
+    "who": "The crowd",
+    "text": "Crucify him.",
+    "dur": 1.18,
+    "loud": 1.07,
+    "t": [0.0, 0.77],
+    "parts": [0]
+  },
+  {
+    "verse": 14,
+    "who": null,
+    "text": "Then Pilate said unto them,",
+    "dur": 1.77,
+    "loud": 1.25,
+    "t": [0.0, 0.33, 0.78, 1.11, 1.44],
+    "parts": [0]
+  },
+  {
+    "verse": 14,
+    "who": "Pilate",
+    "text": "Why, what evil hath he done?",
+    "dur": 2.4,
+    "loud": 1.17,
+    "t": [0.0, 0.79, 1.14, 1.48, 1.83, 2.05],
+    "parts": [0]
+  },
+  {
+    "verse": 14,
+    "who": null,
+    "text": "And they cried out the more exceedingly,",
+    "dur": 2.27,
+    "loud": 1.4,
+    "t": [0.0, 0.24, 0.52, 0.86, 1.1, 1.33, 1.62],
+    "parts": [0]
+  },
+  {
+    "verse": 14,
+    "who": "The crowd",
+    "text": "Crucify him.",
+    "dur": 1.2,
+    "loud": 1.06,
+    "t": [0.0, 0.78],
+    "parts": [0]
+  },
+  {
+    "verse": 15,
+    "who": null,
+    "text": "And so Pilate, willing to content the people, released Barabbas unto them, and delivered Jesus, when he had scourged him, to be crucified.",
+    "dur": 10.6,
+    "loud": 1.29,
+    "t": [
+      0.0, 0.27, 0.47, 1.57, 1.99, 2.16, 2.59, 2.81, 3.79, 4.27, 4.75, 5.02, 6.02, 6.28, 6.87, 7.79,
+      8.03, 8.19, 8.39, 8.81, 9.52, 9.74, 9.95
+    ],
+    "parts": [0, 8, 15]
+  },
+  {
+    "verse": 16,
+    "who": null,
+    "text": "And the soldiers led him away into the hall, called Prætorium; and they call together the whole band.",
+    "dur": 7.0,
+    "loud": 1.21,
+    "t": [
+      0.0, 0.22, 0.44, 0.9, 1.11, 1.33, 1.6, 1.87, 2.08, 2.9, 3.4, 4.9, 5.13, 5.41, 5.68, 6.17,
+      6.39, 6.72
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 17,
+    "who": null,
+    "text": "And they clothed him with purple, and platted a crown of thorns, and put it about his head,",
+    "dur": 5.9,
+    "loud": 1.31,
+    "t": [
+      0.0, 0.21, 0.48, 0.88, 1.09, 1.35, 2.26, 2.51, 2.99, 3.13, 3.5, 3.7, 4.61, 4.81, 5.01, 5.17,
+      5.46, 5.66
+    ],
+    "parts": [0, 6]
+  },
+  {
+    "verse": 18,
+    "who": null,
+    "text": "And began to salute him,",
+    "dur": 1.57,
+    "loud": 1.69,
+    "t": [0.0, 0.27, 0.65, 0.86, 1.31],
+    "parts": [0]
+  },
+  {
+    "verse": 18,
+    "who": "The soldiers",
+    "text": "Hail, King of the Jews!",
+    "dur": 2.05,
+    "loud": 1.33,
+    "t": [0.0, 0.71, 1.1, 1.34, 1.66],
+    "parts": [0]
+  },
+  {
+    "verse": 19,
+    "who": null,
+    "text": "And they smote him on the head with a reed, and did spit upon him, and bowing their knees worshipped him.",
+    "dur": 6.35,
+    "loud": 1.45,
+    "t": [
+      0.0, 0.19, 0.42, 0.69, 0.88, 1.03, 1.21, 1.44, 1.67, 1.78, 2.58, 2.81, 3.04, 3.31, 3.59, 4.32,
+      4.54, 4.91, 5.24, 5.56, 6.13
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 20,
+    "who": null,
+    "text": "And when they had mocked him, they took off the purple from him, and put his own clothes on him, and led him out to crucify him.",
+    "dur": 7.83,
+    "loud": 1.19,
+    "t": [
+      0.0, 0.19, 0.42, 0.64, 0.83, 1.14, 1.83, 2.07, 2.31, 2.51, 2.7, 3.03, 3.27, 3.95, 4.15, 4.35,
+      4.55, 4.75, 5.13, 5.29, 6.05, 6.28, 6.51, 6.74, 6.98, 7.16, 7.59
+    ],
+    "parts": [0, 13]
+  },
+  {
+    "verse": 21,
+    "who": null,
+    "text": "And they compel one Simon a Cyrenian, who passed by, coming out of the country, the father of Alexander and Rufus, to bear his cross.",
+    "dur": 10.03,
+    "loud": 1.32,
+    "t": [
+      0.0, 0.26, 0.58, 1.01, 1.27, 1.65, 1.79, 2.89, 3.16, 3.6, 4.33, 4.64, 4.82, 4.97, 5.15, 6.16,
+      6.41, 6.84, 7.04, 7.63, 7.88, 8.91, 9.11, 9.41, 9.66
+    ],
+    "parts": [0, 7, 15, 21]
+  },
+  {
+    "verse": 22,
+    "who": null,
+    "text": "And they bring him unto the place Golgotha, which is, being interpreted, The place of a skull.",
+    "dur": 6.55,
+    "loud": 1.32,
+    "t": [
+      0.0, 0.23, 0.51, 0.84, 1.07, 1.35, 1.58, 1.91, 2.89, 3.23, 3.88, 4.22, 5.43, 5.64, 5.95, 6.12,
+      6.24
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 23,
+    "who": null,
+    "text": "And they gave him to drink wine mingled with myrrh: but he received it not.",
+    "dur": 4.7,
+    "loud": 1.41,
+    "t": [0.0, 0.22, 0.49, 0.76, 0.99, 1.16, 1.48, 1.75, 2.17, 2.44, 3.31, 3.56, 3.75, 4.26, 4.45],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 24,
+    "who": null,
+    "text": "And when they had crucified him, they parted his garments, casting lots upon them, what every man should take.",
+    "dur": 7.85,
+    "loud": 1.4,
+    "t": [
+      0.0, 0.22, 0.49, 0.75, 0.97, 1.48, 2.2, 2.5, 2.91, 3.15, 4.25, 4.71, 5.0, 5.3, 6.27, 6.56,
+      6.91, 7.15, 7.56
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 25,
+    "who": null,
+    "text": "And it was the third hour, and they crucified him.",
+    "dur": 3.12,
+    "loud": 1.47,
+    "t": [0.0, 0.19, 0.34, 0.54, 0.73, 1.01, 1.83, 2.06, 2.35, 2.89],
+    "parts": [0]
+  },
+  {
+    "verse": 26,
+    "who": null,
+    "text": "And the superscription of his accusation was written over, THE KING OF THE JEWS.",
+    "dur": 4.58,
+    "loud": 1.59,
+    "t": [0.0, 0.21, 0.42, 1.15, 1.32, 1.53, 2.07, 2.28, 2.68, 3.39, 3.62, 3.89, 4.07, 4.3],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 27,
+    "who": null,
+    "text": "And with him they crucify two thieves; the one on his right hand, and the other on his left.",
+    "dur": 6.4,
+    "loud": 1.18,
+    "t": [
+      0.0, 0.3, 0.66, 0.95, 1.32, 1.87, 2.17, 3.29, 3.48, 3.67, 3.82, 4.02, 4.29, 5.08, 5.28, 5.49,
+      5.79, 5.94, 6.15
+    ],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 28,
+    "who": null,
+    "text": "And the scripture was fulfilled, which saith, And he was numbered with the transgressors.",
+    "dur": 5.35,
+    "loud": 1.42,
+    "t": [0.0, 0.19, 0.37, 0.81, 0.99, 1.98, 2.27, 3.24, 3.44, 3.6, 3.81, 4.24, 4.49, 4.69],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 29,
+    "who": null,
+    "text": "And they that passed by railed on him, wagging their heads, and saying,",
+    "dur": 4.7,
+    "loud": 1.18,
+    "t": [0.0, 0.22, 0.5, 0.77, 1.14, 1.32, 1.69, 1.87, 2.62, 3.05, 3.37, 4.01, 4.27],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 29,
+    "who": "The passers by",
+    "text": "Ah, thou that destroyest the temple, and buildest it in three days,",
+    "dur": 4.7,
+    "loud": 1.07,
+    "t": [0.0, 0.56, 0.85, 1.15, 1.76, 2.0, 2.71, 2.98, 3.55, 3.77, 3.98, 4.37],
+    "parts": [0, 6]
+  },
+  {
+    "verse": 30,
+    "who": "The passers by",
+    "text": "Save thyself, and come down from the cross.",
+    "dur": 3.5,
+    "loud": 1.05,
+    "t": [0.0, 0.51, 1.65, 1.91, 2.23, 2.55, 2.86, 3.12],
+    "parts": [0]
+  },
+  {
+    "verse": 31,
+    "who": null,
+    "text": "Likewise also the chief priests mocking said among themselves with the scribes,",
+    "dur": 4.7,
+    "loud": 1.16,
+    "t": [0.0, 0.53, 0.83, 1.08, 1.44, 1.91, 2.38, 2.68, 3.04, 3.68, 3.98, 4.23],
+    "parts": [0]
+  },
+  {
+    "verse": 31,
+    "who": "The chief priests and others",
+    "text": "He saved others; himself he cannot save.",
+    "dur": 3.5,
+    "loud": 1.04,
+    "t": [0.0, 0.29, 0.82, 1.44, 2.14, 2.43, 3.05],
+    "parts": [0]
+  },
+  {
+    "verse": 32,
+    "who": "The chief priests and others",
+    "text": "Let Christ the King of Israel descend now from the cross, that we may see and believe.",
+    "dur": 5.85,
+    "loud": 0.97,
+    "t": [
+      0.0, 0.27, 0.73, 1.0, 1.33, 1.55, 2.0, 2.52, 2.79, 3.12, 3.4, 4.13, 4.44, 4.63, 4.88, 5.13,
+      5.38
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 32,
+    "who": null,
+    "text": "And they that were crucified with him reviled him.",
+    "dur": 2.73,
+    "loud": 1.39,
+    "t": [0.0, 0.23, 0.5, 0.78, 1.05, 1.57, 1.85, 2.08, 2.5],
+    "parts": [0]
+  },
+  {
+    "verse": 33,
+    "who": null,
+    "text": "And when the sixth hour was come, there was darkness over the whole land until the ninth hour.",
+    "dur": 5.5,
+    "loud": 1.19,
+    "t": [
+      0.0, 0.21, 0.46, 0.66, 0.96, 1.21, 1.42, 2.21, 2.54, 2.76, 3.24, 3.52, 3.74, 4.07, 4.34, 4.67,
+      4.9, 5.22
+    ],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 34,
+    "who": null,
+    "text": "And at the ninth hour Jesus cried with a loud voice, saying,",
+    "dur": 3.92,
+    "loud": 1.36,
+    "t": [0.0, 0.25, 0.45, 0.71, 1.07, 1.38, 1.75, 2.12, 2.43, 2.57, 2.88, 3.37],
+    "parts": [0]
+  },
+  {
+    "verse": 34,
+    "who": "Jesus",
+    "text": "Eloi, Eloi, lama sabachthani?",
+    "dur": 3.5,
+    "loud": 1.15,
+    "t": [0.0, 1.17, 2.1, 2.53],
+    "parts": [0]
+  },
+  {
+    "verse": 34,
+    "who": null,
+    "text": "which is, being interpreted, My God, my God, why hast thou forsaken me?",
+    "dur": 6.7,
+    "loud": 1.34,
+    "t": [0.0, 0.4, 1.14, 1.48, 2.64, 2.92, 3.81, 4.08, 5.01, 5.28, 5.6, 5.93, 6.49],
+    "parts": [0, 6]
+  },
+  {
+    "verse": 35,
+    "who": null,
+    "text": "And some of them that stood by, when they heard it, said,",
+    "dur": 3.48,
+    "loud": 1.4,
+    "t": [0.0, 0.2, 0.45, 0.61, 0.85, 1.1, 1.39, 2.17, 2.44, 2.71, 3.03, 3.2],
+    "parts": [0]
+  },
+  {
+    "verse": 35,
+    "who": "Some bystanders",
+    "text": "Behold, he calleth Elias.",
+    "dur": 2.35,
+    "loud": 1.08,
+    "t": [0.0, 0.76, 1.06, 1.79],
+    "parts": [0]
+  },
+  {
+    "verse": 36,
+    "who": null,
+    "text": "And one ran and filled a spunge full of vinegar, and put it on a reed, and gave him to drink, saying,",
+    "dur": 6.67,
+    "loud": 1.32,
+    "t": [
+      0.0, 0.22, 0.44, 0.66, 0.88, 1.25, 1.37, 1.73, 2.0, 2.17, 3.24, 3.42, 3.6, 3.73, 3.87, 3.97,
+      4.67, 4.86, 5.09, 5.27, 5.42, 6.08
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 36,
+    "who": "The man",
+    "text": "Let alone; let us see whether Elias will come to take him down.",
+    "dur": 4.35,
+    "loud": 0.9,
+    "t": [0.0, 0.29, 1.37, 1.6, 1.78, 2.02, 2.46, 2.8, 3.08, 3.37, 3.55, 3.83, 4.06],
+    "parts": [0]
+  },
+  {
+    "verse": 37,
+    "who": null,
+    "text": "And Jesus cried with a loud voice, and gave up the ghost.",
+    "dur": 4.0,
+    "loud": 1.43,
+    "t": [0.0, 0.27, 0.65, 1.03, 1.36, 1.5, 1.83, 2.74, 2.97, 3.25, 3.43, 3.67],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 38,
+    "who": null,
+    "text": "And the veil of the temple was rent in twain from the top to the bottom.",
+    "dur": 3.85,
+    "loud": 1.14,
+    "t": [
+      0.0, 0.22, 0.43, 0.7, 0.87, 1.08, 1.44, 1.66, 1.93, 2.09, 2.41, 2.67, 2.89, 3.1, 3.27, 3.49
+    ],
+    "parts": [0]
+  },
+  {
+    "verse": 39,
+    "who": null,
+    "text": "And when the centurion, which stood over against him, saw that he so cried out, and gave up the ghost, he said,",
+    "dur": 8.28,
+    "loud": 1.06,
+    "t": [
+      0.0, 0.22, 0.5, 0.72, 1.74, 2.06, 2.37, 2.64, 3.05, 3.82, 4.08, 4.39, 4.6, 4.8, 5.17, 6.11,
+      6.32, 6.58, 6.74, 6.95, 7.71, 7.93
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 39,
+    "who": "The centurion",
+    "text": "Truly this man was the Son of God.",
+    "dur": 2.4,
+    "loud": 1.25,
+    "t": [0.0, 0.41, 0.76, 1.04, 1.33, 1.61, 1.89, 2.12],
+    "parts": [0]
+  },
+  {
+    "verse": 40,
+    "who": null,
+    "text": "There were also women looking on afar off: among whom was Mary Magdalene, and Mary the mother of James the less and of Joses, and Salome;",
+    "dur": 9.9,
+    "loud": 1.25,
+    "t": [
+      0.0, 0.34, 0.63, 0.91, 1.25, 1.7, 1.88, 2.17, 2.86, 3.26, 3.59, 3.87, 4.21, 5.42, 5.66, 5.96,
+      6.2, 6.6, 6.79, 7.14, 7.38, 7.68, 7.92, 8.11, 8.99, 9.33
+    ],
+    "parts": [0, 8, 23]
+  },
+  {
+    "verse": 41,
+    "who": null,
+    "text": "(Who also, when he was in Galilee, followed him, and ministered unto him;) and many other women which came up with him unto Jerusalem.",
+    "dur": 9.2,
+    "loud": 1.26,
+    "t": [
+      0.0, 0.36, 1.36, 1.62, 1.79, 2.01, 2.17, 3.0, 3.46, 4.18, 4.43, 5.07, 5.37, 5.62, 5.87, 6.18,
+      6.54, 6.9, 7.26, 7.56, 7.76, 8.06, 8.31, 8.62
+    ],
+    "parts": [0, 7, 20]
+  },
+  {
+    "verse": 42,
+    "who": null,
+    "text": "And now when the even was come, because it was the preparation, that is, the day before the sabbath,",
+    "dur": 6.9,
+    "loud": 1.42,
+    "t": [
+      0.0, 0.22, 0.44, 0.71, 0.94, 1.21, 1.43, 2.28, 2.65, 2.8, 3.0, 3.2, 4.36, 4.73, 5.42, 5.65,
+      5.87, 6.25, 6.47
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 43,
+    "who": null,
+    "text": "Joseph of Arimathaea, an honourable counsellor, which also waited for the kingdom of God, came, and went in boldly unto Pilate, and craved the body of Jesus.",
+    "dur": 12.15,
+    "loud": 1.18,
+    "t": [
+      0.0, 0.53, 0.78, 2.22, 2.4, 3.01, 4.25, 4.55, 4.8, 5.15, 5.35, 5.56, 5.95, 6.11, 6.98, 7.89,
+      8.12, 8.4, 8.57, 8.95, 9.23, 10.32, 10.58, 11.01, 11.26, 11.58, 11.78
+    ],
+    "parts": [0, 6, 14, 21]
+  },
+  {
+    "verse": 44,
+    "who": null,
+    "text": "And Pilate marvelled if he were already dead: and calling unto him the centurion, he asked him whether he had been any while dead.",
+    "dur": 8.4,
+    "loud": 1.35,
+    "t": [
+      0.0, 0.25, 0.68, 1.27, 1.46, 1.66, 1.97, 2.45, 3.34, 3.57, 4.0, 4.28, 4.51, 4.74, 6.02, 6.18,
+      6.47, 6.67, 7.05, 7.21, 7.41, 7.66, 7.86, 8.15
+    ],
+    "parts": [0, 8, 14]
+  },
+  {
+    "verse": 45,
+    "who": null,
+    "text": "And when he knew it of the centurion, he gave the body to Joseph.",
+    "dur": 4.0,
+    "loud": 1.32,
+    "t": [0.0, 0.21, 0.46, 0.62, 0.87, 1.03, 1.19, 1.39, 2.32, 2.52, 2.82, 3.08, 3.38, 3.58],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 46,
+    "who": null,
+    "text": "And he bought fine linen, and took him down, and wrapped him in the linen, and laid him in a sepulchre which was hewn out of a rock, and rolled a stone unto the door of the sepulchre.",
+    "dur": 11.4,
+    "loud": 1.29,
+    "t": [
+      0.0, 0.22, 0.4, 0.77, 1.04, 1.92, 2.13, 2.39, 2.6, 3.34, 3.51, 3.83, 4.0, 4.13, 4.3, 5.07,
+      5.3, 5.58, 5.82, 6.0, 6.13, 6.67, 7.0, 7.23, 7.52, 7.75, 7.93, 8.06, 8.83, 9.04, 9.39, 9.51,
+      9.81, 10.07, 10.28, 10.54, 10.7, 10.91
+    ],
+    "parts": [0, 9, 25]
+  },
+  {
+    "verse": 47,
+    "who": null,
+    "text": "And Mary Magdalene and Mary the mother of Joses beheld where he was laid.",
+    "dur": 5.22,
+    "loud": 1.46,
+    "t": [0.0, 0.29, 0.65, 1.34, 1.63, 1.99, 2.29, 2.78, 3.0, 3.43, 3.92, 4.34, 4.57, 4.87],
+    "parts": [0]
+  }
+]

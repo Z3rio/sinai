@@ -1,0 +1,546 @@
+[
+  {
+    "verse": 1,
+    "who": null,
+    "text": "The first day of the week cometh Mary Magdalene early, when it was yet dark, unto the sepulchre, and seeth the stone taken away from the sepulchre.",
+    "dur": 9.75,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.24, 0.6, 0.84, 1.03, 1.27, 1.57, 1.98, 2.28, 2.85, 3.7, 3.96, 4.13, 4.35, 4.57, 5.26,
+      5.57, 5.82, 6.93, 7.16, 7.5, 7.73, 8.07, 8.4, 8.69, 8.97, 9.21
+    ],
+    "parts": [0, 10, 18]
+  },
+  {
+    "verse": 2,
+    "who": null,
+    "text": "Then she runneth, and cometh to Simon Peter, and to the other disciple, whom Jesus loved, and saith unto them,",
+    "dur": 8.12,
+    "loud": 1.24,
+    "t": [
+      0.0, 0.26, 0.47, 1.49, 1.75, 2.18, 2.38, 2.76, 3.68, 3.88, 4.03, 4.23, 4.51, 5.43, 5.72, 6.07,
+      6.98, 7.21, 7.55, 7.84
+    ],
+    "parts": [0, 8, 16]
+  },
+  {
+    "verse": 2,
+    "who": "Mary Magdalene",
+    "text": "They have taken away the Lord out of the sepulchre, and we know not where they have laid him.",
+    "dur": 5.35,
+    "loud": 1.18,
+    "t": [
+      0.0, 0.28, 0.55, 0.88, 1.15, 1.38, 1.66, 1.88, 2.06, 2.28, 3.23, 3.44, 3.6, 3.86, 4.07, 4.37,
+      4.63, 4.88, 5.14
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 3,
+    "who": null,
+    "text": "Peter therefore went forth, and that other disciple, and came to the sepulchre.",
+    "dur": 5.35,
+    "loud": 1.12,
+    "t": [0.0, 0.35, 0.93, 1.23, 2.22, 2.43, 2.68, 2.98, 3.88, 4.11, 4.4, 4.58, 4.81],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 4,
+    "who": null,
+    "text": "So they ran both together: and the other disciple did outrun Peter, and came first to the sepulchre.",
+    "dur": 6.83,
+    "loud": 1.07,
+    "t": [
+      0.0, 0.2, 0.51, 0.77, 1.09, 2.18, 2.41, 2.64, 2.98, 3.47, 3.7, 4.09, 4.97, 5.21, 5.5, 5.84,
+      6.03, 6.27
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 5,
+    "who": null,
+    "text": "And he stooping down, and looking in, saw the linen clothes lying; yet went he not in.",
+    "dur": 6.6,
+    "loud": 1.36,
+    "t": [
+      0.0, 0.24, 0.43, 0.94, 1.8, 2.01, 2.41, 2.93, 3.2, 3.46, 3.84, 4.35, 5.3, 5.57, 5.9, 6.12,
+      6.39
+    ],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 6,
+    "who": null,
+    "text": "Then cometh Simon Peter following him, and went into the sepulchre, and seeth the linen clothes lie,",
+    "dur": 7.03,
+    "loud": 1.27,
+    "t": [
+      0.0, 0.33, 0.78, 1.17, 1.57, 2.2, 2.97, 3.18, 3.43, 3.69, 3.89, 4.97, 5.23, 5.62, 5.88, 6.26,
+      6.76
+    ],
+    "parts": [0, 6]
+  },
+  {
+    "verse": 7,
+    "who": null,
+    "text": "And the napkin, that was about his head, not lying with the linen clothes, but wrapped together in a place by itself.",
+    "dur": 7.8,
+    "loud": 1.34,
+    "t": [
+      0.0, 0.23, 0.46, 1.44, 1.67, 1.86, 2.14, 2.33, 3.03, 3.26, 3.59, 3.87, 4.1, 4.44, 5.42, 5.65,
+      6.09, 6.58, 6.77, 6.89, 7.23, 7.41
+    ],
+    "parts": [0, 8, 14]
+  },
+  {
+    "verse": 8,
+    "who": null,
+    "text": "Then went in also that other disciple, which came first to the sepulchre, and he saw, and believed.",
+    "dur": 6.95,
+    "loud": 1.18,
+    "t": [
+      0.0, 0.34, 0.68, 0.89, 1.23, 1.57, 1.97, 2.77, 3.08, 3.34, 3.66, 3.82, 4.04, 5.12, 5.36, 5.56,
+      6.12, 6.39
+    ],
+    "parts": [0, 7, 13]
+  },
+  {
+    "verse": 9,
+    "who": null,
+    "text": "For as yet they knew not the scripture, that he must rise again from the dead.",
+    "dur": 4.6,
+    "loud": 1.43,
+    "t": [
+      0.0, 0.21, 0.37, 0.58, 0.84, 1.1, 1.31, 1.52, 2.57, 2.84, 3.0, 3.27, 3.54, 3.85, 4.12, 4.33
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 10,
+    "who": null,
+    "text": "Then the disciples went away again unto their own home.",
+    "dur": 3.27,
+    "loud": 1.16,
+    "t": [0.0, 0.3, 0.55, 1.12, 1.42, 1.72, 2.07, 2.37, 2.73, 2.97],
+    "parts": [0]
+  },
+  {
+    "verse": 11,
+    "who": null,
+    "text": "But Mary stood without at the sepulchre weeping: and as she wept, she stooped down, and looked into the sepulchre,",
+    "dur": 6.92,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.2, 0.45, 0.75, 1.13, 1.29, 1.5, 1.97, 2.88, 3.08, 3.24, 3.44, 3.96, 4.2, 4.65, 5.37,
+      5.59, 5.94, 6.21, 6.42
+    ],
+    "parts": [0, 8, 15]
+  },
+  {
+    "verse": 12,
+    "who": null,
+    "text": "And seeth two angels in white sitting, the one at the head, and the other at the feet, where the body of Jesus had lain.",
+    "dur": 7.85,
+    "loud": 1.24,
+    "t": [
+      0.0, 0.25, 0.62, 0.87, 1.29, 1.49, 1.85, 2.88, 3.05, 3.22, 3.35, 3.51, 4.23, 4.4, 4.57, 4.82,
+      4.96, 5.13, 6.0, 6.33, 6.56, 6.84, 7.01, 7.34, 7.57
+    ],
+    "parts": [0, 7, 18]
+  },
+  {
+    "verse": 13,
+    "who": null,
+    "text": "And they say unto her,",
+    "dur": 1.27,
+    "loud": 1.87,
+    "t": [0.0, 0.23, 0.52, 0.75, 1.04],
+    "parts": [0]
+  },
+  {
+    "verse": 13,
+    "who": "Two angels",
+    "text": "Woman, why weepest thou?",
+    "dur": 2.45,
+    "loud": 1.28,
+    "t": [0.0, 0.85, 1.24, 1.97],
+    "parts": [0]
+  },
+  {
+    "verse": 13,
+    "who": null,
+    "text": "She saith unto them,",
+    "dur": 1.35,
+    "loud": 1.53,
+    "t": [0.0, 0.28, 0.68, 1.01],
+    "parts": [0]
+  },
+  {
+    "verse": 13,
+    "who": "Mary Magdalene",
+    "text": "Because they have taken away my Lord, and I know not where they have laid him.",
+    "dur": 4.7,
+    "loud": 1.2,
+    "t": [
+      0.0, 0.46, 0.75, 1.04, 1.39, 1.69, 1.88, 2.56, 2.78, 2.9, 3.16, 3.38, 3.69, 3.95, 4.22, 4.48
+    ],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 14,
+    "who": null,
+    "text": "And when she had thus said, she turned herself back, and saw Jesus standing, and knew not that it was Jesus.",
+    "dur": 7.42,
+    "loud": 1.45,
+    "t": [
+      0.0, 0.2, 0.43, 0.63, 0.82, 1.06, 1.79, 2.0, 2.35, 2.75, 3.63, 3.9, 4.16, 4.55, 5.69, 5.92,
+      6.19, 6.42, 6.7, 6.87, 7.1
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 15,
+    "who": null,
+    "text": "Jesus saith unto her,",
+    "dur": 1.65,
+    "loud": 1.87,
+    "t": [0.0, 0.47, 0.93, 1.33],
+    "parts": [0]
+  },
+  {
+    "verse": 15,
+    "who": "Jesus",
+    "text": "Woman, why weepest thou? whom seekest thou?",
+    "dur": 4.35,
+    "loud": 1.12,
+    "t": [0.0, 1.16, 1.48, 2.08, 3.14, 3.48, 4.01],
+    "parts": [0]
+  },
+  {
+    "verse": 15,
+    "who": null,
+    "text": "She, supposing him to be the gardener, saith unto him,",
+    "dur": 4.25,
+    "loud": 1.36,
+    "t": [0.0, 0.94, 1.44, 1.66, 1.82, 1.99, 2.21, 3.02, 3.5, 3.91],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 15,
+    "who": "Mary Magdalene",
+    "text": "Sir, if thou have borne him hence, tell me where thou hast laid him, and I will take him away.",
+    "dur": 6.58,
+    "loud": 1.09,
+    "t": [
+      0.0, 0.95, 1.14, 1.44, 1.74, 2.09, 2.34, 3.02, 3.3, 3.48, 3.81, 4.1, 4.38, 4.66, 5.22, 5.44,
+      5.56, 5.82, 6.09, 6.31
+    ],
+    "parts": [0, 7, 14]
+  },
+  {
+    "verse": 16,
+    "who": null,
+    "text": "Jesus saith unto her,",
+    "dur": 1.65,
+    "loud": 1.87,
+    "t": [0.0, 0.47, 0.93, 1.33],
+    "parts": [0]
+  },
+  {
+    "verse": 16,
+    "who": "Jesus",
+    "text": "Mary.",
+    "dur": 0.62,
+    "loud": 1.69,
+    "t": [0.0],
+    "parts": [0]
+  },
+  {
+    "verse": 16,
+    "who": null,
+    "text": "She turned herself, and saith unto him,",
+    "dur": 2.88,
+    "loud": 1.76,
+    "t": [0.0, 0.24, 0.63, 1.63, 1.9, 2.28, 2.61],
+    "parts": [0]
+  },
+  {
+    "verse": 16,
+    "who": "Mary Magdalene",
+    "text": "Rabboni; which is to say, Master.",
+    "dur": 3.05,
+    "loud": 1.2,
+    "t": [0.0, 1.14, 1.52, 1.72, 1.92, 2.29],
+    "parts": [0]
+  },
+  {
+    "verse": 17,
+    "who": null,
+    "text": "Jesus saith unto her,",
+    "dur": 1.65,
+    "loud": 1.91,
+    "t": [0.0, 0.47, 0.93, 1.33],
+    "parts": [0]
+  },
+  {
+    "verse": 17,
+    "who": "Jesus",
+    "text": "Touch me not; for I am not yet ascended to my Father: but go to my brethren, and say unto them, I ascend unto my Father, and your Father; and to my God, and your God.",
+    "dur": 12.72,
+    "loud": 1.06,
+    "t": [
+      0.0, 0.44, 0.68, 1.3, 1.55, 1.68, 1.88, 2.12, 2.37, 2.89, 3.09, 3.28, 4.21, 4.44, 4.62, 4.81,
+      4.99, 5.92, 6.13, 6.34, 6.6, 7.29, 7.44, 7.89, 8.22, 8.43, 9.25, 9.48, 9.76, 10.49, 10.74,
+      10.94, 11.13, 11.85, 12.12, 12.45
+    ],
+    "parts": [0, 12, 21, 29]
+  },
+  {
+    "verse": 18,
+    "who": null,
+    "text": "Mary Magdalene came and told the disciples that she had seen the Lord, and that he had spoken these things unto her.",
+    "dur": 6.95,
+    "loud": 1.3,
+    "t": [
+      0.0, 0.29, 0.84, 1.12, 1.36, 1.65, 1.88, 2.43, 2.72, 2.95, 3.19, 3.48, 3.71, 4.37, 4.6, 4.89,
+      5.07, 5.31, 5.7, 6.04, 6.43, 6.72
+    ],
+    "parts": [0, 13]
+  },
+  {
+    "verse": 19,
+    "who": null,
+    "text": "Then the same day at evening, being the first day of the week, when the doors were shut where the disciples were assembled for fear of the Jews, came Jesus and stood in the midst, and saith unto them,",
+    "dur": 12.45,
+    "loud": 1.27,
+    "t": [
+      0.0, 0.28, 0.51, 0.79, 1.02, 1.2, 2.15, 2.4, 2.58, 2.83, 3.01, 3.14, 3.32, 4.18, 4.43, 4.64,
+      4.93, 5.18, 5.43, 5.73, 5.93, 6.41, 6.66, 7.14, 7.34, 7.6, 7.75, 7.96, 8.84, 9.12, 9.46, 9.69,
+      10.02, 10.2, 10.44, 11.28, 11.52, 11.86, 12.16
+    ],
+    "parts": [0, 13, 27, 35]
+  },
+  {
+    "verse": 19,
+    "who": "Jesus",
+    "text": "Peace be unto you.",
+    "dur": 1.35,
+    "loud": 1.87,
+    "t": [0.0, 0.44, 0.68, 1.05],
+    "parts": [0]
+  },
+  {
+    "verse": 20,
+    "who": null,
+    "text": "And when he had so said, he shewed unto them his hands and his side. Then were the disciples glad, when they saw the Lord.",
+    "dur": 8.57,
+    "loud": 1.27,
+    "t": [
+      0.0, 0.2, 0.45, 0.61, 0.81, 0.97, 1.81, 1.99, 2.37, 2.65, 2.93, 3.15, 3.48, 3.71, 3.94, 5.44,
+      5.69, 5.94, 6.15, 6.63, 7.35, 7.61, 7.88, 8.09, 8.31
+    ],
+    "parts": [0, 15]
+  },
+  {
+    "verse": 21,
+    "who": null,
+    "text": "Then said Jesus to them again,",
+    "dur": 1.9,
+    "loud": 1.3,
+    "t": [0.0, 0.32, 0.63, 1.01, 1.21, 1.53],
+    "parts": [0]
+  },
+  {
+    "verse": 21,
+    "who": "Jesus",
+    "text": "Peace be unto you: as my Father hath sent me, even so send I you.",
+    "dur": 5.5,
+    "loud": 1.18,
+    "t": [0.0, 0.42, 0.64, 0.99, 1.76, 1.98, 2.2, 2.67, 3.01, 3.35, 3.98, 4.37, 4.62, 5.01, 5.18],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 22,
+    "who": null,
+    "text": "And when he had said this, he breathed on them, and saith unto them,",
+    "dur": 4.25,
+    "loud": 1.3,
+    "t": [0.0, 0.18, 0.41, 0.55, 0.73, 0.96, 1.63, 1.78, 2.2, 2.35, 3.05, 3.3, 3.65, 3.95],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 22,
+    "who": "Jesus",
+    "text": "Receive ye the Holy Ghost:",
+    "dur": 2.1,
+    "loud": 1.4,
+    "t": [0.0, 0.63, 0.88, 1.22, 1.62],
+    "parts": [0]
+  },
+  {
+    "verse": 23,
+    "who": "Jesus",
+    "text": "Whose soever sins ye remit, they are remitted unto them; and whose soever sins ye retain, they are retained.",
+    "dur": 8.07,
+    "loud": 1.03,
+    "t": [
+      0.0, 0.45, 0.97, 1.36, 1.6, 2.51, 2.75, 2.95, 3.37, 3.61, 4.34, 4.62, 5.02, 5.48, 5.81, 6.03,
+      7.03, 7.32, 7.57
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 24,
+    "who": null,
+    "text": "But Thomas, one of the twelve, called Didymus, was not with them when Jesus came.",
+    "dur": 5.83,
+    "loud": 1.26,
+    "t": [0.0, 0.24, 1.14, 1.34, 1.49, 1.68, 2.46, 2.9, 3.93, 4.16, 4.38, 4.66, 4.94, 5.22, 5.55],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 25,
+    "who": null,
+    "text": "The other disciples therefore said unto him,",
+    "dur": 2.6,
+    "loud": 1.05,
+    "t": [0.0, 0.25, 0.6, 1.18, 1.75, 2.05, 2.35],
+    "parts": [0]
+  },
+  {
+    "verse": 25,
+    "who": "The disciples",
+    "text": "We have seen the Lord.",
+    "dur": 1.57,
+    "loud": 1.39,
+    "t": [0.0, 0.22, 0.58, 0.93, 1.22],
+    "parts": [0]
+  },
+  {
+    "verse": 25,
+    "who": null,
+    "text": "But he said unto them,",
+    "dur": 1.12,
+    "loud": 1.2,
+    "t": [0.0, 0.21, 0.37, 0.62, 0.87],
+    "parts": [0]
+  },
+  {
+    "verse": 25,
+    "who": "Thomas",
+    "text": "Except I shall see in his hands the print of the nails, and put my finger into the print of the nails, and thrust my hand into his side, I will not believe.",
+    "dur": 10.45,
+    "loud": 1.0,
+    "t": [
+      0.0, 0.39, 0.52, 0.86, 1.1, 1.28, 1.52, 1.86, 2.09, 2.43, 2.61, 2.85, 3.35, 3.59, 3.84, 4.03,
+      4.43, 4.73, 4.97, 5.33, 5.51, 5.76, 6.52, 6.8, 7.28, 7.5, 7.84, 8.19, 8.47, 9.18, 9.33, 9.66,
+      9.94
+    ],
+    "parts": [0, 12, 22, 29]
+  },
+  {
+    "verse": 26,
+    "who": null,
+    "text": "And after eight days again his disciples were within, and Thomas with them: then came Jesus, the doors being shut, and stood in the midst, and said,",
+    "dur": 9.88,
+    "loud": 1.35,
+    "t": [
+      0.0, 0.23, 0.57, 0.9, 1.19, 1.52, 1.76, 2.3, 2.58, 3.43, 3.62, 3.93, 4.16, 4.94, 5.28, 5.62,
+      6.58, 6.81, 7.14, 7.47, 8.18, 8.35, 8.6, 8.73, 8.9, 9.23, 9.52
+    ],
+    "parts": [0, 9, 16]
+  },
+  {
+    "verse": 26,
+    "who": "Jesus",
+    "text": "Peace be unto you.",
+    "dur": 1.35,
+    "loud": 1.87,
+    "t": [0.0, 0.44, 0.68, 1.05],
+    "parts": [0]
+  },
+  {
+    "verse": 27,
+    "who": null,
+    "text": "Then saith he to Thomas,",
+    "dur": 1.75,
+    "loud": 1.34,
+    "t": [0.0, 0.36, 0.79, 1.02, 1.25],
+    "parts": [0]
+  },
+  {
+    "verse": 27,
+    "who": "Jesus",
+    "text": "Reach hither thy finger, and behold my hands; and reach hither thy hand, and thrust it into my side: and be not faithless, but believing.",
+    "dur": 11.22,
+    "loud": 1.1,
+    "t": [
+      0.0, 0.41, 0.88, 1.16, 2.11, 2.42, 2.93, 3.17, 4.01, 4.28, 4.66, 5.1, 5.37, 6.29, 6.56, 7.0,
+      7.21, 7.54, 7.74, 8.64, 8.89, 9.08, 9.32, 10.39, 10.64
+    ],
+    "parts": [0, 8, 19]
+  },
+  {
+    "verse": 28,
+    "who": null,
+    "text": "And Thomas answered and said unto him,",
+    "dur": 2.17,
+    "loud": 1.49,
+    "t": [0.0, 0.24, 0.63, 1.13, 1.36, 1.65, 1.94],
+    "parts": [0]
+  },
+  {
+    "verse": 28,
+    "who": "Thomas",
+    "text": "My Lord and my God.",
+    "dur": 1.73,
+    "loud": 1.1,
+    "t": [0.0, 0.28, 0.72, 1.08, 1.36],
+    "parts": [0]
+  },
+  {
+    "verse": 29,
+    "who": null,
+    "text": "Jesus saith unto him,",
+    "dur": 1.68,
+    "loud": 1.94,
+    "t": [0.0, 0.47, 0.95, 1.35],
+    "parts": [0]
+  },
+  {
+    "verse": 29,
+    "who": "Jesus",
+    "text": "Thomas, because thou hast seen me, thou hast believed: blessed are they that have not seen, and yet have believed.",
+    "dur": 8.68,
+    "loud": 1.15,
+    "t": [
+      0.0, 1.15, 1.61, 1.91, 2.21, 2.51, 3.11, 3.42, 3.73, 4.81, 5.24, 5.47, 5.75, 6.03, 6.31, 6.54,
+      7.32, 7.57, 7.83, 8.14
+    ],
+    "parts": [0, 6, 16]
+  },
+  {
+    "verse": 30,
+    "who": null,
+    "text": "And many other signs truly did Jesus in the presence of his disciples, which are not written in this book:",
+    "dur": 6.53,
+    "loud": 1.47,
+    "t": [
+      0.0, 0.25, 0.56, 0.92, 1.28, 1.64, 1.89, 2.26, 2.45, 2.7, 3.23, 3.42, 3.68, 4.55, 4.88, 5.11,
+      5.35, 5.78, 5.96, 6.24
+    ],
+    "parts": [0, 13]
+  },
+  {
+    "verse": 31,
+    "who": null,
+    "text": "But these are written, that ye might believe that Jesus is the Christ, the Son of God; and that believing ye might have life through his name.",
+    "dur": 8.82,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.18, 0.44, 0.63, 1.48, 1.76, 1.93, 2.26, 2.69, 2.96, 3.29, 3.47, 3.69, 4.61, 4.82, 5.03,
+      5.2, 6.02, 6.23, 6.49, 6.98, 7.14, 7.45, 7.7, 7.96, 8.36, 8.57
+    ],
+    "parts": [0, 13]
+  }
+]

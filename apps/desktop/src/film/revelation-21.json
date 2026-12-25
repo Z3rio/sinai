@@ -1,0 +1,380 @@
+[
+  {
+    "verse": 1,
+    "who": null,
+    "text": "And I saw a new heaven and a new earth: for the first heaven and the first earth were passed away; and there was no more sea.",
+    "dur": 7.5,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.21, 0.33, 0.54, 0.66, 0.87, 1.22, 1.43, 1.54, 1.76, 2.68, 2.88, 3.08, 3.37, 3.71, 3.91,
+      4.11, 4.4, 4.69, 4.94, 5.27, 6.2, 6.4, 6.69, 6.89, 7.05, 7.3
+    ],
+    "parts": [0, 10, 21]
+  },
+  {
+    "verse": 2,
+    "who": null,
+    "text": "And I John saw the holy city, new Jerusalem, coming down from God out of heaven, prepared as a bride adorned for her husband.",
+    "dur": 9.07,
+    "loud": 1.29,
+    "t": [
+      0.0, 0.27, 0.42, 0.74, 1.01, 1.28, 1.6, 2.31, 2.61, 3.92, 4.28, 4.55, 4.81, 5.03, 5.25, 5.42,
+      6.41, 6.94, 7.13, 7.27, 7.63, 8.1, 8.35, 8.6
+    ],
+    "parts": [0, 9, 16]
+  },
+  {
+    "verse": 3,
+    "who": null,
+    "text": "And I heard a great voice out of heaven saying,",
+    "dur": 2.6,
+    "loud": 1.3,
+    "t": [0.0, 0.23, 0.35, 0.68, 0.8, 1.12, 1.45, 1.68, 1.85, 2.23],
+    "parts": [0]
+  },
+  {
+    "verse": 3,
+    "who": "A voice",
+    "text": "Behold, the tabernacle of God is with men, and he will dwell with them, and they shall be his people, and God himself shall be with them, and be their God.",
+    "dur": 11.4,
+    "loud": 1.04,
+    "t": [
+      0.0, 1.18, 1.44, 2.11, 2.31, 2.58, 2.78, 3.1, 3.87, 4.07, 4.22, 4.47, 4.75, 5.0, 5.74, 5.94,
+      6.19, 6.48, 6.63, 6.83, 7.72, 7.96, 8.19, 8.64, 8.98, 9.16, 9.45, 10.28, 10.55, 10.75, 11.13
+    ],
+    "parts": [0, 8, 20, 27]
+  },
+  {
+    "verse": 4,
+    "who": "A voice",
+    "text": "And God shall wipe away all tears from their eyes; and there shall be no more death, neither sorrow, nor crying, neither shall there be any more pain: for the former things are passed away.",
+    "dur": 13.1,
+    "loud": 1.07,
+    "t": [
+      0.0, 0.26, 0.52, 0.89, 1.21, 1.53, 1.79, 2.16, 2.48, 2.85, 3.66, 3.85, 4.12, 4.38, 4.53, 4.67,
+      4.9, 5.72, 6.24, 7.01, 7.33, 8.39, 8.82, 9.15, 9.47, 9.65, 9.88, 10.15, 11.01, 11.24, 11.46,
+      11.84, 12.22, 12.45, 12.82
+    ],
+    "parts": [0, 10, 17, 28]
+  },
+  {
+    "verse": 5,
+    "who": null,
+    "text": "And he that sat upon the throne said,",
+    "dur": 2.17,
+    "loud": 1.6,
+    "t": [0.0, 0.24, 0.42, 0.72, 0.95, 1.25, 1.49, 1.88],
+    "parts": [0]
+  },
+  {
+    "verse": 5,
+    "who": "God",
+    "text": "Behold, I make all things new.",
+    "dur": 2.63,
+    "loud": 1.36,
+    "t": [0.0, 1.27, 1.41, 1.71, 1.96, 2.38],
+    "parts": [0]
+  },
+  {
+    "verse": 5,
+    "who": null,
+    "text": "And he said unto me,",
+    "dur": 1.15,
+    "loud": 1.38,
+    "t": [0.0, 0.23, 0.41, 0.69, 0.97],
+    "parts": [0]
+  },
+  {
+    "verse": 5,
+    "who": "God",
+    "text": "Write: for these words are true and faithful.",
+    "dur": 3.79,
+    "loud": 1.44,
+    "t": [0.0, 1.32, 1.59, 1.97, 2.36, 2.63, 2.96, 3.22],
+    "parts": [0]
+  },
+  {
+    "verse": 6,
+    "who": null,
+    "text": "And he said unto me,",
+    "dur": 1.15,
+    "loud": 1.38,
+    "t": [0.0, 0.23, 0.41, 0.69, 0.97],
+    "parts": [0]
+  },
+  {
+    "verse": 6,
+    "who": "God",
+    "text": "It is done. I am Alpha and Omega, the beginning and the end. I will give unto him that is athirst of the fountain of the water of life freely.",
+    "dur": 10.29,
+    "loud": 1.32,
+    "t": [
+      0.0, 0.2, 0.41, 1.69, 1.85, 2.08, 2.5, 2.79, 3.75, 3.94, 4.37, 4.56, 4.74, 5.89, 6.01, 6.28,
+      6.55, 6.82, 7.05, 7.32, 7.49, 7.91, 8.08, 8.3, 8.77, 8.94, 9.16, 9.48, 9.65, 9.92
+    ],
+    "parts": [0, 8, 24]
+  },
+  {
+    "verse": 7,
+    "who": "God",
+    "text": "He that overcometh shall inherit all things; and I will be his God, and he shall be my son.",
+    "dur": 6.71,
+    "loud": 1.47,
+    "t": [
+      0.0, 0.22, 0.56, 1.26, 1.67, 2.19, 2.47, 3.62, 3.83, 3.94, 4.2, 4.36, 4.57, 5.36, 5.59, 5.78,
+      6.11, 6.29, 6.48
+    ],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 8,
+    "who": "God",
+    "text": "But the fearful, and unbelieving, and the abominable, and murderers, and whoremongers, and sorcerers, and idolaters, and all liars, shall have their part in the lake which burneth with fire and brimstone: which is the second death.",
+    "dur": 19.09,
+    "loud": 1.45,
+    "t": [
+      0.0, 0.25, 0.51, 1.63, 1.89, 3.15, 3.36, 3.58, 5.06, 5.32, 6.5, 6.75, 8.23, 8.51, 9.71, 9.99,
+      11.32, 11.6, 11.88, 12.79, 13.13, 13.41, 13.75, 14.03, 14.22, 14.45, 14.73, 15.07, 15.51,
+      15.8, 16.08, 16.32, 17.88, 18.16, 18.3, 18.5, 18.81
+    ],
+    "parts": [0, 5, 10, 16, 31]
+  },
+  {
+    "verse": 9,
+    "who": null,
+    "text": "And there came unto me one of the seven angels which had the seven vials full of the seven last plagues, and talked with me, saying,",
+    "dur": 7.7,
+    "loud": 1.32,
+    "t": [
+      0.0, 0.22, 0.54, 0.81, 1.08, 1.26, 1.48, 1.65, 1.87, 2.19, 2.56, 2.88, 3.1, 3.32, 3.65, 3.97,
+      4.24, 4.41, 4.63, 4.95, 5.22, 6.17, 6.35, 6.66, 6.89, 7.15
+    ],
+    "parts": [0, 16]
+  },
+  {
+    "verse": 9,
+    "who": "The angel",
+    "text": "Come hither, I will shew thee the bride, the Lamb’s wife.",
+    "dur": 4.47,
+    "loud": 1.3,
+    "t": [0.0, 0.41, 1.31, 1.43, 1.7, 1.97, 2.23, 2.45, 3.24, 3.58, 4.06],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 10,
+    "who": null,
+    "text": "And he carried me away in the spirit to a great and high mountain, and shewed me that great city, the holy Jerusalem, descending out of heaven from God,",
+    "dur": 9.72,
+    "loud": 1.28,
+    "t": [
+      0.0, 0.24, 0.43, 0.89, 1.08, 1.38, 1.57, 1.81, 2.22, 2.41, 2.54, 2.89, 3.14, 3.44, 4.08, 4.29,
+      4.65, 4.82, 5.08, 5.39, 6.12, 6.39, 6.71, 7.87, 8.45, 8.67, 8.85, 9.22, 9.5
+    ],
+    "parts": [0, 14, 23]
+  },
+  {
+    "verse": 11,
+    "who": null,
+    "text": "Having the glory of God: and her light was like unto a stone most precious, even like a jasper stone, clear as crystal;",
+    "dur": 8.7,
+    "loud": 1.34,
+    "t": [
+      0.0, 0.42, 0.67, 1.03, 1.22, 2.0, 2.24, 2.48, 2.82, 3.06, 3.35, 3.64, 3.77, 4.12, 4.41, 5.55,
+      5.85, 6.15, 6.29, 6.7, 7.63, 8.01, 8.21
+    ],
+    "parts": [0, 15]
+  },
+  {
+    "verse": 12,
+    "who": null,
+    "text": "And had a wall great and high, and had twelve gates, and at the gates twelve angels, and names written thereon, which are the names of the twelve tribes of the children of Israel:",
+    "dur": 11.7,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.24, 0.48, 0.61, 0.9, 1.25, 1.49, 2.3, 2.55, 2.8, 3.23, 4.13, 4.35, 4.53, 4.75, 5.08,
+      5.46, 6.39, 6.61, 6.93, 7.34, 8.35, 8.65, 8.85, 9.06, 9.35, 9.51, 9.72, 10.06, 10.4, 10.56,
+      10.77, 11.2, 11.36
+    ],
+    "parts": [0, 11, 21]
+  },
+  {
+    "verse": 13,
+    "who": null,
+    "text": "On the east three gates; on the north three gates; on the south three gates; and on the west three gates.",
+    "dur": 6.95,
+    "loud": 1.38,
+    "t": [
+      0.0, 0.18, 0.41, 0.69, 1.03, 1.74, 1.92, 2.14, 2.47, 2.79, 3.52, 3.69, 3.91, 4.23, 4.55, 5.38,
+      5.61, 5.79, 6.01, 6.29, 6.62
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 14,
+    "who": null,
+    "text": "And the wall of the city had twelve foundations, and in them the names of the twelve apostles of the Lamb.",
+    "dur": 6.33,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.24, 0.47, 0.76, 0.94, 1.18, 1.47, 1.7, 2.1, 3.32, 3.53, 3.7, 3.96, 4.18, 4.49, 4.66,
+      4.87, 5.23, 5.68, 5.85, 6.06
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 15,
+    "who": null,
+    "text": "And he that talked with me had a golden reed to measure the city, and the gates thereof, and the wall thereof.",
+    "dur": 7.28,
+    "loud": 1.28,
+    "t": [
+      0.0, 0.23, 0.4, 0.68, 1.06, 1.33, 1.51, 1.73, 1.86, 2.24, 2.51, 2.69, 3.12, 3.34, 4.22, 4.44,
+      4.67, 5.0, 6.02, 6.27, 6.51, 6.81
+    ],
+    "parts": [0, 14]
+  },
+  {
+    "verse": 16,
+    "who": null,
+    "text": "And the city lieth foursquare, and the length is as large as the breadth: and he measured the city with the reed, twelve thousand furlongs. The length and the breadth and the height of it are equal.",
+    "dur": 12.55,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.25, 0.5, 0.8, 1.16, 2.24, 2.44, 2.63, 2.96, 3.11, 3.27, 3.55, 3.7, 3.9, 4.92, 5.11,
+      5.25, 5.65, 5.84, 6.06, 6.29, 6.48, 7.33, 7.76, 8.31, 9.78, 9.97, 10.3, 10.49, 10.69, 11.06,
+      11.25, 11.45, 11.77, 11.92, 12.07, 12.27
+    ],
+    "parts": [0, 14, 22, 35]
+  },
+  {
+    "verse": 17,
+    "who": null,
+    "text": "And he measured the wall thereof, an hundred and forty and four cubits, according to the measure of a man, that is, of the angel.",
+    "dur": 9.22,
+    "loud": 1.41,
+    "t": [
+      0.0, 0.22, 0.39, 0.86, 1.08, 1.35, 2.27, 2.47, 2.96, 3.22, 3.6, 3.86, 4.18, 5.24, 5.72, 5.88,
+      6.09, 6.48, 6.64, 6.75, 7.79, 8.13, 8.34, 8.55, 8.83
+    ],
+    "parts": [0, 6, 13, 20]
+  },
+  {
+    "verse": 18,
+    "who": null,
+    "text": "And the building of the wall of it was of jasper: and the city was pure gold, like unto clear glass.",
+    "dur": 6.72,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.21, 0.41, 0.85, 1.01, 1.21, 1.46, 1.62, 1.78, 1.99, 2.15, 3.05, 3.29, 3.54, 3.84, 4.08,
+      4.38, 5.19, 5.54, 5.89, 6.31
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 19,
+    "who": null,
+    "text": "And the foundations of the wall of the city were garnished with all manner of precious stones. The first foundation was jasper; the second, sapphire; the third, a chalcedony; the fourth, an emerald;",
+    "dur": 14.45,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.23, 0.45, 1.08, 1.26, 1.48, 1.76, 1.93, 2.16, 2.44, 2.71, 3.24, 3.52, 3.74, 4.12, 4.3,
+      4.77, 6.09, 6.33, 6.69, 7.31, 7.55, 8.45, 8.66, 9.39, 10.49, 10.71, 11.44, 11.6, 12.91, 13.06,
+      13.85, 14.03
+    ],
+    "parts": [0, 14, 22, 29]
+  },
+  {
+    "verse": 20,
+    "who": null,
+    "text": "The fifth, sardonyx; the sixth, sardius; the seventh, chrysolite; the eighth, beryl; the ninth, a topaz; the tenth, a chrysoprasus; the eleventh, a jacinth; the twelfth, an amethyst.",
+    "dur": 16.38,
+    "loud": 0.98,
+    "t": [
+      0.0, 0.19, 0.9, 2.16, 2.36, 2.95, 4.14, 4.31, 5.18, 6.37, 6.77, 7.87, 8.71, 9.01, 9.91, 10.02,
+      10.8, 11.24, 12.4, 12.48, 13.38, 13.57, 14.57, 14.69, 15.53, 15.68, 15.95, 16.07
+    ],
+    "parts": [0, 6, 11, 18, 24]
+  },
+  {
+    "verse": 21,
+    "who": null,
+    "text": "And the twelve gates were twelve pearls; every several gate was of one pearl: and the street of the city was pure gold, as it were transparent glass.",
+    "dur": 10.22,
+    "loud": 1.15,
+    "t": [
+      0.0, 0.23, 0.46, 0.84, 1.17, 1.45, 1.84, 2.84, 3.2, 3.67, 3.97, 4.22, 4.41, 4.66, 5.59, 5.8,
+      6.02, 6.37, 6.54, 6.75, 7.01, 7.22, 7.48, 8.44, 8.64, 8.84, 9.15, 9.86
+    ],
+    "parts": [0, 7, 14, 23]
+  },
+  {
+    "verse": 22,
+    "who": null,
+    "text": "And I saw no temple therein: for the Lord God Almighty and the Lamb are the temple of it.",
+    "dur": 5.33,
+    "loud": 1.24,
+    "t": [
+      0.0, 0.24, 0.37, 0.6, 0.79, 1.18, 2.17, 2.38, 2.6, 2.86, 3.07, 3.52, 3.74, 3.95, 4.21, 4.42,
+      4.64, 4.99, 5.16
+    ],
+    "parts": [0, 16]
+  },
+  {
+    "verse": 23,
+    "who": null,
+    "text": "And the city had no need of the sun, neither of the moon, to shine in it: for the glory of God did lighten it, and the Lamb is the light thereof.",
+    "dur": 10.18,
+    "loud": 1.32,
+    "t": [
+      0.0, 0.22, 0.44, 0.71, 0.93, 1.11, 1.38, 1.55, 1.77, 2.58, 3.02, 3.2, 3.43, 4.22, 4.37, 4.64,
+      4.78, 5.59, 5.81, 6.03, 6.35, 6.52, 6.74, 6.96, 7.38, 8.33, 8.55, 8.77, 9.04, 9.22, 9.44, 9.76
+    ],
+    "parts": [0, 9, 17, 25]
+  },
+  {
+    "verse": 24,
+    "who": null,
+    "text": "And the nations of them which are saved shall walk in the light of it: and the kings of the earth do bring their glory and honour into it.",
+    "dur": 7.75,
+    "loud": 1.49,
+    "t": [
+      0.0, 0.21, 0.41, 0.81, 0.97, 1.22, 1.52, 1.73, 2.03, 2.33, 2.58, 2.74, 2.95, 3.25, 3.41, 4.18,
+      4.4, 4.61, 4.93, 5.1, 5.31, 5.63, 5.8, 6.11, 6.42, 6.74, 6.95, 7.32, 7.58
+    ],
+    "parts": [0, 15]
+  },
+  {
+    "verse": 25,
+    "who": null,
+    "text": "And the gates of it shall not be shut at all by day: for there shall be no night there.",
+    "dur": 4.97,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.22, 0.44, 0.76, 0.93, 1.1, 1.42, 1.64, 1.81, 2.08, 2.25, 2.47, 2.64, 3.36, 3.55, 3.83,
+      4.11, 4.26, 4.42, 4.7
+    ],
+    "parts": [0, 13]
+  },
+  {
+    "verse": 26,
+    "who": null,
+    "text": "And they shall bring the glory and honour of the nations into it.",
+    "dur": 3.42,
+    "loud": 1.34,
+    "t": [0.0, 0.22, 0.48, 0.79, 1.1, 1.32, 1.63, 1.84, 2.2, 2.37, 2.59, 2.99, 3.26],
+    "parts": [0]
+  },
+  {
+    "verse": 27,
+    "who": null,
+    "text": "And there shall in no wise enter into it any thing that defileth, neither whatsoever worketh abomination, or maketh a lie: but they which are written in the Lamb’s book of life.",
+    "dur": 11.43,
+    "loud": 1.26,
+    "t": [
+      0.0, 0.22, 0.54, 0.86, 1.03, 1.2, 1.47, 1.79, 2.06, 2.23, 2.45, 2.77, 3.04, 4.2, 4.69, 5.35,
+      5.84, 7.1, 7.31, 7.75, 7.9, 8.85, 9.05, 9.29, 9.58, 9.77, 10.15, 10.3, 10.5, 10.79, 11.03,
+      11.18
+    ],
+    "parts": [0, 13, 17]
+  }
+]
