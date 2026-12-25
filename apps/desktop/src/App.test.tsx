@@ -1188,7 +1188,8 @@ describe("App", () => {
     await user.click(
       await screen.findByRole("button", { name: /(Marriage|Wedlock).*Today’s theme/ }, slow),
     );
-    expect(await screen.findByRole("button", { name: "All themes" }, slow)).toBeInTheDocument();
+    // The pane is drawn again as the theme's verses come in: found is enough, held is not.
+    await screen.findByRole("button", { name: "All themes" }, slow);
     // A tool with nothing for today still opens.
     await user.click(screen.getByRole("button", { name: "Open people and places" }));
     expect(
