@@ -17,6 +17,7 @@ import type { Book, Location, ModuleInfo, Note, Place } from "../types";
 import { useIsLead, usePane, useView } from "../workspace/pane";
 import { Explore } from "./Explore";
 import { FilmShelf, useFilms } from "./FilmShelf";
+import { LookBackOffer } from "./LookBack";
 import { passageName, when } from "./NotesPanel";
 import { PageBar } from "./PageBar";
 import { PaneRoot } from "./PaneRoot";
@@ -125,6 +126,7 @@ export function HomePage({
               ready={ready}
             >
               {newcomer ? <FirstSteps today={today} /> : null}
+              <LookBackOffer books={books} read={record.read} now={now} />
               {record.loaded && record.read.length + record.favourites.length > 0 ? (
                 <RecallPanel
                   info={info}
