@@ -227,6 +227,19 @@ jobs:
             echo "::error::There is no \"$1\" on the screen"
             exit 1
           }
+          # A first opening is welcomed, in Today's place: each of its questions is skipped, as a
+          # reader may, and Today is what follows.
+          for look in $(seq 10); do
+            screen=$(adb exec-out uiautomator dump /dev/tty)
+            if echo "$screen" | grep -q 'text="Skip"'; then
+              press 'Skip'
+            elif echo "$screen" | grep -q 'text="Read: '; then
+              break
+            else
+              sleep 2
+            fi
+          done
+          adb exec-out screencap -p > pictures/android-today.png
           press 'Read: [^"]*'
           adb exec-out screencap -p > pictures/android-chapter.png
           press 'Select verse \d+'
