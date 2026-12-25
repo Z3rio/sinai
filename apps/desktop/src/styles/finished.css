@@ -512,8 +512,8 @@
   color: var(--faint);
   border-radius: 7px;
   transition:
-    color 120ms,
-    background-color 120ms;
+    color var(--quick),
+    background-color var(--quick);
 }
 
 .look-back-away:hover {

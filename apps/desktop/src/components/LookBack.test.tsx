@@ -1,6 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test } from "vitest";
+import { useAppearance } from "../appearance";
 import type { Book, ReadChapter } from "../types";
 import { LookBackOffer, LookBackWays } from "./LookBack";
 import { usePicture } from "./VersePicture";
@@ -41,6 +42,14 @@ test("offers the year around its end, with what it came to, and opens it as a pi
     book: "PSA",
     most: "Psalms",
   });
+});
+
+test("leaves the days in a row off the picture of a reader who has them left out", async () => {
+  useAppearance.getState().set({ streak: "hidden" });
+  render(<LookBackOffer books={books} read={twelve} now={at("2026-12-25")} />);
+  await userEvent.click(screen.getByRole("button", { name: "See it" }));
+  expect(usePicture.getState().pictured).toMatchObject({ back: { chapters: 12, row: 0 } });
+  useAppearance.getState().set({ streak: "shown" });
 });
 
 test("offers the month just ended in the first days of the next", () => {

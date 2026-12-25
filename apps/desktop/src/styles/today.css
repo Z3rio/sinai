@@ -485,7 +485,6 @@
 /* What is new in this version: a few lines over the list, each with its way, and a way out. */
 .today-news {
   position: relative;
-  margin-bottom: 28px;
   padding: 14px 44px 14px 16px;
   background: var(--raised);
   border: 1px solid var(--line);
@@ -541,8 +540,8 @@
   color: var(--faint);
   border-radius: 6px;
   transition:
-    background-color 120ms,
-    color 120ms;
+    background-color var(--quick),
+    color var(--quick);
 }
 
 .today-news-close:hover {

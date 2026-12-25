@@ -4,6 +4,7 @@ import { excerptKey, useExcerpts } from "../excerpts";
 import { filmsIn } from "../film";
 import { useKeyboardScroll } from "../motion";
 import { chapterBook } from "../navigation";
+import { useNews } from "../news";
 import { useNotes } from "../notes";
 import { placeName } from "../places";
 import { FIRST_STEPS, usePlans } from "../plans";
@@ -86,6 +87,7 @@ export function HomePage({
   // A plan followed says what is next: until it is there, nothing is said.
   const ready = record.loaded && (followed === null || plans !== null);
   const isNew = useWelcome((state) => state.newcomer);
+  const news = useNews((state) => state.news);
   const next = useMemo(
     () =>
       ready
@@ -133,7 +135,8 @@ export function HomePage({
               ready={ready}
             >
               {newcomer ? <FirstSteps today={today} /> : null}
-              <LookBackOffer books={books} read={record.read} now={now} />
+              {/* One thing unasked at a time: the look back waits while what is new is said. */}
+              {news === null ? <LookBackOffer books={books} read={record.read} now={now} /> : null}
               {record.loaded && record.read.length + record.favourites.length > 0 ? (
                 <RecallPanel
                   info={info}

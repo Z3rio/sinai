@@ -662,7 +662,6 @@ export function Today({
       <PlaceHead title="Today" date={longDate.format(now)}>
         <Rhythm streak={streak} counted={counted} />
       </PlaceHead>
-      <WhatsNew />
       <div className="today">
         <div>
           <ul className="today-list arrive" aria-label="For today">
@@ -683,6 +682,7 @@ export function Today({
           )}
         </div>
         <div className="today-aside">
+          <WhatsNew />
           {book === undefined ? null : <BookStanding book={book} books={books} />}
           {children}
         </div>

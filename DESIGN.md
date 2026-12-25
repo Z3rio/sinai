@@ -709,11 +709,12 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
     `--slide`; the number of days, gone up, rises into place (`--slide`). What was done away
     from the page (a chapter read in the text) is held as it last stood until the page has come
     in (450ms), so it is seen being ticked. None of it under reduced motion.
-  - **Beside the list:** the book being read, as its [print](#block-prints) over its name, a
-    meter and "3 of 16 chapters read" in muted 12px; under it Recall, or for a newcomer
-    [Where to start](#reading-plans).
-  - **A look back,** while one is offered ([A look back](#a-look-back)), stands beside the list
-    too, under the book and over Recall: never among the day's rows.
+  - **Beside the list** (under it on a phone), in this order: what is new, while it is said;
+    the book being read, as its [print](#block-prints) over its name, a meter and "3 of 16
+    chapters read" in muted 12px; for a newcomer [Where to start](#reading-plans); a look back,
+    while one is offered ([A look back](#a-look-back)); Recall. The day's list comes first and
+    nothing stands over it or among its rows. Only one thing is offered unasked at a time: a
+    first opening has the welcome alone, and the look back waits while what is new is said.
 - **Watch:** **Chapters to watch** ([A chapter as a film](#a-chapter-as-a-film)), then
   **Listen**: a row like Today's with headphones in the accent in place of the circle, "Read
   aloud", the next chapter to read and "The page follows the voice."; a press opens the chapter
@@ -821,7 +822,7 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   answered; elsewhere Today waits to know. It is only ever on Today: a chapter's address opens
   the chapter. It asks the engine nothing.
 - **What is new** (`components/WhatsNew.tsx`, the list in `src/news.ts`): once after the app
-  has changed version, a card between Today's head and its list: `--raised` on a hairline,
+  has changed version, a card that leads what stands beside Today's list: `--raised` on a hairline,
   "New in 0.3.23" in caps in the accent, then two or three lines in 13.5px ink, each with its
   way in the accent ("Watch" and an arrow: a new film opens Watch) and a cross at the top
   right that puts it away. It stays for the visit and is not there the next time the app
@@ -929,7 +930,8 @@ stored: it is counted from the chapters marked read and when (`lookBackOf` in `s
   its year at 108px; then the figures two abreast, each a number in Literata at 112px over its
   name in Inter at 26px: chapters read, days of reading, books finished, and days in a row, the
   longest row in it as [the streak](#milestones) counts one, a day of rest counted in. A figure
-  of nothing is left out, and so is a row of one day. Under them, in Literata at 38px, the book
+  of nothing is left out, and so is a row of one day, and any row for a reader who has the days
+  in a row left out. Under them, in Literata at 38px, the book
   read most in, where one leads alone: "Most in Psalms, 80 chapters".
 - **Its days** are squares in the four steps of Stats' calendar, darker the more chapters were
   read (brighter on dark paper and on the colour). A year is a row to a month, a square a day,
@@ -947,7 +949,8 @@ stored: it is counted from the chapters marked read and when (`lookBackOf` in `s
   or share.") and "See it" with an arrow in the accent. It waits for enough to show: five days
   of reading in the month, twelve in the year. It says what was read and nothing of what was
   not. A cross at its corner ("Not now", 44px under a finger) puts it away for that year or
-  month, on this device; "As a picture" still makes it.
+  month, on this device; "As a picture" still makes it. On Today it waits while what is new is
+  said; Stats has it either way.
 
 ### Widgets
 

@@ -119,8 +119,8 @@ have made. Then come your milestones and the prints of the books you have read t
 
 **This month** and **This year** under As a picture make your reading a picture to keep or share,
 like the picture of a verse ([Notes and highlights](#notes-and-highlights)): the chapters you
-read, the days you read on, the books you finished, your longest row of days, the book you read
-most in, and a square for each day, darker the more you read. Choose light paper, dark paper or
+read, the days you read on, the books you finished, your longest row of days (unless you have the
+days in a row left out), the book you read most in, and a square for each day, darker the more you read. Choose light paper, dark paper or
 colour, then save it, copy it, or on a phone share it. Around the end of the year (from 20
 December to 10 January) Stats and Today offer **Your 2026 in Sinai**, and in the first three days
 of a month the month just ended, once there is enough to show: five days of reading in a month,
@@ -163,8 +163,9 @@ Bible? First steps is a chapter a day for a month: Mark, the shortest account of
 Jesus, then the chapters the whole story turns on, from Genesis 1 to Revelation 21. Until you
 have read a chapter, Today offers it beside the list.
 
-After an update, Today says once what is new in it, in two or three lines, each with a way to
-the thing. The cross puts it away, and it is gone the next time you open Sinai.
+After an update, Today says once what is new in it, beside the day's list (under it on a
+phone), in two or three lines, each with a way to the thing. The cross puts it away, and it is
+gone the next time you open Sinai. A look back offered on Today waits until then.
 
 The two long plans come in more than one order, chosen under the plan's name. For the Bible in
 a year:

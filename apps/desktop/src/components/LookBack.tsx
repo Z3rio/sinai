@@ -1,5 +1,6 @@
 import { ArrowRight, X } from "lucide-react";
 import { useId, useMemo, useState } from "react";
+import { useCountsDays } from "../appearance";
 import { bookName } from "../navigation";
 import { localDate } from "../progress";
 import { recall, remember } from "../remember";
@@ -25,9 +26,11 @@ const plural = (number: number, one: string) =>
  */
 function useShow(books: readonly Book[]) {
   const reading = useView("reading").location.book;
+  const counted = useCountsDays();
   return (back: LookBack) =>
     usePicture.getState().show({
-      back,
+      // A reader who has the days in a row left out has none on the picture either.
+      back: counted ? back : { ...back, row: 0 },
       book: back.most?.code ?? reading,
       most: back.most === null ? null : bookName(books, back.most.code),
     });
