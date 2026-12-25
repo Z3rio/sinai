@@ -305,9 +305,17 @@ jobs:
           done
           sleep 8
           adb exec-out screencap -p > pictures/android-reminder-pressed.png
-          adb exec-out uiautomator dump /dev/tty > pictures/reminder-pressed.xml 2> /dev/null || true
           adb shell dumpsys activity activities | grep -i 'ResumedActivity' | tee pictures/front.txt
           grep -q 'dev.sinai.bible' pictures/front.txt || { echo "::error::The press did not open Sinai"; exit 1; }
+          # Today, not the verse the widget first opened Sinai at: the places are named over
+          # Today, and over no chapter. A page just opened says nothing of itself at first.
+          for look in $(seq 12); do
+            adb exec-out uiautomator dump /dev/tty > pictures/reminder-pressed.xml 2> /dev/null || true
+            if grep -q 'text="Stats"' pictures/reminder-pressed.xml; then break; fi
+            sleep 5
+          done
+          adb exec-out screencap -p > pictures/android-reminder-pressed.png
+          grep -q 'text="Stats"' pictures/reminder-pressed.xml || { echo "::error::The press did not open Today"; exit 1; }
       - uses: actions/upload-artifact@v5
         if: always()
         with:

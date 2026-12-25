@@ -2,6 +2,7 @@ package dev.sinai.bible
 
 import android.Manifest
 import android.app.NotificationManager
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.util.Base64
@@ -18,8 +19,25 @@ class MainActivity : TauriActivity() {
   private var page: WebView? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
+    // Started again by the phone, Sinai is handed what first opened it: the verse or the day
+    // asked for then is not asked for now.
+    if (
+      savedInstanceState != null ||
+        (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+    ) {
+      intent.setData(null)
+    }
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+  }
+
+  /**
+   * A press on a widget or on the reminder, with Sinai open or resting. Kept as what opened it:
+   * a Sinai the phone had closed is asked before its page is there to hear.
+   */
+  override fun onNewIntent(intent: Intent) {
+    setIntent(intent)
+    super.onNewIntent(intent)
   }
 
   override fun onWebViewCreate(webView: WebView) {
