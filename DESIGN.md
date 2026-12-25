@@ -1206,7 +1206,7 @@ the listening view, or on the page: the reader's choice, kept, with the listenin
   previous verse, a 32px round play or pause in solid accent with accent ink, next verse, the
   place being read in ink 500 tabular figures ("John 3:16"), a hairline, the speed ("1×"), the
   listening view and close. The speed opens a 256px raised card above it: a segmented Speed (0.8×, 1×, 1.25×,
-  1.5×) and the voices for the language as rows like the translation menu's (name in ink,
+  1.5×), the sleep timer, and the voices for the language as rows like the translation menu's (name in ink,
   region in faint, an accent check). Speed and voice (per language) are remembered.
 - **No voice:** when the device has none for the translation's language, the pill says so in a
   sentence ("There is no Swedish voice on this device.") instead of reading in another
@@ -1223,8 +1223,26 @@ the listening view, or on the page: the reader's choice, kept, with the listenin
   pause, next verse. The picture is the book's print in its pale ink across a square of the deep
   fill of its part of the Bible, as in the Ink look of a verse's picture. Android's notice has
   Sinai's mark in one colour.
-- **Going on:** at the end of a chapter reading turns to the next in the book.
-  Going anywhere else, or to another translation, stops it.
+- **Going on:** at the end of a chapter reading turns to the next in the book, and from a
+  book's last chapter to the next book's first (`neighbours`, which steps through each book's
+  own list of chapters). Going anywhere else, or to another translation, stops it.
+- **Sleep timer** (`setSleep` in `speech.ts`), in the speed card under Speed: a segmented Off,
+  Chapter, 15m, 30m, 1h, Chapter a little wider than the others, and under it one faint 11.5px
+  line while it is on: "Reading stops at the end of this chapter." or "The voice fades out in
+  12 minutes." A 13px moon stands before the speed in the controls while a timer is set, on the
+  page and in the listening view's dock.
+  - **Chapter** ends the reading where it would have turned to the next chapter, after the
+    chapter is marked as read; nothing fades, since the chapter ends by itself.
+  - **The minutes** count from the press, by the clock, also while reading is paused. The voice
+    sinks to nothing over the last 30 seconds (`FADE` in `audioVoice.ts`): the natural voices,
+    and a film's sounds with them, through one gain set on the sound's own clock, so it holds
+    with the screen off; a system's voice, which cannot change while it speaks, a verse at a
+    time, each quieter than the last. When the time is up reading waits, paused, at the line to
+    come, so that play goes on from there; at the end of a chapter it stops instead. The end is
+    looked for where a line ends, never with a timer of the web view's, which a locked phone may
+    hold back.
+  - It is not remembered: it ends with the reading, and once it has run out. Reading on by hand
+    after it ran out (a line pressed, play) ends it too, at full strength.
 - **A chapter heard in full** is marked as read (`components/Heard.tsx`). The first time, reading
   pauses at its end and a 420px window asks whether to, with "Don't mark them" and "Mark them as
   read"; closed without an answer, it goes on and asks again another time. After a yes, a **toast**

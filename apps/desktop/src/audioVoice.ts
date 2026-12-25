@@ -94,8 +94,17 @@ interface Heard {
 /** The parts of Web Audio used here; `AudioContext` has them all. */
 export type Context = Pick<
   AudioContext,
-  "currentTime" | "destination" | "createBuffer" | "createBufferSource" | "resume" | "state"
+  | "currentTime"
+  | "destination"
+  | "createBuffer"
+  | "createBufferSource"
+  | "createGain"
+  | "resume"
+  | "state"
 >;
+
+/** How long the voice takes to sink to nothing before a sleep timer stops it, in seconds. */
+export const FADE = 30;
 
 export class AudioVoice {
   private context: Context | null = null;
@@ -106,8 +115,10 @@ export class AudioVoice {
   private following: Playing | null = null;
   /** Bumped by every line and every stop, so work for an older one is dropped. */
   private turn = 0;
-  /** Where the sound of a line goes, if not straight out: the room of a film. */
-  through: ((text: string, context: Context) => AudioNode) | null = null;
+  /** Where the sound of a line goes, if not straight out: the room of a film, which ends in `out`. */
+  through: ((text: string, context: Context, out: AudioNode) => AudioNode) | null = null;
+  /** What everything goes out through, so that it can fade. */
+  private out: GainNode | null = null;
 
   constructor(
     private readonly synthesize: Synthesize,
@@ -195,6 +206,32 @@ export class AudioVoice {
     this.playing = null;
   }
 
+  /**
+   * Lets the sound sink to nothing over the last `FADE` of the `left` seconds there are, for a
+   * sleep timer; null brings it back in full. It is set on the sound's own clock, so it holds
+   * with the screen off.
+   */
+  fade(left: number | null): void {
+    const context = this.context;
+    if (context === null) return;
+    const { gain } = this.output(context);
+    const now = context.currentTime;
+    const level = left === null ? 1 : Math.min(1, Math.max(0, left / FADE));
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(level, now);
+    if (left === null || left <= 0) return;
+    gain.setValueAtTime(level, now + Math.max(0, left - FADE));
+    gain.linearRampToValueAtTime(0, now + left);
+  }
+
+  private output(context: Context): GainNode {
+    if (this.out === null) {
+      this.out = context.createGain();
+      this.out.connect(context.destination);
+    }
+    return this.out;
+  }
+
   /** Forgets everything made, for when the voice or the speed changes for good. */
   forget(): void {
     this.hush();
@@ -233,7 +270,8 @@ export class AudioVoice {
     if (context === null) return null;
     const source = context.createBufferSource();
     source.buffer = buffer;
-    source.connect(this.through?.(line.text, context) ?? context.destination);
+    const out = this.output(context);
+    source.connect(this.through?.(line.text, context, out) ?? out);
     const at = Math.max(when, context.currentTime);
     source.start(when === 0 ? 0 : at, skipped);
     return { key: keyOf(line), source, starts: at - skipped, ends: at - skipped + buffer.duration };

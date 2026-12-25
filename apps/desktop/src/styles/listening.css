@@ -479,6 +479,15 @@ li[data-highlight] .listening-number span {
   transition: color 120ms;
 }
 
+/* With a sleep timer set, a moon stands before the speed. */
+.listening-dock .speech-settings > .bar-button {
+  grid-auto-flow: column;
+  gap: 4px;
+  width: auto;
+  min-width: 40px;
+  padding: 0 4px;
+}
+
 .listening-key:hover,
 .listening-dock .speech-settings > .bar-button:is(:hover, [aria-expanded="true"]) {
   color: var(--pane);
