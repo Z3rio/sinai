@@ -6,6 +6,7 @@ import { App } from "./App";
 import { useAppearance } from "./appearance";
 import { COMPACT } from "./compact";
 import { useDock } from "./components/Dock";
+import { useNaturalVoices } from "./naturalVoices";
 import { useNews } from "./news";
 import { notesInitialState, useNotes } from "./notes";
 import { addDays, forgetPlans } from "./plans";
@@ -1030,14 +1031,25 @@ describe("App", () => {
     await user.click(place("Watch"));
     expect(await screen.findByRole("heading", { level: 1, name: "Watch" })).toBeInTheDocument();
     expect(place("Watch")).toHaveAttribute("aria-current", "page");
-    // No natural voice reads here, so there is no film; a chapter can still be heard.
-    expect(screen.getByText(/once one of Sinai’s natural voices is here/)).toBeInTheDocument();
+    // No natural voice can be had here, as on the web: there is no film, and no way to the
+    // voices that would lead nowhere. A chapter can still be heard.
+    expect(screen.getByText(/as a film in the Sinai app/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Voices" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Listen: John 1" })).toBeInTheDocument();
-    // What is missing has a way to it: the voices are among the settings.
+    // Where one is offered and not here yet, what is missing has a way to it: the voices are
+    // among the settings.
+    const voice = { id: "en", language: "en", name: "Natural", size: 1 };
+    act(() =>
+      useNaturalVoices.setState({
+        packs: [{ ...voice, installed: false, usable: true, downloading: false }],
+      }),
+    );
+    expect(screen.getByText(/once one of Sinai’s natural voices is here/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Voices" }));
     const settings = within(screen.getByRole("dialog", { name: "Settings" }));
     expect(settings.getByRole("heading", { name: "Read aloud" })).toBeInTheDocument();
     await user.keyboard("{Escape}");
+    act(() => useNaturalVoices.setState({ packs: [] }));
 
     await user.click(place("Plans"));
     expect(await screen.findByRole("region", { name: "Reading plans" })).toBeInTheDocument();
