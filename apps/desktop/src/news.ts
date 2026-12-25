@@ -102,7 +102,12 @@ export const useNews = create<NewsState>()((set, get) => ({
   async load() {
     if (get().current !== null) return;
     // Without the version there is nothing to compare, and nothing is said.
-    const current = await getVersion().catch(() => null);
+    let current: unknown = null;
+    try {
+      current = await getVersion();
+    } catch {
+      return;
+    }
     if (typeof current !== "string" || get().current !== null) return;
     const last = recall<string>("version");
     // A first opening is welcomed, not told what is new.
