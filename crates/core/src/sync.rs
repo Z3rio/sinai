@@ -1296,6 +1296,20 @@ mod tests {
         // The removed prayer stays on the server as a marker that keeps only its id.
         let sealed = link.0.borrow().records.len();
         assert_eq!(sealed, 3);
+
+        // Put back on the phone, it is on the desk again: the same row, no longer a marker.
+        phone
+            .change_prayer(&prayers[0].id, "Rain for the farm", None, None, 30)
+            .unwrap();
+        run(&mut phone, &link, 105);
+        assert_eq!(run(&mut desk, &link, 106).changed, 1);
+        let back = desk.prayers().unwrap();
+        assert_eq!(back.len(), 2);
+        assert_eq!(
+            (back[0].id.as_str(), back[0].created),
+            (prayers[0].id.as_str(), 12)
+        );
+        assert_eq!(link.0.borrow().records.len(), sealed);
     }
 
     #[test]

@@ -1221,6 +1221,12 @@
   line-height: 1.45;
   color: var(--ink);
   overflow-wrap: anywhere;
+  /* A press on the words changes them, where they stand. */
+  cursor: text;
+}
+
+.prayers-change {
+  width: 100%;
 }
 
 .prayers-meta {

@@ -3,7 +3,7 @@
 //! quiet list of its own. They are as private as the notes, and sync sealed the same way.
 //!
 //! A removed prayer keeps its id, its words and passage cleared, so another device can learn it
-//! is gone.
+//! is gone. Put back, it is the same row again with its words, so that travels too.
 
 use rusqlite::{Row, params};
 use serde::{Deserialize, Serialize};
@@ -105,6 +105,42 @@ impl Notebook {
         Ok(())
     }
 
+    /// Writes a prayer again under the id it has: with other words, or put back as it was after
+    /// it was removed. The day it was added stays.
+    pub fn change_prayer(
+        &mut self,
+        id: &str,
+        body: &str,
+        passage: Option<&Passage>,
+        answered: Option<i64>,
+        now: i64,
+    ) -> Result<()> {
+        let body = body.trim();
+        if body.is_empty() {
+            return Err(Error::EmptyPrayer);
+        }
+        let changed = self.conn().execute(
+            "UPDATE prayers SET body = ?2, book = ?3, chapter = ?4, verse = ?5, end_chapter = ?6,
+                 end_verse = ?7, answered = ?8, deleted = 0, updated = ?9, dirty = 1
+             WHERE id = ?1",
+            params![
+                id,
+                body,
+                passage.map(|p| p.book.as_str()),
+                passage.map(|p| p.chapter),
+                passage.map(|p| p.verse),
+                passage.map(|p| p.end_chapter),
+                passage.map(|p| p.end_verse),
+                answered,
+                now
+            ],
+        )?;
+        if changed == 0 {
+            return Err(Error::PrayerNotFound(id.to_owned()));
+        }
+        Ok(())
+    }
+
     /// Removes a prayer: its id stays, with its words and passage cleared.
     pub fn remove_prayer(&mut self, id: &str, now: i64) -> Result<()> {
         self.conn().execute(
@@ -190,6 +226,60 @@ mod tests {
         assert_eq!(row(&notebook, &prayer.id), (String::new(), true, true, 20));
         assert!(matches!(
             notebook.set_answered(&prayer.id, true, 30),
+            Err(Error::PrayerNotFound(_))
+        ));
+    }
+
+    #[test]
+    fn a_prayer_is_changed_and_put_back_under_its_id() {
+        let mut notebook = Notebook::in_memory().unwrap();
+        let passage = Passage {
+            book: "PHP".into(),
+            chapter: 4,
+            verse: 6,
+            end_chapter: 4,
+            end_verse: 6,
+        };
+        let prayer = notebook.add_prayer("Rain", Some(&passage), 10).unwrap();
+        notebook.set_answered(&prayer.id, true, 15).unwrap();
+
+        notebook
+            .change_prayer(
+                &prayer.id,
+                " Rain for the farm ",
+                Some(&passage),
+                Some(15),
+                20,
+            )
+            .unwrap();
+        let changed = notebook.prayers().unwrap().remove(0);
+        assert_eq!(changed.body, "Rain for the farm");
+        assert_eq!((changed.created, changed.answered), (10, Some(15)));
+        assert_eq!(
+            row(&notebook, &prayer.id),
+            ("Rain for the farm".into(), false, true, 20)
+        );
+
+        // Taken off and put back: the same row, as it was, changed once more.
+        notebook.remove_prayer(&prayer.id, 30).unwrap();
+        notebook
+            .change_prayer(&prayer.id, &changed.body, Some(&passage), Some(15), 40)
+            .unwrap();
+        assert_eq!(
+            notebook.prayers().unwrap(),
+            [Prayer {
+                updated: 40,
+                ..changed
+            }]
+        );
+        assert!(!row(&notebook, &prayer.id).1);
+
+        assert!(matches!(
+            notebook.change_prayer(&prayer.id, " ", None, None, 50),
+            Err(Error::EmptyPrayer)
+        ));
+        assert!(matches!(
+            notebook.change_prayer("nobody", "Words", None, None, 50),
             Err(Error::PrayerNotFound(_))
         ));
     }

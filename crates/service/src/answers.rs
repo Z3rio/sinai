@@ -325,6 +325,20 @@ pub fn set_answered(notes: &Notes, id: &str, answered: bool, now: i64) -> Result
         .set_answered(id, answered, now)
         .map_err(|error| error.to_string())
 }
+/// A prayer written again under its id: its words changed, or one taken off put back.
+pub fn change_prayer(
+    notes: &Notes,
+    id: &str,
+    body: &str,
+    passage: Option<&Passage>,
+    answered: Option<i64>,
+    now: i64,
+) -> Result<(), String> {
+    notes
+        .notebook()?
+        .change_prayer(id, body, passage, answered, now)
+        .map_err(|error| error.to_string())
+}
 pub fn remove_prayer(notes: &Notes, id: &str, now: i64) -> Result<(), String> {
     notes
         .notebook()?

@@ -487,6 +487,14 @@ export function setAnswered(id: string, answered: boolean): Promise<void> {
   return invoke<void>("set_answered", { id, answered });
 }
 
+/**
+ * Writes a prayer again under the id it has: with other words, or put back as it was after it
+ * was taken off the list.
+ */
+export function changePrayer({ id, body, passage, answered }: Prayer): Promise<void> {
+  return invoke<void>("change_prayer", { id, body, passage, answered });
+}
+
 /** Takes a prayer off the list. */
 export function removePrayer(id: string): Promise<void> {
   return invoke<void>("remove_prayer", { id });

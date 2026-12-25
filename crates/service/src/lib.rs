@@ -54,6 +54,7 @@ pub const COMMANDS: &[&str] = &[
     "prayers",
     "add_prayer",
     "set_answered",
+    "change_prayer",
     "remove_prayer",
     "module_info",
     "list_modules",
@@ -95,6 +96,7 @@ pub const WRITES: &[&str] = &[
     "remove_by_heart",
     "add_prayer",
     "set_answered",
+    "change_prayer",
     "remove_prayer",
     "stop_sync",
 ];
@@ -275,6 +277,16 @@ impl Service {
                 json(a::set_answered(
                     &self.notes,
                     &arg("id").get::<String>()?,
+                    arg("answered").get()?,
+                    now,
+                ))
+            })(),
+            "change_prayer" => (|| {
+                json(a::change_prayer(
+                    &self.notes,
+                    &arg("id").get::<String>()?,
+                    &arg("body").get::<String>()?,
+                    arg("passage").get::<Option<Passage>>()?.as_ref(),
                     arg("answered").get()?,
                     now,
                 ))
