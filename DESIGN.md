@@ -1407,7 +1407,7 @@ A chapter as a script, over the whole window while it is read aloud (`components
 ### A chapter as a film
 
 A chapter that is a story can be watched: linocuts in ink on paper that move while the same voices
-read (`components/Film.tsx`, `src/film/`). Genesis 1 to 3, Genesis 7 and 8 (the flood), Exodus 3 and 14, Psalm 23, Daniel 6, Mark 4, Luke 2 and Luke 15 in the King James Version are made. It is an
+read (`components/Film.tsx`, `src/film/`). Genesis 1 to 3, Genesis 7 and 8 (the flood), Exodus 3 and 14, Psalm 23, Daniel 6, Jonah 1 and 2, Mark 4, Luke 2 and Luke 15 in the King James Version are made. It is an
 extra beside the listening view, never in its place: **Watch this chapter**, a solid button in the
 accent under the chapter's name, begins it; "Only listen" goes back at the same word; and which of
 the two the reader likes is kept. It is offered only where a natural voice reads.
@@ -1438,7 +1438,9 @@ the two the reader likes is kept. It is offered only where a natural voice reads
   fire in the pillar, and at daybreak the sun and the light in the cloud. In Luke 15 it is only what
   is lost and found: the one sheep, the one piece of silver, the younger son's cloak. In Daniel 6 it
   is the king's gold, which seals a law that cannot be changed (his crown, his signet, the seals),
-  and in the den the light from above, which the seal could not shut out; no angel is shown. It keeps its colour when God speaks and the rest turns to light;
+  and in the den the light from above, which the seal could not shut out; no angel is shown. In
+  Jonah 1 and 2 it is the cloak of the man who flees, so that he can be followed down to Joppa, into
+  the hold, into the sea, into the fish and out on the dry land. It keeps its colour when God speaks and the rest turns to light;
   what he tells of (Egypt, the land, the way out) is seen in its own colours while he does. What
   comes again looks the same again, with more in it: each evening and morning of Genesis 1 is one
   view of the sea, and by the sixth it holds all that has been made. Films that follow each other

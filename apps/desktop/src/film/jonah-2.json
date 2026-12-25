@@ -1,0 +1,124 @@
+[
+  {
+    "verse": 1,
+    "who": null,
+    "text": "Then Jonah prayed unto the LORD his God out of the fish’s belly,",
+    "dur": 3.65,
+    "loud": 1.16,
+    "t": [0.0, 0.29, 0.63, 1.02, 1.31, 1.55, 1.84, 2.07, 2.31, 2.55, 2.73, 2.97, 3.31],
+    "parts": [0]
+  },
+  {
+    "verse": 2,
+    "who": null,
+    "text": "And said,",
+    "dur": 0.68,
+    "loud": 1.89,
+    "t": [0.0, 0.3],
+    "parts": [0]
+  },
+  {
+    "verse": 2,
+    "who": "Jonah",
+    "text": "I cried by reason of mine affliction unto the LORD, and he heard me; out of the belly of hell cried I, and thou heardest my voice.",
+    "dur": 9.53,
+    "loud": 0.99,
+    "t": [
+      0.0, 0.16, 0.57, 0.79, 1.26, 1.48, 1.82, 2.55, 2.89, 3.17, 3.93, 4.14, 4.31, 4.61, 5.17, 5.43,
+      5.63, 5.89, 6.27, 6.47, 6.79, 7.17, 7.67, 7.95, 8.3, 8.9, 9.12
+    ],
+    "parts": [0, 10, 22]
+  },
+  {
+    "verse": 3,
+    "who": "Jonah",
+    "text": "For thou hadst cast me into the deep, in the midst of the seas; and the floods compassed me about: all thy billows and thy waves passed over me.",
+    "dur": 9.7,
+    "loud": 0.96,
+    "t": [
+      0.0, 0.24, 0.53, 0.88, 1.17, 1.36, 1.65, 1.89, 2.36, 2.54, 2.78, 3.12, 3.31, 3.54, 4.18, 4.4,
+      4.62, 4.98, 5.49, 5.66, 6.56, 6.85, 7.13, 7.67, 7.96, 8.24, 8.65, 9.13, 9.48
+    ],
+    "parts": [0, 8, 20]
+  },
+  {
+    "verse": 4,
+    "who": "Jonah",
+    "text": "Then I said, I am cast out of thy sight; yet I will look again toward thy holy temple.",
+    "dur": 6.53,
+    "loud": 1.02,
+    "t": [
+      0.0, 0.39, 0.56, 1.3, 1.46, 1.68, 2.03, 2.32, 2.54, 2.83, 3.63, 3.89, 4.04, 4.36, 4.68, 5.06,
+      5.5, 5.76, 6.09
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 5,
+    "who": "Jonah",
+    "text": "The waters compassed me about, even to the soul: the depth closed me round about, the weeds were wrapped about my head.",
+    "dur": 8.88,
+    "loud": 1.07,
+    "t": [
+      0.0, 0.26, 0.7, 1.32, 1.52, 2.28, 2.62, 2.83, 3.11, 3.94, 4.23, 4.64, 5.12, 5.35, 5.76, 6.6,
+      6.85, 7.22, 7.53, 8.0, 8.37, 8.57
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 6,
+    "who": "Jonah",
+    "text": "I went down to the bottoms of the mountains; the earth with her bars was about me for ever: yet hast thou brought up my life from corruption, O LORD my God.",
+    "dur": 10.12,
+    "loud": 0.93,
+    "t": [
+      0.0, 0.13, 0.4, 0.68, 0.85, 1.08, 1.5, 1.68, 1.9, 2.77, 3.0, 3.33, 3.61, 3.84, 4.12, 4.34,
+      4.67, 4.85, 5.08, 5.8, 6.04, 6.33, 6.63, 7.08, 7.26, 7.45, 7.74, 8.04, 8.87, 9.07, 9.5, 9.77
+    ],
+    "parts": [0, 9, 19]
+  },
+  {
+    "verse": 7,
+    "who": "Jonah",
+    "text": "When my soul fainted within me I remembered the LORD: and my prayer came in unto thee, into thine holy temple.",
+    "dur": 8.28,
+    "loud": 1.02,
+    "t": [
+      0.0, 0.35, 0.58, 0.93, 1.48, 1.96, 2.18, 2.34, 3.08, 3.37, 4.01, 4.27, 4.48, 4.91, 5.23, 5.44,
+      5.76, 6.49, 6.88, 7.35, 7.74
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 8,
+    "who": "Jonah",
+    "text": "They that observe lying vanities forsake their own mercy.",
+    "dur": 4.2,
+    "loud": 0.91,
+    "t": [0.0, 0.38, 0.75, 1.33, 1.78, 2.42, 3.0, 3.45, 3.76],
+    "parts": [0]
+  },
+  {
+    "verse": 9,
+    "who": "Jonah",
+    "text": "But I will sacrifice unto thee with the voice of thanksgiving; I will pay that that I have vowed. Salvation is of the LORD.",
+    "dur": 7.97,
+    "loud": 0.98,
+    "t": [
+      0.0, 0.24, 0.37, 0.66, 1.21, 1.49, 1.78, 2.07, 2.31, 2.65, 2.83, 3.88, 4.0, 4.26, 4.47, 4.73,
+      4.99, 5.11, 5.37, 6.21, 6.88, 7.11, 7.33, 7.62
+    ],
+    "parts": [0, 11, 19]
+  },
+  {
+    "verse": 10,
+    "who": null,
+    "text": "And the LORD spake unto the fish, and it vomited out Jonah upon the dry land.",
+    "dur": 5.2,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.24, 0.47, 0.76, 1.1, 1.39, 1.63, 2.47, 2.73, 2.93, 3.42, 3.68, 4.05, 4.37, 4.63, 4.88
+    ],
+    "parts": [0, 7]
+  }
+]

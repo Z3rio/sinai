@@ -13,6 +13,8 @@ import { GENESIS_2 } from "./genesis-2";
 import { GENESIS_3 } from "./genesis-3";
 import { GENESIS_7 } from "./genesis-7";
 import { GENESIS_8 } from "./genesis-8";
+import { JONAH_1 } from "./jonah-1";
+import { JONAH_2 } from "./jonah-2";
 import { LUKE_2 } from "./luke-2";
 import { LUKE_15 } from "./luke-15";
 import { MARK_4 } from "./mark-4";
@@ -30,6 +32,8 @@ export const STORIES: Partial<Record<string, Story>> = {
   "kjv EXO 14": EXODUS_14,
   "kjv PSA 23": PSALM_23,
   "kjv DAN 6": DANIEL_6,
+  "kjv JON 1": JONAH_1,
+  "kjv JON 2": JONAH_2,
   "kjv MRK 4": MARK_4,
   "kjv LUK 2": LUKE_2,
   "kjv LUK 15": LUKE_15,
