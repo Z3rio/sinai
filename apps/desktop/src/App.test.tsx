@@ -1260,7 +1260,10 @@ describe("App", () => {
     expect(screen.getByText("John 1 read")).toBeInTheDocument();
     expect(screen.getByText(/of 21 in John/)).toBeInTheDocument();
     expect(screen.getByText("Day one")).toBeInTheDocument();
-    expect(screen.getByText(/A milestone/)).toHaveTextContent("A milestone: the first chapter.");
+    // Its milestone, with the print pressed in beside it, and the next one named.
+    expect(screen.getByText("The first chapter")).toBeInTheDocument();
+    expect(screen.getByText("Every reading starts with one.")).toBeInTheDocument();
+    expect(screen.getByText(/^Next milestone: /)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Next: John 2" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "John 1 is read. Mark it as not read" }));
@@ -1269,7 +1272,7 @@ describe("App", () => {
 
     act(() => useAppearance.getState().set({ moment: "off" }));
     await user.click(screen.getByRole("button", { name: "Mark John 1 as read" }));
-    expect(screen.queryByText(/A milestone/)).toBeNull();
+    expect(screen.queryByText("Every reading starts with one.")).toBeNull();
     expect(await screen.findByText("1 of 21 read in John")).toBeInTheDocument();
   });
 
@@ -1360,7 +1363,7 @@ describe("App", () => {
     // Too little is read to say anything of the reader's habits.
     expect(screen.getByText(/^After a week or two of reading/)).toBeInTheDocument();
     // What the reading has come to is kept at the foot; no book is finished, so there is no shelf.
-    expect(screen.getByRole("heading", { level: 2, name: "Milestones" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: /^Milestones/ })).toBeInTheDocument();
     expect(screen.getByText("The first chapter")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Books read" })).toBeNull();
 

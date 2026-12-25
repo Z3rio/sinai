@@ -166,6 +166,16 @@
   }
 }
 
+/* A milestone's print is a square block; one not yet reached is the block without its ink. */
+.milestone-print {
+  aspect-ratio: 1;
+}
+
+.milestone-print[data-ahead] {
+  filter: grayscale(1);
+  opacity: 0.3;
+}
+
 /* ---------- Home ---------- */
 
 .home {

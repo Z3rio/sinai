@@ -32,6 +32,7 @@ import { firstOpening, useWelcome } from "../welcome";
 import { usePane, useView } from "../workspace/pane";
 import { Cover, useFilms } from "./FilmShelf";
 import { favouriteName, openNote, PlaceHead, sectionColour, usePaneGoTo } from "./HomePage";
+import { NextMilestone } from "./Milestones";
 import { passageName, when } from "./NotesPanel";
 import { Print } from "./Print";
 import { usePicture } from "./VersePicture";
@@ -717,6 +718,7 @@ export function Today({
         <div className="today-aside">
           <WhatsNew />
           {book === undefined ? null : <BookStanding book={book} books={books} />}
+          {ready ? <NextMilestone books={books} now={now} /> : null}
           {children}
         </div>
       </div>
