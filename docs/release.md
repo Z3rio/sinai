@@ -37,7 +37,10 @@ How a new version of Sinai gets from `main` to people's computers and phones. On
    and that shared, Stats at Milestones once the chapter is marked as read, and listening. Each
    is taken only once what it is of has come, so a page still loading in one is a fault to look
    into, not bad timing; `android-stuck.png` is the screen the try-out stopped at, waiting for
-   something that never came. A computer's picture is of the welcome alone. The Mac is tried on
+   something that never came, with `logcat-stuck.txt` beside it. The phone has to be online before
+   Sinai is opened on it, for the voices a film needs: an emulated phone without the internet is
+   started again once, and a try-out that then says the phone has no internet is GitHub's fault,
+   to be run again. A computer's picture is of the welcome alone. The Mac is tried on
    an Intel one and an Apple silicon one, and one of them is enough when GitHub has no machine
    for the other. Then write a few lines on what changed, and press **Publish**. Only then do
    installed copies see it: a computer looks once a day, or at once with Settings, About Sinai,

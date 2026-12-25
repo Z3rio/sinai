@@ -174,14 +174,40 @@ jobs:
       - name: Install it and open it
         run: |
           mkdir pictures
-          emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > pictures/emulator.log 2>&1 &
-          timeout 600 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
+          # Starts the phone and waits until it has come up.
+          boot() {
+            emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > pictures/emulator.log 2>&1 &
+            timeout 600 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
+            # On Wi-Fi alone: on mobile data the voices are not downloaded by themselves.
+            adb shell svc data disable
+          }
+          # Whether the phone reaches the internet within so many seconds. Android marks the Wi-Fi
+          # it has reached the internet through as validated; until then the status bar has a "!".
+          online() {
+            for second in $(seq 2 2 "$1"); do
+              if adb shell dumpsys connectivity | grep -E -q 'NetworkAgentInfo.*WIFI.*Capabilities: [^]]*[& ]VALIDATED'; then return 0; fi
+              sleep 2
+            done
+            return 1
+          }
+          boot
+          # Sinai fetches its voices as it opens, and Watch has no film to offer without them: the
+          # phone has to be online first. GitHub's emulator now and then comes up with Wi-Fi that
+          # leads nowhere. It is started again once, and after that it is said plainly.
+          if ! online 60; then
+            echo "::warning::The emulated phone has no internet: starting it again"
+            adb emu kill || true
+            wait
+            boot
+            if ! online 60; then
+              adb shell dumpsys connectivity | grep -E 'Active default network|NetworkAgentInfo' | cut -c 1-1500 || true
+              echo "::error::The emulated phone has no internet, also when started again. Without it Sinai cannot fetch its voices, and Watch has no film to show. This is GitHub's phone and not Sinai: run the job again."
+              exit 1
+            fi
+          fi
+          echo "The phone is online after $second s"
           adb shell getprop ro.product.cpu.abilist
           adb install "$(find installers -name '*.apk' | head -n 1)"
-          # On Wi-Fi alone: on mobile data the voices are not downloaded by themselves.
-          adb shell svc data disable
-          sleep 5
-          adb shell dumpsys connectivity | grep -E 'Active default network|NetworkAgentInfo' | cut -c 1-300 || true
           adb logcat -c
           adb shell am start -W -n dev.sinai.bible/.MainActivity
           # The first time, the app unpacks its Bibles. An empty page has few colours, the app many.
@@ -217,6 +243,7 @@ jobs:
           # Stops, with a picture of the screen as it was.
           stuck() {
             keep android-stuck
+            adb logcat -d > pictures/logcat-stuck.txt
             echo "::error::$1"
             exit 1
           }
