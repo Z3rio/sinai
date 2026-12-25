@@ -27,6 +27,21 @@ const watch = { way: "Watch", to: { place: "watch" } } as const;
 
 export const NEWS: readonly News[] = [
   {
+    version: "0.3.28",
+    lines: [
+      {
+        text: "Learn verses by heart: take one up from the selection bar, and a few come back each day on Explore.",
+        way: "Explore",
+        to: { place: "explore" },
+      },
+      {
+        text: "Yours keeps a prayer list, with the answered ones kept apart.",
+        way: "Yours",
+        to: { place: "yours" },
+      },
+    ],
+  },
+  {
     version: "0.3.27",
     lines: [{ text: "Jonah 1 and 2, the storm and the great fish, are two films.", ...watch }],
   },
