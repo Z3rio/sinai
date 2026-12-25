@@ -19,6 +19,7 @@ import {
   aboutTime,
   booksFinished,
   type DayCount,
+  everyDays,
   type Findings,
   findingsOf,
   LEVELS,
@@ -467,7 +468,7 @@ const usual = (span: Span) => {
   const average = span.chapters / span.days.length;
   return average >= 1
     ? `${oneDecimal.format(average)} a day on average`
-    : `about one every ${Math.round(span.days.length / span.chapters)} days`;
+    : `about ${everyDays(average)}`;
 };
 
 /** The chapters of each of the last thirty days as thin bars, with their average drawn across. */
@@ -561,9 +562,7 @@ const PARTS = {
 
 /** A pace in words: "1.4 chapters a day", or "a chapter every 3 days" when it is under one. */
 const paceOf = (perDay: number) =>
-  perDay >= 1
-    ? `${oneDecimal.format(perDay)} chapters a day`
-    : `a chapter every ${Math.round(1 / perDay)} days`;
+  perDay >= 1 ? `${oneDecimal.format(perDay)} chapters a day` : everyDays(perDay, "a chapter");
 
 /** What was found in the reading, a sentence each; until there is any, what will be. */
 function FindingList({

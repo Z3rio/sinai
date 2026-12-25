@@ -3,6 +3,7 @@ import {
   aboutTime,
   booksFinished,
   chaptersByDay,
+  everyDays,
   findingsOf,
   lastDays,
   levelOf,
@@ -49,6 +50,16 @@ const daily = (book: string, days: number, last: string, hour = 20): ReadChapter
     read: end - (days - number) * 86_400_000,
   }));
 };
+
+describe("a pace under one a day", () => {
+  it("is said by its days, and as one a day where it rounds to that", () => {
+    expect(everyDays(1 / 3)).toBe("one every 3 days");
+    expect(everyDays(0.5, "a chapter")).toBe("a chapter every 2 days");
+    // 26 chapters in 30 days: "every 1 days" is no way to say it.
+    expect(everyDays(26 / 30)).toBe("one a day");
+    expect(everyDays(26 / 30, "a chapter")).toBe("a chapter a day");
+  });
+});
 
 describe("chapters a day", () => {
   it("counts the chapters marked on each local date", () => {

@@ -343,3 +343,12 @@ const WORTH = { month: 5, year: 12 } as const;
 
 /** Whether there is enough in a look back to offer it unasked. */
 export const worthOffering = (back: LookBack): boolean => back.read >= WORTH[back.period.kind];
+
+/**
+ * A pace under one a day, in words: "one every 3 days", and "one a day" where it rounds to
+ * that, since "every 1 days" is no way to say it.
+ */
+export function everyDays(perDay: number, one = "one"): string {
+  const days = Math.round(1 / perDay);
+  return days <= 1 ? `${one} a day` : `${one} every ${days} days`;
+}
