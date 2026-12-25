@@ -1060,6 +1060,11 @@ GitHub's and keeps the pictures: look at them after changing anything here.
 (`apps/desktop/src-tauri/android`: `VerseWidget.kt`, `res/layout/verse_widget.xml`), with
 the year's verses inside the app, as on the iPhone.
 
+- **Its settings are one list:** a widget held on the home screen offers settings of its own
+  (`VerseWidgetSettings.kt`; Android 12 and later, and never when a widget is added). The
+  translations that come with the app by name on the widget's own ground, under the one word
+  Translation in Literata, the one the widget shows marked in the part's accent. A press chooses
+  and closes. Each widget keeps its own; one never chosen for follows the phone's language.
 - **The look is the iPhone's home-screen widget:** the same ink ground cast with the part's
   colour, the words in Literata in the scripture ink, flush left from the top, and the reference
   at the foot in caps in the part's accent, 16dp from every edge. The corners are as round as
