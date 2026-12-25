@@ -32,7 +32,11 @@ test("presses the chapter's number and says it is read, how far the book is, the
   expect(marks.map((mark) => mark.hasAttribute("data-read"))).toEqual([true, false, true]);
   expect(marks.map((mark) => mark.hasAttribute("data-fresh"))).toEqual([false, false, true]);
   expect(container.querySelector(".finished-streak")).toHaveTextContent("2 days in a row");
-  expect(screen.queryByText(/A milestone/)).toBeNull();
+  // It reached no milestone, and brought one near: only that is said.
+  expect(container.querySelector(".finished-milestones")).toBeNull();
+  expect(container.querySelector(".finished-ahead")).toHaveTextContent(
+    /^1 more chapter of Genesis to finish the first book\.$/,
+  );
   expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
 
   await userEvent.click(screen.getByRole("button", { name: "Next: Jonah 1" }));
@@ -84,11 +88,68 @@ test("presses the book's own print for a chapter that finishes it, with a milest
   expect(container.querySelectorAll(".finished-flecks > i")).toHaveLength(20);
   expect(screen.getByText("Jonah read")).toBeInTheDocument();
   expect(screen.getByText("All 2 chapters")).toBeInTheDocument();
-  expect(screen.getByText(/A milestone/)).toHaveTextContent(
-    "A milestone: the first book finished.",
+  // The milestone's own print is pressed in beside its name and a quiet line, and the next is named.
+  const plate = container.querySelector<HTMLElement>(".finished-milestone");
+  expect(plate).toHaveTextContent(
+    "The first book finishedRead from its first chapter to its last.",
   );
+  expect(
+    plate?.querySelector<HTMLElement>(".print")?.style.getPropertyValue("--print-ink"),
+  ).toContain("first-book");
+  expect(container.querySelector(".finished-also")).toBeNull();
+  expect(container.querySelector(".finished-ahead")).toHaveTextContent(
+    /^Next milestone: 6 more days of reading to 7\.$/,
+  );
+  expect(container.textContent).not.toContain("!");
   // The last chapter there is leads nowhere.
   expect(screen.queryByRole("button", { name: /Next/ })).toBeNull();
+});
+
+test("presses the greatest of several milestones reached at once, and names the others under it", () => {
+  const mark: Book[] = [{ code: "MRK", name: "Mark", group: "new_testament", chapters: [1, 2] }];
+  const { container } = render(
+    <Finished
+      books={mark}
+      read={[{ book: "MRK", chapter: 1, read: today }]}
+      place={{ book: "MRK", chapter: 2 }}
+      onClose={() => {}}
+    />,
+  );
+  expect(container.querySelectorAll(".finished-milestone")).toHaveLength(1);
+  expect(container.querySelector(".finished-milestone")).toHaveTextContent(
+    "The New TestamentFrom Matthew to Revelation.",
+  );
+  const also = container.querySelector<HTMLElement>(".finished-also");
+  expect(also).toHaveTextContent("Also reached: a Gospel finished and the first book finished.");
+  expect(
+    [...(also?.querySelectorAll<HTMLElement>(".print") ?? [])].map((print) =>
+      print.style.getPropertyValue("--print-ink").replace(/^.*\/|[-.].*$/g, ""),
+    ),
+  ).toEqual(["gospel", "first"]);
+});
+
+test("says nothing of a row of days reached to a reader who has the days in a row left out", () => {
+  const days = [1, 2, 3, 4, 5, 6].map((ago) => ({
+    book: "JON",
+    chapter: ago,
+    read: new Date(today).setDate(new Date(today).getDate() - ago),
+  }));
+  const card = () => (
+    <Finished books={books} read={days} place={{ book: "GEN", chapter: 1 }} onClose={() => {}} />
+  );
+  const shown = render(card());
+  expect(shown.container.querySelector(".finished-milestone")).toHaveTextContent("7 days in a row");
+  expect(shown.container.querySelector(".finished-also")).toHaveTextContent(
+    "Also reached: 7 days of reading.",
+  );
+  shown.unmount();
+
+  useAppearance.getState().set({ streak: "hidden" });
+  const { container } = render(card());
+  useAppearance.getState().set({ streak: "shown" });
+  expect(container.querySelector(".finished-milestone")).toHaveTextContent("7 days of reading");
+  expect(container.querySelector(".finished-also")).toBeNull();
+  expect(container.textContent).not.toContain("in a row");
 });
 
 test("goes on Escape and on a tap, and a chapter marked by itself can be taken back", async () => {

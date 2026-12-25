@@ -6,6 +6,10 @@ SHEET.png holds one print or several, one above the other with white between the
 of each, from the top. Every print gives BOOK.webp, its ink, for light paper, and BOOK-dark.webp,
 the paper left inside the block, which is what glows on dark. Needs Pillow and NumPy.
 
+A milestone's print (src/milestones.ts) is a square block, named by the milestone: a block nearer
+square than wide is cut square, so `prints.py SHEET.png first-chapter` does it. For those, say "a
+square block" where the words below say "a wide 2:1 block".
+
 To draw one more in the same hand, give an image model an earlier print and these words:
 
     A linocut print, a wide 2:1 block with a rough rectangular edge on a plain white sheet. Solid
@@ -21,8 +25,9 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 OUT = Path(__file__).parent.parent / "src" / "art"
-# Every block the same, as pages.css shows them (.print).
+# Every block the same, as pages.css shows them (.print): a book's wide, a milestone's square.
 SIZE = (1600, 768)
+SQUARE = (768, 768)
 CORNER = 64
 WORN = 90
 # Ink that begins further in than this belongs to the picture, not to the block's edge.
@@ -101,7 +106,8 @@ def main(sheet, books):
     for (top, foot), book in zip(parts(dark.mean(axis=1) > 0.004, len(books)), books):
         across = np.flatnonzero(dark[top:foot].mean(axis=0) > 0.01)
         crop = Image.fromarray(grey.astype("uint8")).crop((across[0], top, across[-1] + 1, foot))
-        ink = np.clip((150 - np.asarray(crop.resize(SIZE, Image.LANCZOS), float)) / 60, 0, 1)
+        size = SIZE if crop.width > 1.4 * crop.height else SQUARE
+        ink = np.clip((150 - np.asarray(crop.resize(size, Image.LANCZOS), float)) / 60, 0, 1)
         save(ink, book)
         save(paper_of(ink), f"{book}-dark")
         print(book, f"{crop.width / crop.height:.2f}:1", f"{(OUT / f'{book}.webp').stat().st_size // 1024} KB")

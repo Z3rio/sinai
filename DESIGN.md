@@ -180,7 +180,8 @@ and a grain, never a texture of old pages.
 - Colour comes from the canon section being read, never from a fixed brand colour.
 - Neutrals are warm paper and ink (hue 85) in every section; the colour is in the marks.
 - A fine grain lies over the ground and the page, so they read as paper, not as a screen.
-- Every book has a block print, one scene from it, in one ink: its part's colour.
+- Every book has a block print, one scene from it, in one ink: its part's colour. Every
+  milestone has a small square one.
 - Serif for the text, sans for the tools.
 - Two window styles: Inset (default, the page as a raised sheet on a ground cast with the
   section's colour) and Edge (flat panes, hairlines, a thin accent line along the top of the
@@ -648,8 +649,8 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   - **Left out:** the reader can turn the days in a row off (Settings, Today; kept on the device
     with the appearance, `useCountsDays`). Then there is no flame, no number and no longest row
     on Today, no Days in a row panel on Stats, no row and no milestone of a row on
-    [the finished chapter](#the-finished-chapter) or among the milestones kept on Stats, and no
-    line about keeping the day. The week's
+    [the finished chapter](#the-finished-chapter), among the milestones on Stats or as the next
+    one on Today, and no line about keeping the day. The week's
     squares stay, a day of rest as a day not read, and so do the year's calendar and the days
     of reading: what was read cannot be lost. Anything new that shows the row asks the same hook.
 
@@ -719,7 +720,8 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
     in (450ms), so it is seen being ticked. None of it under reduced motion.
   - **Beside the list** (under it on a phone), in this order: what is new, while it is said;
     the book being read, as its [print](#block-prints) over its name, a meter and "3 of 16
-    chapters read" in muted 12px; for a newcomer [Where to start](#reading-plans); a look back,
+    chapters read" in muted 12px; the next [milestone](#milestones); for a newcomer
+    [Where to start](#reading-plans); a look back,
     while one is offered ([A look back](#a-look-back)); Recall. The day's list comes first and
     nothing stands over it or among its rows. Only one thing is offered unasked at a time: a
     first opening has the welcome alone, and the look back waits while what is new is said.
@@ -809,7 +811,7 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   - **What you have made:** figures for notes, verses highlighted (with a 9px dot and a count
     for each colour when there is more than one), verses starred and chapters starred; only
     those there is some of, and a way to Yours.
-  - [Milestones](#milestones) and the prints of the books read come after, side by side, and
+  - [Milestones](#milestones) come after, then the prints of the books read, and
     last **As a picture**: this month and this year, to keep or share
     ([A look back](#a-look-back)).
   - **Nothing read:** no figures and no charts. "Nothing to count yet." in the serif at 26px,
@@ -931,10 +933,18 @@ and the shelf of [books read](#milestones) on Stats. Never beside scripture: a c
 has no pictures. They say nothing the text beside them does not, so they are
 hidden from screen readers.
 
+Every [milestone](#milestones) has a print too: a small square block of one plain thing (the
+first chapter a seedling, the first book finished a sheaf, 7 days of reading a lamp). It stands only
+with its milestone: pressed onto [the finished chapter](#the-finished-chapter) that reaches it,
+on the shelf of milestones on Stats, and in Today's row for the next one. It has no part of the
+Bible of its own, so it takes the colour of where it stands: the window's, or the card's. One
+not yet reached is the block without its ink: grey, at 30% (`Print`'s `ahead`).
+
 - **Drawing:** bold, simplified shapes and confident gouge marks, black and white with no greys,
-  on a block about 2:1 with a rough edge. Things, places and animals; never people, faces, hands,
+  on a block about 2:1 with a rough edge (a milestone's is square). Things, places and animals; never people, faces, hands,
   angels, God, crosses, halos, churches or lettering. About half of a block is black.
-- **Ink:** a print is two masks (`src/art/BOOK.webp` and `BOOK-dark.webp`) and holds no colour.
+- **Ink:** a print is two masks (`src/art/BOOK.webp` and `BOOK-dark.webp`; a milestone's is
+  named by its id in `src/milestones.ts`, `chapters-50.webp`) and holds no colour.
   `.print` fills it with a slow turn from deep to bright in the section's own hue, so a print
   follows the colour of its part like everything else. On light paper the ink shows; on dark the
   block is turned over, and what was cut away glows.
@@ -1162,6 +1172,7 @@ a chapter is then marked as it always was.
   screen less 12px a side and stands 4px over the dock. Where there is little height (under 500px:
   a phone on its side) it is at most 480px wide and the block stands at the left, beside the
   words, 100px for a chapter's number and 152px for a book's print, so the card fits over the dock.
+  A milestone there is its print at 44px beside its name and no more, in place of the count.
 - **The block:** the chapter's number cut out of the part's deep ink: a 64px square of
   `--accent-deep`, 2px radius, the numeral in the serif at 31px in `--on-deep`, turned 3° to the
   left, as a block set down by hand is. Three figures make it wider.
@@ -1175,14 +1186,24 @@ a chapter is then marked as it always was.
   the first read that day, and only then: a pill of the soft accent with a 17px flame in the accent
   and "4 days in a row" in ink at 600, the figure turning over from what the row was. The first day
   of a row says "Day one". A second chapter the same day says nothing of them.
-- **A milestone** the chapter reached is one more line, muted 12.5px: "A milestone: the first
-  chapter.", its name in the accent at 600. See [Milestones](#milestones).
+- **A milestone** the chapter reached has the foot of the card, under a hairline: its
+  [print](#block-prints) at the left, 76px and turned 2° to the left, and beside it its name in
+  the serif at 19px over one quiet line in muted 12.5px ("50 chapters", "Fifty chapters, one at a
+  time."). Of several reached at once the greatest has that place; the others stand under it as
+  32px prints beside "Also reached: 7 days of reading and the first book finished." Then the one
+  to come, in muted 12.5px: "Next milestone: 18 more days in a row to 30." No exclamation mark
+  anywhere, and nothing but the print moves. See [Milestones](#milestones).
+- **How near the next milestone is** is said, in the same muted line, by a chapter that reached
+  none, when it is five chapters or days off or fewer and this chapter brought it nearer: "3
+  more chapters to 50.", "1 more chapter of Mark to finish a Gospel." Otherwise nothing is said
+  of it.
 - **The way on** closes the card: a button as wide as it, 40px, 8px radius, in `--accent-deep` with
   `--on-deep` words at 600, "Next: Genesis 13" and an arrow that steps 3px out under the pointer.
   After a chapter of the plan's current day it goes where the plan goes: "Next in First steps: Luke
   15". The last chapter there is has none.
 - **The fuller version,** for a chapter that finishes its book or reaches a milestone: all twenty
-  flecks, flying a quarter further, and a second longer to read it. A finished book has its own
+  flecks, flying a quarter further, and a second longer to read it (a milestone, with more to
+  read, has 5.2 seconds). A finished book has its own
   [print](#block-prints) pressed whole in the block's place, as wide as the card, over "Genesis
   read" and "All 50 chapters", the strip with every mark inked. A book without a print keeps the
   block.
@@ -1193,9 +1214,14 @@ a chapter is then marked as it always was.
   it and the flecks fly. At 460ms the words that it is read; at 580ms the strip, its mark filling
   with ink from its foot (600ms), and the count, turning over at 640ms; at 700ms the days in a row,
   the flame catching from an ember at 760ms (it flares to 1.35 times, leans, and burns evenly,
-  560ms) and the figure turning over at 820ms; at 820ms a milestone; at 940ms the way on. All of it
-  is done by 1.4 seconds.
-- **How it goes:** by itself 2.6 seconds after it came (3.6 in the fuller version), but not while
+  560ms) and the figure turning over at 820ms; at 940ms the way on. All of it
+  is done by 1.4 seconds. A milestone comes after all that as a second, smaller press: at 820ms
+  its name and line; at 900ms its print comes down from 1.35 times its size, meets the card at
+  1120ms and settles, the card giving 2% under it once more, with no flecks; the prints of any
+  others land at 1240ms; the next milestone and the way on wait until 1180ms. Done by 1.5
+  seconds. With reduced motion the print is simply there.
+- **How it goes:** by itself 2.6 seconds after it came (3.6 in the fuller version, 5.2 with a
+  milestone), but not while
   it is pointed at or has the focus; at once on Escape, a tap on it, a press anywhere else, or a
   finger drawing it down 44px, which it follows. Going takes `--quick`: it fades, sinks 10px and
   shrinks 3%. It never takes the focus or the keys from the text.
@@ -1212,32 +1238,56 @@ a chapter is then marked as it always was.
 
 ### Milestones
 
-Twelve, and no more. Eight are of what has been read: the first chapter, the first book finished, a
-Gospel finished, 7 days of reading, 40 days of reading, 100 chapters, the New Testament, the whole
-Bible. Four are of days in a row: 7, 30, 100 and 365. They are worked out from the chapters marked
-read and when (`src/milestones.ts`); nothing of them is stored, so they follow the notebook between
-devices. A day of reading is a day kept, by a chapter read or by verses gone over by heart, as on
-home, so a day missed takes nothing from those. The days in a row are the streak's (`src/streak.ts`), in which one missed day in any seven
-is a day of rest; a row can end, but a row once reached stays reached and keeps its day. The whole
-Bible is the two testaments, without the Apocrypha; a translation with no Gospel or no New
-Testament is not offered those.
+Twenty, a ladder from the first day to the whole Bible, each with a [print](#block-prints) of its
+own. They are there so that there is always one within reach: the first few come in the first
+week, the last takes years.
 
-- **Said once,** by the chapter that reaches it, as a line of
-  [the finished chapter](#the-finished-chapter). Of several reached at once it is the greatest:
+- **Chapters read:** the first, 50, 100, 500.
+- **Books finished:** the first, 10.
+- **Parts finished:** a Gospel, the Psalms, the Law (Genesis to Deuteronomy), the New Testament,
+  the whole Bible (the two testaments, without the Apocrypha).
+- **Days of reading:** 7, 40, 100, 365. A day of reading is a day kept, by a chapter read or by
+  verses gone over by heart, as on home, so a day missed takes nothing from these.
+- **Days in a row:** 7, 30, 100, 365. They are the streak's (`src/streak.ts`), in which one missed
+  day in any seven is a day of rest; a row can end, but a row once reached stays reached and keeps
+  its day. With the days in a row turned off (Settings, Today) these four are not offered
+  anywhere, and the count is of sixteen.
+- **A verse by heart:** one verse gone over five times. Nothing about prayer, ever.
+
+They are worked out from the chapters marked read and when, and from the verses gone over by heart
+(`src/milestones.ts`); nothing of them is stored, so they follow the notebook between devices, and
+none can be taken back. A translation without the books one needs (no Gospel, no Psalms, fewer
+than ten books) is not offered it. Each has three things to say (`WORDS`): its name, what it is
+for, and one quiet line for the moment it is reached. No exclamation marks, and nothing about what
+is not done.
+
+- **Said once,** by the chapter that reaches it, at the foot of
+  [the finished chapter](#the-finished-chapter): its print pressed onto the card, its name and its
+  line. Of several reached at once the greatest has the print's place, by the order of the ladder:
   the first chapter, the first book, a Gospel, 7 days of reading, 7 and 30 days in a row, 40 days
-  of reading, 100 chapters, 100 days in a row, the New Testament, 365 days in a row, the whole
-  Bible.
-- **Kept** at the foot of Stats (`components/Milestones.tsx`), in a panel like the others there,
-  headed "Milestones": a line each at 12.5px, at most 28rem wide, in the order reached: the name in
-  ink at 500 (with the book that reached it in faint after it: "The first book finished Mark"),
-  and at the right its day in muted tabular figures, "8 December 2026". Home's other places do
-  not repeat them.
-- **The nearest one ahead** closes the list in faint: its name, and at the right how far off it
-  is ("3 more days of reading", "2 more days in a row", "5 more chapters of Mark", "1,089 more
-  chapters"). Nearest is fewest days or chapters left; a row that has ended starts again from
-  nothing. Only that one is shown: no locks, no greyed grid of what is not earned, no count of how
-  many there are. Before anything is read Stats shows none of this, and asks the reader in.
-- **Books read:** a panel of its own beside them (under them in a narrow pane), there once a
+  of reading, 50 chapters, a verse by heart, 100 chapters, 100 days of reading, 100 days in a row,
+  10 books, the Psalms, the Law, the New Testament, 500 chapters, 365 days of reading, 365 days in
+  a row, the whole Bible.
+- **The nearest one ahead** is the one with the fewest chapters or days left; a row that has
+  ended starts again from nothing, and 10 books is reckoned by the books nearest their end. Of two
+  as near, the lower on the ladder. A verse by heart is never the next one until the reader has
+  taken a verse up to learn. How far off it is is said in the reader's own units: "3 more days of
+  reading", "2 more days in a row", "5 more chapters of Mark", "1,089 more chapters", "Go over a
+  verse 2 more times".
+- **On Today** (`NextMilestone` in `components/Milestones.tsx`) the nearest one has a row beside
+  the list, under the book being read: its print without its ink, 56px, and beside it "Next
+  milestone" in muted 12px, its name in ink at 13.5px and 500, and a meter before how far off it
+  is. A press opens Stats at the milestones. It is gone once every one is reached.
+- **On Stats** (`components/Milestones.tsx`) every one stands in a panel like the others there,
+  headed "Milestones" with how many are reached in faint beside it ("3 of 20"). As many to a row
+  as fit at 250px or more, 24px apart; one under another on a phone. Each is its print at the
+  left, 72px (56px on a phone), and its name in ink at 13.5px and 500 over muted 12px. Those
+  reached come first, in the order they were reached, in the window's colour, with their day and
+  the book that reached it ("8 December 2026 · Mark"). Those ahead follow, the nearest first,
+  without their ink, over a meter and how far off they are. A press on one says under it what it
+  is for, in ink ("Every chapter of Matthew, Mark, Luke or John."); one is open at a time. Before
+  anything is read Stats shows none of this, and asks the reader in.
+- **Books read:** a panel of its own under them, there once a
   book is read through. It has no count: how many books are finished is a figure of the whole
   Bible, above. In it is the **shelf**: the
   [print](#block-prints) of every book read through, in the Bible's order, each in its own part's
@@ -1779,7 +1829,8 @@ control takes one of the kinds below; it does not bring an animation of its own.
   the way a block is pressed on paper: it falls faster and faster
   (`cubic-bezier(0.5, 0, 0.9, 0.4)`: a thing let go speeds up), gives as it lands, and settles on
   `--ease-out`, and flecks of ink fly from under it. The words, the mark, the days in a row and
-  the way on follow in turn on `--ease-out`. The times are under
+  the way on follow in turn on `--ease-out`, and a milestone's print is pressed the same way,
+  last. The times are under
   [The finished chapter](#the-finished-chapter). Each part rests where its motion ends, so nothing
   has to be undone.
 - Section change recolours the window over 700ms; the sidebar slides over 360ms. Loading text
@@ -1828,8 +1879,10 @@ control takes one of the kinds below; it does not bring an animation of its own.
 - **Don't** turn reading into a game: no badges, points, coloured confetti or nagging about a
   broken streak. The one burst is the flecks of ink at
   [the finished chapter](#the-finished-chapter); the days in a row are told when they grow and
-  never mourned when they end. The twelve [milestones](#milestones) are lines with their days,
-  said once: add no more lightly, and never one that can be taken back.
+  never mourned when they end. The twenty [milestones](#milestones) are prints, told once and
+  kept with their days; the ones ahead show how far off they are and nothing else: no locks,
+  no levels, no rarity, nothing to compare with anyone. Add no more lightly, and never one that
+  can be taken back.
 - **Don't** spread the mark or the name Sinai beyond the places in [The mark](#the-mark), and
   don't colour it with the icon's cream and gold: in the interface it is `currentColor` and the
   accent.
@@ -1840,8 +1893,10 @@ control takes one of the kinds below; it does not bring an animation of its own.
 - **Don't** use the accent for body text or large fills. The next-chapter block is the one large
   fill, in the deep colour; a book's print, the numeral on home, the marks and the block pressed
   at a finished chapter are the only big colour besides.
-- **Don't** put pictures beside scripture on the page, or prints anywhere but home, a book's page,
-  the listening view and the finished chapter of a book read through. A film of a chapter is watched instead of read, and only when asked for.
+- **Don't** put pictures beside scripture on the page, or a book's print anywhere but home, its
+  page, the listening view, the finished chapter of a book read through and the shelf of books
+  read; nor a milestone's anywhere but the finished chapter that reaches it, the milestones on
+  Stats and Today's row for the next one. A film of a chapter is watched instead of read, and only when asked for.
 - **Don't** add a Previous and Next pager at the foot of a chapter; the next-chapter block is the
   way on.
 - **Don't** wrap the translation, counts or section names in pills or badges; they are plain

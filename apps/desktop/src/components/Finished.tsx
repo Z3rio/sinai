@@ -11,8 +11,7 @@ import {
 } from "react";
 import { create } from "zustand";
 import { useCountsDays } from "../appearance";
-import { timesGoneOver } from "../byHeart";
-import { finishedOf, milestoneName } from "../milestones";
+import { finishedOf, howNear, milestoneName, milestoneSaid } from "../milestones";
 import { reducedMotion } from "../motion";
 import { chapterBook } from "../navigation";
 import { useNotes } from "../notes";
@@ -66,6 +65,10 @@ export const useFinished = create<{
 /** How long the moment stays (ms) unless it is held, and how much longer with more to say. */
 const STAY = 2600;
 const STAY_FULL = 3600;
+const STAY_MILESTONE = 5200;
+const names = new Intl.ListFormat("en-GB", { type: "conjunction" });
+/** A name as it stands inside a sentence: "the first book finished". */
+const inWords = (name: string) => name.charAt(0).toLowerCase() + name.slice(1);
 /** How long it takes to go: `--quick`, as in finished.css. */
 const LEAVE = 120;
 /** How far down a finger takes it before letting go sends it away, in pixels. */
@@ -116,9 +119,10 @@ function Tick({ from, to }: { from: number; to: number }) {
  * What marking a chapter read gives back, as a card over the text: the chapter's number pressed
  * the way a block is pressed on paper, with a burst of ink flecks; that it is read; how far the
  * book has come, its strip filling by one; the days in a row, when this is the day's first
- * chapter; the milestone it reached; and the way on. A chapter that finishes its book presses the
- * book's own print whole. It wears the colour of the book's part of the Bible, goes by itself
- * unless it is held, and at once on Escape, a tap, a press anywhere else or a swipe down.
+ * chapter; a milestone it reached, whose own print is pressed in beside its name, or how near the
+ * next one is; and the way on. A chapter that finishes its book presses the book's own print
+ * whole. It wears the colour of the book's part of the Bible, goes by itself unless it is held,
+ * and at once on Escape, a tap, a press anywhere else or a swipe down.
  */
 export function Finished({
   books,
@@ -142,8 +146,9 @@ export function Finished({
   const [at] = useState(() => Date.now());
   const byHeart = useNotes((state) => state.progress.byHeart);
   const finished = useMemo(
-    () => finishedOf(books, read, place, at, timesGoneOver(byHeart)),
-    [books, read, place, at, byHeart],
+    // A reader who has the days in a row left out is told nothing of them here either.
+    () => finishedOf(books, read, place, at, byHeart, counted),
+    [books, read, place, at, byHeart, counted],
   );
   const mine = useMemo(
     () =>
@@ -157,7 +162,9 @@ export function Finished({
   // A voice that marked the chapter reads on by itself: only the plan's way elsewhere is offered.
   const way = onUndo === undefined || elsewhere ? next : null;
   const done = finished !== null && finished.read === finished.total;
-  const full = done || (finished !== null && finished.milestone !== null);
+  // The greatest milestone the chapter reached, and any others it reached with it.
+  const [reached, ...others] = finished?.milestones ?? [];
+  const full = done || reached !== undefined;
 
   const card = useRef<HTMLDivElement>(null);
   const [leaving, setLeaving] = useState(false);
@@ -177,9 +184,10 @@ export function Finished({
 
   useEffect(() => {
     if (pointed || focused || leaving) return;
-    const timer = setTimeout(leave, full ? STAY_FULL : STAY);
+    const stay = reached !== undefined ? STAY_MILESTONE : full ? STAY_FULL : STAY;
+    const timer = setTimeout(leave, stay);
     return () => clearTimeout(timer);
-  }, [pointed, focused, leaving, leave, full]);
+  }, [pointed, focused, leaving, leave, full, reached]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -217,12 +225,8 @@ export function Finished({
   };
 
   if (book === undefined || finished === null) return null;
-  // A reader who has the days in a row left out is told nothing of them here either: not the
-  // row, and not a milestone that is one.
-  const row = !counted && finished.milestone?.id.startsWith("row-") === true;
-  const milestone =
-    finished.milestone === null || row ? null : milestoneName(finished.milestone.id);
   const streak = counted ? finished.streak : null;
+  const { next: ahead } = finished;
   /** Presses take no focus (the listening view keeps its keys), and Tab's is given back. */
   const pressed = (act: () => void) => () => {
     act();
@@ -239,6 +243,7 @@ export function Finished({
       style={sectionColour(sectionOf(book))}
       data-done={done ? "" : undefined}
       data-full={full ? "" : undefined}
+      data-reached={reached === undefined ? undefined : ""}
       data-leaving={leaving ? "" : undefined}
       onClick={(event) => {
         // The end of a swipe is not a tap, and a button answers for itself.
@@ -329,9 +334,31 @@ export function Finished({
           )}
         </p>
       )}
-      {milestone === null ? null : (
-        <p className="finished-milestone">
-          A milestone: <span>{milestone.charAt(0).toLowerCase() + milestone.slice(1)}</span>.
+      {reached === undefined ? null : (
+        <div className="finished-milestones">
+          <p className="finished-milestone">
+            <Print book={reached.id} className="milestone-print" />
+            <span className="finished-milestone-name">{milestoneName(reached.id)}</span>
+            <span className="finished-milestone-said">{milestoneSaid(reached.id)}</span>
+          </p>
+          {others.length === 0 ? null : (
+            <p className="finished-also">
+              <span className="finished-also-prints">
+                {others.map(({ id }) => (
+                  <Print key={id} book={id} className="milestone-print" />
+                ))}
+              </span>
+              <span>
+                Also reached: {names.format(others.map(({ id }) => inWords(milestoneName(id))))}.
+              </span>
+            </p>
+          )}
+        </div>
+      )}
+      {ahead === null || (reached === undefined && !finished.near) ? null : (
+        <p className="finished-ahead">
+          {reached === undefined ? "" : "Next milestone: "}
+          {howNear(ahead, books)}.
         </p>
       )}
       {way === null ? null : (
