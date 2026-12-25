@@ -122,6 +122,34 @@ describe("ContextMenu", () => {
     );
   });
 
+  it("learns the verse by heart, as the selection bar does", async () => {
+    const { user, page } = await openApp();
+    await user.pointer({ keys: "[MouseRight]", target: page.getByText("The same") });
+    await user.click(
+      within(screen.getByRole("menu", { name: "John 1:2" })).getByRole("menuitem", {
+        name: "Learn by heart",
+      }),
+    );
+    const passage = { book: "JHN", chapter: 1, verse: 2, end_chapter: 1, end_verse: 2 };
+    expect(mockedInvoke).toHaveBeenCalledWith("add_by_heart", {
+      passage,
+      today: expect.stringMatching(/^\d{4}-\d\d-\d\d$/),
+    });
+
+    // One already being learnt can be stopped from the same place.
+    useNotes.setState((state) => ({
+      progress: {
+        ...state.progress,
+        byHeart: [{ passage, added: 1, step: 0, due: "2026-12-26", gone_over: [], updated: 1 }],
+      },
+    }));
+    await user.pointer({ keys: "[MouseRight]", target: page.getByText("The same") });
+    const menu = within(screen.getByRole("menu", { name: "John 1:2" }));
+    expect(menu.queryByRole("menuitem", { name: "Learn by heart" })).not.toBeInTheDocument();
+    await user.click(menu.getByRole("menuitem", { name: "Stop learning by heart" }));
+    expect(mockedInvoke).toHaveBeenCalledWith("remove_by_heart", { passage });
+  });
+
   it("highlights the verses picked by their numbers", async () => {
     const { user, page } = await openApp();
 

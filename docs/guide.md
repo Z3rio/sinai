@@ -253,9 +253,9 @@ places and widths are remembered. On a phone the app stays one page at a time.
 ## Notes and highlights
 
 Click a verse number to pick that verse, Shift-click another to take in a range, or select some
-text. A small bar offers five highlight colours, a note, a star, and copying the verses; so does
-right-clicking a verse (or the context-menu key, or Shift F10), which also searches for the words
-you selected. Notes sit beside the text: the notes of the chapter you are reading, or all of them,
+text. A small bar offers five highlight colours, a note, a star, learning the verses by heart,
+and copying them; so does right-clicking a verse (or the context-menu key, or Shift F10), which
+also searches for the words you selected. Notes sit beside the text: the notes of the chapter you are reading, or all of them,
 newest first, with a filter. On a phone or tablet the bar also has **Share**, wherever the system
 can send things on: the verses, with a link that opens at them.
 

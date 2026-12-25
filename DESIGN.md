@@ -1382,7 +1382,9 @@ resizing and leaving the window.
 - **On a verse, or on selected verses:** Copy (when text is selected: the text as it is), Copy
   with the reference ("Copy John 3:16–18", as the selection bar copies), Make a picture, a row of
   the five highlight swatches (Left and Right move along it, the current colour has its ring, the
-  active one an accent outline), Remove highlight when there is one, Write a note, and Search for
+  active one an accent outline), Remove highlight when there is one, Write a note, Learn by
+  heart (Stop learning by heart for one being learnt; not for more than ten verses, as on the
+  selection bar), and Search for
   the selected words (a phrase when there are several, verse numbers left out). A right-click on
   picked verses keeps them picked; on another verse, the menu is about that verse alone.
 - **Anywhere else:** Copy when text is selected, and Go to a passage… (the palette).
