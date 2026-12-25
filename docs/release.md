@@ -34,7 +34,10 @@ How a new version of Sinai gets from `main` to people's computers and phones. On
    app that did not open. The Mac is tried on an Intel one and an Apple silicon one, and one of them
    is enough when GitHub has no machine for the other. Then write a few lines on what changed, and
    press **Publish**. Only then do installed copies see it: a computer looks once a day, or at once
-   with Settings, About Sinai, Check now.
+   with Settings, About Sinai, Check now. Where the release has a new film, or one drawn anew, see
+   first that CI on `main` has put the web version online (below): the apps fetch a film's
+   drawings from it (`/read/films/`), and until they are there the film says it needs a newer
+   Sinai.
 5. See that installed copies really get it: `gh workflow run update.yml -f from=v0.2.0`, with the
    release before this one. It installs that one on a clean Windows and a clean Linux, presses its
    Update button, and keeps pictures from before and after. A Mac is not covered: try that by hand.
