@@ -1,6 +1,7 @@
 //! The verse for every day of the year in every Bible of a folder of modules, as one JSON file.
-//! It is what the iPhone's widgets show (`apps/desktop/src-tauri/ios/Widgets`): a widget cannot
-//! open a module, so the words are looked up here, when the app is built.
+//! It is what the widgets show, the iPhone's (`apps/desktop/src-tauri/ios/Widgets`) and Android's
+//! (`apps/desktop/src-tauri/android`, `VerseWidget.kt`): a widget cannot open a module, so the
+//! words are looked up here, when the app is built.
 
 use std::collections::BTreeMap;
 use std::fs;

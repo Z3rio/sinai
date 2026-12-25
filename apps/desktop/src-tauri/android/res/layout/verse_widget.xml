@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The verse for today (VerseWidget.kt): ink, the words in a serif, the reference in caps. As it
+     stands here it is what the list of widgets shows: a psalm, in the colour of the poetry. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- The day's colour is laid over the shape, which keeps its corners. -->
+    <ImageView
+        android:id="@+id/ground"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/verse_widget_ground"
+        android:tint="#0D0A0D" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <!-- What the list of widgets shows, in the system's serif: text here cannot be given
+                 the app's typeface. -->
+            <TextView
+                android:id="@+id/sample"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="serif"
+                android:text="@string/verse_widget_sample"
+                android:textColor="#DAD7D2"
+                android:textSize="15dp" />
+
+            <!-- A day's words, drawn in Literata (VerseWidget.kt), never larger than drawn. -->
+            <ImageView
+                android:id="@+id/verse"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitStart" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/reference"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.12"
+            android:singleLine="true"
+            android:text="@string/verse_widget_sample_reference"
+            android:textAllCaps="true"
+            android:textColor="#D0AAFC"
+            android:textSize="9.5dp" />
+    </LinearLayout>
+</FrameLayout>

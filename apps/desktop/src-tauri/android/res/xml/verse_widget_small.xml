@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The verse for today, small (VerseWidget.kt). It is asked for a new verse at midnight; every
+     six hours is for a midnight that was missed. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/verse_widget_description"
+    android:initialLayout="@layout/verse_widget"
+    android:minHeight="110dp"
+    android:minWidth="110dp"
+    android:previewLayout="@layout/verse_widget"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="2"
+    android:targetCellWidth="2"
+    android:updatePeriodMillis="21600000"
+    android:widgetCategory="home_screen" />

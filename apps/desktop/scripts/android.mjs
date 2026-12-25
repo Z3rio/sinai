@@ -1,7 +1,11 @@
 // Finishes the Android project that `tauri android init` makes: Sinai's own resources and classes,
-// and what its manifest leaves out. Run by `pnpm android:init` and by the Android workflow.
+// what the widget needs, and what its manifest leaves out. Run by `pnpm android:init` and by the
+// Android workflow.
 
-import { cpSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import wawoff2 from "wawoff2";
 
 const main = new URL("../src-tauri/gen/android/app/src/main/", import.meta.url);
 for (const folder of ["res/", "java/"]) {
@@ -9,6 +13,32 @@ for (const folder of ["res/", "java/"]) {
     recursive: true,
   });
 }
+
+// The widget (`VerseWidget.kt`) cannot open a module: its verses are looked up now, as the
+// iPhone's are (`ios.mjs`).
+const here = (path) => fileURLToPath(new URL(path, import.meta.url));
+for (const folder of ["res/raw/", "res/font/"])
+  mkdirSync(new URL(folder, main), { recursive: true });
+execFileSync(
+  "cargo",
+  [
+    ...["run", "--release", "-p", "bible-cli", "--", "build-widget"],
+    ...["--verses", here("../src/data/daily.json")],
+    ...["--modules", here("../src-tauri/resources/modules")],
+    ...["--out", fileURLToPath(new URL("res/raw/verses.json", main))],
+  ],
+  { cwd: here(".."), stdio: "inherit" },
+);
+// And it is set in the file the app itself loads (`main.tsx`), unpacked: Android reads a
+// typeface as TrueType, not as the web packs it.
+writeFileSync(
+  new URL("res/font/literata.ttf", main),
+  await wawoff2.decompress(
+    readFileSync(
+      here("../node_modules/@fontsource-variable/literata/files/literata-latin-opsz-normal.woff2"),
+    ),
+  ),
+);
 
 const ADDED = [
   // Given without asking. Sinai knows by it when the phone is on mobile data, and then the voices
@@ -57,5 +87,30 @@ if (!manifest.includes("@bool/backup")) {
     if (!manifest.includes(before)) throw new Error("Tauri's Android manifest has changed.");
     manifest = manifest.replace(before, after);
   }
-  writeFileSync(file, manifest);
 }
+// The verse for today, small and wide. Each is told of a new clock, time zone or language, which
+// may make it another day or another translation.
+if (!manifest.includes(".VerseWidget")) {
+  const widget = (name, size) => `        <receiver
+            android:name=".${name}"
+            android:exported="false"
+            android:label="@string/verse_widget">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/verse_widget_${size}" />
+        </receiver>
+`;
+  const end = "    </application>";
+  if (!manifest.includes(end)) throw new Error("Tauri's Android manifest has changed.");
+  manifest = manifest.replace(
+    end,
+    `${widget("VerseWidget", "small")}${widget("WideVerseWidget", "wide")}${end}`,
+  );
+}
+writeFileSync(file, manifest);

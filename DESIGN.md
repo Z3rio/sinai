@@ -986,6 +986,32 @@ have been opened. The verse changes at midnight where the phone is.
 The Widgets workflow (`.github/workflows/widgets.yml`) draws every one of them on a Mac of
 GitHub's and keeps the pictures: look at them after changing anything here.
 
+**On Android** the same verse is a widget on the home screen, small (two cells by two) or wide
+(four by two), and each can be stretched. The launcher draws it from the app's own layout
+(`apps/desktop/src-tauri/android`: `VerseWidget.kt`, `res/layout/verse_widget.xml`), with
+the year's verses inside the app, as on the iPhone.
+
+- **The look is the iPhone's home-screen widget:** the same ink ground cast with the part's
+  colour, the words in Literata in the scripture ink, flush left from the top, and the reference
+  at the foot in caps in the part's accent, 16dp from every edge. The corners are as round as
+  the launcher makes its widgets (24dp before Android 12). The reference is in the system's own
+  medium sans, not Inter: at 10dp the two are hard to tell apart, and a second typeface in the
+  app's resources is not worth that.
+- **Size:** the small one tries the words at 17, 15 and 13dp, one at least 250dp wide at 20, 18,
+  16 and 14.5dp, the iPhone's small and medium widgets' sizes, and takes the largest that shows
+  the whole verse in the room the launcher says the widget has. One too long at the smallest is
+  cut at the end of a word with an ellipsis, as on the iPhone. A screen reader reads the whole
+  verse.
+- **The translation** is the one in the phone's language, and the King James Version for
+  English and for a language none of them is in. There is no choosing it yet.
+- **The day** changes within ten minutes of midnight, once the phone is awake, and when the
+  clock, the time zone or the language is set anew. A press opens Sinai at the verse, as on the
+  iPhone.
+- **The words are drawn** by the app and shown as a picture: the launcher sets a widget's text,
+  and it cannot be given a typeface of the app's. A screen reader is given the words. The list
+  of widgets shows a psalm in the system's serif instead, and so are the words before Android 8,
+  which cannot read a typeface from the app.
+
 ### Reading plans
 
 A plan spreads a part of the Bible over days. Progress in it is never a score: the meter and

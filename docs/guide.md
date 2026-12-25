@@ -487,6 +487,17 @@ the translation you are reading there.
 
 A widget asks nothing of the network and tells no one anything: the year's verses are in the app.
 
+## A widget on Android
+
+On an Android phone the verse for the day can stand on the home screen too. Hold an empty spot
+on the home screen, press **Widgets**, find Sinai and hold one of the two, small or wide, to
+drag it into place. Either can be stretched: hold it and pull its edges.
+
+It changes at midnight by itself, shows the verse in the translation of the phone's language
+(Svenska 1917 for Swedish, the King James Version otherwise), and a press opens Sinai at that
+verse, in the translation you are reading there. Like the iPhone's it asks nothing of the
+network.
+
 ## Zooming
 
 In the app on a computer, `Ctrl +` and `Ctrl −` (`⌘` on a Mac), or `Ctrl` with the mouse wheel,
