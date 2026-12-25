@@ -37,7 +37,7 @@ How a new version of Sinai gets from `main` to people's computers and phones. On
    with Settings, About Sinai, Check now. Where the release has a new film, or one drawn anew, see
    first that CI on `main` has put the web version online (below): the apps fetch a film's
    drawings from it (`/read/films/`), and until they are there the film says it needs a newer
-   Sinai.
+   Sinai. `cargo test -p bible-desktop the_site -- --ignored` fetches every film as the app does.
 5. See that installed copies really get it: `gh workflow run update.yml -f from=v0.2.0`, with the
    release before this one. It installs that one on a clean Windows and a clean Linux, presses its
    Update button, and keeps pictures from before and after. A Mac is not covered: try that by hand.

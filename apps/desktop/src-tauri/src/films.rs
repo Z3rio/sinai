@@ -524,4 +524,22 @@ mod tests {
             assert_eq!(names.len(), pack.files.len(), "{}", pack.id);
         }
     }
+
+    /// The list the app carries against the site itself, fetched as the app fetches: every film
+    /// comes, matches and is kept. Run by hand before a release with a new film, once the web
+    /// build is online: `cargo test -p bible-desktop the_site -- --ignored`. `SINAI_FILMS_SITE`
+    /// names another place, as a web build served on this computer
+    /// (`http://localhost:8765/read/`).
+    #[test]
+    #[ignore = "fetches every film from Sinai's site"]
+    fn the_site_has_every_film_as_the_app_expects_it() {
+        let site = std::env::var("SINAI_FILMS_SITE").unwrap_or_else(|_| super::SITE.to_owned());
+        let home = tempfile::tempdir().unwrap();
+        let films = Films::listed(Some(home.path().join(FOLDER)), LIST, &site);
+        let fetch = crate::download::Https::new();
+        for film in films.statuses() {
+            films.fetch(film.id, &fetch, &mut |_| {}).unwrap();
+        }
+        assert!(films.statuses().iter().all(|film| film.kept));
+    }
 }
