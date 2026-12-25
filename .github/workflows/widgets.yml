@@ -112,47 +112,53 @@ jobs:
               print(*places[0])
           ' "$1"
           }
-          # Presses it, scrolling the list on while it is not in view.
-          press() {
+          # Where it is, scrolling the list on while it is not in view.
+          seek() {
             for look in $(seq 8); do
               place=$(at "$1")
               if [ -n "$place" ]; then
-                echo "$1: $place"
-                adb shell input tap $place
-                sleep 3
+                echo "$place"
                 return 0
               fi
               if [ "$look" -gt 1 ]; then adb shell input swipe 540 1700 540 1000 600; fi
               sleep 2
             done
             adb exec-out screencap -p > "pictures/stuck-$(date +%s).png"
-            echo "::error::There is no $1 on the screen"
+            echo "::error::There is no $1 on the screen" >&2
             return 1
           }
+          adb shell input keyevent KEYCODE_HOME
+          sleep 3
+          adb exec-out screencap -p > pictures/home.png
           # Puts the widget of that size (as the list of widgets names it) on the home screen.
           add() {
             adb shell input keyevent KEYCODE_HOME
             sleep 2
-            # Hold an empty spot.
-            adb shell input swipe 900 1500 900 1500 1500
+            # The list of apps, and a finger held on Sinai there: its widgets.
+            adb shell input swipe 540 1900 540 600 300
+            sleep 3
+            app=$(seek 'text="Sinai"')
+            adb shell input swipe $app $app 1500
             sleep 2
-            press 'text="Widgets"'
-            press 'text="Sinai"'
+            adb exec-out screencap -p > "pictures/held-$2.png"
+            adb shell input tap $(seek 'text="Widgets"')
+            sleep 3
+            place=$(seek "text=\"$1\"")
             adb exec-out screencap -p > "pictures/list-$2.png"
-            place=$(at "text=\"$1\"")
-            test -n "$place" || { echo "::error::The list has no widget of $1"; exit 1; }
             adb shell input tap $place
             sleep 2
+            adb exec-out screencap -p > "pictures/picked-$2.png"
             # A press offers to add it; where it does not, the widget is dragged out.
             if [ -n "$(at 'text="Add"')" ]; then
-              press 'text="Add"'
+              adb shell input tap $(at 'text="Add"')
             else
-              adb shell input draganddrop $place 540 1100 3000
+              adb shell input draganddrop $place $3 3000
             fi
             sleep 4
+            adb exec-out screencap -p > "pictures/added-$2.png"
           }
-          add '2 × 2' small
-          add '4 × 2' wide
+          add '2 × 2' small '300 800'
+          add '4 × 2' wide '540 1250'
           adb shell input keyevent KEYCODE_HOME
           sleep 5
           adb exec-out screencap -p > pictures/android-widgets.png
@@ -169,28 +175,29 @@ jobs:
         run: |
           shown() {
             adb exec-out uiautomator dump /dev/tty 2> /dev/null |
-              grep -o 'text="[^"]*" resource-id="dev.sinai.bible:id/reference"' | sed 's/ resource-id.*//' | sort -u
+              grep -o 'text="[^"]*" resource-id="dev.sinai.bible:id/reference"' | sed 's/ resource-id.*//' | sort -u | tr '[:upper:]' '[:lower:]'
           }
           adb root && sleep 5 && adb wait-for-device
           adb shell settings put global auto_time 0
-          # A minute and a half before Christmas Day: Luke 2:10 gives way to Luke 2:11.
+          # A minute and a half before Christmas Day: Luke 2:10 gives way to Luke 2:11. The reference
+          # is in capitals on the screen.
           adb shell date 122423582026.30
           for waited in $(seq 5 5 60); do
             sleep 5
             before=$(shown)
-            case "$before" in *'Luke 2:10'*) break ;; esac
+            case "$before" in *'luke 2:10'*) break ;; esac
           done
           echo "On the 24th, after $waited s: $before"
-          case "$before" in *'Luke 2:10'*) ;; *) echo "::error::The widgets did not take the day the clock was set to"; exit 1 ;; esac
+          case "$before" in *'luke 2:10'*) ;; *) echo "::error::The widgets did not take the day the clock was set to"; exit 1 ;; esac
           for waited in $(seq 10 10 780); do
             sleep 10
             after=$(shown)
-            case "$after" in *'Luke 2:11'*) break ;; esac
+            case "$after" in *'luke 2:11'*) break ;; esac
           done
           echo "At $(adb shell date): $after"
           adb exec-out screencap -p > pictures/android-widgets-next-day.png
           adb shell pidof dev.sinai.bible || echo "Sinai is not running"
-          case "$after" in *'Luke 2:11'*) ;; *) echo "::error::The widgets did not change at midnight"; exit 1 ;; esac
+          case "$after" in *'luke 2:11'*) ;; *) echo "::error::The widgets did not change at midnight"; exit 1 ;; esac
       - name: A press opens Sinai at the verse
         run: |
           place=$(adb exec-out uiautomator dump /dev/tty 2> /dev/null | python3 -c '
