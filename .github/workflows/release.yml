@@ -141,7 +141,18 @@ jobs:
               echo "::warning::No Developer ID certificate: the Mac asks before it opens the app"
             fi
           fi
-          pnpm tauri build ${{ matrix.args }} "${config[@]}"
+          build() { pnpm tauri build ${{ matrix.args }} "${config[@]}"; }
+          if [ "$RUNNER_OS" != macOS ]; then
+            build
+          elif ! build 2>&1 | tee "$RUNNER_TEMP/build.log"; then
+            # GitHub's Macs now and then let go of a disk image too slowly, and making the .dmg
+            # stops with "hdiutil: … Resource busy". That alone is tried once more: any other
+            # failure stays a failure.
+            grep -q 'hdiutil: .*Resource busy' "$RUNNER_TEMP/build.log" || exit 1
+            echo "::warning::Making the disk image failed with \"Resource busy\": trying once more"
+            sleep 30
+            build
+          fi
       - uses: actions/upload-artifact@v5
         with:
           name: Sinai-${{ matrix.name }}-${{ github.sha }}

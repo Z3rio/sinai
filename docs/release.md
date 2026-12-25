@@ -58,7 +58,9 @@ nothing: the installers stay on the run as artifacts for 90 days, to try before 
 GitHub has few Macs, and when they are all busy it can drop a Mac or iPhone job without ever
 starting it ("The job was not acquired by Runner"). The **Try again** workflow notices and runs
 the dropped jobs again, twice at most; a draft that waited for a Mac job follows once it passes.
-A job that failed on its own is not tried again: read its log.
+A job that failed on its own is not tried again: read its log. One failure is tried again in the
+job itself: the Mac's build, once, when making the disk image stops with `hdiutil: … Resource
+busy`, which is the Mac letting go of the image too slowly.
 
 ## What keeps it quick
 
