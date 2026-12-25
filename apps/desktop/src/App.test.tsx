@@ -443,6 +443,17 @@ function notebookCommand(
       if (prayer !== undefined) prayer.answered = answered ? ++notebook.clock : null;
       return { value: null };
     }
+    case "change_prayer": {
+      const { id, body, passage, answered } = args as Omit<Prayer, "created" | "updated">;
+      const updated = ++notebook.clock;
+      // One taken off is put back: its id says when it was added.
+      const created = Number(id.slice("prayer-".length));
+      notebook.prayers = [
+        ...notebook.prayers.filter((prayer) => prayer.id !== id),
+        { id, body, passage, created, answered, updated },
+      ];
+      return { value: null };
+    }
     case "remove_prayer":
       notebook.prayers = notebook.prayers.filter((prayer) => prayer.id !== args.id);
       return { value: null };
@@ -597,7 +608,8 @@ describe("App", () => {
 
     expect(await screen.findByRole("heading", { level: 1, name: "John 1" })).toBeInTheDocument();
     expect(screen.getByTitle("King James Version")).toHaveTextContent("KJV");
-    expect(screen.getByText("In")).toHaveAttribute("data-strong", "G1722");
+    // The heading is there before the chapter's words are.
+    expect(await screen.findByText("In")).toHaveAttribute("data-strong", "G1722");
     expect(screen.getByText("was")).toHaveClass("mark-added");
     expect(screen.getByRole("button", { name: "Note: Or, from the first." })).toHaveClass(
       "footnote",
@@ -1317,9 +1329,13 @@ describe("App", () => {
     await user.click(
       await screen.findByRole("button", { name: /(Marriage|Wedlock).*Today’s theme/ }, slow),
     );
-    // On some days the theme is one that only leads to another, and that one is drawn anew.
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "All themes" })).toBeInTheDocument(),
+    // The themes open beside the page and read their index first, so its field is waited for.
+    await screen.findByLabelText("Find a theme", {}, slow);
+    // On some days the theme is one that only leads to another, and that one is drawn anew: the
+    // way back is asked for again each time, since the one found first may be gone by then.
+    await waitFor(
+      () => expect(screen.getByRole("button", { name: "All themes" })).toBeInTheDocument(),
+      slow,
     );
     // A tool with nothing for today still opens.
     await user.click(screen.getByRole("button", { name: "Open people and places" }));
@@ -2047,6 +2063,65 @@ describe("App", () => {
     expect(kept.getByText(/^Answered /)).toBeInTheDocument();
     await user.click(kept.getByRole("button", { name: "Still praying for it" }));
     expect(await prayers.findByRole("list", { name: "Still praying for" })).toBeInTheDocument();
+  });
+
+  it("changes a prayer's words where it stands, and puts back one taken off", async () => {
+    notebook.prayers.push({
+      id: "prayer-5",
+      body: "Rain",
+      passage: null,
+      created: 5,
+      answered: null,
+      updated: 5,
+    });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("In");
+    await user.click(place("Yours"));
+    // With one on the list, the heading says how many.
+    const prayers = within(await screen.findByRole("region", { name: /^Prayers/ }));
+    const list = () => within(prayers.getByRole("list", { name: "Still praying for" }));
+    await prayers.findByText("Rain");
+
+    await user.click(list().getByRole("button", { name: "Change the words" }));
+    const words = list().getByRole("textbox", { name: "The prayer’s words" });
+    expect(words).toHaveValue("Rain");
+    expect(words).toHaveFocus();
+    await user.type(words, " for the farm{Enter}");
+    expect(mockedInvoke).toHaveBeenCalledWith("change_prayer", {
+      id: "prayer-5",
+      body: "Rain for the farm",
+      passage: null,
+      answered: null,
+    });
+    expect(await prayers.findByText("Rain for the farm")).toBeInTheDocument();
+
+    // A press on the words changes them too; Escape leaves them as they were, and so does
+    // emptying them.
+    await user.click(prayers.getByText("Rain for the farm"));
+    await user.type(list().getByRole("textbox"), " and more{Escape}");
+    expect(prayers.getByText("Rain for the farm")).toBeInTheDocument();
+    await user.click(prayers.getByText("Rain for the farm"));
+    await user.clear(list().getByRole("textbox"));
+    await user.keyboard("{Enter}");
+    expect(prayers.getByText("Rain for the farm")).toBeInTheDocument();
+    expect(mockedInvoke.mock.calls.filter(([command]) => command === "change_prayer")).toHaveLength(
+      1,
+    );
+
+    // Taken off, a word says so over the foot of the window, with the way back.
+    await user.click(list().getByRole("button", { name: "Take it off the list" }));
+    await waitFor(() => expect(prayers.queryByText("Rain for the farm")).not.toBeInTheDocument());
+    const said = screen.getByText("Taken off the list");
+    expect(said.closest('[role="status"]')).not.toBeNull();
+    await user.click(
+      within(said.parentElement as HTMLElement).getByRole("button", { name: "Undo" }),
+    );
+    expect(await prayers.findByText("Rain for the farm")).toBeInTheDocument();
+    expect(prayers.getByText(/^Added /)).toBeInTheDocument();
+    expect(screen.queryByText("Taken off the list")).not.toBeInTheDocument();
+    expect(mockedInvoke).toHaveBeenCalledWith("remove_prayer", { id: "prayer-5" });
   });
 
   it("gives each book a page of its own that leads into its chapters", async () => {

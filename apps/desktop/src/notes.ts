@@ -99,6 +99,8 @@ interface NotesState {
   addPrayer: (body: string, passage: Passage | null) => Promise<void>;
   /** Marks a prayer answered, today, or as still prayed for. */
   setAnswered: (id: string, answered: boolean) => Promise<void>;
+  /** Writes a prayer again: with other words, or put back after it was taken off the list. */
+  changePrayer: (prayer: Prayer) => Promise<void>;
   removePrayer: (id: string) => Promise<void>;
   setPanelOpen: (open: boolean) => void;
   setView: (view: NotesView) => void;
@@ -423,6 +425,7 @@ export const useNotes = create<NotesState>()((set, get) => {
     removeByHeart: (passage) => write(() => api.removeByHeart(passage)),
     addPrayer: (body, passage) => write(() => api.addPrayer(body, passage)),
     setAnswered: (id, answered) => write(() => api.setAnswered(id, answered)),
+    changePrayer: (prayer) => write(() => api.changePrayer(prayer)),
     removePrayer: (id) => write(() => api.removePrayer(id)),
 
     setPanelOpen(open) {

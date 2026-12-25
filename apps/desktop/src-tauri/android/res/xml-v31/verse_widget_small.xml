@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The verse for today, small (VerseWidget.kt). It is asked for a new verse at midnight; every
+     six hours is for a midnight that was missed.
+
+     As res/xml has it, and from Android 12 with settings of its own (VerseWidgetSettings.kt),
+     reached by holding the widget and never asked for when one is added. An older Android would
+     ask at every adding, so there the widget has none. Change the two files together. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="dev.sinai.bible.VerseWidgetSettings"
+    android:description="@string/verse_widget_description"
+    android:initialLayout="@layout/verse_widget"
+    android:minHeight="110dp"
+    android:minWidth="110dp"
+    android:previewLayout="@layout/verse_widget"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="2"
+    android:targetCellWidth="2"
+    android:updatePeriodMillis="21600000"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

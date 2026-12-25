@@ -20,7 +20,7 @@ use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
 use sha2::Sha256;
 
-use crate::by_heart::{SELECT_BY_HEART, by_heart_from_row};
+use crate::by_heart::{ByHeart, SELECT_BY_HEART, by_heart_from_row};
 use crate::notes::{Notebook, Passage};
 use crate::prayers::{SELECT_PRAYER, prayer_from_row};
 use crate::{Error, Result};
@@ -630,7 +630,80 @@ fn highlight_entry(row: &rusqlite::Row<'_>) -> rusqlite::Result<Entry> {
     })
 }
 
-/// Merges one record from the server into the notebook: the later change wins.
+/// The passage learnt by heart a record is, if it is one.
+fn learnt(entry: &Entry) -> Option<ByHeart> {
+    let Entry::ByHeart {
+        passage,
+        added,
+        step,
+        due,
+        gone_over,
+        updated,
+    } = entry.clone()
+    else {
+        return None;
+    };
+    Some(ByHeart {
+        passage,
+        added,
+        step,
+        due,
+        gone_over,
+        updated,
+    })
+}
+
+/// Merges another device's copy of a passage learnt by heart into this one's: no time it was
+/// gone over is lost, on either ([`ByHeart::with`]). What comes of the two goes to the server
+/// unless that is what the server sent.
+fn merge_by_heart(
+    transaction: &Transaction<'_>,
+    ours: &Entry,
+    dirty: bool,
+    theirs: &Entry,
+) -> Result<Merged> {
+    let (Some(mine), Some(other)) = (learnt(ours), learnt(theirs)) else {
+        return Ok(Merged::Same);
+    };
+    let both = mine.with(&other);
+    if both == other {
+        if both == mine {
+            // The server already has exactly this; nothing is left to send.
+            if dirty {
+                mark(transaction, ours, false)?;
+            }
+            return Ok(Merged::Same);
+        }
+        write(transaction, theirs)?;
+        return Ok(Merged::Taken);
+    }
+    if both == mine {
+        mark(transaction, ours, true)?;
+        return Ok(Merged::Kept);
+    }
+    let ByHeart {
+        passage,
+        added,
+        step,
+        due,
+        gone_over,
+        updated,
+    } = both;
+    let entry = Entry::ByHeart {
+        passage,
+        added,
+        step,
+        due,
+        gone_over,
+        updated,
+    };
+    write(transaction, &entry)?;
+    mark(transaction, &entry, true)?;
+    Ok(Merged::Taken)
+}
+
+/// Merges one record from the server into the notebook: the later change wins, except that a
+/// passage learnt by heart keeps the times it was gone over on both devices.
 fn merge(transaction: &Transaction<'_>, incoming: &Entry) -> Result<Merged> {
     let local = match incoming {
         Entry::Note { id, .. } => transaction
@@ -693,6 +766,9 @@ fn merge(transaction: &Transaction<'_>, incoming: &Entry) -> Result<Merged> {
             .optional()?,
     };
 
+    if let (Entry::ByHeart { .. }, Some((ours, dirty))) = (incoming, &local) {
+        return merge_by_heart(transaction, ours, *dirty, incoming);
+    }
     let winner = match &local {
         None => Ordering::Greater,
         Some((local, _)) => incoming
@@ -1245,6 +1321,96 @@ mod tests {
         assert_eq!(left, [Some(16)]);
     }
 
+    /// A desk and a phone that learn Psalm 23:1-2, the one having it from the other.
+    fn two_learning(link: &Link) -> (Notebook, Notebook, Passage) {
+        let key = SyncKey::generate().unwrap();
+        let mut desk = device(&key);
+        let mut phone = device(&key);
+        let psalm = Passage {
+            book: "PSA".into(),
+            chapter: 23,
+            verse: 1,
+            end_chapter: 23,
+            end_verse: 2,
+        };
+        desk.add_by_heart(&psalm, "2026-12-25", 10).unwrap();
+        run(&mut desk, link, 100);
+        run(&mut phone, link, 101);
+        (desk, phone, psalm)
+    }
+
+    /// Syncs the one that goes first, the other, and the first again; then both must hold the
+    /// same, and a sync more must change and send nothing. Returns what they hold.
+    fn settle(desk: &mut Notebook, phone: &mut Notebook, link: &Link, desk_first: bool) -> ByHeart {
+        {
+            let (first, second) = if desk_first {
+                (&mut *desk, &mut *phone)
+            } else {
+                (&mut *phone, &mut *desk)
+            };
+            run(first, link, 200);
+            run(second, link, 201);
+            run(first, link, 202);
+        }
+        let held = desk.by_heart().unwrap();
+        assert_eq!(held, phone.by_heart().unwrap());
+        for notebook in [desk, phone] {
+            let report = run(notebook, link, 203);
+            assert_eq!((report.changed, report.sent), (0, 0));
+        }
+        assert_eq!(link.0.borrow().records.len(), 1);
+        held[0].clone()
+    }
+
+    #[test]
+    fn a_verse_gone_over_on_two_devices_apart_keeps_both_days() {
+        let mut ends = Vec::new();
+        for desk_first in [true, false] {
+            let link = Link::default();
+            let (mut desk, mut phone, psalm) = two_learning(&link);
+            // Apart, the desk knows it on the 25th and the phone does not yet on the 26th.
+            desk.go_over(&psalm, HowItWent::Knew, "2026-12-25", 20)
+                .unwrap();
+            phone
+                .go_over(&psalm, HowItWent::NotYet, "2026-12-26", 30)
+                .unwrap();
+
+            let held = settle(&mut desk, &mut phone, &link, desk_first);
+            // Both times, and the rest as the phone, the later, left it: due the next day.
+            assert_eq!(held.gone_over, [20, 30]);
+            assert_eq!((held.step, held.due.as_deref()), (0, Some("2026-12-27")));
+            // A record of its own, a moment after the phone's.
+            assert_eq!(held.updated, 31);
+            ends.push(held);
+        }
+        assert_eq!(ends[0], ends[1]);
+    }
+
+    #[test]
+    fn a_verse_taken_out_on_one_device_keeps_the_day_of_the_other() {
+        for desk_first in [true, false] {
+            // Gone over on the desk, then taken out on the phone: it is out, and the day stays.
+            let link = Link::default();
+            let (mut desk, mut phone, psalm) = two_learning(&link);
+            desk.go_over(&psalm, HowItWent::Knew, "2026-12-25", 20)
+                .unwrap();
+            phone.remove_by_heart(&psalm, 30).unwrap();
+            let held = settle(&mut desk, &mut phone, &link, desk_first);
+            assert_eq!((held.due, held.step, held.updated), (None, 0, 31));
+            assert_eq!(held.gone_over, [20]);
+
+            // Taken out on the phone, then gone over on the desk: the later stands, and it is
+            // the desk's record as it was.
+            let link = Link::default();
+            let (mut desk, mut phone, psalm) = two_learning(&link);
+            phone.remove_by_heart(&psalm, 15).unwrap();
+            let gone = desk
+                .go_over(&psalm, HowItWent::Knew, "2026-12-25", 20)
+                .unwrap();
+            assert_eq!(settle(&mut desk, &mut phone, &link, desk_first), gone);
+        }
+    }
+
     #[test]
     fn verses_by_heart_and_prayers_travel_between_two_devices() {
         let key = SyncKey::generate().unwrap();
@@ -1296,6 +1462,20 @@ mod tests {
         // The removed prayer stays on the server as a marker that keeps only its id.
         let sealed = link.0.borrow().records.len();
         assert_eq!(sealed, 3);
+
+        // Put back on the phone, it is on the desk again: the same row, no longer a marker.
+        phone
+            .change_prayer(&prayers[0].id, "Rain for the farm", None, None, 30)
+            .unwrap();
+        run(&mut phone, &link, 105);
+        assert_eq!(run(&mut desk, &link, 106).changed, 1);
+        let back = desk.prayers().unwrap();
+        assert_eq!(back.len(), 2);
+        assert_eq!(
+            (back[0].id.as_str(), back[0].created),
+            (prayers[0].id.as_str(), 12)
+        );
+        assert_eq!(link.0.borrow().records.len(), sealed);
     }
 
     #[test]

@@ -52,6 +52,47 @@ pub struct ByHeart {
     pub updated: i64,
 }
 
+impl ByHeart {
+    /// This copy and another device's copy of the same passage, as one: every time it was gone
+    /// over on either, and the rest (the step, the day it is due or that it was taken out, when
+    /// it was added) as the later change left it. Two changes at the same moment are told apart
+    /// the same way on every device.
+    ///
+    /// It gives the same whichever copy is which and however often it is done, so two devices
+    /// that went over a passage apart come to one record whichever syncs first. Where that
+    /// record is neither copy as it stands, it counts as changed a moment after the later one:
+    /// a device from before this merge, which takes the later record whole, takes it too.
+    #[must_use]
+    pub fn with(&self, other: &Self) -> Self {
+        let state = |copy: &Self| (copy.updated, copy.due.clone(), copy.step, copy.added);
+        let (later, earlier) = if state(other) > state(self) {
+            (other, self)
+        } else {
+            (self, other)
+        };
+        let mut gone_over: Vec<i64> = self
+            .gone_over
+            .iter()
+            .chain(&other.gone_over)
+            .copied()
+            .collect();
+        gone_over.sort_unstable();
+        gone_over.dedup();
+        if gone_over == later.gone_over {
+            return later.clone();
+        }
+        // The same change on both, and this one has every time already.
+        if state(earlier) == state(later) && gone_over == earlier.gone_over {
+            return earlier.clone();
+        }
+        Self {
+            gone_over,
+            updated: later.updated + 1,
+            ..later.clone()
+        }
+    }
+}
+
 /// Where a passage at `step` stands once gone over: its next step, and the days until it is
 /// due again.
 #[must_use]
@@ -310,6 +351,61 @@ mod tests {
             end_chapter: 3,
             end_verse,
         }
+    }
+
+    #[test]
+    fn two_copies_become_one_whichever_way_they_meet() {
+        let copy = |gone_over: &[i64], step, due: Option<&str>, updated| ByHeart {
+            passage: john(16, 16),
+            added: 1,
+            step,
+            due: due.map(str::to_owned),
+            gone_over: gone_over.to_vec(),
+            updated,
+        };
+        let start = copy(&[10], 1, Some("2026-12-26"), 10);
+        let desk = copy(&[10, 20], 2, Some("2026-12-28"), 20);
+        let phone = copy(&[10, 30], 0, Some("2026-12-28"), 30);
+        let tablet = copy(&[10], 0, None, 25);
+
+        // A later copy that has every time the earlier has is that copy, untouched.
+        assert_eq!(start.with(&desk), desk);
+        assert_eq!(desk.with(&start), desk);
+        assert_eq!(desk.with(&desk), desk);
+
+        // Two that each have a time of their own: both times, the rest the later's, and
+        // changed a moment after it.
+        let both = copy(&[10, 20, 30], 0, Some("2026-12-28"), 31);
+        assert_eq!(desk.with(&phone), both);
+        assert_eq!(phone.with(&desk), both);
+        // Met again, by either copy or by itself, it stays.
+        assert_eq!(both.with(&desk), both);
+        assert_eq!(phone.with(&both), both);
+        assert_eq!(both.with(&both), both);
+
+        // Three, in every order, end with the same times and the same rest.
+        let orders = [
+            desk.with(&phone).with(&tablet),
+            desk.with(&tablet).with(&phone),
+            tablet.with(&phone).with(&desk),
+        ];
+        for end in &orders {
+            assert_eq!(end.gone_over, [10, 20, 30]);
+            assert_eq!((end.step, end.due.as_deref()), (0, Some("2026-12-28")));
+        }
+        // Only when it changed may differ, and the latest of them is what all come to.
+        let latest = orders.iter().max_by_key(|end| end.updated).unwrap();
+        for end in &orders {
+            assert_eq!(&end.with(latest), latest);
+        }
+
+        // Changed at the same moment, the two are told apart the same way from both sides.
+        let other = copy(&[10], 3, Some("2026-12-30"), 20);
+        assert_eq!(desk.with(&other), other.with(&desk));
+        // The same change with a time more is that copy, from both sides.
+        let more = copy(&[10, 15, 20], 2, Some("2026-12-28"), 20);
+        assert_eq!(desk.with(&more), more);
+        assert_eq!(more.with(&desk), more);
     }
 
     /// The row's `dirty` and `updated`, as sync reads them.

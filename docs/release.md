@@ -31,10 +31,17 @@ How a new version of Sinai gets from `main` to people's computers and phones. On
    emulated phone (`try.yml`), and keeps pictures of the app as artifacts of the run
    (**Pictures-…**). The iPhone build goes to TestFlight by itself. The draft waits for neither.
 4. Look the draft over on GitHub (Releases), and the pictures: a job under **Try** that failed is an
-   app that did not open. The Mac is tried on an Intel one and an Apple silicon one, and one of them
-   is enough when GitHub has no machine for the other. Then write a few lines on what changed, and
-   press **Publish**. Only then do installed copies see it: a computer looks once a day, or at once
-   with Settings, About Sinai, Check now. Where the release has a new film, or one drawn anew, see
+   app that did not open, or on the phone a place that never showed what it should. The phone's
+   pictures (**Pictures-Android**) are of Today, the question a film asks before it is fetched
+   (`android-watch.png`), Explore, Yours, a chapter, a verse selected, shared, made into a picture
+   and that shared, Stats at Milestones once the chapter is marked as read, and listening. Each
+   is taken only once what it is of has come, so a page still loading in one is a fault to look
+   into, not bad timing; `android-stuck.png` is the screen the try-out stopped at, waiting for
+   something that never came. A computer's picture is of the welcome alone. The Mac is tried on
+   an Intel one and an Apple silicon one, and one of them is enough when GitHub has no machine
+   for the other. Then write a few lines on what changed, and press **Publish**. Only then do
+   installed copies see it: a computer looks once a day, or at once with Settings, About Sinai,
+   Check now. Where the release has a new film, or one drawn anew, see
    first that CI on `main` has put the web version online (below): the apps fetch a film's
    drawings from it (`/read/films/`), and until they are there the film says it needs a newer
    Sinai. `cargo test -p bible-desktop the_site -- --ignored` fetches every film as the app does.

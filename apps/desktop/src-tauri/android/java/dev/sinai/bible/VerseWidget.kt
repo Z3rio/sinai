@@ -39,15 +39,45 @@ internal class Verse(
   val chroma: Double,
 )
 
+/** A translation that comes with the app, as `verses.json` lists it. */
+internal class Translation(val id: String, val name: String, val language: String)
+
+private fun verses(context: Context) =
+  JSONObject(context.resources.openRawResource(R.raw.verses).bufferedReader().use { it.readText() })
+
+/** The translations a widget can show, in the order `verses.json` has them. */
+internal fun translations(context: Context, all: JSONObject = verses(context)): List<Translation> =
+  all.getJSONArray("translations").let { list ->
+    (0 until list.length()).map { list.getJSONObject(it) }.map {
+      Translation(it.getString("id"), it.getString("name"), it.getString("language"))
+    }
+  }
+
+/**
+ * The translation of a widget none was chosen for: the one in the phone's language; the King
+ * James Version for English and for a language no bundled translation is in.
+ */
+internal fun ofThePhone(translations: List<Translation>): String {
+  val spoken = Locale.getDefault().language
+  return translations.firstOrNull { spoken != "en" && it.language == spoken }?.id ?: "kjv"
+}
+
+/**
+ * The translation chosen for each widget in its settings (`VerseWidgetSettings.kt`), kept by the
+ * widget's id as `translation.<id>`. A widget with none is as the phone's language has it.
+ */
+internal fun choices(context: Context) =
+  context.getSharedPreferences("verse_widget", Context.MODE_PRIVATE)
+
 /**
  * The day's verse where the phone is, from `res/raw/verses.json`: every day's verse in every
  * bundled translation, which `bible build-widget` writes when the app is built
  * (`scripts/android.mjs`). A widget asks nothing of the app or the network, so this is all it knows.
- * The reminder (`Reminder.kt`) asks for the translation being read.
+ * A widget asks for the translation chosen for it, the reminder (`Reminder.kt`) for the one being
+ * read.
  */
 internal fun today(context: Context, translation: String? = null): Verse? {
-  val all =
-    JSONObject(context.resources.openRawResource(R.raw.verses).bufferedReader().use { it.readText() })
+  val all = verses(context)
   val now = Calendar.getInstance()
   val name =
     String.format(
@@ -57,18 +87,11 @@ internal fun today(context: Context, translation: String? = null): Verse? {
       now.get(Calendar.DAY_OF_MONTH),
     )
   val day = all.getJSONObject("days").optJSONObject(name) ?: return null
-  val translations = all.getJSONArray("translations").let { list ->
-    (0 until list.length()).map { list.getJSONObject(it) }
-  }
-  // The translation asked for; the one in the phone's language; the King James Version for
-  // English and for a language no bundled translation is in; else the first that has the verse.
-  val spoken = Locale.getDefault().language
+  val translations = translations(context, all)
+  // The translation asked for; the phone's; the King James Version; else the first that has the
+  // verse.
   val wanted =
-    listOfNotNull(
-      translation,
-      translations.firstOrNull { spoken != "en" && it.getString("language") == spoken }?.getString("id"),
-      "kjv",
-    ) + translations.map { it.getString("id") }
+    listOfNotNull(translation, ofThePhone(translations), "kjv") + translations.map { it.id }
   val verses = day.getJSONObject("verses")
   val words = wanted.firstNotNullOfOrNull { verses.optJSONObject(it) } ?: return null
   return Verse(
@@ -84,7 +107,7 @@ internal fun today(context: Context, translation: String? = null): Verse? {
  * A colour as CSS's `oklab()` holds it, from `oklch()`. The widget wears the app's dark page as
  * `styles/app.css` works it out, and as the iPhone's widgets do (`ios/Widgets/Look.swift`).
  */
-private class Lab(val l: Double, val a: Double, val b: Double) {
+internal class Lab(val l: Double, val a: Double, val b: Double) {
   /** CSS's `color-mix(in oklab, this, other share)`. */
   fun mixed(other: Lab, share: Double) =
     Lab(l + (other.l - l) * share, a + (other.a - a) * share, b + (other.b - b) * share)
@@ -108,7 +131,7 @@ private class Lab(val l: Double, val a: Double, val b: Double) {
     }
 }
 
-private fun lch(lightness: Double, chroma: Double, hue: Double) =
+internal fun lch(lightness: Double, chroma: Double, hue: Double) =
   Lab(lightness, chroma * cos(Math.toRadians(hue)), chroma * sin(Math.toRadians(hue)))
 
 /**
@@ -122,8 +145,7 @@ private fun lch(lightness: Double, chroma: Double, hue: Double) =
 open class VerseWidget : AppWidgetProvider() {
   override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
     if (ids.isEmpty()) return
-    val verse = today(context)
-    for (id in ids) show(context, manager, id, verse)
+    for (id in ids) show(context, manager, id)
     // Within ten minutes of the next midnight, once the phone is awake: the least a window can be,
     // and nothing the reader has to allow.
     val midnight =
@@ -145,7 +167,14 @@ open class VerseWidget : AppWidgetProvider() {
     id: Int,
     options: Bundle,
   ) {
-    show(context, manager, id, today(context))
+    show(context, manager, id)
+  }
+
+  /** A widget taken off the home screen takes the translation chosen for it along. */
+  override fun onDeleted(context: Context, ids: IntArray) {
+    val kept = choices(context).edit()
+    for (id in ids) kept.remove("translation.$id")
+    kept.apply()
   }
 
   override fun onReceive(context: Context, intent: Intent) {
@@ -169,8 +198,8 @@ open class VerseWidget : AppWidgetProvider() {
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-  private fun show(context: Context, manager: AppWidgetManager, id: Int, verse: Verse?) {
-    if (verse == null) return
+  private fun show(context: Context, manager: AppWidgetManager, id: Int) {
+    val verse = today(context, choices(context).getString("translation.$id", null)) ?: return
     // What the launcher says of the widget's size, in dp: narrow and tall upright, wide and low
     // on its side. Before it has said anything, the least the widget can be.
     val size = manager.getAppWidgetOptions(id)
