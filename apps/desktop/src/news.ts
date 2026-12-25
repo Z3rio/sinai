@@ -27,6 +27,10 @@ const watch = { way: "Watch", to: { place: "watch" } } as const;
 
 export const NEWS: readonly News[] = [
   {
+    version: "0.3.26",
+    lines: [{ text: "Daniel in the den of lions, Daniel 6, is a film.", ...watch }],
+  },
+  {
     version: "0.3.25",
     lines: [
       {
