@@ -553,19 +553,26 @@ export function synthesize(
   return invoke<ArrayBuffer>("synthesize", { id, text, voice, speed });
 }
 
+/**
+ * What each film is made of beyond what came with the app: its drawings (`jonah-1/19-belly`), by
+ * the film's folder. The shell is told, since it knows drawings and no films.
+ */
+type FilmsMade = Readonly<Record<string, readonly string[]>>;
+
 /** The films whose drawings are fetched, and which of them are on this device. */
-export function keptFilms(): Promise<KeptFilm[]> {
-  return invoke<KeptFilm[]>("kept_films");
+export function keptFilms(films: FilmsMade): Promise<KeptFilm[]> {
+  return invoke<KeptFilm[]>("kept_films", { films });
 }
 
 /** Fetches a film's drawings, telling `onProgress` how far it has come. Fails with a `FilmProblem`. */
 export function fetchFilm(
   id: string,
+  films: FilmsMade,
   onProgress: (progress: DownloadProgress) => void,
 ): Promise<KeptFilm[]> {
   const progress = new Channel<DownloadProgress>();
   progress.onmessage = onProgress;
-  return invoke<KeptFilm[]>("fetch_film", { id, progress });
+  return invoke<KeptFilm[]>("fetch_film", { id, films, progress });
 }
 
 export function cancelFilmFetch(id: string): Promise<void> {
@@ -573,8 +580,8 @@ export function cancelFilmFetch(id: string): Promise<void> {
 }
 
 /** Takes the fetched films off this device. */
-export function removeFilms(): Promise<KeptFilm[]> {
-  return invoke<KeptFilm[]>("remove_films");
+export function removeFilms(films: FilmsMade): Promise<KeptFilm[]> {
+  return invoke<KeptFilm[]>("remove_films", { films });
 }
 
 /** Drawing `art` (`jonah-1/19-belly`) of fetched film `id`, as the bytes of its file. */

@@ -1,8 +1,8 @@
 // Prepares Sinai on the web: builds the engine (crates/web) for WebAssembly, and puts it in
 // web-files/ with the bundled modules gzipped, under names that carry a hash of what they hold,
 // and files.json, which names them, the translations apart and each with what it is, so all can be
-// offered before they are fetched. Beside them go the drawings of the films an app fetches the
-// first time one is watched (src-tauri/src/films.rs). The web build (`vite --mode web`)
+// offered before they are fetched. Beside them go the drawings of every film, for the apps, which
+// fetch a film the first time it is watched (src-tauri/src/films.rs). The web build (`vite --mode web`)
 // serves that folder as it is. A file's name changes whenever it does, so a browser may keep
 // any of them for good; only files.json is asked for again. Needs clang, which compiles SQLite for the
 // browser, and wasm-bindgen's command (`cargo install wasm-bindgen-cli`, at the version in
@@ -19,7 +19,6 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
@@ -78,12 +77,17 @@ for (const name of readdirSync(modules)
 }
 writeFileSync(`${out}files.json`, JSON.stringify(files));
 // The films' drawings, each under the name an app asks for it by: with the start of its checksum,
-// so a film drawn anew has new addresses and an older app finds nothing at the old ones.
-const films = JSON.parse(readFileSync(`${root}apps/desktop/src/data/films.json`, "utf8"));
-for (const { art, sha256 } of Object.values(films).flat()) {
-  const to = `${out}films/${art}.${sha256.slice(0, 12)}.webp`;
-  mkdirSync(dirname(to), { recursive: true });
-  copyFileSync(`${root}apps/desktop/src/film/art/${art}.webp`, to);
+// so a film drawn anew has new addresses and an older app finds nothing at the old ones. Every
+// drawing there is, read from the films' folders: a new film needs no telling, and which films
+// come with an app is that app's own matter (scripts/film-art.ts).
+const art = `${root}apps/desktop/src/film/art/`;
+const films = readdirSync(art);
+for (const film of films) {
+  mkdirSync(`${out}films/${film}`, { recursive: true });
+  for (const name of readdirSync(`${art}${film}`).filter((name) => name.endsWith(".webp"))) {
+    const sum = hash(readFileSync(`${art}${film}/${name}`));
+    copyFileSync(`${art}${film}/${name}`, `${out}films/${film}/${name.slice(0, -5)}.${sum}.webp`);
+  }
 }
 const icons = `${root}apps/desktop/src-tauri/icons/`;
 copyFileSync(`${icons}128x128.png`, `${out}icon.png`);
@@ -106,5 +110,5 @@ writeFileSync(
   }),
 );
 console.log(
-  `Web files: ${files.bibles.length} translations, ${files.study.length} study modules, ${Object.keys(films).length} films.`,
+  `Web files: ${files.bibles.length} translations, ${files.study.length} study modules, ${films.length} films.`,
 );

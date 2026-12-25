@@ -11,7 +11,7 @@ use std::time::Duration;
 use sha2::{Digest, Sha256};
 
 /// One file of a pack, at a fixed address.
-#[derive(Debug)]
+#[derive(Debug, Clone, Copy)]
 pub struct RemoteFile {
     /// The name it is saved under in the pack's folder.
     pub name: &'static str,

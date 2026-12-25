@@ -4,39 +4,19 @@
 // checks and keeps them (`src-tauri/src/films.rs`); this knows which films are here, and how far a
 // fetch has come.
 
+import ART from "virtual:film-art";
 import { create } from "zustand";
 import { cancelFilmFetch, fetchFilm, filmDrawing, keptFilms, removeFilms } from "../api";
 import type { FilmProblem, KeptFilm, Location } from "../types";
-import { drawingFile, drawingsIn, type Film } from "./film";
+import { drawingFile, drawingsIn, type Film, lay } from "./film";
+import { STORIES } from "./index";
 
 /**
- * The drawings that come with the app: three films whole, one each from the Law, the poetry and
- * the Gospels, and the cover of every other film, to offer it by. What is not named here is listed
- * for the shell in `src/data/films.json` (`film.test.ts` writes it, with `vitest -u`).
+ * Where a drawing that came with the app is found, by its file (`drawingFile`). Three films come
+ * whole, and of every other film its cover, to offer it by: `scripts/film-art.ts` says which, and
+ * needs no telling of a new film. While Sinai is worked on (`pnpm dev`) every drawing is here.
  */
-const HERE = import.meta.glob<string>(
-  [
-    "./art/{genesis-1,psalm-23,luke-2}/*.webp",
-    "./art/genesis-2/04-garden.webp",
-    "./art/genesis-3/02-serpent.webp",
-    "./art/genesis-7/14-lifted.webp",
-    "./art/genesis-8/10-leaf.webp",
-    "./art/exodus-3/03-bush.webp",
-    "./art/exodus-14/17-divided.webp",
-    "./art/daniel-6/18-night.webp",
-    "./art/jonah-1/06-tempest.webp",
-    "./art/jonah-2/05-vomited.webp",
-    "./art/mark-4/03-sower.webp",
-    "./art/mark-15/20-three.webp",
-    "./art/luke-15/24-neck.webp",
-    "./art/john-20/07-clothes.webp",
-    "./art/revelation-21/11-descending.webp",
-  ],
-  { eager: true, query: "?url", import: "default" },
-);
-
-/** Where a drawing that came with the app is found, by its file (`drawingFile`). */
-export const drawingUrl = (file: string): string | undefined => HERE[`./${file}`];
+export const drawingUrl = (file: string): string | undefined => ART[file];
 
 /** A drawing as the shell names it, with its folder and without the rest: `jonah-1/19-belly`. */
 const artOf = (file: string) => file.slice("art/".length, -".webp".length);
@@ -53,6 +33,22 @@ export function toFetch(film: Film): readonly string[] {
     fetched.set(film, arts);
   }
   return arts;
+}
+
+let made: Record<string, readonly string[]> | undefined;
+
+/**
+ * What each film is made of beyond what came with the app, by its folder. The shell is told with
+ * every question: it knows each drawing's checksum (`src-tauri/build.rs`), and no film.
+ */
+function madeOf(): Record<string, readonly string[]> {
+  made ??= Object.fromEntries(
+    Object.values(STORIES).flatMap((story) => {
+      const arts = story === undefined ? [] : toFetch(lay(story));
+      return story === undefined || arts.length === 0 ? [] : [[story.folder, arts] as const];
+    }),
+  );
+  return made;
 }
 
 /** One drawing of a film, as its file: out of the app, or out of what was fetched. */
@@ -109,7 +105,7 @@ export const useKept = create<KeptState>()((set, get) => ({
 
   async load() {
     try {
-      const films = await keptFilms();
+      const films = await keptFilms(madeOf());
       set({ films: Array.isArray(films) ? films : [] });
     } catch {
       // Without the list, only the films that came with the app are watched.
@@ -126,7 +122,7 @@ export const useKept = create<KeptState>()((set, get) => ({
       problems: without(state.problems, id),
     }));
     try {
-      const films = await fetchFilm(id, ({ received, total }) => {
+      const films = await fetchFilm(id, madeOf(), ({ received, total }) => {
         if (!(id in get().progress)) return;
         set((state) => ({
           progress: { ...state.progress, [id]: total > 0 ? Math.min(1, received / total) : 0 },
@@ -152,7 +148,7 @@ export const useKept = create<KeptState>()((set, get) => ({
 
   async remove() {
     try {
-      set({ films: await removeFilms(), problems: {} });
+      set({ films: await removeFilms(madeOf()), problems: {} });
     } catch {
       // What is still there is still listed.
       await get().load();

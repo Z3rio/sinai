@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { FakeSynth, FakeUtterance, voice } from "../fakeSpeech";
-import { filmAt } from "../film";
+import { filmAt, filmsIn } from "../film";
 import { drawing, resetKept, useKept } from "../film/kept";
 import { loadLines } from "../lines";
 import { resetNaturalVoices } from "../naturalVoices";
@@ -103,6 +103,12 @@ it("says what a film that is not here weighs, and fetches nothing before the pre
   // Every film is offered, the ones to fetch with what there is to fetch.
   expect(card(/^Genesis 3/)).toHaveTextContent("5 min · to fetch: 2 MB");
   expect(card(/^Genesis 1/)).not.toHaveTextContent("MB");
+  // Every film there is, each under its cover out of the app, which no one named for it.
+  const cards = [...document.querySelectorAll(".film-card")];
+  expect(cards).toHaveLength(filmsIn("kjv").length);
+  for (const one of cards) {
+    expect(one.querySelector("image")?.getAttribute("href"), one.textContent ?? "").toBeTruthy();
+  }
 
   await act(async () => fireEvent.click(card(/^Genesis 3/)));
   expect(dialog()).toHaveTextContent(
@@ -131,6 +137,14 @@ it("shows how far the film has come, and watches it once it is here", async () =
     fireEvent.click(within(dialog()).getByRole("button", { name: "Fetch and watch" })),
   );
   expect(asked("fetch_film")).toMatchObject([["fetch_film", { id: "genesis-3" }]]);
+  // The shell knows drawings and no films: it is told what each film is made of beyond the app,
+  // its own drawings and those out of another film's folder, and never a cover or a whole film
+  // that came with the app.
+  const told = asked("fetch_film")[0]?.[1] as { films?: Record<string, string[]> } | undefined;
+  expect(told?.films?.["genesis-3"]).toContain("genesis-3/01-garden");
+  expect(told?.films?.["genesis-3"]).not.toContain("genesis-3/02-serpent");
+  expect(told?.films?.["jonah-2"]?.some((art) => art.startsWith("jonah-1/"))).toBe(true);
+  expect(told?.films).not.toHaveProperty("genesis-1");
   const bar = within(dialog()).getByRole("progressbar", { name: "Fetching Genesis 3" });
   expect(bar).toHaveAttribute("aria-valuenow", "0");
   act(() => step({ received: 950_000, total: 1_900_000 }));

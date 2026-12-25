@@ -1,6 +1,7 @@
-import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { describe, expect, it } from "vitest";
+import { drawingsInApp } from "../../scripts/film-art.ts";
 import type { Line } from "../lines";
 import { EXODUS_3 } from "./exodus-3";
 import { drawingFile, drawingsNear, frameAt, lay, level, lineAt } from "./film";
@@ -55,26 +56,49 @@ describe("a film", () => {
     expect(filmsIn("bsb")).toEqual([]);
   });
 
-  it("comes with the app whole, or with its cover and a list of what the shell fetches", async () => {
+  it("comes with the app whole, or with its cover alone and the rest to fetch", () => {
     // Three films need nothing but the app: they are watched with no network at all.
     for (const story of [GENESIS_1, PSALM_23, LUKE_2]) expect(toFetch(lay(story))).toEqual([]);
+    // Every film's cover is read out of its story, and comes with the app to offer it by.
     for (const story of Object.values(STORIES)) {
       expect(story && drawingUrl(drawingFile(story, story.cover)), story?.folder).toBeDefined();
     }
-    // The others, each with the drawings to fetch: where from, how large, and their checksums.
-    // After a film is made or drawn anew, `vitest -u` writes the list afresh.
-    const listed = Object.fromEntries(
-      films.flatMap(([, film]) => {
-        const drawings = toFetch(film).map((art) => {
-          const bytes = readFileSync(`${import.meta.dirname}/art/${art}.webp`);
-          const sha256 = createHash("sha256").update(bytes).digest("hex");
-          return { art, size: bytes.length, sha256 };
-        });
-        return drawings.length === 0 ? [] : [[film.folder, drawings] as const];
-      }),
+    // Every other film has drawings of its own to fetch, and its cover is not among them.
+    const fetched = films.filter(([, film]) => toFetch(film).length > 0);
+    expect(fetched).toHaveLength(films.length - 3);
+    expect(toFetch(film)).toContain("genesis-3/01-garden");
+    expect(toFetch(film)).not.toContain(`genesis-3/${GENESIS_3.cover}`);
+  });
+
+  it("is taken in when it is new, with no list to write it into", () => {
+    // A made-up film beside one that comes with the app: a story that names its folder and its
+    // cover as the stories do, and its drawings.
+    const made = `${mkdtempSync(`${tmpdir()}/sinai-film-`)}/`;
+    writeFileSync(
+      `${made}made-up.ts`,
+      'export const MADE_UP: Story = {\n  folder: "made-up",\n  cover: "02-cover",\n};\n',
     );
-    expect(Object.keys(listed)).toHaveLength(films.length - 3);
-    await expect(`${JSON.stringify(listed, null, 1)}\n`).toMatchFileSnapshot("../data/films.json");
+    for (const folder of ["made-up", "genesis-1"])
+      mkdirSync(`${made}art/${folder}`, { recursive: true });
+    for (const drawing of ["made-up/01-first", "made-up/02-cover", "genesis-1/02-light"]) {
+      writeFileSync(`${made}art/${drawing}.webp`, drawing);
+    }
+    // A built app has its cover, to offer it by, and leaves the rest to be fetched.
+    expect(drawingsInApp(false, made)).toEqual([
+      "art/genesis-1/02-light.webp",
+      "art/made-up/02-cover.webp",
+    ]);
+    // While Sinai is worked on it is all there, before any of it is on the site.
+    expect(drawingsInApp(true, made)).toEqual([
+      "art/genesis-1/02-light.webp",
+      "art/made-up/01-first.webp",
+      "art/made-up/02-cover.webp",
+    ]);
+    // And the films there are: what a built app has is what this test runs with.
+    expect(drawingsInApp().every((file) => drawingUrl(file) !== undefined)).toBe(true);
+    expect(
+      drawingsInApp(true).filter((file) => drawingUrl(file) === undefined).length,
+    ).toBeGreaterThan(200);
   });
 
   it("turns a night’s stars, but not for a reader who wants less motion", () => {
