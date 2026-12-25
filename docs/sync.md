@@ -104,6 +104,29 @@ The server keeps whatever was sent last; devices decide what wins. Each record c
   device;
 - the same: nothing to do.
 
+A passage learnt by heart is the one record two devices may both have added to while apart: each
+time it is gone over is a moment in `gone_over`, and a day in the reader's row of days. Taking
+the later record whole would drop the other device's day, so its two copies become one
+(`ByHeart::with` in `crates/core/src/by_heart.rs`):
+
+- `gone_over` is every moment in either copy, oldest first;
+- `added`, `step` and `due` are the later change's, together, as it left them. So a passage
+  taken out on one device after it was gone over on another is out, and one gone over after it
+  was taken out elsewhere is still learnt; either way the day it was gone over stays. Two changes
+  at the same moment are told apart by the larger `due`, then `step`, then `added`, the same
+  way on every device;
+- where that is one of the two copies as it stands, it is that copy; where it is neither, its
+  `updated` is the later copy's plus one millisecond, and it goes to the server.
+
+Whichever of two devices syncs first, both come to the same record, and a sync after that
+changes nothing. Three or more that each went over it apart come to the same times and the same
+rest; `updated` may differ by a millisecond or two until each has pulled the latest, which then
+wins as any later record does.
+
+The record's form is as it was, so a device from before this merge reads it, and because it is
+newer than both copies, takes it whole and has both days as well. Such a device still drops its
+own day if it pulls a later copy before it has pushed its own: only a newer Sinai mends that.
+
 A sync is: pull every change since the cursor, merge, then push every record changed here.
 A pushed record is only marked sent if it has not changed again while the sync was running.
 
