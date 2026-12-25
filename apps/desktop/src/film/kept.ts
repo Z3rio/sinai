@@ -27,6 +27,7 @@ const HERE = import.meta.glob<string>(
     "./art/jonah-1/06-tempest.webp",
     "./art/jonah-2/05-vomited.webp",
     "./art/mark-4/03-sower.webp",
+    "./art/mark-15/20-three.webp",
     "./art/luke-15/24-neck.webp",
   ],
   { eager: true, query: "?url", import: "default" },

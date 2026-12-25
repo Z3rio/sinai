@@ -1304,6 +1304,168 @@
    "sha256": "82171169c746139add349d713df95bb7c199c5a133d57f47f524d453daf1e82f"
   }
  ],
+ "mark-15": [
+  {
+   "art": "mark-15/01-morning",
+   "size": 144278,
+   "sha256": "b0e29f34fcdb8c8e8f042e271bb9c5f77f91969e72ea64f641d521b4b7e1ba36"
+  },
+  {
+   "art": "mark-15/02-pilate",
+   "size": 88660,
+   "sha256": "1b60c129ff9e93e6914ad77356b2c1981a2e59bbb5e7b8dcf40258e2fa296050"
+  },
+  {
+   "art": "mark-15/03-accused",
+   "size": 123788,
+   "sha256": "52d0aa4bba163ccc03cda3f6c274efa39f701a3489f84984a8a42fb5c217bd4a"
+  },
+  {
+   "art": "mark-15/04-silence",
+   "size": 93646,
+   "sha256": "11ab2f8d1913d00284055b12fcf74f00fdc40acb57d878e884bc1be546265bd9"
+  },
+  {
+   "art": "mark-15/06-multitude",
+   "size": 102528,
+   "sha256": "e57ff582b54897d4853aeaf9069c6ceeaa0219364d6ae296f773982e76e2f62e"
+  },
+  {
+   "art": "mark-15/05-barabbas",
+   "size": 81242,
+   "sha256": "9a2ee6756f51222838fffe88cca464a5d55a08f0e7a10c3fbd82882566cdd3ed"
+  },
+  {
+   "art": "mark-15/07-priests",
+   "size": 110566,
+   "sha256": "28ca13889aeb64b96c296f044f8e1a717e64fe8b39a3862fccc50eb0d69130ac"
+  },
+  {
+   "art": "mark-15/08-crucify",
+   "size": 144730,
+   "sha256": "d5b688ee014a49cf9b45e174adb7c7b85474610dd37f2470a888c30232b5d3aa"
+  },
+  {
+   "art": "mark-15/09-released",
+   "size": 130260,
+   "sha256": "345f6fa88a5b6a81de9f53a8bc3f8a71d8e1c98ad811ba7662e6235735887292"
+  },
+  {
+   "art": "mark-15/10-pillar",
+   "size": 92270,
+   "sha256": "d6cbdf55275f7d6bf9f25d28384a4309b52113f0d0c5eac33aefb5af1bfa8bbe"
+  },
+  {
+   "art": "mark-15/11-band",
+   "size": 96936,
+   "sha256": "23d386cc464f8ee266421f9ab7bd88ed6b31ed8ef2dbe1f1da44823f53d74c72"
+  },
+  {
+   "art": "mark-15/12-purple",
+   "size": 90874,
+   "sha256": "03840601f44c067eb4cf89cafb691257f1ef21e67b1bcea552e0922ce4329cf3"
+  },
+  {
+   "art": "mark-15/13-hail",
+   "size": 90328,
+   "sha256": "119d785788565dcaa41c32e2663e6dcbb24090b6926ce169f38be3c336078356"
+  },
+  {
+   "art": "mark-15/14-own",
+   "size": 69814,
+   "sha256": "b4b561993f16e1bb8859ec3b684f4f03faca67eb0a916ba5c9eb352094807547"
+  },
+  {
+   "art": "mark-15/15-ledout",
+   "size": 134484,
+   "sha256": "20a5a492e324480be4ffd05b8f414d41139b751004e26df03c22264aa9500e32"
+  },
+  {
+   "art": "mark-15/16-simon",
+   "size": 164948,
+   "sha256": "7af85669b2dd19f5086777355c57c4031bc0c179a0e9899a614718b46e8fe6b1"
+  },
+  {
+   "art": "mark-15/17-golgotha",
+   "size": 129370,
+   "sha256": "7ed7dc72973944bda8830dab9f6a7e8903ff60b1c02c44a92127d0ba03f55456"
+  },
+  {
+   "art": "mark-15/18-myrrh",
+   "size": 63556,
+   "sha256": "0a84140425842f05fb2c0f7f38d77618f95e6fb51bcaede3df04b1d3ab0ab9e6"
+  },
+  {
+   "art": "mark-15/19-lots",
+   "size": 100992,
+   "sha256": "aab4657696e0e97f04837ce62d28dc6c2185e0a9ce7a392830a496ae925384cc"
+  },
+  {
+   "art": "mark-15/21-title",
+   "size": 62420,
+   "sha256": "8978aae682fdbd4c101aad0c06c1c1eb27d5c7a05b61add2aa3a6d124f7747b1"
+  },
+  {
+   "art": "mark-15/22-passers",
+   "size": 102328,
+   "sha256": "1a2b66ae3b27520668b13d1812fc7ad8a75c851122fd69df4f394f0ed0d1bea9"
+  },
+  {
+   "art": "mark-15/23-mockers",
+   "size": 100912,
+   "sha256": "b20b39e3bb4dff33aaa0726e8e9f93a8872a080bb7dc98b9169096d6406af228"
+  },
+  {
+   "art": "mark-15/24-darkness",
+   "size": 68494,
+   "sha256": "0cdc249e62608c05d350eb982948a09a717706c0562ae18d911b5db0e0a33b73"
+  },
+  {
+   "art": "mark-15/25-cry",
+   "size": 139026,
+   "sha256": "de06eb0d4c5f5252b21c58a2561525878fc6f6b2f3610b223f4ba5f43532be77"
+  },
+  {
+   "art": "mark-15/26-sponge",
+   "size": 73594,
+   "sha256": "09e11d87e155cf4c9aed13faf79a957b519b283c1ec0dfc623d4d1371d1acf07"
+  },
+  {
+   "art": "mark-15/27-veil",
+   "size": 126684,
+   "sha256": "eacbe8947f0bc29dd927298d897356f932dd6dd50cc3b7104f176435fe401beb"
+  },
+  {
+   "art": "mark-15/28-centurion",
+   "size": 115476,
+   "sha256": "c96b92d46e9b60a012aa1e7b7d8a9903c2f081ff2068de2edaf5aa04ccc040be"
+  },
+  {
+   "art": "mark-15/29-women",
+   "size": 116382,
+   "sha256": "ea299e5f6f4743c8caf868963d746a003a90b14c582c7acfd1d9143cb3d3546f"
+  },
+  {
+   "art": "mark-15/30-joseph",
+   "size": 112840,
+   "sha256": "c3e719502ef0e8f063ce7d750fc44757da664ae4aaacd606592c8690eb1decab"
+  },
+  {
+   "art": "mark-15/31-linen",
+   "size": 115022,
+   "sha256": "dc0f9114e94d51c659e36de96b8b08dec10fb3e135ddcdedf254942ed147545c"
+  },
+  {
+   "art": "mark-15/32-stone",
+   "size": 105314,
+   "sha256": "1695843cd52bec2a163a76516c3d736f87550e32dca66696d84f5e0e994d5080"
+  },
+  {
+   "art": "mark-15/33-beheld",
+   "size": 105550,
+   "sha256": "96cdfc900d163a8e86ff691dce82dca81e3902e39837054b56efd61b2e79a371"
+  }
+ ],
  "luke-15": [
   {
    "art": "luke-15/01-near",
