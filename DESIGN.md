@@ -816,10 +816,17 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
     ([A look back](#a-look-back)).
   - **Nothing read:** no figures and no charts. "Nothing to count yet." in the serif at 26px,
     two lines on what counts, and a button to the next reading.
-- **Yours:** two columns (one under 760px), **Favourites** and **Recent notes**, five rows
-  each, then **Prayers**. Rows are flat until hovered:
+- **Yours:** two columns (one under 760px): **Favourites** and **Highlights**, then **Recent
+  notes** and **Prayers**. Favourites and Recent notes show five rows each. Rows are flat until hovered:
   the reference in ink 500, the verse's words in the serif at 15px, muted, two lines. An empty
-  list invites: Favourites to the next reading, Recent notes to a new note.
+  list invites: Favourites and Highlights to the next reading, Recent notes to a new note.
+  - **Highlights:** what the reader has highlighted, by its colour, in the order the selection
+    bar offers the colours; a colour with none is left out. Each colour has a line of its own:
+    its dot at 9px, its name in Inter 12.5px at 500, muted, and how many at the right in faint.
+    Under it, rows like a favourite's without the dot: verses next to each other in a chapter are
+    one passage, the latest first, three to a colour until **Show all** under the list. A press
+    opens the verse. The list is read from the highlights as they are kept; nothing is added to
+    them.
   - **Prayers** (`components/Prayers.tsx`): private, and synced sealed like the notes. A line to
     add one: a 34px field "Who or what to pray for" (300 letters at most), a narrower
     one "Verse, if any" read as Go to reads a reference, and a solid accent "Add". A verse it
@@ -1521,7 +1528,11 @@ and the rest of its drawings are fetched from Sinai's site the first time it is 
   serif at 16px and the minutes in faint, and after them, where the film is not on this device yet,
   an 11px download mark and what there is to fetch ("5 min · 4 MB"). A film whose chapter is marked read wears Today's
   ticked circle in the cover's corner, in its book's colour, and the heading counts them ("1 of 3
-  finished"). A press begins the film at once, or asks first where it has to be fetched. Where none can be watched, the box
+  finished"). A film that was not on Watch the last time the reader looked there wears the word
+  **New** in the cover's other corner: Inter 11px at 600 in ink, on a pill of the pane's colour. It
+  says so for the whole visit and is gone the next time Sinai opens. The device keeps which films
+  it has offered (`src/film/seen.ts`), with how the app is set and never in what is synced; to
+  someone new nothing is new. A press begins the film at once, or asks first where it has to be fetched. Where none can be watched, the box
   of an empty place says what is missing and leads to it: the voices, or the Bibles.
 - **A film that is not on the device** is never fetched by itself. Every way to watch it asks
   first, in the small window of the question about chapters heard: the chapter "as a film" at 15px

@@ -371,6 +371,21 @@ function notebookCommand(
       }
       return { value: null };
     }
+    case "highlighted":
+      return {
+        value: [...notebook.highlights].map(([key, colour], index) => {
+          const [place = "", verse] = key.split(":");
+          const [book, chapter] = place.split(" ");
+          // Made today, each a moment after the one before.
+          return {
+            book,
+            chapter: Number(chapter),
+            verse: Number(verse),
+            colour,
+            marked: Date.now() + index,
+          };
+        }),
+      };
     case "by_heart":
       return { value: notebook.byHeart };
     case "add_by_heart": {
@@ -1167,6 +1182,11 @@ describe("App", () => {
     expect(favourites.getByText(/you star while reading is kept here/)).toBeInTheDocument();
     expect(favourites.getByRole("button", { name: "Read John 1" })).toBeInTheDocument();
 
+    // Nothing highlighted: the way is to the text as well.
+    const highlights = within(await screen.findByRole("region", { name: "Highlights" }));
+    expect(highlights.getByText(/you highlight while reading is kept here/)).toBeInTheDocument();
+    expect(highlights.getByRole("button", { name: "Read John 1" })).toBeInTheDocument();
+
     // Nothing written: one press starts a note.
     const notes = within(screen.getByRole("region", { name: "Recent notes" }));
     await user.click(notes.getByRole("button", { name: "Write a note" }));
@@ -1848,6 +1868,34 @@ describe("App", () => {
 
     await user.click(favourites.getByText("John 1:1"));
     expect(await screen.findByRole("heading", { level: 1, name: "John 1" })).toBeInTheDocument();
+  });
+
+  it("lists the highlights on Yours by their colour, each opening its verse", async () => {
+    useReader.setState({ page: { kind: "home", place: "yours" } });
+    notebook.highlights.set("JHN 1:1", "green");
+    notebook.highlights.set("JHN 1:2", "green");
+    notebook.highlights.set("JHN 2:1", "yellow");
+    notebook.highlights.set("JHN 2:7", "green");
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    const highlights = within(await screen.findByRole("region", { name: "Highlights" }));
+    // In the order the colours are offered, and none for a colour that was not used.
+    const colours = highlights.getAllByRole("region").map((one) => one.getAttribute("aria-label"));
+    expect(colours).toEqual(["Yellow", "Green"]);
+    const yellow = within(highlights.getByRole("region", { name: "Yellow" }));
+    expect(yellow.getByText("John 2:1")).toBeInTheDocument();
+    expect(await yellow.findByText("And the third day there was a marriage.")).toBeInTheDocument();
+    // Verses next to each other are one passage; the latest highlighted comes first.
+    const green = within(highlights.getByRole("region", { name: "Green" }));
+    expect(green.getAllByRole("button").map((row) => row.textContent)).toEqual([
+      expect.stringMatching(/^John 2:7/),
+      expect.stringMatching(/^John 1:1\u20132/),
+    ]);
+
+    await user.click(yellow.getByText("John 2:1"));
+    expect(await screen.findByRole("heading", { level: 1, name: "John 2" })).toBeInTheDocument();
   });
 
   it("learns verses by heart from the bar, goes over them on Explore, and keeps the day", async () => {

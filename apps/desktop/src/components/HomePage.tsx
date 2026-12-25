@@ -1,4 +1,4 @@
-import { ArrowRight, Clapperboard, Headphones, NotebookPen, Star } from "lucide-react";
+import { ArrowRight, Clapperboard, Headphones, Highlighter, NotebookPen, Star } from "lucide-react";
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { timesGoneOver } from "../byHeart";
 import { excerptKey, useExcerpts } from "../excerpts";
@@ -18,7 +18,7 @@ import { homePlace, useReader } from "../store";
 import { streakOf } from "../streak";
 import { openNotes } from "../study";
 import { nextReading } from "../today";
-import type { Book, Location, ModuleInfo, Note, Place } from "../types";
+import type { Book, Highlighted, Location, ModuleInfo, Note, Place } from "../types";
 import { startFrom, useWelcome } from "../welcome";
 import { useIsLead, usePane, useView } from "../workspace/pane";
 import { Explore } from "./Explore";
@@ -32,8 +32,9 @@ import { PrayerList } from "./Prayers";
 import { ReadsAloud } from "./ReadAloud";
 import { FirstSteps, PlanCard, PlanChooser } from "./ReadingPlan";
 import { RecallPanel } from "./Recall";
+import { COLOURS } from "./SelectionBar";
 import { Stats } from "./Stats";
-import { Today, TodayRow } from "./Today";
+import { Today, TodayRow, useHighlights } from "./Today";
 
 /** How many favourites and notes the home screen shows before "show all". */
 const SHOWN = 5;
@@ -304,7 +305,10 @@ function Watch({
   );
 }
 
-/** Yours: what the reader has made of the Bible. Their favourites, their notes and their prayers. */
+/**
+ * Yours: what the reader has made of the Bible. Their favourites, their highlights, their notes
+ * and their prayers.
+ */
 function Yours({
   info,
   books,
@@ -317,6 +321,7 @@ function Yours({
 }) {
   const record = useNotes((state) => state.progress);
   const notes = useNotes((state) => state.all);
+  const highlights = useHighlights();
   const goTo = usePaneGoTo();
   const favourites = useMemo(() => favouritePassages(record.favourites), [record.favourites]);
   return (
@@ -334,6 +339,20 @@ function Yours({
               onPress={() => void goTo(target)}
             >
               A verse or a chapter you star while reading is kept here.
+            </Invite>
+          }
+        />
+        <HighlightList
+          info={info}
+          books={books}
+          highlights={highlights}
+          empty={
+            <Invite
+              icon={Highlighter}
+              way={`Read ${chapterBook(books, target.book)} ${target.chapter}`}
+              onPress={() => void goTo(target)}
+            >
+              A verse you highlight while reading is kept here, with the others of its colour.
             </Invite>
           }
         />
@@ -367,6 +386,58 @@ export function favouriteName(books: readonly Book[], passage: FavouritePassage)
     : `${name}:${passage.from}\u2013${passage.to}`;
 }
 
+/** A passage of the reader's in a list: its reference and its words, a press opening it. */
+function PassageRow({
+  info,
+  books,
+  passage,
+  text,
+  dot = false,
+}: {
+  info: ModuleInfo;
+  books: readonly Book[];
+  passage: FavouritePassage;
+  /** Its words, once they are there. */
+  text: string | undefined;
+  /** A dot in the accent before the reference. */
+  dot?: boolean;
+}) {
+  const goTo = usePaneGoTo();
+  const book = books.find((candidate) => candidate.code === passage.book);
+  return (
+    <li>
+      <button
+        type="button"
+        className="home-row tint"
+        style={book === undefined ? undefined : sectionColour(sectionOf(book))}
+        onClick={() =>
+          void goTo(
+            passage.from === null
+              ? { book: passage.book, chapter: passage.chapter }
+              : {
+                  book: passage.book,
+                  chapter: passage.chapter,
+                  verse: passage.from,
+                  to: passage.to ?? passage.from,
+                },
+          )
+        }
+      >
+        <span className="home-row-title">
+          {dot ? (
+            <span aria-hidden="true" className="size-[6px] flex-none rounded-full bg-accent" />
+          ) : null}
+          {favouriteName(books, passage)}
+          {passage.from === null ? <span className="home-row-meta">Whole chapter</span> : null}
+        </span>
+        <span className="home-row-text" lang={info.language}>
+          {text ?? "\u00a0"}
+        </span>
+      </button>
+    </li>
+  );
+}
+
 export function FavouriteList({
   info,
   books,
@@ -381,7 +452,6 @@ export function FavouriteList({
   /** What stands in place of the list while there is none; null leaves the panel out. */
   empty: ReactNode;
 }) {
-  const goTo = usePaneGoTo();
   const [all, setAll] = useState(false);
   const shown = all ? passages : passages.slice(0, SHOWN);
   const texts = useExcerpts(shown, info.id);
@@ -397,49 +467,109 @@ export function FavouriteList({
         empty
       ) : (
         <ul className="home-list">
-          {shown.map((passage) => {
-            const book = books.find((candidate) => candidate.code === passage.book);
-            return (
-              <li key={excerptKey(passage)}>
-                <button
-                  type="button"
-                  className="home-row tint"
-                  style={book === undefined ? undefined : sectionColour(sectionOf(book))}
-                  onClick={() =>
-                    void goTo(
-                      passage.from === null
-                        ? { book: passage.book, chapter: passage.chapter }
-                        : {
-                            book: passage.book,
-                            chapter: passage.chapter,
-                            verse: passage.from,
-                            to: passage.to ?? passage.from,
-                          },
-                    )
-                  }
-                >
-                  <span className="home-row-title">
-                    <span
-                      aria-hidden="true"
-                      className="size-[6px] flex-none rounded-full bg-accent"
-                    />
-                    {favouriteName(books, passage)}
-                    {passage.from === null ? (
-                      <span className="home-row-meta">Whole chapter</span>
-                    ) : null}
-                  </span>
-                  <span className="home-row-text" lang={info.language}>
-                    {texts.get(excerptKey(passage)) ?? "\u00a0"}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
+          {shown.map((passage) => (
+            <PassageRow
+              key={excerptKey(passage)}
+              info={info}
+              books={books}
+              passage={passage}
+              text={texts.get(excerptKey(passage))}
+              dot
+            />
+          ))}
         </ul>
       )}
       {passages.length > SHOWN ? (
         <button type="button" className="home-more" onClick={() => setAll(!all)}>
           {all ? "Show fewer" : `Show all ${passages.length}`}
+        </button>
+      ) : null}
+    </section>
+  );
+}
+
+/** How many passages of one colour show before the reader asks for them all. */
+const OF_A_COLOUR = 3;
+
+/**
+ * The reader's highlights, the verses of one colour together and in the order the colours are
+ * offered: verses next to each other in a chapter are one passage, the latest first. A colour
+ * with none is left out.
+ */
+export function highlightsByColour(highlights: readonly Highlighted[]) {
+  return COLOURS.map(({ colour, label }) => ({
+    colour,
+    label,
+    passages: favouritePassages(
+      highlights
+        .filter((highlight) => highlight.colour === colour)
+        .map(({ book, chapter, verse, marked }) => ({ book, chapter, verse, added: marked })),
+    ),
+  })).filter(({ passages }) => passages.length > 0);
+}
+
+/** On Yours: what the reader has highlighted, by its colour, each passage opened by a press. */
+export function HighlightList({
+  info,
+  books,
+  highlights,
+  empty,
+}: {
+  info: ModuleInfo;
+  books: readonly Book[];
+  /** Null until they are there. */
+  highlights: readonly Highlighted[] | null;
+  /** What stands in place of the list while there is none. */
+  empty: ReactNode;
+}) {
+  const [all, setAll] = useState(false);
+  const colours = useMemo(
+    () =>
+      highlightsByColour(highlights ?? []).map((each) => ({
+        ...each,
+        shown: all ? each.passages : each.passages.slice(0, OF_A_COLOUR),
+      })),
+    [highlights, all],
+  );
+  const texts = useExcerpts(
+    useMemo(() => colours.flatMap(({ shown }) => shown), [colours]),
+    info.id,
+  );
+  const count = colours.reduce((sum, { passages }) => sum + passages.length, 0);
+
+  return (
+    <section aria-label="Highlights" className="home-panel">
+      <h2 className="home-heading">
+        Highlights
+        {count > 0 ? <span className="home-count">{count}</span> : null}
+      </h2>
+      {highlights === null
+        ? null
+        : count === 0
+          ? empty
+          : colours.map(({ colour, label, passages, shown }) => (
+              <section key={colour} aria-label={label} className="home-colour">
+                <h3>
+                  <i className="swatch" data-colour={colour} aria-hidden="true" />
+                  {label}
+                  <span className="home-row-meta">{passages.length}</span>
+                </h3>
+                <ul className="home-list">
+                  {shown.map((passage) => (
+                    <PassageRow
+                      key={excerptKey(passage)}
+                      info={info}
+                      books={books}
+                      passage={passage}
+                      text={texts.get(excerptKey(passage))}
+                    />
+                  ))}
+                </ul>
+              </section>
+            ))}
+      {colours.some(({ passages }) => passages.length > OF_A_COLOUR) ? (
+        <button type="button" className="home-more" onClick={() => setAll(!all)}>
+          {all ? "Show fewer" : `Show all ${count}`}
         </button>
       ) : null}
     </section>

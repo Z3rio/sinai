@@ -1,7 +1,8 @@
 import { Check, Download } from "lucide-react";
-import { useId } from "react";
+import { useEffect, useId } from "react";
 import { filmsIn, type Showing } from "../film";
 import { drawingUrl, useKept } from "../film/kept";
+import { looked, useOffered } from "../film/seen";
 import { useNaturalVoices } from "../naturalVoices";
 import { chapterBook } from "../navigation";
 import { sectionOf } from "../sections";
@@ -69,7 +70,10 @@ function ToFetch({ size }: { size: number | undefined }) {
   );
 }
 
-/** On Watch: the chapters that can be watched, each begun by a press, the finished ones ticked. */
+/**
+ * On Watch: the chapters that can be watched, each begun by a press, the finished ones ticked and
+ * the ones that have come since the reader last looked here saying so.
+ */
 export function FilmShelf({
   books,
   read,
@@ -81,6 +85,11 @@ export function FilmShelf({
   const films = useFilms();
   // What a film that is not on this device yet weighs: it is fetched at the first press.
   const fetched = useKept((state) => state.films);
+  // The films that were not here at the reader's last look say so, for this visit.
+  const offered = useOffered((state) => state.offered);
+  useEffect(() => {
+    if (films.length > 0) looked();
+  }, [films.length]);
   if (films.length === 0) return null;
   const finished = new Set(read.map(({ book, chapter }) => `${book} ${chapter}`));
   const done = films.filter((film) => finished.has(`${film.book} ${film.chapter}`)).length;
@@ -110,6 +119,8 @@ export function FilmShelf({
               <span className="film-card-name">
                 {chapterBook(books, film.book)} {film.chapter}
               </span>
+              {/* Read after the chapter, shown in the cover's corner. */}
+              {offered.has(film.folder) ? null : <span className="film-card-new">New</span>}
               <span className="film-card-time">
                 {film.minutes} min
                 <ToFetch size={fetched.find(({ id, kept }) => !kept && id === film.folder)?.size} />

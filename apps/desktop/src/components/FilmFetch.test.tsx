@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { FakeSynth, FakeUtterance, voice } from "../fakeSpeech";
 import { filmAt, filmsIn } from "../film";
 import { drawing, resetKept, useKept } from "../film/kept";
+import { useOffered } from "../film/seen";
 import { loadLines } from "../lines";
 import { resetNaturalVoices } from "../naturalVoices";
 import { useSettings } from "../settings";
@@ -73,6 +74,7 @@ beforeEach(async () => {
   resetSpeech();
   resetKept();
   useKept.setState({ films: away });
+  useOffered.setState(useOffered.getInitialState());
   watchVoices()();
   await loadLines("kjv");
   useReader.setState({
@@ -120,6 +122,22 @@ it("says what a film that is not here weighs, and fetches nothing before the pre
   fireEvent.click(within(dialog()).getByRole("button", { name: "Not now" }));
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(asked("fetch_film")).toEqual([]);
+});
+
+it("says a film is new that was not on Watch at the last look, and keeps that it was looked at", () => {
+  const all = filmsIn("kjv").map(({ folder }) => folder);
+  // Nothing is new to someone new.
+  const { unmount } = show();
+  expect(screen.queryByText("New")).toBeNull();
+  expect(JSON.parse(localStorage.getItem("bible.films") ?? "null")).toEqual(all);
+  unmount();
+
+  // Genesis 3 has come since: it says so beside what there is to fetch, for the whole visit.
+  useOffered.setState({ offered: new Set(all.filter((folder) => folder !== "genesis-3")) });
+  show();
+  expect(within(card(/^Genesis 3/)).getByText("New")).toBeVisible();
+  expect(card(/^Genesis 3/)).toHaveTextContent("5 min · to fetch: 2 MB");
+  expect(screen.getAllByText("New")).toHaveLength(1);
 });
 
 it("shows how far the film has come, and watches it once it is here", async () => {

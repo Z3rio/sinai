@@ -704,6 +704,28 @@
   background: var(--hover);
 }
 
+/* Yours: the highlights of one colour, under its dot and its name. */
+.home-colour + .home-colour {
+  margin-top: 14px;
+}
+
+.home-colour h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.home-colour .swatch {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  transform: none;
+}
+
 .home-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
