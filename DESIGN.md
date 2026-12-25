@@ -1521,7 +1521,11 @@ and the rest of its drawings are fetched from Sinai's site the first time it is 
   serif at 16px and the minutes in faint, and after them, where the film is not on this device yet,
   an 11px download mark and what there is to fetch ("5 min · 4 MB"). A film whose chapter is marked read wears Today's
   ticked circle in the cover's corner, in its book's colour, and the heading counts them ("1 of 3
-  finished"). A press begins the film at once, or asks first where it has to be fetched. Where none can be watched, the box
+  finished"). A film that was not on Watch the last time the reader looked there wears the word
+  **New** in the cover's other corner: Inter 11px at 600 in ink, on a pill of the pane's colour. It
+  says so for the whole visit and is gone the next time Sinai opens. The device keeps which films
+  it has offered (`src/film/seen.ts`), with how the app is set and never in what is synced; to
+  someone new nothing is new. A press begins the film at once, or asks first where it has to be fetched. Where none can be watched, the box
   of an empty place says what is missing and leads to it: the voices, or the Bibles.
 - **A film that is not on the device** is never fetched by itself. Every way to watch it asks
   first, in the small window of the question about chapters heard: the chapter "as a film" at 15px

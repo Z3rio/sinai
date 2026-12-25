@@ -94,7 +94,8 @@ A place you have not filled yet says in a sentence what will stand there, with a
 thing that fills it: the next reading, a new note, the voices.
 
 **Watch** has the chapters that are films, the ones you have finished ticked, and a way to hear
-the next chapter read aloud. **Plans** has the reading plans. **Yours** has what you have made
+the next chapter read aloud. A film that has come since you last looked there says **New** on its
+picture, until the next time you open Sinai. **Plans** has the reading plans. **Yours** has what you have made
 of the Bible: your favourites, your latest notes and your prayers.
 
 **Prayers**, under Yours, is a private list: a line for each person or thing you pray for, on a
