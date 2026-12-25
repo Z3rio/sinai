@@ -96,7 +96,9 @@ thing that fills it: the next reading, a new note, the voices.
 **Watch** has the chapters that are films, the ones you have finished ticked, and a way to hear
 the next chapter read aloud. A film that has come since you last looked there says **New** on its
 picture, until the next time you open Sinai. **Plans** has the reading plans. **Yours** has what you have made
-of the Bible: your favourites, your latest notes and your prayers.
+of the Bible: your favourites, your highlights, your latest notes and your prayers. **Highlights**
+lists the verses you have highlighted, those of one colour together: verses next to each other
+are one passage, and the latest comes first. Press one to open it.
 
 **Prayers**, under Yours, is a private list: a line for each person or thing you pray for, on a
 verse if you like (type it as you would in Go to, such as `phil 4:6`), with the day you added it.
