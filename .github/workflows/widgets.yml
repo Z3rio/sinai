@@ -91,7 +91,7 @@ jobs:
           "$tools/sdkmanager" --install emulator platform-tools "$image" > /dev/null
           echo no | "$tools/avdmanager" create avd --name phone --package "$image" --device pixel_7
           sudo apt-get install -y imagemagick > /dev/null
-      - name: Put the widgets on the home screen
+      - name: Put the widgets on the home screen, and choose a translation for one
         run: |
           mkdir pictures
           emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > pictures/emulator.log 2>&1 &
@@ -173,6 +173,44 @@ jobs:
           }
           shown | tee pictures/shown.txt
           grep -q . pictures/shown.txt || { echo "::error::No widget of Sinai shows a verse"; exit 1; }
+          # A widget's own settings, as the launcher offers them for one held. The widget in view is
+          # given the Swedish translation, and the other, which may be on another page of the home
+          # screen, keeps the phone's.
+          adb shell input swipe $(seek 'resource-id="dev.sinai.bible:id/reference"') $(at 'resource-id="dev.sinai.bible:id/reference"') 1500
+          sleep 2
+          adb exec-out screencap -p > pictures/android-widget-held.png
+          pencil=$(at 'resource-id="[^"]*reconfigure[^"]*"')
+          if [ -n "$pencil" ]; then
+            adb shell input tap $pencil
+          else
+            # Not every launcher shows them the same way: then they are asked for by name.
+            echo "::warning::The launcher offered no settings for the widget held: see android-widget-held.png"
+            adb shell input keyevent KEYCODE_HOME
+            id=$(grep -B 2 'dev.sinai.bible' pictures/appwidget.txt | grep -o -m 1 ' id=[0-9]*' | cut -d = -f 2)
+            adb shell am start -n dev.sinai.bible/.VerseWidgetSettings --ei appWidgetId "$id"
+          fi
+          sleep 4
+          adb exec-out screencap -p > pictures/android-widget-settings.png
+          adb shell dumpsys activity activities | grep -i 'ResumedActivity' | tee pictures/front.txt
+          grep -q 'VerseWidgetSettings' pictures/front.txt || { echo "::error::The widget's settings did not open"; exit 1; }
+          # A press chooses and closes: the home screen is in front again, at the widget.
+          adb shell input tap $(seek 'text="Svenska[^"]*"')
+          sleep 5
+          adb exec-out screencap -p > pictures/android-widget-chosen.png
+          shown > pictures/shown-chosen.txt
+          adb shell input keyevent KEYCODE_HOME
+          sleep 3
+          adb exec-out screencap -p > pictures/android-widget-other.png
+          shown >> pictures/shown-chosen.txt
+          sort -u -o pictures/shown-chosen.txt pictures/shown-chosen.txt
+          cat pictures/shown-chosen.txt
+          # A screen reader is told the whole verse: two wordings now where there was one, and the
+          # one there was still among them.
+          if [ "$(grep -c '^words=' pictures/shown.txt)" != 1 ] ||
+            [ "$(grep -c '^words=' pictures/shown-chosen.txt)" != 2 ] ||
+            ! grep -q -x -F "$(grep '^words=' pictures/shown.txt)" pictures/shown-chosen.txt; then
+            echo "::error::Choosing a translation did not change one widget and leave the other"; exit 1
+          fi
       - name: A new day at midnight
         run: |
           shown() {

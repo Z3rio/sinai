@@ -113,6 +113,25 @@ if (!manifest.includes(".VerseWidget")) {
     `${widget("VerseWidget", "small")}${widget("WideVerseWidget", "wide")}${end}`,
   );
 }
+// A widget's own settings (`VerseWidgetSettings.kt`), which the launcher, another app, opens for a
+// widget held on the home screen.
+if (!manifest.includes(".VerseWidgetSettings")) {
+  const end = "    </application>";
+  if (!manifest.includes(end)) throw new Error("Tauri's Android manifest has changed.");
+  manifest = manifest.replace(
+    end,
+    `        <activity
+            android:name=".VerseWidgetSettings"
+            android:exported="true"
+            android:label="@string/verse_widget"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+${end}`,
+  );
+}
 // The day's reminder (`Reminder.kt`): the phone's leave to show a notice, which the reader is
 // asked for, and word of a restart or an update, which forget the notice waited for.
 if (!manifest.includes(".Reminder")) {

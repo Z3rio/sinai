@@ -543,6 +543,11 @@ It changes at midnight by itself, shows the verse in the translation of the phon
 verse, in the translation you are reading there. Like the iPhone's it asks nothing of the
 network.
 
+To choose the translation, hold the widget and press the pencil at its corner, then the
+translation you want. Each widget keeps its own, so two can stand side by side in two
+translations. This needs Android 12 or later; on an older phone the widget follows the phone's
+language.
+
 ## A reminder each day
 
 On an Android phone Sinai can remind you once a day, with the verse for the day. In **Settings**,
