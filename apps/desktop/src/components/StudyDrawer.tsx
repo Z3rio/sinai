@@ -1,5 +1,5 @@
-import { type KeyboardEvent, useEffect, useId, useState } from "react";
-import { scrollBehaviour } from "../motion";
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { scrollBehaviour, useGlide } from "../motion";
 import { chapterBook } from "../navigation";
 import { useNotes } from "../notes";
 import { sectionOf } from "../sections";
@@ -30,6 +30,8 @@ export function StudyDrawer({ books }: { books: readonly Book[] }) {
   const setTool = useStudy((state) => state.setTool);
   const location = useReader((state) => state.reading.location);
   const ids = useId();
+  const tabs = useRef<HTMLDivElement>(null);
+  useGlide(tabs, '[aria-selected="true"]');
   // A tool is drawn from the first time it is shown, and then kept, hidden, so the map and the
   // commentary stay where the reader left them.
   const [drawn, setDrawn] = useState<ReadonlySet<StudyTool>>(() => new Set());
@@ -118,7 +120,13 @@ export function StudyDrawer({ books }: { books: readonly Book[] }) {
         <h2 className="drawer-title">
           {chapterBook(books, location.book)} {location.chapter}
         </h2>
-        <div role="tablist" aria-label="Study tools" className="drawer-tabs" onKeyDown={onKeyDown}>
+        <div
+          ref={tabs}
+          role="tablist"
+          aria-label="Study tools"
+          className="drawer-tabs glides"
+          onKeyDown={onKeyDown}
+        >
           {STUDY_TOOLS.map((kind) => {
             const info = TOOLS[kind];
             const selected = kind === tool;

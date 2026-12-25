@@ -48,11 +48,23 @@ Across the top of the window are the app's places: **Today**, **Read**, **Watch*
 **Plans**, **Stats** and **Yours**. Read is the text where you last were. On a phone the dock's home button opens Today,
 and the others are a row at the top of it. They are in Go to as well.
 
+The first time Today opens, before you have read or written anything, Sinai asks two things:
+whether the Bible is new to you (then Today begins with Mark, the shortest account of the life
+of Jesus) and whether you like best to read, to listen or to watch, which is what Today puts
+first. Either can be skipped, the answers stay on your device, and it does not ask again;
+**Settings, Today** changes what comes first. There is no account to make.
+
 The app opens on **Today**, a short list for the day, each thing with about how long it takes
 and a tick once it is done:
 
 - **Read**: your plan's reading for today if you follow one, otherwise the chapter you stopped
   in, or the next one if you marked that read.
+- **The season**: in Advent, the twelve days of Christmas, Lent, Holy Week and the fifty days
+  from Easter to Pentecost, a row names the season and has one chapter for that day: Luke 2 on
+  Christmas Day, the days of Holy Week as Mark tells them. Where the chapter is a film you can
+  watch it instead. Reading it counts like any other reading, and nothing is said of a day you
+  let pass. Easter is reckoned the Western way, by the Gregorian calendar; the Orthodox
+  churches often keep it later.
 - **Verse**: a verse for the day, the same for everyone on that date, in the translation you are
   reading. Press it to see it large, with the way to its chapter and to a picture of it.
 - **Something of your own**: a highlight, a favourite or a note from an earlier day, a different
@@ -68,12 +80,16 @@ squares: filled for a day you read, outlined in colour for a day of rest, outlin
 today until you have read. One missed day in any seven is a day of rest and does not end the
 row, and today does not end it before it is over. When a row has ended nothing is said of it:
 the next day you read starts a new one, and your longest row is named under the squares while
-it is longer. The verse and your own are ticked once you have opened them (kept on this device
+it is longer. If you would sooner not count, **Settings, Today** turns the days in a row off:
+the flame and the count go from Today and from Stats, and the days you have read stay. The verse and your own are ticked once you have opened them (kept on this device
 only), but they do not keep the day. Beside the list,
 **Recall** asks one short question at a time on what you have read: which book a verse is
 from, who said it (in an English translation), or one of your favourite verses to say by heart
 from the first letters of its words. Nothing is scored or kept, but a verse you said by heart
 can be taken up to learn: **Learn it by heart** under it.
+
+A place you have not filled yet says in a sentence what will stand there, with a button to the
+thing that fills it: the next reading, a new note, the voices.
 
 **Watch** has the chapters that are films, the ones you have finished ticked, and a way to hear
 the next chapter read aloud. **Plans** has the reading plans. **Yours** has what you have made
@@ -103,6 +119,14 @@ and **Not yet** brings it back tomorrow. Nothing is scored. The words are those 
 translation you are reading. **Your verses** lists them with when each comes back, and takes one
 out.
 
+**Five minutes on a theme**, on Explore too, is for a day when you would rather not choose a
+chapter. Press the word for how you are: afraid, anxious, thankful, grieving, tired, lonely,
+tempted or glad. Four short passages on it follow one after another on one quiet page, in the
+translation you are reading; the day after, the same word has four others. At the end, go on
+into the chapter the last passage is from, or back to Today. **Explore**, above the heading,
+leads back to the cards. Sinai keeps nothing of it, and it does not count as a day's reading:
+only a chapter read, heard or watched does, or verses gone over by heart.
+
 **Stats** shows what your reading comes to. First your days in a row, the longest you have had,
 and the last week. Then the last year with a square for each day, darker the more chapters you
 read that day, and the last 30 days as bars with their average. Point at a square or a bar, tap
@@ -111,8 +135,18 @@ chapters. Once there is enough to go on, it says when in the day and on which da
 you read most, which book you have read most in, and when the book you are in and its testament
 are finished at your pace. Below are the chapters and books read of the whole Bible, about how
 long that reading took, each part of the Bible, and how many notes, highlights and stars you
-have made. Last come your milestones and the prints of the books you have read through.
-Everything is counted from what you have marked as read; nothing more is kept.
+have made. Then come your milestones and the prints of the books you have read through, and last
+**As a picture**. Everything is counted from what you have marked as read; nothing more is kept.
+
+**This month** and **This year** under As a picture make your reading a picture to keep or share,
+like the picture of a verse ([Notes and highlights](#notes-and-highlights)): the chapters you
+read, the days you read on, the books you finished, your longest row of days (unless you have the
+days in a row left out), the book you read most in, and a square for each day, darker the more you read. Choose light paper, dark paper or
+colour, then save it, copy it, or on a phone share it. Around the end of the year (from 20
+December to 10 January) Stats and Today offer **Your 2026 in Sinai**, and in the first three days
+of a month the month just ended, once there is enough to show: five days of reading in a month,
+twelve in a year. The cross puts the offer away on that device; the picture can still be made
+from Stats.
 
 Each
 book has a page of its own, opened from its name in the book list: what it is about, who wrote
@@ -132,7 +166,7 @@ reading of your plan. The chapter that finishes a book presses the book's own pr
 "Genesis read". The card goes by itself after a few seconds, and at once if you press Escape, tap
 it, press anywhere else or draw it down with a finger. Taking the mark away again shows none of it.
 On an Android phone the press comes with a short tap. **The finished chapter** in Settings, under
-Reading, turns the moment off.
+Today, turns the moment off.
 
 **Milestones** are few: the first chapter, the first book finished, a Gospel finished, 7 and 40
 days of reading, 100 chapters, the New Testament and the whole Bible, and 7, 30, 100 and 365 days
@@ -150,6 +184,10 @@ Testament in 90 days, the Gospels in 30 days, or Psalms and Proverbs in a month.
 Bible? First steps is a chapter a day for a month: Mark, the shortest account of the life of
 Jesus, then the chapters the whole story turns on, from Genesis 1 to Revelation 21. Until you
 have read a chapter, Today offers it beside the list.
+
+After an update, Today says once what is new in it, beside the day's list (under it on a
+phone), in two or three lines, each with a way to the thing. The cross puts it away, and it is
+gone the next time you open Sinai. A look back offered on Today waits until then.
 
 The two long plans come in more than one order, chosen under the plan's name. For the Bible in
 a year:
@@ -256,7 +294,16 @@ Where it comes from, and the credits, are in the [README](../README.md#people-an
 
 **Read aloud**, at the top right (the headphones on a phone), reads the chapter aloud, from the
 verse you picked or from the first verse on screen. Right-clicking a verse offers **Read aloud
-from here**. At the end of a chapter reading goes on into the next.
+from here**. At the end of a chapter reading goes on into the next, and at the end of a book
+into the next book, until you stop it.
+
+To fall asleep to it, set the **sleep timer**: press the speed (**1×**) in the controls and choose
+**Chapter**, **15m**, **30m** or **1h** under Sleep timer. Chapter stops the reading at the end of
+the chapter being read. The others let the voice fade out over the last half minute and then
+pause where it fell silent, so that play goes on from there the next day. A small moon by the
+speed shows that a timer is set, and the card says how long is left; **Off** takes it away. With
+the natural voices it works with the phone locked. One of the system's voices cannot fade while
+it speaks, so it reads each of the last verses a little more quietly instead.
 
 It opens the **listening view**: the chapter as a script. What is said stands large under the name
 of the one who says it, the telling small between, and the words fill in as they are heard. When
@@ -274,8 +321,8 @@ the margin, to highlight it, write a note on it, make it a favourite, copy it or
 it. The star and the note beside the chapter's name are for the verse being read right now.
 **Notes**, at the top, shows your notes on the chapter; reading pauses while you write one.
 
-**Watch this chapter**, under the chapter's name, turns the first three chapters of Genesis, the flood (Genesis 7 and 8), Exodus 3 (the burning bush), Exodus 14 (through the sea), Psalm 23,
-Mark 4 (the sower and the storm) and Luke 2 (the birth of Jesus) in the King James Version into films: moving prints of what happens, with sounds, while the same voices read and the
+**Watch this chapter**, under the chapter's name, turns the first three chapters of Genesis, the flood (Genesis 7 and 8), Exodus 3 (the burning bush), Exodus 14 (through the sea), Psalm 23, Daniel 6 (the den of lions), Jonah 1 and 2 (the storm and the great fish),
+Mark 4 (the sower and the storm), Luke 2 (the birth of Jesus) and Luke 15 (the lost sheep, the piece of silver and the two sons) in the King James Version into films: moving prints of what happens, with sounds, while the same voices read and the
 words stand at the foot. The controls go out of the way after a moment; move the pointer or touch the screen to
 bring them back, and press the picture to pause. **Only listen** goes back to the script. It needs the
 natural voices. More chapters are to come.
@@ -424,9 +471,11 @@ Everything you can choose is in **Settings**: `Ctrl ,` (`⌘ ,` on a Mac), or th
 the book list; on a phone, the button at the top right of the home screen.
 
 - **Reading:** the size, verse by verse or in paragraphs, how wide the text may run, the words of
-  Jesus in red or not, the headings over the text, and the moment a chapter marked as read is
-  given.
+  Jesus in red or not, and the headings over the text.
 - **Appearance:** light or dark, the paper grain, and the window's look.
+- **Today:** what comes first, reading, listening or watching; whether your days in a row are
+  counted; the moment a chapter marked as read is given; and, on an Android phone,
+  [a reminder each day](#a-reminder-each-day).
 - **Bibles:** the translations you have, and adding your own.
 - **Read aloud:** the speed, the voice, and whether chapters you have heard are marked as read.
 - **Sync:** your notes on every device.
@@ -456,9 +505,40 @@ iPhone or an iPad, so that it is there without opening Sinai. It changes at midn
 A long verse is cut at a word in a small widget; a larger one shows more of it. To choose the
 translation, hold the widget and press **Edit Widget** (on the lock screen, press it while
 customising). Until you choose, it is the translation in the phone's language: Svenska 1917 for
-Swedish, the King James Version otherwise. A press on a widget opens Sinai.
+Swedish, the King James Version otherwise. A press on a widget opens Sinai at that verse, in
+the translation you are reading there.
 
 A widget asks nothing of the network and tells no one anything: the year's verses are in the app.
+
+## A widget on Android
+
+On an Android phone the verse for the day can stand on the home screen too. Hold an empty spot
+on the home screen, press **Widgets**, find Sinai and hold one of the two, small or wide, to
+drag it into place. Either can be stretched: hold it and pull its edges.
+
+It changes at midnight by itself, shows the verse in the translation of the phone's language
+(Svenska 1917 for Swedish, the King James Version otherwise), and a press opens Sinai at that
+verse, in the translation you are reading there. Like the iPhone's it asks nothing of the
+network.
+
+## A reminder each day
+
+On an Android phone Sinai can remind you once a day, with the verse for the day. In **Settings**,
+under **Today**, turn on **A reminder each day**, say yes when the phone asks whether Sinai may
+show notices, and choose **The hour**. Around that hour the verse and its reference show among
+the phone's notices, and a press on it opens Sinai on Today. The phone chooses the minute:
+usually within a few minutes of the hour, later if it is saving its battery.
+
+It is made to stay quiet:
+
+- There is one notice a day at most, and a new day's takes the place of the last.
+- It says nothing about days missed or days in a row.
+- On a day you have already read before the hour, it does not come.
+- When Sinai has not been opened for two weeks it stops by itself, until you open Sinai again.
+
+Nothing is sent anywhere: the verses are in the app, and your choice and the hour stay on the
+phone. If the notice never comes, look in the phone's settings, under Apps and Sinai, that
+notices are allowed. An iPhone has no reminder yet.
 
 ## Zooming
 

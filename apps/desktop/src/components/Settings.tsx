@@ -4,6 +4,7 @@ import {
   ChevronRight,
   Cloud,
   Headphones,
+  House,
   Library,
   type LucideIcon,
   Palette,
@@ -13,10 +14,12 @@ import { canAddBibles } from "../api";
 import { useAppearance } from "../appearance";
 import { useCompact } from "../compact";
 import { useNaturalVoices } from "../naturalVoices";
+import { canRemind, useReminder } from "../reminder";
 import { type SettingsPage, useSettings } from "../settings";
 import { useSpeech, watchVoices } from "../speech";
 import { useReader } from "../store";
 import { useSync } from "../sync";
+import { type TakenIn, useWelcome } from "../welcome";
 import { zoomsWindow } from "../zoom";
 import { AboutPage } from "./AboutPage";
 import { LAYOUTS, LOOKS, THEMES, useTextShape, WIDTHS, ZoomSteps } from "./AppearanceMenu";
@@ -32,6 +35,7 @@ import { TranslationList } from "./TranslationMenu";
 const PAGES: { id: SettingsPage; label: string; icon?: LucideIcon; Page: ComponentType }[] = [
   { id: "reading", label: "Reading", icon: BookOpenText, Page: ReadingPage },
   { id: "look", label: "Appearance", icon: Palette, Page: LookPage },
+  { id: "today", label: "Today", icon: House, Page: TodayPage },
   { id: "bibles", label: "Bibles", icon: Library, Page: BiblesPage },
   { id: "aloud", label: "Read aloud", icon: Headphones, Page: AloudPage },
   { id: "sync", label: "Sync", icon: Cloud, Page: SyncPage },
@@ -132,7 +136,7 @@ function SettingsSheet() {
 
 function ReadingPage() {
   const compact = useCompact();
-  const { wordsOfJesus, headings, moment, set } = useAppearance();
+  const { wordsOfJesus, headings, set } = useAppearance();
   const { layout, width, setText } = useTextShape();
   const whole = zoomsWindow();
   return (
@@ -176,12 +180,6 @@ function ReadingPage() {
         on={headings === "shown"}
         onChange={(on) => set({ headings: on ? "shown" : "hidden" })}
       />
-      <Toggle
-        title="The finished chapter"
-        detail="A moment when you mark a chapter as read: how far the book has come, and the way on."
-        on={moment === "on"}
-        onChange={(on) => set({ moment: on ? "on" : "off" })}
-      />
     </>
   );
 }
@@ -205,6 +203,88 @@ function LookPage() {
           <Segments options={LOOKS} value={look} onChange={(value) => set({ look: value })} />
         </Setting>
       )}
+    </>
+  );
+}
+
+const TAKEN_IN: { value: TakenIn; label: string }[] = [
+  { value: "read", label: "Read" },
+  { value: "listen", label: "Listen" },
+  { value: "watch", label: "Watch" },
+];
+
+/**
+ * What Today begins with, and what the reading is given back: the days in a row, and the moment
+ * a chapter is finished.
+ */
+function TodayPage() {
+  const { streak, moment, set } = useAppearance();
+  const first = useWelcome((state) => state.first);
+  const setWelcome = useWelcome((state) => state.set);
+  return (
+    <>
+      <Setting
+        title="First on Today"
+        detail="How you like to take the Bible in: the day’s chapter to read, the same chapter read aloud, or a film first where there is one."
+      >
+        <Segments
+          options={TAKEN_IN}
+          value={first}
+          onChange={(value) => setWelcome({ first: value })}
+        />
+      </Setting>
+      <Toggle
+        title="Days in a row"
+        detail="A flame and a count of the days you have read one after another: on Today, on Stats, among the milestones and when a chapter is finished. The days you have read are kept and shown either way."
+        on={streak === "shown"}
+        onChange={(on) => set({ streak: on ? "shown" : "hidden" })}
+      />
+      <Toggle
+        title="The finished chapter"
+        detail="A moment when you mark a chapter as read: how far the book has come, and the way on."
+        on={moment === "on"}
+        onChange={(on) => set({ moment: on ? "on" : "off" })}
+      />
+      {canRemind() ? <Reminder /> : null}
+    </>
+  );
+}
+
+/** The day's reminder, where the phone can show one: off until asked for, then its hour. */
+function Reminder() {
+  const { on, at, allowed, set, look } = useReminder();
+  useEffect(look, [look]);
+  return (
+    <>
+      <Toggle
+        title="A reminder each day"
+        detail="One notice a day with the day’s verse, at an hour you choose. It says nothing of days missed, and it stops by itself when Sinai has not been opened for two weeks."
+        on={on}
+        onChange={(on) => set({ on })}
+      />
+      {on ? (
+        <Setting
+          title="The hour"
+          detail="By the phone’s clock. A day you have already read is left alone."
+        >
+          <input
+            type="time"
+            className="sync-field setting-time"
+            aria-label="The hour of the reminder"
+            value={at}
+            onChange={(event) => {
+              // Emptied, the field keeps the hour it had.
+              if (event.target.value !== "") set({ at: event.target.value });
+            }}
+          />
+        </Setting>
+      ) : null}
+      {on && !allowed ? (
+        <p className="settings-words">
+          The phone does not let Sinai show notices. Allow them in the phone’s settings, under Apps
+          and Sinai.
+        </p>
+      ) : null}
     </>
   );
 }

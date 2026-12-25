@@ -115,12 +115,15 @@ export function booksRead(books: readonly Book[], read: readonly ReadChapter[]):
 
 /**
  * `now` is for the days in a row: whether the row still stands, and so how far the next is.
+ * Without `rows` the milestones that are days in a row are left out, reached or ahead, as for a
+ * reader who has the days in a row left out.
  * `kept` is the other times that keep a day: verses gone over by heart.
  */
 export function milestonesOf(
   books: readonly Book[],
   read: readonly ReadChapter[],
   now: number,
+  rows = true,
   kept: readonly Kept[] = [],
 ): Milestones {
   const shelf = shelfOf(books, read);
@@ -172,6 +175,7 @@ export function milestonesOf(
 
   /** That many days in a row, once: a row that ended later takes nothing back. */
   const inRow = (id: MilestoneId, goal: number) => {
+    if (!rows) return;
     const date = rowReached(keeping, goal);
     states.push({
       id,
@@ -271,8 +275,10 @@ export function finishedOf(
     ...before,
     read.find(here) ?? { book: place.book, chapter: place.chapter, read: now },
   ];
-  const had = new Set(milestonesOf(books, before, now, kept).reached.map(({ id }) => id));
-  const fresh = milestonesOf(books, after, now, kept).reached.filter(({ id }) => !had.has(id));
+  const had = new Set(milestonesOf(books, before, now, true, kept).reached.map(({ id }) => id));
+  const fresh = milestonesOf(books, after, now, true, kept).reached.filter(
+    ({ id }) => !had.has(id),
+  );
   const [was, is] = [streakOf([...before, ...kept], now), streakOf([...after, ...kept], now)];
   const mine = new Set(after.filter((entry) => entry.book === book.code).map((e) => e.chapter));
   return {

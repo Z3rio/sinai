@@ -4,9 +4,18 @@ name: Widgets
 # GitHub's Macs, checks what they are made from (a verse for every day, the day where the phone
 # is, a long verse cut at a word) and keeps a picture of every widget as an artifact to look at.
 # It runs when what they are made from changes; by hand: gh workflow run widgets.yml
+#
+# Android's widget is tried on a phone of GitHub's instead, from an app the Android workflow
+# built: it is put on the home screen, seen through a midnight and pressed, with pictures kept.
+# The day's reminder is tried there too: turned on, and waited for with the app closed.
+# By hand: gh workflow run widgets.yml -f android=<the Android run's number>
 
 on:
   workflow_dispatch:
+    inputs:
+      android:
+        description: The number of an Android run, to try its widget on a phone instead
+        type: string
   push:
     paths:
       - apps/desktop/src-tauri/ios/**
@@ -15,8 +24,9 @@ on:
       - crates/cli/src/widget.rs
       - .github/workflows/widgets.yml
 
+# A try of Android's widget stands apart: it and the pictures never cancel each other.
 concurrency:
-  group: widgets-${{ github.ref }}
+  group: widgets-${{ github.ref }}-${{ inputs.android }}
   cancel-in-progress: true
 
 env:
@@ -25,6 +35,7 @@ env:
 jobs:
   pictures:
     name: Pictures of the widgets
+    if: inputs.android == ''
     # The Xcode the iPhone app is built with.
     runs-on: xcode-27
     timeout-minutes: 30
@@ -52,3 +63,265 @@ jobs:
           name: Sinai-widgets-${{ github.sha }}
           path: ${{ runner.temp }}/drawn
           if-no-files-found: error
+
+  android:
+    name: The widget on an Android phone
+    if: inputs.android != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: gh run download ${{ inputs.android }} --repo "$GITHUB_REPOSITORY" --pattern 'Sinai-Android-*' --dir installers
+      # As the Try workflow sets one up.
+      - name: Set up a phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image='system-images;android-35;google_apis;x86_64'
+          "$tools/sdkmanager" --install emulator platform-tools "$image" > /dev/null
+          echo no | "$tools/avdmanager" create avd --name phone --package "$image" --device pixel_7
+          sudo apt-get install -y imagemagick > /dev/null
+      - name: Put the widgets on the home screen
+        run: |
+          mkdir pictures
+          emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > pictures/emulator.log 2>&1 &
+          timeout 600 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
+          # The app is never opened here: a widget has to do without it.
+          adb install "$(find installers -name '*.apk' | head -n 1)"
+          sleep 20
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          # Where on the screen something is that has such an attribute (a pattern): the first in view.
+          at() {
+            adb exec-out uiautomator dump /dev/tty > pictures/screen.xml 2> /dev/null || true
+            python3 -c '
+          import re, sys
+          named = r"%s[^>]*?bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]" % sys.argv[1]
+          boxes = [tuple(map(int, box)) for box in re.findall(named, open("pictures/screen.xml").read())]
+          places = [((l + r) // 2, (t + b) // 2) for l, t, r, b in boxes if b > t and t >= 0 and b <= 2400]
+          if places:
+              print(*places[0])
+          ' "$1"
+          }
+          # Where it is, scrolling the list on while it is not in view.
+          seek() {
+            for look in $(seq 8); do
+              place=$(at "$1")
+              if [ -n "$place" ]; then
+                echo "$place"
+                return 0
+              fi
+              if [ "$look" -gt 1 ]; then adb shell input swipe 540 1700 540 1000 600; fi
+              sleep 2
+            done
+            adb exec-out screencap -p > "pictures/stuck-$(date +%s).png"
+            echo "::error::There is no $1 on the screen" >&2
+            return 1
+          }
+          adb shell input keyevent KEYCODE_HOME
+          sleep 3
+          adb exec-out screencap -p > pictures/home.png
+          # Puts the widget of that size (as the list of widgets names it) on the home screen.
+          add() {
+            adb shell input keyevent KEYCODE_HOME
+            sleep 2
+            # The list of apps, and a finger held on Sinai there: its widgets.
+            adb shell input swipe 540 1900 540 600 300
+            sleep 3
+            app=$(seek 'text="Sinai"')
+            adb shell input swipe $app $app 1500
+            sleep 2
+            adb exec-out screencap -p > "pictures/held-$2.png"
+            adb shell input tap $(seek 'text="Widgets"')
+            sleep 3
+            place=$(seek "text=\"$1\"")
+            adb exec-out screencap -p > "pictures/list-$2.png"
+            adb shell input tap $place
+            sleep 2
+            adb exec-out screencap -p > "pictures/picked-$2.png"
+            # A press offers to add it; where it does not, the widget is dragged out.
+            if [ -n "$(at 'text="Add"')" ]; then
+              adb shell input tap $(at 'text="Add"')
+            else
+              adb shell input draganddrop $place $3 3000
+            fi
+            sleep 4
+            adb exec-out screencap -p > "pictures/added-$2.png"
+          }
+          add '2 × 2' small '300 800'
+          add '4 × 2' wide '540 1250'
+          adb shell input keyevent KEYCODE_HOME
+          sleep 5
+          adb exec-out screencap -p > pictures/android-widgets.png
+          # What the launcher holds of them, and when they are next asked for a verse.
+          adb shell dumpsys appwidget > pictures/appwidget.txt
+          adb shell dumpsys alarm | grep -B 2 -A 12 'dev.sinai.bible' > pictures/alarm.txt || true
+          shown() {
+            adb exec-out uiautomator dump /dev/tty 2> /dev/null |
+              grep -o 'text="[^"]*" resource-id="dev.sinai.bible:id/reference"\|resource-id="dev.sinai.bible:id/verse"[^>]*content-desc="[^"]*"' |
+              sed 's/ resource-id.*//; s/.* content-desc=/words=/' | sort -u
+          }
+          shown | tee pictures/shown.txt
+          grep -q . pictures/shown.txt || { echo "::error::No widget of Sinai shows a verse"; exit 1; }
+      - name: A new day at midnight
+        run: |
+          shown() {
+            adb exec-out uiautomator dump /dev/tty 2> /dev/null |
+              grep -o 'text="[^"]*" resource-id="dev.sinai.bible:id/reference"' | sed 's/ resource-id.*//' | sort -u | tr '[:upper:]' '[:lower:]'
+          }
+          adb root && sleep 5 && adb wait-for-device
+          adb shell settings put global auto_time 0
+          # A minute and a half before Christmas Day: Luke 2:10 gives way to Luke 2:11. The reference
+          # is in capitals on the screen.
+          adb shell date 122423582026.30
+          for waited in $(seq 5 5 60); do
+            sleep 5
+            before=$(shown)
+            case "$before" in *'luke 2:10'*) break ;; esac
+          done
+          echo "On the 24th, after $waited s: $before"
+          case "$before" in *'luke 2:10'*) ;; *) echo "::error::The widgets did not take the day the clock was set to"; exit 1 ;; esac
+          for waited in $(seq 10 10 780); do
+            sleep 10
+            after=$(shown)
+            case "$after" in *'luke 2:11'*) break ;; esac
+          done
+          echo "At $(adb shell date): $after"
+          adb exec-out screencap -p > pictures/android-widgets-next-day.png
+          adb shell pidof dev.sinai.bible || echo "Sinai is not running"
+          case "$after" in *'luke 2:11'*) ;; *) echo "::error::The widgets did not change at midnight"; exit 1 ;; esac
+      - name: A press opens Sinai at the verse
+        run: |
+          place=$(adb exec-out uiautomator dump /dev/tty 2> /dev/null | python3 -c '
+          import re, sys
+          found = re.search(r"resource-id=\"dev.sinai.bible:id/reference\"[^>]*?bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", sys.stdin.read())
+          if found:
+              l, t, r, b = map(int, found.groups())
+              print((l + r) // 2, (t + b) // 2)
+          ')
+          test -n "$place" || { echo "::error::There is no widget to press"; exit 1; }
+          adb logcat -c
+          adb shell input tap $place
+          # The first time, the app unpacks its Bibles. An empty page has few colours, the app many.
+          for second in $(seq 2 2 120); do
+            sleep 2
+            adb exec-out screencap -p > pictures/android-widget-pressed.png
+            if [ "$(identify -format '%k' pictures/android-widget-pressed.png)" -gt 1000 ]; then break; fi
+          done
+          sleep 10
+          adb exec-out screencap -p > pictures/android-widget-pressed.png
+          adb exec-out uiautomator dump /dev/tty > pictures/pressed.xml 2> /dev/null || true
+          adb logcat -d > pictures/logcat.txt
+          adb shell dumpsys activity activities | grep -i 'ResumedActivity' | tee pictures/front.txt
+          grep -q 'dev.sinai.bible' pictures/front.txt || { echo "::error::The press did not open Sinai"; exit 1; }
+          # The chapter's name is on the page when the verse's chapter is what opened.
+          grep -o 'text="Luke 2[^"]*"' pictures/pressed.xml | sort -u | head -n 5 || echo "::warning::The page does not name Luke 2"
+      # Sinai is open from the press. A few minutes before eight the reminder is turned on in the
+      # settings, and Sinai is closed. So near the hour the phone has little room to choose the minute.
+      - name: The reminder for the day, with Sinai closed
+        run: |
+          # As above: where on the screen something is; of several, the one nearest the middle.
+          at() {
+            adb exec-out uiautomator dump /dev/tty > pictures/screen.xml 2> /dev/null || true
+            python3 -c '
+          import re, sys
+          named = r"%s[^>]*?bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]" % sys.argv[1]
+          boxes = [tuple(map(int, box)) for box in re.findall(named, open("pictures/screen.xml").read())]
+          places = [((l + r) // 2, (t + b) // 2) for l, t, r, b in boxes if b > t and t >= 0 and b <= 2400]
+          if places:
+              print(*min(places, key=lambda place: abs(place[1] - 1200)))
+          ' "$1"
+          }
+          press() {
+            for look in $(seq 8); do
+              place=$(at "$1")
+              if [ -n "$place" ]; then
+                echo "$1: $place"
+                adb shell input tap $place
+                sleep 3
+                return 0
+              fi
+              if [ "$look" -gt 1 ]; then adb shell input swipe 540 1700 540 1000 600; fi
+              sleep 2
+            done
+            adb exec-out screencap -p > "pictures/stuck-$(date +%s).png"
+            echo "::error::There is no $1 on the screen"
+            return 1
+          }
+          # Five to eight on Christmas Day.
+          adb shell date 122507552026.00
+          # What a press on the reminder opens: Today, which has the way to the settings.
+          adb shell am start -W -a android.intent.action.VIEW -d sinai://today -n dev.sinai.bible/.MainActivity
+          sleep 6
+          adb exec-out screencap -p > pictures/android-today.png
+          press 'text="Settings"'
+          # The page of the settings, in the middle, not the place behind them.
+          press 'text="Today"'
+          press 'text="A reminder each day"'
+          # Android asks whether Sinai may show notices.
+          press 'text="Allow"'
+          sleep 3
+          adb exec-out screencap -p > pictures/android-reminder-settings.png
+          adb shell dumpsys alarm | grep -B 2 -A 8 'dev.sinai.bible.NOTICE' | tee pictures/reminder-alarm.txt || true
+          grep -q NOTICE pictures/reminder-alarm.txt || { echo "::error::No reminder is waited for"; exit 1; }
+          # Left at the chapter, so that Today afterwards is the press's doing and no other's.
+          press 'text="Done"'
+          press 'text="Read Luke 2"'
+          adb exec-out screencap -p > pictures/android-left-at.png
+          adb shell input keyevent KEYCODE_HOME
+          # Closed as the phone closes an app it needs the room of: what it waits for is kept.
+          for again in $(seq 10); do
+            sleep 2
+            adb shell am kill dev.sinai.bible
+            adb shell pidof dev.sinai.bible > /dev/null || break
+          done
+          if adb shell pidof dev.sinai.bible; then echo "::warning::Sinai is still running"; else echo "Sinai is closed"; fi
+          shown='pkg=dev.sinai.bible.*channel=reminder'
+          for waited in $(seq 10 10 900); do
+            sleep 10
+            adb shell dumpsys notification --noredact > pictures/notices.txt
+            if grep -q "$shown" pictures/notices.txt; then break; fi
+          done
+          echo "At $(adb shell date), after $waited s:"
+          grep -A 80 "$shown" pictures/notices.txt | grep -E 'android\.(title|text|bigText)=' | head -n 3 || true
+          grep -q "$shown" pictures/notices.txt || { echo "::error::No reminder was shown"; exit 1; }
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          adb shell cmd statusbar expand-notifications
+          sleep 3
+          adb exec-out screencap -p > pictures/android-reminder.png
+          # A press on it opens Today.
+          press 'text="Luke 2:11"'
+          for second in $(seq 2 2 120); do
+            sleep 2
+            adb exec-out screencap -p > pictures/android-reminder-pressed.png
+            if [ "$(identify -format '%k' pictures/android-reminder-pressed.png)" -gt 1000 ]; then break; fi
+          done
+          sleep 8
+          adb exec-out screencap -p > pictures/android-reminder-pressed.png
+          adb shell dumpsys activity activities | grep -i 'ResumedActivity' | tee pictures/front.txt
+          grep -q 'dev.sinai.bible' pictures/front.txt || { echo "::error::The press did not open Sinai"; exit 1; }
+          # Today, not the verse the widget first opened Sinai at: the places are named over
+          # Today, and over no chapter. A page just opened says nothing of itself at first.
+          for look in $(seq 12); do
+            adb exec-out uiautomator dump /dev/tty > pictures/reminder-pressed.xml 2> /dev/null || true
+            if grep -q 'text="Stats"' pictures/reminder-pressed.xml; then break; fi
+            sleep 5
+          done
+          adb exec-out screencap -p > pictures/android-reminder-pressed.png
+          grep -q 'text="Stats"' pictures/reminder-pressed.xml || { echo "::error::The press did not open Today"; exit 1; }
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: Pictures-Android-widget
+          path: pictures

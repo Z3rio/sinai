@@ -1,6 +1,7 @@
 //! The verse for every day of the year in every Bible of a folder of modules, as one JSON file.
-//! It is what the iPhone's widgets show (`apps/desktop/src-tauri/ios/Widgets`): a widget cannot
-//! open a module, so the words are looked up here, when the app is built.
+//! It is what the widgets show, the iPhone's (`apps/desktop/src-tauri/ios/Widgets`) and Android's
+//! (`apps/desktop/src-tauri/android`, `VerseWidget.kt`): a widget cannot open a module, so the
+//! words are looked up here, when the app is built.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -12,7 +13,7 @@ use bible_core::module::{Book, Kind, Module, kind_of};
 use bible_core::numbering::Counting;
 use serde::Serialize;
 
-use crate::pages::{chapter_book, colour};
+use crate::pages::{chapter_book, colour, slug};
 
 /// The days of each month, with the 29th of February: the list has a verse for every one.
 const DAYS: [u8; 12] = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -47,6 +48,9 @@ struct Verse {
     /// The place as the translation names and numbers it: `Psalm 23:1–2`.
     reference: String,
     text: String,
+    /// Where a press on the widget opens the app: the verse's address on the web, after
+    /// `/read/` (`kjv/psalms/23#v1`), at the first verse of a passage.
+    address: String,
 }
 
 /// One translation, with what is needed to find a verse of the list in it.
@@ -190,6 +194,13 @@ fn verse_in(bible: &Bible, passage: &Reference) -> Result<Option<Verse>> {
     Ok(Some(Verse {
         reference: format!("{} {place}", chapter_book(&book.name)),
         text,
+        address: format!(
+            "{}/{}/{}#v{}",
+            bible.module.info().id,
+            slug(&book.name),
+            from.0,
+            from.1
+        ),
     }))
 }
 
@@ -277,6 +288,9 @@ mod tests {
             day.verses["titled"].text,
             "HERREN är min herde, mig skall intet fattas."
         );
+        // A press opens the first verse, at its address in that translation.
+        assert_eq!(day.verses["kjv"].address, "kjv/psalms/23#v1");
+        assert_eq!(day.verses["titled"].address, "titled/psalms/23#v2");
     }
 
     #[test]

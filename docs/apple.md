@@ -290,6 +290,16 @@ it: an extension, written in SwiftUI, in `apps/desktop/src-tauri/ios/Widgets`.
 - `Info.plist` and `Widgets.entitlements`: what the extension is. It asks for nothing: no App
   Group, no network, no storage shared with the app.
 
+A press on a widget opens the app at the verse. The widget's link is the verse's address on the
+web under the app's own scheme, `sinai://read/kjv/john/3#v16` (`bible build-widget` writes the
+address beside each verse; `apps/desktop/src/address.ts` reads it). Tauri's deep-link plugin
+hands it to the interface, on phones only. The scheme is named twice, and the two must agree
+(`address.test.ts` sees to it): in `plugins.deep-link` in `tauri.conf.json`, for the plugin, and
+in `src-tauri/Info.ios.plist`, which Tauri adds to the app's `Info.plist` at every build. The
+plugin writes it there as well, but only while the plugin itself is compiled: a build that has
+it compiled already, as GitHub's cache gives a release, would name no scheme (0.3.24's iPhone
+build did not). A scheme asks nothing of the Apple account: no associated domain, no capability.
+
 Tauri knows nothing of extensions, so `apps/desktop/scripts/ios.mjs` adds this one to the
 project that `tauri ios init` makes; `pnpm ios:init` and the iPhone workflow both run it. It
 copies the sources into `gen/apple/Widgets` with the two typeface files the app itself loads
@@ -333,7 +343,9 @@ GitHub builds Sinai for the iPhone on one of its own Macs: the **iPhone** workfl
 `gh workflow run ios.yml`), when the workflow itself changes, for each release, and with the
 installers on `main` (docs/release.md). Until the
 Apple secrets of [TestFlight from GitHub](#testflight-from-github) are set, it makes
-**Sinai.ipa**, an unsigned app, kept for 90 days as the run's artifact.
+**Sinai.ipa**, an unsigned app, kept for 90 days as the run's artifact. With the secrets set, a
+run by hand can still ask for the unsigned app, and then sends nothing to TestFlight: tick
+**unsigned**, or `gh workflow run ios.yml -f unsigned=true`.
 
 An iPhone only opens signed apps, so the app is signed on its way onto the phone, from Windows,
 with your own Apple ID. [Sideloadly](https://sideloadly.io) does that:

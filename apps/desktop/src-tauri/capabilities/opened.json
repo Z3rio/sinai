@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "opened",
+  "description": "The address a widget opened the app at. Phones and tablets only, as the plugin is",
+  "windows": ["main"],
+  "platforms": ["iOS", "android"],
+  "permissions": ["deep-link:default"]
+}

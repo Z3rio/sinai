@@ -137,6 +137,7 @@ export function SelectionBar({
               left: position.left,
               top: position.top,
               translate: position.below ? "-50% 0" : "-50% -100%",
+              transformOrigin: position.below ? "top" : "bottom",
             }
       }
       // Pressing the bar must not clear the text selection it acts on.

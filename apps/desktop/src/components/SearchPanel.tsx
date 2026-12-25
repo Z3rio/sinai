@@ -12,13 +12,15 @@ import { theme as loadTheme } from "../api";
 import { excerpt } from "../excerpt";
 import { excerptKey, useExcerpts } from "../excerpts";
 import { MARK_CLASS } from "../marks";
+import { useCounted } from "../motion";
 import { bookName, chapterBook } from "../navigation";
 import { formatNumber, verseCount } from "../numbers";
 import { sectionOf } from "../sections";
 import { translationId, useReader } from "../store";
-import { openTheme } from "../study";
+import { openTheme, openTool } from "../study";
 import { smallCapitals } from "../text";
 import type { Book, FoundVerse, SearchResults, SearchSegment, Theme } from "../types";
+import { Invite } from "./Invite";
 import { passageName } from "./NotesPanel";
 import { excerptOf } from "./PassageList";
 import { keyPassages, onlyWayTo, useAskedTheme } from "./ThemesPane";
@@ -167,7 +169,7 @@ export function SearchPanel({
       {/* biome-ignore lint/a11y/noStaticElementInteractions: arrow keys move between the results */}
       <div
         ref={list}
-        className="result-list min-h-0 flex-1 overflow-y-auto px-2 pb-6"
+        className="result-list arrive min-h-0 flex-1 overflow-y-auto px-2 pb-6"
         onKeyDown={moveFocus}
       >
         {search.query === "" ? (
@@ -175,6 +177,7 @@ export function SearchPanel({
         ) : (
           <ThemeAnswer query={search.query} foundNothing={results?.total === 0} books={books} />
         )}
+        {results?.total === 0 ? <NothingFound query={search.query} /> : null}
         {grouped.map((group) => (
           <BookResults key={group.code} group={group} books={books} />
         ))}
@@ -198,6 +201,7 @@ export function SearchPanel({
 function Summary({ onTry }: { onTry: (query: string) => void }) {
   const search = useReader((state) => state.search);
   const { results } = search;
+  const total = useCounted(results?.total ?? 0);
   if (search.status === "error") {
     return (
       <span role="alert" className="text-muted">
@@ -234,8 +238,22 @@ function Summary({ onTry }: { onTry: (query: string) => void }) {
   const books = results.books.length;
   return (
     <span className={search.status === "loading" ? "opacity-60" : undefined}>
-      {verseCount(results.total)} in {formatNumber(books)} {books === 1 ? "book" : "books"}
+      {verseCount(total)} in {formatNumber(books)} {books === 1 ? "book" : "books"}
     </span>
+  );
+}
+
+/** Where words no verse has, and no theme is named by, may still lead: the themes. */
+function NothingFound({ query }: { query: string }) {
+  const asked = useAskedTheme(query, true);
+  if (asked !== null) return null;
+  return (
+    <div className="mx-2 mt-1">
+      <Invite icon={Tags} way="Open the themes" onPress={() => openTool("themes")}>
+        Search finds the words as this Bible writes them; what it says on a subject is gathered in
+        the themes.
+      </Invite>
+    </div>
   );
 }
 

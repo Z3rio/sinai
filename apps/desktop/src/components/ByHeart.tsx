@@ -79,7 +79,8 @@ export function ByHeartPanel({
   return (
     <section
       className="home-panel explore-card by-heart"
-      style={{ order: current === undefined ? 3 : -1 }}
+      // First of all on a phone on a day verses are due, so that Today's row leads straight here.
+      style={{ order: current === undefined ? 3 : -2 }}
       aria-labelledby="explore-by-heart"
     >
       <h2 id="explore-by-heart" className="home-heading">

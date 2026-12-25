@@ -27,7 +27,7 @@ export function PeoplePlacesPane({
       {named === null ? null : named.length === 0 ? (
         <p className="names-pane-empty">No one and nowhere is named in this chapter.</p>
       ) : (
-        <ul className="names-pane-list">
+        <ul className="names-pane-list arrive">
           {named.map((name) => (
             <li key={name.id}>
               <button

@@ -17,7 +17,7 @@ export function Modal({
 
   useEffect(() => {
     const before = document.activeElement;
-    box.current?.focus();
+    box.current?.focus({ preventScroll: true });
     return () => {
       if (before instanceof HTMLElement) before.focus();
     };

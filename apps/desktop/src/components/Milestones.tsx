@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useCountsDays } from "../appearance";
 import { timesGoneOver } from "../byHeart";
 import { booksRead, howFar, milestoneName, milestonesOf } from "../milestones";
 import { bookName } from "../navigation";
@@ -27,10 +28,11 @@ export function Milestones({
   read: readonly ReadChapter[];
 }) {
   const pane = usePane();
+  const rows = useCountsDays();
   const byHeart = useNotes((state) => state.progress.byHeart);
   const { reached, next } = useMemo(
-    () => milestonesOf(books, read, Date.now(), timesGoneOver(byHeart)),
-    [books, read, byHeart],
+    () => milestonesOf(books, read, Date.now(), rows, timesGoneOver(byHeart)),
+    [books, read, rows, byHeart],
   );
   const shelf = useMemo(
     () => booksRead(books, read).filter(({ book }) => printOf(book.code, false) !== undefined),

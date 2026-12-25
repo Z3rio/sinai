@@ -1,4 +1,5 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import type {
   AvailableUpdate,
@@ -208,6 +209,29 @@ export function verseInTranslations(
   module: string,
 ): Promise<VerseThere[]> {
   return invoke<VerseThere[]>("verse_in_translations", { book, chapter, verse, module });
+}
+
+/**
+ * The address the app was opened at from outside, by a press on a widget (`sinai://read/...`).
+ * Null when it was opened as usual, and on a computer and the web, where nothing opens it so.
+ */
+export async function openedAt(): Promise<string | null> {
+  if (import.meta.env.MODE === "web") return null;
+  try {
+    return (await invoke<string[] | null>("plugin:deep-link|get_current"))?.[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Calls `opened` with each address the app is opened at from outside while it runs. */
+export function onOpenedAt(opened: (url: string) => void): () => void {
+  // Outside the app there is nothing to listen to.
+  const stop = listen<string[]>("deep-link://new-url", ({ payload }) => {
+    const [url] = payload;
+    if (url !== undefined) opened(url);
+  }).catch(() => () => {});
+  return () => void stop.then((unlisten) => unlisten());
 }
 
 /**

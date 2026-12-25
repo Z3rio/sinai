@@ -4,7 +4,7 @@
 
 import type { Named } from "./people";
 import { daysBetween } from "./plans";
-import type { MapPlace, ThemeNames } from "./types";
+import type { MapPlace, Reference, ThemeNames } from "./types";
 
 /** A number that goes up by one a day. */
 export const dayNumber = (date: string): number => daysBetween("2000-01-01", date);
@@ -26,6 +26,38 @@ export function themeFor(index: ThemeNames, date: string): ThemePick | null {
     known.length > 0 ? known : index.names.map((name) => ({ name, topic: name })),
     date,
   );
+}
+
+/**
+ * How a reader is, in a plain word, and the theme of the index that answers it: the only thing
+ * five minutes on a theme adds to what the app holds. Only words the index has passages for.
+ */
+export const FEELINGS = [
+  { word: "afraid", topic: "Cowardice" },
+  { word: "anxious", topic: "Care" },
+  { word: "thankful", topic: "Thankfulness" },
+  { word: "grieving", topic: "Sorrow" },
+  { word: "tired", topic: "Strength" },
+  { word: "lonely", topic: "Loneliness" },
+  { word: "tempted", topic: "Temptation" },
+  { word: "glad", topic: "Joy" },
+] as const;
+export type Feeling = (typeof FEELINGS)[number];
+
+/** How many passages a sitting has, and how many verses a short one has at most. */
+const SITTING = 4;
+const SHORT = 12;
+
+/**
+ * The passages of a sitting: four short ones of those that say most of a theme. Where there are
+ * eight, the first four and the next take turns by the day.
+ */
+export function sittingOf(best: readonly Reference[], date: string): Reference[] {
+  const short = best.filter(
+    (to) => to.end_chapter === to.chapter && to.end_verse - to.verse < SHORT,
+  );
+  const from = short.length >= SITTING * 2 ? (dayNumber(date) % 2) * SITTING : 0;
+  return short.slice(from, from + SITTING);
 }
 
 /** How many of the most named places take their turn: the ones a reader has heard of. */

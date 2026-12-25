@@ -3,11 +3,17 @@ import {
   aboutTime,
   booksFinished,
   chaptersByDay,
+  everyDays,
   findingsOf,
   lastDays,
   levelOf,
+  lookBackOf,
+  offeredPeriod,
+  periodName,
+  periodOf,
   WEEKS,
   weekdayOf,
+  worthOffering,
   yearOf,
 } from "./stats";
 import type { Book, ReadChapter } from "./types";
@@ -26,7 +32,8 @@ const at = (date: string, hour = 12) =>
   new Date(`${date}T${String(hour).padStart(2, "0")}:00`).getTime();
 
 /** Thursday. */
-const NOW = at("2026-12-24", 20);
+const NOW_DATE = "2026-12-24";
+const NOW = at(NOW_DATE, 20);
 
 const chapter = (book: string, number: number, date: string, hour = 12): ReadChapter => ({
   book,
@@ -43,6 +50,16 @@ const daily = (book: string, days: number, last: string, hour = 20): ReadChapter
     read: end - (days - number) * 86_400_000,
   }));
 };
+
+describe("a pace under one a day", () => {
+  it("is said by its days, and as one a day where it rounds to that", () => {
+    expect(everyDays(1 / 3)).toBe("one every 3 days");
+    expect(everyDays(0.5, "a chapter")).toBe("a chapter every 2 days");
+    // 26 chapters in 30 days: "every 1 days" is no way to say it.
+    expect(everyDays(26 / 30)).toBe("one a day");
+    expect(everyDays(26 / 30, "a chapter")).toBe("a chapter a day");
+  });
+});
 
 describe("chapters a day", () => {
   it("counts the chapters marked on each local date", () => {
@@ -196,5 +213,82 @@ describe("findings", () => {
     const mark = findingsOf(books, daily("MRK", 16, "2026-12-24"), NOW).pace;
     expect(mark?.book).toBeNull();
     expect(mark?.testament?.name).toBe("New Testament");
+  });
+});
+
+describe("a look back", () => {
+  it("knows a month and a year by their first and last days", () => {
+    expect(periodOf("month", "2026-12-24")).toEqual({
+      kind: "month",
+      id: "2026-12",
+      from: "2026-12-01",
+      to: "2026-12-31",
+    });
+    expect(periodOf("month", "2028-02-10").to).toBe("2028-02-29");
+    expect(periodOf("month", "2027-02-28").to).toBe("2027-02-28");
+    expect(periodOf("year", "2026-03-05")).toMatchObject({ from: "2026-01-01", to: "2026-12-31" });
+    expect(periodName(periodOf("month", "2026-12-24"))).toBe("December 2026");
+    expect(periodName(periodOf("year", "2026-12-24"))).toBe("2026");
+  });
+
+  it("offers the year around its end, and a month in the first days of the next", () => {
+    expect(offeredPeriod("2026-12-19")).toBeNull();
+    expect(offeredPeriod("2026-12-20")?.id).toBe("2026");
+    expect(offeredPeriod("2026-12-31")?.id).toBe("2026");
+    // In January it is the year that ended, and it comes before December does.
+    expect(offeredPeriod("2027-01-01")?.id).toBe("2026");
+    expect(offeredPeriod("2027-01-10")?.id).toBe("2026");
+    expect(offeredPeriod("2027-01-11")).toBeNull();
+    expect(offeredPeriod("2027-03-01")?.id).toBe("2027-02");
+    expect(offeredPeriod("2027-03-03")?.id).toBe("2027-02");
+    expect(offeredPeriod("2027-03-04")).toBeNull();
+  });
+
+  it("counts what a month came to, from what was read in it alone", () => {
+    const read = [
+      // November is not December's.
+      ...range(1, 10).map((number) => chapter("MRK", number, "2026-11-30")),
+      // Six days in a row, one of them of rest; Mark is finished on the 3rd.
+      ...range(11, 16).map((number) => chapter("MRK", number, "2026-12-03")),
+      chapter("JHN", 1, "2026-12-04"),
+      chapter("JHN", 2, "2026-12-05"),
+      chapter("JHN", 3, "2026-12-07"),
+      chapter("JHN", 4, "2026-12-08"),
+      // A day by itself, later.
+      chapter("JHN", 5, "2026-12-20"),
+      chapter("JHN", 6, "2026-12-20"),
+      chapter("JHN", 7, "2026-12-20"),
+    ];
+    const back = lookBackOf(books, read, periodOf("month", "2026-12-24"), "2026-12-24");
+    expect(back).toMatchObject({ chapters: 13, read: 6, books: 1, row: 6 });
+    expect(back.most).toEqual({ code: "JHN", chapters: 7 });
+    // The month is not over: its days end today.
+    expect(back.days).toHaveLength(24);
+    expect(back.days[2]).toEqual({ date: "2026-12-03", count: 6 });
+    expect(worthOffering(back)).toBe(true);
+
+    // Once it is over it has all its days, whenever it is looked back at.
+    expect(
+      lookBackOf(books, read, periodOf("month", "2026-12-24"), "2027-01-02").days,
+    ).toHaveLength(31);
+  });
+
+  it("names no book where two lead together, and offers nothing made of too little", () => {
+    const read = [
+      chapter("MRK", 1, "2026-12-01"),
+      chapter("JHN", 1, "2026-12-02"),
+      chapter("JHN", 2, "2026-12-03"),
+      chapter("MRK", 2, "2026-12-04"),
+    ];
+    const month = lookBackOf(books, read, periodOf("month", "2026-12-24"), "2026-12-24");
+    expect(month).toMatchObject({ chapters: 4, read: 4, books: 0, row: 4, most: null });
+    expect(worthOffering(month)).toBe(false);
+
+    // Twelve days of reading make a year worth offering; eleven do not.
+    const year = (days: number) =>
+      lookBackOf(books, daily("GEN", days, "2026-06-30"), periodOf("year", NOW_DATE), NOW_DATE);
+    expect(worthOffering(year(11))).toBe(false);
+    expect(worthOffering(year(12))).toBe(true);
+    expect(year(12).days).toHaveLength(358);
   });
 });

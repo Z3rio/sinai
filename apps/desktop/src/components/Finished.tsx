@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import { create } from "zustand";
+import { useCountsDays } from "../appearance";
 import { timesGoneOver } from "../byHeart";
 import { finishedOf, milestoneName } from "../milestones";
 import { reducedMotion } from "../motion";
@@ -65,8 +66,8 @@ export const useFinished = create<{
 /** How long the moment stays (ms) unless it is held, and how much longer with more to say. */
 const STAY = 2600;
 const STAY_FULL = 3600;
-/** How long it takes to go. The same is in finished.css. */
-const LEAVE = 180;
+/** How long it takes to go: `--quick`, as in finished.css. */
+const LEAVE = 120;
 /** How far down a finger takes it before letting go sends it away, in pixels. */
 const SWIPE = 44;
 
@@ -137,6 +138,7 @@ export function Finished({
   onClose: () => void;
 }) {
   const book = books.find((candidate) => candidate.code === place.book);
+  const counted = useCountsDays();
   const [at] = useState(() => Date.now());
   const byHeart = useNotes((state) => state.progress.byHeart);
   const finished = useMemo(
@@ -215,8 +217,12 @@ export function Finished({
   };
 
   if (book === undefined || finished === null) return null;
-  const milestone = finished.milestone === null ? null : milestoneName(finished.milestone.id);
-  const { streak } = finished;
+  // A reader who has the days in a row left out is told nothing of them here either: not the
+  // row, and not a milestone that is one.
+  const row = !counted && finished.milestone?.id.startsWith("row-") === true;
+  const milestone =
+    finished.milestone === null || row ? null : milestoneName(finished.milestone.id);
+  const streak = counted ? finished.streak : null;
   /** Presses take no focus (the listening view keeps its keys), and Tab's is given back. */
   const pressed = (act: () => void) => () => {
     act();

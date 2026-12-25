@@ -1,17 +1,27 @@
-import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
 import {
   addressOf,
   askedBy,
+  askedByApp,
   askedNow,
   placeAsked,
   placeBy,
+  placeOpened,
   type Showing,
   showAddress,
   slugOf,
   titleOf,
   verseLink,
 } from "./address";
+import * as api from "./api";
 import type { Book, ModuleInfo } from "./types";
+
+vi.mock("./api", async (original) => ({
+  ...(await original<typeof import("./api")>()),
+  listBooks: vi.fn(),
+  verseInTranslations: vi.fn(),
+}));
 
 const kjv: ModuleInfo = {
   id: "kjv",
@@ -96,6 +106,71 @@ describe("reading an address", () => {
     });
     expect(ask("/read/kjv/enoch/1")).toBeNull();
     expect(ask("/read/kjv")).toBeNull();
+  });
+});
+
+describe("an address in the app's own scheme", () => {
+  it("is the web's address under another name, and nothing else", () => {
+    expect(askedByApp("sinai://read/kjv/john/3#v16")).toEqual({
+      translation: "kjv",
+      book: "john",
+      chapter: 3,
+      verse: 16,
+    });
+    expect(askedByApp("sinai://read/kjv/john/3")?.verse).toBeNull();
+    expect(askedByApp("sinai://read/")).toBeNull();
+    expect(askedByApp("https://www.sinaibible.com/read/kjv/john/3")).toBeNull();
+  });
+
+  // The plugin is told of the scheme in one file and the iPhone in another (docs/apple.md).
+  it("is a scheme the iPhone app names", () => {
+    // From apps/desktop, where the tests are run.
+    const file = (name: string) => readFileSync(`src-tauri/${name}`, "utf8");
+    const config = JSON.parse(file("tauri.conf.json")) as {
+      identifier: string;
+      plugins: { "deep-link": { mobile: { scheme: string[] }[] } };
+    };
+    const schemes = config.plugins["deep-link"].mobile.flatMap((link) => link.scheme);
+    expect(schemes).toEqual(["sinai"]);
+    const named =
+      /<key>CFBundleURLTypes<\/key>\s*<array>([\s\S]*?)<\/array>\s*<\/dict>\s*<\/array>/.exec(
+        file("Info.ios.plist"),
+      )?.[1];
+    for (const scheme of schemes) {
+      expect(named).toContain(`<string>${config.identifier}.${scheme}</string>`);
+      expect(named).toMatch(
+        new RegExp(`<key>CFBundleURLSchemes</key>\\s*<array>\\s*<string>${scheme}</string>`),
+      );
+    }
+  });
+
+  it("leads to the verse in the translation being read, without asking when it is the same", async () => {
+    expect(await placeOpened("sinai://read/kjv/john/3#v16", "kjv", books)).toEqual({
+      book: "JHN",
+      chapter: 3,
+      verse: 16,
+    });
+    expect(await placeOpened("sinai://read/kjv/john/9#v1", "kjv", books)).toBeNull();
+    expect(api.listBooks).not.toHaveBeenCalled();
+  });
+
+  it("finds the book and the verse as the address's translation names and counts them", async () => {
+    vi.mocked(api.listBooks).mockResolvedValue([{ ...books[1], name: "Johannes" } as Book]);
+    vi.mocked(api.verseInTranslations).mockResolvedValue([
+      { module: "swe1917", chapter: 3, verse: 16, text: "", sure: true },
+      { module: "kjv", chapter: 2, verse: 1, text: "", sure: true },
+    ]);
+    expect(await placeOpened("sinai://read/swe1917/johannes/3#v16", "kjv", books)).toEqual({
+      book: "JHN",
+      chapter: 2,
+      verse: 1,
+    });
+    expect(api.listBooks).toHaveBeenCalledWith("swe1917");
+    expect(api.verseInTranslations).toHaveBeenCalledWith("JHN", 3, 16, "swe1917");
+
+    // A translation the app does not have names no book.
+    vi.mocked(api.listBooks).mockRejectedValue(new Error("no such translation"));
+    expect(await placeOpened("sinai://read/other/john/3#v16", "kjv", books)).toBeNull();
   });
 });
 

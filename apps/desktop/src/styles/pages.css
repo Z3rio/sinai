@@ -524,11 +524,13 @@
   color: var(--accent);
   background: var(--accent-soft);
   border-color: transparent;
+  animation: hop var(--slide) var(--ease-out);
 }
 
 .home-recall-choice[data-answer="wrong"] {
   color: var(--faint);
   text-decoration: line-through;
+  animation: shake var(--slide) var(--ease-out);
 }
 
 .home-recall-choice[data-answer="out"] {

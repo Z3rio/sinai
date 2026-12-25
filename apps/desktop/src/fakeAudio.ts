@@ -39,11 +39,29 @@ export class FakeSource {
   }
 }
 
+/** A gain that only keeps what was asked of its level: `[level, when]`, in order. */
+export class FakeGain {
+  readonly asked: [level: number, when: number][] = [];
+  readonly gain = {
+    cancelScheduledValues: () => {
+      this.asked.length = 0;
+    },
+    setValueAtTime: (level: number, when: number) => {
+      this.asked.push([level, when]);
+    },
+    linearRampToValueAtTime: (level: number, when: number) => {
+      this.asked.push([level, when]);
+    },
+  };
+  connect() {}
+}
+
 export class FakeAudioContext {
   currentTime = 0;
   state: "suspended" | "running" = "suspended";
   readonly destination = {};
   readonly sources: FakeSource[] = [];
+  readonly gains: FakeGain[] = [];
 
   resume() {
     this.state = "running";
@@ -56,6 +74,11 @@ export class FakeAudioContext {
     const source = new FakeSource(this);
     this.sources.push(source);
     return source;
+  }
+  createGain() {
+    const gain = new FakeGain();
+    this.gains.push(gain);
+    return gain;
   }
 
   /** The sources sounding or waiting to, in the order they start. */

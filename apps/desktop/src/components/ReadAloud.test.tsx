@@ -115,10 +115,28 @@ describe("ReadAloudBar", () => {
     fireEvent.click(screen.getByRole("button", { name: "Go on reading" }));
     expect(synth.said.at(-1)).toBe("Han var i begynnelsen hos Gud.");
 
-    fireEvent.click(screen.getByRole("button", { name: "Speed 1×, and voice" }));
+    fireEvent.click(screen.getByRole("button", { name: "Speed 1×, sleep timer and voice" }));
     fireEvent.click(screen.getByRole("button", { name: "1.5×" }));
     expect(synth.current?.rate).toBe(1.5);
     expect(screen.getByRole("button", { name: /Alva/ })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("sets a sleep timer from the speed card, and says what it will do", () => {
+    act(() => watchVoices()());
+    render(<ReadAloudBar books={books} />);
+    act(() => useSpeech.getState().start());
+    fireEvent.click(screen.getByRole("button", { name: "Speed 1×, sleep timer and voice" }));
+    fireEvent.click(screen.getByRole("button", { name: "30m" }));
+    expect(useSpeech.getState().sleep).toBe(30);
+    expect(screen.getByText("The voice fades out in 30 minutes.")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Speed 1×, sleep timer on and voice" }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Chapter" }));
+    expect(screen.getByText("Reading stops at the end of this chapter.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Off" }));
+    expect(useSpeech.getState().sleep).toBeNull();
   });
 
   it("says plainly when there is no voice for the language", () => {
@@ -193,7 +211,7 @@ describe("the natural voice download", () => {
     render(<ReadAloudBar books={books} />);
     act(() => useSpeech.getState().start());
     await act(() => useNaturalVoices.getState().load());
-    fireEvent.click(screen.getByRole("button", { name: "Speed 1×, and voice" }));
+    fireEvent.click(screen.getByRole("button", { name: "Speed 1×, sleep timer and voice" }));
   }
 
   it("is downloaded when asked, with its size said, its progress shown, and then chosen", async () => {

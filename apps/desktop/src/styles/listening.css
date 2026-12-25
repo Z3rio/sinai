@@ -15,7 +15,11 @@
   color: var(--ink);
   background: var(--grain), var(--pane);
   outline: none;
-  animation: listening-in 320ms var(--ease-out);
+  animation: listening-in var(--slide) var(--ease-out);
+}
+
+.listening[data-leaving] {
+  animation: fade-out var(--brisk) ease-in both;
 }
 
 @keyframes listening-in {
@@ -473,6 +477,15 @@ li[data-highlight] .listening-number span {
   color: color-mix(in oklab, var(--pane) 72%, transparent);
   border-radius: 6px;
   transition: color 120ms;
+}
+
+/* With a sleep timer set, a moon stands before the speed. */
+.listening-dock .speech-settings > .bar-button {
+  grid-auto-flow: column;
+  gap: 4px;
+  width: auto;
+  min-width: 40px;
+  padding: 0 4px;
 }
 
 .listening-key:hover,

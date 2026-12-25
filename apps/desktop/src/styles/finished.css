@@ -1,6 +1,7 @@
 /*
- * What reading gives back: the moment of a chapter marked read (components/Finished.tsx), and the
- * milestones and the shelf of books read at the foot of Stats (components/Milestones.tsx).
+ * What reading gives back: the moment of a chapter marked read (components/Finished.tsx), the
+ * milestones and the shelf of books read at the foot of Stats (components/Milestones.tsx), and a
+ * month or a year looked back at as a picture (components/LookBack.tsx).
  */
 
 /* ---------- The finished chapter ---------- */
@@ -35,7 +36,7 @@
   border: 1px solid var(--line-strong);
   border-radius: 12px;
   box-shadow: var(--shadow-pop);
-  transition: translate 220ms var(--ease-out);
+  transition: translate var(--brisk) var(--ease-out);
   animation:
     finished-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both,
     finished-give 320ms var(--ease-out) 340ms;
@@ -69,7 +70,7 @@
 
 .finished[data-leaving] {
   pointer-events: none;
-  animation: finished-leave 180ms ease-in forwards;
+  animation: finished-leave var(--quick) ease-in forwards;
 }
 
 @keyframes finished-leave {
@@ -316,7 +317,7 @@
   color: var(--on-deep);
   background: var(--accent-deep);
   border-radius: 8px;
-  transition: background-color 160ms;
+  transition: background-color 120ms;
   animation: reveal 260ms var(--ease-out) 940ms backwards;
 }
 
@@ -326,7 +327,7 @@
 
 .finished-next > svg {
   flex: none;
-  transition: transform 200ms var(--ease-out);
+  transition: transform var(--brisk) var(--ease-out);
 }
 
 .finished-next:hover > svg {
@@ -475,4 +476,63 @@
 
 .print-shelf-book:hover {
   color: var(--ink);
+}
+
+/* ---------- A look back ---------- */
+
+/* Offered when a year or a month has ended: a panel like its neighbours, with a cross to put it away. */
+.look-back {
+  position: relative;
+}
+
+.look-back-title {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-variation-settings: "opsz" 24;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.look-back-note {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.look-back-away {
+  position: absolute;
+  top: 9px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--faint);
+  border-radius: 7px;
+  transition:
+    color var(--quick),
+    background-color var(--quick);
+}
+
+.look-back-away:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+/* A finger needs more to press. */
+@media (pointer: coarse) {
+  .look-back-away {
+    top: 1px;
+    right: -12px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.look-back-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }

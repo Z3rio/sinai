@@ -368,6 +368,12 @@
   mask: var(--star) center / contain no-repeat;
 }
 
+/* A verse just made a favourite: its star pops, once (ChapterText marks it meanwhile). */
+.verse[data-starred] .verse-label::before,
+.verse-number[data-starred]::before {
+  animation: pop-once var(--slide) var(--spring);
+}
+
 /* ---------- A verse jumped to ---------- */
 
 /*
@@ -376,7 +382,8 @@
  */
 .verse[data-focus],
 .verse[data-selected],
-.verse[data-highlight] {
+.verse[data-highlight],
+.verse[data-rubbed] {
   position: relative;
   isolation: isolate;
 }
@@ -486,28 +493,34 @@
 
 /* ---------- The reader's marks ---------- */
 
-[data-highlight="yellow"] {
+[data-highlight="yellow"],
+[data-rubbed="yellow"] {
   --highlight: var(--hl-yellow);
 }
 
-[data-highlight="green"] {
+[data-highlight="green"],
+[data-rubbed="green"] {
   --highlight: var(--hl-green);
 }
 
-[data-highlight="blue"] {
+[data-highlight="blue"],
+[data-rubbed="blue"] {
   --highlight: var(--hl-blue);
 }
 
-[data-highlight="pink"] {
+[data-highlight="pink"],
+[data-rubbed="pink"] {
   --highlight: var(--hl-pink);
 }
 
-[data-highlight="purple"] {
+[data-highlight="purple"],
+[data-rubbed="purple"] {
   --highlight: var(--hl-purple);
 }
 
 /* Verse by verse, a highlight is a soft panel behind the verse, under any other mark. */
-.verse[data-highlight]::after {
+.verse[data-highlight]::after,
+.verse[data-rubbed]::after {
   content: "";
   position: absolute;
   inset: -0.3em -0.75em -0.3em -0.2em;
@@ -570,6 +583,65 @@
 
 .scripture[data-layout="paragraphs"] [data-selected] {
   background-color: color-mix(in oklch, var(--accent) 14%, transparent);
+}
+
+/*
+ * A highlight made while the chapter is read is drawn from the start of its verses like a stroke
+ * of a marker pen, and one taken away is rubbed out the same way, quicker. ChapterText marks the
+ * verses while that lasts, and gives each piece its turn in the stroke (`stroke` in motion.ts).
+ */
+.verse[data-painting]::after {
+  animation: paint-panel var(--stroke-time) linear var(--stroke-delay) both;
+}
+
+.verse[data-rubbed]::after {
+  animation: rub-panel var(--stroke-time) linear var(--stroke-delay) both;
+}
+
+@keyframes paint-panel {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes rub-panel {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+.scripture[data-layout="paragraphs"] :is([data-painting], [data-rubbed]) {
+  background: linear-gradient(var(--highlight), var(--highlight)) no-repeat;
+  animation: paint var(--stroke-time) linear var(--stroke-delay) both;
+}
+
+.scripture[data-layout="paragraphs"] [data-rubbed] {
+  background-position: right;
+  animation-name: rub;
+}
+
+@keyframes paint {
+  from {
+    background-size: 0 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+@keyframes rub {
+  from {
+    background-size: 100% 100%;
+  }
+  to {
+    background-size: 0 100%;
+  }
 }
 
 /*

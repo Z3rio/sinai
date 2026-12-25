@@ -1,0 +1,145 @@
+import {
+  ArrowRight,
+  BookOpen,
+  Clapperboard,
+  Footprints,
+  Headphones,
+  type LucideIcon,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useNews } from "../news";
+import { type TakenIn, useWelcome } from "../welcome";
+import { PlaceHead } from "./HomePage";
+import { TodayRow } from "./Today";
+
+interface Choice<T> {
+  value: T;
+  title: string;
+  note: string;
+  icon: LucideIcon;
+}
+
+const NEW: readonly Choice<boolean>[] = [
+  {
+    value: true,
+    title: "It is new to me",
+    note: "Today begins with Mark, the shortest account of the life of Jesus.",
+    icon: Footprints,
+  },
+  {
+    value: false,
+    title: "I have read it",
+    note: "Today goes on from wherever you stop reading.",
+    icon: BookOpen,
+  },
+];
+
+const WAYS: readonly Choice<TakenIn>[] = [
+  {
+    value: "read",
+    title: "Reading",
+    note: "The text on the page, set the way you like it.",
+    icon: BookOpen,
+  },
+  {
+    value: "listen",
+    title: "Listening",
+    note: "A voice reads the chapter, and the page follows.",
+    icon: Headphones,
+  },
+  {
+    value: "watch",
+    title: "Watching",
+    note: "Chapters that are stories, as short films.",
+    icon: Clapperboard,
+  },
+];
+
+/**
+ * The welcome, in Today's place the first time it opens for a reader who has read and written
+ * nothing: two questions, each of which can be skipped, then Today. What is answered stays on
+ * the device, and it is never shown again.
+ */
+export function Welcome({ book }: { book: string }) {
+  const set = useWelcome((state) => state.set);
+  const [step, setStep] = useState(1);
+  const finish = (first?: TakenIn) => {
+    set(first === undefined ? { seen: true } : { seen: true, first });
+    // A reader who is welcomed is not also told what is new.
+    useNews.getState().dismiss();
+  };
+  return step === 1 ? (
+    <Step
+      key={1}
+      at={1}
+      book={book}
+      title="Have you read the Bible before?"
+      words="Either answer is a good one. It decides where Today begins, and it stays on this device: there is no account, and nothing is sent anywhere."
+      choices={NEW}
+      onPick={(newcomer) => {
+        set({ newcomer });
+        setStep(2);
+      }}
+      onSkip={() => setStep(2)}
+    />
+  ) : (
+    <Step
+      key={2}
+      at={2}
+      book={book}
+      title="How do you like to take it in?"
+      words="Today puts that first. All three are always there, and Settings changes it."
+      choices={WAYS}
+      onPick={finish}
+      onSkip={() => finish()}
+    />
+  );
+}
+
+function Step<T>({
+  at,
+  book,
+  title,
+  words,
+  choices,
+  onPick,
+  onSkip,
+}: {
+  at: number;
+  /** The book being read, whose part of the Bible colours the page. */
+  book: string;
+  title: string;
+  words: string;
+  choices: readonly Choice<T>[];
+  onPick: (value: T) => void;
+  onSkip: () => void;
+}) {
+  const step = useRef<HTMLElement>(null);
+  // The button pressed is gone with the step before: the keyboard goes on from this one.
+  useEffect(() => {
+    if (at > 1) step.current?.focus({ preventScroll: true });
+  }, [at]);
+  return (
+    <section ref={step} className="welcome chapter-enter" aria-label="Welcome" tabIndex={-1}>
+      <PlaceHead title={title} date={`Welcome to Sinai · ${at} of 2`} />
+      <p className="welcome-words">{words}</p>
+      <ul className="today-list">
+        {choices.map(({ title: name, note, icon: Icon, value }) => (
+          <TodayRow
+            key={name}
+            book={book}
+            label={name}
+            title={name}
+            note={note}
+            icon={<Icon size={18} strokeWidth={1.75} />}
+            side={<ArrowRight className="today-arrow" size={18} strokeWidth={1.75} />}
+            onPress={() => onPick(value)}
+          />
+        ))}
+      </ul>
+      <button type="button" className="today-way welcome-skip" onClick={onSkip}>
+        Skip
+      </button>
+    </section>
+  );
+}

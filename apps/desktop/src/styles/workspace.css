@@ -136,6 +136,22 @@
   min-height: 0;
 }
 
+/* A pane that was not there fades in where it stands, once the others have made room (a tab in
+   a pane that was there does not). */
+.pane-slot[data-arriving] {
+  animation: scrim var(--brisk) ease-out var(--quick) backwards;
+}
+
+/* When a pane opens or closes, the others and the borders between them glide to their new
+   places (the workspace marks itself `data-settling` for as long as that takes). */
+.workspace-frame[data-settling] > :is(.pane-slot, .ws-splitter) {
+  transition:
+    left var(--slide) var(--ease-out),
+    top var(--slide) var(--ease-out),
+    width var(--slide) var(--ease-out),
+    height var(--slide) var(--ease-out);
+}
+
 .pane-slot[hidden] {
   display: none;
 }
@@ -310,9 +326,14 @@
   font-weight: 500;
 }
 
-/* With more than one tab, the one shown sits on a quiet chip. */
-.pane-tabs:has(> .pane-tab + .pane-tab) > .pane-tab[aria-selected="true"] {
+/* With more than one tab, the one shown sits on a quiet chip, which glides to the next one shown. */
+.pane-tabs::before {
   background: var(--hover);
+  border-radius: 7px;
+}
+
+.pane-tabs:not(:has(> .pane-tab + .pane-tab))::before {
+  opacity: 0;
 }
 
 .pane-tab-label {
@@ -656,5 +677,9 @@
   .drop-preview,
   .workspace-frame {
     transition: none;
+  }
+
+  .pane-slot[data-arriving] {
+    animation: none;
   }
 }

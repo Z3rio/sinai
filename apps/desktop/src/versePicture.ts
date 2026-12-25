@@ -28,8 +28,8 @@ export interface Pictured {
 
 /** Four to five, the tallest a picture is shown whole at in most places it is sent. */
 export const PICTURE = { width: 1080, height: 1350 };
-const MARGIN = 88;
-const COLUMN = PICTURE.width - 2 * MARGIN;
+export const MARGIN = 88;
+export const COLUMN = PICTURE.width - 2 * MARGIN;
 const LEADING = 1.34;
 /** The sizes the words may have, largest first: beside a print, and without one. */
 const BESIDE = [92, 82, 74, 66, 59, 52, 46];
@@ -104,16 +104,16 @@ export function linesOf(
   return lines;
 }
 
-const SERIF = '"Literata Variable", Georgia, serif';
-const SANS = '"Inter Variable", system-ui, sans-serif';
+export const SERIF = '"Literata Variable", Georgia, serif';
+export const SANS = '"Inter Variable", system-ui, sans-serif';
 const fontOf = (piece: Pick<Piece, "italic" | "capitals">, size: number) =>
   `${piece.italic ? "italic " : ""}${piece.capitals ? "small-caps " : ""}400 ${size}px ${SERIF}`;
 
-const tone = (light: number, chroma: number, hue: number, alpha = 1) =>
+export const tone = (light: number, chroma: number, hue: number, alpha = 1) =>
   `oklch(${light} ${chroma} ${hue} / ${alpha})`;
 
 /** The colours of a look for a book: as the app's own paper, dark paper and deep fill. */
-function coloursOf(look: PictureLook, book: string) {
+export function coloursOf(look: PictureLook, book: string) {
   const { hue, chroma } = sectionOf({ code: book });
   const cream = tone(0.965, 0.008, 85);
   switch (look) {
@@ -244,6 +244,18 @@ export function drawPicture(
   context.fillStyle = colours.quiet;
   context.fillText(translation, MARGIN, 1254, COLUMN - 120);
 
+  signPicture(context, look, colours, grain);
+  return true;
+}
+
+/** What every picture ends with: the mark at the foot, and the paper's tooth over it all. */
+export function signPicture(
+  context: CanvasRenderingContext2D,
+  look: PictureLook,
+  colours: Pick<ReturnType<typeof coloursOf>, "ink" | "shadow">,
+  grain: boolean,
+) {
+  const { width, height } = PICTURE;
   context.save();
   context.translate(width - MARGIN - 76, 1254 - 40);
   context.scale(0.76, 0.76);
@@ -260,7 +272,6 @@ export function drawPicture(
       context.fillRect(0, 0, width, height);
     }
   }
-  return true;
 }
 
 /** A book's print on the deep colour of its part of the Bible, square, as the address of a PNG. */

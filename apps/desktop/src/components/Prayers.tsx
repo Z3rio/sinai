@@ -4,6 +4,7 @@ import { jump } from "../jump";
 import { useNotes } from "../notes";
 import type { Book, Passage, Prayer } from "../types";
 import { usePaneGoTo } from "./HomePage";
+import { Invite } from "./Invite";
 import { passageName } from "./NotesPanel";
 
 /** The longest prayer line, so a list stays a list. */
@@ -106,11 +107,11 @@ export function PrayerList({ books }: { books: readonly Book[] }) {
         </p>
       ) : null}
       {praying.length === 0 ? (
-        <p className="home-empty">
-          <HandHeart size={15} strokeWidth={1.75} aria-hidden="true" />
+        // The sentence alone: the field above is the way in.
+        <Invite icon={HandHeart}>
           Keep a line for each person or thing you pray for, on a verse if you like. When one is
           answered, mark it: it is kept, with its day, under Answered.
-        </p>
+        </Invite>
       ) : (
         <ul className="prayers-list" aria-label="Still praying for">
           {praying.map((prayer) => (

@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { askedNow, leaveAhead, placeAsked, placeNow, showAddress } from "./address";
+import {
+  askedNow,
+  leaveAhead,
+  placeAsked,
+  placeNow,
+  placeOpened,
+  showAddress,
+  TODAY,
+} from "./address";
+import { onOpenedAt, openedAt } from "./api";
 import { useCompact } from "./compact";
 import { BookPage } from "./components/BookPage";
 import { Dock, DockSheets, useDock } from "./components/Dock";
@@ -17,8 +26,11 @@ import { WindowBar } from "./components/WindowBar";
 import { Workspace } from "./components/Workspace";
 import { useSwipes } from "./gestures";
 import { fetchVoices } from "./naturalVoices";
+import { useNews } from "./news";
 import { useNotes } from "./notes";
+import { showPlace } from "./places";
 import { ownWindow } from "./remember";
+import { keepReminder } from "./reminder";
 import { sectionOf } from "./sections";
 import { useReader } from "./store";
 import { keepInSync, useSync } from "./sync";
@@ -89,6 +101,18 @@ async function returnToAddress(): Promise<void> {
   followAddress(reader(), true);
 }
 
+/**
+ * Goes to the verse a widget was pressed at, in the translation being read; a press on the day's
+ * reminder goes to Today.
+ */
+async function openFromOutside(url: string): Promise<void> {
+  if (url === TODAY) return showPlace("today");
+  const { library, goTo } = useReader.getState();
+  if (library.status !== "ready") return;
+  const place = await placeOpened(url, library.info.id, library.books);
+  if (place !== null) await goTo(place);
+}
+
 export function App() {
   const library = useReader((state) => state.library);
   const start = useReader((state) => state.start);
@@ -121,9 +145,16 @@ export function App() {
         void state.goTo({ ...state.reading.location, verse });
       }
       followAddress(state, true);
+      // A press on a widget started the app: it opens at the widget's verse.
+      const url = await openedAt();
+      if (url !== null) await openFromOutside(url);
     });
   }, [start]);
+  // And one while the app is open goes there.
+  useEffect(() => onOpenedAt((url) => void openFromOutside(url)), []);
   useEffect(() => useReader.subscribe((state) => followAddress(state)), []);
+  // The day's reminder is set afresh each time the app is opened.
+  useEffect(() => (ownWindow === null ? keepReminder() : undefined), []);
   useEffect(() => {
     const back = () => void returnToAddress();
     window.addEventListener("popstate", back);
@@ -140,6 +171,7 @@ export function App() {
     if (ownWindow !== null) return;
     void lookForUpdates();
     void fetchVoices();
+    void useNews.getState().load();
     // Again now and then, for a window left open for days and a look that failed. It is still at
     // most one a day.
     const timer = setInterval(() => void lookForUpdates(), 60 * 60 * 1000);

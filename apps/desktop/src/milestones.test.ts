@@ -145,6 +145,10 @@ describe("milestonesOf", () => {
     const week = days.map((day, index) => read("PSA", index + 1, `2026-12-${day}`));
     const then = milestonesOf(books, week, at("2026-12-07"));
     expect(then.reached).toEqual([{ id: "row-7", at: at("2026-12-07"), book: null }]);
+    // A reader who has the days in a row left out is shown none of them, reached or ahead.
+    const without = milestonesOf(books, week, at("2026-12-07"), false);
+    expect(without.reached).toEqual([]);
+    expect(without.next?.id.startsWith("row-")).toBe(false);
 
     const one = milestonesOf(books, week.slice(0, 5), at("2026-12-06"));
     expect(one.reached).toEqual([]);
@@ -162,7 +166,7 @@ describe("milestonesOf", () => {
     const days = ["01", "02", "03", "05", "06"];
     const five = days.map((day, index) => read("PSA", index + 1, `2026-12-${day}`));
     const goneOver = [{ read: at("2026-12-07") }];
-    const { reached } = milestonesOf(books, five, at("2026-12-07"), goneOver);
+    const { reached } = milestonesOf(books, five, at("2026-12-07"), true, goneOver);
     expect(reached).toEqual([{ id: "row-7", at: at("2026-12-07"), book: null }]);
     // A chapter read on a day already kept by heart is not the first of the day.
     const card = finishedOf(books, five, { book: "GEN", chapter: 1 }, at("2026-12-07"), goneOver);

@@ -147,6 +147,13 @@ label.setting {
   flex: 1;
 }
 
+/* The hour of the day's reminder: as wide as its figures, in the size a phone's rows are set in. */
+.setting-time {
+  width: auto;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
 .setting-button {
   height: 30px;
   padding: 0 14px;
@@ -186,7 +193,7 @@ label.setting {
   content: "";
   background: var(--pane);
   border-radius: 999px;
-  transition: translate 160ms var(--ease-out);
+  transition: translate var(--brisk) var(--spring);
 }
 
 .switch:checked {
@@ -278,12 +285,6 @@ label.setting {
 
 .settings-sheet .setting:not(label) .setting-control {
   flex-basis: 100%;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .switch::before {
-    transition: none;
-  }
 }
 
 /* ---------- A verse as a picture, and the question about chapters heard ---------- */
