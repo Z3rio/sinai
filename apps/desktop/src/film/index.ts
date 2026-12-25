@@ -13,6 +13,7 @@ import { GENESIS_2 } from "./genesis-2";
 import { GENESIS_3 } from "./genesis-3";
 import { GENESIS_7 } from "./genesis-7";
 import { GENESIS_8 } from "./genesis-8";
+import { JOHN_20 } from "./john-20";
 import { JONAH_1 } from "./jonah-1";
 import { JONAH_2 } from "./jonah-2";
 import { LUKE_2 } from "./luke-2";
@@ -39,6 +40,7 @@ export const STORIES: Partial<Record<string, Story>> = {
   "kjv MRK 15": MARK_15,
   "kjv LUK 2": LUKE_2,
   "kjv LUK 15": LUKE_15,
+  "kjv JHN 20": JOHN_20,
 };
 
 /** The film of a chapter in a translation, if there is one for the lines it is read in. */

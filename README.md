@@ -65,7 +65,7 @@ commentaries, highlights and notes.
   Either way it is read on the device, and nothing you read leaves it. With the phone locked it reads
   on, and is paused from the lock screen.
 - **A chapter as a film.** The first three chapters of Genesis, the flood (Genesis 7 and 8),
-  Exodus 3 (the burning bush), Exodus 14 (through the sea), Psalm 23, Daniel 6 (the den of lions), Jonah 1 and 2 (the storm and the great fish), Mark 4 (the sower and the storm), Mark 15 (the cross), Luke 2 (the birth of Jesus) and Luke 15 (the lost sheep, the piece of silver and the two sons) can be watched: moving block prints, with sounds, while the cast reads. Genesis 1, Psalm 23 and Luke 2 come with the app; the others are fetched the first time you watch them, a few megabytes each, and then play offline. More are to come.
+  Exodus 3 (the burning bush), Exodus 14 (through the sea), Psalm 23, Daniel 6 (the den of lions), Jonah 1 and 2 (the storm and the great fish), Mark 4 (the sower and the storm), Mark 15 (the cross), Luke 2 (the birth of Jesus), Luke 15 (the lost sheep, the piece of silver and the two sons) and John 20 (the empty tomb) can be watched: moving block prints, with sounds, while the cast reads. Genesis 1, Psalm 23 and Luke 2 come with the app; the others are fetched the first time you watch them, a few megabytes each, and then play offline. More are to come.
 - **Reading plans and progress.** The Bible in a year (a little of each part every day, in the
   order things happened, or cover to cover), the New Testament in 90 days and more, and for
   someone new to the Bible, First steps: a chapter a day for a month, starting with Mark;

@@ -1622,5 +1622,132 @@
    "size": 132002,
    "sha256": "9d79005555969ab19e774c94aa31aab97a4765210f58b6eeb990e0f91995555b"
   }
+ ],
+ "john-20": [
+  {
+   "art": "john-20/01-dark",
+   "size": 171944,
+   "sha256": "ffdf75ad6eaefa5007d831f2d43fb94b06b8e1f880cccddc60873b01ed3c42c8"
+  },
+  {
+   "art": "john-20/02-stone",
+   "size": 141630,
+   "sha256": "f288a73923c3c1ec61525f276fc6d2b8543ae5b46b44c772827e41de763aeeff"
+  },
+  {
+   "art": "john-20/03-runs",
+   "size": 123194,
+   "sha256": "6c97dbfa22f1fc03928a810fbe88ab2c799e3d2d49e21cc5d9a67eb847785f3d"
+  },
+  {
+   "art": "john-20/04-tells",
+   "size": 154076,
+   "sha256": "d74d57b4c6e1ba39eb41b92bfa207d65632a519296342e4ab14fc60f980ecf1b"
+  },
+  {
+   "art": "john-20/05-ran",
+   "size": 104628,
+   "sha256": "da06e2784c664dddf23221d270e034dcfe73da1182c60910fa2ad3bdcad9270d"
+  },
+  {
+   "art": "john-20/06-stoop",
+   "size": 100644,
+   "sha256": "f65fbe1f4b6670b13dc206ae5602297f6b03d4d4be576f90ba3662fe29b623b4"
+  },
+  {
+   "art": "john-20/08-wentin",
+   "size": 90414,
+   "sha256": "ebcbafe216c2227c61716ae486adea64b7890e586810c8ff4fa79f58557caff3"
+  },
+  {
+   "art": "john-20/09-believed",
+   "size": 76910,
+   "sha256": "d5ddf433ab394dc69b2f44962bf3f6bf0e55fb7bfcd1c5afe096042d795341bd"
+  },
+  {
+   "art": "john-20/10-home",
+   "size": 106628,
+   "sha256": "200427519f29824d3e415f611a003ce40f24fcefe79f655ded6d81ba78a78b73"
+  },
+  {
+   "art": "john-20/11-weeping",
+   "size": 102138,
+   "sha256": "0f3836aeb8e273f6719699c625c79140c280c06469b9ffdf0263553c7c722525"
+  },
+  {
+   "art": "john-20/12-lights",
+   "size": 74120,
+   "sha256": "263a4b3981d808b7b604136a0a08f3185a86991d469498d8cd7ae0f4a4866c5d"
+  },
+  {
+   "art": "john-20/13-turned",
+   "size": 132752,
+   "sha256": "1c8ab70772ea917d459b4b98e73f9f6f3e2a93c4327c63e8d4e278accc27b6bb"
+  },
+  {
+   "art": "john-20/14-gardener",
+   "size": 150626,
+   "sha256": "67e55a30d2da6dd203fe0ea8abf2d93793a16828d828a969d4429661fa1b4d19"
+  },
+  {
+   "art": "john-20/15-mary",
+   "size": 73124,
+   "sha256": "18bde2aa0e19e46b835c3ff5062b9418321d64aa040beb0a379ca1e6af468a05"
+  },
+  {
+   "art": "john-20/16-rabboni",
+   "size": 97774,
+   "sha256": "3e6f7d9a6c7cda0b6e23d313604f1d3bb3c92e8e48754f5bb09e4b2b1d21f4f2"
+  },
+  {
+   "art": "john-20/17-ascend",
+   "size": 109320,
+   "sha256": "a7f1a8611a51e21cf27f626d41c2cafcfc7088cc8788e9117b151579371f0872"
+  },
+  {
+   "art": "john-20/18-told",
+   "size": 97392,
+   "sha256": "3381723b13e00d6a25fadc7992700d1fbc0a6f7f24954b7226f42e0e06609ddc"
+  },
+  {
+   "art": "john-20/19-shut",
+   "size": 115996,
+   "sha256": "a093e559632ab9648b46665c47bd92dbfa46ad983719f1ab4afe001625290e5e"
+  },
+  {
+   "art": "john-20/20-midst",
+   "size": 110428,
+   "sha256": "bd89e7239cb2ce11d67ee1cfed84cd505b683cb2fc67929dc82dd3e6cea490f0"
+  },
+  {
+   "art": "john-20/21-hands",
+   "size": 54410,
+   "sha256": "3ff2da976a4dca6b5cfb08236f37442772649e4ef1f2c05fb6fae0f8b7369d9f"
+  },
+  {
+   "art": "john-20/22-breathed",
+   "size": 98802,
+   "sha256": "e35ceee334189e077caaff75552f84b9eb857244a991cb6f22d85f671b2fb941"
+  },
+  {
+   "art": "john-20/23-thomas",
+   "size": 88852,
+   "sha256": "a4eb22395e47eb3562594a5f700b8a1417daff10ab8363cd06e89e0c4d1a0b49"
+  },
+  {
+   "art": "john-20/24-reach",
+   "size": 104126,
+   "sha256": "61d3ad8968cd24b535736f08ac67c1501df844b51c12e7c17c128417b34cd541"
+  },
+  {
+   "art": "john-20/25-mylord",
+   "size": 55288,
+   "sha256": "c0db52ef10ae9ac5d69e67856f778ef238e547766264ef3c03c73db49cc1d5a8"
+  },
+  {
+   "art": "john-20/26-written",
+   "size": 59296,
+   "sha256": "acfb04be6c5041c777ba6d94ebf1f1a74deb91518f3321863f9d15cedabfb61a"
+  }
  ]
 }
