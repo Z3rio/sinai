@@ -607,7 +607,8 @@ describe("App", () => {
 
     expect(await screen.findByRole("heading", { level: 1, name: "John 1" })).toBeInTheDocument();
     expect(screen.getByTitle("King James Version")).toHaveTextContent("KJV");
-    expect(screen.getByText("In")).toHaveAttribute("data-strong", "G1722");
+    // The heading is there before the chapter's words are.
+    expect(await screen.findByText("In")).toHaveAttribute("data-strong", "G1722");
     expect(screen.getByText("was")).toHaveClass("mark-added");
     expect(screen.getByRole("button", { name: "Note: Or, from the first." })).toHaveClass(
       "footnote",
@@ -1327,9 +1328,13 @@ describe("App", () => {
     await user.click(
       await screen.findByRole("button", { name: /(Marriage|Wedlock).*Today’s theme/ }, slow),
     );
-    // On some days the theme is one that only leads to another, and that one is drawn anew.
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "All themes" })).toBeInTheDocument(),
+    // The themes open beside the page and read their index first, so its field is waited for.
+    await screen.findByLabelText("Find a theme", {}, slow);
+    // On some days the theme is one that only leads to another, and that one is drawn anew: the
+    // way back is asked for again each time, since the one found first may be gone by then.
+    await waitFor(
+      () => expect(screen.getByRole("button", { name: "All themes" })).toBeInTheDocument(),
+      slow,
     );
     // A tool with nothing for today still opens.
     await user.click(screen.getByRole("button", { name: "Open people and places" }));
