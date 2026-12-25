@@ -38,6 +38,9 @@ export const NEWS: readonly News[] = [
         // The way is given only where it leads to the reminder.
         ...(canRemind() ? { way: "Settings", to: { settings: "today" } } : {}),
       },
+      {
+        text: "A press on the verse on a phone’s home screen opens Sinai at that verse, also when the phone had closed it.",
+      },
     ],
   },
   {
