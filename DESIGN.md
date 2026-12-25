@@ -835,7 +835,8 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   what was not done, and no second button. They are: Favourites ("Read Luke 2", the next
   reading), Recent notes and All notes ("Write a note", a study note opened ready), Recall on
   Explore (the next reading), Watch without a film ("Voices", or "Bibles" where the films are
-  of another translation), a search no verse and no theme answers ("Open the themes"), and
+  of another translation; where no natural voice can be had, as on the web, the sentence says
+  the films are in the app and there is no button), a search no verse and no theme answers ("Open the themes"), and
   Stats' last 30 days when none of them was read ("The bars begin again with the next chapter
   you read."). The notes of a chapter have the sentence alone: the way in is the text beside
   them. A place that waits on the text and not on the reader (a chapter no commentary covers,

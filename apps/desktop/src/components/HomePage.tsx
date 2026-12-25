@@ -3,6 +3,7 @@ import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useStat
 import { excerptKey, useExcerpts } from "../excerpts";
 import { filmsIn } from "../film";
 import { useKeyboardScroll } from "../motion";
+import { offeredFor, useNaturalVoices } from "../naturalVoices";
 import { chapterBook } from "../navigation";
 import { useNews } from "../news";
 import { useNotes } from "../notes";
@@ -239,6 +240,7 @@ function Watch({
       : state.library.modules.find((module) => filmsIn(module.id).length > 0),
   );
   const name = `${chapterBook(books, target.book)} ${target.chapter}`;
+  const offered = useNaturalVoices((state) => offeredFor(state.packs, info.language) !== null);
   return (
     <>
       <PlaceHead title="Watch" />
@@ -249,7 +251,15 @@ function Watch({
           <h2 id="home-films" className="home-heading">
             Chapters to watch
           </h2>
-          {filmed === undefined ? (
+          {filmed !== undefined ? (
+            <Invite
+              icon={Clapperboard}
+              way="Bibles"
+              onPress={() => useSettings.getState().show("bibles")}
+            >
+              The films are of chapters in the {filmed.name} so far.
+            </Invite>
+          ) : offered ? (
             <Invite
               icon={Clapperboard}
               way="Voices"
@@ -259,12 +269,11 @@ function Watch({
               is here to read it.
             </Invite>
           ) : (
-            <Invite
-              icon={Clapperboard}
-              way="Bibles"
-              onPress={() => useSettings.getState().show("bibles")}
-            >
-              The films are of chapters in the {filmed.name} so far.
+            // No natural voice can be had here, as on the web: a way to the voices would lead
+            // nowhere, so there is none.
+            <Invite icon={Clapperboard}>
+              A chapter that is a story can be watched as a film in the Sinai app, where its natural
+              voices read it.
             </Invite>
           )}
         </section>
