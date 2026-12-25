@@ -30,6 +30,10 @@ export const NEWS: readonly News[] = [
     version: "0.3.25",
     lines: [
       {
+        text: "The lost sheep, the piece of silver and the two sons, Luke 15, are a film.",
+        ...watch,
+      },
+      {
         text: "On an Android phone Sinai can remind you once a day, with the day’s verse, at an hour you choose.",
         // The way is given only where it leads to the reminder.
         ...(canRemind() ? { way: "Settings", to: { settings: "today" } } : {}),
