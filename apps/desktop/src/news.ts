@@ -27,6 +27,21 @@ const watch = { way: "Watch", to: { place: "watch" } } as const;
 
 export const NEWS: readonly News[] = [
   {
+    version: "0.3.31",
+    lines: [
+      {
+        text: "On an iPhone Sinai can now remind you once a day, with the day’s verse, at an hour you choose.",
+        // The way is given only where it leads to the reminder.
+        ...(canRemind() ? { way: "Settings", to: { settings: "today" } } : {}),
+      },
+      {
+        text: "A row of days with a day of rest in it says so: “20 days in a row, 2 of rest”.",
+        way: "Stats",
+        to: { place: "stats" },
+      },
+    ],
+  },
+  {
     version: "0.3.30",
     lines: [
       { text: "Watch says which films are new since you last looked.", ...watch },
