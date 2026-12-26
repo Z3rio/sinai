@@ -152,8 +152,8 @@ have made. Then come your milestones, the prints of the books you have read thro
 **This month** and **This year** under As a picture make your reading a picture to keep or share,
 like the picture of a verse ([Notes and highlights](#notes-and-highlights)): the chapters you
 read, the days you read on, the books you finished, your longest row of days (unless you have the
-days in a row left out), the book you read most in, and a square for each day, darker the more you read. Choose light paper, dark paper or
-colour, then save it, copy it, or on a phone share it. Around the end of the year (from 20
+days in a row left out), the book you read most in, and a square for each day, darker the more you read. Choose **Paper**, **Night** or
+**Ink**, as for a verse's picture, then save it, copy it, or on a phone share it. Around the end of the year (from 20
 December to 10 January) Stats and Today offer **Your 2026 in Sinai**, and in the first three days
 of a month the month just ended, once there is enough to show: five days of reading in a month,
 twelve in a year. The cross puts the offer away on that device; the picture can still be made
@@ -264,9 +264,9 @@ newest first, with a filter. They open when you write your first note, or from *
 right, and stay as you leave them. On a phone or tablet the bar also has **Share**, wherever the system
 can send things on: the verses, with a link that opens at them.
 
-**Make a picture** in the same bar or menu sets the verses you picked beside their book's print, on
-light paper, dark paper or the colour of that part of the Bible. Save it, copy it, or on a phone
-share it. It is drawn on your device, so it works offline. A long passage gets the chapter's
+**Make a picture** in the same bar or menu sets the verses you picked beside their book's print. Choose
+**Paper** (light), **Night** (dark) or **Ink** (the colour of that part of the Bible), then save
+it, copy it, or on a phone share it. It is drawn on your device, so it works offline. A long passage gets the chapter's
 number in place of the print; one too long for that too has to be made shorter.
 
 A study note stands on its own with
