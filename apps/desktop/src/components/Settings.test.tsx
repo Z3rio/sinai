@@ -128,6 +128,35 @@ describe("Settings", () => {
     }
   });
 
+  it("offers the reminder on an iPhone, whose leave is asked for when it is turned on", async () => {
+    Object.assign(window, { __TAURI_INTERNALS__: {} });
+    const agent = vi
+      .spyOn(navigator, "userAgent", "get")
+      .mockReturnValue("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)");
+    // The phone says no, to the look and to the question.
+    vi.mocked(invoke).mockImplementation(async (command) =>
+      command === "reminder_allowed" || command === "ask_reminder" ? false : [],
+    );
+    useReminder.setState({ on: false, at: "08:00", allowed: false });
+    const user = userEvent.setup();
+    try {
+      render(<Settings />);
+      act(() => useSettings.getState().show("today"));
+      const reminder = await screen.findByRole("switch", { name: "A reminder each day" });
+      expect(invoke).not.toHaveBeenCalledWith("ask_reminder");
+
+      await user.click(reminder);
+      expect(invoke).toHaveBeenCalledWith("ask_reminder");
+      expect(
+        await screen.findByText(/in the phone’s settings, under Notifications and Sinai/),
+      ).toBeInTheDocument();
+    } finally {
+      agent.mockRestore();
+      Reflect.deleteProperty(window, "__TAURI_INTERNALS__");
+      useReminder.setState({ on: false, at: "08:00", allowed: false });
+    }
+  });
+
   it("keeps whether chapters heard are marked as read", async () => {
     const user = userEvent.setup();
     vi.mocked(invoke).mockResolvedValue([{ id: "phonon-en", language: "en", usable: true }]);

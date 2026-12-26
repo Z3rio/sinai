@@ -3,18 +3,22 @@
 // of how the app is set (`remember.ts`).
 //
 // The page says when and the phone shows it with the app closed: on Android, through
-// `SinaiReminder` (`src-tauri/android`, `Reminder.kt`). Nowhere else yet, and there the setting
-// is not shown.
+// `SinaiReminder` (`src-tauri/android`, `Reminder.kt`), which reads the day's verse when its hour
+// comes; on an iPhone, through the shell (`src-tauri/src/notices.rs`), which wants each day's
+// words up front. Nowhere else, and there the setting is not shown.
 //
 // Calm by construction: the coming fourteen days are set each time the app is opened, and no
 // more, so a reader who stops opening Sinai stops being reminded. A day already read is left out.
 
 import { create } from "zustand";
+import { askReminder, type Notice, reminderAllowed, setReminder, verseInTranslations } from "./api";
+import { chapterBook } from "./navigation";
 import { useNotes } from "./notes";
 import { localDate } from "./progress";
 import { recall, remember } from "./remember";
 import { useReader } from "./store";
-import { readOn } from "./today";
+import { readOn, verseFor } from "./today";
+import type { Book } from "./types";
 
 /** What the Android app gives the page. */
 interface SinaiReminder {
@@ -31,8 +35,15 @@ interface SinaiReminder {
 
 const android = () => (globalThis as { SinaiReminder?: SinaiReminder }).SinaiReminder;
 
+/** The Sinai app on an iPhone or an iPad, whose web view may call itself a Mac. */
+export const onIphone = (): boolean =>
+  typeof window !== "undefined" &&
+  "__TAURI_INTERNALS__" in window &&
+  (/iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (/Macintosh/.test(navigator.userAgent) && (navigator.maxTouchPoints ?? 0) > 1));
+
 /** Whether a reminder can be set here. */
-export const canRemind = (): boolean => android() !== undefined;
+export const canRemind = (): boolean => android() !== undefined || onIphone();
 
 /** How many days ahead are set. */
 export const DAYS = 14;
@@ -81,15 +92,71 @@ function saved(): Reminding {
 
 export const useReminder = create<ReminderState>()((set, get) => ({
   ...saved(),
-  allowed: android()?.allowed() ?? false,
+  // An iPhone answers in a moment (`look`). Until then a reminder that is on is taken to be
+  // allowed, as it was when it was turned on.
+  allowed: android()?.allowed() ?? (onIphone() && saved().on),
   set(change) {
     set(change);
     const { on, at } = get();
     remember("reminder", { on, at });
-    if (change.on === true) android()?.ask();
+    if (change.on !== true) return;
+    android()?.ask();
+    // An iPhone puts its question to the reader the first time, and answers by itself after.
+    if (onIphone()) {
+      askReminder().then(
+        (allowed) => set({ allowed }),
+        () => {},
+      );
+    }
   },
-  look: () => set({ allowed: android()?.allowed() ?? false }),
+  look() {
+    const phone = android();
+    if (phone !== undefined) set({ allowed: phone.allowed() });
+    else if (onIphone()) {
+      reminderAllowed().then(
+        (allowed) => set({ allowed }),
+        () => {},
+      );
+    }
+  },
 }));
+
+/**
+ * The notices of the days at `times` for an iPhone: each day's verse under its reference, in the
+ * translation being read. The list counts verses as the King James Version does, so each verse
+ * is looked up where the translation has it; a day whose verse it leaves out has no notice.
+ */
+export async function noticesFor(
+  times: readonly number[],
+  translation: string,
+  books: readonly Book[],
+): Promise<Notice[]> {
+  const notices = await Promise.all(
+    times.map(async (at): Promise<Notice | null> => {
+      const verse = verseFor(localDate(at));
+      if (verse === null) return null;
+      const numbers = Array.from({ length: verse.to - verse.from + 1 }, (_, at) => verse.from + at);
+      const found = await Promise.all(
+        numbers.map(async (number) => {
+          const all = await verseInTranslations(verse.book, verse.chapter, number, "kjv");
+          return all.find((one) => one.module === translation);
+        }),
+      );
+      const [first] = found;
+      const last = found.at(-1);
+      const words = found.map((one) => one?.text ?? null);
+      if (first === undefined || last === undefined || words.includes(null)) return null;
+      const verses =
+        first.verse === last.verse ? `${first.verse}` : `${first.verse}\u2013${last.verse}`;
+      return {
+        at,
+        title: `${chapterBook(books, verse.book)} ${first.chapter}:${verses}`,
+        body: words.join(" "),
+      };
+    }),
+  );
+  return notices.filter((notice) => notice !== null);
+}
 
 /**
  * Tells the phone the coming days' times: now, when the app comes back to the front, and when
@@ -97,11 +164,21 @@ export const useReminder = create<ReminderState>()((set, get) => ({
  */
 export function keepReminder(): () => void {
   const phone = android();
-  if (phone === undefined) return () => {};
+  if (phone === undefined && !onIphone()) return () => {};
   let told = "";
   let asked = false;
+  /** The telling an iPhone is in the middle of: a later one takes its place. */
+  let latest = 0;
+  const tellIphone = async (times: readonly number[], translation: string, books: Book[]) => {
+    latest += 1;
+    const mine = latest;
+    const notices = await noticesFor(times, translation, books);
+    if (mine === latest) await setReminder(notices);
+  };
   const tell = () => {
-    const { on, at } = useReminder.getState();
+    const { at, allowed } = useReminder.getState();
+    // An iPhone that does not let Sinai show notices is told of none.
+    const on = useReminder.getState().on && (phone !== undefined || allowed);
     const { library } = useReader.getState();
     const { progress, loadProgress } = useNotes.getState();
     if (library.status !== "ready") return;
@@ -116,13 +193,21 @@ export function keepReminder(): () => void {
     const times = JSON.stringify(on ? reminderTimes(now, at, read) : []);
     if (times + library.info.id === told) return;
     told = times + library.info.id;
-    phone.set(times, library.info.id);
+    if (phone !== undefined) phone.set(times, library.info.id);
+    else {
+      tellIphone(JSON.parse(times) as number[], library.info.id, library.books).catch(() => {
+        // Not told after all: the next change tells it again.
+        told = "";
+      });
+    }
   };
   const front = () => {
     if (document.visibilityState !== "visible") return;
     useReminder.getState().look();
     tell();
   };
+  // An iPhone says whether it still lets Sinai show notices: the reader may have taken that back.
+  if (phone === undefined) useReminder.getState().look();
   tell();
   const stops = [
     useReminder.subscribe(tell),

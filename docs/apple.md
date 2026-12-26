@@ -336,6 +336,37 @@ handful of days as the run's artifact (`gh run download <run> -n Sinai-widgets-<
 home screen's are as an iPhone draws them; the lock screen's are a likeness, white over grey,
 since only a phone tints them.
 
+## The reminder
+
+The day's reminder (DESIGN.md, The reminder; [guide.md](guide.md#a-reminder-each-day)) is the
+iPhone's own local notices, set from Rust: `src-tauri/src/notices.rs` has the three commands the
+page calls (`src/reminder.ts`), and `src-tauri/src/notices/phone.rs` talks to
+`UNUserNotificationCenter` through the `objc2` crates Tauri already uses. There is no Swift for
+it and nothing for `ios.mjs` to add: a local notice needs no capability, no entitlement, no line
+in `Info.plist` and no new identifier. The one thing the Xcode project needs is Apple's
+`UserNotifications` among the frameworks the app links, which `bundle.iOS.frameworks` in
+`tauri.conf.json` asks for. Rust finds Apple's classes by name when the app runs, so nothing at
+build time says a framework is missing: without that line the app could stop at its start.
+
+- **Leave is asked when the reader turns it on**, in Settings or in the welcome, and never at
+  the start. The phone puts its question once; after a no, only the phone's own settings
+  (Notifications, Sinai) change it, and the page says so.
+- **Fourteen notices at a time**, one for each coming day at the reader's hour, each with that
+  day's verse in the translation being read, in place of those set before. They are set each
+  time Sinai is opened or comes to the front, and when the hour, the translation or what was read
+  today changes. Each is set as a number of seconds from now rather than as a date, so the hour
+  is worked out by the page on each day's own clock, through a change of the clocks. An iPhone
+  keeps at most 64 for an app.
+- **A press** comes to `phone.rs`'s delegate, which tells the page the address `sinai://today`
+  the way a widget's press arrives (`deep-link://new-url`). A press that starts Sinai tells
+  nobody, and needs not: Sinai starts on Today. A notice due while Sinai is in front is shown
+  all the same.
+- **Checking it** needs a phone or a simulator: `phone.rs` is only compiled for the iPhone, so
+  the checks on Windows and Linux do not see it. It can be type-checked anywhere, though, since
+  it uses nothing of the app: `rustup target add aarch64-apple-ios`, then `cargo check --target
+  aarch64-apple-ios` on a crate holding that one file and its four crates. The iPhone workflow
+  builds it for real.
+
 ## No Mac at hand
 
 GitHub builds Sinai for the iPhone on one of its own Macs: the **iPhone** workflow

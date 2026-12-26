@@ -867,16 +867,22 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   - The words are always those of the translation being read.
 - **The welcome** (`components/Welcome.tsx`), in Today's place the first time it opens for a
   reader who has read and written nothing: no chapter read, no favourite, highlight or note, no
-  plan. Two questions, then Today; nothing over the app, no mark, no picture. Each is a page
-  like a place's own: "Welcome to Sinai · 1 of 2" in caps where Today has its date, the
+  plan. Two questions, three on a phone that can remind, then Today; nothing over the app, no
+  mark, no picture. Each is a page
+  like a place's own: "Welcome to Sinai · 1 of 2" (of 3 on such a phone) in caps where Today has
+  its date, the
   question as the title, a sentence in muted 14px on what the answer decides (the first also
   says it stays on the device, with no account and nothing sent), the answers as rows of
   Today's list (an icon in the accent, the answer in the serif, what it does under it whole,
   an arrow) and a hairline button, Skip. "Have you read the Bible before?": new to it, and the
   Read row begins with Mark 1 until a chapter is read; read before, and First steps is not
   offered beside the list. "How do you like to take it in?": reading, listening or watching,
-  which is what Today puts first. Skipping leaves things as they were. It is over once the
-  second is answered or skipped and never comes back; a reader who has read or written
+  which is what Today puts first. On a phone with [the reminder](#the-reminder), and nowhere
+  else, "Would you like a reminder each day?", whose sentence says what the notice is and that it
+  comes at eight in the morning: "Yes, remind me" turns it on at 08:00 and the phone asks its
+  leave there and then; "No reminder" leaves it off, for Settings to turn on.
+  Skipping leaves things as they were. It is over once the
+  last is answered or skipped and never comes back; a reader who has read or written
   anything never sees it. On a first opening it is there at once, before the notes have
   answered; elsewhere Today waits to know. It is only ever on Today: a chapter's address opens
   the chapter. It asks the engine nothing.
@@ -1088,12 +1094,13 @@ the year's verses inside the app, as on the iPhone.
 
 ### The reminder
 
-One notice a day with the day's verse, at an hour the reader chooses: off until asked for, and on
-an Android phone only for now. Where it cannot be shown its settings are not there
-(`canRemind` in `reminder.ts`).
+One notice a day with the day's verse, at an hour the reader chooses: off until asked for, on an
+Android phone and an iPhone. Where it cannot be shown (a computer, the web) its settings are not
+there (`canRemind` in `reminder.ts`), and [the welcome](#home-and-book-pages) does not ask about it.
 
 - **In the settings** (Today, under the three there): a switch, "A reminder each day", whose line
-  says all it does. Turned on, it asks the phone's leave to show notices, and a second row, "The
+  says all it does. Turned on, it asks the phone's leave to show notices (the phone's own
+  question, the first time; never when Sinai starts), and a second row, "The
   hour", shows under it with the phone's own time field (the sync page's field, as wide as its
   figures, in tabular figures; 08:00 until chosen). If the phone does not let Sinai show notices,
   one line in `--muted` under the rows says so and where to allow them. No dialog of Sinai's own.
@@ -1101,14 +1108,19 @@ an Android phone only for now. Where it cannot be shown its settings are not the
   mountain in one colour that Android asks every notice to carry (the one a chapter read aloud
   shows there); the title is the verse's reference and the text is the verse, whole when the
   notice is opened out. It is the verse on Today and on the widget, in the translation being
-  read where the year's verses are in the app in it. Nothing else: no call to read, no days in a
+  read where the year's verses are in the app in it. An iPhone's carries Sinai's icon and name,
+  and the verse in the translation being read whichever it is: the page hands each day's words
+  over when it lays the notices out. Nothing else: no call to read, no days in a
   row, no days missed, no button. A press opens Today.
 - **Calm by construction.** Each time Sinai is opened it sets the coming fourteen days and no
   more, so a reader who stops opening Sinai stops being reminded two weeks later, without having
   to turn anything off. A day already read before its hour has its notice taken back. A new
   day's notice takes the place of the last, so they never pile up. The phone chooses the minute,
   near the hour and within the hour at the latest: to the minute, the reader would have to allow
-  exact alarms, and a verse is not worth asking that.
+  exact alarms, and a verse is not worth asking that. An iPhone shows each at its minute, and
+  cannot have one notice take another's place: the notices of days Sinai was not opened lie
+  together under Sinai's name in the phone's list, each with its own day's verse, fourteen at
+  the most, and opening Sinai clears them.
 - **Private:** the choice and the hour are kept on the device with the appearance, not in the
   notes, and the verses are in the app. Nothing is fetched or sent.
 

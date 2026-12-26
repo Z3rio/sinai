@@ -212,6 +212,28 @@ export function verseInTranslations(
   return invoke<VerseThere[]>("verse_in_translations", { book, chapter, verse, module });
 }
 
+/** A notice an iPhone is to show: when, in milliseconds since 1970, and its two lines. */
+export interface Notice {
+  at: number;
+  title: string;
+  body: string;
+}
+
+/** Whether an iPhone lets Sinai show notices (`src-tauri/src/notices.rs`). */
+export function reminderAllowed(): Promise<boolean> {
+  return invoke<boolean>("reminder_allowed");
+}
+
+/** Asks an iPhone's leave to show notices: it asks the reader the first time. Whether it is given. */
+export function askReminder(): Promise<boolean> {
+  return invoke<boolean>("ask_reminder");
+}
+
+/** Lays out an iPhone's coming notices, in place of those laid out before. */
+export function setReminder(notices: readonly Notice[]): Promise<void> {
+  return invoke<void>("set_reminder", { notices });
+}
+
 /**
  * The address the app was opened at from outside, by a press on a widget (`sinai://read/...`).
  * Null when it was opened as usual, and on a computer and the web, where nothing opens it so.

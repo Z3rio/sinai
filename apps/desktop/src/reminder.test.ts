@@ -1,7 +1,11 @@
+import { invoke } from "@tauri-apps/api/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Notice } from "./api";
 import { useNotes } from "./notes";
-import { DAYS, keepReminder, reminderTimes, useReminder } from "./reminder";
+import { DAYS, keepReminder, noticesFor, reminderTimes, useReminder } from "./reminder";
 import { useReader } from "./store";
+
+vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
 /** A time on a day of March 2027, the month the clocks change in. */
 const at = (day: number, hour: number, minute = 0) =>
@@ -102,5 +106,100 @@ describe("what the phone is told", () => {
     stop = keepReminder();
     expect(set).not.toHaveBeenCalled();
     expect(loadProgress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("what an iPhone is told", () => {
+  const psalms = [{ code: "PSA", name: "Psalms", chapters: [103] }];
+  let stop = () => {};
+  /** Whether the phone lets Sinai show notices. */
+  let leave = true;
+  /** Each list of notices the phone was given, in turn. */
+  const told = () =>
+    vi
+      .mocked(invoke)
+      .mock.calls.filter(([command]) => command === "set_reminder")
+      .map(([, given]) => (given as { notices: Notice[] }).notices);
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(at(20, 7));
+    leave = true;
+    Object.assign(window, { __TAURI_INTERNALS__: {} });
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15",
+    );
+    vi.mocked(invoke)
+      .mockReset()
+      .mockImplementation(async (command, given) => {
+        if (command === "reminder_allowed" || command === "ask_reminder") return leave;
+        if (command !== "verse_in_translations") return undefined;
+        const { chapter, verse } = given as { chapter: number; verse: number };
+        return [
+          { module: "kjv", chapter, verse, text: `Words of verse ${verse}.`, sure: true },
+          // One that counts a verse on, and leaves the hundred and twenty-first psalm's second out.
+          {
+            module: "other",
+            chapter,
+            verse: verse + 1,
+            text: chapter === 121 && verse === 2 ? null : `Other words ${verse}.`,
+            sure: true,
+          },
+        ];
+      });
+    useReader.setState({
+      library: { status: "ready", info: { id: "kjv" }, books: psalms, modules: [] },
+    } as never);
+    useNotes.setState({
+      progress: { read: [], favourites: [], plan: null, byHeart: [], prayers: [], loaded: true },
+    });
+    useReminder.setState({ on: false, at: "08:00", allowed: false });
+  });
+
+  afterEach(() => {
+    stop();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    Reflect.deleteProperty(window, "__TAURI_INTERNALS__");
+  });
+
+  it("is each coming day's verse under its reference, once the phone gives its leave", async () => {
+    stop = keepReminder();
+    // Off, and not yet allowed: nothing is asked of the reader at the start.
+    expect(invoke).not.toHaveBeenCalledWith("ask_reminder");
+    useReminder.getState().set({ on: true });
+    await vi.waitFor(() => expect(told().at(-1)).toHaveLength(DAYS));
+    expect(invoke).toHaveBeenCalledWith("ask_reminder");
+    expect(told().at(-1)?.[0]).toEqual({
+      at: at(20, 8),
+      title: "Psalm 103:12",
+      body: "Words of verse 12.",
+    });
+    expect(useReminder.getState().allowed).toBe(true);
+  });
+
+  it("is nothing where the phone does not give its leave", async () => {
+    leave = false;
+    stop = keepReminder();
+    useReminder.getState().set({ on: true });
+    await vi.waitFor(() => expect(invoke).toHaveBeenCalledWith("ask_reminder"));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(useReminder.getState().allowed).toBe(false);
+    expect(told().flat()).toEqual([]);
+  });
+
+  it("has a stretch of verses whole, as the translation numbers them, or no notice", async () => {
+    // 27 January: Psalm 121:1-2. 20 March: Psalm 103:12.
+    const days = [new Date(2027, 0, 27, 8).getTime(), at(20, 8)];
+    const [stretch, ...rest] = await noticesFor(days, "kjv", psalms as never);
+    expect(stretch).toEqual({
+      at: days[0],
+      title: "Psalm 121:1\u20132",
+      body: "Words of verse 1. Words of verse 2.",
+    });
+    expect(rest).toHaveLength(1);
+
+    const other = await noticesFor(days, "other", psalms as never);
+    expect(other).toEqual([{ at: days[1], title: "Psalm 103:13", body: "Other words 12." }]);
   });
 });

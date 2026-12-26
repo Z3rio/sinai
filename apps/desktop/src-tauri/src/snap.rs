@@ -7,7 +7,8 @@
 //! Tauri lays a window of the same kind along the edges for resizing (`TAURI_DRAG_RESIZE_BORDERS`).
 //! Ours goes just under it, so the thin strip at the top still resizes.
 //!
-//! The only unsafe code in Sinai: every call into Windows is unsafe.
+//! With the iPhone's notices (`notices/phone.rs`), the only unsafe code in Sinai: every call into
+//! Windows is unsafe.
 #![allow(unsafe_code)]
 
 use std::sync::OnceLock;
