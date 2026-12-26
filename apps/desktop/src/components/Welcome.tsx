@@ -11,6 +11,8 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { useNews } from "../news";
 import { canRemind, useReminder } from "../reminder";
+import { useReader } from "../store";
+import type { Location } from "../types";
 import { type TakenIn, useWelcome } from "../welcome";
 import { PlaceHead } from "./HomePage";
 import { TodayRow } from "./Today";
@@ -78,7 +80,7 @@ const REMIND: readonly Choice<boolean>[] = [
  * nothing: two questions, and a third on a phone that can remind (`reminder.ts`), each of which
  * can be skipped, then Today. What is answered stays on the device, and it is never shown again.
  */
-export function Welcome({ book }: { book: string }) {
+export function Welcome({ book, begins }: { book: string; begins: Location | null }) {
   const set = useWelcome((state) => state.set);
   const [step, setStep] = useState(1);
   const reminds = canRemind();
@@ -100,6 +102,8 @@ export function Welcome({ book }: { book: string }) {
       choices={NEW}
       onPick={(newcomer) => {
         set({ newcomer });
+        // The text is turned there behind the welcome, so that Read begins where Today does.
+        if (newcomer && begins !== null) void useReader.getState().goTo(begins, false);
         setStep(2);
       }}
       onSkip={() => setStep(2)}

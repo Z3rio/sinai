@@ -1571,6 +1571,53 @@ describe("App", () => {
     }
   });
 
+  it("begins a reader new to the Bible with Mark 1, on Today and in Read alike", async () => {
+    useWelcome.setState({ seen: false });
+    useReader.setState({ page: { kind: "home" } });
+    serveModule();
+    const served = mockedInvoke.getMockImplementation();
+    const mark: Book = {
+      code: "MRK",
+      name: "Mark",
+      group: "new_testament",
+      chapters: range(1, 16),
+    };
+    mockedInvoke.mockImplementation(async (command, args) => {
+      if (command === "list_books") return [...books, mark];
+      if (command === "get_chapter" && (args as { book: string }).book === "MRK") {
+        return {
+          book: "MRK",
+          chapter: 1,
+          verses: [{ number: 1, nodes: [{ text: "The gospel." }] }],
+        };
+      }
+      return served?.(command, args);
+    });
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(await screen.findByRole("button", { name: "It is new to me" }));
+    await user.click(await screen.findByRole("button", { name: "Reading" }));
+
+    // Today's reading and the text behind it are the same chapter.
+    expect(await screen.findByRole("button", { name: "Read: Mark 1" })).toBeInTheDocument();
+    expect(useReader.getState().reading.location).toEqual({ book: "MRK", chapter: 1 });
+  });
+
+  it("leaves a newcomer where the text stands in a translation without Mark", async () => {
+    useWelcome.setState({ seen: false });
+    useReader.setState({ page: { kind: "home" } });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(await screen.findByRole("button", { name: "It is new to me" }));
+    await user.click(await screen.findByRole("button", { name: "Reading" }));
+
+    expect(await screen.findByRole("button", { name: "Read: John 1" })).toBeInTheDocument();
+    expect(useReader.getState().reading.location).toEqual({ book: "JHN", chapter: 1 });
+  });
+
   it("lets each step of the welcome be skipped", async () => {
     useWelcome.setState({ seen: false });
     useReader.setState({ page: { kind: "home" } });

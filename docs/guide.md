@@ -49,8 +49,8 @@ Across the top of the window are the app's places: **Today**, **Read**, **Watch*
 and the others are a row at the top of it. They are in Go to as well.
 
 The first time Today opens, before you have read or written anything, Sinai asks two things:
-whether the Bible is new to you (then Today begins with Mark, the shortest account of the life
-of Jesus) and whether you like best to read, to listen or to watch, which is what Today puts
+whether the Bible is new to you (then Today and Read begin with Mark, the shortest account of
+the life of Jesus) and whether you like best to read, to listen or to watch, which is what Today puts
 first. On a phone it asks a third: whether you would like [a reminder each
 day](#a-reminder-each-day). Yes turns it on at eight in the morning, and the phone then asks
 whether Sinai may show notices; no leaves it off. Each can be skipped, the answers stay on your

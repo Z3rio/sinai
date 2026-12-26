@@ -878,8 +878,9 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   says it stays on the device, with no account and nothing sent), the answers as rows of
   Today's list (an icon in the accent, the answer in the serif, what it does under it whole,
   an arrow) and a hairline button, Skip. "Have you read the Bible before?": new to it, and the
-  Read row begins with Mark 1 until a chapter is read; read before, and First steps is not
-  offered beside the list. "How do you like to take it in?": reading, listening or watching,
+  text is turned to Mark 1 behind the welcome (where the translation has it), so that Today's
+  Read row and Read begin with the same chapter: Today always goes on from where the text
+  stands; read before, and First steps is not offered beside the list. "How do you like to take it in?": reading, listening or watching,
   which is what Today puts first. On a phone with [the reminder](#the-reminder), and nowhere
   else, "Would you like a reminder each day?", whose sentence says what the notice is and that it
   comes at eight in the morning: "Yes, remind me" turns it on at 08:00 and the phone asks its
