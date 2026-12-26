@@ -601,7 +601,10 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
 - **Note marker:** a 13px sticky-note icon in the accent after the verse a note starts at, at
   75% opacity, opening the note in the panel.
 - **Notes panel:** 340px on the ground to the right of the page, the mirror of the sidebar; the
-  inset page gives up its right margin, the edge page gains a right hairline. A 44px head holds
+  inset page gives up its right margin, the edge page gains a right hairline. It starts as the
+  reader left it. A first opening has it shut, since there is nothing to put in it and an empty
+  panel beside the welcome asks for attention nobody gave: the welcome stands with the book
+  list alone, and the panel comes with the first note or from Study, and stays as it is left. A 44px head holds
   a segmented This chapter / All notes control and New study note (a pane's tab, or the study
   dock, puts them away). Cards are flat until
   hovered: the passage in the accent (11.5px semibold, tabular), the time it was last changed,

@@ -260,7 +260,8 @@ Click a verse number to pick that verse, Shift-click another to take in a range,
 text. A small bar offers five highlight colours, a note, a star, learning the verses by heart,
 and copying them; so does right-clicking a verse (or the context-menu key, or Shift F10), which
 also searches for the words you selected. Notes sit beside the text: the notes of the chapter you are reading, or all of them,
-newest first, with a filter. On a phone or tablet the bar also has **Share**, wherever the system
+newest first, with a filter. They open when you write your first note, or from **Study** at the top
+right, and stay as you leave them. On a phone or tablet the bar also has **Share**, wherever the system
 can send things on: the verses, with a link that opens at them.
 
 **Make a picture** in the same bar or menu sets the verses you picked beside their book's print, on

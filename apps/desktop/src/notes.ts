@@ -17,6 +17,7 @@ import type {
   Prayer,
   ReadChapter,
 } from "./types";
+import { firstOpening } from "./welcome";
 
 /** What the notes panel shows: the notes of the chapter being read, or every note. */
 export type NotesView = "chapter" | "all";
@@ -201,6 +202,19 @@ let saveTimer: number | undefined;
 let saving: Promise<void> = Promise.resolve();
 let spotlights = 0;
 
+/**
+ * Whether the notes start open: as the reader left them. A first opening has nothing to put in
+ * them, and an empty panel beside the welcome asks for attention the reader did not give: they
+ * stay shut, there and from then on, until the reader opens them. A reader from before, who never
+ * shut them, has them open as always.
+ */
+function startsOpen(): boolean {
+  const kept = recall<boolean>("notes-panel");
+  if (kept !== null) return kept;
+  if (firstOpening) remember("notes-panel", false);
+  return !firstOpening;
+}
+
 export const useNotes = create<NotesState>()((set, get) => {
   /** Writes the open note if it has changes. */
   const save = (): Promise<void> => {
@@ -280,7 +294,7 @@ export const useNotes = create<NotesState>()((set, get) => {
     ...notesInitialState,
     // On a computer the notes open beside the text until the reader closes them; on a phone
     // they cover it, so the app never starts with them open.
-    panelOpen: !isCompact() && (recall<boolean>("notes-panel") ?? true),
+    panelOpen: !isCompact() && startsOpen(),
 
     reload: () => refresh(),
 
