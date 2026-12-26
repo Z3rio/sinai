@@ -17,6 +17,7 @@ import { chapterBook } from "../navigation";
 import { useNotes } from "../notes";
 import { sectionOf } from "../sections";
 import { useReader } from "../store";
+import { restOf } from "../streak";
 import type { Book, Location, ReadChapter } from "../types";
 import { useWayOn } from "../wayOn";
 import { sectionColour } from "./HomePage";
@@ -329,7 +330,7 @@ export function Finished({
             "Day one"
           ) : (
             <span>
-              <Tick from={streak.from} to={streak.days} /> days in a row
+              <Tick from={streak.from} to={streak.days} /> days in a row{restOf(streak.rest)}
             </span>
           )}
         </p>

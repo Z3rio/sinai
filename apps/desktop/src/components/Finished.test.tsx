@@ -44,6 +44,24 @@ test("presses the chapter's number and says it is read, how far the book is, the
   expect(onClose).toHaveBeenCalled();
 });
 
+test("names a day of rest in the row, which is why it grew by two", () => {
+  // Read three days ago and the day after, yesterday rested on: today's chapter makes four.
+  const { container } = render(
+    <Finished
+      books={books}
+      read={[
+        { book: "GEN", chapter: 1, read: today - 60 * 3_600_000 },
+        { book: "GEN", chapter: 2, read: today - 36 * 3_600_000 },
+      ]}
+      place={{ book: "GEN", chapter: 3 }}
+      onClose={vi.fn()}
+    />,
+  );
+  expect(container.querySelector(".finished-streak")).toHaveTextContent(
+    "4 days in a row, 1 of rest",
+  );
+});
+
 test("says nothing of the days in a row to a reader who has them left out", () => {
   useAppearance.getState().set({ streak: "hidden" });
   const { container } = render(

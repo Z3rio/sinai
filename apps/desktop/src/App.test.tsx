@@ -1414,6 +1414,22 @@ describe("App", () => {
     expect(screen.getByText(/: none$/)).toBeInTheDocument();
   });
 
+  it("names the day of rest in a row on Stats, beside the days of reading", async () => {
+    useReader.setState({ page: { kind: "home", place: "stats" } });
+    const day = 24 * 60 * 60 * 1000;
+    // Three days read and the day between rested on: four days in a row.
+    [3, 2, 0].forEach((ago, at) => {
+      notebook.read.set(`JHN ${at + 1}`, Date.now() - ago * day);
+    });
+    serveModule();
+    render(<App />);
+
+    expect((await screen.findByText("days in a row, 1 of rest")).previousSibling).toHaveTextContent(
+      "4",
+    );
+    expect(screen.getByText("days of reading").previousSibling).toHaveTextContent("3");
+  });
+
   it("shows the days in a row beside the week, and the longest row when it was longer", async () => {
     useReader.setState({ page: { kind: "home" } });
     const day = 24 * 60 * 60 * 1000;
@@ -1569,6 +1585,53 @@ describe("App", () => {
     } finally {
       Reflect.deleteProperty(globalThis, "SinaiReminder");
     }
+  });
+
+  it("begins a reader new to the Bible with Mark 1, on Today and in Read alike", async () => {
+    useWelcome.setState({ seen: false });
+    useReader.setState({ page: { kind: "home" } });
+    serveModule();
+    const served = mockedInvoke.getMockImplementation();
+    const mark: Book = {
+      code: "MRK",
+      name: "Mark",
+      group: "new_testament",
+      chapters: range(1, 16),
+    };
+    mockedInvoke.mockImplementation(async (command, args) => {
+      if (command === "list_books") return [...books, mark];
+      if (command === "get_chapter" && (args as { book: string }).book === "MRK") {
+        return {
+          book: "MRK",
+          chapter: 1,
+          verses: [{ number: 1, nodes: [{ text: "The gospel." }] }],
+        };
+      }
+      return served?.(command, args);
+    });
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(await screen.findByRole("button", { name: "It is new to me" }));
+    await user.click(await screen.findByRole("button", { name: "Reading" }));
+
+    // Today's reading and the text behind it are the same chapter.
+    expect(await screen.findByRole("button", { name: "Read: Mark 1" })).toBeInTheDocument();
+    expect(useReader.getState().reading.location).toEqual({ book: "MRK", chapter: 1 });
+  });
+
+  it("leaves a newcomer where the text stands in a translation without Mark", async () => {
+    useWelcome.setState({ seen: false });
+    useReader.setState({ page: { kind: "home" } });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(await screen.findByRole("button", { name: "It is new to me" }));
+    await user.click(await screen.findByRole("button", { name: "Reading" }));
+
+    expect(await screen.findByRole("button", { name: "Read: John 1" })).toBeInTheDocument();
+    expect(useReader.getState().reading.location).toEqual({ book: "JHN", chapter: 1 });
   });
 
   it("lets each step of the welcome be skipped", async () => {

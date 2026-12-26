@@ -19,7 +19,7 @@ import { streakOf } from "../streak";
 import { openNotes } from "../study";
 import { nextReading } from "../today";
 import type { Book, Highlighted, Location, ModuleInfo, Note, Place } from "../types";
-import { startFrom, useWelcome } from "../welcome";
+import { useWelcome } from "../welcome";
 import { useIsLead, usePane, useView } from "../workspace/pane";
 import { Explore } from "./Explore";
 import { FilmShelf, useFilms } from "./FilmShelf";
@@ -100,13 +100,13 @@ export function HomePage({
       ready
         ? nextReading(
             books,
-            startFrom(books, stopped, isNew, record.read.length),
+            stopped,
             record.read,
             plan === undefined || followed === null ? null : { plan, followed },
             today,
           )
         : null,
-    [ready, books, stopped, isNew, record.read, plan, followed, today],
+    [ready, books, stopped, record.read, plan, followed, today],
   );
   // The way in by Mark is offered to a reader who has not said the Bible is known to them.
   const newcomer =

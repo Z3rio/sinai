@@ -308,6 +308,8 @@ export interface LookBack {
   books: number;
   /** Its longest row of days, as the streak counts one. */
   row: number;
+  /** The days of rest in that row. */
+  rest: number;
   /** The book the most chapters were read in, if one leads alone. */
   most: { code: string; chapters: number } | null;
 }
@@ -324,6 +326,7 @@ export function lookBackOf(
   };
   const mine = read.filter((entry) => within(entry.read));
   const days = span(chaptersByDay(mine), period.from, today < period.to ? today : period.to);
+  const row = streakOf(mine, 0);
   const leading = leader(
     tally([...readIn(books, mine)].map((key) => key.slice(0, key.indexOf(" ")))),
   );
@@ -333,7 +336,8 @@ export function lookBackOf(
     chapters: mine.length,
     read: days.filter((day) => day.count > 0).length,
     books: booksRead(books, read).filter(({ at }) => within(at)).length,
-    row: streakOf(mine, 0).longest,
+    row: row.longest,
+    rest: row.longestRest,
     most: leading === null ? null : { code: leading[0], chapters: leading[1] },
   };
 }

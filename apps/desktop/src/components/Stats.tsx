@@ -32,7 +32,7 @@ import {
   yearOf,
 } from "../stats";
 import { useReader } from "../store";
-import type { Streak } from "../streak";
+import { restOf, type Streak } from "../streak";
 import { type NextReading, WORDS_A_MINUTE, wordsIn } from "../today";
 import type { Book, Colour, Location, ModuleInfo, ReadChapter } from "../types";
 import { usePane } from "../workspace/pane";
@@ -349,6 +349,7 @@ function Row({ streak }: { streak: Streak }) {
               : shown === 1
                 ? "day, your longest row"
                 : "days, your longest row"}
+            {restOf(standing ? streak.rest : streak.longestRest)}
           </span>
         </p>
         <div className="stats-row-side">
@@ -369,7 +370,7 @@ function Row({ streak }: { streak: Streak }) {
               !standing
                 ? null
                 : streak.longest > streak.days
-                  ? `Longest: ${days(streak.longest)}.`
+                  ? `Longest: ${days(streak.longest)}${restOf(streak.longestRest)}.`
                   : streak.days > 1
                     ? "This is your longest row."
                     : null,

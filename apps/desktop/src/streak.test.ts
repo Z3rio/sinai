@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rowReached, streakOf } from "./streak";
+import { restOf, rowReached, streakOf } from "./streak";
 
 /** Noon on a day of December 2026, and a chapter read then. */
 const at = (day: number) => new Date(2026, 11, day, 12).getTime();
@@ -41,13 +41,30 @@ describe("the streak", () => {
   });
 
   it("takes one missed day as a day of rest", () => {
-    expect(streakOf(read(15, 16, 18, 19), at(19))).toMatchObject({ days: 5, longest: 5 });
+    expect(streakOf(read(15, 16, 18, 19), at(19))).toMatchObject({
+      days: 5,
+      rest: 1,
+      longest: 5,
+      longestRest: 1,
+    });
     expect(states([15, 16, 18, 19], 19)).toBe("--RRzRR");
   });
 
   it("ends after two missed days", () => {
     expect(streakOf(read(14, 15, 16, 19), at(19))).toMatchObject({ days: 1, longest: 3 });
     expect(streakOf(read(14, 15, 16), at(19))).toMatchObject({ days: 0, longest: 3 });
+  });
+
+  it("names the days of rest of the row it counts, and of the longest", () => {
+    // A row of five with a day of rest that has ended, then two days standing.
+    expect(streakOf(read(1, 2, 4, 5, 18, 19), at(19))).toMatchObject({
+      days: 2,
+      rest: 0,
+      longest: 5,
+      longestRest: 1,
+    });
+    expect(restOf(0)).toBe("");
+    expect(restOf(2)).toBe(", 2 of rest");
   });
 
   it("gives one day of rest in seven, not two", () => {

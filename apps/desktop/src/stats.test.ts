@@ -260,7 +260,7 @@ describe("a look back", () => {
       chapter("JHN", 7, "2026-12-20"),
     ];
     const back = lookBackOf(books, read, periodOf("month", "2026-12-24"), "2026-12-24");
-    expect(back).toMatchObject({ chapters: 13, read: 6, books: 1, row: 6 });
+    expect(back).toMatchObject({ chapters: 13, read: 6, books: 1, row: 6, rest: 1 });
     expect(back.most).toEqual({ code: "JHN", chapters: 7 });
     // The month is not over: its days end today.
     expect(back.days).toHaveLength(24);

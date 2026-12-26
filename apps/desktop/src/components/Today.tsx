@@ -28,7 +28,7 @@ import {
   wordsIn,
 } from "../today";
 import type { Book, Highlighted, Location, ModuleInfo } from "../types";
-import { firstOpening, useWelcome } from "../welcome";
+import { beginsAt, firstOpening, useWelcome } from "../welcome";
 import { usePane, useView } from "../workspace/pane";
 import { Cover, useFilms } from "./FilmShelf";
 import { favouriteName, openNote, PlaceHead, sectionColour, usePaneGoTo } from "./HomePage";
@@ -425,7 +425,7 @@ export function Today({
   // On a first opening the welcome is there at once, before the notes have answered: on the web
   // they wait for the engine, and the page must not.
   if (!welcome.seen && (known ? untouched : firstOpening)) {
-    return <Welcome book={(next?.target ?? stopped).book} />;
+    return <Welcome book={(next?.target ?? stopped).book} begins={beginsAt(books)} />;
   }
 
   const rows: { id: string; done: boolean; row: ReactNode }[] = [];

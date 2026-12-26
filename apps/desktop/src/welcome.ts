@@ -51,15 +51,11 @@ export const firstOpening = recall("location") === null;
 export const BEGINS: Location = { book: "MRK", chapter: 1 };
 
 /**
- * Where Today's reading goes on from: where the text stands, except for a reader new to the
- * Bible who has read nothing yet, who begins with Mark where the translation has it.
+ * Where the text is turned to when a reader says the Bible is new to them: Mark 1. Today goes
+ * on from where the text stands, so Today and Read begin alike. Null in a translation without
+ * Mark 1, which leaves the text where it is.
  */
-export function startFrom(
-  books: readonly Book[],
-  stopped: Location,
-  newcomer: boolean | null,
-  read: number,
-): Location {
+export function beginsAt(books: readonly Book[]): Location | null {
   const there = books.find((book) => book.code === BEGINS.book)?.chapters.includes(BEGINS.chapter);
-  return newcomer === true && read === 0 && there === true ? BEGINS : stopped;
+  return there === true ? BEGINS : null;
 }

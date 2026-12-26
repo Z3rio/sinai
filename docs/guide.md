@@ -49,8 +49,8 @@ Across the top of the window are the app's places: **Today**, **Read**, **Watch*
 and the others are a row at the top of it. They are in Go to as well.
 
 The first time Today opens, before you have read or written anything, Sinai asks two things:
-whether the Bible is new to you (then Today begins with Mark, the shortest account of the life
-of Jesus) and whether you like best to read, to listen or to watch, which is what Today puts
+whether the Bible is new to you (then Today and Read begin with Mark, the shortest account of
+the life of Jesus) and whether you like best to read, to listen or to watch, which is what Today puts
 first. On a phone it asks a third: whether you would like [a reminder each
 day](#a-reminder-each-day). Yes turns it on at eight in the morning, and the phone then asks
 whether Sinai may show notices; no leaves it off. Each can be skipped, the answers stay on your
@@ -139,7 +139,8 @@ leads back to the cards. Sinai keeps nothing of it, and it does not count as a d
 only a chapter read, heard or watched does, or verses gone over by heart.
 
 **Stats** shows what your reading comes to. First your days in a row, the longest you have had,
-and the last week. Then the last year with a square for each day, darker the more chapters you
+and the last week. A day of rest is a day in the row and not a day of reading, so a row that has
+one says so ("8 days in a row, 1 of rest"). Then the last year with a square for each day, darker the more chapters you
 read that day, and the last 30 days as bars with their average. Point at a square or a bar, tap
 it, or go through them with the arrow keys, and the line underneath says the day and its
 chapters. Once there is enough to go on, it says when in the day and on which day of the week
@@ -152,8 +153,9 @@ have made. Then come your milestones, the prints of the books you have read thro
 **This month** and **This year** under As a picture make your reading a picture to keep or share,
 like the picture of a verse ([Notes and highlights](#notes-and-highlights)): the chapters you
 read, the days you read on, the books you finished, your longest row of days (unless you have the
-days in a row left out), the book you read most in, and a square for each day, darker the more you read. Choose light paper, dark paper or
-colour, then save it, copy it, or on a phone share it. Around the end of the year (from 20
+days in a row left out; a day of rest counts as a day in the row and is named, as in "20 days in
+a row, 2 of rest"), the book you read most in, and a square for each day, darker the more you read. Choose **Paper**, **Night** or
+**Ink**, as for a verse's picture, then save it, copy it, or on a phone share it. Around the end of the year (from 20
 December to 10 January) Stats and Today offer **Your 2026 in Sinai**, and in the first three days
 of a month the month just ended, once there is enough to show: five days of reading in a month,
 twelve in a year. The cross puts the offer away on that device; the picture can still be made
@@ -172,7 +174,8 @@ A chapter you mark as read gets a short moment: a card springs up over the text,
 number is pressed into it like a block on paper, and a few flecks of ink fly. It says that the
 chapter is read ("Genesis 12 read"), how far the book has come ("12 of 50 in Genesis") with the
 book's row of chapters filling by one, and, for the first chapter you read that day, how many days
-in a row you have read ("4 days in a row"). Its button leads on to the next chapter, or to the next
+in a row you have read ("4 days in a row", or "4 days in a row, 1 of rest" when a day of rest
+is among them). Its button leads on to the next chapter, or to the next
 reading of your plan. The chapter that finishes a book presses the book's own print instead, with
 "Genesis read". A chapter that reaches a milestone has the milestone's print pressed onto the
 card as well, beside its name, a line about it and the next one to come; and when the next
@@ -260,12 +263,13 @@ Click a verse number to pick that verse, Shift-click another to take in a range,
 text. A small bar offers five highlight colours, a note, a star, learning the verses by heart,
 and copying them; so does right-clicking a verse (or the context-menu key, or Shift F10), which
 also searches for the words you selected. Notes sit beside the text: the notes of the chapter you are reading, or all of them,
-newest first, with a filter. On a phone or tablet the bar also has **Share**, wherever the system
+newest first, with a filter. They open when you write your first note, or from **Study** at the top
+right, and stay as you leave them. On a phone or tablet the bar also has **Share**, wherever the system
 can send things on: the verses, with a link that opens at them.
 
-**Make a picture** in the same bar or menu sets the verses you picked beside their book's print, on
-light paper, dark paper or the colour of that part of the Bible. Save it, copy it, or on a phone
-share it. It is drawn on your device, so it works offline. A long passage gets the chapter's
+**Make a picture** in the same bar or menu sets the verses you picked beside their book's print. Choose
+**Paper** (light), **Night** (dark) or **Ink** (the colour of that part of the Bible), then save
+it, copy it, or on a phone share it. It is drawn on your device, so it works offline. A long passage gets the chapter's
 number in place of the print; one too long for that too has to be made shorter.
 
 A study note stands on its own with
