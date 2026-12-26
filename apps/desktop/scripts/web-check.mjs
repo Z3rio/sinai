@@ -153,8 +153,13 @@ async function check() {
   // may, and Today is what follows.
   const skipWelcome = `[...document.querySelectorAll(".welcome button")]
     .find((button) => button.textContent.trim() === "Skip")?.click()`;
+  // On the one day of the year whose own chapter is John 1 (the second day of Christmas), Today
+  // has one row for the season and the reading, with the season's words and not the chapter's:
+  // that row is pressed, and the chapter it opens has them.
+  const openSeason = `document.querySelector('[aria-label$=": John 1"]:not([aria-label^="Read"])')?.click()`;
   const showsJohn = async () => {
     await evaluate(skipWelcome);
+    await evaluate(openSeason);
     return String(await evaluate("document.body.innerText")).includes(EXPECTED);
   };
 
