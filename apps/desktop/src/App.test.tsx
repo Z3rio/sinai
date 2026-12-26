@@ -1414,6 +1414,22 @@ describe("App", () => {
     expect(screen.getByText(/: none$/)).toBeInTheDocument();
   });
 
+  it("names the day of rest in a row on Stats, beside the days of reading", async () => {
+    useReader.setState({ page: { kind: "home", place: "stats" } });
+    const day = 24 * 60 * 60 * 1000;
+    // Three days read and the day between rested on: four days in a row.
+    [3, 2, 0].forEach((ago, at) => {
+      notebook.read.set(`JHN ${at + 1}`, Date.now() - ago * day);
+    });
+    serveModule();
+    render(<App />);
+
+    expect((await screen.findByText("days in a row, 1 of rest")).previousSibling).toHaveTextContent(
+      "4",
+    );
+    expect(screen.getByText("days of reading").previousSibling).toHaveTextContent("3");
+  });
+
   it("shows the days in a row beside the week, and the longest row when it was longer", async () => {
     useReader.setState({ page: { kind: "home" } });
     const day = 24 * 60 * 60 * 1000;

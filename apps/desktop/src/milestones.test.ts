@@ -556,7 +556,7 @@ describe("finishedOf", () => {
       milestones: [{ id: "new-testament", at: now, book: null }],
       next: { id: "days-7", left: 2, share: 5 / 7, book: null },
       near: true,
-      streak: { from: 4, days: 5 },
+      streak: { from: 4, days: 5, rest: 0 },
     });
   });
 

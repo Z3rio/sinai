@@ -1,5 +1,6 @@
 import { sectionOf } from "./sections";
 import { type DayCount, type LookBack, levelOf, periodName, weekdayOf } from "./stats";
+import { restOf } from "./streak";
 import {
   COLUMN,
   coloursOf,
@@ -65,14 +66,14 @@ function heatOf(look: PictureLook, book: string): readonly string[] {
 }
 
 /** What stands on the picture as figures: only what there is some of. */
-export function figuresOf({ chapters, read, books, row }: LookBack): [string, string][] {
+export function figuresOf({ chapters, read, books, row, rest }: LookBack): [string, string][] {
   const figures: [string, string][] = [
     [count.format(chapters), chapters === 1 ? "chapter read" : "chapters read"],
     [count.format(read), read === 1 ? "day of reading" : "days of reading"],
   ];
   if (books > 0)
     figures.push([count.format(books), books === 1 ? "book finished" : "books finished"]);
-  if (row > 1) figures.push([count.format(row), "days in a row"]);
+  if (row > 1) figures.push([count.format(row), `days in a row${restOf(rest)}`]);
   return figures;
 }
 

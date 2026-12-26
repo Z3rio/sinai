@@ -13,8 +13,12 @@ export type DayState = "read" | "rest" | "open" | "missed";
 export interface Streak {
   /** Days in a row up to the last day read, a day of rest counted in. 0 once the row has ended. */
   days: number;
-  /** The longest row there has been. */
+  /** The days of rest in that row. */
+  rest: number;
+  /** The longest row there has been, the earliest of equals. */
   longest: number;
+  /** The days of rest in the longest row. */
+  longestRest: number;
   /** Whether the day has been kept: a chapter read today, or verses gone over. */
   today: boolean;
   /** The last seven days, oldest first, ending today. */
@@ -36,6 +40,15 @@ interface Row {
   end: number;
   rests: number[];
 }
+
+const lengthOf = (row: Row) => row.end - row.start + 1;
+
+/**
+ * What follows a row's days wherever the days read stand too. A day of rest is a day in the
+ * row and no day of reading, so "18 days of reading" beside "20 days in a row" reads as a
+ * mistake; with the rest named it adds up: "20 days in a row, 2 of rest".
+ */
+export const restOf = (rest: number): string => (rest === 0 ? "" : `, ${rest} of rest`);
 
 const mayRest = (row: Row, day: number) => {
   const last = row.rests.at(-1);
@@ -75,9 +88,17 @@ export function streakOf(read: readonly Kept[], now: number): Streak {
   const rested = new Set(rows.flatMap((row) => row.rests));
   if (resting) rested.add(today - 1);
 
+  const standing = stands ? last : undefined;
+  const longest = rows.reduce<Row | undefined>(
+    (best, row) => (best === undefined || lengthOf(row) > lengthOf(best) ? row : best),
+    undefined,
+  );
+
   return {
-    days: last !== undefined && stands ? last.end - last.start + 1 : 0,
-    longest: Math.max(0, ...rows.map((row) => row.end - row.start + 1)),
+    days: standing === undefined ? 0 : lengthOf(standing),
+    rest: standing?.rests.length ?? 0,
+    longest: longest === undefined ? 0 : lengthOf(longest),
+    longestRest: longest?.rests.length ?? 0,
     today: readOn.has(today),
     week: Array.from({ length: 7 }, (_, index) => {
       const day = today - 6 + index;
@@ -96,7 +117,7 @@ export function streakOf(read: readonly Kept[], now: number): Streak {
 /** The date on which a row of days first became `days` long, or null if none has. */
 export function rowReached(read: readonly Kept[], days: number): string | null {
   for (const row of rowsOf(daysOf(read))) {
-    if (row.end - row.start + 1 < days) continue;
+    if (lengthOf(row) < days) continue;
     const day = row.start + days - 1;
     // A day of rest counts once the day after it has been read.
     return dateOf(row.rests.includes(day) ? day + 1 : day);

@@ -403,7 +403,7 @@ export interface Finished {
   /** Whether `next` is near enough, and nearer for this chapter, to be said when none was reached. */
   near: boolean;
   /** The days in a row, as they were and as they are, when it is the first chapter read today. */
-  streak: { from: number; days: number } | null;
+  streak: { from: number; days: number; rest: number } | null;
 }
 
 /** How near, in chapters or days, the next milestone is said by a chapter that reached none. */
@@ -452,6 +452,6 @@ export function finishedOf(
         ? null
         : { id: next.id, left: next.left, share: next.share, book: next.book },
     near: next !== undefined && next.near <= NEAR && next.near < (was.get(next.id)?.near ?? 0),
-    streak: had.today || !has.today ? null : { from: had.days, days: has.days },
+    streak: had.today || !has.today ? null : { from: had.days, days: has.days, rest: has.rest },
   };
 }

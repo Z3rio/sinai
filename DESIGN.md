@@ -784,7 +784,11 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   - **Days in a row:** the flame at 36px, the days in the serif at 64px and "days in a row"; at
     the right the week as on Today, in 18px squares over the letters of their days, and a line
     with the longest row and whether today is kept. When no row stands the longest is the
-    figure, without the flame, and the line says "A chapter today starts a new row."
+    figure, without the flame, and the line says "A chapter today starts a new row." A row with
+    a day of rest in it names the rest after its days, here and wherever the days read stand
+    too (the look back's picture, the finished chapter): "20 days in a row, 2 of rest"
+    (`restOf` in `src/streak.ts`). A day of rest is a day in the row and no day of reading, so
+    "18 days of reading" beside a bare "20 days in a row" reads as a mistake; named, it adds up.
   - **The last year:** a square a day, a week to a column from Monday, 53 columns, the months
     named above and Mon, Wed and Fri at the left. A day without a chapter is `--line`; then
     four steps of the one hue for 1, 2, 3–4 and 5 or more chapters (`--heat-1` to `--heat-4`:
@@ -1008,7 +1012,8 @@ stored: it is counted from the chapters marked read and when (`lookBackOf` in `s
   READING", "A MONTH OF READING"); its name in Literata at 500, a year at 196px and a month with
   its year at 108px; then the figures two abreast, each a number in Literata at 112px over its
   name in Inter at 26px: chapters read, days of reading, books finished, and days in a row, the
-  longest row in it as [the streak](#milestones) counts one, a day of rest counted in. A figure
+  longest row in it as [the streak](#milestones) counts one, a day of rest counted in and named
+  ("days in a row, 2 of rest"), so that it adds up beside the days of reading. A figure
   of nothing is left out, and so is a row of one day, and any row for a reader who has the days
   in a row left out. Under them, in Literata at 38px, the book
   read most in, where one leads alone: "Most in Psalms, 80 chapters".
@@ -1217,8 +1222,9 @@ a chapter is then marked as it always was.
   over from what it was.
 - **The days in a row** ([the streak](#milestones), `src/streak.ts`) are told when the chapter is
   the first read that day, and only then: a pill of the soft accent with a 17px flame in the accent
-  and "4 days in a row" in ink at 600, the figure turning over from what the row was. The first day
-  of a row says "Day one". A second chapter the same day says nothing of them.
+  and "4 days in a row" in ink at 600, the figure turning over from what the row was; a row with
+  a day of rest in it names it ("4 days in a row, 1 of rest"), which is also why it grew by
+  two. The first day of a row says "Day one". A second chapter the same day says nothing of them.
 - **A milestone** the chapter reached has the foot of the card, under a hairline: its
   [print](#block-prints) at the left, 76px and turned 2° to the left, and beside it its name in
   the serif at 19px over one quiet line in muted 12.5px ("50 chapters", "Fifty chapters, one at a
