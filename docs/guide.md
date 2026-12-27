@@ -344,7 +344,7 @@ the margin, to highlight it, write a note on it, make it a favourite, copy it or
 it. The star and the note beside the chapter's name are for the verse being read right now.
 **Notes**, at the top, shows your notes on the chapter; reading pauses while you write one.
 
-**Watch this chapter**, under the chapter's name, turns the first four chapters of Genesis, the flood (Genesis 7 and 8), Exodus 3 (the burning bush), Exodus 14 (through the sea), 1 Samuel 17 (David and Goliath), Psalm 23, Daniel 6 (the den of lions), Jonah 1 and 2 (the storm and the great fish),
+**Watch this chapter**, under the chapter's name, turns the first four chapters of Genesis, the flood (Genesis 7 and 8), Genesis 22 (Abraham and Isaac), Exodus 3 (the burning bush), Exodus 14 (through the sea), 1 Samuel 17 (David and Goliath), Psalm 23, Daniel 6 (the den of lions), Jonah 1 and 2 (the storm and the great fish),
 Mark 4 (the sower and the storm), Mark 15 (the cross), Luke 2 (the birth of Jesus), Luke 15 (the lost sheep, the piece of silver and the two sons), John 20 (the empty tomb) and Revelation 21 (the new heaven and the new earth) in the King James Version into films: moving prints of what happens, with sounds, while the same voices read and the
 words stand at the foot. The controls go out of the way after a moment; move the pointer or touch the screen to
 bring them back, and press the picture to pause. **Only listen** goes back to the script. It needs the
