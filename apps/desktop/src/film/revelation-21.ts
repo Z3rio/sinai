@@ -55,12 +55,12 @@ const SCENES: Scene[] = [
     cut: LIGHT,
   },
   {
-    art: "03-city",
+    art: "04-tabernacle",
     at: [2],
     tone: "vision",
     cam: [
-      [0, 0.58, 0.4, 1.3],
-      [1, 0.6, 0.36, 1.9],
+      [0, 0.5, 0.6, 1.1],
+      [1, 0.5, 0.44, 1.6],
     ],
   },
   {
@@ -215,12 +215,12 @@ const SCENES: Scene[] = [
     ],
   },
   {
-    art: "10-mountain",
+    art: "14-reed",
     at: [20],
-    tone: "mountain",
+    tone: "city",
     cam: [
-      [0, 0.32, 0.45, 1.4],
-      [1, 0.22, 0.36, 1.8],
+      [0, 0.36, 0.7, 1.5],
+      [1, 0.7, 0.55, 1.2],
     ],
   },
   {
