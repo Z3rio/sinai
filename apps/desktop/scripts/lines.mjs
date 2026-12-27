@@ -272,6 +272,11 @@ const TOLD = {
 // written, after the voices are given, so that nobody's voice changes with it.
 const UNSAID = new Set(["GEN 4:8"]);
 
+// A speech given to the wrong one of a verse's speakers, and whose it is: [which speech of the
+// verse, who]. Set right as the file is written too: through SAID it would give some 130 of the
+// lesser speakers another voice, and the films are timed by the voices they have.
+const RATHER = { "1KI 19:20": [1, "Elisha"] };
+
 /** Gives each quoted stretch of a verse one of its speakers. */
 function assign(place, here, spans, ids, before, last, like) {
   const said = SAID[place];
@@ -679,14 +684,18 @@ for (const [id, verses] of Object.entries(out)) {
     if (last !== `${book} ${chapter}`) who = 0;
     last = `${book} ${chapter}`;
     const narrated = id === "kjv" && UNSAID.has(`${book} ${chapter}:${verse}`);
+    const [nth, rather] = RATHER[`${book} ${chapter}:${verse}`] ?? [];
+    let speech = 0;
     for (const [at, speaker] of narrated ? [[0, ""]] : turns) {
-      const now = index(speaker);
+      const now = index(speaker !== "" && ++speech === nth ? rather : speaker);
+      if (now === undefined) throw new Error(`${rather} speaks nowhere else: give ${book} a SAID.`);
       if (now === who) continue;
       who = now;
       books[book] ??= {};
       books[book][chapter] ??= [];
       books[book][chapter].push(verse, at, now);
     }
+    if (speech < nth) throw new Error(`${book} ${chapter}:${verse} has no speech ${nth}.`);
   }
   writeFileSync(join(to, `${id}.json`), `${JSON.stringify(books)}\n`);
 }
