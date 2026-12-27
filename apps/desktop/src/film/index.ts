@@ -4,6 +4,7 @@
 
 import type { Line } from "../lines";
 import type { Location } from "../types";
+import { FIRST_SAMUEL_17 } from "./1-samuel-17";
 import { DANIEL_6 } from "./daniel-6";
 import { EXODUS_3 } from "./exodus-3";
 import { EXODUS_14 } from "./exodus-14";
@@ -33,6 +34,7 @@ export const STORIES: Partial<Record<string, Story>> = {
   "kjv GEN 8": GENESIS_8,
   "kjv EXO 3": EXODUS_3,
   "kjv EXO 14": EXODUS_14,
+  "kjv 1SA 17": FIRST_SAMUEL_17,
   "kjv PSA 23": PSALM_23,
   "kjv DAN 6": DANIEL_6,
   "kjv JON 1": JONAH_1,
