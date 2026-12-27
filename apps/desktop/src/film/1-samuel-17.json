@@ -1,0 +1,936 @@
+[
+  {
+    "verse": 1,
+    "who": null,
+    "text": "Now the Philistines gathered together their armies to battle, and were gathered together at Shochoh, which belongeth to Judah, and pitched between Shochoh and Azekah, in Ephes-dammim.",
+    "dur": 12.35,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.23, 0.46, 1.11, 1.59, 2.08, 2.42, 2.8, 2.98, 3.91, 4.12, 4.38, 4.82, 5.27, 5.43, 6.41,
+      6.76, 7.34, 7.53, 8.45, 8.7, 9.17, 9.65, 10.12, 10.37, 11.35, 11.57
+    ],
+    "parts": [0, 9, 15, 25]
+  },
+  {
+    "verse": 2,
+    "who": null,
+    "text": "And Saul and the men of Israel were gathered together, and pitched by the valley of Elah, and set the battle in array against the Philistines.",
+    "dur": 8.6,
+    "loud": 1.2,
+    "t": [
+      0.0, 0.23, 0.51, 0.74, 0.97, 1.2, 1.38, 1.77, 2.05, 2.53, 3.48, 3.69, 4.09, 4.26, 4.47, 4.83,
+      4.99, 5.76, 5.99, 6.21, 6.44, 6.82, 6.99, 7.32, 7.75, 7.97
+    ],
+    "parts": [0, 10, 17]
+  },
+  {
+    "verse": 3,
+    "who": null,
+    "text": "And the Philistines stood on a mountain on the one side, and Israel stood on a mountain on the other side: and there was a valley between them.",
+    "dur": 8.15,
+    "loud": 1.34,
+    "t": [
+      0.0, 0.21, 0.42, 1.01, 1.32, 1.49, 1.6, 2.05, 2.22, 2.43, 2.64, 3.29, 3.5, 3.86, 4.17, 4.33,
+      4.45, 4.9, 5.07, 5.28, 5.59, 6.49, 6.68, 6.95, 7.14, 7.25, 7.56, 7.92
+    ],
+    "parts": [0, 11, 21]
+  },
+  {
+    "verse": 4,
+    "who": null,
+    "text": "And there went out a champion out of the camp of the Philistines, named Goliath, of Gath, whose height was six cubits and a span.",
+    "dur": 8.95,
+    "loud": 1.24,
+    "t": [
+      0.0, 0.3, 0.73, 1.1, 1.4, 1.56, 2.19, 2.49, 2.72, 3.02, 3.39, 3.62, 3.92, 5.38, 5.58, 6.59,
+      6.94, 7.57, 7.78, 8.02, 8.16, 8.31, 8.55, 8.69, 8.77
+    ],
+    "parts": [0, 13]
+  },
+  {
+    "verse": 5,
+    "who": null,
+    "text": "And he had an helmet of brass upon his head, and he was armed with a coat of mail; and the weight of the coat was five thousand shekels of brass.",
+    "dur": 9.45,
+    "loud": 1.43,
+    "t": [
+      0.0, 0.23, 0.42, 0.65, 0.83, 1.22, 1.41, 1.74, 2.03, 2.26, 3.08, 3.31, 3.49, 3.72, 4.05, 4.33,
+      4.46, 4.74, 4.92, 5.9, 6.13, 6.37, 6.76, 6.94, 7.18, 7.47, 7.7, 7.99, 8.48, 8.93, 9.11
+    ],
+    "parts": [0, 10, 19]
+  },
+  {
+    "verse": 6,
+    "who": null,
+    "text": "And he had greaves of brass upon his legs, and a target of brass between his shoulders.",
+    "dur": 5.75,
+    "loud": 1.39,
+    "t": [
+      0.0, 0.25, 0.45, 0.7, 1.18, 1.38, 1.74, 2.05, 2.3, 3.14, 3.38, 3.52, 3.93, 4.12, 4.47, 4.93,
+      5.18
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 7,
+    "who": null,
+    "text": "And the staff of his spear was like a weaver’s beam; and his spear’s head weighed six hundred shekels of iron: and one bearing a shield went before him.",
+    "dur": 9.22,
+    "loud": 1.37,
+    "t": [
+      0.0, 0.22, 0.44, 0.76, 0.93, 1.16, 1.48, 1.7, 1.97, 2.09, 2.51, 3.28, 3.51, 3.74, 4.13, 4.41,
+      4.85, 5.08, 5.52, 5.96, 6.14, 6.77, 7.02, 7.26, 7.72, 7.86, 8.27, 8.57, 8.98
+    ],
+    "parts": [0, 11, 21]
+  },
+  {
+    "verse": 8,
+    "who": null,
+    "text": "And he stood and cried unto the armies of Israel, and said unto them,",
+    "dur": 4.25,
+    "loud": 1.21,
+    "t": [0.0, 0.22, 0.39, 0.71, 0.93, 1.24, 1.51, 1.73, 2.09, 2.26, 3.24, 3.46, 3.72, 3.99],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 8,
+    "who": "Goliath",
+    "text": "Why are ye come out to set your battle in array? am not I a Philistine, and ye servants to Saul? choose you a man for you, and let him come down to me.",
+    "dur": 10.75,
+    "loud": 0.86,
+    "t": [
+      0.0, 0.22, 0.43, 0.6, 0.86, 1.08, 1.24, 1.46, 1.72, 2.08, 2.25, 3.38, 3.57, 3.82, 3.95, 4.09,
+      5.15, 5.4, 5.6, 6.13, 6.32, 7.53, 7.88, 8.09, 8.2, 8.41, 8.62, 9.34, 9.54, 9.74, 9.94, 10.19,
+      10.44, 10.59
+    ],
+    "parts": [0, 11, 21]
+  },
+  {
+    "verse": 9,
+    "who": "Goliath",
+    "text": "If he be able to fight with me, and to kill me, then will we be your servants: but if I prevail against him, and kill him, then shall ye be our servants, and serve us.",
+    "dur": 12.62,
+    "loud": 0.87,
+    "t": [
+      0.0, 0.15, 0.3, 0.45, 0.68, 0.83, 1.11, 1.34, 2.22, 2.42, 2.58, 2.82, 3.74, 4.0, 4.27, 4.43,
+      4.6, 4.87, 5.91, 6.12, 6.28, 6.4, 6.79, 7.18, 8.03, 8.23, 8.47, 9.44, 9.72, 10.05, 10.22,
+      10.4, 10.63, 11.65, 11.95, 12.39
+    ],
+    "parts": [0, 12, 24]
+  },
+  {
+    "verse": 10,
+    "who": null,
+    "text": "And the Philistine said,",
+    "dur": 1.35,
+    "loud": 1.69,
+    "t": [0.0, 0.23, 0.47, 1.06],
+    "parts": [0]
+  },
+  {
+    "verse": 10,
+    "who": "Goliath",
+    "text": "I defy the armies of Israel this day; give me a man, that we may fight together.",
+    "dur": 5.88,
+    "loud": 0.98,
+    "t": [
+      0.0, 0.16, 0.52, 0.81, 1.29, 1.52, 2.0, 2.36, 3.15, 3.42, 3.59, 3.71, 4.42, 4.69, 4.86, 5.09,
+      5.41
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 11,
+    "who": null,
+    "text": "When Saul and all Israel heard those words of the Philistine, they were dismayed, and greatly afraid.",
+    "dur": 6.58,
+    "loud": 1.13,
+    "t": [
+      0.0, 0.29, 0.58, 0.82, 1.05, 1.45, 1.79, 2.13, 2.47, 2.66, 2.89, 3.98, 4.23, 4.48, 5.32, 5.6,
+      6.12
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 12,
+    "who": null,
+    "text": "Now David was the son of that Ephrathite of Beth-lehem-judah, whose name was Jesse; and he had eight sons: and the man went among men for an old man in the days of Saul.",
+    "dur": 11.0,
+    "loud": 1.31,
+    "t": [
+      0.0, 0.25, 0.62, 0.87, 1.12, 1.37, 1.57, 1.88, 2.52, 2.72, 4.17, 4.52, 4.82, 5.06, 6.01, 6.23,
+      6.4, 6.61, 6.93, 7.67, 7.89, 8.1, 8.32, 8.58, 8.89, 9.11, 9.32, 9.49, 9.71, 9.92, 10.09,
+      10.31, 10.57, 10.74
+    ],
+    "parts": [0, 10, 19]
+  },
+  {
+    "verse": 13,
+    "who": null,
+    "text": "And the three eldest sons of Jesse went and followed Saul to the battle: and the names of his three sons that went to the battle were Eliab the firstborn, and next unto him Abinadab, and the third Shammah.",
+    "dur": 12.68,
+    "loud": 1.19,
+    "t": [
+      0.0, 0.23, 0.46, 0.79, 1.18, 1.46, 1.64, 1.97, 2.25, 2.48, 2.97, 3.25, 3.43, 3.66, 4.34, 4.57,
+      4.8, 5.12, 5.3, 5.53, 5.86, 6.13, 6.41, 6.69, 6.87, 7.1, 7.47, 7.75, 8.08, 8.31, 9.18, 9.47,
+      9.82, 10.17, 10.45, 11.64, 11.83, 12.03, 12.31
+    ],
+    "parts": [0, 14, 30]
+  },
+  {
+    "verse": 14,
+    "who": null,
+    "text": "And David was the youngest: and the three eldest followed Saul.",
+    "dur": 4.03,
+    "loud": 1.24,
+    "t": [0.0, 0.23, 0.57, 0.81, 1.04, 2.0, 2.24, 2.48, 2.83, 3.23, 3.73],
+    "parts": [0]
+  },
+  {
+    "verse": 15,
+    "who": null,
+    "text": "But David went and returned from Saul to feed his father’s sheep at Beth-lehem.",
+    "dur": 4.75,
+    "loud": 1.19,
+    "t": [0.0, 0.25, 0.62, 0.93, 1.19, 1.72, 2.04, 2.35, 2.54, 2.86, 3.11, 3.59, 3.96, 4.16],
+    "parts": [0]
+  },
+  {
+    "verse": 16,
+    "who": null,
+    "text": "And the Philistine drew near morning and evening, and presented himself forty days.",
+    "dur": 5.35,
+    "loud": 1.47,
+    "t": [0.0, 0.22, 0.44, 1.0, 1.27, 1.53, 1.95, 2.17, 3.16, 3.44, 4.09, 4.61, 5.01],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 17,
+    "who": null,
+    "text": "And Jesse said unto David his son,",
+    "dur": 2.15,
+    "loud": 1.15,
+    "t": [0.0, 0.26, 0.63, 0.95, 1.26, 1.63, 1.89],
+    "parts": [0]
+  },
+  {
+    "verse": 17,
+    "who": "Jesse",
+    "text": "Take now for thy brethren an ephah of this parched corn, and these ten loaves, and run to the camp to thy brethren;",
+    "dur": 7.75,
+    "loud": 0.95,
+    "t": [
+      0.0, 0.32, 0.59, 0.85, 1.12, 1.67, 1.88, 2.26, 2.47, 2.79, 3.29, 4.02, 4.28, 4.65, 4.9, 5.72,
+      5.95, 6.18, 6.35, 6.58, 6.86, 7.04, 7.27
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 18,
+    "who": "Jesse",
+    "text": "And carry these ten cheeses unto the captain of their thousand, and look how thy brethren fare, and take their pledge.",
+    "dur": 8.1,
+    "loud": 1.03,
+    "t": [
+      0.0, 0.27, 0.66, 1.05, 1.32, 1.83, 2.15, 2.42, 2.93, 3.14, 3.53, 4.24, 4.52, 4.87, 5.16, 5.44,
+      6.04, 6.76, 7.01, 7.32, 7.68
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 19,
+    "who": "Jesse",
+    "text": "Now Saul, and they, and all the men of Israel, were in the valley of Elah, fighting with the Philistines.",
+    "dur": 7.33,
+    "loud": 1.04,
+    "t": [
+      0.0, 0.39, 1.29, 1.53, 1.82, 2.05, 2.29, 2.53, 2.76, 2.95, 3.67, 3.94, 4.11, 4.32, 4.69, 4.85,
+      5.48, 6.03, 6.34, 6.6
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 20,
+    "who": null,
+    "text": "And David rose up early in the morning, and left the sheep with a keeper, and took, and went, as Jesse had commanded him; and he came to the trench, as the host was going forth to the fight, and shouted for the battle.",
+    "dur": 14.53,
+    "loud": 1.28,
+    "t": [
+      0.0, 0.23, 0.55, 0.82, 1.0, 1.32, 1.5, 1.72, 2.61, 2.8, 3.04, 3.23, 3.51, 3.74, 3.85, 4.68,
+      4.92, 5.66, 5.89, 6.58, 6.77, 7.11, 7.35, 7.91, 8.71, 8.91, 9.06, 9.3, 9.45, 9.65, 10.47,
+      10.63, 10.83, 11.07, 11.27, 11.56, 11.85, 12.0, 12.2, 13.2, 13.4, 13.78, 13.99, 14.19
+    ],
+    "parts": [0, 8, 15, 24, 39]
+  },
+  {
+    "verse": 21,
+    "who": null,
+    "text": "For Israel and the Philistines had put the battle in array, army against army.",
+    "dur": 4.8,
+    "loud": 1.28,
+    "t": [0.0, 0.21, 0.57, 0.78, 0.99, 1.58, 1.79, 2.0, 2.22, 2.57, 2.73, 3.53, 3.89, 4.44],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 22,
+    "who": null,
+    "text": "And David left his carriage in the hand of the keeper of the carriage, and ran into the army, and came and saluted his brethren.",
+    "dur": 7.75,
+    "loud": 1.35,
+    "t": [
+      0.0, 0.21, 0.5, 0.75, 0.96, 1.39, 1.55, 1.75, 2.01, 2.17, 2.37, 2.71, 2.87, 3.08, 3.92, 4.17,
+      4.41, 4.71, 4.96, 5.75, 5.99, 6.29, 6.53, 6.99, 7.24
+    ],
+    "parts": [0, 14]
+  },
+  {
+    "verse": 23,
+    "who": null,
+    "text": "And as he talked with them, behold, there came up the champion, the Philistine of Gath, Goliath by name, out of the armies of the Philistines, and spake according to the same words: and David heard them.",
+    "dur": 14.18,
+    "loud": 1.23,
+    "t": [
+      0.0, 0.18, 0.32, 0.46, 0.77, 0.99, 1.72, 2.81, 3.1, 3.35, 3.5, 3.7, 4.74, 4.94, 5.44, 5.6,
+      6.38, 6.95, 7.19, 8.15, 8.35, 8.5, 8.7, 9.03, 9.19, 9.39, 10.47, 10.69, 11.0, 11.5, 11.67,
+      11.88, 12.15, 13.0, 13.23, 13.56, 13.89
+    ],
+    "parts": [0, 7, 16, 26, 33]
+  },
+  {
+    "verse": 24,
+    "who": null,
+    "text": "And all the men of Israel, when they saw the man, fled from him, and were sore afraid.",
+    "dur": 6.0,
+    "loud": 1.2,
+    "t": [
+      0.0, 0.2, 0.4, 0.6, 0.79, 0.95, 1.87, 2.12, 2.37, 2.58, 2.78, 3.37, 3.65, 3.92, 4.71, 4.96,
+      5.27, 5.58
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 25,
+    "who": null,
+    "text": "And the men of Israel said,",
+    "dur": 1.6,
+    "loud": 1.63,
+    "t": [0.0, 0.24, 0.48, 0.72, 0.91, 1.31],
+    "parts": [0]
+  },
+  {
+    "verse": 25,
+    "who": "The Israelites",
+    "text": "Have ye seen this man that is come up? surely to defy Israel is he come up: and it shall be, that the man who killeth him, the king will enrich him with great riches, and will give him his daughter, and make his father’s house free in Israel.",
+    "dur": 16.73,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.32, 0.52, 0.84, 1.16, 1.42, 1.74, 1.94, 2.26, 3.34, 3.81, 4.03, 4.37, 4.84, 5.06, 5.28,
+      5.62, 5.93, 6.24, 6.48, 6.92, 7.48, 7.75, 7.98, 8.2, 8.42, 8.85, 9.36, 9.6, 9.9, 10.19, 10.59,
+      10.83, 11.13, 11.48, 12.19, 12.38, 12.61, 12.85, 13.04, 13.23, 13.97, 14.24, 14.57, 14.84,
+      15.35, 15.74, 16.07, 16.28
+    ],
+    "parts": [0, 9, 17, 27, 35]
+  },
+  {
+    "verse": 26,
+    "who": null,
+    "text": "And David spake to the men that stood by him, saying,",
+    "dur": 3.45,
+    "loud": 1.19,
+    "t": [0.0, 0.23, 0.57, 0.9, 1.08, 1.32, 1.55, 1.83, 2.17, 2.35, 2.87],
+    "parts": [0]
+  },
+  {
+    "verse": 26,
+    "who": "David",
+    "text": "What shall be done to the man that killeth this Philistine, and taketh away the reproach from Israel? for who is this uncircumcised Philistine, that he should defy the armies of the living God?",
+    "dur": 13.88,
+    "loud": 1.09,
+    "t": [
+      0.0, 0.3, 0.65, 0.84, 1.13, 1.32, 1.56, 1.81, 2.1, 2.56, 2.86, 3.83, 4.1, 4.54, 4.86, 5.13,
+      5.69, 6.02, 7.51, 7.81, 8.11, 8.34, 8.71, 9.67, 10.83, 11.14, 11.34, 11.76, 12.07, 12.32,
+      12.75, 12.94, 13.2, 13.62
+    ],
+    "parts": [0, 11, 18, 24]
+  },
+  {
+    "verse": 27,
+    "who": null,
+    "text": "And the people answered him after this manner, saying,",
+    "dur": 2.88,
+    "loud": 1.36,
+    "t": [0.0, 0.19, 0.39, 0.71, 1.12, 1.31, 1.59, 1.83, 2.27],
+    "parts": [0]
+  },
+  {
+    "verse": 27,
+    "who": "The men",
+    "text": "So shall it be done to the man that killeth him.",
+    "dur": 3.12,
+    "loud": 1.33,
+    "t": [0.0, 0.2, 0.58, 0.79, 0.99, 1.31, 1.52, 1.78, 2.04, 2.37, 2.86],
+    "parts": [0]
+  },
+  {
+    "verse": 28,
+    "who": null,
+    "text": "And Eliab his eldest brother heard when he spake unto the men; and Eliab’s anger was kindled against David, and he said,",
+    "dur": 7.8,
+    "loud": 1.19,
+    "t": [
+      0.0, 0.23, 0.56, 0.79, 1.18, 1.61, 1.94, 2.23, 2.41, 2.74, 3.02, 3.25, 4.0, 4.25, 4.67, 5.03,
+      5.29, 5.76, 6.24, 7.08, 7.32, 7.51
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 28,
+    "who": "Eliab",
+    "text": "Why camest thou down hither? and with whom hast thou left those few sheep in the wilderness? I know thy pride, and the naughtiness of thine heart; for thou art come down that thou mightest see the battle.",
+    "dur": 14.28,
+    "loud": 0.99,
+    "t": [
+      0.0, 0.3, 0.79, 1.15, 1.52, 2.49, 2.71, 2.99, 3.26, 3.53, 3.8, 4.08, 4.4, 4.62, 4.94, 5.12,
+      5.34, 6.86, 7.03, 7.4, 7.7, 8.5, 8.73, 8.97, 9.61, 9.8, 10.13, 10.84, 11.09, 11.39, 11.64,
+      11.94, 12.24, 12.54, 12.85, 13.37, 13.62, 13.86
+    ],
+    "parts": [0, 14, 21, 27]
+  },
+  {
+    "verse": 29,
+    "who": null,
+    "text": "And David said,",
+    "dur": 1.02,
+    "loud": 1.69,
+    "t": [0.0, 0.28, 0.68],
+    "parts": [0]
+  },
+  {
+    "verse": 29,
+    "who": "David",
+    "text": "What have I now done? Is there not a cause?",
+    "dur": 3.3,
+    "loud": 1.0,
+    "t": [0.0, 0.29, 0.58, 0.71, 0.94, 1.9, 2.11, 2.5, 2.76, 2.91],
+    "parts": [0]
+  },
+  {
+    "verse": 30,
+    "who": null,
+    "text": "And he turned from him toward another, and spake after the same manner: and the people answered him again after the former manner.",
+    "dur": 7.38,
+    "loud": 1.5,
+    "t": [
+      0.0, 0.2, 0.36, 0.7, 0.95, 1.16, 1.49, 2.37, 2.58, 2.89, 3.21, 3.42, 3.68, 4.6, 4.8, 5.0,
+      5.33, 5.75, 5.94, 6.23, 6.52, 6.71, 7.04
+    ],
+    "parts": [0, 7, 21]
+  },
+  {
+    "verse": 31,
+    "who": null,
+    "text": "And when the words were heard which David spake, they rehearsed them before Saul: and he sent for him.",
+    "dur": 6.65,
+    "loud": 1.03,
+    "t": [
+      0.0, 0.22, 0.49, 0.72, 1.04, 1.31, 1.63, 1.95, 2.27, 3.28, 3.55, 4.08, 4.35, 4.73, 5.64, 5.84,
+      6.0, 6.25, 6.45
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 32,
+    "who": null,
+    "text": "And David said to Saul,",
+    "dur": 1.52,
+    "loud": 1.31,
+    "t": [0.0, 0.27, 0.66, 0.99, 1.2],
+    "parts": [0]
+  },
+  {
+    "verse": 32,
+    "who": "David",
+    "text": "Let no man’s heart fail because of him; thy servant will go and fight with this Philistine.",
+    "dur": 5.92,
+    "loud": 1.0,
+    "t": [
+      0.0, 0.28, 0.49, 0.83, 1.23, 1.57, 2.09, 2.3, 3.04, 3.27, 3.72, 4.0, 4.18, 4.42, 4.76, 5.04,
+      5.33
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 33,
+    "who": null,
+    "text": "And Saul said to David,",
+    "dur": 1.57,
+    "loud": 1.24,
+    "t": [0.0, 0.28, 0.62, 0.96, 1.17],
+    "parts": [0]
+  },
+  {
+    "verse": 33,
+    "who": "Saul",
+    "text": "Thou art not able to go against this Philistine to fight with him: for thou art but a youth, and he a man of war from his youth.",
+    "dur": 8.7,
+    "loud": 1.2,
+    "t": [
+      0.0, 0.31, 0.57, 0.82, 1.14, 1.34, 1.53, 2.02, 2.33, 2.98, 3.18, 3.55, 3.86, 4.52, 4.75, 5.03,
+      5.26, 5.49, 5.62, 6.47, 6.72, 6.92, 7.06, 7.32, 7.51, 7.77, 8.08, 8.33
+    ],
+    "parts": [0, 13]
+  },
+  {
+    "verse": 34,
+    "who": null,
+    "text": "And David said unto Saul,",
+    "dur": 1.73,
+    "loud": 1.33,
+    "t": [0.0, 0.28, 0.69, 1.03, 1.38],
+    "parts": [0]
+  },
+  {
+    "verse": 34,
+    "who": "David",
+    "text": "Thy servant kept his father’s sheep, and there came a lion, and a bear, and took a lamb out of the flock:",
+    "dur": 7.33,
+    "loud": 1.09,
+    "t": [
+      0.0, 0.26, 0.74, 1.06, 1.31, 1.8, 2.68, 2.93, 3.29, 3.6, 3.73, 4.34, 4.61, 4.76, 5.52, 5.74,
+      6.01, 6.13, 6.4, 6.62, 6.79, 7.01
+    ],
+    "parts": [0, 6, 14]
+  },
+  {
+    "verse": 35,
+    "who": "David",
+    "text": "And I went out after him, and smote him, and delivered it out of his mouth: and when he arose against me, I caught him by his beard, and smote him, and slew him.",
+    "dur": 11.1,
+    "loud": 1.04,
+    "t": [
+      0.0, 0.23, 0.36, 0.65, 0.88, 1.22, 1.81, 2.08, 2.48, 3.16, 3.34, 3.77, 3.91, 4.09, 4.23, 4.42,
+      5.23, 5.5, 5.83, 6.04, 6.42, 6.93, 7.22, 7.34, 7.68, 7.89, 8.05, 8.26, 8.96, 9.21, 9.56,
+      10.23, 10.5, 10.83
+    ],
+    "parts": [0, 9, 16, 28]
+  },
+  {
+    "verse": 36,
+    "who": "David",
+    "text": "Thy servant slew both the lion and the bear: and this uncircumcised Philistine shall be as one of them, seeing he hath defied the armies of the living God.",
+    "dur": 10.18,
+    "loud": 1.11,
+    "t": [
+      0.0, 0.27, 0.79, 1.13, 1.46, 1.73, 2.07, 2.34, 2.62, 3.24, 3.48, 3.77, 4.54, 5.15, 5.49, 5.68,
+      5.86, 6.1, 6.29, 6.95, 7.38, 7.58, 7.9, 8.33, 8.59, 9.02, 9.22, 9.48, 9.92
+    ],
+    "parts": [0, 9, 19]
+  },
+  {
+    "verse": 37,
+    "who": null,
+    "text": "David said moreover,",
+    "dur": 1.57,
+    "loud": 1.24,
+    "t": [0.0, 0.48, 0.88],
+    "parts": [0]
+  },
+  {
+    "verse": 37,
+    "who": "David",
+    "text": "The LORD that delivered me out of the paw of the lion, and out of the paw of the bear, he will deliver me out of the hand of this Philistine.",
+    "dur": 8.68,
+    "loud": 1.05,
+    "t": [
+      0.0, 0.25, 0.55, 0.85, 1.42, 1.61, 1.86, 2.05, 2.3, 2.54, 2.73, 2.98, 3.61, 3.83, 4.06, 4.23,
+      4.46, 4.68, 4.85, 5.08, 5.75, 5.92, 6.19, 6.61, 6.78, 7.0, 7.18, 7.4, 7.67, 7.84, 8.11
+    ],
+    "parts": [0, 12, 30]
+  },
+  {
+    "verse": 37,
+    "who": null,
+    "text": "And Saul said unto David,",
+    "dur": 1.73,
+    "loud": 1.02,
+    "t": [0.0, 0.28, 0.63, 0.97, 1.32],
+    "parts": [0]
+  },
+  {
+    "verse": 37,
+    "who": "Saul",
+    "text": "Go, and the LORD be with thee.",
+    "dur": 2.27,
+    "loud": 1.25,
+    "t": [0.0, 0.75, 0.99, 1.22, 1.51, 1.7, 1.99],
+    "parts": [0]
+  },
+  {
+    "verse": 38,
+    "who": null,
+    "text": "And Saul armed David with his armour, and he put an helmet of brass upon his head; also he armed him with a coat of mail.",
+    "dur": 7.95,
+    "loud": 1.16,
+    "t": [
+      0.0, 0.24, 0.53, 0.87, 1.22, 1.51, 1.74, 2.5, 2.73, 2.91, 3.14, 3.32, 3.71, 3.89, 4.22, 4.51,
+      4.74, 5.6, 5.9, 6.1, 6.46, 6.71, 7.01, 7.15, 7.45, 7.65
+    ],
+    "parts": [0, 7, 17]
+  },
+  {
+    "verse": 39,
+    "who": null,
+    "text": "And David girded his sword upon his armour, and he assayed to go; for he had not proved it. And David said unto Saul,",
+    "dur": 8.65,
+    "loud": 1.29,
+    "t": [
+      0.0, 0.25, 0.62, 1.04, 1.29, 1.65, 1.96, 2.21, 3.07, 3.34, 3.55, 4.05, 4.26, 4.91, 5.09, 5.22,
+      5.4, 5.58, 5.87, 7.04, 7.3, 7.68, 8.01, 8.33
+    ],
+    "parts": [0, 8, 19]
+  },
+  {
+    "verse": 39,
+    "who": "David",
+    "text": "I cannot go with these; for I have not proved them.",
+    "dur": 3.5,
+    "loud": 1.04,
+    "t": [0.0, 0.17, 0.66, 0.89, 1.26, 2.04, 2.26, 2.38, 2.65, 2.87, 3.23],
+    "parts": [0]
+  },
+  {
+    "verse": 39,
+    "who": null,
+    "text": "And David put them off him.",
+    "dur": 1.57,
+    "loud": 1.32,
+    "t": [0.0, 0.24, 0.58, 0.81, 1.1, 1.34],
+    "parts": [0]
+  },
+  {
+    "verse": 40,
+    "who": null,
+    "text": "And he took his staff in his hand, and chose him five smooth stones out of the brook, and put them in a shepherd’s bag which he had, even in a scrip; and his sling was in his hand: and he drew near to the Philistine.",
+    "dur": 13.7,
+    "loud": 1.44,
+    "t": [
+      0.0, 0.22, 0.39, 0.65, 0.87, 1.19, 1.36, 1.57, 2.37, 2.58, 2.89, 3.1, 3.36, 3.71, 4.07, 4.28,
+      4.44, 4.65, 5.56, 5.78, 6.0, 6.27, 6.44, 6.56, 7.08, 7.3, 7.62, 7.79, 8.51, 8.75, 8.91, 9.02,
+      9.89, 10.1, 10.3, 10.6, 10.8, 10.96, 11.17, 12.04, 12.23, 12.38, 12.62, 12.86, 13.01, 13.2
+    ],
+    "parts": [0, 8, 18, 28, 39]
+  },
+  {
+    "verse": 41,
+    "who": null,
+    "text": "And the Philistine came on and drew near unto David; and the man that bare the shield went before him.",
+    "dur": 5.83,
+    "loud": 1.39,
+    "t": [
+      0.0, 0.22, 0.44, 1.01, 1.28, 1.45, 1.67, 1.94, 2.21, 2.48, 3.35, 3.56, 3.76, 3.97, 4.22, 4.47,
+      4.68, 5.02, 5.28, 5.62
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 42,
+    "who": null,
+    "text": "And when the Philistine looked about, and saw David, he disdained him: for he was but a youth, and ruddy, and of a fair countenance.",
+    "dur": 9.38,
+    "loud": 1.37,
+    "t": [
+      0.0, 0.18, 0.41, 0.59, 1.06, 1.37, 2.23, 2.51, 2.78, 3.66, 3.85, 4.4, 5.19, 5.4, 5.56, 5.76,
+      5.97, 6.08, 6.78, 7.0, 7.85, 8.09, 8.28, 8.41, 8.71
+    ],
+    "parts": [0, 6, 18]
+  },
+  {
+    "verse": 43,
+    "who": null,
+    "text": "And the Philistine said unto David,",
+    "dur": 2.1,
+    "loud": 1.33,
+    "t": [0.0, 0.25, 0.5, 1.13, 1.44, 1.74],
+    "parts": [0]
+  },
+  {
+    "verse": 43,
+    "who": "Goliath",
+    "text": "Am I a dog, that thou comest to me with staves?",
+    "dur": 3.9,
+    "loud": 0.94,
+    "t": [0.0, 0.27, 0.46, 0.65, 1.55, 1.89, 2.22, 2.68, 2.89, 3.11, 3.44],
+    "parts": [0]
+  },
+  {
+    "verse": 43,
+    "who": null,
+    "text": "And the Philistine cursed David by his gods.",
+    "dur": 2.85,
+    "loud": 1.28,
+    "t": [0.0, 0.27, 0.53, 1.22, 1.66, 2.05, 2.26, 2.52],
+    "parts": [0]
+  },
+  {
+    "verse": 44,
+    "who": null,
+    "text": "And the Philistine said to David,",
+    "dur": 1.93,
+    "loud": 1.44,
+    "t": [0.0, 0.24, 0.48, 1.1, 1.39, 1.58],
+    "parts": [0]
+  },
+  {
+    "verse": 44,
+    "who": "Goliath",
+    "text": "Come to me, and I will give thy flesh unto the fowls of the air, and to the beasts of the field.",
+    "dur": 6.58,
+    "loud": 0.88,
+    "t": [
+      0.0, 0.28, 0.45, 1.27, 1.5, 1.63, 1.91, 2.19, 2.41, 2.75, 3.02, 3.25, 3.58, 3.76, 3.99, 4.84,
+      5.07, 5.24, 5.47, 5.85, 6.02, 6.25
+    ],
+    "parts": [0, 15]
+  },
+  {
+    "verse": 45,
+    "who": null,
+    "text": "Then said David to the Philistine,",
+    "dur": 2.08,
+    "loud": 1.13,
+    "t": [0.0, 0.31, 0.62, 0.98, 1.18, 1.43],
+    "parts": [0]
+  },
+  {
+    "verse": 45,
+    "who": "David",
+    "text": "Thou comest to me with a sword, and with a spear, and with a shield: but I come to thee in the name of the LORD of hosts, the God of the armies of Israel, whom thou hast defied.",
+    "dur": 12.4,
+    "loud": 1.12,
+    "t": [
+      0.0, 0.33, 0.78, 0.99, 1.21, 1.54, 1.69, 2.46, 2.71, 3.01, 3.15, 3.93, 4.15, 4.42, 4.54, 5.36,
+      5.58, 5.71, 5.98, 6.16, 6.43, 6.6, 6.83, 7.1, 7.28, 7.5, 7.77, 7.95, 8.71, 8.95, 9.18, 9.37,
+      9.61, 10.0, 10.18, 10.95, 11.28, 11.61, 11.95
+    ],
+    "parts": [0, 11, 28]
+  },
+  {
+    "verse": 46,
+    "who": "David",
+    "text": "This day will the LORD deliver thee into mine hand; and I will smite thee, and take thine head from thee; and I will give the carcases of the host of the Philistines this day unto the fowls of the air, and to the wild beasts of the earth; that all the earth may know that there is a God in Israel.",
+    "dur": 18.0,
+    "loud": 1.07,
+    "t": [
+      0.0, 0.32, 0.58, 0.91, 1.17, 1.49, 1.99, 2.31, 2.63, 2.95, 3.64, 3.84, 3.96, 4.21, 4.5, 5.12,
+      5.35, 5.62, 5.95, 6.23, 6.5, 7.12, 7.34, 7.46, 7.74, 8.01, 8.23, 8.7, 8.87, 9.09, 9.36, 9.53,
+      9.75, 10.37, 10.64, 10.86, 11.13, 11.35, 11.67, 11.85, 12.07, 12.64, 12.84, 13.0, 13.2, 13.44,
+      13.77, 13.93, 14.13, 14.94, 15.2, 15.41, 15.63, 15.94, 16.15, 16.41, 16.67, 16.98, 17.15,
+      17.26, 17.48, 17.64
+    ],
+    "parts": [0, 10, 21, 36, 49]
+  },
+  {
+    "verse": 47,
+    "who": "David",
+    "text": "And all this assembly shall know that the LORD saveth not with sword and spear: for the battle is the LORD’s, and he will give you into our hands.",
+    "dur": 10.35,
+    "loud": 1.12,
+    "t": [
+      0.0, 0.29, 0.58, 0.93, 1.54, 1.96, 2.31, 2.67, 2.96, 3.31, 3.79, 4.08, 4.44, 4.85, 5.14, 5.99,
+      6.24, 6.5, 6.92, 7.12, 7.37, 8.1, 8.35, 8.55, 8.86, 9.17, 9.42, 9.73, 9.98
+    ],
+    "parts": [0, 15]
+  },
+  {
+    "verse": 48,
+    "who": null,
+    "text": "And it came to pass, when the Philistine arose, and came and drew nigh to meet David, that David hasted, and ran toward the army to meet the Philistine.",
+    "dur": 10.82,
+    "loud": 1.4,
+    "t": [
+      0.0, 0.25, 0.44, 0.74, 0.93, 1.82, 2.1, 2.32, 2.9, 3.73, 3.96, 4.24, 4.48, 4.76, 5.04, 5.22,
+      5.51, 6.6, 6.91, 7.27, 8.3, 8.52, 8.74, 9.11, 9.33, 9.6, 9.77, 10.04, 10.26
+    ],
+    "parts": [0, 9, 17]
+  },
+  {
+    "verse": 49,
+    "who": null,
+    "text": "And David put his hand in his bag, and took thence a stone, and slang it, and smote the Philistine in his forehead, that the stone sunk into his forehead; and he fell upon his face to the earth.",
+    "dur": 12.8,
+    "loud": 1.2,
+    "t": [
+      0.0, 0.24, 0.58, 0.82, 1.06, 1.35, 1.53, 1.77, 2.56, 2.78, 3.05, 3.43, 3.55, 4.33, 4.53, 4.82,
+      5.43, 5.64, 5.93, 6.14, 6.66, 6.82, 7.03, 8.18, 8.44, 8.66, 8.97, 9.23, 9.49, 9.71, 10.86,
+      11.06, 11.22, 11.46, 11.71, 11.91, 12.15, 12.31, 12.51
+    ],
+    "parts": [0, 8, 16, 23, 30]
+  },
+  {
+    "verse": 50,
+    "who": null,
+    "text": "So David prevailed over the Philistine with a sling and with a stone, and smote the Philistine, and slew him; but there was no sword in the hand of David.",
+    "dur": 10.38,
+    "loud": 1.18,
+    "t": [
+      0.0, 0.2, 0.56, 1.16, 1.47, 1.72, 2.37, 2.68, 2.82, 3.19, 3.44, 3.75, 3.89, 4.77, 4.99, 5.31,
+      5.53, 6.62, 6.86, 7.15, 8.03, 8.25, 8.56, 8.77, 8.94, 9.25, 9.42, 9.63, 9.9, 10.06
+    ],
+    "parts": [0, 13, 20]
+  },
+  {
+    "verse": 51,
+    "who": null,
+    "text": "Therefore David ran, and stood upon the Philistine, and took his sword, and drew it out of the sheath thereof, and slew him, and cut off his head therewith. And when the Philistines saw their champion was dead, they fled.",
+    "dur": 15.07,
+    "loud": 1.15,
+    "t": [
+      0.0, 0.69, 1.11, 1.92, 2.13, 2.44, 2.7, 2.91, 3.97, 4.18, 4.44, 4.65, 5.44, 5.62, 5.85, 5.99,
+      6.17, 6.32, 6.5, 6.8, 7.73, 7.95, 8.23, 8.86, 9.03, 9.21, 9.38, 9.55, 9.77, 11.18, 11.39,
+      11.65, 11.87, 12.46, 12.68, 12.98, 13.44, 13.65, 14.43, 14.75
+    ],
+    "parts": [0, 8, 20, 29]
+  },
+  {
+    "verse": 52,
+    "who": null,
+    "text": "And the men of Israel and of Judah arose, and shouted, and pursued the Philistines, until thou come to the valley, and to the gates of Ekron. And the wounded of the Philistines fell down by the way to Shaaraim, even unto Gath, and unto Ekron.",
+    "dur": 17.23,
+    "loud": 1.35,
+    "t": [
+      0.0, 0.25, 0.5, 0.75, 0.94, 1.36, 1.61, 1.8, 2.16, 2.95, 3.2, 4.12, 4.34, 4.77, 5.0, 6.16,
+      6.45, 6.69, 6.94, 7.1, 7.3, 8.31, 8.52, 8.68, 8.88, 9.18, 9.34, 10.55, 10.77, 10.99, 11.4,
+      11.57, 11.79, 12.4, 12.66, 12.93, 13.1, 13.32, 13.54, 13.71, 14.75, 15.05, 15.34, 16.19,
+      16.47, 16.82
+    ],
+    "parts": [0, 9, 15, 27, 40]
+  },
+  {
+    "verse": 53,
+    "who": null,
+    "text": "And the children of Israel returned from chasing after the Philistines, and they spoiled their tents.",
+    "dur": 6.03,
+    "loud": 1.27,
+    "t": [
+      0.0, 0.23, 0.46, 0.95, 1.12, 1.51, 1.99, 2.27, 2.71, 3.04, 3.27, 4.47, 4.69, 4.96, 5.38, 5.7
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 54,
+    "who": null,
+    "text": "And David took the head of the Philistine, and brought it to Jerusalem; but he put his armour in his tent.",
+    "dur": 6.65,
+    "loud": 1.28,
+    "t": [
+      0.0, 0.22, 0.53, 0.79, 1.01, 1.27, 1.44, 1.66, 2.66, 2.87, 3.27, 3.43, 3.59, 4.92, 5.12, 5.28,
+      5.49, 5.69, 6.04, 6.19, 6.4
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 55,
+    "who": null,
+    "text": "And when Saul saw David go forth against the Philistine, he said unto Abner, the captain of the host,",
+    "dur": 6.55,
+    "loud": 1.16,
+    "t": [
+      0.0, 0.24, 0.52, 0.81, 1.05, 1.39, 1.57, 1.91, 2.36, 2.6, 3.74, 3.92, 4.2, 4.49, 5.3, 5.51,
+      5.91, 6.08, 6.29
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 55,
+    "who": "Saul",
+    "text": "Abner, whose son is this youth?",
+    "dur": 2.92,
+    "loud": 1.3,
+    "t": [0.0, 1.21, 1.63, 1.92, 2.15, 2.5],
+    "parts": [0]
+  },
+  {
+    "verse": 55,
+    "who": null,
+    "text": "And Abner said,",
+    "dur": 1.05,
+    "loud": 1.75,
+    "t": [0.0, 0.29, 0.7],
+    "parts": [0]
+  },
+  {
+    "verse": 55,
+    "who": "Abner",
+    "text": "As thy soul liveth, O king, I cannot tell.",
+    "dur": 3.98,
+    "loud": 1.03,
+    "t": [0.0, 0.21, 0.47, 0.8, 1.68, 1.89, 2.82, 3.01, 3.57],
+    "parts": [0]
+  },
+  {
+    "verse": 56,
+    "who": null,
+    "text": "And the king said,",
+    "dur": 1.05,
+    "loud": 2.2,
+    "t": [0.0, 0.24, 0.47, 0.76],
+    "parts": [0]
+  },
+  {
+    "verse": 56,
+    "who": "Saul",
+    "text": "Enquire thou whose son the stripling is.",
+    "dur": 3.1,
+    "loud": 1.22,
+    "t": [0.0, 0.61, 1.0, 1.46, 1.78, 2.1, 2.85],
+    "parts": [0]
+  },
+  {
+    "verse": 57,
+    "who": null,
+    "text": "And as David returned from the slaughter of the Philistine, Abner took him, and brought him before Saul with the head of the Philistine in his hand.",
+    "dur": 8.82,
+    "loud": 1.17,
+    "t": [
+      0.0, 0.22, 0.39, 0.71, 1.17, 1.44, 1.66, 2.17, 2.34, 2.56, 3.68, 4.04, 4.35, 5.11, 5.32, 5.72,
+      5.93, 6.29, 6.54, 6.8, 7.01, 7.27, 7.44, 7.65, 8.19, 8.35, 8.57
+    ],
+    "parts": [0, 10, 24]
+  },
+  {
+    "verse": 58,
+    "who": null,
+    "text": "And Saul said to him,",
+    "dur": 1.3,
+    "loud": 1.11,
+    "t": [0.0, 0.25, 0.55, 0.86, 1.05],
+    "parts": [0]
+  },
+  {
+    "verse": 58,
+    "who": "Saul",
+    "text": "Whose son art thou, thou young man?",
+    "dur": 2.88,
+    "loud": 1.33,
+    "t": [0.0, 0.45, 0.76, 1.07, 1.77, 2.14, 2.57],
+    "parts": [0]
+  },
+  {
+    "verse": 58,
+    "who": null,
+    "text": "And David answered,",
+    "dur": 1.25,
+    "loud": 1.4,
+    "t": [0.0, 0.27, 0.67],
+    "parts": [0]
+  },
+  {
+    "verse": 58,
+    "who": "David",
+    "text": "I am the son of thy servant Jesse the Beth-lehemite.",
+    "dur": 3.33,
+    "loud": 1.05,
+    "t": [0.0, 0.15, 0.36, 0.62, 0.89, 1.1, 1.37, 1.87, 2.26, 2.52],
+    "parts": [0]
+  }
+]
