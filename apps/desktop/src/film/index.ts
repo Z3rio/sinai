@@ -12,6 +12,7 @@ import { drawingFile, type Film, filmAt as filmAtIn, filmOf, lay, type Story } f
 import { GENESIS_1 } from "./genesis-1";
 import { GENESIS_2 } from "./genesis-2";
 import { GENESIS_3 } from "./genesis-3";
+import { GENESIS_4 } from "./genesis-4";
 import { GENESIS_7 } from "./genesis-7";
 import { GENESIS_8 } from "./genesis-8";
 import { JOHN_20 } from "./john-20";
@@ -30,6 +31,7 @@ export const STORIES: Partial<Record<string, Story>> = {
   "kjv GEN 1": GENESIS_1,
   "kjv GEN 2": GENESIS_2,
   "kjv GEN 3": GENESIS_3,
+  "kjv GEN 4": GENESIS_4,
   "kjv GEN 7": GENESIS_7,
   "kjv GEN 8": GENESIS_8,
   "kjv EXO 3": EXODUS_3,

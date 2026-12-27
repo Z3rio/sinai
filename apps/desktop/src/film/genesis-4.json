@@ -1,0 +1,396 @@
+[
+  {
+    "verse": 1,
+    "who": null,
+    "text": "And Adam knew Eve his wife; and she conceived, and bare Cain, and said,",
+    "dur": 5.58,
+    "loud": 1.63,
+    "t": [0.0, 0.24, 0.53, 0.82, 1.06, 1.3, 2.12, 2.34, 2.55, 3.54, 3.81, 4.14, 4.98, 5.25],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 1,
+    "who": "Eve",
+    "text": "I have gotten a man from the LORD.",
+    "dur": 2.1,
+    "loud": 1.21,
+    "t": [0.0, 0.14, 0.44, 0.86, 0.99, 1.24, 1.55, 1.8],
+    "parts": [0]
+  },
+  {
+    "verse": 2,
+    "who": null,
+    "text": "And she again bare his brother Abel. And Abel was a keeper of sheep, but Cain was a tiller of the ground.",
+    "dur": 7.42,
+    "loud": 1.36,
+    "t": [
+      0.0, 0.24, 0.48, 0.82, 1.12, 1.36, 1.81, 2.97, 3.19, 3.46, 3.68, 3.8, 4.16, 4.33, 5.41, 5.64,
+      5.91, 6.14, 6.27, 6.64, 6.82, 7.05
+    ],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 3,
+    "who": null,
+    "text": "And in process of time it came to pass, that Cain brought of the fruit of the ground an offering unto the LORD.",
+    "dur": 6.7,
+    "loud": 1.3,
+    "t": [
+      0.0, 0.26, 0.46, 0.95, 1.15, 1.47, 1.67, 1.99, 2.19, 3.08, 3.34, 3.59, 3.99, 4.15, 4.36, 4.66,
+      4.82, 5.03, 5.38, 5.54, 5.98, 6.24, 6.44
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 4,
+    "who": null,
+    "text": "And Abel, he also brought of the firstlings of his flock and of the fat thereof. And the LORD had respect unto Abel and to his offering:",
+    "dur": 9.45,
+    "loud": 1.2,
+    "t": [
+      0.0, 0.31, 1.36, 1.54, 1.82, 2.26, 2.44, 2.67, 3.27, 3.45, 3.68, 4.02, 4.25, 4.43, 4.66, 4.89,
+      6.38, 6.61, 6.84, 7.12, 7.34, 7.78, 8.05, 8.33, 8.56, 8.74, 8.97
+    ],
+    "parts": [0, 16]
+  },
+  {
+    "verse": 5,
+    "who": null,
+    "text": "But unto Cain and to his offering he had not respect. And Cain was very wroth, and his countenance fell.",
+    "dur": 6.95,
+    "loud": 1.41,
+    "t": [
+      0.0, 0.22, 0.5, 0.77, 0.99, 1.17, 1.39, 1.87, 2.04, 2.26, 2.49, 3.79, 4.01, 4.29, 4.51, 4.79,
+      5.57, 5.8, 6.03, 6.67
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 6,
+    "who": null,
+    "text": "And the LORD said unto Cain,",
+    "dur": 1.8,
+    "loud": 1.19,
+    "t": [0.0, 0.26, 0.52, 0.84, 1.16, 1.48],
+    "parts": [0]
+  },
+  {
+    "verse": 6,
+    "who": "God",
+    "text": "Why art thou wroth? and why is thy countenance fallen?",
+    "dur": 4.01,
+    "loud": 1.25,
+    "t": [0.0, 0.24, 0.48, 0.78, 2.13, 2.36, 2.59, 2.77, 2.99, 3.63],
+    "parts": [0]
+  },
+  {
+    "verse": 7,
+    "who": "God",
+    "text": "If thou doest well, shalt thou not be accepted? and if thou doest not well, sin lieth at the door. And unto thee shall be his desire, and thou shalt rule over him.",
+    "dur": 12.99,
+    "loud": 1.37,
+    "t": [
+      0.0, 0.24, 0.62, 1.06, 2.01, 2.37, 2.68, 2.93, 3.12, 4.46, 4.68, 4.85, 5.12, 5.44, 5.66, 6.44,
+      6.7, 7.07, 7.27, 7.53, 8.57, 8.81, 9.11, 9.4, 9.76, 9.94, 10.19, 11.15, 11.41, 11.72, 12.1,
+      12.42, 12.73
+    ],
+    "parts": [0, 9, 20, 27]
+  },
+  {
+    "verse": 8,
+    "who": null,
+    "text": "And Cain talked with Abel his brother: and it came to pass, when they were in the field, that Cain rose up against Abel his brother, and slew him.",
+    "dur": 9.95,
+    "loud": 1.24,
+    "t": [
+      0.0, 0.22, 0.5, 0.87, 1.15, 1.42, 1.65, 2.66, 2.89, 3.07, 3.35, 3.53, 4.35, 4.56, 4.76, 4.97,
+      5.1, 5.27, 6.21, 6.49, 6.77, 7.06, 7.24, 7.67, 7.95, 8.18, 9.1, 9.36, 9.69
+    ],
+    "parts": [0, 7, 18]
+  },
+  {
+    "verse": 9,
+    "who": null,
+    "text": "And the LORD said unto Cain,",
+    "dur": 1.8,
+    "loud": 1.19,
+    "t": [0.0, 0.26, 0.52, 0.84, 1.16, 1.48],
+    "parts": [0]
+  },
+  {
+    "verse": 9,
+    "who": "God",
+    "text": "Where is Abel thy brother?",
+    "dur": 1.56,
+    "loud": 1.24,
+    "t": [0.0, 0.36, 0.55, 0.85, 1.09],
+    "parts": [0]
+  },
+  {
+    "verse": 9,
+    "who": null,
+    "text": "And he said,",
+    "dur": 0.75,
+    "loud": 2.2,
+    "t": [0.0, 0.25, 0.44],
+    "parts": [0]
+  },
+  {
+    "verse": 9,
+    "who": "Cain",
+    "text": "I know not: Am I my brother’s keeper?",
+    "dur": 2.92,
+    "loud": 1.01,
+    "t": [0.0, 0.17, 0.53, 1.39, 1.59, 1.74, 1.94, 2.49],
+    "parts": [0]
+  },
+  {
+    "verse": 10,
+    "who": null,
+    "text": "And he said,",
+    "dur": 0.75,
+    "loud": 2.2,
+    "t": [0.0, 0.25, 0.44],
+    "parts": [0]
+  },
+  {
+    "verse": 10,
+    "who": "God",
+    "text": "What hast thou done? the voice of thy brother’s blood crieth unto me from the ground.",
+    "dur": 6.1,
+    "loud": 1.31,
+    "t": [
+      0.0, 0.27, 0.54, 0.81, 2.45, 2.69, 3.03, 3.22, 3.46, 3.96, 4.3, 4.7, 4.99, 5.17, 5.47, 5.7
+    ],
+    "parts": [0, 14]
+  },
+  {
+    "verse": 11,
+    "who": "God",
+    "text": "And now art thou cursed from the earth, which hath opened her mouth to receive thy brother’s blood from thy hand;",
+    "dur": 6.95,
+    "loud": 1.29,
+    "t": [
+      0.0, 0.22, 0.44, 0.67, 0.94, 1.31, 1.58, 1.8, 2.8, 3.14, 3.43, 3.83, 4.07, 4.41, 4.6, 5.05,
+      5.28, 5.79, 6.13, 6.42, 6.66
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 12,
+    "who": "God",
+    "text": "When thou tillest the ground, it shall not henceforth yield unto thee her strength; a fugitive and a vagabond shalt thou be in the earth.",
+    "dur": 8.81,
+    "loud": 1.31,
+    "t": [
+      0.0, 0.29, 0.58, 1.03, 1.27, 2.15, 2.32, 2.64, 2.86, 3.42, 3.74, 4.01, 4.28, 4.5, 5.74, 5.87,
+      6.37, 6.61, 6.74, 7.24, 7.58, 7.87, 8.05, 8.23, 8.47
+    ],
+    "parts": [0, 13]
+  },
+  {
+    "verse": 13,
+    "who": null,
+    "text": "And Cain said unto the LORD,",
+    "dur": 1.77,
+    "loud": 1.42,
+    "t": [0.0, 0.26, 0.57, 0.89, 1.2, 1.46],
+    "parts": [0]
+  },
+  {
+    "verse": 13,
+    "who": "Cain",
+    "text": "My punishment is greater than I can bear.",
+    "dur": 2.8,
+    "loud": 0.99,
+    "t": [0.0, 0.22, 0.93, 1.15, 1.68, 2.02, 2.18, 2.46],
+    "parts": [0]
+  },
+  {
+    "verse": 14,
+    "who": "Cain",
+    "text": "Behold, thou hast driven me out this day from the face of the earth; and from thy face shall I be hid; and I shall be a fugitive and a vagabond in the earth; and it shall come to pass, that every one that findeth me shall slay me.",
+    "dur": 15.7,
+    "loud": 0.96,
+    "t": [
+      0.0, 1.37, 1.63, 1.88, 2.23, 2.39, 2.6, 2.86, 3.07, 3.32, 3.53, 3.79, 3.95, 4.16, 5.18, 5.41,
+      5.69, 5.91, 6.19, 6.52, 6.65, 6.82, 7.64, 7.86, 7.98, 8.3, 8.47, 8.59, 9.06, 9.28, 9.4, 9.86,
+      10.03, 10.25, 11.27, 11.48, 11.64, 11.93, 12.19, 12.35, 13.13, 13.42, 13.75, 13.99, 14.27,
+      14.71, 14.9, 15.23, 15.52
+    ],
+    "parts": [0, 14, 22, 34]
+  },
+  {
+    "verse": 15,
+    "who": null,
+    "text": "And the LORD said unto him,",
+    "dur": 1.65,
+    "loud": 1.24,
+    "t": [0.0, 0.25, 0.49, 0.8, 1.1, 1.4],
+    "parts": [0]
+  },
+  {
+    "verse": 15,
+    "who": "God",
+    "text": "Therefore whosoever slayeth Cain, vengeance shall be taken on him sevenfold.",
+    "dur": 5.21,
+    "loud": 1.17,
+    "t": [0.0, 0.67, 1.34, 1.88, 2.7, 3.28, 3.64, 3.83, 4.19, 4.38, 4.63],
+    "parts": [0, 4]
+  },
+  {
+    "verse": 15,
+    "who": null,
+    "text": "And the LORD set a mark upon Cain, lest any finding him should kill him.",
+    "dur": 4.7,
+    "loud": 1.2,
+    "t": [0.0, 0.26, 0.52, 0.84, 1.1, 1.24, 1.56, 1.88, 2.77, 3.03, 3.25, 3.65, 3.87, 4.22, 4.49],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 16,
+    "who": null,
+    "text": "And Cain went out from the presence of the LORD, and dwelt in the land of Nod, on the east of Eden.",
+    "dur": 6.35,
+    "loud": 1.3,
+    "t": [
+      0.0, 0.21, 0.47, 0.73, 0.94, 1.2, 1.42, 1.86, 2.03, 2.24, 2.98, 3.21, 3.55, 3.73, 3.96, 4.25,
+      4.43, 5.17, 5.35, 5.59, 5.88, 6.06
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 17,
+    "who": null,
+    "text": "And Cain knew his wife; and she conceived, and bare Enoch: and he builded a city, and called the name of the city, after the name of his son, Enoch.",
+    "dur": 11.05,
+    "loud": 1.58,
+    "t": [
+      0.0, 0.24, 0.53, 0.81, 1.05, 1.97, 2.18, 2.39, 3.35, 3.58, 3.86, 4.9, 5.11, 5.28, 5.68, 5.8,
+      6.56, 6.75, 7.05, 7.24, 7.46, 7.61, 7.79, 8.61, 8.93, 9.16, 9.43, 9.6, 9.83, 10.45
+    ],
+    "parts": [0, 8, 16]
+  },
+  {
+    "verse": 18,
+    "who": null,
+    "text": "And unto Enoch was born Irad: and Irad begat Mehujael: and Mehujael begat Methusael: and Methusael begat Lamech.",
+    "dur": 11.95,
+    "loud": 1.32,
+    "t": [
+      0.0, 0.32, 0.7, 1.16, 1.48, 1.86, 2.85, 3.24, 3.73, 4.3, 5.81, 6.29, 7.29, 7.98, 9.65, 10.01,
+      10.84, 11.36
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 19,
+    "who": null,
+    "text": "And Lamech took unto him two wives: the name of the one was Adah, and the name of the other Zillah.",
+    "dur": 6.67,
+    "loud": 1.57,
+    "t": [
+      0.0, 0.26, 0.69, 1.0, 1.31, 1.57, 1.83, 2.81, 3.03, 3.29, 3.46, 3.67, 3.89, 4.11, 5.08, 5.28,
+      5.47, 5.71, 5.87, 6.06, 6.35
+    ],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 20,
+    "who": null,
+    "text": "And Adah bare Jabal: he was the father of such as dwell in tents, and of such as have cattle.",
+    "dur": 6.45,
+    "loud": 1.17,
+    "t": [
+      0.0, 0.32, 0.7, 1.09, 2.14, 2.31, 2.54, 2.76, 3.13, 3.3, 3.57, 3.75, 4.07, 4.24, 5.09, 5.29,
+      5.45, 5.7, 5.86, 6.11
+    ],
+    "parts": [0, 14]
+  },
+  {
+    "verse": 21,
+    "who": null,
+    "text": "And his brother’s name was Jubal: he was the father of all such as handle the harp and organ.",
+    "dur": 5.95,
+    "loud": 1.32,
+    "t": [
+      0.0, 0.25, 0.5, 1.03, 1.33, 1.58, 2.64, 2.82, 3.04, 3.27, 3.65, 3.83, 4.05, 4.33, 4.51, 4.89,
+      5.12, 5.39, 5.62
+    ],
+    "parts": [0, 6]
+  },
+  {
+    "verse": 22,
+    "who": null,
+    "text": "And Zillah, she also bare Tubal-cain, an instructer of every artificer in brass and iron: and the sister of Tubal-cain was Naamah.",
+    "dur": 9.53,
+    "loud": 1.26,
+    "t": [
+      0.0, 0.25, 1.19, 1.5, 1.89, 2.27, 3.47, 3.67, 4.31, 4.5, 4.87, 5.45, 5.65, 6.01, 6.26, 7.08,
+      7.34, 7.6, 8.03, 8.23, 8.83, 9.09
+    ],
+    "parts": [0, 6, 15]
+  },
+  {
+    "verse": 23,
+    "who": null,
+    "text": "And Lamech said unto his wives,",
+    "dur": 2.05,
+    "loud": 1.43,
+    "t": [0.0, 0.27, 0.72, 1.06, 1.39, 1.66],
+    "parts": [0]
+  },
+  {
+    "verse": 23,
+    "who": "Lamech",
+    "text": "Adah and Zillah, Hear my voice; ye wives of Lamech, hearken unto my speech: for I have slain a man to my wounding, and a young man to my hurt.",
+    "dur": 11.0,
+    "loud": 1.11,
+    "t": [
+      0.0, 0.46, 0.83, 1.8, 2.19, 2.43, 3.14, 3.38, 3.83, 4.07, 5.07, 5.57, 5.89, 6.09, 6.92, 7.15,
+      7.28, 7.56, 7.89, 8.02, 8.25, 8.43, 8.61, 9.47, 9.7, 9.82, 10.15, 10.37, 10.55, 10.72
+    ],
+    "parts": [0, 10, 23]
+  },
+  {
+    "verse": 24,
+    "who": "Lamech",
+    "text": "If Cain shall be avenged sevenfold, truly Lamech seventy and sevenfold.",
+    "dur": 5.65,
+    "loud": 1.08,
+    "t": [0.0, 0.23, 0.6, 1.03, 1.26, 1.83, 2.86, 3.34, 3.9, 4.53, 4.87],
+    "parts": [0, 6]
+  },
+  {
+    "verse": 25,
+    "who": null,
+    "text": "And Adam knew his wife again; and she bare a son, and called his name Seth:",
+    "dur": 5.12,
+    "loud": 1.5,
+    "t": [
+      0.0, 0.23, 0.5, 0.78, 1.0, 1.28, 2.17, 2.39, 2.6, 2.86, 2.98, 3.63, 3.87, 4.28, 4.53, 4.83
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 25,
+    "who": "Eve",
+    "text": "For God, said she, hath appointed me another seed instead of Abel, whom Cain slew.",
+    "dur": 6.53,
+    "loud": 1.21,
+    "t": [0.0, 0.39, 1.1, 1.57, 2.18, 2.49, 3.08, 3.28, 3.76, 4.07, 4.55, 4.75, 5.33, 5.73, 6.13],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 26,
+    "who": null,
+    "text": "And to Seth, to him also there was born a son; and he called his name Enos: then began men to call upon the name of the LORD.",
+    "dur": 9.28,
+    "loud": 1.54,
+    "t": [
+      0.0, 0.21, 0.38, 1.4, 1.58, 1.81, 2.09, 2.42, 2.65, 2.93, 3.06, 3.92, 4.17, 4.37, 4.79, 5.04,
+      5.34, 6.41, 6.7, 7.04, 7.28, 7.46, 7.75, 8.04, 8.28, 8.57, 8.75, 8.99
+    ],
+    "parts": [0, 11]
+  }
+]
