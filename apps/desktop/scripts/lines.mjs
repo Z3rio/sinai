@@ -265,6 +265,11 @@ const TOLD = {
   "JDG 9:29": "And he said to Abimelech, ",
 };
 
+// What the Berean has someone say from other old copies, and the King James does not ("Let us go
+// out to the field"): there the narrator tells the whole verse. It is taken out as the file is
+// written, after the voices are given, so that nobody's voice changes with it.
+const UNSAID = new Set(["GEN 4:8"]);
+
 /** Gives each quoted stretch of a verse one of its speakers. */
 function assign(place, here, spans, ids, before, last, like) {
   const said = SAID[place];
@@ -671,7 +676,8 @@ for (const [id, verses] of Object.entries(out)) {
   for (const [[book, chapter, verse], turns] of verses) {
     if (last !== `${book} ${chapter}`) who = 0;
     last = `${book} ${chapter}`;
-    for (const [at, speaker] of turns) {
+    const narrated = id === "kjv" && UNSAID.has(`${book} ${chapter}:${verse}`);
+    for (const [at, speaker] of narrated ? [[0, ""]] : turns) {
       const now = index(speaker);
       if (now === who) continue;
       who = now;
