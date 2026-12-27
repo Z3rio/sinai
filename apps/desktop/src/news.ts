@@ -27,6 +27,25 @@ const watch = { way: "Watch", to: { place: "watch" } } as const;
 
 export const NEWS: readonly News[] = [
   {
+    version: "0.3.33",
+    lines: [
+      {
+        text: "Say how long a day may take, 5 to 30 minutes: every reading plan is spread for that time, and Today keeps to it.",
+        way: "Plans",
+        to: { place: "plans" },
+      },
+      {
+        text: "Two new films: Joseph sold by his brothers (Genesis 37) and Joseph makes himself known (Genesis 45). There are twenty-two now.",
+        ...watch,
+      },
+      {
+        text: "A finished chapter offers to keep a line of it, as a favourite on Yours. Watch ticks the films you have watched to the end.",
+        way: "Yours",
+        to: { place: "yours" },
+      },
+    ],
+  },
+  {
     version: "0.3.32",
     lines: [
       {
