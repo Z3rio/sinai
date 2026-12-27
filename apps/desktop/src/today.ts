@@ -27,13 +27,21 @@ import type {
 /** Words read in a minute, to say how long a chapter takes. */
 export const WORDS_A_MINUTE = 220;
 
-/** The words of a chapter's text, without its headings. */
+/** A piece of text that is a word: it has a letter or a digit in it. */
+const WORD = /[\p{Alphabetic}\p{N}]/u;
+
+/**
+ * The words of a chapter's text, without its headings. A full stop that stands as a run of text
+ * of its own, after a word tagged with its Strong's number, is none. The core counts the same
+ * way to spread a plan for a day of so many minutes (`words` in `crates/core/src/content.rs`):
+ * change them together, and their tests, which count the same pieces.
+ */
 export function wordsIn(chapter: Pick<Chapter, "verses">): number {
   let words = 0;
   for (const verse of chapter.verses) {
     for (const node of verse.nodes) {
       if ("text" in node && !("heading" in node))
-        words += node.text.split(/\s+/).filter(Boolean).length;
+        words += node.text.split(/\s+/).filter((piece) => WORD.test(piece)).length;
     }
   }
   return words;

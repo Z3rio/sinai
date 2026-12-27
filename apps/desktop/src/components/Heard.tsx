@@ -52,6 +52,7 @@ export function Heard({ books }: { books: readonly Book[] }) {
               books={books}
               read={read}
               place={given.place}
+              waits={given.keys}
               onGo={given.go}
               onClose={taken}
             />

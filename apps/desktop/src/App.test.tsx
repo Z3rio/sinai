@@ -6,6 +6,7 @@ import { App } from "./App";
 import { useAppearance } from "./appearance";
 import { COMPACT } from "./compact";
 import { useDock } from "./components/Dock";
+import { useFinished } from "./components/Finished";
 import { useNaturalVoices } from "./naturalVoices";
 import { useNews } from "./news";
 import { notesInitialState, useNotes } from "./notes";
@@ -1300,6 +1301,32 @@ describe("App", () => {
       "1",
     );
     expect(screen.getByText("day in a row").previousSibling).toHaveTextContent("1");
+  });
+
+  it("lets the moment wait for a key when the chapter was marked from the keyboard", async () => {
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("In");
+
+    // Enter on the mark: the card comes, takes no focus, and is told to wait.
+    const mark = screen.getByRole("button", { name: "Mark John 1 as read" });
+    mark.focus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByText("John 1 read")).toBeInTheDocument();
+    expect(useFinished.getState().given?.keys).toBe(true);
+    expect(mark).toHaveFocus();
+    // Tab goes on towards it, and Escape sends it away.
+    await user.tab();
+    expect(screen.getByText("John 1 read")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByText("John 1 read")).toBeNull());
+
+    // A pointer's press is as it was.
+    await user.click(screen.getByRole("button", { name: "John 1 is read. Mark it as not read" }));
+    await user.click(screen.getByRole("button", { name: "Mark John 1 as read" }));
+    expect(screen.getByText("John 1 read")).toBeInTheDocument();
+    expect(useFinished.getState().given?.keys).toBe(false);
   });
 
   it("gives a chapter marked read its moment, and none to one unmarked or with it turned off", async () => {

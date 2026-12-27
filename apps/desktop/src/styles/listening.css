@@ -447,6 +447,7 @@ li[data-highlight] .listening-number span {
 .listening-problem {
   font-size: 12.5px;
   color: var(--muted);
+  text-align: center;
 }
 
 /* The dock's own ink slab, as at the foot of a phone. */
@@ -816,10 +817,17 @@ li[data-highlight] .listening-number span {
 
 .film-words {
   position: absolute;
-  inset: auto 24px calc(96px + env(safe-area-inset-bottom));
+  inset: auto 24px calc(96px + var(--film-problem, 0px) + env(safe-area-inset-bottom));
   max-width: 46rem;
   margin-inline: auto;
   text-align: center;
+}
+
+/* A voice that fails says so over the controls, where the film's words stand: they move up.
+   shortcut: room for two lines of it, more than a phone has needed; clamp the line if one
+   ever runs to three. */
+.listening[data-film]:has(.listening-problem) {
+  --film-problem: 44px;
 }
 
 .film-place {
@@ -991,7 +999,7 @@ li[data-highlight] .listening-number span {
 
 @media (max-height: 500px) {
   .film-words {
-    bottom: calc(62px + env(safe-area-inset-bottom));
+    bottom: calc(62px + var(--film-problem, 0px) + env(safe-area-inset-bottom));
   }
 
   .film-line {
