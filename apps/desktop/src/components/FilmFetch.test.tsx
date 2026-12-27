@@ -93,7 +93,7 @@ afterEach(() => {
 const show = () =>
   render(
     <>
-      <FilmShelf books={books} read={[]} />
+      <FilmShelf books={books} watched={[]} />
       <FilmFetch />
     </>,
   );

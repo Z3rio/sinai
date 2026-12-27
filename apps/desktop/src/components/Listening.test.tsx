@@ -18,6 +18,22 @@ import { Listening } from "./Listening";
 import { ReadAloudBar } from "./ReadAloud";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(async () => null) }));
+// A film's sounds are mixed with more of a sound card than the tests have: its voices go straight
+// out here.
+vi.mock("../film/desk", () => ({
+  Desk: class {
+    constructor(
+      readonly film: unknown,
+      _context: unknown,
+      private readonly out: unknown,
+    ) {}
+    voice() {
+      return this.out;
+    }
+    follow() {}
+    rest() {}
+  },
+}));
 
 const info: ModuleInfo = {
   id: "kjv",
@@ -290,7 +306,7 @@ it("asks once about a chapter heard in full, then says it is marked, and can und
 });
 
 it("shows on home which chapters can be watched, and watches one at a press", async () => {
-  const shelf = render(<FilmShelf books={books} read={[]} />);
+  const shelf = render(<FilmShelf books={books} watched={[]} />);
   // Without a voice that can lead a film there is none to offer.
   expect(shelf.container).toBeEmptyDOMElement();
   const pack = { id: "phonon-en", language: "en", name: "Phonon", size: 1, downloading: false };
@@ -306,21 +322,84 @@ it("shows on home which chapters can be watched, and watches one at a press", as
     page: { kind: "text" },
     reading: { location: { book: "GEN", chapter: 3 } },
   });
+
+  // One watched to its end says so, and the heading counts it.
+  expect(card).not.toHaveTextContent("Watched");
+  shelf.rerender(<FilmShelf books={books} watched={[{ book: "GEN", chapter: 3 }]} />);
+  expect(card).toHaveTextContent("Watched");
+  expect(screen.getByRole("heading", { name: /Chapters to watch/ })).toHaveTextContent(
+    /1 of \d+ watched/,
+  );
 });
 
-it("offers the film of a chapter only with the voices it was made for, beside listening", async () => {
-  // The whole chapter, as the film has its words.
+it("marks a film watched once it has played from its first line to its last", async () => {
+  useReader.setState({
+    reading: { status: "ready", location: { book: "GEN", chapter: 3 }, chapter: filmed() },
+  });
+  const context = new FakeAudioContext();
+  vi.stubGlobal(
+    "AudioContext",
+    class {
+      constructor() {
+        // biome-ignore lint/correctness/noConstructorReturn: hands out the test's own context
+        return context;
+      }
+    },
+  );
+  vi.mocked(invoke).mockReset();
+  vi.mocked(invoke).mockImplementation(async (command) =>
+    command === "synthesize" ? wave(1) : null,
+  );
+  const watched = () =>
+    vi
+      .mocked(invoke)
+      .mock.calls.filter(([command]) => command === "set_watched")
+      .map(([, args]) => args);
+  const pack = { id: "phonon-en", language: "en", name: "Phonon", size: 1, downloading: false };
+  resetNaturalVoices([{ ...pack, installed: true, usable: true }]);
+  /** Lets the chapter play to its end: each line is asked for as the one before it is over. */
+  const play = async () => {
+    useSpeech.getState().start();
+    for (let line = 0; line < 200 && useSpeech.getState().status === "playing"; line++) {
+      context.advance(20);
+      await vi.advanceTimersByTimeAsync(1000);
+    }
+    expect(useSpeech.getState().status).toBe("idle");
+  };
+
+  vi.useFakeTimers();
+  try {
+    // Heard with the page in front, it is a chapter listened to.
+    useSpeech.setState({ watching: true, onPage: true, markHeard: false });
+    await play();
+    expect(watched()).toEqual([]);
+
+    useReader.setState({
+      reading: { status: "ready", location: { book: "GEN", chapter: 3 }, chapter: filmed() },
+    });
+    useSpeech.setState({ onPage: false });
+    await play();
+    expect(watched()).toEqual([{ book: "GEN", chapter: 3 }]);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+/** The whole chapter, as the film has its words. */
+const filmed = (): Chapter => {
   const words = new Map<number, string>();
   for (const { verse, text } of GENESIS_3.lines) {
     words.set(verse, [words.get(verse), text].filter(Boolean).join(" "));
   }
-  const verses = [...words].map(([number, text]) => ({ number, nodes: [{ text }] }));
+  return {
+    ...chapter,
+    verses: [...words].map(([number, text]) => ({ number, nodes: [{ text }] })),
+  };
+};
+
+it("offers the film of a chapter only with the voices it was made for, beside listening", async () => {
   useReader.setState({
-    reading: {
-      status: "ready",
-      location: { book: "GEN", chapter: 3 },
-      chapter: { ...chapter, verses },
-    },
+    reading: { status: "ready", location: { book: "GEN", chapter: 3 }, chapter: filmed() },
   });
   const view = show();
   const offer = () => within(view).queryByRole("button", { name: "Watch this chapter" });

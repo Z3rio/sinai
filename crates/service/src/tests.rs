@@ -490,6 +490,17 @@ fn the_service_answers_by_name_with_the_arguments_the_interface_sends() {
     assert_eq!(read[0]["book"], "JHN");
     assert_eq!(read[0]["read"], 1_000);
 
+    // A film watched is a mark of its own, beside the chapter read.
+    call(
+        "set_watched",
+        serde_json::json!({ "book": "GEN", "chapter": 1 }),
+    )
+    .unwrap();
+    let watched = call("watched_chapters", serde_json::json!({})).unwrap();
+    assert_eq!(watched[0]["book"], "GEN");
+    assert_eq!(watched[0]["watched"], 1_000);
+    assert_eq!(call("read_chapters", serde_json::json!({})).unwrap(), read);
+
     // Verses by heart and prayers take the reader's own date where they need one.
     let psalm = serde_json::json!({
         "book": "PSA", "chapter": 23, "verse": 1, "end_chapter": 23, "end_verse": 1

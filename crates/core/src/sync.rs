@@ -1479,6 +1479,81 @@ mod tests {
     }
 
     #[test]
+    fn a_film_watched_travels_between_two_devices() {
+        let key = SyncKey::generate().unwrap();
+        let link = Link::default();
+        let mut desk = device(&key);
+        let mut phone = device(&key);
+
+        desk.set_watched("GEN", 1, 10).unwrap();
+        assert_eq!(run(&mut desk, &link, 100).sent, 1);
+        assert_eq!(run(&mut phone, &link, 101).changed, 1);
+        assert_eq!(phone.watched_chapters().unwrap()[0].watched, 10);
+        assert!(phone.read_chapters().unwrap().is_empty());
+
+        // Watched again on the phone: the later time is the one both keep.
+        phone.set_watched("GEN", 1, 20).unwrap();
+        run(&mut phone, &link, 102);
+        assert_eq!(run(&mut desk, &link, 103).changed, 1);
+        assert_eq!(desk.watched_chapters().unwrap()[0].watched, 20);
+        assert_eq!(link.0.borrow().records.len(), 1);
+    }
+
+    /// What a version from before films were marked does with a film watched: this code has not
+    /// changed since, and to it `watched` was a kind like the one here.
+    #[test]
+    fn a_mark_of_a_kind_this_version_does_not_know_is_kept_and_sent_on() {
+        let key = SyncKey::generate().unwrap();
+        let link = Link::default();
+        let mut newer = device(&key);
+        let mut older = device(&key);
+        let kept = |notebook: &Notebook| -> Vec<(bool, i64, bool)> {
+            notebook
+                .conn()
+                .prepare("SELECT marked, updated, dirty FROM marks WHERE kind = 'from_later'")
+                .unwrap()
+                .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+                .unwrap()
+                .collect::<rusqlite::Result<_>>()
+                .unwrap()
+        };
+
+        newer
+            .conn()
+            .execute(
+                "INSERT INTO marks (kind, book, chapter, verse, marked, updated)
+                 VALUES ('from_later', 'GEN', 1, 0, 1, 10)",
+                [],
+            )
+            .unwrap();
+        assert_eq!(run(&mut newer, &link, 100).sent, 1);
+
+        // The older one takes it without acting on it, and does not send it back.
+        older.set_read("GEN", 1, true, 50).unwrap();
+        let report = run(&mut older, &link, 101);
+        assert_eq!((report.changed, report.sent), (1, 1));
+        assert_eq!(kept(&older), [(true, 10, false)]);
+        assert_eq!(older.read_chapters().unwrap().len(), 1);
+        assert!(older.favourites().unwrap().is_empty());
+        assert_eq!(run(&mut older, &link, 102).sent, 0);
+        assert_eq!(link.0.borrow().records.len(), 2);
+
+        // Set up anew against an empty server, it sends everything it has: the mark goes out
+        // as it came in.
+        let server = Link::default();
+        older
+            .set_sync_setup(Some(&Setup {
+                server: "https://sync.example".into(),
+                key: key.clone(),
+            }))
+            .unwrap();
+        assert_eq!(run(&mut older, &server, 200).sent, 2);
+        let mut third = device(&key);
+        run(&mut third, &server, 201);
+        assert_eq!(kept(&third), [(true, 10, false)]);
+    }
+
+    #[test]
     fn a_record_of_a_kind_this_version_does_not_know_is_passed_over() {
         let unknown = r#"{"v":1,"kind":"something_new","id":"x","updated":5}"#;
         assert!(serde_json::from_str::<Versioned>(unknown).is_err());

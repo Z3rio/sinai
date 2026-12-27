@@ -599,6 +599,9 @@ export const useSpeech = create<SpeechState>()((set, get) => {
       return;
     }
     const { markHeard } = get();
+    // A film seen from its first line to its last is watched, whatever is done with chapters heard.
+    if (now.heard === now.queue.length && watched(now) !== null)
+      void useNotes.getState().setWatched(now.place);
     if (markHeard !== false && now.heard === now.queue.length && !isRead(now.place)) {
       if (markHeard === undefined) {
         get().pause();

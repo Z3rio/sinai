@@ -200,19 +200,19 @@ describe("filmFor", () => {
   });
   const films = [film(1), film(2)];
 
-  it("offers the first film whose chapter is not read", () => {
+  it("offers the first film not watched yet", () => {
     expect(filmFor(films, [], "2026-12-24")).toEqual({ film: films[0], done: false });
-    const read = [{ book: "GEN", chapter: 1, read: at("2026-12-20") }];
-    expect(filmFor(films, read, "2026-12-24")).toEqual({ film: films[1], done: false });
+    const watched = [{ book: "GEN", chapter: 1, watched: at("2026-12-20") }];
+    expect(filmFor(films, watched, "2026-12-24")).toEqual({ film: films[1], done: false });
   });
 
-  it("keeps the one finished today on the list, done, and offers none once all are read", () => {
-    const read = [
-      { book: "GEN", chapter: 2, read: at("2026-12-24") },
-      { book: "GEN", chapter: 1, read: at("2026-12-20") },
+  it("keeps the one watched today on the list, done, and offers none once all are watched", () => {
+    const watched = [
+      { book: "GEN", chapter: 2, watched: at("2026-12-24") },
+      { book: "GEN", chapter: 1, watched: at("2026-12-20") },
     ];
-    expect(filmFor(films, read, "2026-12-24")).toEqual({ film: films[1], done: true });
-    expect(filmFor(films, read, "2026-12-25")).toBeNull();
+    expect(filmFor(films, watched, "2026-12-24")).toEqual({ film: films[1], done: true });
+    expect(filmFor(films, watched, "2026-12-25")).toBeNull();
   });
 });
 

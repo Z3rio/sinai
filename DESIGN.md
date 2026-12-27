@@ -700,8 +700,8 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
     date so it is the same all day: "Highlighted 12 Mar · 1 min" (Starred, Written), the passage
     or the note's first line, then its words. A press goes to it and ticks it. Left out while
     the reader has none.
-  - **Watch:** a [film](#a-chapter-as-a-film) whose chapter is not read yet, with its minutes
-    and its cover; ticked once that chapter is marked read that day. Left out where no film can
+  - **Watch:** a [film](#a-chapter-as-a-film) not watched yet, with its minutes
+    and its cover; ticked once it is watched to its end that day. Left out where no film can
     be watched and once all are.
   - **By heart:** on a day [verses by heart](#verses-by-heart) are due, "By heart · 2 min" (40
     seconds a verse), "3 verses to go over", and their references in the muted line, coloured
@@ -1562,9 +1562,12 @@ and the rest of its drawings are fetched from Sinai's site the first time it is 
   watch**: a ruled panel with a card for each, as many to a row as fit at 190px or more (two on a
   phone): one drawing of the film in its own colours (its `cover`), the chapter in the
   serif at 16px and the minutes in faint, and after them, where the film is not on this device yet,
-  an 11px download mark and what there is to fetch ("5 min · 4 MB"). A film whose chapter is marked read wears Today's
+  an 11px download mark and what there is to fetch ("5 min · 4 MB"). A film watched to its end wears Today's
   ticked circle in the cover's corner, in its book's colour, and the heading counts them ("1 of 3
-  finished"). A film that was not on Watch the last time the reader looked there wears the word
+  watched"). It is a mark of its own, kept with the reader's other marks and synced with them
+  (`set_watched`), so a film watched on the phone is ticked on the computer: set by itself when a
+  film has played from its first line to its last with the film in front, whatever is done with
+  chapters heard, and not taken off again. Reading the chapter does not tick its film. A film that was not on Watch the last time the reader looked there wears the word
   **New** in the cover's other corner: Inter 11px at 600 in ink, on a pill of the pane's colour. It
   says so for the whole visit and is gone the next time Sinai opens. The device keeps which films
   it has offered (`src/film/seen.ts`), with how the app is set and never in what is synced; to
