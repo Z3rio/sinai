@@ -412,10 +412,17 @@
   transform: translateX(3px);
 }
 
-/* Taking back a mark that was made without the reader asking. */
+/* Under the way on: keeping a line of the chapter, and taking back a mark made unasked. */
+.finished-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  margin-bottom: -8px;
+}
+
 .finished-undo {
   height: 32px;
-  margin-bottom: -8px;
   padding: 0 10px;
   font-weight: 600;
   color: var(--accent);
@@ -676,4 +683,68 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+/* ---------- A line to keep ---------- */
+
+/*
+ * The verses of a finished chapter, each a row to press (components/KeepLine.tsx). The list
+ * scrolls under its heading, so the cross that closes the window is always there.
+ */
+.heard-window.keep-line {
+  display: flex;
+  flex-direction: column;
+  width: min(520px, 100%);
+  overflow: hidden;
+}
+
+.keep-line-verses {
+  min-height: 0;
+  margin: 14px -10px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* On a phone the dock stands over a window: this one, as tall as it may be, keeps clear of it. */
+@media (max-width: 720px), (max-width: 959px) and (max-height: 500px) and (pointer: coarse) {
+  .heard-window.keep-line {
+    max-height: calc(100% - var(--dock-room, 92px) - env(safe-area-inset-bottom));
+    margin-bottom: calc(var(--dock-room, 92px) + env(safe-area-inset-bottom));
+  }
+}
+
+.keep-line-verses button {
+  display: grid;
+  grid-template-columns: 2.2em minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: baseline;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  text-align: left;
+  border-radius: 8px;
+  transition: background-color 120ms;
+}
+
+.keep-line-verses button:hover {
+  background: var(--hover);
+}
+
+.keep-line-number {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+  text-align: right;
+}
+
+.keep-line-text {
+  font-family: var(--font-serif);
+  font-size: calc(15px * var(--text-size));
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.keep-line-kept {
+  align-self: center;
+  color: var(--accent);
 }

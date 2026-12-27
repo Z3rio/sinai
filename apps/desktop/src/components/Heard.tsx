@@ -5,6 +5,7 @@ import { useNotes } from "../notes";
 import { useSpeech } from "../speech";
 import type { Book } from "../types";
 import { Finished, useFinished } from "./Finished";
+import { KeepLine, useKeepLine } from "./KeepLine";
 import { Modal } from "./Modal";
 
 /** How long the word that a chapter was marked as read stays, unless it is held. */
@@ -13,6 +14,7 @@ const SHOWN = 6000;
 /**
  * What follows a chapter heard in full: the first time, the question whether such chapters are
  * marked as read by themselves; after that, a word that this one was, with a way to undo it.
+ * A line of a finished chapter is picked here too (KeepLine.tsx), and said to be kept.
  *
  * The moment of a chapter marked read (Finished.tsx) is drawn here too, because this is always
  * there: in the word's place for a chapter heard, unless the reader has turned the moment off, and
@@ -24,6 +26,7 @@ export function Heard({ books }: { books: readonly Book[] }) {
   const name = place === null ? "" : `${chapterBook(books, place.book)} ${place.chapter}`;
   const given = useFinished((state) => state.given);
   const { read, loaded } = useNotes((state) => state.progress);
+  const { from, kept } = useKeepLine();
   const moment = useAppearance((state) => state.moment) === "on" && loaded;
   const answer = (mark: boolean) => {
     setMarkHeard(mark);
@@ -61,7 +64,18 @@ export function Heard({ books }: { books: readonly Book[] }) {
             onClose={forget}
           />
         )}
+        {kept === null ? null : (
+          <Toast
+            key={`kept ${kept.book} ${kept.chapter} ${kept.verse}`}
+            text={`${chapterBook(books, kept.book)} ${kept.chapter}:${kept.verse} kept among your favourites`}
+            onUndo={() =>
+              void useNotes.getState().setFavourite(kept, kept.verse, kept.verse, false)
+            }
+            onClose={dropped}
+          />
+        )}
       </div>
+      {from === null ? null : <KeepLine books={books} from={from} />}
       {asking ? (
         <Modal label="Chapters heard" className="heard-window" onClose={resume}>
           <h2 className="heard-title">Mark chapters as read after you listen?</h2>
@@ -86,6 +100,7 @@ export function Heard({ books }: { books: readonly Book[] }) {
 
 const forget = () => useSpeech.setState({ marked: null });
 const taken = () => useFinished.setState({ given: null });
+const dropped = () => useKeepLine.setState({ kept: null });
 
 /**
  * A line over the foot of the window, with a way to undo what it says. It goes by itself, but not
