@@ -27,6 +27,15 @@ const watch = { way: "Watch", to: { place: "watch" } } as const;
 
 export const NEWS: readonly News[] = [
   {
+    version: "0.3.32",
+    lines: [
+      {
+        text: "Three new films: Cain and Abel (Genesis 4), Abraham and Isaac (Genesis 22) and David and Goliath (1 Samuel 17). There are twenty now.",
+        ...watch,
+      },
+    ],
+  },
+  {
     version: "0.3.31",
     lines: [
       {
