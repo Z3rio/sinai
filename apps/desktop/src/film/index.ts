@@ -21,6 +21,7 @@ import { GENESIS_45 } from "./genesis-45";
 import { JOHN_20 } from "./john-20";
 import { JONAH_1 } from "./jonah-1";
 import { JONAH_2 } from "./jonah-2";
+import { JOSHUA_6 } from "./joshua-6";
 import { LUKE_2 } from "./luke-2";
 import { LUKE_15 } from "./luke-15";
 import { MARK_4 } from "./mark-4";
@@ -42,6 +43,7 @@ export const STORIES: Partial<Record<string, Story>> = {
   "kjv GEN 45": GENESIS_45,
   "kjv EXO 3": EXODUS_3,
   "kjv EXO 14": EXODUS_14,
+  "kjv JOS 6": JOSHUA_6,
   "kjv 1SA 17": FIRST_SAMUEL_17,
   "kjv PSA 23": PSALM_23,
   "kjv DAN 6": DANIEL_6,
