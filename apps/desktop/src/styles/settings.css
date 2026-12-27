@@ -147,6 +147,10 @@ label.setting {
   flex: 1;
 }
 
+.setting-wide .setting-control {
+  flex-basis: 100%;
+}
+
 /* The hour of the day's reminder: as wide as its figures, in the size a phone's rows are set in. */
 .setting-time {
   width: auto;

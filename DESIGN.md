@@ -718,6 +718,16 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   - **The count**, under the list in muted 12.5px: "1 of 4 done. A chapter read, heard or
     watched keeps the day, and so do verses gone over by heart." Before anything is done, only the
     second sentence; once the day is kept, only the first; at the end, "All 4 done."
+  - **A day of so many minutes:** a reader who has said how long a day may take
+    ([Time for a day](#reading-plans)) has a list that keeps to it. The reading counts whatever
+    it takes, as the day is made of it; after it each row counts if it still fits in the time,
+    in the list's order, so the verse may count where the season's chapter does not. What does
+    not fit stands apart below, under "If you have more time" (12.5px muted 500, 30px under the
+    count): a second list of the same rows under its own `--line-strong` rule, ticked like any
+    other when done. The count speaks of the first list only, so what waits below is never held
+    against the day; what keeps the day is as it was. A row whose minutes are still being
+    counted holds back the rows after it, so none changes places under the reader. With no time said there
+    is one list, as before.
   - **Motion** (see Motion for the tokens): the rows come in one after another as every list
     does. A row done fills its circle in `--brisk` and the tick is drawn through it, short
     stroke first (`--brisk`, `--quick` later); today's square fills and the flame brightens in
@@ -1160,7 +1170,18 @@ the count of days read are the only figures, and the app never counts days misse
   and a foot of "30 days · 30 chapters" and a solid accent "Start First steps", which starts it
   (Today's reading is the plan's from then on).
 - **Reading plans panel:** a panel on Plans. Before a plan is followed, a
-  sentence says what a plan is and that chapters already read count. Rows in two columns (one
+  sentence says what a plan is and that chapters already read count. Then **Time for a day**,
+  which choosing a plan begins with: its name in ink 13px 500, under it a segmented control as
+  wide as the panel (Any, 5 min, 10 min, 15 min, 20 min, 30 min) and a faint 12px line under
+  that, "Each plan runs its own length." or "Each plan is spread for about 10 minutes
+  a day, and Today keeps to them." With a time, every plan is made for a day of about so many
+  minutes of reading and runs as long as that takes: it is named without a length of its own
+  ("The whole Bible", "The New Testament", "The Gospels", "Psalms and Proverbs"), here, on its
+  card and on Today, and the line under its name ends with how long it runs ("· about 16
+  months", "· 45 days") where it said the chapters a day. Changed in the middle of a plan, the
+  plan's first day moves so that the reader's next day is today's: nothing is said of it, and
+  the panel stays as it is while the plans are made anew. The same control is in Settings,
+  Today, under a line on what it does (six choices are too many to stand beside it). Rows in two columns (one
   under 760px): the plan's name in ink 500 over what it covers and about how many chapters a
   day in faint 12px; a 28px hairline button, Start. A plan that comes in several orders is
   still one row, with the orders as a segmented control across it, the one to suggest first;

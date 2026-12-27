@@ -86,8 +86,8 @@ pub struct Shelf {
     pub active: Mutex<Arc<Open>>,
 }
 
-/// A module that opened, and its search index, the names in its text and how it counts its verses
-/// once those have been built.
+/// A module that opened, and its search index, the names in its text, how it counts its verses
+/// and the words of its chapters once those have been built.
 pub struct Open {
     pub path: PathBuf,
     pub info: ModuleInfo,
@@ -97,6 +97,7 @@ pub struct Open {
     pub index: OnceLock<Result<SearchIndex, String>>,
     pub names: OnceLock<Result<TextNames, String>>,
     pub counting: OnceLock<Counting>,
+    pub words: OnceLock<Result<Vec<u32>, String>>,
 }
 
 impl Open {
@@ -110,6 +111,7 @@ impl Open {
             index: OnceLock::new(),
             names: OnceLock::new(),
             counting: OnceLock::new(),
+            words: OnceLock::new(),
         })
     }
 
@@ -118,6 +120,21 @@ impl Open {
         self.module
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// The words of each chapter, in the order of the module's chapter lengths: counted on first
+    /// use, through a connection of its own as the index is built, and only for a reader who
+    /// has said how long a day may take.
+    pub fn words(&self) -> Result<&[u32], String> {
+        self.words
+            .get_or_init(|| {
+                Module::open(&self.path)
+                    .and_then(|module| module.chapter_words())
+                    .map_err(|error| format!("The chapters could not be measured: {error}."))
+            })
+            .as_ref()
+            .map(Vec::as_slice)
+            .map_err(Clone::clone)
     }
 
     /// The search index, built on first use. A caller that arrives while another thread is

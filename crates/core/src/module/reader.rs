@@ -86,6 +86,26 @@ impl Module {
         Ok(lengths)
     }
 
+    /// The words of every chapter, in the order of [`Module::chapter_lengths`]. It reads the
+    /// whole text, so it takes a moment: about as long as building the search index.
+    pub fn chapter_words(&self) -> Result<Vec<u32>> {
+        let mut words: Vec<u32> = Vec::new();
+        let mut last: Option<(String, u16)> = None;
+        self.each_verse(|book, chapter, _, nodes| {
+            if last
+                .as_ref()
+                .is_none_or(|(b, c)| b != book || *c != chapter)
+            {
+                last = Some((book.to_owned(), chapter));
+                words.push(0);
+            }
+            if let Some(count) = words.last_mut() {
+                *count += crate::content::words(&nodes);
+            }
+        })?;
+        Ok(words)
+    }
+
     /// The number of a chapter's last verse; none when the module does not have the chapter.
     pub fn last_verse(&self, book: &str, chapter: u16) -> Result<Option<u16>> {
         Ok(self
@@ -532,6 +552,16 @@ mod tests {
                 ("JHN".into(), 3, 1)
             ]
         );
+    }
+
+    #[test]
+    fn chapters_are_measured_in_words_beside_their_verses() {
+        let dir = TempDir::new().unwrap();
+        let module = Module::open(&small_module(&dir)).unwrap();
+        let words = module.chapter_words().unwrap();
+        assert_eq!(words.len(), module.chapter_lengths().unwrap().len());
+        // John 1 here: "In the beginning was the Word." and "The same was in the beginning."
+        assert_eq!(words[1], 12);
     }
 
     #[test]

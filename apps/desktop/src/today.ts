@@ -190,6 +190,38 @@ export function filmFor(
   return film === undefined ? null : { film, done: false };
 }
 
+// ---------- A day of so many minutes ----------
+
+/**
+ * Today's rows shared out for a reader who has said how long a day may take: those that count
+ * for the day, which together keep to `time`, and those that do not fit and wait below for a
+ * reader with more of it. The reading counts whatever it takes, as the day is made of it (with
+ * no reading, the first row does); after it each row counts if it still fits, so a short one may
+ * count where a longer one before it does not. A row still being counted (`minutes` null) is in
+ * neither yet, and neither are the rows after it, nor any row while the reading is: what it
+ * takes decides where they go, and a row must not change places under the reader.
+ */
+export function fitted<T extends { id: string; minutes: number | null }>(
+  rows: readonly T[],
+  time: number,
+): [counted: T[], more: T[]] {
+  const lead = rows.find((row) => row.id === "read") ?? rows[0];
+  if (lead === undefined) return [[], []];
+  if (lead.minutes === null) return [[lead], []];
+  let used = lead.minutes;
+  const counted: T[] = [];
+  const more: T[] = [];
+  for (const row of rows) {
+    if (row === lead) counted.push(row);
+    else if (row.minutes === null) break;
+    else if (used + row.minutes <= time) {
+      used += row.minutes;
+      counted.push(row);
+    } else more.push(row);
+  }
+  return [counted, more];
+}
+
 // ---------- What was opened ----------
 
 /** The rows that count once opened: nothing in the notebook says they were. */

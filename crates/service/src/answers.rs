@@ -246,17 +246,41 @@ pub fn set_highlight(
         .map_err(|error| error.to_string())
 }
 
-/// The reading plans, made for the translation being read.
-pub fn reading_plans(library: &Library) -> Result<Vec<Plan>, String> {
-    let lengths = library
-        .active()?
+/// The reading plans, made for the translation being read: each at its own length, or with
+/// `minutes` for a day of about so many.
+pub fn reading_plans(library: &Library, minutes: Option<u16>) -> Result<Vec<Plan>, String> {
+    let open = library.active()?;
+    let lengths = open
         .module()
         .chapter_lengths()
         .map_err(|error| error.to_string())?;
-    Ok(bible_core::plans::plans(&lengths))
+    Ok(match minutes.filter(|&minutes| minutes > 0) {
+        None => bible_core::plans::plans(&lengths),
+        Some(minutes) => bible_core::plans::plans_for(&lengths, open.words()?, minutes),
+    })
 }
 pub fn followed_plan(notes: &Notes) -> Result<Option<FollowedPlan>, String> {
     notes.notebook()?.plan().map_err(|error| error.to_string())
+}
+/// How long the reader has said a day may take, in minutes, if they have said.
+pub fn day_minutes(notes: &Notes) -> Result<Option<u16>, String> {
+    notes
+        .notebook()?
+        .day_minutes()
+        .map_err(|error| error.to_string())
+}
+/// Says how long a day may take, or that it takes what it takes; `start` moves the first day of
+/// the plan followed, to keep the reader's place in it.
+pub fn set_day_minutes(
+    notes: &Notes,
+    minutes: Option<u16>,
+    start: Option<&str>,
+    now: i64,
+) -> Result<(), String> {
+    notes
+        .notebook()?
+        .set_day_minutes(minutes, start, now)
+        .map_err(|error| error.to_string())
 }
 
 /// Follows a plan from `start`, a local date: a new one, or the same one moved.

@@ -49,6 +49,8 @@ pub const COMMANDS: &[&str] = &[
     "start_plan",
     "restart_plan",
     "stop_plan",
+    "day_minutes",
+    "set_day_minutes",
     "by_heart",
     "add_by_heart",
     "go_over",
@@ -94,6 +96,7 @@ pub const WRITES: &[&str] = &[
     "start_plan",
     "restart_plan",
     "stop_plan",
+    "set_day_minutes",
     "add_by_heart",
     "go_over",
     "remove_by_heart",
@@ -236,7 +239,7 @@ impl Service {
                     now,
                 ))
             })(),
-            "reading_plans" => json(a::reading_plans(&self.library)),
+            "reading_plans" => (|| json(a::reading_plans(&self.library, arg("minutes").get()?)))(),
             "followed_plan" => json(a::followed_plan(&self.notes)),
             "start_plan" => (|| {
                 json(a::start_plan(
@@ -255,6 +258,15 @@ impl Service {
                 ))
             })(),
             "stop_plan" => json(a::stop_plan(&self.notes, now)),
+            "day_minutes" => json(a::day_minutes(&self.notes)),
+            "set_day_minutes" => (|| {
+                json(a::set_day_minutes(
+                    &self.notes,
+                    arg("minutes").get()?,
+                    arg("start").get::<Option<String>>()?.as_deref(),
+                    now,
+                ))
+            })(),
             "by_heart" => json(a::by_heart(&self.notes)),
             "add_by_heart" => (|| {
                 json(a::add_by_heart(

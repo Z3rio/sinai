@@ -285,9 +285,9 @@ enum Entry {
         marked: bool,
         updated: i64,
     },
-    /// The reading plan the reader follows. There is one, so it has no other name; a stopped
-    /// plan has neither `plan` nor `start`. The plan is an id, so one from a newer version
-    /// passes through unharmed.
+    /// The reading plan the reader follows, and the time they have said a day may take. There
+    /// is one, so it has no other name; a stopped plan has neither `plan` nor `start`. The plan
+    /// is an id, so one from a newer version passes through unharmed.
     Plan {
         plan: Option<String>,
         start: Option<String>,
@@ -296,6 +296,11 @@ enum Entry {
         /// plans could be read again, so such a record is the same to every version.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         since: Option<i64>,
+        /// The minutes a day may take, which the plan is then made for. Left out when the
+        /// reader has not said, as it was before they could: a version from before reads the
+        /// record without it and shows the plan at its own length.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        minutes: Option<u16>,
     },
     /// A passage learnt by heart, known by its place. Taken out, it has no `due` and keeps
     /// `gone_over`, the times it was gone over, which keep their days.
@@ -550,7 +555,7 @@ const SELECT_NOTE: &str = "SELECT id, title, body, book, chapter, verse, end_cha
 const SELECT_HIGHLIGHT: &str =
     "SELECT book, chapter, verse, colour, updated, dirty FROM highlights";
 const SELECT_MARK: &str = "SELECT kind, book, chapter, verse, marked, updated, dirty FROM marks";
-const SELECT_PLAN: &str = "SELECT plan, start, updated, dirty, since FROM plan";
+const SELECT_PLAN: &str = "SELECT plan, start, updated, dirty, since, minutes FROM plan";
 
 fn plan_entry(row: &rusqlite::Row<'_>) -> rusqlite::Result<Entry> {
     Ok(Entry::Plan {
@@ -558,6 +563,7 @@ fn plan_entry(row: &rusqlite::Row<'_>) -> rusqlite::Result<Entry> {
         start: row.get(1)?,
         updated: row.get(2)?,
         since: row.get(4)?,
+        minutes: row.get(5)?,
     })
 }
 
@@ -872,13 +878,15 @@ fn write(transaction: &Transaction<'_>, entry: &Entry) -> Result<()> {
             start,
             updated,
             since,
+            minutes,
         } => {
             transaction.execute(
-                "INSERT INTO plan (slot, plan, start, since, updated, dirty)
-                 VALUES (1, ?1, ?2, ?3, ?4, 0)
+                "INSERT INTO plan (slot, plan, start, since, minutes, updated, dirty)
+                 VALUES (1, ?1, ?2, ?3, ?4, ?5, 0)
                  ON CONFLICT (slot) DO UPDATE SET plan = excluded.plan, start = excluded.start,
-                     since = excluded.since, updated = excluded.updated, dirty = 0",
-                params![plan, start, since, updated],
+                     since = excluded.since, minutes = excluded.minutes,
+                     updated = excluded.updated, dirty = 0",
+                params![plan, start, since, minutes, updated],
             )?;
         }
         Entry::ByHeart {
@@ -1639,12 +1647,129 @@ mod tests {
             start: Some("2026-12-20".into()),
             updated: 5,
             since: Some(4),
+            minutes: None,
         };
         assert!(
             again
                 .to_json()
                 .unwrap()
                 .ends_with(r#""updated":5,"since":4}"#)
+        );
+    }
+
+    #[test]
+    fn the_time_for_a_day_travels_with_the_plan() {
+        let key = SyncKey::generate().unwrap();
+        let link = Link::default();
+        let mut desk = device(&key);
+        let mut phone = device(&key);
+
+        // Said before any plan is followed: it travels all the same.
+        desk.set_day_minutes(Some(10), None, 10).unwrap();
+        assert_eq!(run(&mut desk, &link, 100).sent, 1);
+        assert_eq!(run(&mut phone, &link, 101).changed, 1);
+        assert_eq!(phone.day_minutes().unwrap(), Some(10));
+        assert_eq!(phone.plan().unwrap(), None);
+
+        // A plan started on the phone is made for that time on both.
+        phone.start_plan("bible-year", "2026-12-20", 20).unwrap();
+        run(&mut phone, &link, 102);
+        run(&mut desk, &link, 103);
+        assert_eq!(desk.plan().unwrap(), phone.plan().unwrap());
+        assert_eq!(desk.day_minutes().unwrap(), Some(10));
+
+        // Another time in the middle of it, with the first day moved to keep the place.
+        desk.set_day_minutes(Some(30), Some("2026-12-24"), 30)
+            .unwrap();
+        run(&mut desk, &link, 104);
+        assert_eq!(run(&mut phone, &link, 105).changed, 1);
+        assert_eq!(phone.day_minutes().unwrap(), Some(30));
+        assert_eq!(phone.plan().unwrap().unwrap().start, "2026-12-24");
+
+        // Stopping the plan keeps the time; taking the time back keeps the plan stopped.
+        phone.stop_plan(40).unwrap();
+        run(&mut phone, &link, 106);
+        run(&mut desk, &link, 107);
+        assert_eq!(desk.plan().unwrap(), None);
+        assert_eq!(desk.day_minutes().unwrap(), Some(30));
+        desk.set_day_minutes(None, None, 50).unwrap();
+        run(&mut desk, &link, 108);
+        run(&mut phone, &link, 109);
+        assert_eq!(phone.day_minutes().unwrap(), None);
+        for notebook in [&desk, &phone] {
+            assert_eq!(notebook.unsent().unwrap(), 0);
+        }
+    }
+
+    #[test]
+    fn a_plan_record_with_a_time_is_read_by_a_version_from_before_without_it() {
+        // The record as 0.3.32 knew it: the same names, read the same way, and no time.
+        #[derive(Deserialize)]
+        #[serde(tag = "kind", rename_all = "snake_case")]
+        enum Before {
+            Plan {
+                plan: Option<String>,
+                start: Option<String>,
+                updated: i64,
+                #[serde(default)]
+                since: Option<i64>,
+            },
+        }
+        #[derive(Deserialize)]
+        struct VersionedBefore {
+            v: u8,
+            #[serde(flatten)]
+            entry: Before,
+        }
+
+        let with_time = Entry::Plan {
+            plan: Some("bible-year".into()),
+            start: Some("2026-12-20".into()),
+            updated: 5,
+            since: None,
+            minutes: Some(10),
+        }
+        .to_json()
+        .unwrap();
+        assert_eq!(
+            with_time,
+            r#"{"v":1,"kind":"plan","plan":"bible-year","start":"2026-12-20","updated":5,"minutes":10}"#
+        );
+
+        let read: VersionedBefore = serde_json::from_str(&with_time).unwrap();
+        let Before::Plan {
+            plan,
+            start,
+            updated,
+            since,
+        } = read.entry;
+        assert_eq!(read.v, 1);
+        assert_eq!(plan.as_deref(), Some("bible-year"));
+        assert_eq!(start.as_deref(), Some("2026-12-20"));
+        assert_eq!((updated, since), (5, None));
+
+        // When it moves the plan it writes the record back without a time, and as the later
+        // change that takes the time away everywhere: the plan stays, at its own length.
+        let key = SyncKey::generate().unwrap();
+        let link = Link::default();
+        let mut desk = device(&key);
+        let mut before = device(&key);
+        desk.set_day_minutes(Some(10), None, 1).unwrap();
+        desk.start_plan("bible-year", "2026-12-20", 2).unwrap();
+        run(&mut desk, &link, 100);
+        run(&mut before, &link, 101);
+        before
+            .conn()
+            .execute("UPDATE plan SET minutes = NULL", [])
+            .unwrap();
+        before.start_plan("bible-year", "2026-12-28", 9).unwrap();
+        run(&mut before, &link, 102);
+        assert_eq!(run(&mut desk, &link, 103).changed, 1);
+        assert_eq!(desk.day_minutes().unwrap(), None);
+        let kept = desk.plan().unwrap().unwrap();
+        assert_eq!(
+            (kept.plan.as_str(), kept.start.as_str()),
+            ("bible-year", "2026-12-28")
         );
     }
 

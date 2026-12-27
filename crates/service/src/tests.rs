@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 use bible_core::content::{HeadingKind, Node};
 use bible_core::module::{Chapter, Module};
 use bible_core::numbering::Counting;
+use tempfile::TempDir;
 
 use crate::answers::verse_in_translations;
 use crate::*;
@@ -17,15 +18,6 @@ use crate::*;
 /// The modules the desktop app bundles.
 fn bundled() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../apps/desktop/src-tauri/resources/modules")
-}
-
-/// Milliseconds since the Unix epoch, to name scratch folders.
-fn now() -> i64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |since| {
-            i64::try_from(since.as_millis()).unwrap_or(i64::MAX)
-        })
 }
 
 #[test]
@@ -37,7 +29,9 @@ fn a_missing_module_becomes_an_error_for_every_command() {
 
 #[test]
 fn notes_open_in_a_new_folder_and_a_broken_notebook_is_reported() {
-    let dir = std::env::temp_dir().join(format!("sinai-notes-test-{}", now()));
+    // Named first, so it is removed last: after the notebooks in it are closed, pass or fail.
+    let scratch = TempDir::new().unwrap();
+    let dir = scratch.path();
     let notes = Notes::open(&dir.join("nested"));
     assert!(notes.notebook().is_ok());
     std::fs::create_dir_all(dir.join("broken")).ok();
@@ -53,7 +47,6 @@ fn notes_open_in_a_new_folder_and_a_broken_notebook_is_reported() {
             .err()
             .is_some_and(|message| message.contains("could not be opened"))
     );
-    std::fs::remove_dir_all(&dir).ok();
 }
 
 #[test]
@@ -166,6 +159,61 @@ fn the_bundled_translations_have_every_plan() {
         );
         for plan in &plans {
             assert!(plan.days.iter().all(|day| !day.is_empty()), "{file}");
+        }
+    }
+}
+
+/// How the days of a plan made for so many minutes really come out, counted as the interface
+/// counts a chapter's minutes.
+#[test]
+fn a_day_of_minutes_keeps_to_the_time_in_the_bundled_translations() {
+    let folder = bundled();
+    for file in ["kjv.sqlite", "bsb.sqlite", "swe1917.sqlite"] {
+        let library = Library::open_files(&[(folder.join(file), false)], &folder);
+        let open = library.active().unwrap();
+        let lengths = open.module().chapter_lengths().unwrap();
+        let words = open.words().unwrap();
+        assert_eq!(words.len(), lengths.len(), "{file}");
+        let counted: std::collections::HashMap<(&str, u16), u32> = lengths
+            .iter()
+            .zip(words)
+            .map(|(length, &words)| ((length.book.as_str(), length.chapter), words))
+            .collect();
+        let own = bible_core::plans::plans(&lengths);
+        for minutes in [5u16, 10, 15, 20, 30] {
+            let plans = bible_core::plans::plans_for(&lengths, words, minutes);
+            assert_eq!(plans.len(), own.len(), "{file}");
+            for (plan, own) in plans.iter().zip(&own) {
+                let said = format!("{file}: {} at {minutes} minutes", plan.id);
+                // The same chapters as the plan at its own length, and no day without one.
+                let chapters = |plan: &bible_core::plans::Plan| -> usize {
+                    plan.days.iter().map(Vec::len).sum()
+                };
+                assert_eq!(chapters(plan), chapters(own), "{said}");
+                assert!(plan.days.iter().all(|day| !day.is_empty()), "{said}");
+
+                // Of the days of several chapters, no more than one in three pass the time
+                // (one in eight through the whole Bible; a month of psalms is less even), and
+                // none by half. A day of one chapter is as long as its chapter.
+                let room = u32::from(minutes) * bible_core::plans::WORDS_A_MINUTE;
+                let several: Vec<u32> = plan
+                    .days
+                    .iter()
+                    .filter(|day| day.len() > 1)
+                    .map(|day| {
+                        day.iter()
+                            .map(|at| counted[&(at.book.as_str(), at.chapter)])
+                            .sum()
+                    })
+                    .collect();
+                let over = several.iter().filter(|&&words| words > room).count();
+                assert!(
+                    over * 3 <= several.len(),
+                    "{said}: {over} of {} days",
+                    several.len()
+                );
+                assert!(several.iter().all(|&words| words * 2 < room * 3), "{said}");
+            }
         }
     }
 }
@@ -454,11 +502,63 @@ fn opens_each_translation_once_and_switches_between_them() {
     assert_eq!(library.active().unwrap().info.id, "swe1917");
 }
 
+/// The time for a day: none until it is said, then kept, and the plans are made for it.
+#[test]
+fn the_time_for_a_day_is_kept_and_the_plans_are_made_for_it() {
+    let dir = TempDir::new().unwrap();
+    let folder = bundled();
+    let service = Service::open(Ok(&folder), None, Notes::open(dir.path()));
+    let call =
+        |command: &str, args: serde_json::Value| service.call(command, &args, 1_000).unwrap();
+
+    let year = |plans: &Value| {
+        let plans = plans.as_array().unwrap().iter();
+        let plan = plans.clone().find(|plan| plan["id"] == "bible-year");
+        plan.unwrap()["days"].as_array().unwrap().len()
+    };
+    assert_eq!(
+        call("day_minutes", serde_json::json!({})).unwrap(),
+        Value::Null
+    );
+    let own = call("reading_plans", serde_json::json!({})).unwrap();
+    assert_eq!(year(&own), 365);
+    call(
+        "set_day_minutes",
+        serde_json::json!({ "minutes": 30, "start": null }),
+    )
+    .unwrap();
+    assert_eq!(call("day_minutes", serde_json::json!({})).unwrap(), 30);
+    let quicker = call("reading_plans", serde_json::json!({ "minutes": 30 })).unwrap();
+    assert!(year(&quicker) < 200, "{} days", year(&quicker));
+    assert_eq!(
+        call("reading_plans", serde_json::json!({ "minutes": null })).unwrap(),
+        own
+    );
+    // With a plan followed, its first day moves along with the time.
+    call(
+        "start_plan",
+        serde_json::json!({ "plan": "bible-year", "start": "2026-12-20" }),
+    )
+    .unwrap();
+    call(
+        "set_day_minutes",
+        serde_json::json!({ "minutes": 10, "start": "2026-12-24" }),
+    )
+    .unwrap();
+    let followed = call("followed_plan", serde_json::json!({})).unwrap();
+    assert_eq!(followed["start"], "2026-12-24");
+    call("set_day_minutes", serde_json::json!({ "minutes": null })).unwrap();
+    assert_eq!(
+        call("day_minutes", serde_json::json!({})).unwrap(),
+        Value::Null
+    );
+}
+
 #[test]
 fn the_service_answers_by_name_with_the_arguments_the_interface_sends() {
-    let dir = std::env::temp_dir().join(format!("sinai-service-test-{}", now()));
+    let dir = TempDir::new().unwrap();
     let folder = bundled();
-    let service = Service::open(Ok(&folder), None, Notes::open(&dir));
+    let service = Service::open(Ok(&folder), None, Notes::open(dir.path()));
     let call =
         |command: &str, args: serde_json::Value| service.call(command, &args, 1_000).unwrap();
 
@@ -559,8 +659,6 @@ fn the_service_answers_by_name_with_the_arguments_the_interface_sends() {
             .is_none()
     );
     assert!(!answers("sync_now") && answers("get_chapter"));
-    drop(service);
-    std::fs::remove_dir_all(&dir).ok();
 }
 
 #[test]
@@ -588,8 +686,8 @@ fn every_command_that_writes_is_answered() {
 #[test]
 fn study_material_follows_the_translations_own_verses() {
     let folder = bundled();
-    let notes = Notes::open(&std::env::temp_dir().join(format!("sinai-counting-{}", now())));
-    let service = Service::open(Ok(&folder), None, notes);
+    let dir = TempDir::new().unwrap();
+    let service = Service::open(Ok(&folder), None, Notes::open(dir.path()));
     let ask = |command: &str, args: Value| service.call(command, &args, 0).unwrap().unwrap();
     let asked = |book: &str, chapter: u16, module: &str| serde_json::json!({ "book": book, "chapter": chapter, "module": module, "id": "jfb" });
     let verses_of = |found: &Value| -> Vec<u64> {

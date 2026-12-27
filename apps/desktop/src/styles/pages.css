@@ -564,6 +564,26 @@
   color: var(--muted);
 }
 
+/* How long a day may take, before the plans: its name, the choice, and what it does. */
+.home-plan-time {
+  margin-bottom: 14px;
+}
+
+.home-plan-time legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.home-plan-time p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--faint);
+}
+
 .home-plan-options {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

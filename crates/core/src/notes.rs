@@ -4,9 +4,9 @@
 //!
 //! They live in a file of their own, a [`Notebook`], kept apart from the modules: a module is a
 //! translation anyone can have, a notebook belongs to one person. A notebook is an `SQLite` file
-//! with `application_id` `0x5349_4E4E` (`SINN`) and `user_version` 5. A notebook of version 1
-//! (without marks), 2 (without a plan), 3 (without a plan's restart) or 4 (without verses by
-//! heart and prayers) is brought up to date when it is opened.
+//! with `application_id` `0x5349_4E4E` (`SINN`) and `user_version` 6. A notebook of version 1
+//! (without marks), 2 (without a plan), 3 (without a plan's restart), 4 (without verses by
+//! heart and prayers) or 5 (without the time for a day) is brought up to date when it is opened.
 //!
 //! # Ready for sync
 //!
@@ -26,7 +26,7 @@ use serde::{Deserialize, Serialize};
 use crate::{Error, Result};
 
 const APPLICATION_ID: i32 = 0x5349_4E4E;
-const VERSION: i32 = 5;
+const VERSION: i32 = 6;
 
 const SCHEMA: &str = "
 CREATE TABLE meta (
@@ -80,7 +80,8 @@ CREATE TABLE marks (
 
 /// The reading plan the reader follows: one row, kept with `plan` and `start` cleared once the
 /// plan is stopped. `start` is the plan's first day as a local date, `2026-12-20`; `since`, once
-/// the plan is read again, when that began.
+/// the plan is read again, when that began; `minutes`, how long the reader has said a day may
+/// take, which stays when the plan is stopped.
 const PLAN: &str = "
 CREATE TABLE plan (
     slot    INTEGER PRIMARY KEY CHECK (slot = 1),
@@ -88,7 +89,8 @@ CREATE TABLE plan (
     start   TEXT,
     updated INTEGER NOT NULL,
     dirty   INTEGER NOT NULL DEFAULT 1,
-    since   INTEGER
+    since   INTEGER,
+    minutes INTEGER
 );
 ";
 
@@ -349,20 +351,24 @@ impl Notebook {
             return Err(Error::NotANotebook);
         } else if (1..VERSION).contains(&version) {
             // Marks came with version 2, the plan with version 3, its restart with version 4,
-            // and verses by heart and prayers with version 5. Another device may already have
-            // synced some, which this one skipped as a kind of record, or a part of one, it did
-            // not know: so pull everything again.
+            // verses by heart and prayers with version 5, and the time for a day with version
+            // 6. Another device may already have synced some, which this one skipped as a kind
+            // of record, or a part of one, it did not know: so pull everything again.
             let marks = if version == 1 { MARKS } else { "" };
             let plan = match version {
                 1 | 2 => PLAN,
-                3 => "ALTER TABLE plan ADD COLUMN since INTEGER;",
-                _ => "",
+                3 => {
+                    "ALTER TABLE plan ADD COLUMN since INTEGER;
+                     ALTER TABLE plan ADD COLUMN minutes INTEGER;"
+                }
+                _ => "ALTER TABLE plan ADD COLUMN minutes INTEGER;",
             };
+            let practice = if version < 5 { PRACTICE } else { "" };
             conn.execute_batch(&format!(
                 "BEGIN;
                  {marks}
                  {plan}
-                 {PRACTICE}
+                 {practice}
                  DELETE FROM meta WHERE key = 'sync.cursor';
                  PRAGMA user_version = {VERSION};
                  COMMIT;"
@@ -735,6 +741,42 @@ impl Notebook {
         self.write_plan(None, None, None, now)
     }
 
+    /// How long the reader has said a day may take, in minutes, if they have said.
+    pub fn day_minutes(&self) -> Result<Option<u16>> {
+        Ok(self
+            .conn
+            .query_row("SELECT minutes FROM plan WHERE slot = 1", [], |row| {
+                row.get::<_, Option<u16>>(0)
+            })
+            .optional()?
+            .flatten())
+    }
+
+    /// Says how long a day may take, or with None that it takes what it takes. The plans are
+    /// made for that time from then on ([`crate::plans::Definition::make_for`]), so `start`
+    /// moves the first day of the one followed to where the reader's place falls in it; with no
+    /// plan followed it is passed over. The time is kept with the plan, followed or stopped:
+    /// they travel as one record.
+    pub fn set_day_minutes(
+        &mut self,
+        minutes: Option<u16>,
+        start: Option<&str>,
+        now: i64,
+    ) -> Result<()> {
+        if let Some(start) = start.filter(|start| !is_date(start)) {
+            return Err(Error::NotADate(start.to_owned()));
+        }
+        self.conn.execute(
+            "INSERT INTO plan (slot, minutes, updated, dirty) VALUES (1, ?1, ?3, 1)
+             ON CONFLICT (slot) DO UPDATE SET minutes = excluded.minutes,
+                 start = CASE WHEN plan.plan IS NULL THEN plan.start
+                              ELSE coalesce(?2, plan.start) END,
+                 updated = excluded.updated, dirty = 1",
+            params![minutes.filter(|&minutes| minutes > 0), start, now],
+        )?;
+        Ok(())
+    }
+
     fn write_plan(
         &mut self,
         plan: Option<&str>,
@@ -1035,6 +1077,98 @@ mod tests {
         assert!(Notebook::open(&path).is_ok());
     }
 
+    /// The plan's table before it held the time for a day.
+    const PLAN_OF_VERSION_FOUR: &str = "
+        CREATE TABLE plan (
+            slot    INTEGER PRIMARY KEY CHECK (slot = 1),
+            plan    TEXT,
+            start   TEXT,
+            updated INTEGER NOT NULL,
+            dirty   INTEGER NOT NULL DEFAULT 1,
+            since   INTEGER
+        );";
+
+    #[test]
+    fn a_notebook_of_version_five_gains_the_time_for_a_day_and_keeps_everything() {
+        let dir = TempDir::new().unwrap();
+        let path = dir.path().join("notes.sqlite");
+        {
+            let conn = Connection::open(&path).unwrap();
+            conn.execute_batch(&format!(
+                "{SCHEMA}
+                 {MARKS}
+                 {PLAN_OF_VERSION_FOUR}
+                 {PRACTICE}
+                 PRAGMA application_id = {APPLICATION_ID};
+                 PRAGMA user_version = 5;
+                 INSERT INTO meta (key, value) VALUES ('device', 'old'), ('sync.cursor', '9.x');
+                 INSERT INTO plan (slot, plan, start, updated, since, dirty)
+                     VALUES (1, 'gospels-30', '2026-11-01', 4, 3, 0);
+                 INSERT INTO prayers (id, body, created, updated) VALUES ('p', 'For rain', 1, 1);"
+            ))
+            .unwrap();
+        }
+        let mut notebook = Notebook::open(&path).unwrap();
+        let kept = notebook.plan().unwrap().unwrap();
+        assert_eq!((kept.plan.as_str(), kept.since), ("gospels-30", Some(3)));
+        assert_eq!(notebook.prayers().unwrap().len(), 1);
+        assert_eq!(notebook.day_minutes().unwrap(), None);
+        notebook.set_day_minutes(Some(10), None, 9).unwrap();
+        assert_eq!(notebook.day_minutes().unwrap(), Some(10));
+        // A time another device sent may have been read without it: pull again.
+        let cursor: Option<String> = notebook
+            .conn
+            .query_row(
+                "SELECT value FROM meta WHERE key = 'sync.cursor'",
+                [],
+                |row| row.get(0),
+            )
+            .optional()
+            .unwrap();
+        assert_eq!(cursor, None);
+        drop(notebook);
+        assert!(Notebook::open(&path).is_ok());
+    }
+
+    #[test]
+    fn the_time_for_a_day_stays_through_whatever_becomes_of_the_plan() {
+        let mut notebook = Notebook::in_memory().unwrap();
+        assert_eq!(notebook.day_minutes().unwrap(), None);
+        // Said before any plan: there is still none.
+        notebook
+            .set_day_minutes(Some(15), Some("2026-12-01"), 1)
+            .unwrap();
+        assert_eq!(notebook.day_minutes().unwrap(), Some(15));
+        assert_eq!(notebook.plan().unwrap(), None);
+
+        notebook.start_plan("gospels-30", "2026-12-20", 2).unwrap();
+        assert_eq!(notebook.day_minutes().unwrap(), Some(15));
+        // Another time moves the first day to where the reader's place falls, and no more.
+        notebook
+            .set_day_minutes(Some(30), Some("2026-12-24"), 3)
+            .unwrap();
+        let moved = notebook.plan().unwrap().unwrap();
+        assert_eq!(
+            (moved.plan.as_str(), moved.start.as_str(), moved.updated),
+            ("gospels-30", "2026-12-24", 3)
+        );
+        notebook.set_day_minutes(Some(20), None, 4).unwrap();
+        assert_eq!(notebook.plan().unwrap().unwrap().start, "2026-12-24");
+        assert!(matches!(
+            notebook.set_day_minutes(Some(20), Some("soon"), 5),
+            Err(Error::NotADate(_))
+        ));
+
+        notebook
+            .restart_plan("gospels-30", "2026-12-26", 6)
+            .unwrap();
+        notebook.stop_plan(7).unwrap();
+        assert_eq!(notebook.day_minutes().unwrap(), Some(20));
+        // No time, and none of nothing, are the same.
+        notebook.set_day_minutes(Some(0), None, 8).unwrap();
+        assert_eq!(notebook.day_minutes().unwrap(), None);
+    }
+
     #[test]
     fn a_notebook_of_version_four_gains_verses_by_heart_and_prayers() {
         let dir = TempDir::new().unwrap();
@@ -1044,7 +1178,7 @@ mod tests {
             conn.execute_batch(&format!(
                 "{SCHEMA}
                  {MARKS}
-                 {PLAN}
+                 {PLAN_OF_VERSION_FOUR}
                  PRAGMA application_id = {APPLICATION_ID};
                  PRAGMA user_version = 4;
                  INSERT INTO meta (key, value) VALUES ('device', 'old'), ('sync.cursor', '9.x');

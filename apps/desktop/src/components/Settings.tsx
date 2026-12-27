@@ -15,6 +15,7 @@ import { useAppearance } from "../appearance";
 import { useCompact } from "../compact";
 import { fetchSize, useKept } from "../film/kept";
 import { useNaturalVoices } from "../naturalVoices";
+import { localDate } from "../progress";
 import { canRemind, onIphone, useReminder } from "../reminder";
 import { type SettingsPage, useSettings } from "../settings";
 import { useSpeech, watchVoices } from "../speech";
@@ -27,6 +28,7 @@ import { LAYOUTS, LOOKS, THEMES, useTextShape, WIDTHS, ZoomSteps } from "./Appea
 import { Sheet } from "./Dock";
 import { Modal } from "./Modal";
 import { SpeedChoice, VoiceChoice } from "./ReadAloud";
+import { DayTime } from "./ReadingPlan";
 import { Segments } from "./Segments";
 import { Setting, Toggle } from "./Setting";
 import { SinaiMark } from "./SinaiMark";
@@ -233,6 +235,13 @@ function TodayPage() {
           value={first}
           onChange={(value) => setWelcome({ first: value })}
         />
+      </Setting>
+      <Setting
+        title="Time for a day"
+        detail="How long a day with Sinai may take. A reading plan is spread for it, and Today keeps to it: what does not fit waits below the list. A plan you follow keeps its place."
+        wide
+      >
+        <DayTime today={localDate(Date.now())} />
       </Setting>
       <Toggle
         title="Days in a row"

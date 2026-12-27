@@ -167,8 +167,11 @@ const nothing: SearchResults = { total: 0, books: [], verses: [] };
  * Plans as the core would make them, but small: the Gospels are John, two chapters a day, and
  * the Bible in a year is every chapter of the 66 books, four a day.
  */
-function plansFor(shelf: readonly Book[]): ReadingPlan[] {
-  const inDays = (codes: string[], perDay: number) => {
+function plansFor(shelf: readonly Book[], minutes: number | null = null): ReadingPlan[] {
+  // For a day of so many minutes, a chapter to every five: the engine counts the words.
+  const paced = minutes === null ? null : Math.max(1, Math.round(minutes / 5));
+  const inDays = (codes: string[], own: number) => {
+    const perDay = paced ?? own;
     const chapters = shelf
       .filter((book) => codes.includes(book.code))
       .flatMap((book) => book.chapters.map((chapter) => ({ book: book.code, chapter })));
@@ -201,6 +204,8 @@ let notebook: {
   elsewhere: Note[];
   /** The reading plan followed. */
   plan: FollowedPlan | null;
+  /** The minutes a day may take, once said. */
+  minutes: number | null;
   byHeart: ByHeart[];
   prayers: Prayer[];
 };
@@ -316,6 +321,14 @@ function notebookCommand(
     case "stop_plan":
       notebook.plan = null;
       return { value: null };
+    case "day_minutes":
+      return { value: notebook.minutes };
+    case "set_day_minutes": {
+      const { minutes, start } = args as { minutes: number | null; start: string | null };
+      notebook.minutes = minutes;
+      if (notebook.plan !== null && start !== null) notebook.plan = { ...notebook.plan, start };
+      return { value: null };
+    }
     case "sync_status":
       return { value: syncStatus() };
     case "sync_key":
@@ -528,7 +541,10 @@ function serveModule({
     const named = (args as { module?: string } | undefined)?.module;
     const swedishHere = named === undefined ? inSwedish : named === swedish.id;
     if (command === "list_books") return swedishHere ? swedishBooks : books;
-    if (command === "reading_plans") return plansFor(inSwedish ? swedishBooks : books);
+    if (command === "reading_plans") {
+      const minutes = (args as { minutes?: number } | undefined)?.minutes ?? null;
+      return plansFor(inSwedish ? swedishBooks : books, minutes);
+    }
     if (command === "get_chapter") {
       const { book, chapter } = args as { book: string; chapter: number };
       const found = (swedishHere ? swedishChapters : chapters)[`${book} ${chapter}`];
@@ -599,6 +615,7 @@ describe("App", () => {
       last: null,
       elsewhere: [],
       plan: null,
+      minutes: null,
       byHeart: [],
       prayers: [],
     };
@@ -1952,6 +1969,110 @@ describe("App", () => {
     expect(
       await behind.findByRole("heading", { name: "Day 2 · 2 chapters today" }),
     ).toBeInTheDocument();
+  });
+
+  it("begins a plan with the time for a day, and says how long each then runs", async () => {
+    useReader.setState({ page: { kind: "home", place: "plans" } });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    const plans = within(await screen.findByRole("region", { name: "Reading plans" }));
+    const time = within(plans.getByRole("group", { name: "Time for a day" }));
+    // No time said: every plan runs its own length, as before.
+    expect(time.getByRole("button", { name: "Any" })).toHaveAttribute("aria-pressed", "true");
+    expect(plans.getByText("The Gospels in 30 days")).toBeInTheDocument();
+    expect(
+      plans.getByText("Matthew, Mark, Luke and John · about 2 chapters a day"),
+    ).toBeInTheDocument();
+
+    // Five minutes: a chapter a day here, and the plan is named without a length of its own.
+    await user.click(time.getByRole("button", { name: "5 min" }));
+    expect(mockedInvoke).toHaveBeenCalledWith("set_day_minutes", { minutes: 5, start: null });
+    expect(await plans.findByText("Matthew, Mark, Luke and John · 21 days")).toBeInTheDocument();
+    expect(plans.queryByText("The Gospels in 30 days")).not.toBeInTheDocument();
+    expect(time.getByRole("button", { name: "5 min" })).toHaveAttribute("aria-pressed", "true");
+    expect(plans.getByText(/about 5 minutes a day, and Today keeps to them/)).toBeInTheDocument();
+
+    await user.click(plans.getByRole("button", { name: "Start the Gospels" }));
+    const card = within(await screen.findByRole("region", { name: "Reading plan" }));
+    expect(card.getByText("The Gospels")).toBeInTheDocument();
+    expect(card.getByRole("heading", { name: "Day 1 · 1 chapter today" })).toBeInTheDocument();
+    expect(card.getByText("0 of 21 days read")).toBeInTheDocument();
+  });
+
+  it("keeps the reader's place in a plan when the time for a day changes", async () => {
+    useReader.setState({ page: { kind: "home", place: "plans" } });
+    const today = localDate(Date.now());
+    // Five minutes a day, a chapter each: two days read, the third is today's.
+    notebook.minutes = 5;
+    notebook.plan = { plan: "gospels-30", start: addDays(today, -2), updated: 1, since: null };
+    const before = Date.now() - 2 * 24 * 60 * 60 * 1000;
+    notebook.read.set("JHN 1", before);
+    notebook.read.set("JHN 2", before);
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    const card = within(await screen.findByRole("region", { name: "Reading plan" }));
+    expect(card.getByRole("heading", { name: "Day 3 · 1 chapter today" })).toBeInTheDocument();
+
+    // Ten minutes, two chapters a day: the two read are its first day, and its second is today's.
+    const plans = within(screen.getByRole("region", { name: "Reading plans" }));
+    await user.click(plans.getByRole("button", { name: "10 min" }));
+    expect(mockedInvoke).toHaveBeenCalledWith("set_day_minutes", {
+      minutes: 10,
+      start: addDays(today, -1),
+    });
+    expect(
+      await card.findByRole("heading", { name: "Day 2 · 2 chapters today" }),
+    ).toBeInTheDocument();
+    expect(card.queryByText(/Pick up where you left off|ahead/)).not.toBeInTheDocument();
+    expect(card.getByText("1 of 11 days read")).toBeInTheDocument();
+    // The region never left the page while the plan was made anew.
+    expect(plans.getByRole("button", { name: "10 min" })).toHaveAttribute("aria-pressed", "true");
+
+    // No time at all again: the plan at its own length, and the place still kept.
+    await user.click(plans.getByRole("button", { name: "Any" }));
+    expect(mockedInvoke).toHaveBeenCalledWith("set_day_minutes", {
+      minutes: null,
+      start: addDays(today, -1),
+    });
+    expect(await card.findByText("The Gospels in 30 days")).toBeInTheDocument();
+    expect(card.getByRole("heading", { name: "Day 2 · 2 chapters today" })).toBeInTheDocument();
+  });
+
+  it("keeps Today to the time for a day, and sets what does not fit apart below", async () => {
+    useReader.setState({ page: { kind: "home" } });
+    // Two minutes, which no one would choose but another device may have said.
+    notebook.minutes = 2;
+    notebook.favourites.set("JHN 1:1", Date.now() - 3 * 24 * 60 * 60 * 1000);
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    // A minute each: the reading and the verse are the two minutes, and the favourite waits.
+    const day = within(await screen.findByRole("list", { name: "For today" }));
+    const verse = await day.findByRole("button", { name: /^Verse for today: / });
+    expect(day.getByRole("button", { name: "Read: John 1" })).toBeInTheDocument();
+    const more = within(screen.getByRole("list", { name: "If you have more time" }));
+    expect(more.getByRole("button", { name: "Your favourite: John 1:1" })).toBeInTheDocument();
+    expect(day.queryByRole("button", { name: /Your favourite/ })).not.toBeInTheDocument();
+
+    // What waits below is never held against the day.
+    await user.click(verse);
+    expect(screen.getByText(/^1 of 2 done\./)).toBeInTheDocument();
+
+    // The time is also in Settings, under Today.
+    await user.click(screen.getByRole("button", { name: "Settings" }));
+    const settings = within(await screen.findByRole("dialog", { name: "Settings" }));
+    await user.click(settings.getByRole("button", { name: "Today" }));
+    await user.click(settings.getByRole("button", { name: "30 min" }));
+    expect(mockedInvoke).toHaveBeenCalledWith("set_day_minutes", { minutes: 30, start: null });
+    await waitFor(() =>
+      expect(screen.queryByRole("list", { name: "If you have more time" })).not.toBeInTheDocument(),
+    );
+    expect(day.getByRole("button", { name: "Your favourite: John 1:1" })).toBeInTheDocument();
   });
 
   it("stops a plan and keeps the chapters read", async () => {
