@@ -95,7 +95,8 @@
 
   --ink: light-dark(oklch(0.2 0.008 85), oklch(0.93 0.008 85));
   --muted: light-dark(oklch(0.43 0.012 85), oklch(0.74 0.01 85));
-  --faint: light-dark(oklch(0.52 0.012 85), oklch(0.62 0.01 85));
+  /* The quietest ink still reads at 4.5 to 1 on the ground of every part of the Bible. */
+  --faint: light-dark(oklch(0.5 0.012 85), oklch(0.66 0.01 85));
   --hover: color-mix(in oklch, var(--ink) 6%, transparent);
   --active: color-mix(in oklch, var(--ink) 10%, transparent);
   --jesus: light-dark(oklch(0.47 0.15 27), oklch(0.8 0.075 27));
@@ -697,6 +698,12 @@ button.note-place:hover {
   text-align: right;
   color: var(--faint);
   font-variant-numeric: tabular-nums;
+}
+
+/* On a row picked out by a fill the faint ink is too faint to read: it takes the muted one. */
+.index-row[data-current] :is(.index-row-count, .text-faint),
+[role="option"][aria-selected="true"] .text-faint {
+  color: var(--muted);
 }
 
 /* A book opened in the list shows its chapters by number: read ones on the soft colour, the one
@@ -1561,6 +1568,14 @@ button.note-place:hover {
     --brisk: 0ms;
     --slide: 0ms;
     --recolour: 0ms;
+  }
+
+  /* Every length is 0: also one written out where it is used (a chevron's turn, a meter). */
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: only this outranks a length set on one thing */
+    transition-duration: 0s !important;
   }
 
   .chapter-enter,

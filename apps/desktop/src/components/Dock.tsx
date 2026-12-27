@@ -10,6 +10,7 @@ import { WORDS_A_MINUTE, wordsIn } from "../today";
 import type { Book } from "../types";
 import { useFilmed } from "./FilmShelf";
 import { sectionColour } from "./HomePage";
+import { useTabInside } from "./Modal";
 
 /*
  * A phone's way round the app: an ink dock at the foot with its four places (home, the text,
@@ -167,6 +168,7 @@ export function Sheet({
   children: ReactNode;
 }) {
   const sheet = useRef<HTMLDivElement>(null);
+  useTabInside(sheet);
   useEffect(() => {
     sheet.current?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
