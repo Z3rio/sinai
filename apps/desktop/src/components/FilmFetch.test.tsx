@@ -97,14 +97,16 @@ const show = () =>
       <FilmFetch />
     </>,
   );
-const card = (name: RegExp) => screen.getByRole("button", { name });
+/** A film's card, by the chapter it is named for: Genesis 37 begins like Genesis 3. */
+const card = (name: string) =>
+  screen.getByText(name, { selector: ".film-card-name" }).closest("button") as HTMLButtonElement;
 const dialog = () => screen.getByRole("dialog", { name: "Fetch the film" });
 
 it("says what a film that is not here weighs, and fetches nothing before the press", async () => {
   show();
   // Every film is offered, the ones to fetch with what there is to fetch.
-  expect(card(/^Genesis 3/)).toHaveTextContent("5 min · to fetch: 2 MB");
-  expect(card(/^Genesis 1/)).not.toHaveTextContent("MB");
+  expect(card("Genesis 3")).toHaveTextContent("5 min · to fetch: 2 MB");
+  expect(card("Genesis 1")).not.toHaveTextContent("MB");
   // Every film there is, each under its cover out of the app, which no one named for it.
   const cards = [...document.querySelectorAll(".film-card")];
   expect(cards).toHaveLength(filmsIn("kjv").length);
@@ -112,7 +114,7 @@ it("says what a film that is not here weighs, and fetches nothing before the pre
     expect(one.querySelector("image")?.getAttribute("href"), one.textContent ?? "").toBeTruthy();
   }
 
-  await act(async () => fireEvent.click(card(/^Genesis 3/)));
+  await act(async () => fireEvent.click(card("Genesis 3")));
   expect(dialog()).toHaveTextContent(
     "This film is not on this device yet. Its drawings, about 2 MB, are fetched once from Sinai’s site and kept here.",
   );
@@ -135,8 +137,8 @@ it("says a film is new that was not on Watch at the last look, and keeps that it
   // Genesis 3 has come since: it says so beside what there is to fetch, for the whole visit.
   useOffered.setState({ offered: new Set(all.filter((folder) => folder !== "genesis-3")) });
   show();
-  expect(within(card(/^Genesis 3/)).getByText("New")).toBeVisible();
-  expect(card(/^Genesis 3/)).toHaveTextContent("5 min · to fetch: 2 MB");
+  expect(within(card("Genesis 3")).getByText("New")).toBeVisible();
+  expect(card("Genesis 3")).toHaveTextContent("5 min · to fetch: 2 MB");
   expect(screen.getAllByText("New")).toHaveLength(1);
 });
 
@@ -150,7 +152,7 @@ it("shows how far the film has come, and watches it once it is here", async () =
     });
   });
   show();
-  await act(async () => fireEvent.click(card(/^Genesis 3/)));
+  await act(async () => fireEvent.click(card("Genesis 3")));
   await act(async () =>
     fireEvent.click(within(dialog()).getByRole("button", { name: "Fetch and watch" })),
   );
@@ -174,13 +176,13 @@ it("shows how far the film has come, and watches it once it is here", async () =
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(useSpeech.getState()).toMatchObject({ onPage: false, watching: true });
   expect(useReader.getState().reading).toMatchObject({ location: { book: "GEN", chapter: 3 } });
-  expect(card(/^Genesis 3/)).not.toHaveTextContent("MB");
+  expect(card("Genesis 3")).not.toHaveTextContent("MB");
 });
 
 it("stops fetching when the question is closed, and begins nothing", async () => {
   shell(() => new Promise(() => {}));
   show();
-  await act(async () => fireEvent.click(card(/^Genesis 3/)));
+  await act(async () => fireEvent.click(card("Genesis 3")));
   await act(async () =>
     fireEvent.click(within(dialog()).getByRole("button", { name: "Fetch and watch" })),
   );
@@ -198,7 +200,7 @@ it("says plainly when there is no connection, and tries again at a press", async
   let online = false;
   shell(() => (online ? here : Promise.reject(offline)));
   show();
-  await act(async () => fireEvent.click(card(/^Genesis 3/)));
+  await act(async () => fireEvent.click(card("Genesis 3")));
   await act(async () =>
     fireEvent.click(within(dialog()).getByRole("button", { name: "Fetch and watch" })),
   );
@@ -222,7 +224,7 @@ it("says that a film drawn anew needs a newer Sinai, with nothing to try again",
   };
   shell(() => Promise.reject(newer));
   show();
-  await act(async () => fireEvent.click(card(/^Genesis 3/)));
+  await act(async () => fireEvent.click(card("Genesis 3")));
   await act(async () =>
     fireEvent.click(within(dialog()).getByRole("button", { name: "Fetch and watch" })),
   );
@@ -233,7 +235,7 @@ it("says that a film drawn anew needs a newer Sinai, with nothing to try again",
   expect(useSpeech.getState().watching).toBe(false);
 
   // It is not held against the film: pressed again, it is asked about afresh.
-  await act(async () => fireEvent.click(card(/^Genesis 3/)));
+  await act(async () => fireEvent.click(card("Genesis 3")));
   expect(within(dialog()).queryByRole("alert")).toBeNull();
   expect(within(dialog()).getByRole("button", { name: "Fetch and watch" })).toBeEnabled();
 });
@@ -245,7 +247,7 @@ it("watches a film that came with the app without the shell or the network", asy
   const fetched = vi.fn(async (_url: string) => ({ blob: async () => new Blob(["drawing"]) }));
   vi.stubGlobal("fetch", fetched);
   show();
-  await act(async () => fireEvent.click(card(/^Genesis 1/)));
+  await act(async () => fireEvent.click(card("Genesis 1")));
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(useSpeech.getState()).toMatchObject({ onPage: false, watching: true });
 

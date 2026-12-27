@@ -1,0 +1,639 @@
+[
+  {
+    "verse": 1,
+    "who": null,
+    "text": "And Jacob dwelt in the land wherein his father was a stranger, in the land of Canaan.",
+    "dur": 5.28,
+    "loud": 1.2,
+    "t": [
+      0.0, 0.23, 0.56, 0.89, 1.07, 1.3, 1.58, 2.02, 2.25, 2.63, 2.86, 2.99, 3.98, 4.17, 4.4, 4.69,
+      4.88
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 2,
+    "who": null,
+    "text": "These are the generations of Jacob. Joseph, being seventeen years old, was feeding the flock with his brethren; and the lad was with the sons of Bilhah, and with the sons of Zilpah, his father’s wives: and Joseph brought unto his father their evil report.",
+    "dur": 17.82,
+    "loud": 1.21,
+    "t": [
+      0.0, 0.34, 0.58, 0.82, 1.48, 1.67, 3.04, 4.02, 4.36, 4.91, 5.25, 6.04, 6.24, 6.61, 6.8, 7.09,
+      7.33, 7.53, 8.54, 8.74, 8.94, 9.15, 9.35, 9.6, 9.8, 10.05, 10.2, 11.28, 11.49, 11.74, 11.94,
+      12.2, 12.36, 13.25, 13.51, 14.01, 14.9, 15.13, 15.51, 15.94, 16.22, 16.45, 16.83, 17.16, 17.44
+    ],
+    "parts": [0, 6, 11, 18, 27, 36]
+  },
+  {
+    "verse": 3,
+    "who": null,
+    "text": "Now Israel loved Joseph more than all his children, because he was the son of his old age: and he made him a coat of many colours.",
+    "dur": 7.83,
+    "loud": 1.26,
+    "t": [
+      0.0, 0.24, 0.63, 0.97, 1.36, 1.65, 1.93, 2.17, 2.4, 3.37, 3.74, 3.9, 4.1, 4.29, 4.49, 4.65,
+      4.84, 5.04, 5.7, 5.92, 6.09, 6.36, 6.58, 6.7, 6.97, 7.14, 7.41
+    ],
+    "parts": [0, 9, 18]
+  },
+  {
+    "verse": 4,
+    "who": null,
+    "text": "And when his brethren saw that their father loved him more than all his brethren, they hated him, and could not speak peaceably unto him.",
+    "dur": 8.03,
+    "loud": 1.19,
+    "t": [
+      0.0, 0.2, 0.45, 0.65, 1.07, 1.28, 1.52, 1.81, 2.15, 2.44, 2.64, 2.89, 3.13, 3.33, 3.53, 4.56,
+      4.82, 5.12, 5.97, 6.19, 6.5, 6.72, 7.03, 7.54, 7.81
+    ],
+    "parts": [0, 15]
+  },
+  {
+    "verse": 5,
+    "who": null,
+    "text": "And Joseph dreamed a dream, and he told it his brethren: and they hated him yet the more.",
+    "dur": 5.6,
+    "loud": 1.1,
+    "t": [
+      0.0, 0.24, 0.65, 1.1, 1.24, 2.1, 2.3, 2.45, 2.69, 2.85, 3.04, 3.95, 4.16, 4.41, 4.72, 4.93,
+      5.14, 5.34
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 6,
+    "who": null,
+    "text": "And he said unto them,",
+    "dur": 1.18,
+    "loud": 1.47,
+    "t": [0.0, 0.22, 0.38, 0.65, 0.91],
+    "parts": [0]
+  },
+  {
+    "verse": 6,
+    "who": "Joseph",
+    "text": "Hear, I pray you, this dream which I have dreamed:",
+    "dur": 4.05,
+    "loud": 1.27,
+    "t": [0.0, 0.72, 0.91, 1.33, 1.95, 2.28, 2.67, 3.06, 3.21, 3.54],
+    "parts": [0]
+  },
+  {
+    "verse": 7,
+    "who": "Joseph",
+    "text": "For, behold, we were binding sheaves in the field, and, lo, my sheaf arose, and also stood upright; and, behold, your sheaves stood round about, and made obeisance to my sheaf.",
+    "dur": 15.03,
+    "loud": 1.29,
+    "t": [
+      0.0, 0.83, 1.86, 2.12, 2.52, 3.15, 3.78, 4.04, 4.37, 4.97, 5.64, 5.88, 6.12, 6.56, 7.28, 7.55,
+      7.88, 8.26, 9.07, 9.65, 10.54, 10.87, 11.37, 11.76, 12.14, 12.75, 13.05, 13.42, 14.12, 14.36,
+      14.59
+    ],
+    "parts": [0, 9, 18, 25]
+  },
+  {
+    "verse": 8,
+    "who": null,
+    "text": "And his brethren said to him,",
+    "dur": 1.57,
+    "loud": 1.2,
+    "t": [0.0, 0.22, 0.44, 0.91, 1.18, 1.35],
+    "parts": [0]
+  },
+  {
+    "verse": 8,
+    "who": "The brothers",
+    "text": "Shalt thou indeed reign over us? or shalt thou indeed have dominion over us?",
+    "dur": 5.92,
+    "loud": 1.18,
+    "t": [0.0, 0.42, 0.77, 1.25, 1.67, 2.02, 2.84, 3.07, 3.5, 3.86, 4.35, 4.71, 5.33, 5.7],
+    "parts": [0]
+  },
+  {
+    "verse": 8,
+    "who": null,
+    "text": "And they hated him yet the more for his dreams, and for his words.",
+    "dur": 4.28,
+    "loud": 1.53,
+    "t": [0.0, 0.23, 0.51, 0.84, 1.07, 1.3, 1.53, 1.81, 2.04, 2.27, 3.14, 3.4, 3.65, 3.91],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 9,
+    "who": null,
+    "text": "And he dreamed yet another dream, and told it his brethren, and said,",
+    "dur": 4.67,
+    "loud": 1.33,
+    "t": [0.0, 0.24, 0.43, 0.88, 1.13, 1.58, 2.38, 2.59, 2.85, 3.01, 3.22, 4.03, 4.32],
+    "parts": [0, 6]
+  },
+  {
+    "verse": 9,
+    "who": "Joseph",
+    "text": "Behold, I have dreamed a dream more; and, behold, the sun and the moon and the eleven stars made obeisance to me.",
+    "dur": 9.12,
+    "loud": 1.38,
+    "t": [
+      0.0, 0.9, 1.05, 1.39, 1.92, 2.07, 2.47, 3.07, 3.78, 4.7, 4.99, 5.27, 5.56, 5.85, 6.2, 6.48,
+      6.77, 7.25, 7.66, 8.01, 8.68, 8.9
+    ],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 10,
+    "who": null,
+    "text": "And he told it to his father, and to his brethren: and his father rebuked him, and said unto him,",
+    "dur": 6.97,
+    "loud": 1.32,
+    "t": [
+      0.0, 0.22, 0.38, 0.65, 0.82, 0.98, 1.2, 2.16, 2.37, 2.53, 2.73, 3.75, 3.97, 4.2, 4.57, 5.0,
+      5.87, 6.12, 6.42, 6.73
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 10,
+    "who": "Jacob",
+    "text": "What is this dream that thou hast dreamed? Shall I and thy mother and thy brethren indeed come to bow down ourselves to thee to the earth?",
+    "dur": 9.18,
+    "loud": 1.06,
+    "t": [
+      0.0, 0.3, 0.49, 0.79, 1.14, 1.44, 1.74, 2.04, 3.09, 3.47, 3.61, 3.88, 4.14, 4.57, 4.84, 5.1,
+      5.65, 6.09, 6.41, 6.61, 6.87, 7.2, 7.81, 8.01, 8.33, 8.53, 8.8
+    ],
+    "parts": [0, 8, 22]
+  },
+  {
+    "verse": 11,
+    "who": null,
+    "text": "And his brethren envied him; but his father observed the saying.",
+    "dur": 4.1,
+    "loud": 1.15,
+    "t": [0.0, 0.23, 0.45, 0.93, 1.3, 2.11, 2.35, 2.58, 2.97, 3.47, 3.71],
+    "parts": [0]
+  },
+  {
+    "verse": 12,
+    "who": null,
+    "text": "And his brethren went to feed their father’s flock in Shechem.",
+    "dur": 3.42,
+    "loud": 1.15,
+    "t": [0.0, 0.23, 0.46, 0.95, 1.24, 1.42, 1.7, 2.03, 2.47, 2.81, 2.99],
+    "parts": [0]
+  },
+  {
+    "verse": 13,
+    "who": null,
+    "text": "And Israel said unto Joseph,",
+    "dur": 1.77,
+    "loud": 1.09,
+    "t": [0.0, 0.26, 0.7, 1.02, 1.34],
+    "parts": [0]
+  },
+  {
+    "verse": 13,
+    "who": "Jacob",
+    "text": "Do not thy brethren feed the flock in Shechem? come, and I will send thee unto them.",
+    "dur": 6.25,
+    "loud": 1.13,
+    "t": [
+      0.0, 0.22, 0.51, 0.79, 1.39, 1.74, 2.03, 2.44, 2.66, 3.76, 4.59, 4.81, 4.93, 5.19, 5.46, 5.72,
+      5.99
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 13,
+    "who": null,
+    "text": "And he said to him,",
+    "dur": 1.02,
+    "loud": 1.43,
+    "t": [0.0, 0.21, 0.38, 0.64, 0.81],
+    "parts": [0]
+  },
+  {
+    "verse": 13,
+    "who": "Joseph",
+    "text": "Here am I.",
+    "dur": 1.02,
+    "loud": 1.25,
+    "t": [0.0, 0.49, 0.8],
+    "parts": [0]
+  },
+  {
+    "verse": 14,
+    "who": null,
+    "text": "And he said to him,",
+    "dur": 1.02,
+    "loud": 1.43,
+    "t": [0.0, 0.21, 0.38, 0.64, 0.81],
+    "parts": [0]
+  },
+  {
+    "verse": 14,
+    "who": "Jacob",
+    "text": "Go, I pray thee, see whether it be well with thy brethren, and well with the flocks; and bring me word again.",
+    "dur": 7.7,
+    "loud": 1.07,
+    "t": [
+      0.0, 0.66, 0.82, 1.18, 1.79, 2.04, 2.51, 2.7, 2.89, 3.2, 3.5, 3.75, 4.68, 4.9, 5.16, 5.43,
+      5.65, 6.3, 6.54, 6.88, 7.07, 7.36
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 14,
+    "who": null,
+    "text": "So he sent him out of the vale of Hebron, and he came to Shechem.",
+    "dur": 4.25,
+    "loud": 1.25,
+    "t": [0.0, 0.19, 0.37, 0.66, 0.9, 1.14, 1.33, 1.56, 1.86, 2.04, 3.0, 3.22, 3.39, 3.66, 3.83],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 15,
+    "who": null,
+    "text": "And a certain man found him, and, behold, he was wandering in the field: and the man asked him, saying,",
+    "dur": 7.58,
+    "loud": 1.29,
+    "t": [
+      0.0, 0.24, 0.37, 0.81, 1.05, 1.38, 2.08, 2.7, 3.76, 3.91, 4.11, 4.56, 4.71, 4.91, 5.71, 5.9,
+      6.1, 6.29, 6.57, 7.0
+    ],
+    "parts": [0, 7, 14]
+  },
+  {
+    "verse": 15,
+    "who": "The man",
+    "text": "What seekest thou?",
+    "dur": 1.38,
+    "loud": 1.02,
+    "t": [0.0, 0.39, 0.99],
+    "parts": [0]
+  },
+  {
+    "verse": 16,
+    "who": null,
+    "text": "And he said,",
+    "dur": 0.75,
+    "loud": 2.2,
+    "t": [0.0, 0.25, 0.44],
+    "parts": [0]
+  },
+  {
+    "verse": 16,
+    "who": "Joseph",
+    "text": "I seek my brethren: tell me, I pray thee, where they feed their flocks.",
+    "dur": 5.65,
+    "loud": 1.08,
+    "t": [0.0, 0.17, 0.54, 0.77, 1.74, 2.06, 2.56, 2.73, 3.12, 3.84, 4.21, 4.53, 4.85, 5.22],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 17,
+    "who": null,
+    "text": "And the man said,",
+    "dur": 1.02,
+    "loud": 2.13,
+    "t": [0.0, 0.24, 0.49, 0.73],
+    "parts": [0]
+  },
+  {
+    "verse": 17,
+    "who": "The man",
+    "text": "They are departed hence; for I heard them say, Let us go to Dothan.",
+    "dur": 5.17,
+    "loud": 0.86,
+    "t": [0.0, 0.32, 0.58, 1.12, 2.07, 2.28, 2.4, 2.71, 2.97, 3.75, 4.04, 4.26, 4.48, 4.7],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 17,
+    "who": null,
+    "text": "And Joseph went after his brethren, and found them in Dothan.",
+    "dur": 3.73,
+    "loud": 1.14,
+    "t": [0.0, 0.22, 0.59, 0.87, 1.19, 1.41, 2.29, 2.52, 2.86, 3.15, 3.33],
+    "parts": [0, 6]
+  },
+  {
+    "verse": 18,
+    "who": null,
+    "text": "And when they saw him afar off, even before he came near unto them, they conspired against him to slay him.",
+    "dur": 6.97,
+    "loud": 1.36,
+    "t": [
+      0.0, 0.22, 0.5, 0.77, 0.99, 1.21, 1.49, 2.23, 2.5, 2.88, 3.05, 3.33, 3.6, 3.88, 4.74, 5.03,
+      5.58, 6.03, 6.27, 6.45, 6.74
+    ],
+    "parts": [0, 14]
+  },
+  {
+    "verse": 19,
+    "who": null,
+    "text": "And they said one to another,",
+    "dur": 1.55,
+    "loud": 1.53,
+    "t": [0.0, 0.22, 0.48, 0.75, 0.97, 1.14],
+    "parts": [0]
+  },
+  {
+    "verse": 19,
+    "who": "The brothers",
+    "text": "Behold, this dreamer cometh.",
+    "dur": 2.38,
+    "loud": 1.17,
+    "t": [0.0, 0.99, 1.34, 1.89],
+    "parts": [0]
+  },
+  {
+    "verse": 20,
+    "who": "The brothers",
+    "text": "Come now therefore, and let us slay him, and cast him into some pit, and we will say, Some evil beast hath devoured him: and we shall see what will become of his dreams.",
+    "dur": 11.85,
+    "loud": 1.05,
+    "t": [
+      0.0, 0.39, 0.7, 1.67, 1.94, 2.21, 2.43, 2.76, 3.39, 3.62, 3.9, 4.13, 4.42, 4.7, 5.28, 5.52,
+      5.71, 6.0, 6.49, 6.83, 7.18, 7.58, 7.93, 8.52, 9.15, 9.38, 9.56, 9.89, 10.12, 10.4, 10.68,
+      11.06, 11.24, 11.47
+    ],
+    "parts": [0, 8, 18, 24]
+  },
+  {
+    "verse": 21,
+    "who": null,
+    "text": "And Reuben heard it, and he delivered him out of their hands; and said,",
+    "dur": 4.47,
+    "loud": 1.45,
+    "t": [0.0, 0.21, 0.57, 0.87, 1.59, 1.79, 1.94, 2.39, 2.59, 2.78, 2.94, 3.22, 3.84, 4.13],
+    "parts": [0]
+  },
+  {
+    "verse": 21,
+    "who": "Reuben",
+    "text": "Let us not kill him.",
+    "dur": 1.6,
+    "loud": 1.04,
+    "t": [0.0, 0.32, 0.57, 0.89, 1.28],
+    "parts": [0]
+  },
+  {
+    "verse": 22,
+    "who": null,
+    "text": "And Reuben said unto them,",
+    "dur": 1.5,
+    "loud": 1.65,
+    "t": [0.0, 0.24, 0.63, 0.92, 1.21],
+    "parts": [0]
+  },
+  {
+    "verse": 22,
+    "who": "Reuben",
+    "text": "Shed no blood, but cast him into this pit that is in the wilderness, and lay no hand upon him;",
+    "dur": 6.78,
+    "loud": 1.37,
+    "t": [
+      0.0, 0.41, 0.67, 1.69, 1.92, 2.21, 2.44, 2.73, 3.01, 3.24, 3.53, 3.71, 3.89, 4.12, 5.16, 5.42,
+      5.68, 5.88, 6.2, 6.52
+    ],
+    "parts": [0, 14]
+  },
+  {
+    "verse": 22,
+    "who": null,
+    "text": "that he might rid him out of their hands, to deliver him to his father again.",
+    "dur": 4.35,
+    "loud": 1.3,
+    "t": [
+      0.0, 0.23, 0.38, 0.65, 0.84, 1.03, 1.22, 1.36, 1.64, 2.39, 2.57, 3.0, 3.23, 3.41, 3.64, 4.02
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 23,
+    "who": null,
+    "text": "And it came to pass, when Joseph was come unto his brethren, that they stript Joseph out of his coat, his coat of many colours that was on him;",
+    "dur": 9.18,
+    "loud": 1.26,
+    "t": [
+      0.0, 0.24, 0.43, 0.73, 0.92, 1.61, 1.89, 2.28, 2.51, 2.79, 3.07, 3.3, 4.38, 4.62, 4.87, 5.2,
+      5.53, 5.72, 5.88, 6.08, 6.97, 7.19, 7.45, 7.62, 7.89, 8.3, 8.57, 8.79, 8.96
+    ],
+    "parts": [0, 12, 20]
+  },
+  {
+    "verse": 24,
+    "who": null,
+    "text": "And they took him, and cast him into a pit: and the pit was empty, there was no water in it.",
+    "dur": 6.8,
+    "loud": 1.58,
+    "t": [
+      0.0, 0.19, 0.41, 0.64, 1.46, 1.71, 2.02, 2.27, 2.57, 2.71, 3.53, 3.74, 3.96, 4.17, 4.38, 5.35,
+      5.69, 5.92, 6.1, 6.44, 6.62
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 25,
+    "who": null,
+    "text": "And they sat down to eat bread: and they lifted up their eyes and looked, and, behold, a company of Ishmeelites came from Gilead with their camels bearing spicery and balm and myrrh, going to carry it down to Egypt.",
+    "dur": 14.35,
+    "loud": 1.29,
+    "t": [
+      0.0, 0.21, 0.46, 0.67, 0.92, 1.08, 1.29, 2.09, 2.36, 2.69, 3.14, 3.35, 3.75, 4.08, 4.35, 4.92,
+      6.02, 6.41, 6.54, 6.99, 7.17, 7.82, 8.11, 8.4, 8.79, 9.07, 9.41, 9.81, 10.25, 10.69, 10.93,
+      11.22, 11.45, 12.45, 12.8, 12.99, 13.33, 13.52, 13.81, 14.0
+    ],
+    "parts": [0, 15, 28]
+  },
+  {
+    "verse": 26,
+    "who": null,
+    "text": "And Judah said unto his brethren,",
+    "dur": 2.0,
+    "loud": 1.39,
+    "t": [0.0, 0.25, 0.61, 0.92, 1.22, 1.47],
+    "parts": [0]
+  },
+  {
+    "verse": 26,
+    "who": "Judah",
+    "text": "What profit is it if we slay our brother, and conceal his blood?",
+    "dur": 4.28,
+    "loud": 0.95,
+    "t": [0.0, 0.29, 0.68, 0.86, 1.05, 1.23, 1.41, 1.7, 1.94, 2.74, 3.03, 3.57, 3.86],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 27,
+    "who": "Judah",
+    "text": "Come, and let us sell him to the Ishmeelites, and let not our hand be upon him; for he is our brother and our flesh.",
+    "dur": 7.58,
+    "loud": 0.96,
+    "t": [
+      0.0, 0.71, 0.92, 1.12, 1.28, 1.53, 1.74, 1.9, 2.11, 3.05, 3.27, 3.5, 3.73, 3.95, 4.22, 4.4,
+      4.68, 5.31, 5.56, 5.76, 5.96, 6.22, 6.7, 6.95, 7.21
+    ],
+    "parts": [0, 9, 17]
+  },
+  {
+    "verse": 27,
+    "who": null,
+    "text": "And his brethren were content.",
+    "dur": 1.85,
+    "loud": 1.37,
+    "t": [0.0, 0.26, 0.51, 1.05, 1.37],
+    "parts": [0]
+  },
+  {
+    "verse": 28,
+    "who": null,
+    "text": "Then there passed by Midianites merchantmen; and they drew and lifted up Joseph out of the pit, and sold Joseph to the Ishmeelites for twenty pieces of silver: and they brought Joseph into Egypt.",
+    "dur": 12.43,
+    "loud": 1.2,
+    "t": [
+      0.0, 0.32, 0.69, 1.13, 1.33, 2.0, 3.12, 3.33, 3.6, 3.86, 4.07, 4.43, 4.6, 4.96, 5.17, 5.34,
+      5.56, 6.41, 6.64, 6.93, 7.31, 7.49, 7.72, 8.37, 8.6, 8.99, 9.37, 9.55, 10.52, 10.75, 11.02,
+      11.45, 11.82, 12.1
+    ],
+    "parts": [0, 6, 17, 28]
+  },
+  {
+    "verse": 29,
+    "who": null,
+    "text": "And Reuben returned unto the pit; and, behold, Joseph was not in the pit; and he rent his clothes.",
+    "dur": 7.95,
+    "loud": 1.36,
+    "t": [
+      0.0, 0.23, 0.62, 1.1, 1.39, 1.62, 2.48, 3.3, 4.47, 4.83, 5.04, 5.26, 5.42, 5.64, 6.56, 6.8,
+      6.98, 7.27, 7.5
+    ],
+    "parts": [0, 6, 14]
+  },
+  {
+    "verse": 30,
+    "who": null,
+    "text": "And he returned unto his brethren, and said,",
+    "dur": 2.9,
+    "loud": 1.37,
+    "t": [0.0, 0.23, 0.41, 0.9, 1.19, 1.42, 2.26, 2.55],
+    "parts": [0]
+  },
+  {
+    "verse": 30,
+    "who": "Reuben",
+    "text": "The child is not; and I, whither shall I go?",
+    "dur": 3.65,
+    "loud": 1.2,
+    "t": [0.0, 0.32, 0.77, 1.02, 1.77, 2.07, 2.24, 2.81, 3.25, 3.42],
+    "parts": [0]
+  },
+  {
+    "verse": 31,
+    "who": null,
+    "text": "And they took Joseph’s coat, and killed a kid of the goats, and dipped the coat in the blood;",
+    "dur": 5.6,
+    "loud": 1.24,
+    "t": [
+      0.0, 0.23, 0.51, 0.79, 1.23, 1.97, 2.18, 2.52, 2.64, 2.84, 3.0, 3.21, 3.96, 4.16, 4.5, 4.7,
+      4.95, 5.11, 5.31
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 32,
+    "who": null,
+    "text": "And they sent the coat of many colours, and they brought it to their father; and said,",
+    "dur": 5.12,
+    "loud": 1.36,
+    "t": [
+      0.0, 0.21, 0.47, 0.74, 0.95, 1.21, 1.38, 1.64, 2.62, 2.79, 3.0, 3.33, 3.46, 3.59, 3.84, 4.53,
+      4.8
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 32,
+    "who": "The brothers",
+    "text": "This have we found: know now whether it be thy son’s coat or no.",
+    "dur": 4.75,
+    "loud": 1.12,
+    "t": [0.0, 0.28, 0.56, 0.74, 1.53, 1.9, 2.2, 2.77, 3.01, 3.24, 3.54, 3.91, 4.28, 4.52],
+    "parts": [0]
+  },
+  {
+    "verse": 33,
+    "who": null,
+    "text": "And he knew it, and said,",
+    "dur": 1.8,
+    "loud": 1.93,
+    "t": [0.0, 0.21, 0.38, 0.64, 1.16, 1.45],
+    "parts": [0]
+  },
+  {
+    "verse": 33,
+    "who": "Jacob",
+    "text": "It is my son’s coat; an evil beast hath devoured him; Joseph is without doubt rent in pieces.",
+    "dur": 7.45,
+    "loud": 1.08,
+    "t": [
+      0.0, 0.26, 0.52, 0.78, 1.18, 1.92, 2.15, 2.52, 2.95, 3.32, 3.95, 4.71, 5.19, 5.42, 5.97, 6.39,
+      6.74, 6.97
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 34,
+    "who": null,
+    "text": "And Jacob rent his clothes, and put sackcloth upon his loins, and mourned for his son many days.",
+    "dur": 6.67,
+    "loud": 1.31,
+    "t": [
+      0.0, 0.24, 0.6, 0.89, 1.14, 2.08, 2.31, 2.55, 3.09, 3.38, 3.61, 4.51, 4.77, 5.26, 5.52, 5.78,
+      6.04, 6.36
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 35,
+    "who": null,
+    "text": "And all his sons and all his daughters rose up to comfort him; but he refused to be comforted; and he said,",
+    "dur": 6.8,
+    "loud": 1.29,
+    "t": [
+      0.0, 0.23, 0.46, 0.68, 0.96, 1.19, 1.42, 1.65, 2.18, 2.46, 2.63, 2.81, 3.24, 4.0, 4.22, 4.39,
+      4.8, 4.96, 5.13, 6.17, 6.38, 6.54
+    ],
+    "parts": [0, 13]
+  },
+  {
+    "verse": 35,
+    "who": "Jacob",
+    "text": "For I will go down into the grave unto my son mourning.",
+    "dur": 3.4,
+    "loud": 1.04,
+    "t": [0.0, 0.25, 0.39, 0.7, 0.89, 1.2, 1.5, 1.76, 2.12, 2.42, 2.62, 2.87],
+    "parts": [0]
+  },
+  {
+    "verse": 35,
+    "who": null,
+    "text": "Thus his father wept for him.",
+    "dur": 1.75,
+    "loud": 0.95,
+    "t": [0.0, 0.3, 0.55, 0.96, 1.26, 1.5],
+    "parts": [0]
+  },
+  {
+    "verse": 36,
+    "who": null,
+    "text": "And the Midianites sold him into Egypt unto Potiphar, an officer of Pharaoh’s, and captain of the guard.",
+    "dur": 6.95,
+    "loud": 1.27,
+    "t": [
+      0.0, 0.26, 0.53, 1.2, 1.52, 1.78, 2.1, 2.48, 2.8, 3.75, 3.96, 4.47, 4.68, 5.6, 5.82, 6.24,
+      6.41, 6.63
+    ],
+    "parts": [0, 9]
+  }
+]
