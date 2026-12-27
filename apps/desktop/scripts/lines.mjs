@@ -265,6 +265,7 @@ const TOLD = {
   "GEN 45:4": "And they came near. And he said, ",
   "EXO 3:14": "and he said, ",
   "JDG 9:29": "And he said to Abimelech, ",
+  "1KI 19:11": "And, behold, the LORD passed by, ",
 };
 
 // What the Berean has someone say from other old copies, and the King James does not ("Let us go
@@ -651,7 +652,10 @@ function interrupted(told, text, turns) {
   const at = text.indexOf(told);
   if (at < 0) throw new Error(`The King James no longer says "${told}" there.`);
   const [, id] = turns.findLast(([start]) => start <= at);
-  return [...turns, [at, ""], [at + told.length, id]].sort(([a], [b]) => a - b);
+  const end = at + told.length;
+  // Told at the end of a speech, another turn begins there already: nobody takes it up again.
+  const again = turns.some(([start]) => start === end) ? [] : [[end, id]];
+  return [...turns, [at, ""], ...again].sort(([a], [b]) => a - b);
 }
 
 const out = { bsb: new Map(), kjv: new Map() };
