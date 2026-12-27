@@ -1300,7 +1300,11 @@ a chapter is then marked as it always was.
   milestone), but not while
   it is pointed at or has the focus; at once on Escape, a tap on it, a press anywhere else, or a
   finger drawing it down 44px, which it follows. Going takes `--quick`: it fades, sinks 10px and
-  shrinks 3%. It never takes the focus or the keys from the text.
+  shrinks 3%. It never takes the focus or the keys from the text. Its buttons are the page's
+  last stops, further off than Tab gets in that time, so for a chapter marked with Enter or
+  Space it waits: it stays while Tab is on its way, and goes by itself, as above, from the first
+  other key (Escape still sends it away at once). A pointer's press, and a chapter heard or
+  watched, are as before.
 - **Not for** a chapter unmarked, which also sends a card still showing away; nor one read before
   and marked "Read again"; nor a chapter another device marked.
 - **Heard or watched to its end,** a chapter has the same card in place of the toast (see

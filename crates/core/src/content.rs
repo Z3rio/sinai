@@ -34,12 +34,19 @@ pub enum Node {
 }
 
 /// The words in a verse's text, without its headings and notes, as the interface counts them to
-/// say how long a chapter takes (`wordsIn` in `apps/desktop/src/today.ts`): change them together.
+/// say how long a chapter takes (`wordsIn` in `apps/desktop/src/today.ts`): change them together,
+/// and their tests, which count the same pieces. A word is a piece between spaces with a letter
+/// or a digit in it: a full stop that stands as a run of text of its own, after a word tagged
+/// with its Strong's number, is none.
 pub fn words(nodes: &[Node]) -> u32 {
     let count: usize = nodes
         .iter()
         .map(|node| match node {
-            Node::Text(text) => text.text.split_whitespace().count(),
+            Node::Text(text) => text
+                .text
+                .split_whitespace()
+                .filter(|piece| piece.chars().any(char::is_alphanumeric))
+                .count(),
             Node::Break(_) | Node::Heading(_) | Node::Note(_) => 0,
         })
         .sum();
@@ -266,6 +273,34 @@ mod tests {
                 text: "A Psalm of David.".into(),
             }),
         ]
+    }
+
+    /// The same pieces, counted the same, as `wordsIn` is tested with in
+    /// `apps/desktop/src/today.test.ts`: a change to one list is a change to the other.
+    #[test]
+    fn a_word_has_a_letter_or_a_digit_in_it() {
+        for (text, count) in [
+            ("In the  beginning", 3),
+            ("created", 1),
+            (".", 0),
+            (" , ", 0),
+            ("; and", 1),
+            ("heaven — and the earth .", 4),
+            ("(and", 1),
+            ("LORD’s", 1),
+            ("“ ” … ¶", 0),
+            ("40 days", 2),
+            ("3:16", 1),
+            ("på jorden är öde", 4),
+            ("ἐν ἀρχῇ", 2),
+            ("בְּרֵאשִׁית", 1),
+            ("", 0),
+        ] {
+            assert_eq!(words(&[Node::text(text)]), count, "{text:?}");
+        }
+        // A tagged word and the full stop after it, as the King James Version is stored.
+        assert_eq!(words(&sample()), 4);
+        assert_eq!(words(&[Node::text("earth"), Node::text(".")]), 1);
     }
 
     #[test]

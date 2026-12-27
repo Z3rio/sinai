@@ -191,7 +191,8 @@ Under that button, **Keep a line** lets you take one verse of the chapter with y
 chapter's verses, and the one you press becomes a favourite, which **Yours** keeps for you
 (**Undo** takes it back). Leave it and nothing is kept; Sinai does not ask again.
 The card goes by itself after a few seconds, and at once if you press Escape, tap
-it, press anywhere else or draw it down with a finger. Taking the mark away again shows none of it.
+it, press anywhere else or draw it down with a finger. Mark the chapter from the keyboard and
+the card waits for you: Tab reaches its buttons, and it goes once you press any other key. Taking the mark away again shows none of it.
 On an Android phone the press comes with a short tap. **The finished chapter** in Settings, under
 Today, turns the moment off.
 
@@ -243,8 +244,8 @@ chapters you have read, and they count in the new one.
 Choosing a plan begins with **Time for a day**. Leave it at **Any** and each plan runs its own
 length: a year, 90 days, a month. Say 5, 10, 15, 20 or 30 minutes and every plan is spread for
 a day of about that much reading, in whole chapters, and says how long it then runs: the whole
-Bible takes a year to a year and a half at 10 minutes a day and four or five months at 30,
-by translation. Most days
+Bible takes a little over a year at 10 minutes a day and about four months at 30, a few weeks
+more or less by translation. Most days
 keep to the time and a few pass it by a minute or two, as chapters are never split; a chapter
 longer than the time is a day by itself. You can change the time in the middle of a plan, here
 or in **Settings, Today**: the chapters you have read stay read, and the plan goes on from

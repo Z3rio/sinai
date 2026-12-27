@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { describe, expect, it } from "vitest";
 import { drawingsInApp } from "../../scripts/film-art.ts";
@@ -99,6 +99,7 @@ describe("a film", () => {
     expect(
       drawingsInApp(true).filter((file) => drawingUrl(file) === undefined).length,
     ).toBeGreaterThan(200);
+    rmSync(made, { recursive: true, force: true });
   });
 
   it("turns a night’s stars, but not for a reader who wants less motion", () => {

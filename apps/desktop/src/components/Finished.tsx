@@ -61,7 +61,8 @@ export function ChapterMarks({
  * the chapter's moment shows (it is drawn by Heard.tsx, which is always there).
  */
 export const useFinished = create<{
-  given: { place: Location; go: (to: Location) => void } | null;
+  /** `keys`: the press that marked it came from the keyboard, so its moment waits for a key. */
+  given: { place: Location; go: (to: Location) => void; keys: boolean } | null;
 }>(() => ({ given: null }));
 
 /** How long the moment stays (ms) unless it is held, and how much longer with more to say. */
@@ -125,11 +126,17 @@ function Tick({ from, to }: { from: number; to: number }) {
  * next one is; the way on; and an offer to keep a line of the chapter (KeepLine.tsx). A chapter that finishes its book presses the book's own print
  * whole. It wears the colour of the book's part of the Bible, goes by itself unless it is held,
  * and at once on Escape, a tap, a press anywhere else or a swipe down.
+ *
+ * Its buttons are the last stops of the page, further off than a keyboard gets in the time it
+ * stays. So for a chapter marked from the keyboard (`waits`) it stays while Tab is on its way to
+ * it, and goes by itself, as ever, from the first other key. It still takes no focus when it
+ * comes: in the listening view the keys stay with the listening.
  */
 export function Finished({
   books,
   read,
   place,
+  waits = false,
   onGo,
   onUndo,
   onClose,
@@ -137,6 +144,8 @@ export function Finished({
   books: readonly Book[];
   read: readonly ReadChapter[];
   place: Location;
+  /** The chapter was marked from the keyboard: it does not go before a key says so. */
+  waits?: boolean;
   /** Goes on from the chapter; by default in the pane that leads. */
   onGo?: (to: Location) => void;
   /** Takes the mark back. Given for a chapter marked by itself, as one heard to its end is. */
@@ -172,6 +181,7 @@ export function Finished({
   const [leaving, setLeaving] = useState(false);
   const [pointed, setPointed] = useState(false);
   const [focused, setFocused] = useState(false);
+  const [waiting, setWaiting] = useState(waits);
   const before = useRef<EventTarget | null>(null);
   const leave = useCallback(() => {
     if (reducedMotion()) onClose();
@@ -185,15 +195,18 @@ export function Finished({
   }, [leaving, onClose]);
 
   useEffect(() => {
-    if (pointed || focused || leaving) return;
+    if (pointed || focused || leaving || waiting) return;
     const stay = reached !== undefined ? STAY_MILESTONE : full ? STAY_FULL : STAY;
     const timer = setTimeout(leave, stay);
     return () => clearTimeout(timer);
-  }, [pointed, focused, leaving, leave, full, reached]);
+  }, [pointed, focused, leaving, waiting, leave, full, reached]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") leave();
+      // Tab is on its way here, perhaps with Shift; the key that marked the chapter may still
+      // be held. Any other key and the reader has gone on to something else.
+      else if (event.key !== "Tab" && event.key !== "Shift" && !event.repeat) setWaiting(false);
     };
     const onPress = (event: PointerEvent) => {
       if (event.target instanceof Node && card.current?.contains(event.target)) return;

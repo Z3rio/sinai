@@ -538,12 +538,14 @@ function ChapterEnd({
                 ? `${name(here)} ${here.chapter} is read. Mark it as not read`
                 : `Mark ${name(here)} ${here.chapter} as read`
           }
-          onClick={() => {
+          onClick={(event) => {
             const now = again || !read;
             setMarked(now);
             // For a chapter newly read: not one unmarked, nor one read before and read again.
             const given = now && !again && moment && loaded;
-            useFinished.setState({ given: given ? { place: here, go: onGo } : null });
+            // A press of Enter or Space is a click that no pointer made (`detail` 0).
+            const keys = event.detail === 0;
+            useFinished.setState({ given: given ? { place: here, go: onGo, keys } : null });
             if (given) navigator.vibrate?.(TAP);
             void useNotes.getState().setRead(here, now);
           }}

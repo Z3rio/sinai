@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import { useAppearance } from "../appearance";
@@ -197,4 +197,56 @@ test("goes on Escape and on a tap, and a chapter marked by itself can be taken b
   await userEvent.click(screen.getByRole("button", { name: "Undo" }));
   expect(onUndo).toHaveBeenCalled();
   expect(onClose).toHaveBeenCalledTimes(3);
+});
+
+test("waits for a key when the chapter was marked from the keyboard, and goes by itself from the first that is not Tab", () => {
+  vi.useFakeTimers();
+  try {
+    const [byPointer, byKeys, sentAway] = [vi.fn(), vi.fn(), vi.fn()];
+    // Long enough for it to have gone by itself, and then for its going.
+    const pass = () => {
+      act(() => void vi.advanceTimersByTime(20_000));
+      act(() => void vi.advanceTimersByTime(1_000));
+    };
+    const card = (waits: boolean, onClose: () => void) => (
+      <Finished
+        books={books}
+        read={[]}
+        place={{ book: "GEN", chapter: 1 }}
+        waits={waits}
+        onClose={onClose}
+      />
+    );
+    // Marked with a pointer: gone by itself, as ever.
+    const pointer = render(card(false, byPointer));
+    pass();
+    expect(byPointer).toHaveBeenCalledTimes(1);
+    pointer.unmount();
+
+    // Marked with Enter: it stays, also while Tab is on its way and the key is still held.
+    const keys = render(card(true, byKeys));
+    pass();
+    fireEvent.keyDown(window, { key: "Enter", repeat: true });
+    fireEvent.keyDown(window, { key: "Tab" });
+    fireEvent.keyDown(window, { key: "Shift" });
+    pass();
+    expect(byKeys).not.toHaveBeenCalled();
+    // It took no focus when it came.
+    expect(keys.container.contains(document.activeElement)).toBe(false);
+    // Any other key and the reader has gone on: it goes by itself from then.
+    fireEvent.keyDown(window, { key: "ArrowDown" });
+    expect(byKeys).not.toHaveBeenCalled();
+    pass();
+    expect(byKeys).toHaveBeenCalledTimes(1);
+    keys.unmount();
+
+    // Escape sends a waiting one away at once, as it does any other.
+    render(card(true, sentAway));
+    fireEvent.keyDown(window, { key: "Escape" });
+    act(() => void vi.advanceTimersByTime(1_000));
+    act(() => void vi.advanceTimersByTime(1_000));
+    expect(sentAway).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.useRealTimers();
+  }
 });

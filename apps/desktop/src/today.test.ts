@@ -44,6 +44,35 @@ describe("minutes", () => {
     expect(minutesFor(0)).toBe(1);
     expect(minutesFor(221)).toBe(2);
   });
+
+  // The same pieces, counted the same, as `words` is tested with in `crates/core/src/content.rs`:
+  // a change to one list is a change to the other.
+  it("takes a word to have a letter or a digit in it", () => {
+    const counted = (...texts: string[]) =>
+      wordsIn({ verses: [{ number: 1, nodes: texts.map((text) => ({ text })) }] });
+    for (const [text, count] of [
+      ["In the  beginning", 3],
+      ["created", 1],
+      [".", 0],
+      [" , ", 0],
+      ["; and", 1],
+      ["heaven — and the earth .", 4],
+      ["(and", 1],
+      ["LORD’s", 1],
+      ["“ ” … ¶", 0],
+      ["40 days", 2],
+      ["3:16", 1],
+      ["på jorden är öde", 4],
+      ["ἐν ἀρχῇ", 2],
+      ["בְּרֵאשִׁית", 1],
+      ["", 0],
+    ] as const) {
+      expect(counted(text), JSON.stringify(text)).toBe(count);
+    }
+    // A tagged word and the full stop after it, as the King James Version is stored.
+    expect(counted("In", " the beginning ", "was")).toBe(4);
+    expect(counted("earth", ".")).toBe(1);
+  });
 });
 
 describe("nextReading", () => {
