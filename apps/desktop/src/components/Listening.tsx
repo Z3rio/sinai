@@ -36,6 +36,7 @@ import { openNotes } from "../study";
 import { smallCapitals } from "../text";
 import type { Book, Location, ModuleInfo } from "../types";
 import { Film } from "./Film";
+import { useTabInside } from "./Modal";
 import { NotesPanel } from "./NotesPanel";
 import { Print } from "./Print";
 import { NaturalVoiceDownload, SpeechSettings } from "./ReadAloud";
@@ -157,6 +158,7 @@ function Script({ books, place }: { books: readonly Book[]; place: Location }) {
   const reading = useReader((state) => state.reading);
   const info = useReader((state) => (state.library.status === "ready" ? state.library.info : null));
   const view = useRef<HTMLDivElement>(null);
+  useTabInside(view);
   const text = useRef<HTMLDivElement>(null);
   const time = useRef<HTMLSpanElement>(null);
   const strip = useRef<HTMLButtonElement>(null);

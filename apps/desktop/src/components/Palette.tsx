@@ -18,6 +18,7 @@ import { useReader } from "../store";
 import { openTheme } from "../study";
 import type { Book, Location } from "../types";
 import { type Command, command, findCommands, type Keys } from "../workspace/registry";
+import { useTabInside } from "./Modal";
 import { APPLE } from "./Shortcut";
 import { useAskedTheme } from "./ThemesPane";
 
@@ -84,6 +85,8 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
   const searchable = /\p{L}/u.test(words);
   const [active, setActive] = useState(0);
   const list = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  useTabInside(box);
   const foundNothing = searchable && count?.query === words && count.total === 0;
   const suggestion = foundNothing ? count.suggestion : undefined;
   const theme = useAskedTheme(words, foundNothing);
@@ -180,6 +183,7 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
         className="scrim absolute inset-0 bg-[var(--scrim)] backdrop-blur-[3px]"
       />
       <div
+        ref={box}
         role="dialog"
         aria-modal="true"
         aria-label="Go to or search"

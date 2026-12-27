@@ -31,8 +31,8 @@ colors:
     ink-dark: "oklch(0.93 0.008 85)"
     muted: "oklch(0.43 0.012 85)"
     muted-dark: "oklch(0.74 0.01 85)"
-    faint: "oklch(0.52 0.012 85)"
-    faint-dark: "oklch(0.62 0.01 85)"
+    faint: "oklch(0.5 0.012 85)"
+    faint-dark: "oklch(0.66 0.01 85)"
     scripture-ink-dark: "oklch(0.88 0.008 85)"
     words-of-jesus: "oklch(0.47 0.15 27)"
     words-of-jesus-dark: "oklch(0.8 0.075 27)"
@@ -240,7 +240,10 @@ One live accent per screen, drawn from the section, laid over warm paper and ink
 - **Line / Line strong** (`--line`, `--line-strong`): hairlines; the strong one edges floating
   surfaces and hovered fields.
 - **Ink / Muted / Faint** (`--ink`, `--muted`, `--faint`): primary text, secondary text and
-  labels, and the quietest text (counts, placeholders, keys).
+  labels, and the quietest text (counts, placeholders, keys). The faint ink still reads at 4.5
+  to 1 on the page, on a raised surface and on the ground of every part of the Bible. On a row
+  picked out by a fill (the book list's current book, the palette's row) it would not, so there
+  it gives way to the muted ink.
 - **Scripture ink** (`--scripture-ink`): equal to `--ink` in light; in dark a step softer (0.885)
   so light-on-dark text does not glare.
 - **Hover / Active** (`--hover`, `--active`): 6% and 10% of `--ink` over transparent, so they
@@ -1840,7 +1843,8 @@ control takes one of the kinds below; it does not bring an animation of its own.
 - What the reader does often is over in 200ms. What is put away is gone from the page at once
   and leaves as a picture of itself, out of reach, so the next press is never kept waiting.
 - Under reduced motion every length is 0: nothing slides, grows or bounces, and each state
-  simply changes. A web view too old to tell when an animation has ended changes at once too.
+  simply changes. That holds for a length written out where it is used as well (a chevron's
+  turn, a meter filling): one rule in `app.css` sets every transition's length to 0. A web view too old to tell when an animation has ended changes at once too.
 
 **The kinds.**
 
@@ -1934,6 +1938,9 @@ control takes one of the kinds below; it does not bring an animation of its own.
   (search results, parallel columns, notes beside the text).
 - **Do** put floating surfaces on `--raised` with a `--line-strong` hairline and `--shadow-pop`.
 - **Do** check every new surface in light and dark, and in both Inset and Edge.
+- **Do** keep Tab inside a window that stands over the rest of the app (`useTabInside` in
+  `components/Modal.tsx`): Settings and the other windows, the palette, a phone's sheets, the
+  listening view and a film. After its last stop comes its first, and Escape leaves it.
 - **Do** write reading-surface styles by hand in `reading.css`; use Tailwind for the chrome.
 - **Do** use Lucide icons at 15–17px with a 1.75 stroke in the chrome.
 
