@@ -8,7 +8,7 @@
 // runs it; CHROME names the browser when it is not where this looks.
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -88,10 +88,11 @@ const chrome =
     darwin: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   }[process.platform] ??
   "google-chrome";
+const profile = mkdtempSync(join(tmpdir(), "sinai-web-check-"));
 const browser = spawn(chrome, [
   "--headless=new",
   `--remote-debugging-port=${DEBUG}`,
-  `--user-data-dir=${mkdtempSync(join(tmpdir(), "sinai-web-check-"))}`,
+  `--user-data-dir=${profile}`,
   "--no-first-run",
   "about:blank",
 ]);
@@ -261,6 +262,12 @@ try {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;
 } finally {
+  // The browser's profile is some 80 MB a run: gone once the browser is, if its files let go.
+  browser.once("exit", () => {
+    try {
+      rmSync(profile, { recursive: true, force: true, maxRetries: 10 });
+    } catch {}
+  });
   browser.kill();
   server.close();
 }
