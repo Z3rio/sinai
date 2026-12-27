@@ -60,6 +60,9 @@ export function ChapterMarks({
  * The chapter the reader has just marked read at its foot, and how its pane goes on from it, while
  * the chapter's moment shows (it is drawn by Heard.tsx, which is always there).
  */
+/** Keys that leave a card that waits for the keyboard waiting. */
+const STILL_WAITING = ["Tab", "Shift", "Control", "Alt", "Meta"];
+
 export const useFinished = create<{
   /** `keys`: the press that marked it came from the keyboard, so its moment waits for a key. */
   given: { place: Location; go: (to: Location) => void; keys: boolean } | null;
@@ -204,9 +207,10 @@ export function Finished({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") leave();
-      // Tab is on its way here, perhaps with Shift; the key that marked the chapter may still
-      // be held. Any other key and the reader has gone on to something else.
-      else if (event.key !== "Tab" && event.key !== "Shift" && !event.repeat) setWaiting(false);
+      // Tab is on its way here; a modifier by itself says nothing (Control hushes a screen
+      // reader); the key that marked the chapter may still be held. Any other key and the
+      // reader has gone on to something else.
+      else if (!STILL_WAITING.includes(event.key) && !event.repeat) setWaiting(false);
     };
     const onPress = (event: PointerEvent) => {
       if (event.target instanceof Node && card.current?.contains(event.target)) return;

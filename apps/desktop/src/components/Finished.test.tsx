@@ -229,6 +229,7 @@ test("waits for a key when the chapter was marked from the keyboard, and goes by
     fireEvent.keyDown(window, { key: "Enter", repeat: true });
     fireEvent.keyDown(window, { key: "Tab" });
     fireEvent.keyDown(window, { key: "Shift" });
+    fireEvent.keyDown(window, { key: "Control" });
     pass();
     expect(byKeys).not.toHaveBeenCalled();
     // It took no focus when it came.
