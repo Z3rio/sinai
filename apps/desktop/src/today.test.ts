@@ -266,10 +266,18 @@ describe("a day of so many minutes", () => {
     expect(fitted([], 5)).toEqual([[], []]);
   });
 
-  it("places nothing before the reading is counted, and no row before it is", () => {
+  it("places no row before it is counted, nor the rows after it", () => {
     expect(fitted([row("read", null), row("verse", 1)], 10)).toEqual([[row("read", null)], []]);
-    const [counted, more] = fitted([row("read", 3), row("season", null), row("verse", 1)], 10);
-    expect(ids(counted)).toEqual(["read", "verse"]);
-    expect(more).toEqual([]);
+    // What the season's chapter takes decides whether the verse still fits.
+    const day = (season: number | null) => [
+      row("read", 8),
+      row("season", season),
+      row("verse", 1),
+      row("film", 6),
+    ];
+    expect(fitted(day(null), 10)).toEqual([[row("read", 8)], []]);
+    const [counted, more] = fitted(day(2), 10);
+    expect(ids(counted)).toEqual(["read", "season"]);
+    expect(ids(more)).toEqual(["verse", "film"]);
   });
 });

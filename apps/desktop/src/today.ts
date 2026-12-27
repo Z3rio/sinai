@@ -198,8 +198,8 @@ export function filmFor(
  * reader with more of it. The reading counts whatever it takes, as the day is made of it (with
  * no reading, the first row does); after it each row counts if it still fits, so a short one may
  * count where a longer one before it does not. A row still being counted (`minutes` null) is in
- * neither yet, and while the reading is, nothing else is placed: rows must not change places
- * under the reader.
+ * neither yet, and neither are the rows after it, nor any row while the reading is: what it
+ * takes decides where they go, and a row must not change places under the reader.
  */
 export function fitted<T extends { id: string; minutes: number | null }>(
   rows: readonly T[],
@@ -213,7 +213,7 @@ export function fitted<T extends { id: string; minutes: number | null }>(
   const more: T[] = [];
   for (const row of rows) {
     if (row === lead) counted.push(row);
-    else if (row.minutes === null) continue;
+    else if (row.minutes === null) break;
     else if (used + row.minutes <= time) {
       used += row.minutes;
       counted.push(row);

@@ -722,8 +722,8 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
     not fit stands apart below, under "If you have more time" (12.5px muted 500, 30px under the
     count): a second list of the same rows under its own `--line-strong` rule, ticked like any
     other when done. The count speaks of the first list only, so what waits below is never held
-    against the day; what keeps the day is as it was. Until the reading's minutes are counted
-    only the reading shows, so no row changes places under the reader. With no time said there
+    against the day; what keeps the day is as it was. A row whose minutes are still being
+    counted holds back the rows after it, so none changes places under the reader. With no time said there
     is one list, as before.
   - **Motion** (see Motion for the tokens): the rows come in one after another as every list
     does. A row done fills its circle in `--brisk` and the tick is drawn through it, short
