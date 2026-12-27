@@ -311,7 +311,9 @@ it("shows on home which chapters can be watched, and watches one at a press", as
   expect(shelf.container).toBeEmptyDOMElement();
   const pack = { id: "phonon-en", language: "en", name: "Phonon", size: 1, downloading: false };
   act(() => resetNaturalVoices([{ ...pack, installed: true, usable: true }]));
-  const card = screen.getByRole("button", { name: /^Genesis 3/ });
+  // By the chapter it is named for: Genesis 37 begins like Genesis 3.
+  const card = screen.getByText("Genesis 3", { selector: ".film-card-name" }).closest("button");
+  if (card === null) throw new Error("Genesis 3 has no card.");
   useSpeech.setState({ onPage: true });
   vi.mocked(invoke).mockImplementation(async (command) =>
     command === "get_chapter" ? chapter : null,
