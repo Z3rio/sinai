@@ -148,7 +148,7 @@ describe("a film", () => {
     const place = { book: "GEN", chapter: 3 };
     expect(filmFor("kjv", place, lines)).not.toBeNull();
     expect(filmFor("bsb", place, lines)).toBeNull();
-    expect(filmFor("kjv", { book: "GEN", chapter: 4 }, lines)).toBeNull();
+    expect(filmFor("kjv", { book: "GEN", chapter: 5 }, lines)).toBeNull();
     expect(filmFor("kjv", place, lines.slice(1))).toBeNull();
   });
 });
