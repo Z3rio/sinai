@@ -1240,6 +1240,19 @@ a chapter is then marked as it always was.
   `--on-deep` words at 600, "Next: Genesis 13" and an arrow that steps 3px out under the pointer.
   After a chapter of the plan's current day it goes where the plan goes: "Next in First steps: Luke
   15". The last chapter there is has none.
+- **A line to keep** is offered under the way on: "Keep a line" in the accent at 600, 32px tall,
+  beside **Undo** where there is one. It sends the card away and opens a small window over
+  everything (`components/KeepLine.tsx`), 520px wide at most: "Keep a line from John 3" at 15px
+  semibold, one sentence in muted ("Press the verse you want to come back to. It is kept among
+  your favourites, in Yours."), then the chapter's verses as rows to press, 44px tall at least:
+  the number in faint tabular 12px, the words as they are written in the serif at 15px, growing
+  with the text's size. The rows scroll under the heading, so the cross is always there, and on a
+  phone the window stops short of the dock. A press makes the verse a favourite, nothing new to
+  store, and a line over the foot says so with **Undo** ("John 3:16 kept among your favourites").
+  A verse that is a favourite already wears a 14px star in the accent, and a press on it changes
+  nothing. The list is the window's own, so it is the same however the text is laid out, in the
+  listening view and over a film. Left alone, the card goes as it always did and nothing is
+  kept: nothing asks again, and there is nothing to turn off.
 - **The fuller version,** for a chapter that finishes its book or reaches a milestone: all twenty
   flecks, flying a quarter further, and a second longer to read it (a milestone, with more to
   read, has 5.2 seconds). A finished book has its own

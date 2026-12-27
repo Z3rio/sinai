@@ -21,6 +21,7 @@ import { restOf } from "../streak";
 import type { Book, Location, ReadChapter } from "../types";
 import { useWayOn } from "../wayOn";
 import { sectionColour } from "./HomePage";
+import { useKeepLine } from "./KeepLine";
 import { Print, printOf } from "./Print";
 
 /** Every chapter of a book as a mark, the read ones in the book's colour. */
@@ -121,7 +122,7 @@ function Tick({ from, to }: { from: number; to: number }) {
  * the way a block is pressed on paper, with a burst of ink flecks; that it is read; how far the
  * book has come, its strip filling by one; the days in a row, when this is the day's first
  * chapter; a milestone it reached, whose own print is pressed in beside its name, or how near the
- * next one is; and the way on. A chapter that finishes its book presses the book's own print
+ * next one is; the way on; and an offer to keep a line of the chapter (KeepLine.tsx). A chapter that finishes its book presses the book's own print
  * whole. It wears the colour of the book's part of the Bible, goes by itself unless it is held,
  * and at once on Escape, a tap, a press anywhere else or a swipe down.
  */
@@ -373,16 +374,26 @@ export function Finished({
           <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
         </button>
       )}
-      {onUndo === undefined ? null : (
+      <div className="finished-more">
         <button
           type="button"
           className="finished-undo"
           onMouseDown={(event) => event.preventDefault()}
-          onClick={pressed(onUndo)}
+          onClick={pressed(() => useKeepLine.setState({ from: place }))}
         >
-          Undo
+          Keep a line
         </button>
-      )}
+        {onUndo === undefined ? null : (
+          <button
+            type="button"
+            className="finished-undo"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={pressed(onUndo)}
+          >
+            Undo
+          </button>
+        )}
+      </div>
     </div>
   );
 }

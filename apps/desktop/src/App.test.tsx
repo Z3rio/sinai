@@ -1311,6 +1311,66 @@ describe("App", () => {
     expect(await screen.findByText("1 of 21 read in John")).toBeInTheDocument();
   });
 
+  it("offers to keep a line of a finished chapter, as a favourite that Yours lists", async () => {
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("In");
+    const kept = () =>
+      mockedInvoke.mock.calls
+        .filter(([command]) => command === "set_favourite")
+        .map(([, to]) => to);
+
+    // The moment offers it, and gives way to the chapter's verses.
+    await user.click(screen.getByRole("button", { name: "Mark John 1 as read" }));
+    await user.click(screen.getByRole("button", { name: "Keep a line" }));
+    expect(screen.queryByText("John 1 read")).toBeNull();
+    const lines = within(await screen.findByRole("dialog", { name: "A line to keep" }));
+    expect(lines.getByRole("heading", { name: "Keep a line from John 1" })).toBeInTheDocument();
+    // As it is written, whatever stands between its words on the page.
+    await user.click(
+      await lines.findByRole("button", { name: "1 In the beginning was the Word." }),
+    );
+    expect(screen.queryByRole("dialog", { name: "A line to keep" })).toBeNull();
+    const verse = { book: "JHN", chapter: 1, from: 1, to: 1 };
+    expect(kept()).toEqual([{ ...verse, favourite: true }]);
+
+    // It is said, and can be taken back.
+    expect(screen.getByText("John 1:1 kept among your favourites")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    expect(kept().at(-1)).toEqual({ ...verse, favourite: false });
+    expect(screen.queryByText("John 1:1 kept among your favourites")).toBeNull();
+
+    // Passed over, nothing is kept and nothing is asked again; one kept before is left as it is.
+    await user.click(screen.getByRole("button", { name: "John 1 is read. Mark it as not read" }));
+    await user.click(screen.getByRole("button", { name: "Mark John 1 as read" }));
+    await user.click(screen.getByRole("button", { name: "Keep a line" }));
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog", { name: "A line to keep" })).toBeNull();
+    expect(kept()).toHaveLength(2);
+
+    await user.click(screen.getByRole("button", { name: "John 1 is read. Mark it as not read" }));
+    await user.click(screen.getByRole("button", { name: "Mark John 1 as read" }));
+    await user.click(screen.getByRole("button", { name: "Keep a line" }));
+    await user.click(await screen.findByRole("button", { name: /^1 In the beginning/ }));
+    await user.click(place("Yours"));
+    const favourites = within(await screen.findByRole("region", { name: "Favourites" }));
+    expect(favourites.getByText("John 1:1")).toBeInTheDocument();
+
+    // A favourite already says so in the list, and a press on it changes nothing.
+    await user.click(place("Read"));
+    await user.click(
+      await screen.findByRole("button", { name: "John 1 is read. Mark it as not read" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Mark John 1 as read" }));
+    await user.click(screen.getByRole("button", { name: "Keep a line" }));
+    await user.click(
+      await screen.findByRole("button", { name: /^1 In the beginning.*A favourite already$/ }),
+    );
+    expect(screen.queryByRole("dialog", { name: "A line to keep" })).toBeNull();
+    expect(kept()).toHaveLength(3);
+  });
+
   it("brings the study tools out on Explore, with what each has for today", async () => {
     useReader.setState({ page: { kind: "home", place: "explore" } });
     serveModule();

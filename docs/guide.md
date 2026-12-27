@@ -180,6 +180,9 @@ reading of your plan. The chapter that finishes a book presses the book's own pr
 "Genesis read". A chapter that reaches a milestone has the milestone's print pressed onto the
 card as well, beside its name, a line about it and the next one to come; and when the next
 milestone is five chapters or days off or nearer, the card says so ("3 more chapters to 50").
+Under that button, **Keep a line** lets you take one verse of the chapter with you: it lists the
+chapter's verses, and the one you press becomes a favourite, which **Yours** keeps for you
+(**Undo** takes it back). Leave it and nothing is kept; Sinai does not ask again.
 The card goes by itself after a few seconds, and at once if you press Escape, tap
 it, press anywhere else or draw it down with a finger. Taking the mark away again shows none of it.
 On an Android phone the press comes with a short tap. **The finished chapter** in Settings, under
