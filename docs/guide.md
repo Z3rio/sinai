@@ -73,7 +73,7 @@ and a tick once it is done:
   reading. Press it to see it large, with the way to its chapter and to a picture of it.
 - **Something of your own**: a highlight, a favourite or a note from an earlier day, a different
   one each day. It is not there until you have made one.
-- **Watch**: a chapter told as a film, if there is one you have not read yet.
+- **Watch**: a chapter told as a film, if there is one you have not watched yet.
 - **By heart**: on a day some of the verses you are learning by heart are due, how many and
   about how long they take ("3 verses to go over · 2 min"). Press it to go over them on Explore.
 
@@ -97,7 +97,7 @@ can be taken up to learn: **Learn it by heart** under it.
 A place you have not filled yet says in a sentence what will stand there, with a button to the
 thing that fills it: the next reading, a new note, the voices.
 
-**Watch** has the chapters that are films, the ones you have finished ticked, and a way to hear
+**Watch** has the chapters that are films, the ones you have watched to the end ticked, and a way to hear
 the next chapter read aloud. A film that has come since you last looked there says **New** on its
 picture, until the next time you open Sinai. **Plans** has the reading plans. **Yours** has what you have made
 of the Bible: your favourites, your highlights, your latest notes and your prayers. **Highlights**
@@ -275,7 +275,7 @@ number in place of the print; one too long for that too has to be made shorter.
 A study note stands on its own with
 a title; references in it such as `jn 3:16` become links. Everything saves as you type.
 
-Your notes, highlights, favourites, chapters read, reading plan, verses by heart and prayers live
+Your notes, highlights, favourites, chapters read, films watched, reading plan, verses by heart and prayers live
 in `notes.sqlite` in the app's data folder, apart from the Bible modules.
 
 ## People and places
@@ -474,7 +474,7 @@ guides are Markdown in [`data/guides`](../data/guides), built into modules of th
 
 ## Sync
 
-Sync keeps your notes, highlights, favourites, chapters read, reading plan, verses by heart and
+Sync keeps your notes, highlights, favourites, chapters read, films watched, reading plan, verses by heart and
 prayers the same on every device, through a small server of your own. Everything is encrypted on your device first: the server only ever holds what it cannot
 read. There are no accounts; a **sync key** made on your first device lets the others in.
 

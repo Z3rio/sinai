@@ -237,7 +237,7 @@ function Watch({
   books: readonly Book[];
   target: Location;
 }) {
-  const read = useNotes((state) => state.progress.read);
+  const watched = useNotes((state) => state.progress.watched);
   const films = useFilms();
   // A translation that has films, where the one being read has none.
   const filmed = useReader((state) =>
@@ -251,7 +251,7 @@ function Watch({
     <>
       <PlaceHead title="Watch" />
       {films.length > 0 ? (
-        <FilmShelf books={books} read={read} />
+        <FilmShelf books={books} watched={watched} />
       ) : (
         <section aria-labelledby="home-films" className="home-panel">
           <h2 id="home-films" className="home-heading">

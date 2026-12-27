@@ -307,6 +307,13 @@ export interface ReadChapter {
   read: number;
 }
 
+/** A chapter whose film was watched to its end, and when it last was. */
+export interface WatchedChapter {
+  book: string;
+  chapter: number;
+  watched: number;
+}
+
 /** A favourite verse, or a whole chapter when `verse` is null. */
 export interface Favourite {
   book: string;

@@ -257,6 +257,8 @@ function notebookCommand(
       else notebook.read.delete(`${book} ${chapter}`);
       return { value: null };
     }
+    case "watched_chapters":
+      return { value: [] };
     case "read_chapters":
       return {
         value: [...notebook.read]

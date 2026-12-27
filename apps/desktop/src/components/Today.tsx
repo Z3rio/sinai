@@ -378,7 +378,7 @@ export function Today({
         : ownFor(today, { highlights, favourites: record.favourites, notes: notes.notes }),
     [ready, notes, highlights, record.favourites, today],
   );
-  const film = ready ? filmFor(films, record.read, today) : null;
+  const film = ready ? filmFor(films, record.watched, today) : null;
 
   // What the reader has made is all here: whether there is any of it decides the welcome.
   const known = record.loaded && notes.loaded && highlights !== null;

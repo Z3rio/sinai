@@ -71,16 +71,16 @@ function ToFetch({ size }: { size: number | undefined }) {
 }
 
 /**
- * On Watch: the chapters that can be watched, each begun by a press, the finished ones ticked and
+ * On Watch: the chapters that can be watched, each begun by a press, the ones watched ticked and
  * the ones that have come since the reader last looked here saying so.
  */
 export function FilmShelf({
   books,
-  read,
+  watched,
 }: {
   books: readonly Book[];
-  /** The chapters marked read: read, heard or watched to the end. */
-  read: readonly Location[];
+  /** The chapters whose film was watched to its end. */
+  watched: readonly Location[];
 }) {
   const films = useFilms();
   // What a film that is not on this device yet weighs: it is fetched at the first press.
@@ -91,14 +91,14 @@ export function FilmShelf({
     if (films.length > 0) looked();
   }, [films.length]);
   if (films.length === 0) return null;
-  const finished = new Set(read.map(({ book, chapter }) => `${book} ${chapter}`));
-  const done = films.filter((film) => finished.has(`${film.book} ${film.chapter}`)).length;
+  const seen = new Set(watched.map(({ book, chapter }) => `${book} ${chapter}`));
+  const done = films.filter((film) => seen.has(`${film.book} ${film.chapter}`)).length;
   return (
     <section aria-labelledby="home-films" className="home-panel home-films">
       <h2 id="home-films" className="home-heading">
         Chapters to watch
         <span className="home-count">
-          {done === 0 ? films.length : `${done} of ${films.length} finished`}
+          {done === 0 ? films.length : `${done} of ${films.length} watched`}
         </span>
       </h2>
       <ul>
@@ -110,10 +110,10 @@ export function FilmShelf({
           >
             <button type="button" className="film-card" onClick={() => void watch(film)}>
               <Cover film={film} />
-              {finished.has(`${film.book} ${film.chapter}`) ? (
+              {seen.has(`${film.book} ${film.chapter}`) ? (
                 <span className="film-card-done today-check" data-done="">
                   <Check size={12} strokeWidth={2.75} aria-hidden="true" />
-                  <span className="sr-only">Finished</span>
+                  <span className="sr-only">Watched</span>
                 </span>
               ) : null}
               <span className="film-card-name">

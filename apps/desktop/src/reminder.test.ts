@@ -50,7 +50,15 @@ describe("what the phone is told", () => {
       library: { status: "ready", info: kjv, books: [], modules: [] },
     } as never);
     useNotes.setState({
-      progress: { read: [], favourites: [], plan: null, byHeart: [], prayers: [], loaded: true },
+      progress: {
+        read: [],
+        watched: [],
+        favourites: [],
+        plan: null,
+        byHeart: [],
+        prayers: [],
+        loaded: true,
+      },
     });
     useReminder.setState({ on: false, at: "08:00" });
   });
@@ -77,6 +85,7 @@ describe("what the phone is told", () => {
     useNotes.setState({
       progress: {
         read: [{ book: "GEN", chapter: 1, read: at(20, 7) }],
+        watched: [],
         favourites: [],
         plan: null,
         byHeart: [],
@@ -99,7 +108,15 @@ describe("what the phone is told", () => {
   it("waits for the chapters read", () => {
     const loadProgress = vi.fn(async () => {});
     useNotes.setState({
-      progress: { read: [], favourites: [], plan: null, byHeart: [], prayers: [], loaded: false },
+      progress: {
+        read: [],
+        watched: [],
+        favourites: [],
+        plan: null,
+        byHeart: [],
+        prayers: [],
+        loaded: false,
+      },
       loadProgress,
     });
     useReminder.setState({ on: true });
@@ -151,7 +168,15 @@ describe("what an iPhone is told", () => {
       library: { status: "ready", info: { id: "kjv" }, books: psalms, modules: [] },
     } as never);
     useNotes.setState({
-      progress: { read: [], favourites: [], plan: null, byHeart: [], prayers: [], loaded: true },
+      progress: {
+        read: [],
+        watched: [],
+        favourites: [],
+        plan: null,
+        byHeart: [],
+        prayers: [],
+        loaded: true,
+      },
     });
     useReminder.setState({ on: false, at: "08:00", allowed: false });
   });

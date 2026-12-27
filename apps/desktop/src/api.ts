@@ -39,6 +39,7 @@ import type {
   ThemeMention,
   ThemeNames,
   VerseThere,
+  WatchedChapter,
   WordStudy,
 } from "./types";
 
@@ -431,6 +432,16 @@ export function setRead(book: string, chapter: number, read: boolean): Promise<v
 /** Every chapter marked as read, the most recently read first. */
 export function readChapters(): Promise<ReadChapter[]> {
   return invoke<ReadChapter[]>("read_chapters");
+}
+
+/** Marks a chapter's film as watched to its end. */
+export function setWatched(book: string, chapter: number): Promise<void> {
+  return invoke<void>("set_watched", { book, chapter });
+}
+
+/** Every chapter whose film was watched to its end, the most recently watched first. */
+export function watchedChapters(): Promise<WatchedChapter[]> {
+  return invoke<WatchedChapter[]>("watched_chapters");
 }
 
 /** Makes verses `from` to `to` favourites, or with no verses the whole chapter. */

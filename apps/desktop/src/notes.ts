@@ -16,6 +16,7 @@ import type {
   Passage,
   Prayer,
   ReadChapter,
+  WatchedChapter,
 } from "./types";
 import { firstOpening } from "./welcome";
 
@@ -46,6 +47,8 @@ export interface ChapterData {
  */
 export interface ReadingRecord {
   read: ReadChapter[];
+  /** The chapters whose film was watched to its end. */
+  watched: WatchedChapter[];
   favourites: Favourite[];
   plan: FollowedPlan | null;
   /** Verses learnt by heart, those taken out too (`due` null). */
@@ -77,6 +80,8 @@ interface NotesState {
   loadProgress: () => Promise<void>;
   /** Marks a chapter as read, or as not read again. */
   setRead: (location: Location, read: boolean) => Promise<void>;
+  /** Marks a chapter's film as watched to its end. */
+  setWatched: (location: Location) => Promise<void>;
   /** Follows a reading plan from `start`, a local date; or moves the start of the one followed. */
   startPlan: (plan: string, start: string) => Promise<void>;
   /** Reads a plan again from `start`, counting only the chapters marked read from now on. */
@@ -145,7 +150,15 @@ export const notesInitialState = {
   chapter: null,
   places: {},
   all: { filter: "", notes: [], loaded: false },
-  progress: { read: [], favourites: [], plan: null, byHeart: [], prayers: [], loaded: false },
+  progress: {
+    read: [],
+    watched: [],
+    favourites: [],
+    plan: null,
+    byHeart: [],
+    prayers: [],
+    loaded: false,
+  },
   editing: null,
   spotlight: null,
   problem: null,
@@ -336,8 +349,9 @@ export const useNotes = create<NotesState>()((set, get) => {
     async loadProgress() {
       const request = ++latestProgress;
       try {
-        const [read, favourites, plan, byHeart, prayers] = await Promise.all([
+        const [read, watched, favourites, plan, byHeart, prayers] = await Promise.all([
           api.readChapters(),
+          api.watchedChapters(),
           api.favourites(),
           api.followedPlan(),
           api.byHeart(),
@@ -347,6 +361,7 @@ export const useNotes = create<NotesState>()((set, get) => {
           set({
             progress: {
               read,
+              watched: watched ?? [],
               favourites,
               plan,
               byHeart: byHeart ?? [],
@@ -369,6 +384,16 @@ export const useNotes = create<NotesState>()((set, get) => {
         set({ problem: api.errorMessage(error) });
       }
       await refresh();
+    },
+
+    async setWatched(location) {
+      try {
+        await api.setWatched(location.book, location.chapter);
+        wrote();
+      } catch (error) {
+        set({ problem: api.errorMessage(error) });
+      }
+      if (get().progress.loaded) await get().loadProgress();
     },
 
     async startPlan(plan, start) {

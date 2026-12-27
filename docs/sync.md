@@ -1,7 +1,7 @@
 # Sync
 
-Sinai syncs the reader's notebook (notes, highlights, favourites, chapters read, the reading
-plan, the verses learnt by heart and the prayer list) between devices through a small server that
+Sinai syncs the reader's notebook (notes, highlights, favourites, chapters read, films watched,
+the reading plan, the verses learnt by heart and the prayer list) between devices through a small server that
 only ever holds data it cannot read. This page is the protocol: the server
 (`apps/sync`) and the client (`crates/core/src/sync.rs`, with the network calls in
 `apps/desktop/src-tauri`) both follow it.
@@ -32,7 +32,8 @@ Each note, each highlighted verse, each mark, each passage learnt by heart and e
 one record, and so is the reading plan. Its **name** says what it is: `note:<id>`,
 `highlight:<BOOK>.<chapter>.<verse>`, `mark:<kind>:<BOOK>.<chapter>.<verse>`, `plan`,
 `by_heart:<BOOK>.<chapter>.<verse>-<end chapter>.<end verse>` or `prayer:<id>`. A mark's kind is `favourite` (a verse, or a
-whole chapter as verse 0) or `read` (a chapter, always verse 0). There is one plan record, as
+whole chapter as verse 0), `read` (a chapter, always verse 0) or `watched` (a chapter whose film
+was watched to its end, always verse 0; its `updated` is when it last was). There is one plan record, as
 the reader follows one plan at a time. On the wire a record goes by its **id**,
 the first 16 bytes of `HMAC-SHA256(names key, name)` as 32 hex characters, so the server
 cannot tell which verses are highlighted.
@@ -86,7 +87,10 @@ record stays on the server, and as its name is of a kind the older client never 
 older client cannot write over it. Marks came after notes and highlights, the plan after marks,
 a plan's `since` after the plan, and verses by heart and prayers after that: a client that gains
 any of them pulls everything again once, from no cursor, to pick up records it had passed over
-or read only in part. None of them changed the protocol or the server.
+or read only in part. None of them changed the protocol or the server. A film watched came
+later still, as a kind of mark, and needs no such pull: a client from before it has marks, so it
+keeps the record like any mark, shows nothing for it, and sends it on unchanged if it is ever
+asked to send everything.
 Single records are never removed from the server; the reader can delete the whole space (below).
 
 Sealed, a record is `base64url(0x01 ‖ nonce (24 bytes) ‖ ciphertext and tag)`, with the

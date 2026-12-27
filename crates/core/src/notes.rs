@@ -62,8 +62,9 @@ CREATE TABLE highlights (
 ) WITHOUT ROWID;
 ";
 
-/// Marks the reader sets on a place: `kind` is `favourite` or `read`, a `verse` of 0 stands for
-/// the whole chapter, and `marked` is 0 once the mark is taken away again.
+/// Marks the reader sets on a place: `kind` is `favourite`, `read` or `watched` (the chapter's
+/// film, watched to its end), a `verse` of 0 stands for the whole chapter, and `marked` is 0 once
+/// the mark is taken away again.
 const MARKS: &str = "
 CREATE TABLE marks (
     kind    TEXT NOT NULL,
@@ -129,6 +130,7 @@ CREATE TABLE prayers (
 
 const FAVOURITE: &str = "favourite";
 const READ: &str = "read";
+const WATCHED: &str = "watched";
 
 /// The verses a note is about: from one verse to another, in one book.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -248,6 +250,17 @@ pub struct ReadChapter {
     pub chapter: u16,
     /// When it was marked as read, in milliseconds since the Unix epoch.
     pub read: i64,
+}
+
+/// A chapter whose film the reader watched to its end.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WatchedChapter {
+    /// The USFM book code.
+    pub book: String,
+    /// The chapter.
+    pub chapter: u16,
+    /// When it was last watched to its end, in milliseconds since the Unix epoch.
+    pub watched: i64,
 }
 
 /// A favourite: one verse, or a whole chapter.
@@ -566,21 +579,47 @@ impl Notebook {
 
     /// Every chapter marked as read, the most recently read first.
     pub fn read_chapters(&self) -> Result<Vec<ReadChapter>> {
+        let read = self.chapters_marked(READ)?;
+        Ok(read
+            .into_iter()
+            .map(|(book, chapter, read)| ReadChapter {
+                book,
+                chapter,
+                read,
+            })
+            .collect())
+    }
+
+    /// Marks a chapter's film as watched to its end. Watched again, it keeps the later time.
+    pub fn set_watched(&mut self, book: &str, chapter: u16, now: i64) -> Result<()> {
+        self.set_marks(WATCHED, book, chapter, 0..=0, true, now)
+    }
+
+    /// Every chapter whose film was watched to its end, the most recently watched first.
+    pub fn watched_chapters(&self) -> Result<Vec<WatchedChapter>> {
+        let watched = self.chapters_marked(WATCHED)?;
+        Ok(watched
+            .into_iter()
+            .map(|(book, chapter, watched)| WatchedChapter {
+                book,
+                chapter,
+                watched,
+            })
+            .collect())
+    }
+
+    /// The chapters with a mark of one kind on the whole of them, and when it was set: the
+    /// latest first.
+    fn chapters_marked(&self, kind: &str) -> Result<Vec<(String, u16, i64)>> {
         let mut statement = self.conn.prepare_cached(
             "SELECT book, chapter, updated FROM marks
-             WHERE kind = 'read' AND verse = 0 AND marked = 1
+             WHERE kind = ?1 AND verse = 0 AND marked = 1
              ORDER BY updated DESC, book, chapter",
         )?;
-        let read = statement
-            .query_map([], |row| {
-                Ok(ReadChapter {
-                    book: row.get(0)?,
-                    chapter: row.get(1)?,
-                    read: row.get(2)?,
-                })
-            })?
+        let marked = statement
+            .query_map([kind], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?
             .collect::<rusqlite::Result<_>>()?;
-        Ok(read)
+        Ok(marked)
     }
 
     /// Makes verses of a chapter favourites, or with no verses the whole chapter; or with
@@ -640,7 +679,8 @@ impl Notebook {
                 (READ, 0) => marks.read = true,
                 (FAVOURITE, 0) => marks.favourite = true,
                 (FAVOURITE, verse) => marks.favourite_verses.push(verse),
-                // A kind of mark from a newer version is left alone.
+                // A film watched is not the chapter's own mark, and a kind of mark from a newer
+                // version is left alone.
                 _ => {}
             }
         }
@@ -1085,6 +1125,30 @@ mod tests {
             ));
         }
         assert_eq!(notebook.plan().unwrap(), None);
+    }
+
+    #[test]
+    fn a_film_watched_is_kept_apart_from_the_chapter_read() {
+        let mut notebook = Notebook::in_memory().unwrap();
+        notebook.set_watched("GEN", 1, 5).unwrap();
+        notebook.set_watched("LUK", 2, 6).unwrap();
+        notebook.set_watched("GEN", 1, 9).unwrap();
+        let watched: Vec<(String, u16, i64)> = notebook
+            .watched_chapters()
+            .unwrap()
+            .into_iter()
+            .map(|film| (film.book, film.chapter, film.watched))
+            .collect();
+        assert_eq!(watched, [("GEN".into(), 1, 9), ("LUK".into(), 2, 6)]);
+        assert!(notebook.read_chapters().unwrap().is_empty());
+        assert_eq!(
+            notebook.chapter_marks("GEN", 1).unwrap(),
+            ChapterMarks::default()
+        );
+
+        notebook.set_read("GEN", 1, true, 10).unwrap();
+        notebook.set_read("GEN", 1, false, 11).unwrap();
+        assert_eq!(notebook.watched_chapters().unwrap().len(), 2);
     }
 
     #[test]

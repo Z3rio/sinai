@@ -21,6 +21,7 @@ import type {
   Note,
   ReadChapter,
   ReadingPlan,
+  WatchedChapter,
 } from "./types";
 
 /** Words read in a minute, to say how long a chapter takes. */
@@ -173,16 +174,16 @@ export function ownFor(
 // ---------- A film ----------
 
 /**
- * The film to offer on a day: one whose chapter was read that day, so it stays on the list as
- * done, else the first whose chapter is not read yet. Null when every film's chapter is read.
+ * The film to offer on a day: one watched that day, so it stays on the list as done, else the
+ * first not watched yet. Null when every film is watched.
  */
 export function filmFor(
   films: readonly Showing[],
-  read: readonly ReadChapter[],
+  watched: readonly WatchedChapter[],
   date: string,
 ): { film: Showing; done: boolean } | null {
-  const today = new Set(readOn(read, date).map(placeKey));
-  const ever = new Set(read.map(placeKey));
+  const today = new Set(watched.filter((film) => localDate(film.watched) === date).map(placeKey));
+  const ever = new Set(watched.map(placeKey));
   const done = films.find((film) => today.has(placeKey(film)));
   if (done !== undefined) return { film: done, done: true };
   const film = films.find((candidate) => !ever.has(placeKey(candidate)));
