@@ -470,6 +470,9 @@ jobs:
             grep -m 1 'metadata:' pictures/media.txt
             adb shell dumpsys activity services dev.sinai.bible | grep -m 1 isForeground
             adb shell input keyevent KEYCODE_WAKEUP
+            # Asked for while the phone is still waking, the shade does not stay open. Waking took
+            # this phone a second and a half when that happened.
+            sleep 5
             adb shell cmd statusbar expand-notifications
             # This processor can be slow at drawing them.
             sleep 15
