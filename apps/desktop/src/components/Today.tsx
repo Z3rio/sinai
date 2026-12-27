@@ -9,7 +9,7 @@ import { reducedMotion } from "../motion";
 import { bookName, chapterBook } from "../navigation";
 import { useNotes } from "../notes";
 import { showPlace } from "../places";
-import { dayInWords, planInfo } from "../plans";
+import { dayInWords, planName } from "../plans";
 import { seasonOn } from "../seasons";
 import { sectionOf } from "../sections";
 import { versesIn } from "../selection";
@@ -17,6 +17,7 @@ import { readAloudAt, watch } from "../speech";
 import type { Streak } from "../streak";
 import {
   filmFor,
+  fitted,
   minutesFor,
   type NextReading,
   type Own,
@@ -369,7 +370,13 @@ export function Today({
 
   const readToday = readOn(record.read, today);
   const latest = readToday[0];
-  const minutes = useMinutes(latest === undefined ? (next?.chapters ?? []) : [], info.id);
+  // How long the reader has said a day may take, if they have: the list then keeps to it.
+  const time = record.minutes;
+  // What the reading takes, or once some is read took: only a day of so many minutes asks that.
+  const minutes = useMinutes(
+    latest === undefined ? (next?.chapters ?? []) : time === null ? [] : readToday,
+    info.id,
+  );
   const verse = useDayVerse(today, info.id);
   const own = useMemo<Own | null>(
     () =>
@@ -428,7 +435,7 @@ export function Today({
     return <Welcome book={(next?.target ?? stopped).book} begins={beginsAt(books)} />;
   }
 
-  const rows: { id: string; done: boolean; row: ReactNode }[] = [];
+  const rows: { id: string; done: boolean; minutes: number | null; row: ReactNode }[] = [];
   const listens = welcome.first === "listen";
 
   if (ready && latest !== undefined) {
@@ -439,6 +446,7 @@ export function Today({
     rows.push({
       id: "read",
       done: true,
+      minutes,
       row: (
         <TodayRow
           id="read"
@@ -458,6 +466,7 @@ export function Today({
     rows.push({
       id: "read",
       done: false,
+      minutes,
       row: (
         <TodayRow
           id="read"
@@ -468,7 +477,7 @@ export function Today({
           note={
             next.plan === null
               ? words(opening)
-              : `${planInfo(next.plan.id)?.name ?? "Reading plan"}, day ${next.plan.day} of ${next.plan.days}`
+              : `${planName(next.plan.id, time)}, day ${next.plan.day} of ${next.plan.days}`
           }
           text={next.plan === null}
           language={info.language}
@@ -487,6 +496,7 @@ export function Today({
     rows.push({
       id: "season",
       done,
+      minutes: seasonMinutes,
       row: (
         <TodayRow
           id="season"
@@ -535,6 +545,7 @@ export function Today({
     rows.push({
       id: "verse",
       done: wasOpened(opened, today, "verse"),
+      minutes: 1,
       row: (
         <TodayRow
           id="verse"
@@ -595,6 +606,7 @@ export function Today({
       rows.push({
         id: "own",
         done,
+        minutes: 1,
         row: (
           <TodayRow
             id="own"
@@ -618,6 +630,7 @@ export function Today({
       rows.push({
         id: "own",
         done,
+        minutes: 1,
         row: (
           <TodayRow
             id="own"
@@ -651,7 +664,12 @@ export function Today({
 
   // One film at a time: where the season's row offers its chapter's, no other is put forward.
   if (film !== null && seasonFilm === undefined)
-    rows.push({ id: "film", done: film.done, row: <FilmRow books={books} {...film} /> });
+    rows.push({
+      id: "film",
+      done: film.done,
+      minutes: film.film.minutes,
+      row: <FilmRow books={books} {...film} />,
+    });
 
   // Verses by heart: a row on a day some are due, ticked once they are gone over.
   const due = ready ? dueToday(record.byHeart, today) : [];
@@ -664,6 +682,7 @@ export function Today({
     rows.push({
       id: "by-heart",
       done: finished,
+      minutes: minutesToGoOver(count),
       row: (
         <TodayRow
           id="by-heart"
@@ -688,7 +707,9 @@ export function Today({
     rows.sort((a, b) => Number(b.id === lead) - Number(a.id === lead));
   }
 
-  const done = rows.filter((row) => row.done).length;
+  // With a time for a day, only what fits in it counts for the day: the rest waits below.
+  const [forToday, more] = time === null ? [rows, []] : fitted(rows, time);
+  const done = forToday.filter((row) => row.done).length;
   const book = books.find((candidate) => candidate.code === (next?.target ?? stopped).book);
 
   return (
@@ -699,20 +720,32 @@ export function Today({
       <div className="today">
         <div>
           <ul className="today-list arrive" aria-label="For today">
-            {rows.map(({ id, row }) => (
+            {forToday.map(({ id, row }) => (
               <Fragment key={id}>{row}</Fragment>
             ))}
           </ul>
-          {rows.length === 0 || (done === 0 && keeps === "") ? null : (
+          {forToday.length === 0 || (done === 0 && keeps === "") ? null : (
             <p className="today-count">
               {done === 0
                 ? keeps
-                : done === rows.length
+                : done === forToday.length
                   ? done === 1
                     ? "Done."
                     : `All ${done} done.`
-                  : `${done} of ${rows.length} done. ${keeps}`.trim()}
+                  : `${done} of ${forToday.length} done. ${keeps}`.trim()}
             </p>
+          )}
+          {more.length === 0 ? null : (
+            <>
+              <h2 id="today-more" className="today-more">
+                If you have more time
+              </h2>
+              <ul className="today-list" aria-labelledby="today-more">
+                {more.map(({ id, row }) => (
+                  <Fragment key={id}>{row}</Fragment>
+                ))}
+              </ul>
+            </>
           )}
         </div>
         <div className="today-aside">

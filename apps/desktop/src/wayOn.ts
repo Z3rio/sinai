@@ -1,6 +1,6 @@
 import { neighbours } from "./navigation";
 import { useNotes } from "./notes";
-import { countedIn, type PlanStep, planInfo, stepFrom, usePlans } from "./plans";
+import { countedIn, type PlanStep, planName, stepFrom, usePlans } from "./plans";
 import { useReader } from "./store";
 import type { Book, Location } from "./types";
 
@@ -19,11 +19,11 @@ export interface WayOn {
 
 /** The way on from `here`: where the plan followed goes, or on through the book. */
 export function useWayOn(books: readonly Book[], here: Location): WayOn {
-  const { read, plan: followed } = useNotes((state) => state.progress);
+  const { read, plan: followed, minutes } = useNotes((state) => state.progress);
   const active = useReader((state) =>
     state.library.status === "ready" ? state.library.info.id : null,
   );
-  const plan = usePlans(followed === null ? null : active)?.find(
+  const plan = usePlans(followed === null ? null : active, minutes)?.find(
     (candidate) => candidate.id === followed?.plan,
   );
   const step =
@@ -36,7 +36,7 @@ export function useWayOn(books: readonly Book[], here: Location): WayOn {
   return {
     next,
     elsewhere: next?.book !== following?.book || next?.chapter !== following?.chapter,
-    planName: planInfo(plan?.id ?? "")?.name ?? "Reading plan",
+    planName: planName(plan?.id ?? "", minutes),
     step,
     lastDay: step !== null && step.day + 1 === plan?.days.length,
   };

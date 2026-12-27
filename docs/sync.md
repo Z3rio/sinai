@@ -1,7 +1,7 @@
 # Sync
 
 Sinai syncs the reader's notebook (notes, highlights, favourites, chapters read, films watched,
-the reading plan, the verses learnt by heart and the prayer list) between devices through a small server that
+the reading plan and the time for a day, the verses learnt by heart and the prayer list) between devices through a small server that
 only ever holds data it cannot read. This page is the protocol: the server
 (`apps/sync`) and the client (`crates/core/src/sync.rs`, with the network calls in
 `apps/desktop/src-tauri`) both follow it.
@@ -80,14 +80,46 @@ are marked read. A plan read again has `since`, the moment that began: then only
 marked read since (a mark whose `updated` is not earlier) count. Otherwise `since` is left out,
 and every chapter read counts.
 
+The plan record also holds the time the reader has said a day may take, as `minutes` (the app
+offers 5, 10, 15, 20 and 30; any whole number above 0 is read):
+
+```json
+{
+  "v": 1,
+  "kind": "plan",
+  "plan": "bible-year",
+  "start": "2026-12-20",
+  "updated": 1797780183285,
+  "minutes": 10
+}
+```
+
+A plan is then made for a day of about so many minutes of reading, at 220 words a minute, and
+runs as many days as that takes (`Definition::make_for` in `crates/core/src/plans.rs`), so two
+devices show the same days only when they agree on it: that is why it travels in this record
+and is no setting of one device. `minutes` is left out when the reader has not said, as it was
+before they could. It stays when the plan is stopped, so a record with `plan: null` and
+`start: null` may still carry it: the time is also what Today keeps to, with or without a plan.
+When it changes in the middle of a plan, `start` is moved in the same change, so that the
+reader's next day in the plan as it is made anew is today's.
+
 A client keeps a record whose `colour`, `mark` or `plan` it does not know, without acting on
 it. A record whose `kind` it does not know, or whose contents it cannot read at all, it passes
 over: it stores nothing of it, changes nothing, sends nothing back and moves its cursor on. The
 record stays on the server, and as its name is of a kind the older client never makes, the
 older client cannot write over it. Marks came after notes and highlights, the plan after marks,
-a plan's `since` after the plan, and verses by heart and prayers after that: a client that gains
-any of them pulls everything again once, from no cursor, to pick up records it had passed over
-or read only in part. None of them changed the protocol or the server. A film watched came
+a plan's `since` after the plan, verses by heart and prayers after that, and a plan's `minutes`
+last: a client that gains any of them pulls everything again once, from no cursor, to pick up
+records it had passed over or read only in part. None of them changed the protocol or the server.
+
+A client from before `minutes` (0.3.32 and earlier) reads the plan record without it, as it
+reads any record with a field it does not know. It keeps the plan and shows it from the same
+first day at the plan's own length, so its days are not the newer devices' days; a chapter read
+counts on every device alike, since how far the reader has come is no record. As its days are
+longer or shorter, it may say the reader is ahead, or offer to move the plan to where they left
+off. If the reader moves, restarts or stops the plan there, it writes the record back without
+`minutes`, and as the later change that takes the time away on every device: the plan stays, at
+its own length, until the time is said again. A film watched came
 later still, as a kind of mark, and needs no such pull: a client from before it has marks, so it
 keeps the record like any mark, shows nothing for it, and sends it on unchanged if it is ever
 asked to send everything.

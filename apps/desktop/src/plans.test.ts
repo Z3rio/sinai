@@ -4,8 +4,11 @@ import {
   byBook,
   dayInWords,
   daysBetween,
+  lasting,
+  planName,
   standingOf,
   startForToday,
+  startKeepingPlace,
   stepFrom,
 } from "./plans";
 import type { Book, ReadingPlan } from "./types";
@@ -144,5 +147,59 @@ describe("a day's chapters", () => {
     const day = (...chapters: number[]) => chapters.map((chapter) => ({ book: "PSA", chapter }));
     expect(dayInWords(books, [...day(8), { book: "LUK", chapter: 9 }])).toBe("Psalm 8, Luke 9");
     expect(dayInWords(books, day(1, 2, 5))).toBe("Psalms 1–2, 5");
+  });
+});
+
+describe("a plan made for a day of so many minutes", () => {
+  /** The same chapters of John, a chapter a day. */
+  const slower: ReadingPlan = {
+    id: "john",
+    days: john.days.flat().map((chapter) => [chapter]),
+  };
+  const today = "2026-12-27";
+
+  it("is named without its length, and says how long it then runs", () => {
+    expect(planName("bible-year", null)).toBe("The Bible in a year");
+    expect(planName("bible-year", 10)).toBe("The whole Bible");
+    expect(planName("first-steps-30", 10)).toBe("First steps");
+    expect(planName("from-a-newer-app", 10)).toBe("Reading plan");
+
+    expect(lasting(1)).toBe("1 day");
+    expect(lasting(45)).toBe("45 days");
+    expect(lasting(116)).toBe("about 4 months");
+    expect(lasting(365)).toBe("about a year");
+    expect(lasting(492)).toBe("about 16 months");
+    expect(lasting(730)).toBe("about 2 years");
+    expect(lasting(911)).toBe("about 2½ years");
+    expect(lasting(1189)).toBe("about 3½ years");
+  });
+
+  it("keeps the reader's place: the next day is today's", () => {
+    // Day 2 of five is today's, and its first chapter of three is read: seven days at the
+    // slower pace, where the chapters read put the reader on day 4.
+    const start = addDays(today, -1);
+    const before = standingOf(john, start, today, read(1, 2, 3));
+    const after = standingOf(slower, start, today, read(1, 2, 3));
+    expect([before.next, after.next]).toEqual([1, 3]);
+    const moved = startKeepingPlace(before, after, today);
+    expect(moved).toBe(addDays(today, -3));
+    const now = standingOf(slower, moved, today, read(1, 2, 3));
+    expect([now.next, now.today, now.behind, now.todayDone]).toEqual([3, 3, false, false]);
+  });
+
+  it("leaves today's reading done where it was done, and brings a reader behind to today", () => {
+    // Today's two chapters are read: at the slower pace the next day is tomorrow's.
+    const done = standingOf(john, today, today, read(1, 2));
+    expect(done.todayDone).toBe(true);
+    const tomorrow = startKeepingPlace(done, standingOf(slower, today, today, read(1, 2)), today);
+    expect(standingOf(slower, tomorrow, today, read(1, 2)).todayDone).toBe(true);
+
+    // Four days gone and one read: nothing says how far behind, before or after.
+    const start = addDays(today, -4);
+    const behind = standingOf(john, start, today, read(1, 2));
+    expect(behind.behind).toBe(true);
+    const moved = startKeepingPlace(behind, standingOf(slower, start, today, read(1, 2)), today);
+    const now = standingOf(slower, moved, today, read(1, 2));
+    expect([now.behind, now.next, now.today]).toEqual([false, 2, 2]);
   });
 });

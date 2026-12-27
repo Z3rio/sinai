@@ -17,11 +17,26 @@
 //! never split, since a chapter is what the reader marks as read, so days are as even as whole
 //! chapters allow, and every day gets at least one. The cost: a translation that numbers its
 //! verses a little differently may put a chapter on the day before or after.
+//!
+//! # A day of so many minutes
+//!
+//! A reader who has said how long a day may take gets every plan made for that time instead
+//! ([`Definition::make_for`]): how many days it then runs follows from the text. There the
+//! chapters are weighed in words, the way the interface counts a chapter's minutes, since verses
+//! are too rough for a promise in minutes: a verse of Kings is half as long again as a verse of
+//! the Psalms. The parts of a plan are laid out as one run, each chapter where it falls in its
+//! own part, so a day of three parts keeps to the time as well as a day of one.
+
+use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
 use crate::canon::{self, BookGroup};
 use crate::module::ChapterLength;
+
+/// Words read in a minute, as the interface counts a chapter's minutes (`WORDS_A_MINUTE` in
+/// `apps/desktop/src/today.ts`): change them together.
+pub const WORDS_A_MINUTE: u32 = 220;
 
 /// The plans the app offers, in the order to offer them.
 pub const PLANS: &[Definition] = &[
@@ -323,7 +338,10 @@ impl Definition {
             {
                 return None;
             }
-            let weights: Vec<u16> = chosen.iter().map(|length| length.verses).collect();
+            let weights: Vec<u32> = chosen
+                .iter()
+                .map(|length| u32::from(length.verses))
+                .collect();
             for (length, day) in chosen.iter().zip(spread(&weights, days)) {
                 if let Some(reading) = plan.get_mut(day) {
                     reading.push(PlanChapter {
@@ -338,6 +356,84 @@ impl Definition {
             days: plan,
         })
     }
+
+    /// Makes the plan for a day of about `minutes`, however many days that takes: `words` holds
+    /// each chapter's words, alongside `chapters`. None as for [`Definition::make`].
+    ///
+    /// A day runs up to half a chapter past its share, so the share is set half an average
+    /// chapter short of the time: most days then keep to it, and the others pass it by a minute
+    /// or two. A chapter longer than the time is a day by itself, and there are never more days
+    /// than chapters.
+    pub fn make_for(
+        &self,
+        chapters: &[ChapterLength],
+        words: &[u32],
+        minutes: u16,
+    ) -> Option<Plan> {
+        let counted: HashMap<(&str, u16), u32> = chapters
+            .iter()
+            .zip(words)
+            .map(|(length, &words)| ((length.book.as_str(), length.chapter), words))
+            .collect();
+        // Every part's chapters in one run: where the middle of each falls in its own part, as
+        // a share of the part, then the part, the chapter and its words.
+        let mut run: Vec<(u128, usize, &ChapterLength, u32)> = Vec::new();
+        for (part, track) in self.tracks.iter().enumerate() {
+            let chosen = track.chosen(chapters);
+            if let Selection::Chapters(wanted) = track
+                && chosen.len() < wanted.len()
+            {
+                return None;
+            }
+            let weigh = |length: &ChapterLength| {
+                let words = counted.get(&(length.book.as_str(), length.chapter));
+                words.copied().unwrap_or(0).max(1)
+            };
+            let whole: u128 = chosen.iter().map(|length| u128::from(weigh(length))).sum();
+            let mut before: u128 = 0;
+            for length in chosen {
+                let weight = weigh(length);
+                let middle = 2 * before + u128::from(weight);
+                run.push(((middle << 32) / (2 * whole), part, length, weight));
+                before += u128::from(weight);
+            }
+        }
+        // Stable, so a part's chapters stay in their order.
+        run.sort_by_key(|&(place, part, ..)| (place, part));
+
+        let weights: Vec<u32> = run.iter().map(|&(.., weight)| weight).collect();
+        let total: u64 = weights.iter().map(|&weight| u64::from(weight)).sum();
+        let count = u64::try_from(run.len()).ok().filter(|&count| count > 0)?;
+        let room = u64::from(minutes.max(1)) * u64::from(WORDS_A_MINUTE);
+        let share = room.saturating_sub(total / count / 2).max(1);
+        let days = usize::try_from(total.div_ceil(share))
+            .unwrap_or(usize::MAX)
+            .clamp(1, run.len());
+
+        let mut plan: Vec<Vec<(usize, PlanChapter)>> = vec![Vec::new(); days];
+        for (&(_, part, length, _), day) in run.iter().zip(spread(&weights, days)) {
+            if let Some(reading) = plan.get_mut(day) {
+                reading.push((
+                    part,
+                    PlanChapter {
+                        book: length.book.clone(),
+                        chapter: length.chapter,
+                    },
+                ));
+            }
+        }
+        Some(Plan {
+            id: self.id.to_owned(),
+            days: plan
+                .into_iter()
+                .map(|mut day| {
+                    // A day's reading is each part's share of it, in the parts' order.
+                    day.sort_by_key(|&(part, _)| part);
+                    day.into_iter().map(|(_, chapter)| chapter).collect()
+                })
+                .collect(),
+        })
+    }
 }
 
 /// Every plan the app offers, made for a translation's chapters. A plan the translation has
@@ -349,7 +445,16 @@ pub fn plans(chapters: &[ChapterLength]) -> Vec<Plan> {
         .collect()
 }
 
-/// Gives each chapter, of the given lengths in verses, the day it is read on, out of `days`.
+/// Every plan the app offers, made for a day of about `minutes`: see [`Definition::make_for`].
+pub fn plans_for(chapters: &[ChapterLength], words: &[u32], minutes: u16) -> Vec<Plan> {
+    PLANS
+        .iter()
+        .filter_map(|definition| definition.make_for(chapters, words, minutes))
+        .collect()
+}
+
+/// Gives each chapter, of the given lengths in verses or words, the day it is read on, out of
+/// `days`.
 ///
 /// Day by day, the verses still to read are shared out over the days still to go, and a day
 /// takes chapters while the middle of the next one still falls within its share. Every day
@@ -357,7 +462,7 @@ pub fn plans(chapters: &[ChapterLength]) -> Vec<Plan> {
 /// enough. Because the share is worked out again each day, a chapter longer than a day's
 /// share (Psalm 119) is made up for a little on each of the days after it, not by a token day
 /// next to it. With fewer chapters than days, they are spaced out evenly.
-fn spread(verses: &[u16], days: usize) -> Vec<usize> {
+fn spread(verses: &[u32], days: usize) -> Vec<usize> {
     let count = verses.len();
     if count == 0 || days == 0 {
         return Vec::new();
@@ -670,17 +775,141 @@ mod tests {
     #[test]
     fn a_year_of_the_whole_bible_fills_every_day() {
         // 1,189 chapters of uneven length, as in the 66 books.
-        let lengths: Vec<u16> = (0..1189u16).map(|index| 10 + (index * 37) % 60).collect();
+        let lengths: Vec<u32> = (0..1189u32).map(|index| 10 + (index * 37) % 60).collect();
         let days = spread(&lengths, 365);
         assert_eq!(days.len(), 1189);
         let mut per_day = vec![0u32; 365];
         for (&day, &verses) in days.iter().zip(&lengths) {
-            per_day[day] += u32::from(verses);
+            per_day[day] += verses;
         }
         assert!(per_day.iter().all(|&verses| verses > 0));
         assert!(days.windows(2).all(|pair| pair[1] - pair[0] <= 1));
         let share = per_day.iter().sum::<u32>() / 365;
         assert!(per_day.iter().all(|&verses| verses < share * 2));
+    }
+
+    /// About 25 words to a verse, as in the King James Version.
+    fn words(chapters: &[ChapterLength]) -> Vec<u32> {
+        chapters
+            .iter()
+            .map(|length| u32::from(length.verses) * 25)
+            .collect()
+    }
+
+    #[test]
+    fn a_plan_for_a_day_of_minutes_reads_every_chapter_and_keeps_to_the_time() {
+        let chapters = with_first_steps();
+        let words = words(&chapters);
+        let counted: HashMap<(&str, u16), u32> = chapters
+            .iter()
+            .zip(&words)
+            .map(|(length, &words)| ((length.book.as_str(), length.chapter), words))
+            .collect();
+        for definition in PLANS {
+            let mut before = usize::MAX;
+            for minutes in [5, 10, 15, 20, 30] {
+                let plan = definition.make_for(&chapters, &words, minutes).unwrap();
+                let said = format!("{} at {minutes} minutes", plan.id);
+                assert!(plan.days.iter().all(|day| !day.is_empty()), "{said}");
+                // More time a day, and it is sooner read.
+                assert!(plan.days.len() <= before, "{said}");
+                before = plan.days.len();
+
+                let read = names(&plan);
+                for track in definition.tracks {
+                    let expected: Vec<String> = track
+                        .chosen(&chapters)
+                        .iter()
+                        .map(|length| format!("{} {}", length.book, length.chapter))
+                        .collect();
+                    let found: Vec<String> = read
+                        .iter()
+                        .filter(|name| expected.contains(name))
+                        .cloned()
+                        .collect();
+                    assert_eq!(found, expected, "{said}");
+                }
+
+                // The days keep to the time on the whole, and none of several chapters passes
+                // it by half. How many pass it at all is for a real text to say
+                // (`crates/service/src/tests.rs`).
+                let room = u32::from(minutes) * WORDS_A_MINUTE;
+                let day = |day: &Vec<PlanChapter>| -> u32 {
+                    day.iter()
+                        .map(|at| counted[&(at.book.as_str(), at.chapter)])
+                        .sum()
+                };
+                let several: Vec<u32> = plan
+                    .days
+                    .iter()
+                    .filter(|day| day.len() > 1)
+                    .map(day)
+                    .collect();
+                assert!(several.iter().all(|&words| words * 2 < room * 3), "{said}");
+                if !several.is_empty() {
+                    let all: u32 = plan.days.iter().map(day).sum();
+                    let days = u32::try_from(plan.days.len()).unwrap();
+                    assert!(all / days <= room, "{said}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_short_day_is_a_chapter_and_a_long_chapter_a_day() {
+        let chapters = bible();
+        let plan = Definition::find("bible-year")
+            .unwrap()
+            .make_for(&chapters, &words(&chapters), 1)
+            .unwrap();
+        // Never more days than chapters, however short the day.
+        assert!(plan.days.iter().all(|day| day.len() == 1));
+        assert_eq!(plan.days.len(), names(&plan).len());
+
+        // Psalm 119 is twenty minutes: at ten it has its day to itself.
+        let plan = Definition::find("psalms-proverbs-31")
+            .unwrap()
+            .make_for(&chapters, &words(&chapters), 10)
+            .unwrap();
+        let day = |psalm: u16| {
+            plan.days
+                .iter()
+                .find(|day| day.iter().any(|at| at.book == "PSA" && at.chapter == psalm))
+                .unwrap()
+        };
+        assert_eq!(day(119).len(), 1);
+    }
+
+    #[test]
+    fn the_parts_of_a_plan_for_a_day_of_minutes_keep_step() {
+        let chapters = bible();
+        let plan = Definition::find("bible-year-mixed")
+            .unwrap()
+            .make_for(&chapters, &words(&chapters), 15)
+            .unwrap();
+        let day_of = |name: &str| {
+            plan.days
+                .iter()
+                .position(|day| {
+                    day.iter()
+                        .any(|at| format!("{} {}", at.book, at.chapter) == name)
+                })
+                .unwrap()
+        };
+        let last = plan.days.len() - 1;
+        // The story, the poetry and the New Testament begin together and end together.
+        let mixed = Definition::find("bible-year-mixed").unwrap();
+        for track in mixed.tracks {
+            let chosen = track.chosen(&chapters);
+            let name = |at: &ChapterLength| format!("{} {}", at.book, at.chapter);
+            let (first, end) = (name(chosen[0]), name(chosen[chosen.len() - 1]));
+            assert!(day_of(&first) <= 1, "{first} on day {}", day_of(&first));
+            assert!(day_of(&end) + 1 >= last, "{end} on day {}", day_of(&end));
+        }
+        // And a day reads them in the plan's order.
+        let first: Vec<&str> = plan.days[0].iter().map(|at| at.book.as_str()).collect();
+        assert_eq!(first.first(), Some(&"GEN"));
+        assert!(first.windows(2).all(|pair| pair != ["LUK", "GEN"]));
     }
 
     #[test]

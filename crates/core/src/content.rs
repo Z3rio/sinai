@@ -33,6 +33,19 @@ pub enum Node {
     Note(Note),
 }
 
+/// The words in a verse's text, without its headings and notes, as the interface counts them to
+/// say how long a chapter takes (`wordsIn` in `apps/desktop/src/today.ts`): change them together.
+pub fn words(nodes: &[Node]) -> u32 {
+    let count: usize = nodes
+        .iter()
+        .map(|node| match node {
+            Node::Text(text) => text.text.split_whitespace().count(),
+            Node::Break(_) | Node::Heading(_) | Node::Note(_) => 0,
+        })
+        .sum();
+    u32::try_from(count).unwrap_or(u32::MAX)
+}
+
 /// A run of text with optional annotations.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

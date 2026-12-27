@@ -460,9 +460,27 @@ export function favourites(): Promise<Favourite[]> {
   return invoke<Favourite[]>("favourites");
 }
 
-/** The reading plans, made for the translation being read. */
-export function readingPlans(): Promise<ReadingPlan[]> {
-  return invoke<ReadingPlan[]>("reading_plans");
+/**
+ * The reading plans, made for the translation being read: each at its own length, or for a day
+ * of about `minutes`.
+ */
+export function readingPlans(minutes: number | null = null): Promise<ReadingPlan[]> {
+  return minutes === null
+    ? invoke<ReadingPlan[]>("reading_plans")
+    : invoke<ReadingPlan[]>("reading_plans", { minutes });
+}
+
+/** The minutes the reader has said a day may take; null when they have not said. */
+export function dayMinutes(): Promise<number | null> {
+  return invoke<number | null>("day_minutes");
+}
+
+/**
+ * Says how long a day may take, or with null that it takes what it takes. `start` moves the
+ * first day of the plan followed, to keep the reader's place in it.
+ */
+export function setDayMinutes(minutes: number | null, start: string | null): Promise<void> {
+  return invoke<void>("set_day_minutes", { minutes, start });
 }
 
 /** The reading plan the reader follows, if any. */

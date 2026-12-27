@@ -94,6 +94,13 @@ from, who said it (in an English translation), or one of your favourite verses t
 from the first letters of its words. Nothing is scored or kept, but a verse you said by heart
 can be taken up to learn: **Learn it by heart** under it.
 
+**Time for a day.** If the list is more than you have time for, say how long a day may take:
+5, 10, 15, 20 or 30 minutes, at the head of **Plans** or in **Settings, Today**. Today then
+keeps to it. The reading always counts; after it comes what still fits, and the rest stands
+below under **If you have more time**, there for a longer day and never counted against a short
+one. Reading plans are spread for the same time (see below). **Any** is no time at all, and
+Today and the plans are as they were.
+
 A place you have not filled yet says in a sentence what will stand there, with a button to the
 thing that fills it: the next reading, a new note, the voices.
 
@@ -232,6 +239,17 @@ follow it; press a day to open it.
 The New Testament in 90 days has **Gospels apart** (Luke and Acts, then letters, then Mark, and
 so on, instead of the four Gospels in a row) and **Cover to cover**. Changing order keeps the
 chapters you have read, and they count in the new one.
+
+Choosing a plan begins with **Time for a day**. Leave it at **Any** and each plan runs its own
+length: a year, 90 days, a month. Say 5, 10, 15, 20 or 30 minutes and every plan is spread for
+a day of about that much reading, in whole chapters, and says how long it then runs: the whole
+Bible is a little over a year at 10 minutes a day and four or five months at 30, more or
+less by translation. Most days
+keep to the time and a few pass it by a minute or two, as chapters are never split; a chapter
+longer than the time is a day by itself. You can change the time in the middle of a plan, here
+or in **Settings, Today**: the chapters you have read stay read, and the plan goes on from
+where you are, today. The time follows you to your other devices with the plan. A device with
+an older Sinai (0.3.32 or before) shows the plan at its own length until it is updated.
 
 Start any plan from
 **Plans**; its reading for the day is then the first thing on Today, one press from the next

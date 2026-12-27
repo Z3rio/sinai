@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import * as api from "./api";
 import { bookName, chapterBook } from "./navigation";
+import { useNotes } from "./notes";
 import type { Book, FollowedPlan, PlanChapter, ReadChapter, ReadingPlan } from "./types";
 
 /**
@@ -10,6 +11,11 @@ import type { Book, FollowedPlan, PlanChapter, ReadChapter, ReadingPlan } from "
 export interface PlanInfo {
   id: string;
   name: string;
+  /**
+   * Its name without its length, for a reader who has said how long a day may take: the plan
+   * then runs as long as that makes it. Left out where the name says no length.
+   */
+  plain?: string;
   /** What it reads, in a few words. */
   covers: string;
   /**
@@ -31,43 +37,77 @@ export const PLAN_INFO: readonly PlanInfo[] = [
   {
     id: "bible-year-mixed",
     name: "The Bible in a year",
+    plain: "The whole Bible",
     order: "Side by side",
     covers: "Old Testament story, poetry and New Testament together",
   },
   {
     id: "bible-year-story",
     name: "The Bible in a year",
+    plain: "The whole Bible",
     order: "As it happened",
     covers: "David’s psalms in his life, prophets beside their kings",
   },
   {
     id: "bible-year",
     name: "The Bible in a year",
+    plain: "The whole Bible",
     order: "Cover to cover",
     covers: "All 66 books as printed, Genesis to Revelation",
   },
   {
     id: "new-testament-90-mixed",
     name: "The New Testament in 90 days",
+    plain: "The New Testament",
     order: "Gospels apart",
     covers: "Luke, Mark, Matthew and John, each followed by Acts or letters",
   },
   {
     id: "new-testament-90",
     name: "The New Testament in 90 days",
+    plain: "The New Testament",
     order: "Cover to cover",
     covers: "Matthew to Revelation, as printed",
   },
-  { id: "gospels-30", name: "The Gospels in 30 days", covers: "Matthew, Mark, Luke and John" },
+  {
+    id: "gospels-30",
+    name: "The Gospels in 30 days",
+    plain: "The Gospels",
+    covers: "Matthew, Mark, Luke and John",
+  },
   {
     id: "psalms-proverbs-31",
     name: "Psalms and Proverbs in a month",
+    plain: "Psalms and Proverbs",
     covers: "A few psalms and a chapter of Proverbs a day",
   },
 ];
 
 export function planInfo(id: string): PlanInfo | undefined {
   return PLAN_INFO.find((info) => info.id === id);
+}
+
+/**
+ * What a plan is called: by its own name, or without its length once the reader has said how
+ * long a day may take (`minutes`), since the plan then runs as long as that makes it.
+ */
+export function planName(id: string, minutes: number | null): string {
+  const info = planInfo(id);
+  if (info === undefined) return "Reading plan";
+  return minutes === null ? info.name : (info.plain ?? info.name);
+}
+
+/** The times a day may take, in minutes, to choose between. */
+export const DAY_MINUTES: readonly number[] = [5, 10, 15, 20, 30];
+
+/** How long so many days are, in the words a reader would use: "45 days", "about 16 months". */
+export function lasting(days: number): string {
+  if (days <= 60) return `${days} ${days === 1 ? "day" : "days"}`;
+  const months = Math.round(days / 30.44);
+  if (months === 12) return "about a year";
+  if (months < 24) return `about ${months} months`;
+  const halves = Math.round(months / 6);
+  return `about ${Math.floor(halves / 2)}${halves % 2 === 1 ? "½" : ""} years`;
 }
 
 const DAY = 86_400_000;
@@ -191,6 +231,20 @@ export function startForToday(standing: Pick<Standing, "next">, today: string): 
   return addDays(today, -standing.next);
 }
 
+/**
+ * The start that keeps the reader's place when a plan is made anew for another time a day:
+ * `before` is where they stood in it as it was, `after` where the chapters read put them in it
+ * as it will be. Its next day is today's, or tomorrow's and on where they were ahead; a reader
+ * who was behind is brought to today, as the plan card offers.
+ */
+export function startKeepingPlace(
+  before: Pick<Standing, "next" | "today">,
+  after: Pick<Standing, "next">,
+  today: string,
+): string {
+  return addDays(today, Math.max(0, before.next - before.today) - after.next);
+}
+
 /** A day's chapters grouped by book, in order, for showing as "Psalms 1–5, Proverbs 1". */
 export function byBook<T extends PlanChapter>(
   chapters: readonly T[],
@@ -220,37 +274,89 @@ export function dayInWords(books: readonly Book[], day: readonly PlanChapter[]):
     .join(", ");
 }
 
-const made = new Map<string, Promise<ReadingPlan[]>>();
+/** The plans asked for and the plans made, by translation and time for a day. */
+const asked = new Map<string, Promise<ReadingPlan[]>>();
+const made = new Map<string, ReadingPlan[]>();
+const keyOf = (translation: string, minutes: number | null) => `${translation} ${minutes ?? ""}`;
 
 /** Forgets the plans made so far, as when the translations change. For tests. */
 export function forgetPlans() {
+  asked.clear();
   made.clear();
 }
 
 /**
- * The plans made for a translation, once it is the one being read. Made once per translation
- * and kept: they only change with the text. None are made for null.
+ * The plans made for the translation being read, which the caller names, at their own length
+ * or for a day of about `minutes`. Made once and kept: they only change with the text.
  */
-export function usePlans(translation: string | null): ReadingPlan[] | null {
-  const [plans, setPlans] = useState<{ translation: string; plans: ReadingPlan[] } | null>(null);
+export function plansFor(translation: string, minutes: number | null): Promise<ReadingPlan[]> {
+  const key = keyOf(translation, minutes);
+  let making = asked.get(key);
+  if (making === undefined) {
+    making = api.readingPlans(minutes).then((plans) => {
+      made.set(key, plans);
+      return plans;
+    });
+    asked.set(key, making);
+    making.catch(() => asked.delete(key));
+  }
+  return making;
+}
+
+/**
+ * The plans made for a translation, once it is the one being read, for the time the reader has
+ * said a day may take. None are made for null. Plans already made are there at once, so another
+ * time a day that was made ready first (`changeDayMinutes`) shows without a gap.
+ */
+export function usePlans(translation: string | null, minutes: number | null): ReadingPlan[] | null {
+  const [, arrived] = useState(0);
+  const key = translation === null ? null : keyOf(translation, minutes);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands for the two
   useEffect(() => {
-    if (translation === null) return;
+    if (translation === null || key === null || made.has(key)) return;
     let live = true;
-    let making = made.get(translation);
-    if (making === undefined) {
-      making = api.readingPlans();
-      made.set(translation, making);
-      making.catch(() => made.delete(translation));
-    }
-    making.then(
-      (found) => {
-        if (live) setPlans({ translation, plans: found });
-      },
+    plansFor(translation, minutes).then(
+      () => live && arrived((count) => count + 1),
       () => {},
     );
     return () => {
       live = false;
     };
-  }, [translation]);
-  return plans?.translation === translation ? plans.plans : null;
+  }, [key]);
+  return key === null ? null : (made.get(key) ?? null);
+}
+
+/**
+ * Says how long a day may take from now on, or with null that it takes what it takes. The plan
+ * followed is made anew for it, in the translation being read, and its first day moved so that
+ * the reader keeps their place: the chapters read stay read, and the next day is today's.
+ */
+export async function changeDayMinutes(
+  translation: string,
+  minutes: number | null,
+  today: string,
+): Promise<void> {
+  const { plan: followed, minutes: before, read } = useNotes.getState().progress;
+  if (minutes === before) return;
+  let start: string | null = null;
+  try {
+    // Made ready first, so what is on screen changes in one step with the time.
+    const will = await plansFor(translation, minutes);
+    if (followed !== null) {
+      const was = await plansFor(translation, before);
+      const find = (plans: ReadingPlan[]) => plans.find((plan) => plan.id === followed.plan);
+      const [old, anew] = [find(was), find(will)];
+      if (old !== undefined && anew !== undefined) {
+        const counted = countedIn(followed, read);
+        start = startKeepingPlace(
+          standingOf(old, followed.start, today, counted),
+          standingOf(anew, followed.start, today, counted),
+          today,
+        );
+      }
+    }
+  } catch {
+    // The plans could not be made: the time is still kept, and the plan's first day stays.
+  }
+  await useNotes.getState().setDayMinutes(minutes, start);
 }

@@ -4,6 +4,7 @@ import type { Showing } from "./film";
 import { sectionOf } from "./sections";
 import {
   filmFor,
+  fitted,
   minutesFor,
   nextReading,
   ownFor,
@@ -233,5 +234,42 @@ describe("what was opened", () => {
       { book: "GEN", chapter: 1, read: at("2026-12-23", 23) },
     ];
     expect(readOn(read, "2026-12-24").map((entry) => entry.chapter)).toEqual([2]);
+  });
+});
+
+describe("a day of so many minutes", () => {
+  const row = (id: string, minutes: number | null) => ({ id, minutes });
+  const ids = (rows: { id: string }[]) => rows.map(({ id }) => id);
+  const day = [row("read", 9), row("season", 4), row("verse", 1), row("own", 1), row("film", 5)];
+
+  it("counts the rows that fit, in their order, and sets the rest apart", () => {
+    const [counted, more] = fitted(day, 15);
+    expect(ids(counted)).toEqual(["read", "season", "verse", "own"]);
+    expect(ids(more)).toEqual(["film"]);
+    // A short row counts where a longer one before it does not.
+    const [short, rest] = fitted(day, 10);
+    expect(ids(short)).toEqual(["read", "verse"]);
+    expect(ids(rest)).toEqual(["season", "own", "film"]);
+    expect(fitted(day, 30)).toEqual([day, []]);
+  });
+
+  it("counts the reading whatever it takes, wherever it stands", () => {
+    const [counted, more] = fitted(day, 5);
+    expect(ids(counted)).toEqual(["read"]);
+    expect(more).toHaveLength(4);
+    // A reader who likes to watch has the film first: the reading still counts before it.
+    const watching = [row("film", 5), row("read", 9), row("verse", 1)];
+    expect(ids(fitted(watching, 10)[0])).toEqual(["read", "verse"]);
+    expect(ids(fitted(watching, 15)[0])).toEqual(["film", "read", "verse"]);
+    // With no reading, the first row is the day's.
+    expect(ids(fitted([row("season", 7), row("verse", 1)], 5)[0])).toEqual(["season"]);
+    expect(fitted([], 5)).toEqual([[], []]);
+  });
+
+  it("places nothing before the reading is counted, and no row before it is", () => {
+    expect(fitted([row("read", null), row("verse", 1)], 10)).toEqual([[row("read", null)], []]);
+    const [counted, more] = fitted([row("read", 3), row("season", null), row("verse", 1)], 10);
+    expect(ids(counted)).toEqual(["read", "verse"]);
+    expect(more).toEqual([]);
   });
 });

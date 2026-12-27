@@ -4,11 +4,14 @@ import { bookName, chapterBook } from "../navigation";
 import { useNotes } from "../notes";
 import {
   byBook,
+  changeDayMinutes,
   countedIn,
+  DAY_MINUTES,
   dayInWords,
   FIRST_STEPS,
+  lasting,
   PLAN_INFO,
-  planInfo,
+  planName,
   standingOf,
   startForToday,
 } from "../plans";
@@ -44,8 +47,9 @@ export function PlanCard({
   const goTo = useReader((state) => state.goTo);
   const startPlan = useNotes((state) => state.startPlan);
   const restartPlan = useNotes((state) => state.restartPlan);
+  const minutes = useNotes((state) => state.progress.minutes);
   const standing = standingOf(plan, followed.start, today, countedIn(followed, read));
-  const name = planInfo(plan.id)?.name ?? "Reading plan";
+  const name = planName(plan.id, minutes);
   const target = standing.reading.find((item) => !item.read) ?? standing.reading[0];
   const section = sectionOf({ code: target?.book ?? plan.days[0]?.[0]?.book ?? "" });
   const onTrack = !standing.finished && !standing.todayDone && !standing.behind;
@@ -170,6 +174,8 @@ export function PlanCard({
  */
 export function FirstSteps({ today }: { today: string }) {
   const startPlan = useNotes((state) => state.startPlan);
+  // With a time for a day said, the plan runs as long as that makes it.
+  const paced = useNotes((state) => state.progress.minutes) !== null;
   return (
     <section
       className="home-plan tint"
@@ -183,10 +189,13 @@ export function FirstSteps({ today }: { today: string }) {
       <h2 className="home-plan-day">Start with Mark</h2>
       <p className="home-plan-note">
         The shortest account of the life of Jesus, then the chapters the whole story turns on, from
-        the making of the world to the new one. A chapter a day for a month, a few minutes each.
+        the making of the world to the new one.{" "}
+        {paced
+          ? "Thirty short chapters, spread for the time you have for a day."
+          : "A chapter a day for a month, a few minutes each."}
       </p>
       <div className="home-plan-foot">
-        <span>30 days · 30 chapters</span>
+        <span>{paced ? "30 chapters" : "30 days · 30 chapters"}</span>
         <button
           type="button"
           className="home-plan-go"
@@ -266,9 +275,39 @@ function DayList({ books, plan, followed, read, today }: PlanDaysProps) {
   );
 }
 
+/** The times a day may take, the first of them none: each plan then runs its own length. */
+const TIMES = [
+  { value: 0, label: "Any" },
+  ...DAY_MINUTES.map((minutes) => ({ value: minutes, label: `${minutes} min` })),
+];
+
 /**
- * Where a plan is started, changed or stopped: one row for each plan the app offers, with a choice
- * of order where the same reading comes in several.
+ * How long a day may take, where plans are chosen and in Settings: the plans are made for it and
+ * Today keeps to it. Changed in the middle of a plan, the reader keeps their place.
+ */
+export function DayTime({ today, className = "" }: { today: string; className?: string }) {
+  const minutes = useNotes((state) => state.progress.minutes);
+  const translation = useReader((state) =>
+    state.library.status === "ready" ? state.library.info.id : null,
+  );
+  return (
+    <Segments
+      className={className}
+      options={TIMES}
+      // A time from elsewhere that is none of these lies between them.
+      value={minutes === null ? 0 : DAY_MINUTES.includes(minutes) ? minutes : null}
+      onChange={(value) => {
+        if (translation !== null)
+          void changeDayMinutes(translation, value === 0 ? null : value, today);
+      }}
+    />
+  );
+}
+
+/**
+ * Where a plan is started, changed or stopped. It begins with how long a day may take; then one
+ * row for each plan the app offers, with a choice of order where the same reading comes in
+ * several.
  */
 export function PlanChooser({
   books,
@@ -285,6 +324,7 @@ export function PlanChooser({
 }) {
   const startPlan = useNotes((state) => state.startPlan);
   const stopPlan = useNotes((state) => state.stopPlan);
+  const minutes = useNotes((state) => state.progress.minutes);
   const [stopping, setStopping] = useState(false);
   /** The order looked at, by the plan's name; until one is, the followed one or the first. */
   const [looking, setLooking] = useState<Record<string, string>>({});
@@ -326,6 +366,15 @@ export function PlanChooser({
           A part of the Bible spread over days. Chapters you have already read count.
         </p>
       ) : null}
+      <fieldset className="home-plan-time m-0 min-w-0 border-0 p-0">
+        <legend>Time for a day</legend>
+        <DayTime today={today} />
+        <p>
+          {minutes === null
+            ? "Each plan runs its own length."
+            : `Each plan is spread for about ${minutes} minutes a day, and Today keeps to them.`}
+        </p>
+      </fieldset>
       <ul className="home-plan-options">
         {names.map((name) => {
           const orders = offered.filter(({ info }) => info.name === name);
@@ -338,14 +387,17 @@ export function PlanChooser({
           const following = followed?.plan === info.id;
           const total = plan.days.reduce((sum, day) => sum + day.length, 0);
           const perDay = Math.max(1, Math.round(total / plan.days.length));
+          const shown = planName(info.id, minutes);
           return (
             <li key={name} className="home-plan-option" data-following={following ? "" : undefined}>
               <span className="home-plan-option-text">
-                <span className="home-plan-option-name">{name}</span>
+                <span className="home-plan-option-name">{shown}</span>
                 <span className="home-plan-option-meta">
                   {following && followed !== null
                     ? `Following since ${startDate.format(new Date(`${followed.start}T12:00`))}`
-                    : `${info.covers} · about ${chapters(perDay)} a day`}
+                    : minutes === null
+                      ? `${info.covers} · about ${chapters(perDay)} a day`
+                      : `${info.covers} · ${lasting(plan.days.length)}`}
                 </span>
               </span>
               {following ? (
@@ -354,7 +406,7 @@ export function PlanChooser({
                 <button
                   type="button"
                   className="home-plan-action"
-                  aria-label={`Start ${name.replace(/^The /, "the ")}${orders.length > 1 && info.order !== undefined ? `, ${info.order.toLowerCase()}` : ""}`}
+                  aria-label={`Start ${shown.replace(/^The /, "the ")}${orders.length > 1 && info.order !== undefined ? `, ${info.order.toLowerCase()}` : ""}`}
                   onClick={() => void startPlan(info.id, today)}
                 >
                   Start

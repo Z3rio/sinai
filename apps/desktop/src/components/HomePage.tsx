@@ -86,7 +86,7 @@ export function HomePage({
     () => streakOf([...record.read, ...timesGoneOver(record.byHeart)], now),
     [record.read, record.byHeart, now],
   );
-  const plans = usePlans(info.id);
+  const plans = usePlans(info.id, record.minutes);
   const today = localDate(now);
   const followed = record.plan;
   const plan =

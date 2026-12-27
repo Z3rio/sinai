@@ -556,6 +556,14 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* What does not fit in the time the reader has for a day: the same rows, apart and below. */
+.today-more {
+  margin: 30px 0 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
 .today-aside {
   display: grid;
   align-content: start;

@@ -564,6 +564,31 @@
   color: var(--muted);
 }
 
+/* How long a day may take, before the plans: its name, the choice, and what it does. */
+.home-plan-time {
+  display: grid;
+  grid-template-columns: auto minmax(0, 26rem);
+  align-items: center;
+  gap: 6px 16px;
+  margin-bottom: 14px;
+}
+
+.home-plan-time legend {
+  float: left;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.home-plan-time p {
+  grid-column: 2;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--faint);
+}
+
 .home-plan-options {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -898,6 +923,14 @@
   .home-today[data-plan],
   .home-plan-options {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-plan-time {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-plan-time p {
+    grid-column: 1;
   }
 
   .home-continue-title {

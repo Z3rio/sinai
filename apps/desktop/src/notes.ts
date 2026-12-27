@@ -51,6 +51,11 @@ export interface ReadingRecord {
   watched: WatchedChapter[];
   favourites: Favourite[];
   plan: FollowedPlan | null;
+  /**
+   * The minutes the reader has said a day may take: the plans are made for it, and Today keeps
+   * to it. Null when they have not said.
+   */
+  minutes: number | null;
   /** Verses learnt by heart, those taken out too (`due` null). */
   byHeart: ByHeart[];
   prayers: Prayer[];
@@ -88,6 +93,11 @@ interface NotesState {
   restartPlan: (plan: string, start: string) => Promise<void>;
   /** Stops following the reading plan. The chapters read stay read. */
   stopPlan: () => Promise<void>;
+  /**
+   * Says how long a day may take, or with null that it takes what it takes. `start` moves the
+   * first day of the plan followed (`changeDayMinutes` in `plans.ts` works it out).
+   */
+  setDayMinutes: (minutes: number | null, start: string | null) => Promise<void>;
   /** Stars verses `from` to `to`, or with `from` null the whole chapter; or takes the star away. */
   setFavourite: (
     location: Location,
@@ -155,6 +165,7 @@ export const notesInitialState = {
     watched: [],
     favourites: [],
     plan: null,
+    minutes: null,
     byHeart: [],
     prayers: [],
     loaded: false,
@@ -349,11 +360,12 @@ export const useNotes = create<NotesState>()((set, get) => {
     async loadProgress() {
       const request = ++latestProgress;
       try {
-        const [read, watched, favourites, plan, byHeart, prayers] = await Promise.all([
+        const [read, watched, favourites, plan, minutes, byHeart, prayers] = await Promise.all([
           api.readChapters(),
           api.watchedChapters(),
           api.favourites(),
           api.followedPlan(),
+          api.dayMinutes(),
           api.byHeart(),
           api.prayers(),
         ]);
@@ -364,6 +376,7 @@ export const useNotes = create<NotesState>()((set, get) => {
               watched: watched ?? [],
               favourites,
               plan,
+              minutes: minutes ?? null,
               byHeart: byHeart ?? [],
               prayers: prayers ?? [],
               loaded: true,
@@ -432,6 +445,22 @@ export const useNotes = create<NotesState>()((set, get) => {
       set((state) => ({ progress: { ...state.progress, plan: null } }));
       try {
         await api.stopPlan();
+        wrote();
+      } catch (error) {
+        set({ problem: api.errorMessage(error) });
+      }
+      await get().loadProgress();
+    },
+
+    async setDayMinutes(minutes, start) {
+      // Shown at once, the time and the plan's first day together; the notebook catches up.
+      set(({ progress }) => {
+        const plan =
+          progress.plan === null || start === null ? progress.plan : { ...progress.plan, start };
+        return { progress: { ...progress, minutes, plan } };
+      });
+      try {
+        await api.setDayMinutes(minutes, start);
         wrote();
       } catch (error) {
         set({ problem: api.errorMessage(error) });
