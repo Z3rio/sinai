@@ -259,8 +259,10 @@ const SAID = {
   "ZEC 1:21": ["Zechariah the prophet, son of Berechiah", "God"],
   "ZEC 3:4": ["Yahweh's angel", "Yahweh's angel"],
 };
-// What the King James tells in the middle of a speech where the Berean tells nothing.
+// What the King James tells in the middle of a speech where the Berean tells nothing, or tells it
+// so unlike that it is not found ("And they did so").
 const TOLD = {
+  "GEN 45:4": "And they came near. And he said, ",
   "EXO 3:14": "and he said, ",
   "JDG 9:29": "And he said to Abimelech, ",
 };
