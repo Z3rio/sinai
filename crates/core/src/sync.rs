@@ -1703,20 +1703,6 @@ mod tests {
 
     #[test]
     fn a_plan_record_with_a_time_is_read_by_a_version_from_before_without_it() {
-        let with_time = Entry::Plan {
-            plan: Some("bible-year".into()),
-            start: Some("2026-12-20".into()),
-            updated: 5,
-            since: None,
-            minutes: Some(10),
-        }
-        .to_json()
-        .unwrap();
-        assert_eq!(
-            with_time,
-            r#"{"v":1,"kind":"plan","plan":"bible-year","start":"2026-12-20","updated":5,"minutes":10}"#
-        );
-
         // The record as 0.3.32 knew it: the same names, read the same way, and no time.
         #[derive(Deserialize)]
         #[serde(tag = "kind", rename_all = "snake_case")]
@@ -1735,6 +1721,21 @@ mod tests {
             #[serde(flatten)]
             entry: Before,
         }
+
+        let with_time = Entry::Plan {
+            plan: Some("bible-year".into()),
+            start: Some("2026-12-20".into()),
+            updated: 5,
+            since: None,
+            minutes: Some(10),
+        }
+        .to_json()
+        .unwrap();
+        assert_eq!(
+            with_time,
+            r#"{"v":1,"kind":"plan","plan":"bible-year","start":"2026-12-20","updated":5,"minutes":10}"#
+        );
+
         let read: VersionedBefore = serde_json::from_str(&with_time).unwrap();
         let Before::Plan {
             plan,

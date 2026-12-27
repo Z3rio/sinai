@@ -69,7 +69,8 @@ commentaries, highlights and notes.
 - **Reading plans and progress.** The Bible in a year (a little of each part every day, in the
   order things happened, or cover to cover), the New Testament in 90 days and more, and for
   someone new to the Bible, First steps: a chapter a day for a month, starting with Mark;
-  every chapter you read fills in, part by part. Recall asks which book a verse you read is
+  every chapter you read fills in, part by part. Say how long a day may take, 5 to 30 minutes,
+  and every plan is spread for it, and the day's list keeps to it. Recall asks which book a verse you read is
   from or who said it, or gives a favourite to say by heart, with no score kept.
 - **Verses by heart and a prayer list.** A few verses to go over each day, coming back further
   apart as you know them, with help in steps from the whole text to nothing. A private list of

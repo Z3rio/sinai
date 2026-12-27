@@ -1,18 +1,23 @@
 import { type ReactNode, useId } from "react";
 
-/** One thing to choose in the settings: its name and what it does, and the control beside them. */
+/**
+ * One thing to choose in the settings: its name and what it does, and the control beside them,
+ * or under them where it has too many choices to stand beside (`wide`).
+ */
 export function Setting({
   title,
   detail,
+  wide = false,
   children,
 }: {
   title: string;
   detail: string;
+  wide?: boolean;
   children: ReactNode;
 }) {
   const id = useId();
   return (
-    <fieldset className="setting" aria-labelledby={id}>
+    <fieldset className={wide ? "setting setting-wide" : "setting"} aria-labelledby={id}>
       <div className="setting-words">
         <p id={id} className="setting-title">
           {title}

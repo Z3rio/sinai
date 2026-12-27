@@ -1168,9 +1168,9 @@ the count of days read are the only figures, and the app never counts days misse
   (Today's reading is the plan's from then on).
 - **Reading plans panel:** a panel on Plans. Before a plan is followed, a
   sentence says what a plan is and that chapters already read count. Then **Time for a day**,
-  which choosing a plan begins with: its name in ink 13px 500, a segmented control (Any, 5 min,
-  10 min, 15 min, 20 min, 30 min; 26rem at most, under the name on a phone) and a faint 12px
-  line under it, "Each plan runs its own length." or "Each plan is spread for about 10 minutes
+  which choosing a plan begins with: its name in ink 13px 500, under it a segmented control as
+  wide as the panel (Any, 5 min, 10 min, 15 min, 20 min, 30 min) and a faint 12px line under
+  that, "Each plan runs its own length." or "Each plan is spread for about 10 minutes
   a day, and Today keeps to them." With a time, every plan is made for a day of about so many
   minutes of reading and runs as long as that takes: it is named without a length of its own
   ("The whole Bible", "The New Testament", "The Gospels", "Psalms and Proverbs"), here, on its
@@ -1178,7 +1178,7 @@ the count of days read are the only figures, and the app never counts days misse
   months", "· 45 days") where it said the chapters a day. Changed in the middle of a plan, the
   plan's first day moves so that the reader's next day is today's: nothing is said of it, and
   the panel stays as it is while the plans are made anew. The same control is in Settings,
-  Today, with a line on what it does. Rows in two columns (one
+  Today, under a line on what it does (six choices are too many to stand beside it). Rows in two columns (one
   under 760px): the plan's name in ink 500 over what it covers and about how many chapters a
   day in faint 12px; a 28px hairline button, Start. A plan that comes in several orders is
   still one row, with the orders as a segmented control across it, the one to suggest first;

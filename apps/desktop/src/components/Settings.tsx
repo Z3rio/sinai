@@ -239,6 +239,7 @@ function TodayPage() {
       <Setting
         title="Time for a day"
         detail="How long a day with Sinai may take. A reading plan is spread for it, and Today keeps to it: what does not fit waits below the list. A plan you follow keeps its place."
+        wide
       >
         <DayTime today={localDate(Date.now())} />
       </Setting>

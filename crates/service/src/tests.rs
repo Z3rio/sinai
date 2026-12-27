@@ -502,6 +502,58 @@ fn opens_each_translation_once_and_switches_between_them() {
     assert_eq!(library.active().unwrap().info.id, "swe1917");
 }
 
+/// The time for a day: none until it is said, then kept, and the plans are made for it.
+#[test]
+fn the_time_for_a_day_is_kept_and_the_plans_are_made_for_it() {
+    let dir = TempDir::new().unwrap();
+    let folder = bundled();
+    let service = Service::open(Ok(&folder), None, Notes::open(dir.path()));
+    let call =
+        |command: &str, args: serde_json::Value| service.call(command, &args, 1_000).unwrap();
+
+    let year = |plans: &Value| {
+        let plans = plans.as_array().unwrap().iter();
+        let plan = plans.clone().find(|plan| plan["id"] == "bible-year");
+        plan.unwrap()["days"].as_array().unwrap().len()
+    };
+    assert_eq!(
+        call("day_minutes", serde_json::json!({})).unwrap(),
+        Value::Null
+    );
+    let own = call("reading_plans", serde_json::json!({})).unwrap();
+    assert_eq!(year(&own), 365);
+    call(
+        "set_day_minutes",
+        serde_json::json!({ "minutes": 30, "start": null }),
+    )
+    .unwrap();
+    assert_eq!(call("day_minutes", serde_json::json!({})).unwrap(), 30);
+    let quicker = call("reading_plans", serde_json::json!({ "minutes": 30 })).unwrap();
+    assert!(year(&quicker) < 200, "{} days", year(&quicker));
+    assert_eq!(
+        call("reading_plans", serde_json::json!({ "minutes": null })).unwrap(),
+        own
+    );
+    // With a plan followed, its first day moves along with the time.
+    call(
+        "start_plan",
+        serde_json::json!({ "plan": "bible-year", "start": "2026-12-20" }),
+    )
+    .unwrap();
+    call(
+        "set_day_minutes",
+        serde_json::json!({ "minutes": 10, "start": "2026-12-24" }),
+    )
+    .unwrap();
+    let followed = call("followed_plan", serde_json::json!({})).unwrap();
+    assert_eq!(followed["start"], "2026-12-24");
+    call("set_day_minutes", serde_json::json!({ "minutes": null })).unwrap();
+    assert_eq!(
+        call("day_minutes", serde_json::json!({})).unwrap(),
+        Value::Null
+    );
+}
+
 #[test]
 fn the_service_answers_by_name_with_the_arguments_the_interface_sends() {
     let dir = TempDir::new().unwrap();
@@ -592,49 +644,6 @@ fn the_service_answers_by_name_with_the_arguments_the_interface_sends() {
     assert_eq!(prayers[0]["id"], prayer["id"]);
     assert_eq!(prayers[0]["body"], "For the whole family");
     assert_eq!(prayers[0]["answered"], 1_000);
-
-    // The time for a day: none until it is said, then kept, and the plans are made for it.
-    let year = |plans: &Value| {
-        let plans = plans.as_array().unwrap().iter();
-        let plan = plans.clone().find(|plan| plan["id"] == "bible-year");
-        plan.unwrap()["days"].as_array().unwrap().len()
-    };
-    assert_eq!(
-        call("day_minutes", serde_json::json!({})).unwrap(),
-        Value::Null
-    );
-    let own = call("reading_plans", serde_json::json!({})).unwrap();
-    assert_eq!(year(&own), 365);
-    call(
-        "set_day_minutes",
-        serde_json::json!({ "minutes": 30, "start": null }),
-    )
-    .unwrap();
-    assert_eq!(call("day_minutes", serde_json::json!({})).unwrap(), 30);
-    let quicker = call("reading_plans", serde_json::json!({ "minutes": 30 })).unwrap();
-    assert!(year(&quicker) < 200, "{} days", year(&quicker));
-    assert_eq!(
-        call("reading_plans", serde_json::json!({ "minutes": null })).unwrap(),
-        own
-    );
-    // With a plan followed, its first day moves along with the time.
-    call(
-        "start_plan",
-        serde_json::json!({ "plan": "bible-year", "start": "2026-12-20" }),
-    )
-    .unwrap();
-    call(
-        "set_day_minutes",
-        serde_json::json!({ "minutes": 10, "start": "2026-12-24" }),
-    )
-    .unwrap();
-    let followed = call("followed_plan", serde_json::json!({})).unwrap();
-    assert_eq!(followed["start"], "2026-12-24");
-    call("set_day_minutes", serde_json::json!({ "minutes": null })).unwrap();
-    assert_eq!(
-        call("day_minutes", serde_json::json!({})).unwrap(),
-        Value::Null
-    );
 
     // A wrong argument is said, by name.
     let wrong = call(

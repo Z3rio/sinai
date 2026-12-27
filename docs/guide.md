@@ -243,8 +243,8 @@ chapters you have read, and they count in the new one.
 Choosing a plan begins with **Time for a day**. Leave it at **Any** and each plan runs its own
 length: a year, 90 days, a month. Say 5, 10, 15, 20 or 30 minutes and every plan is spread for
 a day of about that much reading, in whole chapters, and says how long it then runs: the whole
-Bible is a little over a year at 10 minutes a day and four or five months at 30, more or
-less by translation. Most days
+Bible takes a year to a year and a half at 10 minutes a day and four or five months at 30,
+by translation. Most days
 keep to the time and a few pass it by a minute or two, as chapters are never split; a chapter
 longer than the time is a day by itself. You can change the time in the middle of a plan, here
 or in **Settings, Today**: the chapters you have read stay read, and the plan goes on from
