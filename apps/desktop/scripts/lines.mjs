@@ -265,12 +265,18 @@ const TOLD = {
   "GEN 45:4": "And they came near. And he said, ",
   "EXO 3:14": "and he said, ",
   "JDG 9:29": "And he said to Abimelech, ",
+  "1KI 19:11": "And, behold, the LORD passed by, ",
 };
 
 // What the Berean has someone say from other old copies, and the King James does not ("Let us go
 // out to the field"): there the narrator tells the whole verse. It is taken out as the file is
 // written, after the voices are given, so that nobody's voice changes with it.
 const UNSAID = new Set(["GEN 4:8"]);
+
+// A speech given to the wrong one of a verse's speakers, and whose it is: [which speech of the
+// verse, who]. Set right as the file is written too: through SAID it would give some 130 of the
+// lesser speakers another voice, and the films are timed by the voices they have.
+const RATHER = { "1KI 19:20": [1, "Elisha"] };
 
 /** Gives each quoted stretch of a verse one of its speakers. */
 function assign(place, here, spans, ids, before, last, like) {
@@ -646,7 +652,10 @@ function interrupted(told, text, turns) {
   const at = text.indexOf(told);
   if (at < 0) throw new Error(`The King James no longer says "${told}" there.`);
   const [, id] = turns.findLast(([start]) => start <= at);
-  return [...turns, [at, ""], [at + told.length, id]].sort(([a], [b]) => a - b);
+  const end = at + told.length;
+  // Told at the end of a speech, another turn begins there already: nobody takes it up again.
+  const again = turns.some(([start]) => start === end) ? [] : [[end, id]];
+  return [...turns, [at, ""], ...again].sort(([a], [b]) => a - b);
 }
 
 const out = { bsb: new Map(), kjv: new Map() };
@@ -679,14 +688,18 @@ for (const [id, verses] of Object.entries(out)) {
     if (last !== `${book} ${chapter}`) who = 0;
     last = `${book} ${chapter}`;
     const narrated = id === "kjv" && UNSAID.has(`${book} ${chapter}:${verse}`);
+    const [nth, rather] = RATHER[`${book} ${chapter}:${verse}`] ?? [];
+    let speech = 0;
     for (const [at, speaker] of narrated ? [[0, ""]] : turns) {
-      const now = index(speaker);
+      const now = index(speaker !== "" && ++speech === nth ? rather : speaker);
+      if (now === undefined) throw new Error(`${rather} speaks nowhere else: give ${book} a SAID.`);
       if (now === who) continue;
       who = now;
       books[book] ??= {};
       books[book][chapter] ??= [];
       books[book][chapter].push(verse, at, now);
     }
+    if (speech < nth) throw new Error(`${book} ${chapter}:${verse} has no speech ${nth}.`);
   }
   writeFileSync(join(to, `${id}.json`), `${JSON.stringify(books)}\n`);
 }
