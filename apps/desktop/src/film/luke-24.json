@@ -1,0 +1,723 @@
+[
+  {
+    "verse": 1,
+    "who": null,
+    "text": "Now upon the first day of the week, very early in the morning, they came unto the sepulchre, bringing the spices which they had prepared, and certain others with them.",
+    "dur": 10.68,
+    "loud": 1.24,
+    "t": [
+      0.0, 0.22, 0.49, 0.71, 1.03, 1.26, 1.43, 1.65, 2.3, 2.59, 2.94, 3.13, 3.37, 4.33, 4.59, 4.85,
+      5.12, 5.33, 6.54, 6.96, 7.16, 7.5, 7.78, 8.03, 8.23, 9.25, 9.45, 9.84, 10.18, 10.43
+    ],
+    "parts": [0, 8, 18, 25]
+  },
+  {
+    "verse": 2,
+    "who": null,
+    "text": "And they found the stone rolled away from the sepulchre.",
+    "dur": 2.88,
+    "loud": 1.31,
+    "t": [0.0, 0.21, 0.47, 0.78, 0.99, 1.3, 1.65, 1.91, 2.17, 2.38],
+    "parts": [0]
+  },
+  {
+    "verse": 3,
+    "who": null,
+    "text": "And they entered in, and found not the body of the Lord Jesus.",
+    "dur": 3.98,
+    "loud": 1.34,
+    "t": [0.0, 0.2, 0.44, 0.81, 1.49, 1.74, 2.09, 2.34, 2.58, 2.88, 3.07, 3.32, 3.62],
+    "parts": [0]
+  },
+  {
+    "verse": 4,
+    "who": null,
+    "text": "And it came to pass, as they were much perplexed thereabout, behold, two men stood by them in shining garments:",
+    "dur": 8.28,
+    "loud": 1.35,
+    "t": [
+      0.0, 0.25, 0.44, 0.74, 0.93, 1.82, 1.99, 2.25, 2.52, 2.79, 3.29, 4.51, 5.61, 5.87, 6.13, 6.51,
+      6.71, 7.03, 7.23, 7.72
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 5,
+    "who": null,
+    "text": "And as they were afraid, and bowed down their faces to the earth, they said unto them,",
+    "dur": 5.55,
+    "loud": 1.17,
+    "t": [
+      0.0, 0.21, 0.37, 0.62, 0.87, 1.73, 1.95, 2.27, 2.54, 2.86, 3.18, 3.35, 3.57, 4.52, 4.78, 5.04,
+      5.29
+    ],
+    "parts": [0, 13]
+  },
+  {
+    "verse": 5,
+    "who": "Two angels",
+    "text": "Why seek ye the living among the dead?",
+    "dur": 2.75,
+    "loud": 1.4,
+    "t": [0.0, 0.29, 0.65, 0.88, 1.18, 1.67, 2.1, 2.39],
+    "parts": [0]
+  },
+  {
+    "verse": 6,
+    "who": "Two angels",
+    "text": "He is not here, but is risen: remember how he spake unto you when he was yet in Galilee,",
+    "dur": 6.4,
+    "loud": 1.35,
+    "t": [
+      0.0, 0.25, 0.5, 0.82, 1.55, 1.83, 2.04, 2.77, 3.31, 3.56, 3.76, 4.13, 4.44, 4.7, 5.01, 5.21,
+      5.46, 5.72, 5.92
+    ],
+    "parts": [0, 17]
+  },
+  {
+    "verse": 7,
+    "who": "Two angels",
+    "text": "Saying, The Son of man must be delivered into the hands of sinful men, and be crucified, and the third day rise again.",
+    "dur": 8.97,
+    "loud": 1.36,
+    "t": [
+      0.0, 0.97, 1.24, 1.5, 1.71, 1.98, 2.31, 2.51, 3.14, 3.47, 3.73, 4.12, 4.33, 4.77, 5.41, 5.7,
+      5.92, 6.88, 7.17, 7.47, 7.89, 8.19, 8.55
+    ],
+    "parts": [0, 14]
+  },
+  {
+    "verse": 8,
+    "who": null,
+    "text": "And they remembered his words,",
+    "dur": 1.68,
+    "loud": 1.43,
+    "t": [0.0, 0.23, 0.52, 1.11, 1.34],
+    "parts": [0]
+  },
+  {
+    "verse": 9,
+    "who": null,
+    "text": "And returned from the sepulchre, and told all these things unto the eleven, and to all the rest.",
+    "dur": 6.1,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.23, 0.73, 1.02, 1.25, 2.35, 2.56, 2.83, 3.04, 3.35, 3.71, 3.97, 4.18, 5.09, 5.29, 5.45,
+      5.65, 5.85
+    ],
+    "parts": [0, 13]
+  },
+  {
+    "verse": 10,
+    "who": null,
+    "text": "It was Mary Magdalene, and Joanna, and Mary the mother of James, and other women that were with them, which told these things unto the apostles.",
+    "dur": 10.15,
+    "loud": 1.36,
+    "t": [
+      0.0, 0.23, 0.52, 0.88, 2.08, 2.35, 3.34, 3.59, 3.9, 4.16, 4.58, 4.77, 5.67, 5.84, 6.09, 6.34,
+      6.56, 6.77, 6.98, 7.77, 8.11, 8.4, 8.74, 9.13, 9.42, 9.65
+    ],
+    "parts": [0, 6, 19]
+  },
+  {
+    "verse": 11,
+    "who": null,
+    "text": "And their words seemed to them as idle tales, and they believed them not.",
+    "dur": 4.75,
+    "loud": 1.26,
+    "t": [0.0, 0.24, 0.6, 0.95, 1.35, 1.54, 1.84, 2.03, 2.33, 3.25, 3.48, 3.76, 4.24, 4.52],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 12,
+    "who": null,
+    "text": "Then arose Peter, and ran unto the sepulchre; and stooping down, he beheld the linen clothes laid by themselves, and departed, wondering in himself at that which was come to pass.",
+    "dur": 13.2,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.37, 0.8, 1.75, 1.98, 2.22, 2.51, 2.74, 3.86, 4.11, 4.64, 5.47, 5.66, 6.05, 6.29, 6.63,
+      7.08, 7.38, 7.56, 8.89, 9.15, 10.3, 10.83, 11.01, 11.44, 11.62, 11.9, 12.23, 12.46, 12.74,
+      12.92
+    ],
+    "parts": [0, 8, 19]
+  },
+  {
+    "verse": 13,
+    "who": null,
+    "text": "And, behold, two of them went that same day to a village called Emmaus, which was from Jerusalem about threescore furlongs.",
+    "dur": 9.18,
+    "loud": 1.17,
+    "t": [
+      0.0, 0.86, 2.03, 2.26, 2.44, 2.72, 3.0, 3.28, 3.56, 3.79, 3.97, 4.1, 4.53, 4.92, 6.04, 6.41,
+      6.67, 6.99, 7.59, 7.97, 8.63
+    ],
+    "parts": [0, 14]
+  },
+  {
+    "verse": 14,
+    "who": null,
+    "text": "And they talked together of all these things which had happened.",
+    "dur": 3.2,
+    "loud": 1.21,
+    "t": [0.0, 0.21, 0.46, 0.81, 1.24, 1.4, 1.61, 1.91, 2.26, 2.56, 2.76],
+    "parts": [0]
+  },
+  {
+    "verse": 15,
+    "who": null,
+    "text": "And it came to pass, that, while they communed together and reasoned, Jesus himself drew near, and went with them.",
+    "dur": 8.7,
+    "loud": 1.39,
+    "t": [
+      0.0, 0.25, 0.44, 0.74, 0.93, 1.81, 2.6, 2.94, 3.22, 3.71, 4.2, 4.43, 5.54, 5.99, 6.57, 6.95,
+      7.82, 8.01, 8.24, 8.47
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 16,
+    "who": null,
+    "text": "But their eyes were holden that they should not know him.",
+    "dur": 2.75,
+    "loud": 1.15,
+    "t": [0.0, 0.2, 0.48, 0.73, 0.97, 1.3, 1.54, 1.78, 2.11, 2.31, 2.55],
+    "parts": [0]
+  },
+  {
+    "verse": 17,
+    "who": null,
+    "text": "And he said unto them,",
+    "dur": 1.2,
+    "loud": 1.54,
+    "t": [0.0, 0.22, 0.39, 0.66, 0.93],
+    "parts": [0]
+  },
+  {
+    "verse": 17,
+    "who": "Jesus",
+    "text": "What manner of communications are these that ye have one to another, as ye walk, and are sad?",
+    "dur": 6.83,
+    "loud": 1.06,
+    "t": [
+      0.0, 0.3, 0.71, 0.9, 1.75, 1.99, 2.35, 2.65, 2.84, 3.14, 3.38, 3.58, 4.48, 4.74, 5.0, 5.91,
+      6.21, 6.52
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 18,
+    "who": null,
+    "text": "And the one of them, whose name was Cleopas, answering said unto him,",
+    "dur": 5.1,
+    "loud": 1.31,
+    "t": [0.0, 0.16, 0.32, 0.49, 0.61, 1.5, 1.9, 2.23, 2.5, 3.62, 4.22, 4.53, 4.84],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 18,
+    "who": "Cleopas",
+    "text": "Art thou only a stranger in Jerusalem, and hast not known the things which are come to pass there in these days?",
+    "dur": 6.83,
+    "loud": 0.94,
+    "t": [
+      0.0, 0.29, 0.63, 0.98, 1.14, 1.74, 1.96, 2.95, 3.17, 3.43, 3.65, 3.96, 4.18, 4.54, 4.85, 5.07,
+      5.33, 5.5, 5.77, 6.08, 6.25, 6.56
+    ],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 19,
+    "who": null,
+    "text": "And he said unto them,",
+    "dur": 1.2,
+    "loud": 1.54,
+    "t": [0.0, 0.22, 0.39, 0.66, 0.93],
+    "parts": [0]
+  },
+  {
+    "verse": 19,
+    "who": "Jesus",
+    "text": "What things?",
+    "dur": 0.95,
+    "loud": 0.94,
+    "t": [0.0, 0.4],
+    "parts": [0]
+  },
+  {
+    "verse": 19,
+    "who": null,
+    "text": "And they said unto him,",
+    "dur": 1.27,
+    "loud": 1.43,
+    "t": [0.0, 0.23, 0.5, 0.77, 1.05],
+    "parts": [0]
+  },
+  {
+    "verse": 19,
+    "who": "Cleopas and Cleopas’ companion",
+    "text": "Concerning Jesus of Nazareth, which was a prophet mighty in deed and word before God and all the people:",
+    "dur": 7.05,
+    "loud": 1.17,
+    "t": [
+      0.0, 0.7, 1.1, 1.31, 2.42, 2.79, 3.04, 3.19, 3.67, 4.1, 4.29, 4.61, 4.86, 5.18, 5.6, 5.86,
+      6.11, 6.37, 6.62
+    ],
+    "parts": [0, 13]
+  },
+  {
+    "verse": 20,
+    "who": "Cleopas and Cleopas’ companion",
+    "text": "And how the chief priests and our rulers delivered him to be condemned to death, and have crucified him.",
+    "dur": 6.6,
+    "loud": 1.17,
+    "t": [
+      0.0, 0.23, 0.46, 0.69, 1.03, 1.46, 1.69, 1.92, 2.31, 2.85, 3.08, 3.26, 3.44, 3.98, 4.16, 5.2,
+      5.45, 5.76, 6.35
+    ],
+    "parts": [0, 14]
+  },
+  {
+    "verse": 21,
+    "who": "Cleopas and Cleopas’ companion",
+    "text": "But we trusted that it had been he which should have redeemed Israel: and beside all this, to day is the third day since these things were done.",
+    "dur": 9.07,
+    "loud": 1.11,
+    "t": [
+      0.0, 0.21, 0.37, 0.76, 1.01, 1.18, 1.38, 1.64, 1.8, 2.1, 2.44, 2.7, 3.13, 4.01, 4.25, 4.65,
+      4.9, 5.6, 5.81, 6.08, 6.28, 6.55, 6.94, 7.2, 7.59, 7.98, 8.42, 8.75
+    ],
+    "parts": [0, 13]
+  },
+  {
+    "verse": 22,
+    "who": "Cleopas and Cleopas’ companion",
+    "text": "Yea, and certain women also of our company made us astonished, which were early at the sepulchre;",
+    "dur": 7.05,
+    "loud": 1.04,
+    "t": [
+      0.0, 1.0, 1.25, 1.74, 2.1, 2.42, 2.61, 2.87, 3.35, 3.66, 3.86, 5.19, 5.52, 5.79, 6.12, 6.3,
+      6.52
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 23,
+    "who": "Cleopas and Cleopas’ companion",
+    "text": "And when they found not his body, they came, saying, that they had also seen a vision of angels, which said that he was alive.",
+    "dur": 8.65,
+    "loud": 1.05,
+    "t": [
+      0.0, 0.22, 0.49, 0.76, 1.08, 1.3, 1.52, 2.13, 2.45, 3.09, 4.06, 4.32, 4.58, 4.8, 5.06, 5.32,
+      5.44, 5.8, 5.96, 6.97, 7.31, 7.6, 7.89, 8.07, 8.31
+    ],
+    "parts": [0, 7, 19]
+  },
+  {
+    "verse": 24,
+    "who": "Cleopas and Cleopas’ companion",
+    "text": "And certain of them which were with us went to the sepulchre, and found it even so as the women had said: but him they saw not.",
+    "dur": 8.0,
+    "loud": 1.03,
+    "t": [
+      0.0, 0.21, 0.6, 0.76, 1.01, 1.31, 1.57, 1.82, 1.98, 2.24, 2.4, 2.61, 3.64, 3.86, 4.18, 4.35,
+      4.62, 4.8, 4.97, 5.19, 5.51, 5.73, 6.54, 6.82, 7.1, 7.44, 7.72
+    ],
+    "parts": [0, 12, 22]
+  },
+  {
+    "verse": 25,
+    "who": null,
+    "text": "Then he said unto them,",
+    "dur": 1.3,
+    "loud": 1.23,
+    "t": [0.0, 0.28, 0.46, 0.74, 1.02],
+    "parts": [0]
+  },
+  {
+    "verse": 25,
+    "who": "Jesus",
+    "text": "O fools, and slow of heart to believe all that the prophets have spoken:",
+    "dur": 4.88,
+    "loud": 1.04,
+    "t": [0.0, 0.26, 1.27, 1.51, 1.79, 1.98, 2.31, 2.5, 2.94, 3.18, 3.46, 3.7, 4.2, 4.48],
+    "parts": [0]
+  },
+  {
+    "verse": 26,
+    "who": "Jesus",
+    "text": "Ought not Christ to have suffered these things, and to enter into his glory?",
+    "dur": 5.03,
+    "loud": 1.16,
+    "t": [0.0, 0.35, 0.6, 1.0, 1.19, 1.49, 2.01, 2.36, 3.17, 3.44, 3.65, 4.04, 4.37, 4.64],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 27,
+    "who": null,
+    "text": "And beginning at Moses and all the prophets, he expounded unto them in all the scriptures the things concerning himself.",
+    "dur": 6.97,
+    "loud": 1.41,
+    "t": [
+      0.0, 0.22, 0.73, 0.91, 1.22, 1.44, 1.66, 1.88, 2.9, 3.08, 3.6, 3.88, 4.16, 4.33, 4.56, 4.79,
+      5.37, 5.59, 5.97, 6.55
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 28,
+    "who": null,
+    "text": "And they drew nigh unto the village, whither they went: and he made as though he would have gone further.",
+    "dur": 5.78,
+    "loud": 1.35,
+    "t": [
+      0.0, 0.2, 0.45, 0.7, 0.95, 1.19, 1.4, 2.22, 2.55, 2.76, 3.64, 3.82, 3.96, 4.17, 4.31, 4.61,
+      4.75, 5.0, 5.22, 5.44
+    ],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 29,
+    "who": null,
+    "text": "But they constrained him, saying,",
+    "dur": 2.05,
+    "loud": 1.27,
+    "t": [0.0, 0.21, 0.46, 1.04, 1.44],
+    "parts": [0]
+  },
+  {
+    "verse": 29,
+    "who": "Cleopas and Cleopas’ companion",
+    "text": "Abide with us: for it is toward evening, and the day is far spent.",
+    "dur": 5.05,
+    "loud": 1.05,
+    "t": [0.0, 0.44, 0.81, 1.41, 1.63, 1.81, 1.98, 2.35, 3.38, 3.65, 3.92, 4.19, 4.39, 4.66],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 29,
+    "who": null,
+    "text": "And he went in to tarry with them.",
+    "dur": 1.9,
+    "loud": 1.43,
+    "t": [0.0, 0.22, 0.4, 0.67, 0.85, 1.02, 1.35, 1.62],
+    "parts": [0]
+  },
+  {
+    "verse": 30,
+    "who": null,
+    "text": "And it came to pass, as he sat at meat with them, he took bread, and blessed it, and brake, and gave to them.",
+    "dur": 8.25,
+    "loud": 1.59,
+    "t": [
+      0.0, 0.25, 0.44, 0.74, 0.93, 1.88, 2.04, 2.2, 2.4, 2.56, 2.8, 3.05, 3.84, 4.01, 4.28, 5.14,
+      5.33, 5.69, 6.28, 6.52, 7.34, 7.56, 7.82, 7.99
+    ],
+    "parts": [0, 12, 20]
+  },
+  {
+    "verse": 31,
+    "who": null,
+    "text": "And their eyes were opened, and they knew him; and he vanished out of their sight.",
+    "dur": 5.22,
+    "loud": 1.38,
+    "t": [
+      0.0, 0.22, 0.54, 0.82, 1.09, 2.01, 2.19, 2.41, 2.63, 3.34, 3.56, 3.73, 4.2, 4.42, 4.59, 4.91
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 32,
+    "who": null,
+    "text": "And they said one to another,",
+    "dur": 1.52,
+    "loud": 1.56,
+    "t": [0.0, 0.21, 0.48, 0.74, 0.95, 1.12],
+    "parts": [0]
+  },
+  {
+    "verse": 32,
+    "who": "Cleopas and Cleopas’ companion",
+    "text": "Did not our heart burn within us, while he talked with us by the way, and while he opened to us the scriptures?",
+    "dur": 7.05,
+    "loud": 1.06,
+    "t": [
+      0.0, 0.24, 0.48, 0.72, 1.07, 1.36, 1.76, 2.41, 2.71, 2.86, 3.2, 3.45, 3.61, 3.77, 3.98, 4.76,
+      4.99, 5.32, 5.5, 5.88, 6.06, 6.24, 6.46
+    ],
+    "parts": [0, 7, 15]
+  },
+  {
+    "verse": 33,
+    "who": null,
+    "text": "And they rose up the same hour, and returned to Jerusalem, and found the eleven gathered together, and them that were with them,",
+    "dur": 8.35,
+    "loud": 1.3,
+    "t": [
+      0.0, 0.22, 0.48, 0.74, 0.91, 1.12, 1.39, 2.27, 2.51, 3.02, 3.21, 4.37, 4.58, 4.88, 5.09, 5.44,
+      5.89, 6.98, 7.17, 7.41, 7.64, 7.88, 8.11
+    ],
+    "parts": [0, 11, 17]
+  },
+  {
+    "verse": 34,
+    "who": null,
+    "text": "Saying,",
+    "dur": 0.65,
+    "loud": 1.9,
+    "t": [0.0],
+    "parts": [0]
+  },
+  {
+    "verse": 34,
+    "who": "The Eleven",
+    "text": "The Lord is risen indeed, and hath appeared to Simon.",
+    "dur": 4.0,
+    "loud": 1.32,
+    "t": [0.0, 0.32, 0.71, 0.95, 1.41, 2.3, 2.56, 2.88, 3.42, 3.63],
+    "parts": [0]
+  },
+  {
+    "verse": 35,
+    "who": null,
+    "text": "And they told what things were done in the way, and how he was known of them in breaking of bread.",
+    "dur": 5.15,
+    "loud": 1.39,
+    "t": [
+      0.0, 0.18, 0.41, 0.63, 0.86, 1.16, 1.39, 1.61, 1.75, 1.94, 2.66, 2.86, 3.06, 3.22, 3.42, 3.71,
+      3.87, 4.12, 4.28, 4.7, 4.86
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 36,
+    "who": null,
+    "text": "And as they thus spake, Jesus himself stood in the midst of them, and saith unto them,",
+    "dur": 5.85,
+    "loud": 1.18,
+    "t": [
+      0.0, 0.23, 0.4, 0.68, 0.96, 1.87, 2.2, 2.62, 2.95, 3.13, 3.35, 3.68, 3.85, 4.69, 4.93, 5.27,
+      5.56
+    ],
+    "parts": [0, 13]
+  },
+  {
+    "verse": 36,
+    "who": "Jesus",
+    "text": "Peace be unto you.",
+    "dur": 1.35,
+    "loud": 1.86,
+    "t": [0.0, 0.44, 0.68, 1.05],
+    "parts": [0]
+  },
+  {
+    "verse": 37,
+    "who": null,
+    "text": "But they were terrified and affrighted, and supposed that they had seen a spirit.",
+    "dur": 4.97,
+    "loud": 1.25,
+    "t": [0.0, 0.24, 0.53, 0.83, 1.39, 1.63, 2.81, 3.03, 3.48, 3.75, 4.01, 4.23, 4.49, 4.61],
+    "parts": [0, 6]
+  },
+  {
+    "verse": 38,
+    "who": null,
+    "text": "And he said unto them,",
+    "dur": 1.2,
+    "loud": 1.57,
+    "t": [0.0, 0.22, 0.39, 0.66, 0.93],
+    "parts": [0]
+  },
+  {
+    "verse": 38,
+    "who": "Jesus",
+    "text": "Why are ye troubled? and why do thoughts arise in your hearts?",
+    "dur": 4.55,
+    "loud": 1.11,
+    "t": [0.0, 0.28, 0.56, 0.77, 1.97, 2.23, 2.49, 2.69, 3.23, 3.6, 3.8, 4.12],
+    "parts": [0]
+  },
+  {
+    "verse": 39,
+    "who": "Jesus",
+    "text": "Behold my hands and my feet, that it is I myself: handle me, and see; for a spirit hath not flesh and bones, as ye see me have.",
+    "dur": 11.3,
+    "loud": 1.07,
+    "t": [
+      0.0, 0.52, 0.76, 1.2, 1.51, 1.75, 2.71, 3.02, 3.21, 3.4, 3.54, 4.61, 5.07, 5.77, 6.08, 6.9,
+      7.18, 7.34, 7.8, 8.15, 8.43, 8.83, 9.11, 9.97, 10.2, 10.42, 10.72, 10.94
+    ],
+    "parts": [0, 11, 23]
+  },
+  {
+    "verse": 40,
+    "who": null,
+    "text": "And when he had thus spoken, he shewed them his hands and his feet.",
+    "dur": 4.12,
+    "loud": 1.25,
+    "t": [0.0, 0.21, 0.47, 0.64, 0.85, 1.11, 2.01, 2.19, 2.56, 2.84, 3.07, 3.39, 3.62, 3.85],
+    "parts": [0]
+  },
+  {
+    "verse": 41,
+    "who": null,
+    "text": "And while they yet believed not for joy, and wondered, he said unto them,",
+    "dur": 4.83,
+    "loud": 1.22,
+    "t": [0.0, 0.23, 0.57, 0.86, 1.09, 1.59, 1.82, 2.06, 2.75, 2.96, 3.85, 4.02, 4.29, 4.56],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 41,
+    "who": "Jesus",
+    "text": "Have ye here any meat?",
+    "dur": 1.73,
+    "loud": 1.3,
+    "t": [0.0, 0.39, 0.63, 1.02, 1.34],
+    "parts": [0]
+  },
+  {
+    "verse": 42,
+    "who": null,
+    "text": "And they gave him a piece of a broiled fish, and of an honeycomb.",
+    "dur": 4.0,
+    "loud": 1.21,
+    "t": [0.0, 0.22, 0.49, 0.76, 0.98, 1.1, 1.41, 1.59, 1.71, 2.12, 2.93, 3.15, 3.32, 3.49],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 43,
+    "who": null,
+    "text": "And he took it, and did eat before them.",
+    "dur": 2.55,
+    "loud": 1.55,
+    "t": [0.0, 0.19, 0.33, 0.56, 1.2, 1.43, 1.66, 1.89, 2.27],
+    "parts": [0]
+  },
+  {
+    "verse": 44,
+    "who": null,
+    "text": "And he said unto them,",
+    "dur": 1.2,
+    "loud": 1.54,
+    "t": [0.0, 0.22, 0.39, 0.66, 0.93],
+    "parts": [0]
+  },
+  {
+    "verse": 44,
+    "who": "Jesus",
+    "text": "These are the words which I spake unto you, while I was yet with you, that all things must be fulfilled, which were written in the law of Moses, and in the prophets, and in the psalms, concerning me.",
+    "dur": 13.53,
+    "loud": 1.07,
+    "t": [
+      0.0, 0.36, 0.61, 0.85, 1.21, 1.57, 1.71, 2.07, 2.37, 3.12, 3.42, 3.53, 3.74, 3.94, 4.19, 4.84,
+      5.12, 5.34, 5.72, 6.0, 6.17, 7.24, 7.56, 7.82, 8.24, 8.41, 8.63, 8.84, 9.01, 9.77, 9.98,
+      10.15, 10.36, 11.23, 11.46, 11.64, 11.87, 12.57, 13.3
+    ],
+    "parts": [0, 9, 21, 29]
+  },
+  {
+    "verse": 45,
+    "who": null,
+    "text": "Then opened he their understanding, that they might understand the scriptures,",
+    "dur": 4.6,
+    "loud": 1.25,
+    "t": [0.0, 0.27, 0.64, 0.82, 1.14, 2.45, 2.71, 2.98, 3.29, 3.84, 4.05],
+    "parts": [0, 5]
+  },
+  {
+    "verse": 46,
+    "who": null,
+    "text": "And said unto them,",
+    "dur": 1.07,
+    "loud": 1.41,
+    "t": [0.0, 0.23, 0.51, 0.79],
+    "parts": [0]
+  },
+  {
+    "verse": 46,
+    "who": "Jesus",
+    "text": "Thus it is written, and thus it behoved Christ to suffer, and to rise from the dead the third day:",
+    "dur": 7.05,
+    "loud": 1.01,
+    "t": [
+      0.0, 0.34, 0.55, 0.77, 1.68, 1.95, 2.28, 2.49, 2.99, 3.44, 3.65, 4.55, 4.8, 5.0, 5.31, 5.62,
+      5.87, 6.18, 6.43, 6.8
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 47,
+    "who": "Jesus",
+    "text": "And that repentance and remission of sins should be preached in his name among all nations, beginning at Jerusalem.",
+    "dur": 7.25,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.24, 0.54, 1.16, 1.4, 1.97, 2.16, 2.45, 2.86, 3.05, 3.56, 3.75, 3.99, 4.29, 4.64, 4.88,
+      5.8, 6.42, 6.63
+    ],
+    "parts": [0, 14]
+  },
+  {
+    "verse": 48,
+    "who": "Jesus",
+    "text": "And ye are witnesses of these things.",
+    "dur": 2.33,
+    "loud": 0.86,
+    "t": [0.0, 0.26, 0.46, 0.72, 1.32, 1.52, 1.89],
+    "parts": [0]
+  },
+  {
+    "verse": 49,
+    "who": "Jesus",
+    "text": "And, behold, I send the promise of my Father upon you: but tarry ye in the city of Jerusalem, until ye be endued with power from on high.",
+    "dur": 10.88,
+    "loud": 1.25,
+    "t": [
+      0.0, 0.91, 1.98, 2.11, 2.41, 2.65, 3.1, 3.29, 3.48, 3.88, 4.17, 4.9, 5.17, 5.56, 5.77, 5.98,
+      6.24, 6.57, 6.78, 7.93, 8.33, 8.55, 8.77, 9.23, 9.57, 9.98, 10.32, 10.53
+    ],
+    "parts": [0, 11, 19]
+  },
+  {
+    "verse": 50,
+    "who": null,
+    "text": "And he led them out as far as to Bethany, and he lifted up his hands, and blessed them.",
+    "dur": 5.53,
+    "loud": 1.13,
+    "t": [
+      0.0, 0.2, 0.36, 0.57, 0.82, 1.02, 1.18, 1.39, 1.54, 1.7, 2.65, 2.88, 3.05, 3.43, 3.61, 3.83,
+      4.65, 4.86, 5.26
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 51,
+    "who": null,
+    "text": "And it came to pass, while he blessed them, he was parted from them, and carried up into heaven.",
+    "dur": 6.6,
+    "loud": 1.43,
+    "t": [
+      0.0, 0.25, 0.44, 0.74, 0.94, 1.87, 2.13, 2.27, 2.61, 3.35, 3.5, 3.7, 4.03, 4.28, 5.12, 5.35,
+      5.77, 5.95, 6.22
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 52,
+    "who": null,
+    "text": "And they worshipped him, and returned to Jerusalem with great joy:",
+    "dur": 4.3,
+    "loud": 1.3,
+    "t": [0.0, 0.19, 0.42, 0.89, 1.6, 1.87, 2.45, 2.66, 3.3, 3.63, 4.03],
+    "parts": [0]
+  },
+  {
+    "verse": 53,
+    "who": null,
+    "text": "And were continually in the temple, praising and blessing God. Amen.",
+    "dur": 5.28,
+    "loud": 1.63,
+    "t": [0.0, 0.22, 0.5, 1.12, 1.29, 1.52, 2.45, 2.97, 3.21, 3.73, 4.69],
+    "parts": [0, 6]
+  }
+]
