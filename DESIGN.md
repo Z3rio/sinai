@@ -471,7 +471,8 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   reading, the place being read follows them after a 14px hairline. Where the bar is short of
   room the part of the Bible goes first (under 980px), then the buttons' words (840px), then
   the place being read (680px); the places stay, scroll where even they do not fit, and bring
-  the one showing into sight. With
+  the one showing into sight. An [update](#updates) on offer takes 120px of the bar, so each
+  goes that much sooner (1100px, 960px, 800px). With
   other tabs or panes beside it, a home page's tab carries its place's name and icon. On a
   phone the dock stays the navigation, and the same words without Read stand at the left of the
   bar over home's pages. The palette lists the places too.
@@ -1413,8 +1414,10 @@ Computers only: a phone updates through its store, and a copy built by hand neve
 
 - **Update button:** when the daily look finds a newer version, a 26px pill in the window bar
   before the named buttons: "Update to 0.2.0" in the accent, 12px medium, on the soft accent. One
-  press installs it and starts Sinai again ("Updating…" meanwhile). Nothing else announces an
-  update: no dialog, no badge.
+  press installs it and starts Sinai again ("Updating…" meanwhile). Where the bar is under 720px
+  the pill is a 26px circle with the 14px fetch arrow alone, so the places stay in sight in a
+  1024px window with the book list open; it keeps its name, and "Updating…" is always in words.
+  Nothing else announces an update: no dialog, no badge.
 - **In About Sinai:** under the paragraph, two settings: Look for updates (a switch, on by
   default), and Updates with Check now, or the update itself once found. What a check came to
   ("Sinai is up to date.", or why it failed) takes the place of the second one's line. A look on
