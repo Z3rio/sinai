@@ -27,6 +27,15 @@ const watch = { way: "Watch", to: { place: "watch" } } as const;
 
 export const NEWS: readonly News[] = [
   {
+    version: "0.3.35",
+    lines: [
+      {
+        text: "Four new films: the valley of dry bones (Ezekiel 37), the LORD's answer out of the whirlwind (Job 38), the suffering servant (Isaiah 53) and the walking on the sea (Matthew 14). There are twenty-nine now.",
+        ...watch,
+      },
+    ],
+  },
+  {
     version: "0.3.34",
     lines: [
       {
