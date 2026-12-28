@@ -499,13 +499,19 @@ jobs:
             adb shell input keyevent KEYCODE_MEDIA_PLAY
             settles 3 PLAYING || echo "::warning::The phone's own play did not reach Sinai: $(state)"
             # It waits while the phone rings, and goes on after. A call is screened before the phone
-            # rings, for half a second or for four: Sinai has its five from when it rings.
-            adb emu gsm call 5551234
-            if within 30 rings; then
-              echo "The phone rang after $((SECONDS - since)) s"
+            # rings, for half a second or for four: Sinai has its five from when it rings. Now and
+            # then Android fails to ring at all ("SKIP_RINGING" in its log), and is called again.
+            for call in 1 2 3; do
+              adb emu gsm call 5551234
+              if within 15 rings; then break; fi
+              adb emu gsm cancel 5551234
+              sleep 3
+            done
+            if rings; then
+              echo "The phone rang $((SECONDS - since)) s after call $call"
               settles 5 PAUSED || echo "::warning::Sinai read on while the phone rang: $(state)"
             else
-              echo "::warning::The phone did not ring in 30 s, so Sinai was not seen to wait for a call"
+              echo "::warning::The phone rang at none of three calls, so Sinai was not seen to wait for one"
             fi
             adb emu gsm cancel 5551234
             settles 5 PLAYING || echo "::warning::Sinai did not go on after the call: $(state)"
