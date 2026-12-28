@@ -125,7 +125,7 @@ function SyncProblem() {
   return (
     <button
       type="button"
-      className="bar-button"
+      className="bar-button sync-problem"
       title={problem}
       onClick={() => useSettings.getState().show("sync")}
     >

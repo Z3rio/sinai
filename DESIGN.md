@@ -469,13 +469,14 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   Today, Watch, Explore, Plans, Stats and Yours are [home's pages](#home-and-book-pages); Read
   is the text where the reader last was, and a book's own page counts as reading. While
   reading, the place being read follows them after a 14px hairline. Where the bar is short of
-  room the part of the Bible goes first (under 980px), then the buttons' words (840px), then
-  the place being read (680px); the places stay, scroll where even they do not fit, and bring
-  the one showing into sight. An [update](#updates) on offer takes 120px of the bar, so each
-  goes that much sooner (1100px, 960px, 800px). With
-  other tabs or panes beside it, a home page's tab carries its place's name and icon. On a
-  phone the dock stays the navigation, and the same words without Read stand at the left of the
-  bar over home's pages. The palette lists the places too.
+  room the part of the Bible goes first (under 980px), then the buttons' words (840px, or 870px
+  while the book list is closed and Search stands among them), then the place being read
+  (680px); the places stay, scroll where even they do not fit, and bring the one showing into
+  sight. An [update](#updates) on offer or a sync that fails (Not synced) takes up to 120px of
+  the bar, so each goes that much sooner (1100px, 960px or 990px, 800px). With other tabs or
+  panes beside it, a home page's tab carries its place's name and icon. On a phone the dock
+  stays the navigation, and the same words without Read stand at the left of the bar over
+  home's pages. The palette lists the places too.
 - **Book list** (an index): each part as a 32px heading: a 7px square in the part's
   colour, its name in caps, a chevron on hover, over a 1px rule in ink. Its books are 32px rows
   on hairlines: the name in Literata 15px ink, a 32px meter of chapters read and the count in
