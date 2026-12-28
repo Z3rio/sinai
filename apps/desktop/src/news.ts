@@ -27,6 +27,18 @@ const watch = { way: "Watch", to: { place: "watch" } } as const;
 
 export const NEWS: readonly News[] = [
   {
+    version: "0.3.34",
+    lines: [
+      {
+        text: "Three new films: Jericho (Joshua 6), Elijah at Horeb (1 Kings 19) and the fiery furnace (Daniel 3). There are twenty-five now.",
+        ...watch,
+      },
+      {
+        text: "In a narrow window an update on offer is now a small arrow, so Stats and Yours stay in sight beside it.",
+      },
+    ],
+  },
+  {
     version: "0.3.33",
     lines: [
       {
