@@ -1,0 +1,905 @@
+[
+  {
+    "verse": 1,
+    "who": null,
+    "text": "Now a certain man was sick, named Lazarus, of Bethany, the town of Mary and her sister Martha.",
+    "dur": 7.17,
+    "loud": 1.23,
+    "t": [
+      0.0, 0.26, 0.41, 0.9, 1.16, 1.42, 2.09, 2.53, 3.53, 3.74, 4.85, 5.09, 5.39, 5.58, 5.88, 6.12,
+      6.36, 6.77
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 2,
+    "who": null,
+    "text": "(It was that Mary which anointed the Lord with ointment, and wiped his feet with her hair, whose brother Lazarus was sick.)",
+    "dur": 8.07,
+    "loud": 1.27,
+    "t": [
+      0.0, 0.18, 0.41, 0.69, 0.97, 1.3, 1.79, 2.01, 2.29, 2.58, 3.71, 3.93, 4.25, 4.47, 4.74, 5.01,
+      5.23, 6.19, 6.56, 7.03, 7.51, 7.77
+    ],
+    "parts": [0, 10, 17]
+  },
+  {
+    "verse": 3,
+    "who": null,
+    "text": "Therefore his sisters sent unto him, saying,",
+    "dur": 3.2,
+    "loud": 1.05,
+    "t": [0.0, 0.61, 0.87, 1.36, 1.68, 2.0, 2.61],
+    "parts": [0]
+  },
+  {
+    "verse": 3,
+    "who": "Mary and Martha",
+    "text": "Lord, behold, he whom thou lovest is sick.",
+    "dur": 4.09,
+    "loud": 1.91,
+    "t": [0.0, 1.07, 2.23, 2.44, 2.77, 3.1, 3.55, 3.76],
+    "parts": [0]
+  },
+  {
+    "verse": 4,
+    "who": null,
+    "text": "When Jesus heard that, he said,",
+    "dur": 2.48,
+    "loud": 1.65,
+    "t": [0.0, 0.33, 0.71, 1.1, 1.9, 2.12],
+    "parts": [0]
+  },
+  {
+    "verse": 4,
+    "who": "Jesus",
+    "text": "This sickness is not unto death, but for the glory of God, that the Son of God might be glorified thereby.",
+    "dur": 7.42,
+    "loud": 1.12,
+    "t": [
+      0.0, 0.29, 0.8, 0.99, 1.23, 1.52, 2.44, 2.67, 2.91, 3.14, 3.48, 3.67, 4.35, 4.68, 4.95, 5.22,
+      5.42, 5.69, 6.08, 6.29, 6.92
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 5,
+    "who": null,
+    "text": "Now Jesus loved Martha, and her sister, and Lazarus.",
+    "dur": 4.38,
+    "loud": 1.39,
+    "t": [0.0, 0.32, 0.77, 1.23, 2.18, 2.42, 2.67, 3.43, 3.76],
+    "parts": [0]
+  },
+  {
+    "verse": 6,
+    "who": null,
+    "text": "When he had heard therefore that he was sick, he abode two days still in the same place where he was.",
+    "dur": 6.3,
+    "loud": 1.15,
+    "t": [
+      0.0, 0.24, 0.39, 0.58, 0.86, 1.31, 1.54, 1.69, 1.88, 2.9, 3.1, 3.46, 3.71, 4.01, 4.38, 4.57,
+      4.82, 5.13, 5.49, 5.85, 6.05
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 7,
+    "who": null,
+    "text": "Then after that saith he to his disciples,",
+    "dur": 2.67,
+    "loud": 1.16,
+    "t": [0.0, 0.32, 0.7, 1.02, 1.4, 1.6, 1.8, 2.06],
+    "parts": [0]
+  },
+  {
+    "verse": 7,
+    "who": "Jesus",
+    "text": "Let us go into Judæa again.",
+    "dur": 2.27,
+    "loud": 1.16,
+    "t": [0.0, 0.34, 0.61, 0.87, 1.29, 1.78],
+    "parts": [0]
+  },
+  {
+    "verse": 8,
+    "who": null,
+    "text": "His disciples say unto him,",
+    "dur": 1.82,
+    "loud": 1.49,
+    "t": [0.0, 0.28, 0.93, 1.21, 1.55],
+    "parts": [0]
+  },
+  {
+    "verse": 8,
+    "who": "The disciples",
+    "text": "Master, the Jews of late sought to stone thee; and goest thou thither again?",
+    "dur": 5.55,
+    "loud": 1.02,
+    "t": [0.0, 1.09, 1.34, 1.64, 1.84, 2.14, 2.55, 2.75, 3.11, 3.85, 4.09, 4.44, 4.74, 5.2],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 9,
+    "who": null,
+    "text": "Jesus answered,",
+    "dur": 1.05,
+    "loud": 2.09,
+    "t": [0.0, 0.43],
+    "parts": [0]
+  },
+  {
+    "verse": 9,
+    "who": "Jesus",
+    "text": "Are there not twelve hours in the day? If any man walk in the day, he stumbleth not, because he seeth the light of this world.",
+    "dur": 8.88,
+    "loud": 1.14,
+    "t": [
+      0.0, 0.23, 0.56, 0.78, 1.16, 1.49, 1.67, 1.89, 2.95, 3.14, 3.39, 3.64, 3.94, 4.13, 4.38, 4.87,
+      5.09, 5.76, 6.72, 7.13, 7.29, 7.61, 7.82, 8.13, 8.3, 8.56
+    ],
+    "parts": [0, 8, 18]
+  },
+  {
+    "verse": 10,
+    "who": "Jesus",
+    "text": "But if a man walk in the night, he stumbleth, because there is no light in him.",
+    "dur": 5.1,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.23, 0.41, 0.54, 0.77, 1.05, 1.23, 1.46, 2.04, 2.23, 3.4, 3.8, 4.1, 4.26, 4.42, 4.73,
+      4.89
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 11,
+    "who": null,
+    "text": "These things said he: and after that he saith unto them,",
+    "dur": 3.55,
+    "loud": 1.21,
+    "t": [0.0, 0.32, 0.69, 0.97, 1.61, 1.84, 2.18, 2.46, 2.64, 2.98, 3.27],
+    "parts": [0]
+  },
+  {
+    "verse": 11,
+    "who": "Jesus",
+    "text": "Our friend Lazarus sleepeth; but I go, that I may awake him out of sleep.",
+    "dur": 5.35,
+    "loud": 1.1,
+    "t": [0.0, 0.27, 0.72, 1.24, 2.44, 2.72, 2.88, 3.47, 3.74, 3.87, 4.09, 4.41, 4.63, 4.86, 5.03],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 12,
+    "who": null,
+    "text": "Then said his disciples,",
+    "dur": 1.6,
+    "loud": 1.21,
+    "t": [0.0, 0.34, 0.68, 0.95],
+    "parts": [0]
+  },
+  {
+    "verse": 12,
+    "who": "The disciples",
+    "text": "Lord, if he sleep, he shall do well.",
+    "dur": 3.23,
+    "loud": 1.08,
+    "t": [0.0, 0.9, 1.07, 1.25, 2.11, 2.32, 2.7, 2.9],
+    "parts": [0]
+  },
+  {
+    "verse": 13,
+    "who": null,
+    "text": "Howbeit Jesus spake of his death: but they thought that he had spoken of taking of rest in sleep.",
+    "dur": 5.95,
+    "loud": 1.2,
+    "t": [
+      0.0, 0.49, 0.87, 1.25, 1.45, 1.71, 2.77, 2.98, 3.23, 3.62, 3.87, 4.03, 4.23, 4.58, 4.74, 5.08,
+      5.24, 5.49, 5.65
+    ],
+    "parts": [0, 6]
+  },
+  {
+    "verse": 14,
+    "who": null,
+    "text": "Then said Jesus unto them plainly,",
+    "dur": 2.17,
+    "loud": 1.26,
+    "t": [0.0, 0.32, 0.65, 1.03, 1.35, 1.68],
+    "parts": [0]
+  },
+  {
+    "verse": 14,
+    "who": "Jesus",
+    "text": "Lazarus is dead.",
+    "dur": 1.45,
+    "loud": 1.06,
+    "t": [0.0, 0.7, 0.99],
+    "parts": [0]
+  },
+  {
+    "verse": 15,
+    "who": "Jesus",
+    "text": "And I am glad for your sakes that I was not there, to the intent ye may believe; nevertheless let us go unto him.",
+    "dur": 7.78,
+    "loud": 1.05,
+    "t": [
+      0.0, 0.22, 0.34, 0.51, 0.78, 1.0, 1.27, 1.58, 1.85, 1.97, 2.19, 2.41, 3.22, 3.43, 3.69, 4.13,
+      4.34, 4.6, 5.65, 6.47, 6.74, 6.96, 7.17, 7.5
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 16,
+    "who": null,
+    "text": "Then said Thomas, which is called Didymus, unto his fellowdisciples,",
+    "dur": 4.88,
+    "loud": 1.22,
+    "t": [0.0, 0.33, 0.65, 1.62, 1.94, 2.1, 2.47, 3.35, 3.67, 3.93],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 16,
+    "who": "Thomas",
+    "text": "Let us also go, that we may die with him.",
+    "dur": 3.05,
+    "loud": 1.06,
+    "t": [0.0, 0.32, 0.57, 0.96, 1.62, 1.9, 2.08, 2.31, 2.54, 2.82],
+    "parts": [0]
+  },
+  {
+    "verse": 17,
+    "who": null,
+    "text": "Then when Jesus came, he found that he had lain in the grave four days already.",
+    "dur": 5.1,
+    "loud": 1.38,
+    "t": [
+      0.0, 0.35, 0.69, 1.1, 1.97, 2.14, 2.47, 2.74, 2.91, 3.14, 3.41, 3.58, 3.81, 4.13, 4.4, 4.68
+    ],
+    "parts": [0]
+  },
+  {
+    "verse": 18,
+    "who": null,
+    "text": "Now Bethany was nigh unto Jerusalem, about fifteen furlongs off:",
+    "dur": 4.8,
+    "loud": 1.25,
+    "t": [0.0, 0.27, 0.78, 1.05, 1.37, 1.7, 2.85, 3.29, 3.86, 4.5],
+    "parts": [0, 6]
+  },
+  {
+    "verse": 19,
+    "who": null,
+    "text": "And many of the Jews came to Martha and Mary, to comfort them concerning their brother.",
+    "dur": 5.5,
+    "loud": 1.58,
+    "t": [
+      0.0, 0.24, 0.54, 0.73, 0.98, 1.28, 1.58, 1.77, 2.18, 2.42, 3.26, 3.44, 3.87, 4.15, 4.74, 5.07
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 20,
+    "who": null,
+    "text": "Then Martha, as soon as she heard that Jesus was coming, went and met him: but Mary sat still in the house.",
+    "dur": 7.85,
+    "loud": 1.32,
+    "t": [
+      0.0, 0.37, 1.52, 1.68, 1.94, 2.11, 2.32, 2.62, 2.88, 3.19, 3.4, 4.35, 4.61, 4.82, 5.04, 5.95,
+      6.19, 6.49, 6.73, 7.07, 7.26, 7.5
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 21,
+    "who": null,
+    "text": "Then said Martha unto Jesus,",
+    "dur": 2.12,
+    "loud": 1.19,
+    "t": [0.0, 0.38, 0.77, 1.29, 1.67],
+    "parts": [0]
+  },
+  {
+    "verse": 21,
+    "who": "Martha",
+    "text": "Lord, if thou hadst been here, my brother had not died.",
+    "dur": 3.9,
+    "loud": 1.1,
+    "t": [0.0, 0.64, 0.84, 1.14, 1.51, 1.81, 2.3, 2.51, 3.02, 3.3, 3.57],
+    "parts": [0]
+  },
+  {
+    "verse": 22,
+    "who": "Martha",
+    "text": "But I know, that even now, whatsoever thou wilt ask of God, God will give it thee.",
+    "dur": 6.85,
+    "loud": 1.05,
+    "t": [
+      0.0, 0.33, 0.52, 1.2, 1.62, 2.04, 2.64, 3.44, 3.83, 4.21, 4.52, 4.77, 5.62, 5.85, 6.12, 6.4,
+      6.57
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 23,
+    "who": null,
+    "text": "Jesus saith unto her,",
+    "dur": 1.65,
+    "loud": 1.87,
+    "t": [0.0, 0.47, 0.93, 1.33],
+    "parts": [0]
+  },
+  {
+    "verse": 23,
+    "who": "Jesus",
+    "text": "Thy brother shall rise again.",
+    "dur": 1.95,
+    "loud": 1.08,
+    "t": [0.0, 0.28, 0.8, 1.21, 1.55],
+    "parts": [0]
+  },
+  {
+    "verse": 24,
+    "who": null,
+    "text": "Martha saith unto him,",
+    "dur": 1.68,
+    "loud": 1.04,
+    "t": [0.0, 0.52, 0.98, 1.36],
+    "parts": [0]
+  },
+  {
+    "verse": 24,
+    "who": "Martha",
+    "text": "I know that he shall rise again in the resurrection at the last day.",
+    "dur": 4.15,
+    "loud": 1.18,
+    "t": [0.0, 0.14, 0.44, 0.75, 0.94, 1.3, 1.6, 1.96, 2.16, 2.41, 3.15, 3.35, 3.6, 3.9],
+    "parts": [0]
+  },
+  {
+    "verse": 25,
+    "who": null,
+    "text": "Jesus said unto her,",
+    "dur": 1.43,
+    "loud": 1.4,
+    "t": [0.0, 0.42, 0.78, 1.13],
+    "parts": [0]
+  },
+  {
+    "verse": 25,
+    "who": "Jesus",
+    "text": "I am the resurrection, and the life: he that believeth in me, though he were dead, yet shall he live:",
+    "dur": 7.45,
+    "loud": 1.08,
+    "t": [
+      0.0, 0.15, 0.37, 0.64, 1.9, 2.09, 2.28, 3.07, 3.25, 3.54, 4.08, 4.26, 4.98, 5.28, 5.43, 5.65,
+      6.33, 6.58, 6.95, 7.14
+    ],
+    "parts": [0, 7, 16]
+  },
+  {
+    "verse": 26,
+    "who": "Jesus",
+    "text": "And whosoever liveth and believeth in me shall never die. Believest thou this?",
+    "dur": 5.6,
+    "loud": 1.1,
+    "t": [0.0, 0.26, 0.86, 1.3, 1.55, 2.16, 2.36, 2.56, 2.94, 3.31, 4.34, 4.96, 5.28],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 27,
+    "who": null,
+    "text": "She saith unto him,",
+    "dur": 1.4,
+    "loud": 1.52,
+    "t": [0.0, 0.3, 0.73, 1.1],
+    "parts": [0]
+  },
+  {
+    "verse": 27,
+    "who": "Martha",
+    "text": "Yea, Lord: I believe that thou art the Christ, the Son of God, which should come into the world.",
+    "dur": 6.88,
+    "loud": 1.07,
+    "t": [
+      0.0, 0.59, 1.49, 1.63, 2.1, 2.41, 2.72, 2.97, 3.22, 4.05, 4.31, 4.56, 4.76, 5.33, 5.61, 5.93,
+      6.17, 6.4, 6.6
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 28,
+    "who": null,
+    "text": "And when she had so said, she went her way, and called Mary her sister secretly, saying,",
+    "dur": 5.97,
+    "loud": 1.34,
+    "t": [
+      0.0, 0.21, 0.47, 0.68, 0.9, 1.06, 1.74, 1.96, 2.22, 2.44, 3.23, 3.46, 3.85, 4.14, 4.38, 4.77,
+      5.42
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 28,
+    "who": "Martha",
+    "text": "The Master is come, and calleth for thee.",
+    "dur": 3.12,
+    "loud": 1.18,
+    "t": [0.0, 0.32, 0.85, 1.1, 1.7, 1.98, 2.51, 2.78],
+    "parts": [0]
+  },
+  {
+    "verse": 29,
+    "who": null,
+    "text": "As soon as she heard that, she arose quickly, and came unto him.",
+    "dur": 4.5,
+    "loud": 1.19,
+    "t": [0.0, 0.15, 0.39, 0.54, 0.73, 1.01, 1.75, 2.02, 2.4, 3.4, 3.65, 3.95, 4.25],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 30,
+    "who": null,
+    "text": "Now Jesus was not yet come into the town, but was in that place where Martha met him.",
+    "dur": 5.75,
+    "loud": 1.43,
+    "t": [
+      0.0, 0.27, 0.66, 0.93, 1.2, 1.47, 1.8, 2.13, 2.4, 3.08, 3.33, 3.59, 3.78, 4.09, 4.46, 4.82,
+      5.24, 5.5
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 31,
+    "who": null,
+    "text": "The Jews then which were with her in the house, and comforted her, when they saw Mary, that she rose up hastily and went out, followed her, saying,",
+    "dur": 10.65,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.19, 0.43, 0.66, 0.93, 1.17, 1.4, 1.59, 1.74, 1.93, 2.84, 3.07, 3.61, 4.44, 4.73, 5.01,
+      5.24, 6.11, 6.44, 6.72, 7.05, 7.26, 7.78, 8.05, 8.39, 9.32, 9.77, 10.12
+    ],
+    "parts": [0, 10, 17, 25]
+  },
+  {
+    "verse": 31,
+    "who": "The Jews",
+    "text": "She goeth unto the grave to weep there.",
+    "dur": 2.73,
+    "loud": 1.25,
+    "t": [0.0, 0.29, 0.7, 1.05, 1.33, 1.74, 1.96, 2.31],
+    "parts": [0]
+  },
+  {
+    "verse": 32,
+    "who": null,
+    "text": "Then when Mary was come where Jesus was, and saw him, she fell down at his feet, saying unto him,",
+    "dur": 7.08,
+    "loud": 1.19,
+    "t": [
+      0.0, 0.31, 0.62, 0.94, 1.19, 1.51, 1.88, 2.24, 2.97, 3.22, 3.46, 4.14, 4.35, 4.6, 4.85, 5.01,
+      5.22, 6.04, 6.48, 6.81
+    ],
+    "parts": [0, 8, 17]
+  },
+  {
+    "verse": 32,
+    "who": "Mary",
+    "text": "Lord, if thou hadst been here, my brother had not died.",
+    "dur": 4.1,
+    "loud": 1.22,
+    "t": [0.0, 0.67, 0.86, 1.17, 1.52, 1.83, 2.5, 2.71, 3.22, 3.5, 3.77],
+    "parts": [0]
+  },
+  {
+    "verse": 33,
+    "who": null,
+    "text": "When Jesus therefore saw her weeping, and the Jews also weeping which came with her, he groaned in the spirit, and was troubled,",
+    "dur": 8.72,
+    "loud": 1.3,
+    "t": [
+      0.0, 0.33, 0.71, 1.33, 1.6, 1.87, 2.86, 3.09, 3.31, 3.59, 3.87, 4.3, 4.63, 4.91, 5.18, 6.03,
+      6.19, 6.57, 6.73, 6.93, 7.82, 8.04, 8.26
+    ],
+    "parts": [0, 6, 15]
+  },
+  {
+    "verse": 34,
+    "who": null,
+    "text": "And said,",
+    "dur": 0.68,
+    "loud": 1.89,
+    "t": [0.0, 0.3],
+    "parts": [0]
+  },
+  {
+    "verse": 34,
+    "who": "Jesus",
+    "text": "Where have ye laid him?",
+    "dur": 1.43,
+    "loud": 1.04,
+    "t": [0.0, 0.36, 0.67, 0.87, 1.17],
+    "parts": [0]
+  },
+  {
+    "verse": 34,
+    "who": null,
+    "text": "They said unto him,",
+    "dur": 1.18,
+    "loud": 1.22,
+    "t": [0.0, 0.31, 0.62, 0.92],
+    "parts": [0]
+  },
+  {
+    "verse": 34,
+    "who": "The Jews and others",
+    "text": "Lord, come and see.",
+    "dur": 1.5,
+    "loud": 1.13,
+    "t": [0.0, 0.59, 0.94, 1.22],
+    "parts": [0]
+  },
+  {
+    "verse": 35,
+    "who": null,
+    "text": "Jesus wept.",
+    "dur": 0.95,
+    "loud": 2.01,
+    "t": [0.0, 0.51],
+    "parts": [0]
+  },
+  {
+    "verse": 36,
+    "who": null,
+    "text": "Then said the Jews,",
+    "dur": 1.27,
+    "loud": 1.37,
+    "t": [0.0, 0.33, 0.67, 0.94],
+    "parts": [0]
+  },
+  {
+    "verse": 36,
+    "who": "The Jews",
+    "text": "Behold how he loved him!",
+    "dur": 1.82,
+    "loud": 1.36,
+    "t": [0.0, 0.52, 0.83, 1.07, 1.52],
+    "parts": [0]
+  },
+  {
+    "verse": 37,
+    "who": null,
+    "text": "And some of them said,",
+    "dur": 1.23,
+    "loud": 1.43,
+    "t": [0.0, 0.23, 0.5, 0.67, 0.95],
+    "parts": [0]
+  },
+  {
+    "verse": 37,
+    "who": "Some Jews",
+    "text": "Could not this man, which opened the eyes of the blind, have caused that even this man should not have died?",
+    "dur": 7.38,
+    "loud": 0.9,
+    "t": [
+      0.0, 0.37, 0.62, 0.93, 1.79, 2.1, 2.45, 2.66, 2.92, 3.09, 3.3, 4.29, 4.59, 4.99, 5.29, 5.59,
+      5.89, 6.13, 6.54, 6.78, 7.08
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 38,
+    "who": null,
+    "text": "Jesus therefore again groaning in himself cometh to the grave. It was a cave, and a stone lay upon it.",
+    "dur": 7.62,
+    "loud": 1.29,
+    "t": [
+      0.0, 0.39, 1.03, 1.42, 1.99, 2.21, 2.72, 3.17, 3.39, 3.66, 4.95, 5.13, 5.37, 5.5, 6.24, 6.47,
+      6.6, 6.93, 7.16, 7.45
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 39,
+    "who": null,
+    "text": "Jesus said,",
+    "dur": 0.93,
+    "loud": 2.2,
+    "t": [0.0, 0.5],
+    "parts": [0]
+  },
+  {
+    "verse": 39,
+    "who": "Jesus",
+    "text": "Take ye away the stone.",
+    "dur": 1.65,
+    "loud": 1.0,
+    "t": [0.0, 0.36, 0.58, 0.94, 1.23],
+    "parts": [0]
+  },
+  {
+    "verse": 39,
+    "who": null,
+    "text": "Martha, the sister of him that was dead, saith unto him,",
+    "dur": 4.15,
+    "loud": 1.3,
+    "t": [0.0, 1.13, 1.32, 1.65, 1.8, 1.99, 2.23, 2.42, 3.01, 3.46, 3.84],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 39,
+    "who": "Martha",
+    "text": "Lord, by this time he stinketh: for he hath been dead four days.",
+    "dur": 4.92,
+    "loud": 1.14,
+    "t": [0.0, 0.38, 0.62, 0.99, 1.37, 1.61, 2.71, 2.99, 3.21, 3.55, 3.9, 4.24, 4.58],
+    "parts": [0]
+  },
+  {
+    "verse": 40,
+    "who": null,
+    "text": "Jesus saith unto her,",
+    "dur": 1.65,
+    "loud": 1.9,
+    "t": [0.0, 0.47, 0.93, 1.33],
+    "parts": [0]
+  },
+  {
+    "verse": 40,
+    "who": "Jesus",
+    "text": "Said I not unto thee, that, if thou wouldest believe, thou shouldest see the glory of God?",
+    "dur": 6.7,
+    "loud": 1.13,
+    "t": [
+      0.0, 0.38, 0.56, 0.87, 1.26, 2.14, 2.84, 3.01, 3.27, 3.73, 4.69, 4.97, 5.5, 5.73, 5.96, 6.29,
+      6.47
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 41,
+    "who": null,
+    "text": "Then they took away the stone from the place where the dead was laid. And Jesus lifted up his eyes, and said,",
+    "dur": 7.1,
+    "loud": 1.23,
+    "t": [
+      0.0, 0.26, 0.52, 0.78, 1.03, 1.24, 1.55, 1.81, 2.02, 2.33, 2.63, 2.84, 3.1, 3.31, 4.41, 4.67,
+      5.04, 5.47, 5.67, 5.93, 6.46, 6.75
+    ],
+    "parts": [0, 14]
+  },
+  {
+    "verse": 41,
+    "who": "Jesus",
+    "text": "Father, I thank thee that thou hast heard me.",
+    "dur": 3.2,
+    "loud": 1.07,
+    "t": [0.0, 0.98, 1.12, 1.47, 1.77, 2.06, 2.36, 2.66, 3.01],
+    "parts": [0]
+  },
+  {
+    "verse": 42,
+    "who": "Jesus",
+    "text": "And I knew that thou hearest me always: but because of the people which stand by I said it, that they may believe that thou hast sent me.",
+    "dur": 8.38,
+    "loud": 1.27,
+    "t": [
+      0.0, 0.24, 0.37, 0.65, 0.94, 1.23, 1.67, 1.86, 2.73, 2.94, 3.35, 3.51, 3.73, 4.08, 4.39, 4.7,
+      4.86, 4.98, 5.24, 5.91, 6.18, 6.46, 6.68, 7.11, 7.38, 7.65, 7.93, 8.2
+    ],
+    "parts": [0, 8, 19]
+  },
+  {
+    "verse": 43,
+    "who": null,
+    "text": "And when he thus had spoken, he cried with a loud voice,",
+    "dur": 3.75,
+    "loud": 1.17,
+    "t": [0.0, 0.21, 0.47, 0.64, 0.89, 1.11, 2.0, 2.2, 2.58, 2.9, 3.05, 3.37],
+    "parts": [0]
+  },
+  {
+    "verse": 43,
+    "who": "Jesus",
+    "text": "Lazarus, come forth.",
+    "dur": 2.02,
+    "loud": 1.01,
+    "t": [0.0, 1.18, 1.57],
+    "parts": [0]
+  },
+  {
+    "verse": 44,
+    "who": null,
+    "text": "And he that was dead came forth, bound hand and foot with graveclothes: and his face was bound about with a napkin. Jesus saith unto them,",
+    "dur": 10.53,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.22, 0.4, 0.67, 0.89, 1.17, 1.44, 2.33, 2.66, 2.94, 3.17, 3.45, 3.73, 5.01, 5.23, 5.45,
+      5.72, 5.94, 6.26, 6.58, 6.85, 6.97, 9.08, 9.47, 9.86, 10.19
+    ],
+    "parts": [0, 13, 22]
+  },
+  {
+    "verse": 44,
+    "who": "Jesus",
+    "text": "Loose him, and let him go.",
+    "dur": 2.2,
+    "loud": 1.22,
+    "t": [0.0, 0.43, 1.18, 1.45, 1.72, 1.99],
+    "parts": [0]
+  },
+  {
+    "verse": 45,
+    "who": null,
+    "text": "Then many of the Jews which came to Mary, and had seen the things which Jesus did, believed on him.",
+    "dur": 6.22,
+    "loud": 1.39,
+    "t": [
+      0.0, 0.27, 0.54, 0.72, 0.94, 1.21, 1.53, 1.8, 1.98, 2.79, 3.0, 3.21, 3.46, 3.67, 4.01, 4.31,
+      4.61, 5.31, 5.81, 5.99
+    ],
+    "parts": [0, 9, 17]
+  },
+  {
+    "verse": 46,
+    "who": null,
+    "text": "But some of them went their ways to the Pharisees, and told them what things Jesus had done.",
+    "dur": 5.17,
+    "loud": 1.28,
+    "t": [
+      0.0, 0.19, 0.43, 0.58, 0.82, 1.05, 1.33, 1.57, 1.72, 1.91, 2.88, 3.11, 3.39, 3.67, 3.95, 4.33,
+      4.67, 4.89
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 47,
+    "who": null,
+    "text": "Then gathered the chief priests and the Pharisees a council, and said,",
+    "dur": 4.2,
+    "loud": 1.14,
+    "t": [0.0, 0.28, 0.76, 0.99, 1.32, 1.76, 1.99, 2.22, 2.75, 2.88, 3.62, 3.88],
+    "parts": [0]
+  },
+  {
+    "verse": 47,
+    "who": "The chief priests and the Pharisees",
+    "text": "What do we? for this man doeth many miracles.",
+    "dur": 3.83,
+    "loud": 1.12,
+    "t": [0.0, 0.26, 0.42, 1.33, 1.64, 2.02, 2.33, 2.79, 3.17],
+    "parts": [0]
+  },
+  {
+    "verse": 48,
+    "who": "The chief priests and the Pharisees",
+    "text": "If we let him thus alone, all men will believe on him: and the Romans shall come and take away both our place and nation.",
+    "dur": 8.12,
+    "loud": 1.12,
+    "t": [
+      0.0, 0.21, 0.42, 0.69, 0.97, 1.3, 1.99, 2.23, 2.47, 2.77, 3.22, 3.41, 4.06, 4.31, 4.56, 4.99,
+      5.35, 5.66, 5.91, 6.22, 6.53, 6.84, 7.09, 7.45, 7.7
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 49,
+    "who": null,
+    "text": "And one of them, named Caiaphas, being the high priest that same year, said unto them,",
+    "dur": 6.42,
+    "loud": 1.44,
+    "t": [
+      0.0, 0.18, 0.36, 0.51, 1.2, 1.7, 3.01, 3.34, 3.56, 3.84, 4.22, 4.5, 4.77, 5.58, 5.86, 6.14
+    ],
+    "parts": [0, 13]
+  },
+  {
+    "verse": 49,
+    "who": "Caiaphas",
+    "text": "Ye know nothing at all,",
+    "dur": 1.88,
+    "loud": 1.58,
+    "t": [0.0, 0.26, 0.66, 1.29, 1.54],
+    "parts": [0]
+  },
+  {
+    "verse": 50,
+    "who": "Caiaphas",
+    "text": "Nor consider that it is expedient for us, that one man should die for the people, and that the whole nation perish not.",
+    "dur": 8.22,
+    "loud": 1.35,
+    "t": [
+      0.0, 0.29, 0.91, 1.27, 1.49, 1.72, 2.4, 2.69, 3.32, 3.6, 3.82, 4.05, 4.43, 4.66, 4.88, 5.11,
+      5.97, 6.22, 6.53, 6.78, 7.14, 7.56, 7.97
+    ],
+    "parts": [0, 8, 16]
+  },
+  {
+    "verse": 51,
+    "who": null,
+    "text": "And this spake he not of himself: but being high priest that year, he prophesied that Jesus should die for that nation;",
+    "dur": 7.83,
+    "loud": 1.5,
+    "t": [
+      0.0, 0.23, 0.5, 0.83, 1.0, 1.23, 1.4, 2.21, 2.47, 2.86, 3.18, 3.62, 3.95, 4.78, 4.97, 5.59,
+      5.88, 6.24, 6.64, 6.88, 7.12, 7.42
+    ],
+    "parts": [0, 7, 21]
+  },
+  {
+    "verse": 52,
+    "who": null,
+    "text": "And not for that nation only, but that also he should gather together in one the children of God that were scattered abroad.",
+    "dur": 7.08,
+    "loud": 1.3,
+    "t": [
+      0.0, 0.23, 0.46, 0.68, 0.96, 1.34, 2.22, 2.43, 2.69, 2.95, 3.12, 3.48, 3.83, 4.28, 4.45, 4.66,
+      4.87, 5.32, 5.49, 5.7, 5.96, 6.22, 6.72
+    ],
+    "parts": [0, 15]
+  },
+  {
+    "verse": 53,
+    "who": null,
+    "text": "Then from that day forth they took counsel together for to put him to death.",
+    "dur": 4.28,
+    "loud": 1.22,
+    "t": [0.0, 0.28, 0.56, 0.84, 1.08, 1.41, 1.69, 1.97, 2.41, 2.89, 3.12, 3.3, 3.53, 3.76, 3.94],
+    "parts": [0]
+  },
+  {
+    "verse": 54,
+    "who": null,
+    "text": "Jesus therefore walked no more openly among the Jews; but went thence unto a country near to the wilderness, into a city called Ephraim, and there continued with his disciples.",
+    "dur": 11.88,
+    "loud": 1.35,
+    "t": [
+      0.0, 0.39, 1.01, 1.46, 1.67, 2.0, 2.45, 2.83, 3.1, 3.95, 4.16, 4.42, 4.78, 5.04, 5.16, 5.56,
+      5.82, 5.99, 6.2, 7.35, 7.66, 7.8, 8.11, 8.53, 9.83, 10.05, 10.37, 10.88, 11.14, 11.36
+    ],
+    "parts": [0, 9, 19]
+  },
+  {
+    "verse": 55,
+    "who": null,
+    "text": "And the Jews’ passover was nigh at hand: and many went out of the country up to Jerusalem before the passover, to purify themselves.",
+    "dur": 9.2,
+    "loud": 1.4,
+    "t": [
+      0.0, 0.27, 0.54, 0.87, 1.45, 1.72, 2.05, 2.26, 3.02, 3.26, 3.55, 3.85, 4.09, 4.27, 4.51, 4.97,
+      5.16, 5.34, 5.9, 6.3, 6.54, 7.66, 7.9, 8.41
+    ],
+    "parts": [0, 8, 21]
+  },
+  {
+    "verse": 56,
+    "who": null,
+    "text": "Then sought they for Jesus, and spake among themselves, as they stood in the temple,",
+    "dur": 5.6,
+    "loud": 1.3,
+    "t": [0.0, 0.29, 0.69, 0.98, 1.22, 2.01, 2.25, 2.59, 2.93, 4.16, 4.32, 4.58, 4.88, 5.04, 5.25],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 56,
+    "who": "The Jews",
+    "text": "What think ye, that he will not come to the feast?",
+    "dur": 3.55,
+    "loud": 1.13,
+    "t": [0.0, 0.39, 0.85, 1.46, 1.75, 1.94, 2.24, 2.48, 2.77, 2.96, 3.2],
+    "parts": [0]
+  },
+  {
+    "verse": 57,
+    "who": null,
+    "text": "Now both the chief priests and the Pharisees had given a commandment, that, if any man knew where he were, he should shew it, that they might take him.",
+    "dur": 9.35,
+    "loud": 1.24,
+    "t": [
+      0.0, 0.22, 0.49, 0.72, 1.04, 1.46, 1.68, 1.9, 2.42, 2.65, 2.97, 3.09, 4.4, 4.91, 5.09, 5.31,
+      5.54, 5.81, 6.14, 6.31, 7.0, 7.12, 7.37, 7.56, 8.2, 8.43, 8.66, 8.93, 9.16
+    ],
+    "parts": [0, 12, 20]
+  }
+]
