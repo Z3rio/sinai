@@ -122,6 +122,34 @@ describe("who says it", () => {
       ["God", "Amos, what seest thou?"],
       ["", "And I said, A basket of summer fruit."],
     ]);
+    expect(
+      said(
+        "JHN",
+        11,
+        8,
+        "His disciples say unto him, Master, the Jews of late sought to stone thee; and goest thou thither again?",
+      ),
+    ).toEqual([
+      ["", "His disciples say unto him,"],
+      [
+        "The disciples",
+        "Master, the Jews of late sought to stone thee; and goest thou thither again?",
+      ],
+    ]);
+    expect(
+      said(
+        "JHN",
+        11,
+        31,
+        "The Jews then which were with her in the house, and comforted her, when they saw Mary, that she rose up hastily and went out, followed her, saying, She goeth unto the grave to weep there.",
+      ),
+    ).toEqual([
+      [
+        "",
+        "The Jews then which were with her in the house, and comforted her, when they saw Mary, that she rose up hastily and went out, followed her, saying,",
+      ],
+      ["The Jews", "She goeth unto the grave to weep there."],
+    ]);
   });
 
   it("gives John the Baptist and Peter, who meet in Matthew 14, each a voice of his own", () => {

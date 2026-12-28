@@ -23,6 +23,7 @@ import { GENESIS_37 } from "./genesis-37";
 import { GENESIS_45 } from "./genesis-45";
 import { ISAIAH_53 } from "./isaiah-53";
 import { JOB_38 } from "./job-38";
+import { JOHN_11 } from "./john-11";
 import { JOHN_20 } from "./john-20";
 import { JONAH_1 } from "./jonah-1";
 import { JONAH_2 } from "./jonah-2";
@@ -65,6 +66,7 @@ export const STORIES: Partial<Record<string, Story>> = {
   "kjv MRK 15": MARK_15,
   "kjv LUK 2": LUKE_2,
   "kjv LUK 15": LUKE_15,
+  "kjv JHN 11": JOHN_11,
   "kjv JHN 20": JOHN_20,
   "kjv REV 21": REVELATION_21,
 };
