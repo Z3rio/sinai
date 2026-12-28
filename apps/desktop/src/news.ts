@@ -27,6 +27,18 @@ const watch = { way: "Watch", to: { place: "watch" } } as const;
 
 export const NEWS: readonly News[] = [
   {
+    version: "0.3.36",
+    lines: [
+      {
+        text: "A new film: the raising of Lazarus (John 11). There are thirty now.",
+        ...watch,
+      },
+      {
+        text: "Read aloud, what a prophet answers God is no longer said in God's voice, and John the Baptist has a voice of his own.",
+      },
+    ],
+  },
+  {
     version: "0.3.35",
     lines: [
       {
