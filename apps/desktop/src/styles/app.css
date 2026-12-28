@@ -595,6 +595,11 @@ button.note-place:hover {
   filter: brightness(1.08);
 }
 
+/* Its arrow stands for the words only where the bar is tight (today.css). */
+.update-icon {
+  display: none;
+}
+
 /*
  * The book list reads like the index at the back of a book: each part of the Bible under a rule
  * of ink, its books in the serif over hairlines, each with how much of it is read.

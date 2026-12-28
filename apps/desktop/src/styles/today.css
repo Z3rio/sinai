@@ -82,6 +82,44 @@
   }
 }
 
+/* An update on offer takes 120px of the bar, so each gives way that much sooner. Under 720px the
+   offer is its arrow alone: the places are all in sight in a 1024px window with the book list
+   open. "Updating…" stays in words. */
+@container windowbar (max-width: 1100px) {
+  .windowbar:has(.update-button) .topbar-section {
+    display: none;
+  }
+}
+
+@container windowbar (max-width: 960px) {
+  .windowbar:has(.update-button) .bar-word {
+    display: none;
+  }
+}
+
+@container windowbar (max-width: 800px) {
+  .windowbar:has(.update-button) :is(.bar-place, .bar-rule) {
+    display: none;
+  }
+}
+
+@container windowbar (max-width: 720px) {
+  .update-button:enabled {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    padding: 0;
+  }
+
+  .update-button:enabled .update-word {
+    display: none;
+  }
+
+  .update-button:enabled .update-icon {
+    display: block;
+  }
+}
+
 /* ---------- The head of a page ---------- */
 
 /* What a place is called: the one large thing at the head of its page, the date over it and

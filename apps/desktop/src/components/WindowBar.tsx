@@ -1,4 +1,4 @@
-import { ChevronRight, CloudOff, PanelLeft, Search } from "lucide-react";
+import { ChevronRight, CloudOff, Download, PanelLeft, Search } from "lucide-react";
 import { chapterBook } from "../navigation";
 import { sectionOf } from "../sections";
 import { useSettings } from "../settings";
@@ -92,21 +92,27 @@ export function WindowBar() {
   );
 }
 
-/** A newer version, found on start: one press installs it and starts it again. */
+/**
+ * A newer version, found on start: one press installs it and starts it again. Where the bar is
+ * tight its words give way to the arrow (today.css), so it keeps its name for a screen reader.
+ */
 function UpdateButton() {
   const available = useUpdates((state) => state.available);
   const installing = useUpdates((state) => state.installing);
   const message = useUpdates((state) => state.message);
   if (available === null) return null;
+  const name = installing ? "Updating…" : `Update to ${available.version}`;
   return (
     <button
       type="button"
       className="update-button"
+      aria-label={name}
       title={message ?? `Install Sinai ${available.version} and start it again`}
       disabled={installing}
       onClick={() => void useUpdates.getState().install()}
     >
-      {installing ? "Updating…" : `Update to ${available.version}`}
+      <Download size={14} strokeWidth={1.75} aria-hidden="true" className="update-icon" />
+      <span className="update-word">{name}</span>
     </button>
   );
 }
