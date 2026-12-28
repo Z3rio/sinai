@@ -1,0 +1,529 @@
+[
+  {
+    "verse": 1,
+    "who": null,
+    "text": "At that time Herod the tetrarch heard of the fame of Jesus,",
+    "dur": 4.38,
+    "loud": 1.21,
+    "t": [0.0, 0.24, 0.61, 0.98, 1.41, 1.72, 2.36, 2.79, 3.03, 3.33, 3.7, 3.94],
+    "parts": [0]
+  },
+  {
+    "verse": 2,
+    "who": null,
+    "text": "And said unto his servants,",
+    "dur": 1.68,
+    "loud": 1.29,
+    "t": [0.0, 0.26, 0.57, 0.88, 1.14],
+    "parts": [0]
+  },
+  {
+    "verse": 2,
+    "who": "Herod",
+    "text": "This is John the Baptist; he is risen from the dead; and therefore mighty works do shew forth themselves in him.",
+    "dur": 7.65,
+    "loud": 1.24,
+    "t": [
+      0.0, 0.36, 0.59, 0.95, 1.24, 2.06, 2.25, 2.43, 2.78, 3.07, 3.31, 3.98, 4.24, 4.84, 5.27, 5.64,
+      5.84, 6.16, 6.53, 7.19, 7.39
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 3,
+    "who": null,
+    "text": "For Herod had laid hold on John, and bound him, and put him in prison for Herodias’ sake, his brother Philip’s wife.",
+    "dur": 7.85,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.25, 0.61, 0.86, 1.16, 1.46, 1.66, 2.4, 2.64, 2.97, 3.67, 3.88, 4.1, 4.31, 4.47, 4.83,
+      5.04, 5.49, 6.43, 6.67, 7.11, 7.56
+    ],
+    "parts": [0, 10, 18]
+  },
+  {
+    "verse": 4,
+    "who": null,
+    "text": "For John said unto him,",
+    "dur": 1.45,
+    "loud": 1.26,
+    "t": [0.0, 0.26, 0.57, 0.88, 1.19],
+    "parts": [0]
+  },
+  {
+    "verse": 4,
+    "who": "John the Baptist",
+    "text": "It is not lawful for thee to have her.",
+    "dur": 2.62,
+    "loud": 0.94,
+    "t": [0.0, 0.22, 0.43, 0.71, 1.17, 1.45, 1.79, 2.01, 2.35],
+    "parts": [0]
+  },
+  {
+    "verse": 5,
+    "who": null,
+    "text": "And when he would have put him to death, he feared the multitude, because they counted him as a prophet.",
+    "dur": 5.75,
+    "loud": 1.41,
+    "t": [
+      0.0, 0.15, 0.34, 0.46, 0.68, 0.87, 1.02, 1.17, 1.29, 2.17, 2.33, 2.69, 2.9, 3.96, 4.33, 4.56,
+      4.93, 5.12, 5.28, 5.38
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 6,
+    "who": null,
+    "text": "But when Herod’s birthday was kept, the daughter of Herodias danced before them, and pleased Herod.",
+    "dur": 6.45,
+    "loud": 1.17,
+    "t": [
+      0.0, 0.24, 0.53, 0.92, 1.42, 1.66, 2.49, 2.72, 3.19, 3.37, 3.84, 4.22, 4.59, 5.35, 5.6, 6.08
+    ],
+    "parts": [0, 6, 13]
+  },
+  {
+    "verse": 7,
+    "who": null,
+    "text": "Whereupon he promised with an oath to give her whatsoever she would ask.",
+    "dur": 3.98,
+    "loud": 1.18,
+    "t": [0.0, 0.53, 0.71, 1.19, 1.47, 1.65, 1.92, 2.1, 2.38, 2.61, 3.19, 3.42, 3.75],
+    "parts": [0]
+  },
+  {
+    "verse": 8,
+    "who": null,
+    "text": "And she, being before instructed of her mother, said,",
+    "dur": 3.6,
+    "loud": 1.39,
+    "t": [0.0, 0.3, 1.09, 1.44, 1.85, 2.47, 2.66, 2.9, 3.3],
+    "parts": [0]
+  },
+  {
+    "verse": 8,
+    "who": "Herodias’ daughter",
+    "text": "Give me here John Baptist’s head in a charger.",
+    "dur": 3.16,
+    "loud": 1.69,
+    "t": [0.0, 0.35, 0.57, 0.93, 1.28, 1.88, 2.23, 2.46, 2.62],
+    "parts": [0]
+  },
+  {
+    "verse": 9,
+    "who": null,
+    "text": "And the king was sorry: nevertheless for the oath’s sake, and them which sat with him at meat, he commanded it to be given her.",
+    "dur": 8.43,
+    "loud": 1.34,
+    "t": [
+      0.0, 0.22, 0.43, 0.69, 0.91, 1.72, 2.45, 2.69, 2.93, 3.28, 4.17, 4.38, 4.64, 4.94, 5.15, 5.41,
+      5.62, 5.78, 6.6, 6.78, 7.32, 7.5, 7.68, 7.86, 8.19
+    ],
+    "parts": [0, 10, 18]
+  },
+  {
+    "verse": 10,
+    "who": null,
+    "text": "And he sent, and beheaded John in the prison.",
+    "dur": 3.02,
+    "loud": 1.66,
+    "t": [0.0, 0.25, 0.44, 1.3, 1.52, 1.99, 2.26, 2.43, 2.66],
+    "parts": [0]
+  },
+  {
+    "verse": 11,
+    "who": null,
+    "text": "And his head was brought in a charger, and given to the damsel: and she brought it to her mother.",
+    "dur": 5.97,
+    "loud": 1.66,
+    "t": [
+      0.0, 0.21, 0.43, 0.69, 0.9, 1.3, 1.47, 1.59, 2.53, 2.76, 3.08, 3.26, 3.48, 4.4, 4.59, 4.79,
+      5.16, 5.31, 5.46, 5.65
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 12,
+    "who": null,
+    "text": "And his disciples came, and took up the body, and buried it, and went and told Jesus.",
+    "dur": 6.28,
+    "loud": 1.3,
+    "t": [
+      0.0, 0.27, 0.54, 1.18, 2.06, 2.26, 2.51, 2.67, 2.87, 3.54, 3.75, 4.1, 4.77, 5.03, 5.34, 5.59,
+      5.91
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 13,
+    "who": null,
+    "text": "When Jesus heard of it, he departed thence by ship into a desert place apart: and when the people had heard thereof, they followed him on foot out of the cities.",
+    "dur": 10.43,
+    "loud": 1.29,
+    "t": [
+      0.0, 0.27, 0.6, 0.92, 1.1, 1.77, 1.97, 2.51, 2.94, 3.14, 3.46, 3.77, 3.92, 4.35, 4.72, 5.64,
+      5.85, 6.11, 6.31, 6.66, 6.87, 7.17, 8.15, 8.41, 8.85, 9.06, 9.23, 9.49, 9.7, 9.86, 10.07
+    ],
+    "parts": [0, 15, 22]
+  },
+  {
+    "verse": 14,
+    "who": null,
+    "text": "And Jesus went forth, and saw a great multitude, and was moved with compassion toward them, and he healed their sick.",
+    "dur": 8.1,
+    "loud": 1.35,
+    "t": [
+      0.0, 0.23, 0.57, 0.86, 1.83, 2.08, 2.32, 2.46, 2.82, 3.95, 4.16, 4.38, 4.69, 4.95, 5.49, 5.85,
+      6.68, 6.91, 7.09, 7.48, 7.82
+    ],
+    "parts": [0, 9, 16]
+  },
+  {
+    "verse": 15,
+    "who": null,
+    "text": "And when it was evening, his disciples came to him, saying,",
+    "dur": 3.85,
+    "loud": 1.33,
+    "t": [0.0, 0.19, 0.41, 0.56, 0.74, 1.59, 1.83, 2.38, 2.67, 2.85, 3.27],
+    "parts": [0]
+  },
+  {
+    "verse": 15,
+    "who": "The disciples",
+    "text": "This is a desert place, and the time is now past; send the multitude away, that they may go into the villages, and buy themselves victuals.",
+    "dur": 10.25,
+    "loud": 1.04,
+    "t": [
+      0.0, 0.32, 0.52, 0.66, 1.1, 1.84, 2.11, 2.37, 2.69, 2.9, 3.17, 4.01, 4.34, 4.61, 5.23, 6.09,
+      6.34, 6.6, 6.81, 6.97, 7.22, 7.43, 8.34, 8.63, 8.91, 9.65
+    ],
+    "parts": [0, 11, 22]
+  },
+  {
+    "verse": 16,
+    "who": null,
+    "text": "But Jesus said unto them,",
+    "dur": 1.57,
+    "loud": 1.54,
+    "t": [0.0, 0.26, 0.63, 0.94, 1.26],
+    "parts": [0]
+  },
+  {
+    "verse": 16,
+    "who": "Jesus",
+    "text": "They need not depart; give ye them to eat.",
+    "dur": 3.2,
+    "loud": 1.34,
+    "t": [0.0, 0.35, 0.69, 0.98, 1.88, 2.2, 2.41, 2.73, 2.94],
+    "parts": [0]
+  },
+  {
+    "verse": 17,
+    "who": null,
+    "text": "And they say unto him,",
+    "dur": 1.27,
+    "loud": 1.86,
+    "t": [0.0, 0.23, 0.52, 0.75, 1.04],
+    "parts": [0]
+  },
+  {
+    "verse": 17,
+    "who": "Andrew",
+    "text": "We have here but five loaves, and two fishes.",
+    "dur": 3.33,
+    "loud": 1.03,
+    "t": [0.0, 0.22, 0.56, 0.9, 1.18, 1.52, 2.1, 2.43, 2.77],
+    "parts": [0]
+  },
+  {
+    "verse": 18,
+    "who": null,
+    "text": "He said,",
+    "dur": 0.65,
+    "loud": 1.81,
+    "t": [0.0, 0.25],
+    "parts": [0]
+  },
+  {
+    "verse": 18,
+    "who": "Jesus",
+    "text": "Bring them hither to me.",
+    "dur": 1.35,
+    "loud": 1.2,
+    "t": [0.0, 0.33, 0.61, 0.99, 1.17],
+    "parts": [0]
+  },
+  {
+    "verse": 19,
+    "who": null,
+    "text": "And he commanded the multitude to sit down on the grass, and took the five loaves, and the two fishes, and looking up to heaven, he blessed, and brake, and gave the loaves to his disciples, and the disciples to the multitude.",
+    "dur": 15.45,
+    "loud": 1.25,
+    "t": [
+      0.0, 0.24, 0.42, 0.97, 1.2, 1.75, 1.94, 2.17, 2.46, 2.64, 2.88, 3.74, 3.97, 4.25, 4.48, 4.76,
+      5.63, 5.85, 6.06, 6.28, 7.13, 7.31, 7.66, 7.8, 7.94, 8.74, 8.92, 9.84, 10.03, 10.83, 11.05,
+      11.33, 11.55, 11.92, 12.1, 12.32, 13.59, 13.81, 14.03, 14.54, 14.72, 14.94
+    ],
+    "parts": [0, 11, 20, 27, 36]
+  },
+  {
+    "verse": 20,
+    "who": null,
+    "text": "And they did all eat, and were filled: and they took up of the fragments that remained twelve baskets full.",
+    "dur": 6.5,
+    "loud": 1.32,
+    "t": [
+      0.0, 0.21, 0.46, 0.67, 0.87, 1.49, 1.67, 1.9, 2.86, 3.08, 3.35, 3.62, 3.79, 3.97, 4.19, 4.7,
+      4.98, 5.44, 5.81, 6.23
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 21,
+    "who": null,
+    "text": "And they that had eaten were about five thousand men, beside women and children.",
+    "dur": 4.8,
+    "loud": 1.43,
+    "t": [0.0, 0.22, 0.48, 0.75, 0.96, 1.27, 1.54, 1.85, 2.12, 2.57, 3.27, 3.68, 4.04, 4.28],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 22,
+    "who": null,
+    "text": "And straightway Jesus constrained his disciples to get into a ship, and to go before him unto the other side, while he sent the multitudes away.",
+    "dur": 8.8,
+    "loud": 1.25,
+    "t": [
+      0.0, 0.23, 0.87, 1.2, 1.83, 2.06, 2.6, 2.77, 3.0, 3.28, 3.41, 4.33, 4.54, 4.7, 4.86, 5.2, 5.4,
+      5.66, 5.86, 6.16, 6.99, 7.31, 7.48, 7.75, 7.97, 8.53
+    ],
+    "parts": [0, 11, 20]
+  },
+  {
+    "verse": 23,
+    "who": null,
+    "text": "And when he had sent the multitudes away, he went up into a mountain apart to pray: and when the evening was come, he was there alone.",
+    "dur": 8.3,
+    "loud": 1.43,
+    "t": [
+      0.0, 0.21, 0.46, 0.62, 0.83, 1.08, 1.29, 1.82, 2.61, 2.78, 3.05, 3.22, 3.49, 3.61, 4.08, 4.4,
+      4.57, 5.4, 5.59, 5.83, 6.02, 6.39, 6.58, 7.27, 7.44, 7.66, 7.98
+    ],
+    "parts": [0, 8, 17]
+  },
+  {
+    "verse": 24,
+    "who": null,
+    "text": "But the ship was now in the midst of the sea, tossed with waves: for the wind was contrary.",
+    "dur": 5.85,
+    "loud": 1.37,
+    "t": [
+      0.0, 0.2, 0.39, 0.63, 0.83, 1.02, 1.18, 1.37, 1.66, 1.81, 2.0, 2.8, 3.23, 3.55, 4.33, 4.57,
+      4.81, 5.1, 5.34
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 25,
+    "who": null,
+    "text": "And in the fourth watch of the night Jesus went unto them, walking on the sea.",
+    "dur": 5.17,
+    "loud": 1.46,
+    "t": [
+      0.0, 0.25, 0.45, 0.7, 1.11, 1.47, 1.67, 1.92, 2.28, 2.64, 2.95, 3.25, 4.03, 4.49, 4.68, 4.93
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 26,
+    "who": null,
+    "text": "And when the disciples saw him walking on the sea, they were troubled, saying,",
+    "dur": 4.62,
+    "loud": 1.37,
+    "t": [0.0, 0.21, 0.48, 0.69, 1.19, 1.41, 1.62, 2.02, 2.19, 2.41, 3.1, 3.29, 3.49, 4.03],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 26,
+    "who": "The disciples",
+    "text": "It is a spirit;",
+    "dur": 1.15,
+    "loud": 1.27,
+    "t": [0.0, 0.24, 0.47, 0.64],
+    "parts": [0]
+  },
+  {
+    "verse": 26,
+    "who": null,
+    "text": "and they cried out for fear.",
+    "dur": 1.65,
+    "loud": 1.45,
+    "t": [0.0, 0.24, 0.53, 0.88, 1.12, 1.36],
+    "parts": [0]
+  },
+  {
+    "verse": 27,
+    "who": null,
+    "text": "But straightway Jesus spake unto them, saying,",
+    "dur": 2.8,
+    "loud": 1.17,
+    "t": [0.0, 0.23, 0.88, 1.22, 1.56, 1.84, 2.25],
+    "parts": [0]
+  },
+  {
+    "verse": 27,
+    "who": "Jesus",
+    "text": "Be of good cheer; it is I; be not afraid.",
+    "dur": 3.77,
+    "loud": 1.13,
+    "t": [0.0, 0.21, 0.42, 0.76, 1.48, 1.76, 2.05, 2.68, 2.93, 3.25],
+    "parts": [0]
+  },
+  {
+    "verse": 28,
+    "who": null,
+    "text": "And Peter answered him and said,",
+    "dur": 1.82,
+    "loud": 1.42,
+    "t": [0.0, 0.23, 0.57, 1.07, 1.3, 1.54],
+    "parts": [0]
+  },
+  {
+    "verse": 28,
+    "who": "Peter",
+    "text": "Lord, if it be thou, bid me come unto thee on the water.",
+    "dur": 4.62,
+    "loud": 0.97,
+    "t": [0.0, 1.03, 1.25, 1.47, 1.69, 2.62, 2.85, 3.03, 3.31, 3.6, 3.88, 4.06, 4.29],
+    "parts": [0]
+  },
+  {
+    "verse": 29,
+    "who": null,
+    "text": "And he said,",
+    "dur": 0.75,
+    "loud": 2.2,
+    "t": [0.0, 0.25, 0.44],
+    "parts": [0]
+  },
+  {
+    "verse": 29,
+    "who": "Jesus",
+    "text": "Come.",
+    "dur": 0.53,
+    "loud": 1.43,
+    "t": [0.0],
+    "parts": [0]
+  },
+  {
+    "verse": 29,
+    "who": null,
+    "text": "And when Peter was come down out of the ship, he walked on the water, to go to Jesus.",
+    "dur": 5.47,
+    "loud": 1.47,
+    "t": [
+      0.0, 0.19, 0.41, 0.68, 0.87, 1.09, 1.32, 1.5, 1.65, 1.83, 2.62, 2.79, 3.15, 3.32, 3.54, 4.32,
+      4.56, 4.8, 5.03
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 30,
+    "who": null,
+    "text": "But when he saw the wind boisterous, he was afraid; and beginning to sink, he cried, saying,",
+    "dur": 6.62,
+    "loud": 1.34,
+    "t": [
+      0.0, 0.21, 0.46, 0.62, 0.82, 1.03, 1.28, 2.23, 2.4, 2.63, 3.49, 3.7, 4.2, 4.36, 5.07, 5.28,
+      6.03
+    ],
+    "parts": [0, 7, 14]
+  },
+  {
+    "verse": 30,
+    "who": "Peter",
+    "text": "Lord, save me.",
+    "dur": 1.45,
+    "loud": 0.97,
+    "t": [0.0, 0.55, 1.1],
+    "parts": [0]
+  },
+  {
+    "verse": 31,
+    "who": null,
+    "text": "And immediately Jesus stretched forth his hand, and caught him, and said unto him,",
+    "dur": 5.62,
+    "loud": 1.52,
+    "t": [0.0, 0.26, 0.97, 1.34, 1.93, 2.3, 2.56, 3.34, 3.54, 3.88, 4.59, 4.82, 5.11, 5.39],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 31,
+    "who": "Jesus",
+    "text": "O thou of little faith, wherefore didst thou doubt?",
+    "dur": 3.85,
+    "loud": 1.08,
+    "t": [0.0, 0.14, 0.44, 0.64, 1.05, 1.99, 2.66, 3.08, 3.43],
+    "parts": [0]
+  },
+  {
+    "verse": 32,
+    "who": null,
+    "text": "And when they were come into the ship, the wind ceased.",
+    "dur": 3.12,
+    "loud": 1.39,
+    "t": [0.0, 0.16, 0.36, 0.56, 0.76, 0.95, 1.15, 1.31, 2.12, 2.38, 2.69],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 33,
+    "who": null,
+    "text": "Then they that were in the ship came and worshipped him, saying,",
+    "dur": 3.58,
+    "loud": 1.32,
+    "t": [0.0, 0.24, 0.49, 0.73, 0.98, 1.13, 1.33, 1.58, 1.82, 2.02, 2.53, 2.97],
+    "parts": [0]
+  },
+  {
+    "verse": 33,
+    "who": "The disciples",
+    "text": "Of a truth thou art the Son of God.",
+    "dur": 2.38,
+    "loud": 1.12,
+    "t": [0.0, 0.21, 0.36, 0.75, 1.08, 1.35, 1.62, 1.89, 2.1],
+    "parts": [0]
+  },
+  {
+    "verse": 34,
+    "who": null,
+    "text": "And when they were gone over, they came into the land of Gennesaret.",
+    "dur": 4.1,
+    "loud": 1.33,
+    "t": [0.0, 0.18, 0.41, 0.63, 0.86, 1.08, 1.82, 2.12, 2.42, 2.73, 2.97, 3.28, 3.47],
+    "parts": [0]
+  },
+  {
+    "verse": 35,
+    "who": null,
+    "text": "And when the men of that place had knowledge of him, they sent out into all that country round about, and brought unto him all that were diseased;",
+    "dur": 8.18,
+    "loud": 1.43,
+    "t": [
+      0.0, 0.2, 0.44, 0.63, 0.83, 0.98, 1.22, 1.51, 1.7, 2.16, 2.31, 2.98, 3.24, 3.49, 3.7, 3.96,
+      4.17, 4.43, 4.82, 5.13, 6.02, 6.22, 6.6, 6.85, 7.05, 7.25, 7.5, 7.75
+    ],
+    "parts": [0, 11, 20]
+  },
+  {
+    "verse": 36,
+    "who": null,
+    "text": "And besought him that they might only touch the hem of his garment: and as many as touched were made perfectly whole.",
+    "dur": 6.8,
+    "loud": 1.42,
+    "t": [
+      0.0, 0.21, 0.66, 0.87, 1.13, 1.38, 1.69, 1.95, 2.25, 2.46, 2.68, 2.84, 3.05, 3.76, 4.02, 4.21,
+      4.53, 4.73, 5.21, 5.52, 5.83, 6.43
+    ],
+    "parts": [0, 13]
+  }
+]
