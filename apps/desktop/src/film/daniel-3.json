@@ -1,0 +1,465 @@
+[
+  {
+    "verse": 1,
+    "who": null,
+    "text": "Nebuchadnezzar the king made an image of gold, whose height was threescore cubits, and the breadth thereof six cubits: he set it up in the plain of Dura, in the province of Babylon.",
+    "dur": 12.9,
+    "loud": 1.2,
+    "t": [
+      0.0, 0.99, 1.28, 1.63, 1.98, 2.2, 2.62, 2.84, 3.39, 3.77, 4.2, 4.47, 5.13, 6.12, 6.38, 6.64,
+      7.14, 7.63, 7.89, 8.88, 9.04, 9.25, 9.41, 9.57, 9.73, 9.94, 10.24, 10.4, 11.28, 11.47, 11.72,
+      12.24, 12.43
+    ],
+    "parts": [0, 8, 13, 19, 28]
+  },
+  {
+    "verse": 2,
+    "who": null,
+    "text": "Then Nebuchadnezzar the king sent to gather together the princes, the governors, and the captains, the judges, the treasurers, the counsellors, the sheriffs, and all the rulers of the provinces, to come to the dedication of the image which Nebuchadnezzar the king had set up.",
+    "dur": 17.65,
+    "loud": 1.14,
+    "t": [
+      0.0, 0.3, 1.14, 1.39, 1.69, 1.99, 2.18, 2.59, 3.1, 3.35, 4.27, 4.46, 5.36, 5.57, 5.79, 6.74,
+      6.99, 7.82, 8.03, 9.01, 9.22, 10.32, 10.53, 11.41, 11.61, 11.81, 12.01, 12.34, 12.5, 12.69,
+      13.63, 13.79, 14.04, 14.2, 14.41, 14.94, 15.1, 15.31, 15.61, 15.9, 16.62, 16.82, 17.08, 17.28,
+      17.49
+    ],
+    "parts": [0, 10, 17, 23, 30, 44]
+  },
+  {
+    "verse": 3,
+    "who": null,
+    "text": "Then the princes, the governors, and captains, the judges, the treasurers, the counsellors, the sheriffs, and all the rulers of the provinces, were gathered together unto the dedication of the image that Nebuchadnezzar the king had set up; and they stood before the image that Nebuchadnezzar had set up.",
+    "dur": 19.6,
+    "loud": 1.1,
+    "t": [
+      0.0, 0.34, 0.62, 1.51, 1.73, 2.64, 2.9, 3.91, 4.16, 4.99, 5.2, 6.24, 6.45, 7.52, 7.74, 8.74,
+      8.94, 9.14, 9.33, 9.67, 9.82, 10.02, 11.03, 11.28, 11.71, 12.13, 12.38, 12.59, 13.1, 13.26,
+      13.47, 13.76, 14.01, 14.71, 14.91, 15.16, 15.36, 15.56, 16.45, 16.66, 16.91, 17.21, 17.55,
+      17.76, 18.06, 18.31, 19.03, 19.23, 19.44
+    ],
+    "parts": [0, 7, 13, 22, 33, 47]
+  },
+  {
+    "verse": 4,
+    "who": null,
+    "text": "Then an herald cried aloud,",
+    "dur": 2.0,
+    "loud": 1.32,
+    "t": [0.0, 0.37, 0.61, 1.12, 1.56],
+    "parts": [0]
+  },
+  {
+    "verse": 4,
+    "who": "The herald",
+    "text": "To you it is commanded, O people, nations, and languages,",
+    "dur": 5.12,
+    "loud": 1.48,
+    "t": [0.0, 0.23, 0.52, 0.74, 0.97, 1.83, 2.05, 2.83, 3.88, 4.25],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 5,
+    "who": "The herald",
+    "text": "That at what time ye hear the sound of the cornet, flute, harp, sackbut, psaltery, dulcimer, and all kinds of musick, ye fall down and worship the golden image that Nebuchadnezzar the king hath set up:",
+    "dur": 15.5,
+    "loud": 1.3,
+    "t": [
+      0.0, 0.32, 0.53, 0.85, 1.17, 1.38, 1.7, 1.96, 2.34, 2.55, 2.81, 3.43, 4.24, 4.88, 5.82, 6.83,
+      7.93, 8.2, 8.47, 8.87, 9.08, 9.7, 9.92, 10.28, 10.63, 10.92, 11.46, 11.75, 12.23, 12.65, 13.0,
+      13.99, 14.28, 14.63, 14.99, 15.28
+    ],
+    "parts": [0, 11, 16, 31]
+  },
+  {
+    "verse": 6,
+    "who": "The herald",
+    "text": "And whoso falleth not down and worshippeth shall the same hour be cast into the midst of a burning fiery furnace.",
+    "dur": 7.65,
+    "loud": 1.29,
+    "t": [
+      0.0, 0.28, 0.68, 1.21, 1.49, 1.83, 2.11, 2.88, 3.28, 3.56, 3.9, 4.24, 4.46, 4.8, 5.14, 5.42,
+      5.82, 6.04, 6.19, 6.72, 7.12
+    ],
+    "parts": [0, 14]
+  },
+  {
+    "verse": 7,
+    "who": null,
+    "text": "Therefore at that time, when all the people heard the sound of the cornet, flute, harp, sackbut, psaltery, and all kinds of musick, all the people, the nations, and the languages, fell down and worshipped the golden image that Nebuchadnezzar the king had set up.",
+    "dur": 18.82,
+    "loud": 1.13,
+    "t": [
+      0.0, 0.59, 0.78, 1.09, 1.94, 2.28, 2.55, 2.83, 3.29, 3.69, 3.97, 4.37, 4.58, 4.86, 5.7, 6.41,
+      7.62, 8.77, 10.49, 10.62, 10.75, 10.94, 11.04, 11.7, 11.9, 12.11, 13.02, 13.33, 14.33, 14.61,
+      14.88, 15.63, 15.83, 16.02, 16.19, 16.6, 16.76, 17.03, 17.26, 17.46, 18.02, 18.18, 18.38,
+      18.54, 18.7
+    ],
+    "parts": [0, 14, 23, 31, 43]
+  },
+  {
+    "verse": 8,
+    "who": null,
+    "text": "Wherefore at that time certain Chaldeans came near, and accused the Jews.",
+    "dur": 4.97,
+    "loud": 1.16,
+    "t": [0.0, 0.61, 0.81, 1.12, 1.44, 1.93, 2.54, 2.85, 3.62, 3.89, 4.39, 4.65],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 9,
+    "who": null,
+    "text": "They spake and said to the king Nebuchadnezzar,",
+    "dur": 2.62,
+    "loud": 1.23,
+    "t": [0.0, 0.28, 0.62, 0.85, 1.13, 1.31, 1.54, 1.83],
+    "parts": [0]
+  },
+  {
+    "verse": 9,
+    "who": "The astrologers",
+    "text": "O king, live for ever.",
+    "dur": 2.27,
+    "loud": 1.02,
+    "t": [0.0, 0.25, 1.12, 1.53, 1.87],
+    "parts": [0]
+  },
+  {
+    "verse": 10,
+    "who": "The astrologers",
+    "text": "Thou, O king, hast made a decree, that every man that shall hear the sound of the cornet, flute, harp, sackbut, psaltery, and dulcimer, and all kinds of musick, shall fall down and worship the golden image:",
+    "dur": 18.1,
+    "loud": 0.95,
+    "t": [
+      0.0, 0.78, 0.99, 2.05, 2.35, 2.66, 2.8, 3.87, 4.23, 4.65, 4.95, 5.31, 5.73, 6.09, 6.38, 6.81,
+      7.04, 7.33, 8.38, 9.22, 10.5, 11.74, 13.41, 13.83, 15.36, 15.62, 15.87, 16.24, 16.44, 16.95,
+      17.1, 17.23, 17.36, 17.47, 17.67, 17.77, 17.95
+    ],
+    "parts": [0, 7, 18, 24]
+  },
+  {
+    "verse": 11,
+    "who": "The astrologers",
+    "text": "And whoso falleth not down and worshippeth, that he should be cast into the midst of a burning fiery furnace.",
+    "dur": 6.72,
+    "loud": 0.94,
+    "t": [
+      0.0, 0.25, 0.6, 1.07, 1.32, 1.62, 1.86, 3.28, 3.54, 3.71, 4.08, 4.24, 4.51, 4.77, 4.99, 5.3,
+      5.47, 5.59, 6.0, 6.32
+    ],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 12,
+    "who": "The astrologers",
+    "text": "There are certain Jews whom thou hast set over the affairs of the province of Babylon, Shadrach, Meshach, and Abed-nego; these men, O king, have not regarded thee: they serve not thy gods, nor worship the golden image which thou hast set up.",
+    "dur": 17.93,
+    "loud": 0.92,
+    "t": [
+      0.0, 0.42, 0.71, 1.26, 1.61, 1.97, 2.32, 2.68, 2.97, 3.33, 3.62, 4.17, 4.39, 4.68, 5.3, 5.52,
+      6.55, 7.54, 9.17, 9.43, 10.26, 10.73, 11.41, 11.52, 11.75, 11.99, 12.18, 12.59, 13.15, 13.49,
+      13.9, 14.18, 14.47, 15.14, 15.36, 15.78, 16.0, 16.36, 16.68, 17.0, 17.27, 17.53, 17.75
+    ],
+    "parts": [0, 14, 20, 28, 42]
+  },
+  {
+    "verse": 13,
+    "who": null,
+    "text": "Then Nebuchadnezzar in his rage and fury commanded to bring Shadrach, Meshach, and Abed-nego. Then they brought these men before the king.",
+    "dur": 11.0,
+    "loud": 1.37,
+    "t": [
+      0.0, 0.39, 1.5, 1.75, 2.07, 2.47, 2.79, 3.18, 3.93, 4.19, 4.65, 5.9, 6.36, 6.61, 8.99, 9.22,
+      9.45, 9.81, 10.08, 10.27, 10.58, 10.77
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 14,
+    "who": null,
+    "text": "Nebuchadnezzar spake and said unto them,",
+    "dur": 2.67,
+    "loud": 1.26,
+    "t": [0.0, 0.96, 1.37, 1.65, 1.99, 2.33],
+    "parts": [0]
+  },
+  {
+    "verse": 14,
+    "who": "Nebuchadnezzar",
+    "text": "Is it true, O Shadrach, Meshach, and Abed-nego, do not ye serve my gods, nor worship the golden image which I have set up?",
+    "dur": 10.45,
+    "loud": 1.26,
+    "t": [
+      0.0, 0.29, 0.58, 1.14, 1.36, 2.49, 3.7, 4.07, 5.25, 5.48, 5.77, 6.0, 6.42, 6.65, 7.31, 7.57,
+      8.07, 8.33, 8.76, 9.14, 9.52, 9.66, 9.98, 10.25
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 15,
+    "who": "Nebuchadnezzar",
+    "text": "Now if ye be ready that at what time ye hear the sound of the cornet, flute, harp, sackbut, psaltery, and dulcimer, and all kinds of musick, ye fall down and worship the image which I have made; well: but if ye worship not, ye shall be cast the same hour into the midst of a burning fiery furnace; and who is that God that shall deliver you out of my hands?",
+    "dur": 25.25,
+    "loud": 1.21,
+    "t": [
+      0.0, 0.26, 0.45, 0.65, 0.85, 1.22, 1.53, 1.73, 2.04, 2.36, 2.55, 2.87, 3.12, 3.49, 3.69, 3.94,
+      4.99, 5.65, 6.21, 7.3, 8.41, 8.72, 9.76, 9.97, 10.19, 10.5, 10.66, 11.48, 11.65, 11.92, 12.2,
+      12.42, 12.84, 13.06, 13.38, 13.7, 13.83, 14.1, 14.9, 15.63, 15.88, 16.07, 16.26, 16.72, 17.36,
+      17.55, 17.9, 18.09, 18.39, 18.64, 18.94, 19.24, 19.54, 19.78, 20.13, 20.33, 20.46, 20.92,
+      21.28, 22.12, 22.34, 22.55, 22.72, 22.98, 23.2, 23.46, 23.77, 24.17, 24.39, 24.6, 24.77, 24.94
+    ],
+    "parts": [0, 16, 22, 38, 54, 69]
+  },
+  {
+    "verse": 16,
+    "who": null,
+    "text": "Shadrach, Meshach, and Abed-nego, answered and said to the king,",
+    "dur": 5.62,
+    "loud": 1.41,
+    "t": [0.0, 1.14, 2.31, 2.67, 4.03, 4.49, 4.71, 4.97, 5.14, 5.36],
+    "parts": [0, 4]
+  },
+  {
+    "verse": 16,
+    "who": "Shadrach and others",
+    "text": "O Nebuchadnezzar, we are not careful to answer thee in this matter.",
+    "dur": 4.88,
+    "loud": 1.11,
+    "t": [0.0, 0.21, 1.94, 2.13, 2.37, 2.62, 3.08, 3.27, 3.68, 3.98, 4.17, 4.47],
+    "parts": [0]
+  },
+  {
+    "verse": 17,
+    "who": "Shadrach and others",
+    "text": "If it be so, our God whom we serve is able to deliver us from the burning fiery furnace, and he will deliver us out of thine hand, O king.",
+    "dur": 9.75,
+    "loud": 1.06,
+    "t": [
+      0.0, 0.26, 0.52, 0.77, 1.49, 1.74, 1.99, 2.3, 2.5, 2.86, 3.05, 3.36, 3.56, 4.03, 4.23, 4.54,
+      4.79, 5.26, 5.63, 6.53, 6.74, 6.91, 7.17, 7.57, 7.74, 7.95, 8.12, 8.43, 9.04, 9.26
+    ],
+    "parts": [0, 17]
+  },
+  {
+    "verse": 18,
+    "who": "Shadrach and others",
+    "text": "But if not, be it known unto thee, O king, that we will not serve thy gods, nor worship the golden image which thou hast set up.",
+    "dur": 9.75,
+    "loud": 1.09,
+    "t": [
+      0.0, 0.29, 0.52, 1.24, 1.46, 1.68, 2.09, 2.43, 3.09, 3.34, 4.3, 4.62, 4.82, 5.15, 5.41, 5.79,
+      6.05, 6.67, 6.91, 7.37, 7.62, 8.02, 8.37, 8.72, 9.02, 9.32, 9.56
+    ],
+    "parts": [0, 8, 17]
+  },
+  {
+    "verse": 19,
+    "who": null,
+    "text": "Then was Nebuchadnezzar full of fury, and the form of his visage was changed against Shadrach, Meshach, and Abed-nego: therefore he spake, and commanded that they should heat the furnace one seven times more than it was wont to be heated.",
+    "dur": 15.4,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.31, 0.56, 1.43, 1.74, 1.94, 2.81, 3.03, 3.25, 3.52, 3.69, 3.91, 4.27, 4.49, 4.9, 5.32,
+      6.35, 7.42, 7.75, 8.91, 9.4, 9.57, 10.43, 10.64, 11.12, 11.37, 11.62, 11.96, 12.22, 12.42,
+      12.81, 13.02, 13.32, 13.61, 13.87, 14.12, 14.28, 14.48, 14.74, 14.9, 15.06
+    ],
+    "parts": [0, 6, 16, 22, 35]
+  },
+  {
+    "verse": 20,
+    "who": null,
+    "text": "And he commanded the most mighty men that were in his army to bind Shadrach, Meshach, and Abed-nego, and to cast them into the burning fiery furnace.",
+    "dur": 10.4,
+    "loud": 1.5,
+    "t": [
+      0.0, 0.23, 0.41, 0.95, 1.19, 1.47, 1.86, 2.09, 2.37, 2.66, 2.84, 3.07, 3.36, 3.54, 3.82, 5.0,
+      6.1, 6.41, 7.65, 7.89, 8.07, 8.36, 8.65, 8.93, 9.17, 9.61, 9.95
+    ],
+    "parts": [0, 15]
+  },
+  {
+    "verse": 21,
+    "who": null,
+    "text": "Then these men were bound in their coats, their hosen, and their hats, and their other garments, and were cast into the midst of the burning fiery furnace.",
+    "dur": 10.18,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.29, 0.63, 0.86, 1.15, 1.49, 1.67, 2.01, 2.7, 3.07, 3.87, 4.1, 4.43, 5.22, 5.41, 5.68,
+      5.96, 6.9, 7.13, 7.42, 7.7, 7.98, 8.22, 8.55, 8.73, 8.96, 9.4, 9.74
+    ],
+    "parts": [0, 8, 17]
+  },
+  {
+    "verse": 22,
+    "who": null,
+    "text": "Therefore because the king’s commandment was urgent, and the furnace exceeding hot, the flame of the fire slew those men that took up Shadrach, Meshach, and Abed-nego.",
+    "dur": 11.43,
+    "loud": 1.21,
+    "t": [
+      0.0, 0.54, 0.98, 1.22, 1.55, 2.2, 2.43, 3.2, 3.43, 3.66, 4.1, 4.64, 5.55, 5.83, 6.24, 6.46,
+      6.75, 7.09, 7.44, 7.85, 8.13, 8.48, 8.82, 9.04, 10.28, 10.71, 10.94
+    ],
+    "parts": [0, 7, 22]
+  },
+  {
+    "verse": 23,
+    "who": null,
+    "text": "And these three men, Shadrach, Meshach, and Abed-nego, fell down bound into the midst of the burning fiery furnace.",
+    "dur": 8.85,
+    "loud": 1.36,
+    "t": [
+      0.0, 0.23, 0.56, 0.9, 1.48, 2.54, 3.65, 3.99, 5.29, 5.59, 5.89, 6.24, 6.54, 6.78, 7.14, 7.33,
+      7.57, 8.03, 8.39
+    ],
+    "parts": [0, 6]
+  },
+  {
+    "verse": 24,
+    "who": null,
+    "text": "Then Nebuchadnezzar the king was astonied, and rose up in haste, and spake, and said unto his counsellors,",
+    "dur": 7.75,
+    "loud": 1.25,
+    "t": [
+      0.0, 0.31, 1.19, 1.44, 1.75, 2.0, 3.08, 3.33, 3.63, 3.82, 4.01, 4.84, 5.05, 6.04, 6.28, 6.57,
+      6.86, 7.09
+    ],
+    "parts": [0, 6]
+  },
+  {
+    "verse": 24,
+    "who": "Nebuchadnezzar",
+    "text": "Did not we cast three men bound into the midst of the fire?",
+    "dur": 3.88,
+    "loud": 1.32,
+    "t": [0.0, 0.27, 0.53, 0.74, 1.06, 1.45, 1.72, 2.1, 2.43, 2.69, 3.08, 3.28, 3.55],
+    "parts": [0]
+  },
+  {
+    "verse": 24,
+    "who": null,
+    "text": "They answered and said unto the king,",
+    "dur": 1.98,
+    "loud": 1.24,
+    "t": [0.0, 0.27, 0.73, 0.95, 1.22, 1.49, 1.71],
+    "parts": [0]
+  },
+  {
+    "verse": 24,
+    "who": "The advisers",
+    "text": "True, O king.",
+    "dur": 1.4,
+    "loud": 1.06,
+    "t": [0.0, 0.63, 0.87],
+    "parts": [0]
+  },
+  {
+    "verse": 25,
+    "who": null,
+    "text": "He answered and said,",
+    "dur": 1.35,
+    "loud": 1.45,
+    "t": [0.0, 0.21, 0.76, 1.03],
+    "parts": [0]
+  },
+  {
+    "verse": 25,
+    "who": "Nebuchadnezzar",
+    "text": "Lo, I see four men loose, walking in the midst of the fire, and they have no hurt; and the form of the fourth is like the Son of God.",
+    "dur": 9.22,
+    "loud": 1.26,
+    "t": [
+      0.0, 0.89, 1.06, 1.36, 1.73, 2.03, 2.83, 3.24, 3.41, 3.63, 3.94, 4.11, 4.32, 5.02, 5.21, 5.44,
+      5.67, 5.81, 6.58, 6.79, 7.01, 7.26, 7.43, 7.64, 8.0, 8.16, 8.42, 8.63, 8.85, 9.01
+    ],
+    "parts": [0, 13]
+  },
+  {
+    "verse": 26,
+    "who": null,
+    "text": "Then Nebuchadnezzar came near to the mouth of the burning fiery furnace, and spake, and said,",
+    "dur": 6.42,
+    "loud": 1.37,
+    "t": [
+      0.0, 0.3, 1.15, 1.45, 1.76, 1.95, 2.19, 2.55, 2.74, 2.99, 3.46, 3.81, 4.85, 5.05, 5.84, 6.1
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 26,
+    "who": "Nebuchadnezzar",
+    "text": "Shadrach, Meshach, and Abed-nego, ye servants of the most high God, come forth, and come hither.",
+    "dur": 8.32,
+    "loud": 1.33,
+    "t": [0.0, 1.33, 2.46, 2.8, 3.93, 4.12, 4.65, 4.85, 5.1, 5.4, 5.71, 6.41, 6.7, 7.4, 7.64, 7.93],
+    "parts": [0, 4, 11]
+  },
+  {
+    "verse": 26,
+    "who": null,
+    "text": "Then Shadrach, Meshach, and Abed-nego, came forth of the midst of the fire.",
+    "dur": 6.03,
+    "loud": 1.4,
+    "t": [0.0, 0.3, 1.41, 2.52, 2.87, 4.09, 4.36, 4.67, 4.84, 5.06, 5.37, 5.54, 5.76],
+    "parts": [0, 5]
+  },
+  {
+    "verse": 27,
+    "who": null,
+    "text": "And the princes, governors, and captains, and the king’s counsellors, being gathered together, saw these men, upon whose bodies the fire had no power, nor was an hair of their head singed, neither were their coats changed, nor the smell of fire had passed on them.",
+    "dur": 18.52,
+    "loud": 1.24,
+    "t": [
+      0.0, 0.24, 0.48, 1.33, 2.23, 2.49, 3.55, 3.76, 3.97, 4.28, 5.42, 5.71, 6.12, 7.03, 7.31, 7.7,
+      8.46, 8.78, 9.15, 9.58, 9.84, 10.16, 10.42, 10.62, 11.54, 11.75, 11.95, 12.11, 12.37, 12.53,
+      12.82, 13.08, 13.95, 14.35, 14.61, 14.92, 15.23, 16.25, 16.48, 16.7, 17.02, 17.2, 17.47, 17.7,
+      18.07, 18.25
+    ],
+    "parts": [0, 6, 13, 24, 32, 37]
+  },
+  {
+    "verse": 28,
+    "who": null,
+    "text": "Then Nebuchadnezzar spake, and said,",
+    "dur": 2.83,
+    "loud": 1.37,
+    "t": [0.0, 0.35, 1.35, 2.17, 2.46],
+    "parts": [0]
+  },
+  {
+    "verse": 28,
+    "who": "Nebuchadnezzar",
+    "text": "Blessed be the God of Shadrach, Meshach, and Abed-nego, who hath sent his angel, and delivered his servants that trusted in him, and have changed the king’s word, and yielded their bodies, that they might not serve nor worship any god, except their own God.",
+    "dur": 18.52,
+    "loud": 1.26,
+    "t": [
+      0.0, 0.57, 0.81, 1.11, 1.41, 1.65, 2.58, 3.69, 4.02, 5.24, 5.49, 5.8, 6.11, 6.36, 7.16, 7.38,
+      7.9, 8.12, 8.59, 8.86, 9.28, 9.46, 10.21, 10.41, 10.65, 11.03, 11.23, 11.52, 12.34, 12.56,
+      12.98, 13.3, 14.07, 14.35, 14.63, 14.96, 15.19, 15.52, 15.75, 16.18, 16.41, 17.13, 17.58,
+      17.98, 18.25
+    ],
+    "parts": [0, 7, 14, 22, 28, 41]
+  },
+  {
+    "verse": 29,
+    "who": "Nebuchadnezzar",
+    "text": "Therefore I make a decree, That every people, nation, and language, which speak any thing amiss against the God of Shadrach, Meshach, and Abed-nego, shall be cut in pieces, and their houses shall be made a dunghill: because there is no other God that can deliver after this sort.",
+    "dur": 20.68,
+    "loud": 1.2,
+    "t": [
+      0.0, 0.7, 0.86, 1.23, 1.39, 2.45, 2.79, 3.19, 3.89, 4.84, 5.13, 6.18, 6.54, 6.9, 7.16, 7.52,
+      7.88, 8.35, 8.6, 8.86, 9.05, 9.97, 11.06, 11.41, 12.55, 12.92, 13.13, 13.39, 13.59, 14.42,
+      14.63, 14.93, 15.28, 15.58, 15.75, 16.0, 16.12, 17.15, 17.58, 17.92, 18.1, 18.27, 18.61,
+      18.84, 19.12, 19.35, 19.78, 20.11, 20.39
+    ],
+    "parts": [0, 8, 21, 29, 37]
+  },
+  {
+    "verse": 30,
+    "who": null,
+    "text": "Then the king promoted Shadrach, Meshach, and Abed-nego, in the province of Babylon.",
+    "dur": 6.95,
+    "loud": 1.4,
+    "t": [0.0, 0.33, 0.59, 0.92, 1.49, 2.52, 3.65, 4.02, 5.41, 5.59, 5.83, 6.32, 6.51],
+    "parts": [0, 6]
+  }
+]
