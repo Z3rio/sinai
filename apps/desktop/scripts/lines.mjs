@@ -266,6 +266,8 @@ const TOLD = {
   "EXO 3:14": "and he said, ",
   "JDG 9:29": "And he said to Abimelech, ",
   "1KI 19:11": "And, behold, the LORD passed by, ",
+  // The Berean has "they replied" after the first word instead.
+  "JHN 11:8": "His disciples say unto him, ",
 };
 
 // What the Berean has someone say from other old copies, and the King James does not ("Let us go
@@ -308,6 +310,8 @@ const RATHER = {
   "ISA 53:11": ["by his knowledge", "God"],
   // "And they say unto him": it is the Gospel of John that names Andrew.
   "MAT 14:17": [1, "disciples"],
+  // The Berean tells it without a quotation: "supposing she was going to the tomb".
+  "kjv JHN 11:31": ["she goeth", "Jews who had been with Mary and Martha"],
 };
 
 /** Gives each quoted stretch of a verse one of its speakers. */
@@ -687,7 +691,9 @@ function interrupted(told, text, turns) {
   const end = at + told.length;
   // Told at the end of a speech, another turn begins there already: nobody takes it up again.
   const again = turns.some(([start]) => start === end) ? [] : [[end, id]];
-  return [...turns, [at, ""], ...again].sort(([a], [b]) => a - b);
+  // Told where a speech was thought to begin, it takes that turn's place.
+  const others = turns.filter(([start]) => start !== at);
+  return [...others, [at, ""], ...again].sort(([a], [b]) => a - b);
 }
 
 const out = { bsb: new Map(), kjv: new Map() };
