@@ -79,7 +79,12 @@ export function WindowBar() {
         <UpdateButton />
         <SyncProblem />
         {sidebarOpen ? null : (
-          <button type="button" className="bar-button" onClick={() => runCommand("search")}>
+          <button
+            type="button"
+            className="bar-button"
+            aria-label="Search"
+            onClick={() => runCommand("search")}
+          >
             <Search size={15} strokeWidth={1.75} aria-hidden="true" />
             <span className="bar-word">Search</span>
           </button>
@@ -125,7 +130,8 @@ function SyncProblem() {
   return (
     <button
       type="button"
-      className="bar-button"
+      className="bar-button sync-problem"
+      aria-label="Not synced"
       title={problem}
       onClick={() => useSettings.getState().show("sync")}
     >

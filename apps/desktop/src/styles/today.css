@@ -75,6 +75,13 @@
   }
 }
 
+/* With the book list closed Search stands among the buttons, and they need 30px more. */
+@container windowbar (max-width: 870px) {
+  .shell[data-sidebar="closed"] .bar-word {
+    display: none;
+  }
+}
+
 @container windowbar (max-width: 680px) {
   .bar-place,
   .bar-rule {
@@ -82,23 +89,31 @@
   }
 }
 
-/* An update on offer takes 120px of the bar, so each gives way that much sooner. Under 720px the
-   offer is its arrow alone: the places are all in sight in a 1024px window with the book list
-   open. "Updating…" stays in words. */
+/* An update on offer takes 120px of the bar, and Not synced 100px, so beside either each gives way
+   120px sooner. Under 720px the offer is its arrow alone: the places are all in sight in a 1024px
+   window with the book list open. "Updating…" stays in words.
+   shortcut: both at once are counted as one; give the two together their own steps if that turns
+   out to last (#124). */
 @container windowbar (max-width: 1100px) {
-  .windowbar:has(.update-button) .topbar-section {
+  .windowbar:has(.update-button, .sync-problem) .topbar-section {
     display: none;
   }
 }
 
 @container windowbar (max-width: 960px) {
-  .windowbar:has(.update-button) .bar-word {
+  .windowbar:has(.update-button, .sync-problem) .bar-word {
+    display: none;
+  }
+}
+
+@container windowbar (max-width: 990px) {
+  .shell[data-sidebar="closed"] .windowbar:has(.update-button, .sync-problem) .bar-word {
     display: none;
   }
 }
 
 @container windowbar (max-width: 800px) {
-  .windowbar:has(.update-button) :is(.bar-place, .bar-rule) {
+  .windowbar:has(.update-button, .sync-problem) :is(.bar-place, .bar-rule) {
     display: none;
   }
 }
