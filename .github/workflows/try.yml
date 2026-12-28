@@ -174,13 +174,10 @@ jobs:
       - name: Install it and open it
         run: |
           mkdir pictures
-          # Starts the phone and waits until it has come up.
-          boot() {
-            emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > pictures/emulator.log 2>&1 &
-            timeout 600 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
-            # On Wi-Fi alone: on mobile data the voices are not downloaded by themselves.
-            adb shell svc data disable
-          }
+          emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > pictures/emulator.log 2>&1 &
+          timeout 600 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
+          # On Wi-Fi alone: on mobile data the voices are not downloaded by themselves.
+          adb shell svc data disable
           # Whether the phone reaches the internet within so many seconds. Android marks the Wi-Fi
           # it has reached the internet through as validated; until then the status bar has a "!".
           online() {
@@ -190,18 +187,19 @@ jobs:
             done
             return 1
           }
-          boot
           # Sinai fetches its voices as it opens, and Watch has no film to offer without them: the
-          # phone has to be online first. GitHub's emulator now and then comes up with Wi-Fi that
-          # leads nowhere. It is started again once, and after that it is said plainly.
+          # phone has to be online first. On a quick machine Android can call its Wi-Fi connected
+          # before it has an address there. It then finds no internet, remembers that, and never
+          # joins that Wi-Fi by itself again, also not when the phone is started again. Asked to, it
+          # does. If that does not help either, it is said plainly.
           if ! online 60; then
-            echo "::warning::The emulated phone has no internet: starting it again"
-            adb emu kill || true
-            wait
-            boot
+            echo "::notice::The emulated phone found no internet over its Wi-Fi: joining it again"
+            adb shell cmd wifi connect-network AndroidWifi open || true
             if ! online 60; then
               adb shell dumpsys connectivity | grep -E 'Active default network|NetworkAgentInfo' | cut -c 1-1500 || true
-              echo "::error::The emulated phone has no internet, also when started again. Without it Sinai cannot fetch its voices, and Watch has no film to show. This is GitHub's phone and not Sinai: run the job again."
+              adb shell cmd wifi list-networks || true
+              adb logcat -d > pictures/logcat.txt || true
+              echo "::error::The emulated phone has no internet, also when it joined its Wi-Fi again. Without it Sinai cannot fetch its voices, and Watch has no film to show. This is GitHub's phone and not Sinai: run the job again."
               exit 1
             fi
           fi
@@ -457,6 +455,27 @@ jobs:
               adb shell dumpsys media_session | tr -d '\r' | grep -A 30 'ReadingService\|Sinai dev.sinai.bible' > pictures/media.txt || true
               grep -m 1 -o 'state=PlaybackState {state=[A-Z]*([0-9]), position=[0-9]*' pictures/media.txt || echo none
             }
+            # Looks every second until it is so, for this many seconds.
+            within() {
+              since=$SECONDS
+              until "${@:2}"; do
+                [ $((SECONDS - since)) -lt "$1" ] || return 1
+                sleep 1
+              done
+            }
+            says() { state | grep "$1"; }
+            # Comes to say it in this many seconds, and has not gone back on it two seconds later.
+            settles() { within "$1" says "$2" && sleep 2 && says "$2"; }
+            # Not while it is still waking: the shade, asked for then, does not stay open.
+            awake() { adb shell dumpsys window policy | grep -q 'interactiveState=INTERACTIVE_STATE_AWAKE'; }
+            rings() { adb shell dumpsys audio | grep -q -e '-- client: AudioFocus_For_Phone_Ring_And_Calls'; }
+            # The shade is asked for again until Sinai's chapter is in it.
+            controls() {
+              adb shell cmd statusbar expand-notifications
+              sleep 2
+              adb exec-out uiautomator dump /dev/tty > pictures/controls.xml
+              grep -q 'King James Version' pictures/controls.xml
+            }
             adb shell input keyevent KEYCODE_HOME
             sleep 2
             adb shell input keyevent KEYCODE_SLEEP
@@ -469,31 +488,27 @@ jobs:
             echo "Asleep: $before, then $after"
             grep -m 1 'metadata:' pictures/media.txt
             adb shell dumpsys activity services dev.sinai.bible | grep -m 1 isForeground
-            adb shell input keyevent KEYCODE_WAKEUP
-            # Asked for while the phone is still waking, the shade does not stay open. Waking took
-            # this phone a second and a half when that happened.
-            sleep 5
-            adb shell cmd statusbar expand-notifications
-            # This processor can be slow at drawing them.
-            sleep 15
-            adb exec-out screencap -p > pictures/android-controls.png
             [ "$before" != "$after" ] || echo "::warning::Sinai did not read on with the phone asleep"
+            adb shell input keyevent KEYCODE_WAKEUP
+            within 30 awake || echo "::warning::The phone did not wake in 30 s: $(adb shell dumpsys window policy | grep -m 1 interactiveState)"
             adb shell input keyevent KEYCODE_MEDIA_PAUSE
-            sleep 3
-            state | grep PAUSED || echo "::warning::The phone's own pause did not reach Sinai"
+            settles 3 PAUSED || echo "::warning::The phone's own pause did not reach Sinai: $(state)"
             # The words on the screen can be read only now: while it plays, the line in them moves.
-            adb exec-out uiautomator dump /dev/tty | grep -q 'King James Version' ||
-              echo "::warning::No chapter seen among the phone's media controls: see android-controls.png"
+            within 30 controls || echo "::warning::No chapter seen among the phone's media controls: see android-controls.png and controls.xml"
+            adb exec-out screencap -p > pictures/android-controls.png
             adb shell input keyevent KEYCODE_MEDIA_PLAY
-            sleep 3
-            state | grep PLAYING || echo "::warning::The phone's own play did not reach Sinai"
-            # It waits while the phone rings, and goes on after.
+            settles 3 PLAYING || echo "::warning::The phone's own play did not reach Sinai: $(state)"
+            # It waits while the phone rings, and goes on after. A call is screened before the phone
+            # rings, for half a second or for four: Sinai has its five from when it rings.
             adb emu gsm call 5551234
-            sleep 5
-            state | grep PAUSED || echo "::warning::Sinai read on while the phone rang"
+            if within 30 rings; then
+              echo "The phone rang after $((SECONDS - since)) s"
+              settles 5 PAUSED || echo "::warning::Sinai read on while the phone rang: $(state)"
+            else
+              echo "::warning::The phone did not ring in 30 s, so Sinai was not seen to wait for a call"
+            fi
             adb emu gsm cancel 5551234
-            sleep 5
-            state | grep PLAYING || echo "::warning::Sinai did not go on after the call"
+            settles 5 PLAYING || echo "::warning::Sinai did not go on after the call: $(state)"
             adb logcat -d > pictures/logcat.txt
             adb shell pidof dev.sinai.bible && ! grep -A 1 'panicked at' pictures/logcat.txt
           ) || echo "::warning::Sinai did not read aloud on the phone: see its pictures"
