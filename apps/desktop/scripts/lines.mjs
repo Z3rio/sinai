@@ -277,8 +277,38 @@ const UNSAID = new Set(["GEN 4:8"]);
 // verse, who]. Set right as the file is written too: through SAID it would give some 130 of the
 // lesser speakers another voice, and the films are timed by the voices they have. Several speeches
 // are a list (the Berean breaks one answer in two), and "" is the one who tells: in Ezekiel 37:3
-// the prophet's answer was God's, and elsewhere in his book what he says is told by himself.
-const RATHER = { "1KI 19:20": [1, "Elisha"], "EZK 37:3": [[2, 3], ""] };
+// the prophet's answer was God's, and elsewhere in his book what he says is told by himself. Where
+// the two Bibles break a verse unlike, each has its own. In place of a speech, the words one begins
+// at, up to the end of a verse that is otherwise told.
+const RATHER = {
+  "1KI 19:20": [1, "Elisha"],
+  "EZK 37:3": [[2, 3], ""],
+  // "And I said, A plumbline": what the prophets and John answer and ask was read by God or the angel.
+  "JER 1:11": [2, ""],
+  "JER 1:13": [[2, 3], ""],
+  "JER 11:5": [2, ""],
+  "kjv JER 24:3": [2, ""],
+  "bsb JER 24:3": [[3, 4], ""],
+  "AMO 7:8": [2, ""],
+  "AMO 8:2": [2, ""],
+  "ZEC 1:9": [1, ""],
+  "ZEC 1:19": [1, ""],
+  "ZEC 2:2": [1, ""],
+  "ZEC 4:2": [[2, 3], ""],
+  "ZEC 4:5": [2, ""],
+  "ZEC 4:13": [2, ""],
+  "ZEC 5:2": [[2, 3], ""],
+  "ZEC 5:6": [1, ""],
+  "kjv REV 7:14": [1, ""],
+  "bsb REV 7:14": [[1, 2], ""],
+  "REV 10:9": [1, ""],
+  // The Berean has "And I asked" where the King James has "And he said".
+  "bsb ISA 40:6": [2, "Isaiah"],
+  // "My righteous servant" is God's word, and he goes on in verse 12.
+  "ISA 53:11": ["by his knowledge", "God"],
+  // "And they say unto him": it is the Gospel of John that names Andrew.
+  "MAT 14:17": [1, "disciples"],
+};
 
 /** Gives each quoted stretch of a verse one of its speakers. */
 function assign(place, here, spans, ids, before, last, like) {
@@ -689,10 +719,17 @@ for (const [id, verses] of Object.entries(out)) {
   for (const [[book, chapter, verse], turns] of verses) {
     if (last !== `${book} ${chapter}`) who = 0;
     last = `${book} ${chapter}`;
-    const narrated = id === "kjv" && UNSAID.has(`${book} ${chapter}:${verse}`);
-    const [nth, rather] = RATHER[`${book} ${chapter}:${verse}`] ?? [];
+    const place = `${book} ${chapter}:${verse}`;
+    const narrated = id === "kjv" && UNSAID.has(place);
+    const [nth, rather] = RATHER[`${id} ${place}`] ?? RATHER[place] ?? [];
     const nths = [nth].flat();
     let speech = 0;
+    if (typeof nth === "string") {
+      const { text } = { bsb: berean, kjv: james }[id].get(book).get(chapter).get(verse);
+      const from = text.toLowerCase().indexOf(nth);
+      if (from < 0) throw new Error(`${place} no longer says "${nth}".`);
+      turns.push([from, rather]);
+    }
     for (const [at, speaker] of narrated ? [[0, ""]] : turns) {
       const now = index(speaker !== "" && nths.includes(++speech) ? rather : speaker);
       if (now === undefined) throw new Error(`${rather} speaks nowhere else: give ${book} a SAID.`);
