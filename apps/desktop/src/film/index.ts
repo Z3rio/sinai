@@ -31,6 +31,7 @@ import { LUKE_2 } from "./luke-2";
 import { LUKE_15 } from "./luke-15";
 import { MARK_4 } from "./mark-4";
 import { MARK_15 } from "./mark-15";
+import { MATTHEW_14 } from "./matthew-14";
 import type { Tone } from "./press";
 import { PSALM_23 } from "./psalm-23";
 import { REVELATION_21 } from "./revelation-21";
@@ -59,6 +60,7 @@ export const STORIES: Partial<Record<string, Story>> = {
   "kjv DAN 6": DANIEL_6,
   "kjv JON 1": JONAH_1,
   "kjv JON 2": JONAH_2,
+  "kjv MAT 14": MATTHEW_14,
   "kjv MRK 4": MARK_4,
   "kjv MRK 15": MARK_15,
   "kjv LUK 2": LUKE_2,
