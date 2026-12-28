@@ -61,6 +61,13 @@
   background: var(--line-strong);
 }
 
+/* What does not fit is taken from the place being read, its part of the Bible first, before any of
+   the places: a long book name is cut short, and they stay in sight. */
+.bar-place,
+.bar-place > span.topbar-section {
+  flex-shrink: 9999;
+}
+
 /* With the places in it the bar is short of room sooner: the place being read gives up its part
    of the Bible first, then the buttons their words, then the place itself. */
 @container windowbar (max-width: 980px) {
@@ -91,9 +98,7 @@
 
 /* An update on offer takes 120px of the bar, and Not synced 100px, so beside either each gives way
    120px sooner. Under 720px the offer is its arrow alone: the places are all in sight in a 1024px
-   window with the book list open. "Updating…" stays in words.
-   shortcut: both at once are counted as one; give the two together their own steps if that turns
-   out to last (#124). */
+   window with the book list open. "Updating…" stays in words. */
 @container windowbar (max-width: 1100px) {
   .windowbar:has(.update-button, .sync-problem) .topbar-section {
     display: none;
@@ -115,6 +120,18 @@
 @container windowbar (max-width: 800px) {
   .windowbar:has(.update-button, .sync-problem) :is(.bar-place, .bar-rule) {
     display: none;
+  }
+}
+
+/* With both, Not synced is its icon alone, so the two take little more than one. */
+.windowbar:has(.update-button) .sync-problem .bar-word {
+  display: none;
+}
+
+/* Everything else has given way by now: beside either the places stand closer together. */
+@container windowbar (max-width: 650px) {
+  .windowbar:has(.update-button, .sync-problem) .place {
+    padding: 0 6px;
   }
 }
 

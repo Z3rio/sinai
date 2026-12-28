@@ -57,6 +57,7 @@ export function WindowBar() {
           type="button"
           onClick={() => setPaletteOpen(true)}
           aria-label={`Go to another place. Now reading ${place}`}
+          title={place}
           className="bar-place flex h-7 min-w-0 items-center gap-2 rounded-md px-2 text-muted transition-colors hover:bg-hover hover:text-ink"
         >
           <span aria-hidden="true" className="size-[7px] flex-none rounded-full bg-accent" />
