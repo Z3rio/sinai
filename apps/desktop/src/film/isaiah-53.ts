@@ -374,10 +374,10 @@ const SCENES: Scene[] = [
     ],
     rays: [0.85, 0.27, 0.035, 1],
   },
-  // The many, as backs in the light.
+  // The many, as backs in the light; from here on it is God who speaks.
   {
     art: "28-many",
-    at: [10, "by", -0.3],
+    at: [11],
     tone: "dawn",
     cam: [
       [0, 0.5, 0.56, 1.5],
@@ -388,7 +388,7 @@ const SCENES: Scene[] = [
   },
   {
     art: "29-loads",
-    at: [10, "for", -0.3],
+    at: [11, "for", -0.3],
     tone: "dawn",
     cam: [
       [0, 0.45, 0.6, 1.4],
@@ -399,7 +399,7 @@ const SCENES: Scene[] = [
   // A portion with the great.
   {
     art: "30-portion",
-    at: [11],
+    at: [12],
     tone: "word",
     cam: [
       [0, 0.5, 0.5, 1.1],
@@ -409,7 +409,7 @@ const SCENES: Scene[] = [
   },
   {
     art: "30-portion",
-    at: [11, "and", -0.3],
+    at: [12, "and", -0.3],
     tone: "word",
     cam: [
       [0, 0.3, 0.6, 1.8],
@@ -419,7 +419,7 @@ const SCENES: Scene[] = [
   },
   {
     art: "31-poured",
-    at: [11, "because", -0.3],
+    at: [12, "because", -0.3],
     tone: "word",
     cam: [
       [0, 0.42, 0.45, 1.6],
@@ -429,7 +429,7 @@ const SCENES: Scene[] = [
   // Numbered with the transgressors: one of those going away.
   {
     art: "19-road",
-    at: [11, "numbered", -0.5],
+    at: [12, "numbered", -0.5],
     tone: "stone",
     cam: [
       [0, 0.62, 0.54, 1.8],
@@ -439,7 +439,7 @@ const SCENES: Scene[] = [
   },
   {
     art: "29-loads",
-    at: [11, "bare", -0.4],
+    at: [12, "bare", -0.4],
     tone: "word",
     cam: [
       [0, 0.62, 0.42, 1.7],
@@ -450,7 +450,7 @@ const SCENES: Scene[] = [
   // He made intercession.
   {
     art: "32-intercession",
-    at: [11, "made", -0.4],
+    at: [12, "made", -0.4],
     tone: "word",
     cam: [
       [0, 0.5, 0.55, 1.2],
@@ -475,7 +475,8 @@ const HOLD: Record<number, number> = {
   8: 1.8,
   9: 2.2,
   10: 1.6,
-  11: 2.4,
+  11: 1.1,
+  12: 2.4,
 };
 
 const AFTER = 12;
@@ -529,9 +530,9 @@ const BEDS: Record<string, [At, number][]> = {
   green: [
     [[9, "see", -1], 0],
     [[9, "see", 0], 0.3],
-    [[11, null, 1.5], 0.3],
-    [[11, null, 4], 0.4],
-    [[11, null, 11], 0.4],
+    [[12, null, 1.5], 0.3],
+    [[12, null, 4], 0.4],
+    [[12, null, 11], 0.4],
   ],
 };
 
@@ -554,11 +555,11 @@ const SOUNDS: Single[] = [
   ["grow", [9, "see", -0.7], 0.3, 0],
   ["light", [9, "prolong", -0.3], 0.3, 0],
   ["lyre-day", [10], 0.3, 0],
-  ["choir", [10, "by", -0.3], 0.3, 0],
-  ["light", [11], 0.3, 0],
-  ["lyre-dark", [11, "numbered", -0.5], 0.2, 0],
-  ["choir", [11, "made", -0.4], 0.3, 0],
-  ["lyre-end", [11, null, 0.8], 0.9, 0],
+  ["choir", [11], 0.3, 0],
+  ["light", [12], 0.3, 0],
+  ["lyre-dark", [12, "numbered", -0.5], 0.2, 0],
+  ["choir", [12, "made", -0.4], 0.3, 0],
+  ["lyre-end", [12, null, 0.8], 0.9, 0],
 ];
 
 export const ISAIAH_53: Story = {

@@ -194,6 +194,11 @@ const CAST = {
   "Absalom, son of David": "alfie",
 };
 
+// Given another voice once everyone has one. In CAST it would change those of some twenty others,
+// and the films are timed by the voices they have. John had Peter's, and both speak in Matthew 14;
+// of the men's voices this one meets another speaker with it in one of his chapters alone, Luke 7.
+const RECAST = { "John the Baptist": "mortlake" };
+
 const MEN = ["edwin", "sterling", "miles", "alfie", "teddy", "grub"];
 const WOMEN = ["bryony", "everly", "morwenna"];
 
@@ -258,6 +263,7 @@ export function casting(verses) {
     voice.set(id, best);
     used.set(best, (used.get(best) ?? 0) + 1);
   }
+  for (const [id, reads] of Object.entries(RECAST)) voice.set(id, reads);
   // One row for each name and voice: the kings of a name who sound alike are told apart by no one.
   const cast = [];
   const at = new Map([["", 0]]);

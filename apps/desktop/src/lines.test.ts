@@ -90,6 +90,60 @@ describe("who says it", () => {
     expect(lines[1]?.who?.voice).not.toBe(lines[3]?.who?.voice);
   });
 
+  it("follows the words of a verse where the list it is made from does not", () => {
+    const said = (book: string, chapter: number, number: number, text: string) =>
+      linesOf([verse(number, [{ text }])], "kjv", { book, chapter }).map((line) => [
+        line.who?.name ?? "",
+        line.text,
+      ]);
+    expect(
+      said(
+        "ISA",
+        53,
+        11,
+        "He shall see of the travail of his soul, and shall be satisfied: by his knowledge shall my righteous servant justify many; for he shall bear their iniquities.",
+      ),
+    ).toEqual([
+      ["", "He shall see of the travail of his soul, and shall be satisfied:"],
+      [
+        "God",
+        "by his knowledge shall my righteous servant justify many; for he shall bear their iniquities.",
+      ],
+    ]);
+    expect(
+      said(
+        "AMO",
+        8,
+        2,
+        "And he said, Amos, what seest thou? And I said, A basket of summer fruit.",
+      ),
+    ).toEqual([
+      ["", "And he said,"],
+      ["God", "Amos, what seest thou?"],
+      ["", "And I said, A basket of summer fruit."],
+    ]);
+  });
+
+  it("gives John the Baptist and Peter, who meet in Matthew 14, each a voice of his own", () => {
+    const spoken = linesOf(
+      [
+        verse(4, [{ text: "For John said unto him, It is not lawful for thee to have her." }]),
+        verse(17, [
+          { text: "And they say unto him, We have here but five loaves, and two fishes." },
+        ]),
+        verse(28, [
+          {
+            text: "And Peter answered him and said, Lord, if it be thou, bid me come unto thee on the water.",
+          },
+        ]),
+      ],
+      "kjv",
+      { book: "MAT", chapter: 14 },
+    ).flatMap(({ who }) => (who === null ? [] : [who]));
+    expect(spoken.map(({ name }) => name)).toEqual(["John the Baptist", "The disciples", "Peter"]);
+    expect(new Set(spoken.map(({ voice }) => voice)).size).toBe(3);
+  });
+
   it("is the narrator throughout where no one has said who speaks", async () => {
     expect(await loadLines("swe1917")).toBe(false);
     const lines = linesOf(eden, "swe1917", { book: "GEN", chapter: 3 });
