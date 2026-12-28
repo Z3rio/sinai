@@ -10,6 +10,7 @@ import { DANIEL_3 } from "./daniel-3";
 import { DANIEL_6 } from "./daniel-6";
 import { EXODUS_3 } from "./exodus-3";
 import { EXODUS_14 } from "./exodus-14";
+import { EZEKIEL_37 } from "./ezekiel-37";
 import { drawingFile, type Film, filmAt as filmAtIn, filmOf, lay, type Story } from "./film";
 import { GENESIS_1 } from "./genesis-1";
 import { GENESIS_2 } from "./genesis-2";
@@ -49,6 +50,7 @@ export const STORIES: Partial<Record<string, Story>> = {
   "kjv 1SA 17": FIRST_SAMUEL_17,
   "kjv 1KI 19": FIRST_KINGS_19,
   "kjv PSA 23": PSALM_23,
+  "kjv EZK 37": EZEKIEL_37,
   "kjv DAN 3": DANIEL_3,
   "kjv DAN 6": DANIEL_6,
   "kjv JON 1": JONAH_1,

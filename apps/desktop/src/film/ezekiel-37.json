@@ -1,0 +1,390 @@
+[
+  {
+    "verse": 1,
+    "who": null,
+    "text": "The hand of the LORD was upon me, and carried me out in the spirit of the LORD, and set me down in the midst of the valley which was full of bones,",
+    "dur": 9.22,
+    "loud": 1.27,
+    "t": [
+      0.0, 0.23, 0.51, 0.69, 0.92, 1.2, 1.43, 1.71, 2.42, 2.63, 3.02, 3.19, 3.39, 3.56, 3.77, 4.11,
+      4.28, 4.48, 5.34, 5.57, 5.81, 5.99, 6.28, 6.46, 6.7, 7.03, 7.22, 7.45, 7.84, 8.18, 8.42, 8.7,
+      8.89
+    ],
+    "parts": [0, 8, 18]
+  },
+  {
+    "verse": 2,
+    "who": null,
+    "text": "And caused me to pass by them round about: and, behold, there were very many in the open valley; and, lo, they were very dry.",
+    "dur": 10.0,
+    "loud": 1.3,
+    "t": [
+      0.0, 0.24, 0.64, 0.83, 1.01, 1.31, 1.49, 1.79, 2.13, 2.99, 3.74, 4.88, 5.29, 5.64, 5.99, 6.34,
+      6.56, 6.85, 7.19, 8.0, 8.87, 9.03, 9.29, 9.54, 9.79
+    ],
+    "parts": [0, 9, 19]
+  },
+  {
+    "verse": 3,
+    "who": null,
+    "text": "And he said unto me,",
+    "dur": 1.15,
+    "loud": 1.38,
+    "t": [0.0, 0.23, 0.41, 0.69, 0.97],
+    "parts": [0]
+  },
+  {
+    "verse": 3,
+    "who": "God",
+    "text": "Son of man, can these bones live?",
+    "dur": 3.02,
+    "loud": 1.76,
+    "t": [0.0, 0.33, 0.59, 1.47, 1.77, 2.21, 2.65],
+    "parts": [0]
+  },
+  {
+    "verse": 3,
+    "who": null,
+    "text": "And I answered, O Lord GOD, thou knowest.",
+    "dur": 3.9,
+    "loud": 1.35,
+    "t": [0.0, 0.2, 0.31, 1.47, 1.71, 2.23, 3.14, 3.44],
+    "parts": [0]
+  },
+  {
+    "verse": 4,
+    "who": null,
+    "text": "Again he said unto me,",
+    "dur": 1.8,
+    "loud": 1.02,
+    "t": [0.0, 0.48, 0.73, 1.14, 1.54],
+    "parts": [0]
+  },
+  {
+    "verse": 4,
+    "who": "God",
+    "text": "Prophesy upon these bones, and say unto them, O ye dry bones, hear the word of the LORD.",
+    "dur": 7.66,
+    "loud": 1.18,
+    "t": [
+      0.0, 0.62, 0.99, 1.41, 2.32, 2.53, 2.74, 3.0, 4.14, 4.37, 4.7, 5.12, 6.27, 6.53, 6.75, 7.01,
+      7.18, 7.4
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 5,
+    "who": "God",
+    "text": "Thus saith the Lord GOD unto these bones; Behold, I will cause breath to enter into you, and ye shall live:",
+    "dur": 9.81,
+    "loud": 1.19,
+    "t": [
+      0.0, 0.43, 0.93, 1.28, 1.71, 2.06, 2.48, 2.99, 4.32, 5.7, 5.83, 6.1, 6.42, 6.8, 6.97, 7.3,
+      7.58, 8.54, 8.83, 9.05, 9.46
+    ],
+    "parts": [0, 8, 17]
+  },
+  {
+    "verse": 6,
+    "who": "God",
+    "text": "And I will lay sinews upon you, and will bring up flesh upon you, and cover you with skin, and put breath in you, and ye shall live; and ye shall know that I am the LORD.",
+    "dur": 12.47,
+    "loud": 1.43,
+    "t": [
+      0.0, 0.26, 0.4, 0.71, 0.97, 1.4, 1.71, 2.44, 2.66, 2.92, 3.24, 3.4, 3.72, 3.98, 4.71, 4.94,
+      5.28, 5.52, 5.8, 6.82, 7.02, 7.23, 7.57, 7.73, 8.47, 8.72, 8.91, 9.27, 10.3, 10.54, 10.72,
+      11.06, 11.35, 11.63, 11.76, 11.95, 12.18
+    ],
+    "parts": [0, 14, 24]
+  },
+  {
+    "verse": 7,
+    "who": null,
+    "text": "So I prophesied as I was commanded: and as I prophesied, there was a noise, and behold a shaking, and the bones came together, bone to his bone.",
+    "dur": 10.68,
+    "loud": 1.28,
+    "t": [
+      0.0, 0.2, 0.35, 1.01, 1.21, 1.36, 1.61, 2.83, 3.07, 3.25, 3.38, 4.42, 4.7, 4.9, 5.01, 5.79,
+      6.02, 6.4, 6.53, 7.58, 7.8, 8.01, 8.33, 8.59, 9.59, 9.9, 10.1, 10.36
+    ],
+    "parts": [0, 7, 15, 24]
+  },
+  {
+    "verse": 8,
+    "who": null,
+    "text": "And when I beheld, lo, the sinews and the flesh came up upon them, and the skin covered them above: but there was no breath in them.",
+    "dur": 9.15,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.21, 0.47, 0.59, 1.36, 2.29, 2.51, 2.87, 3.08, 3.3, 3.61, 3.87, 4.04, 4.31, 5.29, 5.49,
+      5.69, 5.94, 6.32, 6.56, 7.69, 7.88, 8.14, 8.33, 8.47, 8.78, 8.92
+    ],
+    "parts": [0, 14]
+  },
+  {
+    "verse": 9,
+    "who": null,
+    "text": "Then said he unto me,",
+    "dur": 1.35,
+    "loud": 1.33,
+    "t": [0.0, 0.32, 0.63, 0.83, 1.15],
+    "parts": [0]
+  },
+  {
+    "verse": 9,
+    "who": "God",
+    "text": "Prophesy unto the wind, prophesy, son of man, and say to the wind, Thus saith the Lord GOD; Come from the four winds, O breath, and breathe upon these slain, that they may live.",
+    "dur": 16.83,
+    "loud": 1.31,
+    "t": [
+      0.0, 0.59, 0.94, 1.22, 2.13, 3.13, 3.45, 3.69, 4.98, 5.19, 5.4, 5.56, 5.77, 7.4, 7.79, 8.25,
+      8.56, 8.95, 10.36, 10.64, 10.92, 11.14, 11.42, 12.17, 12.3, 13.5, 13.72, 14.14, 14.41, 14.73,
+      15.92, 16.16, 16.4, 16.59
+    ],
+    "parts": [0, 5, 18, 25]
+  },
+  {
+    "verse": 10,
+    "who": null,
+    "text": "So I prophesied as he commanded me, and the breath came into them, and they lived, and stood up upon their feet, an exceeding great army.",
+    "dur": 9.85,
+    "loud": 1.24,
+    "t": [
+      0.0, 0.21, 0.35, 1.03, 1.24, 1.44, 2.06, 2.91, 3.1, 3.29, 3.61, 3.84, 4.08, 4.9, 5.07, 5.27,
+      6.13, 6.34, 6.65, 6.81, 7.07, 7.37, 8.24, 8.46, 9.11, 9.51
+    ],
+    "parts": [0, 7, 16]
+  },
+  {
+    "verse": 11,
+    "who": null,
+    "text": "Then he said unto me,",
+    "dur": 1.27,
+    "loud": 1.23,
+    "t": [0.0, 0.3, 0.49, 0.79, 1.09],
+    "parts": [0]
+  },
+  {
+    "verse": 11,
+    "who": "God",
+    "text": "Son of man, these bones are the whole house of Israel: behold, they say, Our bones are dried, and our hope is lost: we are cut off for our parts.",
+    "dur": 12.78,
+    "loud": 1.34,
+    "t": [
+      0.0, 0.32, 0.58, 1.64, 2.13, 2.61, 2.95, 3.29, 3.78, 4.27, 4.53, 5.73, 7.06, 7.74, 8.94, 9.18,
+      9.54, 9.78, 11.07, 11.11, 11.15, 11.21, 11.24, 11.38, 11.53, 11.72, 11.92, 12.11, 12.31, 12.5
+    ],
+    "parts": [0, 11, 18]
+  },
+  {
+    "verse": 12,
+    "who": "God",
+    "text": "Therefore prophesy and say unto them, Thus saith the Lord GOD; Behold, O my people, I will open your graves, and cause you to come up out of your graves, and bring you into the land of Israel.",
+    "dur": 15.39,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.62, 1.18, 1.45, 1.71, 2.04, 2.94, 3.38, 3.9, 4.27, 4.71, 5.54, 6.72, 6.88, 7.12, 8.53,
+      8.66, 8.96, 9.25, 9.55, 10.59, 10.79, 11.07, 11.27, 11.42, 11.66, 11.82, 12.02, 12.17, 12.41,
+      13.47, 13.68, 13.97, 14.18, 14.43, 14.64, 14.89, 15.05
+    ],
+    "parts": [0, 6, 15, 30]
+  },
+  {
+    "verse": 13,
+    "who": "God",
+    "text": "And ye shall know that I am the LORD, when I have opened your graves, O my people, and brought you up out of your graves,",
+    "dur": 8.23,
+    "loud": 1.42,
+    "t": [
+      0.0, 0.25, 0.44, 0.8, 1.1, 1.41, 1.55, 1.74, 1.99, 2.96, 3.21, 3.32, 3.58, 3.92, 4.17, 5.0,
+      5.17, 5.4, 6.45, 6.64, 7.0, 7.19, 7.34, 7.53, 7.68, 7.91
+    ],
+    "parts": [0, 9, 18]
+  },
+  {
+    "verse": 14,
+    "who": "God",
+    "text": "And shall put my spirit in you, and ye shall live, and I shall place you in your own land: then shall ye know that I the LORD have spoken it, and performed it, saith the LORD.",
+    "dur": 12.29,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.22, 0.55, 0.77, 0.94, 1.31, 1.49, 2.21, 2.47, 2.67, 3.04, 4.14, 4.35, 4.46, 4.76, 5.05,
+      5.26, 5.42, 5.67, 5.88, 6.87, 7.12, 7.41, 7.57, 7.82, 8.07, 8.19, 8.39, 8.64, 8.89, 9.23,
+      9.96, 10.16, 10.63, 11.14, 11.59, 11.91
+    ],
+    "parts": [0, 11, 20, 31]
+  },
+  {
+    "verse": 15,
+    "who": null,
+    "text": "The word of the LORD came again unto me, saying,",
+    "dur": 3.15,
+    "loud": 1.03,
+    "t": [0.0, 0.25, 0.55, 0.75, 1.0, 1.3, 1.6, 1.96, 2.27, 2.58],
+    "parts": [0]
+  },
+  {
+    "verse": 16,
+    "who": "God",
+    "text": "Moreover, thou son of man, take thee one stick, and write upon it, For Judah, and for the children of Israel his companions: then take another stick, and write upon it, For Joseph, the stick of Ephraim, and for all the house of Israel his companions:",
+    "dur": 21.83,
+    "loud": 1.35,
+    "t": [
+      0.0, 1.38, 1.72, 2.0, 2.21, 3.05, 3.33, 3.61, 3.84, 4.82, 5.0, 5.27, 5.49, 6.55, 6.8, 8.55,
+      8.77, 9.0, 9.22, 9.7, 9.87, 10.24, 10.47, 12.22, 12.48, 12.73, 13.13, 14.24, 14.43, 14.71,
+      14.95, 15.99, 16.21, 17.42, 17.58, 17.82, 17.95, 19.33, 19.55, 19.77, 19.99, 20.2, 20.52,
+      20.69, 21.05, 21.27
+    ],
+    "parts": [0, 9, 23, 31, 37]
+  },
+  {
+    "verse": 17,
+    "who": "God",
+    "text": "And join them one to another into one stick; and they shall become one in thine hand.",
+    "dur": 5.44,
+    "loud": 1.57,
+    "t": [
+      0.0, 0.24, 0.53, 0.82, 1.06, 1.24, 1.69, 1.98, 2.22, 3.26, 3.48, 3.76, 4.08, 4.45, 4.67, 4.85,
+      5.17
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 18,
+    "who": "God",
+    "text": "And when the children of thy people shall speak unto thee, saying, Wilt thou not shew us what thou meanest by these?",
+    "dur": 7.64,
+    "loud": 1.41,
+    "t": [
+      0.0, 0.22, 0.48, 0.7, 1.16, 1.33, 1.55, 1.91, 2.22, 2.54, 2.8, 3.49, 4.65, 4.95, 5.26, 5.51,
+      5.81, 6.01, 6.31, 6.62, 7.09, 7.28
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 19,
+    "who": "God",
+    "text": "Say unto them, Thus saith the Lord GOD; Behold, I will take the stick of Joseph, which is in the hand of Ephraim, and the tribes of Israel his fellows, and will put them with him, even with the stick of Judah, and make them one stick, and they shall be one in mine hand.",
+    "dur": 21.82,
+    "loud": 1.3,
+    "t": [
+      0.0, 0.29, 0.65, 1.74, 2.19, 2.72, 3.08, 3.53, 5.1, 6.54, 6.65, 6.89, 7.13, 7.32, 7.6, 7.75,
+      8.86, 9.12, 9.26, 9.4, 9.57, 9.79, 9.93, 11.24, 11.48, 11.71, 12.1, 12.29, 12.68, 12.92,
+      14.16, 14.3, 14.46, 14.6, 14.77, 14.93, 15.99, 16.22, 16.45, 16.64, 16.91, 17.06, 18.07,
+      18.27, 18.5, 18.74, 18.94, 20.17, 20.36, 20.59, 20.87, 21.02, 21.21, 21.35, 21.59
+    ],
+    "parts": [0, 8, 16, 30, 42]
+  },
+  {
+    "verse": 20,
+    "who": "God",
+    "text": "And the sticks whereon thou writest shall be in thine hand before their eyes.",
+    "dur": 4.42,
+    "loud": 1.15,
+    "t": [0.0, 0.24, 0.47, 0.87, 1.32, 1.6, 2.05, 2.39, 2.58, 2.76, 3.1, 3.39, 3.79, 4.13],
+    "parts": [0]
+  },
+  {
+    "verse": 21,
+    "who": "God",
+    "text": "And say unto them, Thus saith the Lord GOD; Behold, I will take the children of Israel from among the heathen, whither they be gone, and will gather them on every side, and bring them into their own land:",
+    "dur": 14.97,
+    "loud": 1.37,
+    "t": [
+      0.0, 0.23, 0.46, 0.74, 1.57, 1.93, 2.35, 2.65, 3.01, 3.75, 5.24, 5.36, 5.62, 5.88, 6.09, 6.54,
+      6.71, 7.06, 7.33, 7.63, 7.85, 8.93, 9.33, 9.59, 9.75, 10.69, 10.89, 11.13, 11.47, 11.71,
+      11.87, 12.16, 13.28, 13.48, 13.76, 14.0, 14.25, 14.53, 14.73
+    ],
+    "parts": [0, 9, 21, 32]
+  },
+  {
+    "verse": 22,
+    "who": "God",
+    "text": "And I will make them one nation in the land upon the mountains of Israel; and one king shall be king to them all: and they shall be no more two nations, neither shall they be divided into two kingdoms any more at all:",
+    "dur": 14.27,
+    "loud": 1.49,
+    "t": [
+      0.0, 0.23, 0.36, 0.64, 0.93, 1.21, 1.44, 1.83, 2.01, 2.24, 2.52, 2.8, 3.03, 3.57, 3.75, 4.64,
+      4.89, 5.13, 5.44, 5.79, 5.99, 6.29, 6.48, 6.78, 7.8, 8.03, 8.31, 8.65, 8.83, 9.01, 9.29, 9.52,
+      10.69, 11.12, 11.46, 11.74, 11.92, 12.35, 12.63, 12.86, 13.35, 13.58, 13.86, 14.04
+    ],
+    "parts": [0, 15, 24, 32]
+  },
+  {
+    "verse": 23,
+    "who": "God",
+    "text": "Neither shall they defile themselves any more with their idols, nor with their detestable things, nor with any of their transgressions: but I will save them out of all their dwellingplaces, wherein they have sinned, and will cleanse them: so shall they be my people, and I will be their God.",
+    "dur": 19.91,
+    "loud": 1.31,
+    "t": [
+      0.0, 0.45, 0.8, 1.09, 1.49, 2.11, 2.35, 2.64, 2.94, 3.28, 4.29, 4.52, 4.81, 5.15, 5.74, 6.66,
+      6.89, 7.17, 7.4, 7.57, 7.9, 9.47, 9.66, 9.76, 9.99, 10.22, 10.45, 10.64, 10.78, 10.97, 11.24,
+      12.96, 13.32, 13.56, 13.79, 14.7, 14.86, 15.06, 15.36, 16.8, 16.95, 17.24, 17.48, 17.63,
+      17.78, 18.79, 18.98, 19.08, 19.31, 19.45, 19.72
+    ],
+    "parts": [0, 10, 15, 21, 31, 39]
+  },
+  {
+    "verse": 24,
+    "who": "God",
+    "text": "And David my servant shall be king over them; and they all shall have one shepherd: they shall also walk in my judgments, and observe my statutes, and do them.",
+    "dur": 10.03,
+    "loud": 1.26,
+    "t": [
+      0.0, 0.23, 0.57, 0.75, 1.19, 1.53, 1.71, 1.99, 2.28, 3.03, 3.2, 3.42, 3.59, 3.84, 4.05, 4.22,
+      5.31, 5.56, 5.86, 6.12, 6.37, 6.53, 6.7, 7.67, 7.91, 8.37, 8.55, 9.41, 9.62, 9.78
+    ],
+    "parts": [0, 9, 16, 23]
+  },
+  {
+    "verse": 25,
+    "who": "God",
+    "text": "And they shall dwell in the land that I have given unto Jacob my servant, wherein your fathers have dwelt; and they shall dwell therein, even they, and their children, and their children’s children for ever: and my servant David shall be their prince for ever.",
+    "dur": 15.79,
+    "loud": 1.3,
+    "t": [
+      0.0, 0.21, 0.46, 0.76, 1.07, 1.23, 1.44, 1.69, 1.95, 2.06, 2.32, 2.62, 2.87, 3.17, 3.34, 4.29,
+      4.69, 4.95, 5.35, 5.6, 6.45, 6.64, 6.87, 7.14, 7.41, 8.18, 8.54, 9.31, 9.51, 9.79, 10.63,
+      10.83, 11.13, 11.61, 12.04, 12.24, 13.26, 13.46, 13.62, 13.99, 14.28, 14.57, 14.72, 15.01,
+      15.35, 15.55
+    ],
+    "parts": [0, 15, 25, 36]
+  },
+  {
+    "verse": 26,
+    "who": "God",
+    "text": "Moreover I will make a covenant of peace with them; it shall be an everlasting covenant with them: and I will place them, and multiply them, and will set my sanctuary in the midst of them for evermore.",
+    "dur": 14.23,
+    "loud": 1.23,
+    "t": [
+      0.0, 0.6, 0.75, 1.1, 1.45, 1.6, 2.2, 2.42, 2.83, 3.17, 4.42, 4.58, 4.88, 5.04, 5.2, 5.77, 6.2,
+      6.45, 7.55, 7.71, 7.8, 7.99, 8.22, 9.3, 9.51, 9.95, 11.18, 11.39, 11.64, 11.85, 12.01, 12.5,
+      12.66, 12.87, 13.17, 13.33, 13.58, 13.79
+    ],
+    "parts": [0, 10, 18, 26]
+  },
+  {
+    "verse": 27,
+    "who": "God",
+    "text": "My tabernacle also shall be with them: yea, I will be their God, and they shall be my people.",
+    "dur": 6.98,
+    "loud": 1.23,
+    "t": [
+      0.0, 0.21, 0.92, 1.25, 1.65, 1.87, 2.2, 2.69, 3.71, 3.84, 4.13, 4.31, 4.65, 5.55, 5.76, 6.01,
+      6.31, 6.47, 6.63
+    ],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 28,
+    "who": "God",
+    "text": "And the heathen shall know that I the LORD do sanctify Israel, when my sanctuary shall be in the midst of them for evermore.",
+    "dur": 7.58,
+    "loud": 1.61,
+    "t": [
+      0.0, 0.24, 0.49, 0.95, 1.3, 1.6, 1.89, 2.03, 2.27, 2.57, 2.76, 3.27, 4.4, 4.66, 4.83, 5.33,
+      5.63, 5.8, 5.97, 6.18, 6.49, 6.65, 6.92, 7.13
+    ],
+    "parts": [0, 12]
+  }
+]
