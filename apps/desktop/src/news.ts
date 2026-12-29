@@ -27,6 +27,16 @@ const watch = { way: "Watch", to: { place: "watch" } } as const;
 
 export const NEWS: readonly News[] = [
   {
+    version: "0.3.38",
+    lines: [
+      {
+        text: "Learn is new: eleven questions about Christianity, such as what hell is and why God allows suffering, with what the Bible says and how Christians have understood it.",
+        way: "Learn",
+        to: { place: "learn" },
+      },
+    ],
+  },
+  {
     version: "0.3.37",
     lines: [
       {
