@@ -18,6 +18,7 @@ import type {
   Highlighted,
   HowItWent,
   KeptFilm,
+  LearnedQuestion,
   LexiconEntries,
   Location,
   MapPlace,
@@ -442,6 +443,16 @@ export function setWatched(book: string, chapter: number): Promise<void> {
 /** Every chapter whose film was watched to its end, the most recently watched first. */
 export function watchedChapters(): Promise<WatchedChapter[]> {
   return invoke<WatchedChapter[]>("watched_chapters");
+}
+
+/** Marks a question on Learn as read, or as not read again. */
+export function setLearned(question: string, learned: boolean): Promise<void> {
+  return invoke<void>("set_learned", { question, learned });
+}
+
+/** Every question marked as read, the most recently read first. */
+export function learnedQuestions(): Promise<LearnedQuestion[]> {
+  return invoke<LearnedQuestion[]>("learned_questions");
 }
 
 /** Makes verses `from` to `to` favourites, or with no verses the whole chapter. */

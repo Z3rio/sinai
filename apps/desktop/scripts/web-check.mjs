@@ -2,7 +2,8 @@
 // the first chapter to show: the engine, the modules and the worker, working in a browser, with
 // modules sent both ways a host may send a .gz file. The app manifest must read. A chapter's own
 // address must come ready-made, with its text and its guide, before any script runs, and the
-// app must then open on that chapter in that translation. Then, once the service worker has
+// app must then open on that chapter in that translation; and so must a question on Learn, with the
+// verses it quotes. Then, once the service worker has
 // kept everything, the server goes away and the chapter's address must open again. Before all
 // that, every drawing an app fetches for a film must be in the build, as the app expects it. CI
 // runs it; CHROME names the browser when it is not where this looks.
@@ -41,6 +42,9 @@ const EXPECTED = "In the beginning was the Word";
 const CHAPTER = "bsb/john/3";
 const CHAPTER_WORDS = "one and only Son";
 const NEXT = "bsb/john/4";
+// A question's, with words of its own, of a verse it quotes and of the title.
+const QUESTION = "learn/what-is-hell";
+const QUESTION_WORDS = ["Gehenna", "everlasting punishment"];
 const TYPES = {
   ".html": "text/html",
   ".js": "text/javascript",
@@ -244,6 +248,32 @@ async function check() {
   await evaluate("history.back()");
   await until(showsChapter, `Back did not return to ${CHAPTER}.`);
   console.log(`Back returns from ${NEXT}.`);
+
+  // A question on Learn, the same: whole as it is sent, and whole when the app takes its place.
+  const asked = await (await fetch(`http://localhost:${PORT}${FOLDER}${QUESTION}`)).text();
+  for (const part of [
+    ...QUESTION_WORDS,
+    `<link rel="canonical" href="https://www.sinaibible.com${FOLDER}${QUESTION}">`,
+  ]) {
+    if (!asked.includes(part)) throw new Error(`The page at ${QUESTION} comes without ${part}`);
+  }
+  const learn = `http://localhost:${PORT}${FOLDER}learn`;
+  if (!(await (await fetch(learn)).text()).includes(`${FOLDER}${QUESTION}"`)) {
+    throw new Error("Learn's page does not lead to its questions.");
+  }
+  await send("Page.navigate", { url: `http://localhost:${PORT}${FOLDER}${QUESTION}` });
+  await until(
+    () =>
+      evaluate(
+        `document.getElementById("ahead") === null &&
+          ${JSON.stringify(QUESTION_WORDS)}.every((words) => document.body.innerText.includes(words)) &&
+          location.pathname === ${JSON.stringify(FOLDER + QUESTION)}`,
+      ),
+    `The app did not open on ${QUESTION}.`,
+  );
+  console.log(`The app opens on ${QUESTION}.`);
+  await send("Page.navigate", { url: address });
+  await until(showsChapter, `The app did not open on ${CHAPTER} again.`);
 
   server.closeAllConnections();
   server.close();

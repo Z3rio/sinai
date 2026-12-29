@@ -28,6 +28,11 @@ Reading comes first and should feel good; the study tools grow until they match 
 (parallel translations, cross-references, Strong's numbers and lexicons, commentaries,
 highlights, notes).
 
+The main aim (the owner, December 2026): that a reader learns something, takes it away and perhaps
+puts it into their own life. "I think that will be what actually makes this useful versus just any
+other ordinary tool." Reading the raw text does not draw everyone in; a question does ("What is
+hell?"), with how Christians have understood it and why they differ.
+
 Success for the reading screen: reading feels good. The page is the thing, and the reader wants
 to stay and keep reading, closer to a well-made printed Bible than to a web page.
 
@@ -103,6 +108,9 @@ file format for texts. Runs on every desktop system, with phone and web planned.
 
 1. Reading first. Every study feature must leave the reading experience intact.
 2. Fast and quiet. Nothing moves, loads or asks for attention unless the reader caused it.
-3. The text is the authority. The interface never decorates, paraphrases or competes with it.
+3. The text is the authority. The interface never decorates, paraphrases or competes with it. Where
+   Sinai explains in its own words (the chapter guides, the questions on Learn) it stands apart
+   from the text and says where it comes from. Where Christians disagree it gives each side its
+   best reason and the objection to it, and takes no side.
 4. Private by default. Offline, no account, nothing collected.
 5. Open. Open source, open file format, self-hostable sync.

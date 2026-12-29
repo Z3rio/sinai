@@ -44,7 +44,7 @@ device.
 
 ## Home, books, favourites and reading
 
-Across the top of the window are the app's places: **Today**, **Read**, **Watch**, **Explore**,
+Across the top of the window are the app's places: **Today**, **Read**, **Learn**, **Watch**, **Explore**,
 **Plans**, **Stats** and **Yours**. Read is the text where you last were. On a phone the dock's home button opens Today,
 and the others are a row at the top of it. They are in Go to as well.
 
@@ -118,6 +118,18 @@ of its own under the rest, and can be moved back. To change a prayer's words, pr
 pencil beside them, write, and press Enter; Escape leaves them as they were. The cross takes a
 prayer off the list, and for a few seconds **Undo** at the foot of the window puts it back. The
 list is kept with your notes and syncs as they do, sealed.
+
+**Learn** is for the things people ask about Christianity: "Does God exist?", "Why did Jesus have to
+die?", "What is hell?" The questions stand in an order that is good to read them in, but start where
+you like. Each opens a page of five to seven minutes in plain words. It says what the Bible
+says, how Christians have understood it, who holds which view and why, and what the others answer.
+Sinai takes no side. The verses are in the translation you are reading: press one to read it where
+it stands, then press **Learn** to come back to the same spot. At the end are a few things to take
+with you, one thing to try this week, and the books the ideas come from. **Mark as read** ticks the
+question in the list, on your other devices too if you have set up sync. Most pages also have a link
+to a video on YouTube where Cliffe and Stuart Knechtle argue for the Christian faith with students; it
+opens in your browser, and Sinai loads nothing of it. A chapter that belongs to a question says so at its end, and
+the search finds the questions too: try typing `what is hell`.
 
 **Explore** brings the study tools out where you can see them: Themes, People and places, the
 Map, Recall and the Hebrew and Greek words. Each has something for today, which changes at

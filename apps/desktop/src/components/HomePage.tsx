@@ -24,6 +24,7 @@ import { useIsLead, usePane, useView } from "../workspace/pane";
 import { Explore } from "./Explore";
 import { FilmShelf, useFilms } from "./FilmShelf";
 import { Invite } from "./Invite";
+import { Learn } from "./Learn";
 import { LookBackOffer } from "./LookBack";
 import { passageName, when } from "./NotesPanel";
 import { PageBar } from "./PageBar";
@@ -43,8 +44,8 @@ export const sectionColour = (section: Section) =>
   ({ "--accent-h": section.hue, "--accent-c": section.chroma }) as CSSProperties;
 
 /**
- * Home, the pages around the text: Today, where the app opens, and Watch, Explore, Plans, Stats and
- * Yours beside it. Which of them shows is the pane's page (`homePlace`).
+ * Home, the pages around the text: Today, where the app opens, and Learn, Watch, Explore, Plans, Stats
+ * and Yours beside it. Which of them shows is the pane's page (`homePlace`).
  */
 export function HomePage({
   info,
@@ -153,6 +154,8 @@ export function HomePage({
                 />
               ) : null}
             </Today>
+          ) : place === "learn" ? (
+            <Learn info={info} books={books} />
           ) : place === "watch" ? (
             <Watch info={info} books={books} target={next?.target ?? stopped} />
           ) : place === "plans" ? (

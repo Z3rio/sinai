@@ -5,6 +5,7 @@ import {
   placeAsked,
   placeNow,
   placeOpened,
+  questionNow,
   showAddress,
   TODAY,
 } from "./address";
@@ -27,6 +28,7 @@ import { WindowBar } from "./components/WindowBar";
 import { Workspace } from "./components/Workspace";
 import { useKept } from "./film/kept";
 import { useSwipes } from "./gestures";
+import { useLearn } from "./learn";
 import { fetchVoices } from "./naturalVoices";
 import { useNews } from "./news";
 import { useNotes } from "./notes";
@@ -72,7 +74,13 @@ function followAddress(
   if (import.meta.env.MODE !== "web" || document.getElementById("ahead") !== null) return;
   if (library.status !== "ready" || reading.status === "loading" || returning > 0) return;
   showAddress(
-    { info: library.info, books: library.books, page, location: reading.location },
+    {
+      info: library.info,
+      books: library.books,
+      page,
+      location: reading.location,
+      question: useLearn.getState().question,
+    },
     replace,
   );
 }
@@ -91,8 +99,11 @@ async function returnToAddress(): Promise<void> {
     const { library } = reader();
     const place =
       asked === null || library.status !== "ready" ? null : placeAsked(library.books, asked);
-    if (place === null) reader().showHome(undefined, placeNow() ?? "today");
-    else if (place.chapter === null) reader().showBook(place.book);
+    if (place === null) {
+      const home = placeNow() ?? "today";
+      if (home === "learn") useLearn.setState({ question: questionNow(), verse: null });
+      reader().showHome(undefined, home);
+    } else if (place.chapter === null) reader().showBook(place.book);
     else {
       const { book, chapter, verse } = place;
       await reader().goTo({ book, chapter, ...(verse === null ? {} : { verse }) });
@@ -155,6 +166,7 @@ export function App() {
   // And one while the app is open goes there.
   useEffect(() => onOpenedAt((url) => void openFromOutside(url)), []);
   useEffect(() => useReader.subscribe((state) => followAddress(state)), []);
+  useEffect(() => useLearn.subscribe(() => followAddress(useReader.getState())), []);
   // The day's reminder is set afresh each time the app is opened.
   useEffect(() => (ownWindow === null ? keepReminder() : undefined), []);
   useEffect(() => {

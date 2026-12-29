@@ -40,7 +40,7 @@ Write commits and pull request descriptions with the human author only: leave ou
   what gets marked cannot drift apart: change words there, not in one place. Accents count on
   purpose (Swedish å, ä, ö are letters of their own).
 - **Notes are made to sync.** The reader's notes, highlights, marks (favourites, chapters
-  read, films watched), verses by heart and prayers live in their own file (`crates/core/src/notes.rs`, `notes.sqlite` in the app data
+  read, films watched, questions read), verses by heart and prayers live in their own file (`crates/core/src/notes.rs`, `notes.sqlite` in the app data
   folder), never in a module. Rows
   are never deleted: a removal clears the content and keeps the id as a marker. Every change
   sets `dirty` and `updated`, and times come in from the caller (WebAssembly has no clock the
@@ -73,7 +73,10 @@ Write commits and pull request descriptions with the human author only: leave ou
   `src/web/core.ts` uses, so the app opens at once. A new question asked before the first chapter
   shows belongs among them (`Site::answers`). The two spell addresses and titles
   alike and are tested with the same names: change them together. It is served at
-  www.sinaibible.com/read, so everything in the web build is under `/read/`.
+  www.sinaibible.com/read, so everything in the web build is under `/read/`. Learn and its
+  questions have pages too (`crates/cli/src/pages/learn.rs`, laid out as `QuestionPage.tsx` lays
+  them out): the address is spelled from the question as it is asked, so a question already online
+  keeps its words.
 - **Reading aloud goes line by line** (`apps/desktop/src/lines.ts`): what the narrator or one
   speaker says in one verse. Who speaks is worked out once by `pnpm prepare:lines` into
   `apps/desktop/src/data/lines`, for the KJV and the Berean, as places in a verse's words: change

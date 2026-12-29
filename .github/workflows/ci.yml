@@ -105,8 +105,9 @@ jobs:
           # Every file under assets, engine, modules and films is named by what it holds, so a
           # browser may keep it for good; the service worker must be asked for each time. A
           # book's and a chapter's address has no ending: /read/kjv/john/3 is the page
-          # kjv/john/3.html. Home's other places (/read/watch) are the first page, where the app
-          # reads which is asked for. The address Sinai on the web had first goes on to the new one.
+          # kjv/john/3.html, and so are Learn's and its questions' (/read/learn/what-is-hell).
+          # Home's other places (/read/watch) are the first page, where the app reads which is
+          # asked for. The address Sinai on the web had first goes on to the new one.
           cat > .vercel/output/config.json <<'END'
           {
             "version": 3,
@@ -128,6 +129,7 @@ jobs:
                 "continue": true
               },
               { "src": "/read/?", "dest": "/read/index.html" },
+              { "src": "/read/learn", "dest": "/read/learn.html" },
               { "src": "/read/(watch|explore|plans|stats|yours)", "dest": "/read/index.html" },
               { "src": "/read/([a-z0-9]+)/([a-z0-9-]+)/([0-9]+)", "dest": "/read/$1/$2/$3.html" },
               { "src": "/read/([a-z0-9]+)/([a-z0-9-]+)", "dest": "/read/$1/$2.html" },

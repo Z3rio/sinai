@@ -314,6 +314,12 @@ export interface WatchedChapter {
   watched: number;
 }
 
+/** A question on Learn that was read (`learn/index.ts`), by its id, and when. */
+export interface LearnedQuestion {
+  question: string;
+  learned: number;
+}
+
 /** A favourite verse, or a whole chapter when `verse` is null. */
 export interface Favourite {
   book: string;

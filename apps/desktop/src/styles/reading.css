@@ -777,6 +777,33 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The questions on Learn that this chapter is part of the answer to. */
+.chapter-questions {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  margin-top: 26px;
+  font-family: var(--font-sans);
+}
+
+.chapter-question {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  margin: 0 -10px;
+  padding: 5px 10px;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: start;
+  color: var(--ink);
+  border-radius: 6px;
+}
+
+.chapter-question:hover {
+  background: var(--hover);
+}
+
 /* One tap marks the chapter read; it stays quiet beside the way on. */
 .mark-read {
   display: inline-flex;

@@ -7,6 +7,7 @@ import { useAppearance } from "./appearance";
 import { COMPACT } from "./compact";
 import { useDock } from "./components/Dock";
 import { useFinished } from "./components/Finished";
+import { useLearn } from "./learn";
 import { useNaturalVoices } from "./naturalVoices";
 import { useNews } from "./news";
 import { notesInitialState, useNotes } from "./notes";
@@ -209,6 +210,7 @@ let notebook: {
   minutes: number | null;
   byHeart: ByHeart[];
   prayers: Prayer[];
+  learned: { question: string; learned: number }[];
 };
 
 const samePassage = (a: Passage, b: Passage) =>
@@ -265,6 +267,14 @@ function notebookCommand(
     }
     case "watched_chapters":
       return { value: [] };
+    case "set_learned": {
+      const { question, learned } = args as { question: string; learned: boolean };
+      notebook.learned = notebook.learned.filter((entry) => entry.question !== question);
+      if (learned) notebook.learned.unshift({ question, learned: Date.now() });
+      return { value: null };
+    }
+    case "learned_questions":
+      return { value: notebook.learned };
     case "read_chapters":
       return {
         value: [...notebook.read]
@@ -597,6 +607,7 @@ describe("App", () => {
     useReader.setState({ ...initialState, page: { kind: "text" } });
     useNotes.setState(notesInitialState);
     useOpened.setState({ opened: {} });
+    useLearn.setState({ question: null, verse: null });
     // A reader who has been welcomed, with nothing new to be told.
     useWelcome.setState({ seen: true, newcomer: null, first: "read" });
     useNews.setState({ news: null, current: null });
@@ -610,6 +621,7 @@ describe("App", () => {
       notes: [],
       highlights: new Map(),
       read: new Map(),
+      learned: [],
       favourites: new Map(),
       clock: 1000,
       server: null,
@@ -1447,6 +1459,69 @@ describe("App", () => {
     await user.click(screen.getByRole("button", { name: "Open people and places" }));
     expect(
       await screen.findByRole("region", { name: "People and places in this chapter" }, slow),
+    ).toBeInTheDocument();
+  });
+
+  it("answers a question on a page of its own on Learn, and remembers that it was read", async () => {
+    useReader.setState({ page: { kind: "home", place: "learn" } });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    const list = within(await screen.findByRole("region", { name: /^Begin here/ }));
+    await user.click(list.getByRole("button", { name: /What is hell\?.*\smin$/ }));
+    // The page stands in the place of the list, each way of understanding it with its verse.
+    const title = { level: 1, name: "What is hell?" };
+    expect(await screen.findByRole("heading", title)).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /^Begin here/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Being cut off from God" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Genesis 37:35/ })).toBeInTheDocument();
+    // This Bible has no Matthew, so nothing leads there.
+    expect(screen.queryByRole("button", { name: /25:46/ })).toBeNull();
+    // A video is a link out, and nothing of it is loaded here.
+    expect(screen.getByRole("link", { name: /on YouTube/ })).toHaveAttribute("target", "_blank");
+
+    // From another place of the window the page is found as it was left.
+    await user.click(place("Yours"));
+    await user.click(place("Learn"));
+    expect(await screen.findByRole("heading", title)).toBeInTheDocument();
+
+    // Read, on to the next question, and back to the list, which has it ticked.
+    await user.click(screen.getByRole("button", { name: "Mark as read" }));
+    expect(invoke).toHaveBeenCalledWith("set_learned", { question: "hell", learned: true });
+    await user.click(screen.getByRole("button", { name: "How should you live your life?" }));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "How should you live your life?" }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Back to Learn" }));
+    const again = within(await screen.findByRole("region", { name: /^Begin here/ }));
+    expect(again.getByText(/^1 of \d+ read$/)).toBeInTheDocument();
+    expect(again.getByRole("button", { name: /^Read ?What is hell/ })).toBeInTheDocument();
+  });
+
+  it("leads from a chapter and from the search to the questions they are about", async () => {
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole("heading", { level: 1, name: "John 1" });
+    const about = await screen.findByRole("region", { name: "Questions about this chapter" });
+    await user.click(within(about).getByRole("button", { name: "Who was Jesus?" }));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Who was Jesus?" }),
+    ).toBeInTheDocument();
+
+    // Put as a question it stands before the search of the text; as a word, after it.
+    await user.keyboard("{Control>}k{/Control}");
+    const box = await screen.findByRole("combobox", { name: "Place or words" });
+    await user.type(box, "what is hell");
+    const names = () => screen.getAllByRole("option").map((row) => row.textContent ?? "");
+    expect(names()[0]).toMatch(/^What is hell\?/);
+    await user.clear(box);
+    await user.type(box, "hell");
+    expect(names()[0]).toMatch(/^Search for/);
+    await user.click(screen.getByRole("option", { name: /^What is hell\?/ }));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "What is hell?" }),
     ).toBeInTheDocument();
   });
 

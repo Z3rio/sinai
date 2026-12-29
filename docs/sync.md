@@ -32,8 +32,10 @@ Each note, each highlighted verse, each mark, each passage learnt by heart and e
 one record, and so is the reading plan. Its **name** says what it is: `note:<id>`,
 `highlight:<BOOK>.<chapter>.<verse>`, `mark:<kind>:<BOOK>.<chapter>.<verse>`, `plan`,
 `by_heart:<BOOK>.<chapter>.<verse>-<end chapter>.<end verse>` or `prayer:<id>`. A mark's kind is `favourite` (a verse, or a
-whole chapter as verse 0), `read` (a chapter, always verse 0) or `watched` (a chapter whose film
-was watched to its end, always verse 0; its `updated` is when it last was). There is one plan record, as
+whole chapter as verse 0), `read` (a chapter, always verse 0), `watched` (a chapter whose film
+was watched to its end, always verse 0; its `updated` is when it last was) or `learned` (a question
+on Learn that was read: its name, such as `how-to-live`, stands in the place of the book, and its
+chapter and verse are 0). There is one plan record, as
 the reader follows one plan at a time. On the wire a record goes by its **id**,
 the first 16 bytes of `HMAC-SHA256(names key, name)` as 32 hex characters, so the server
 cannot tell which verses are highlighted.
@@ -120,7 +122,7 @@ longer or shorter, it may say the reader is ahead, or offer to move the plan to 
 off. If the reader moves, restarts or stops the plan there, it writes the record back without
 `minutes`, and as the later change that takes the time away on every device: the plan stays, at
 its own length, until the time is said again. A film watched came
-later still, as a kind of mark, and needs no such pull: a client from before it has marks, so it
+later still, as a kind of mark, and a question read on Learn after it. Neither needs such a pull: a client from before it has marks, so it
 keeps the record like any mark, shows nothing for it, and sends it on unchanged if it is ever
 asked to send everything.
 Single records are never removed from the server; the reader can delete the whole space (below).

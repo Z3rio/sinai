@@ -8,6 +8,7 @@ import {
   placeAsked,
   placeBy,
   placeOpened,
+  questionAt,
   type Showing,
   showAddress,
   slugOf,
@@ -15,6 +16,7 @@ import {
   verseLink,
 } from "./address";
 import * as api from "./api";
+import { QUESTIONS, questionBy } from "./learn";
 import type { Book, ModuleInfo } from "./types";
 
 vi.mock("./api", async (original) => ({
@@ -75,6 +77,29 @@ describe("reading an address", () => {
     expect(placeBy("/read/", "/read/kjv")).toBeNull();
     expect(placeBy("/read/", "/watch")).toBeNull();
     expect(askedBy("/read/", "/read/plans", "")).toBeNull();
+  });
+
+  it("reads a question on Learn, each at an address that must not change", () => {
+    // The pages are found by these (crates/cli/src/pages/learn.rs): a question asked in other
+    // words would leave the old address with nothing at it.
+    expect(QUESTIONS.map((question) => slugOf(question.asks))).toEqual([
+      "does-god-exist",
+      "who-was-jesus",
+      "why-did-jesus-have-to-die",
+      "did-jesus-really-rise-from-the-dead",
+      "what-does-it-mean-to-be-saved",
+      "why-does-god-allow-suffering",
+      "can-you-trust-the-bible",
+      "why-are-there-so-many-churches",
+      "what-happens-when-you-die",
+      "what-is-hell",
+      "how-should-you-live-your-life",
+    ]);
+    expect(questionAt("/read/", "/read/learn/what-is-hell")?.id).toBe("hell");
+    expect(placeBy("/read/", "/read/learn/what-is-hell")).toBe("learn");
+    expect(askedBy("/read/", "/read/learn/what-is-hell", "")).toBeNull();
+    expect(questionAt("/read/", "/read/learn")).toBeNull();
+    expect(questionAt("/read/", "/read/learn/what-is-love")).toBeNull();
   });
 
   it("reads a chapter, a verse and a book's page", () => {
@@ -178,6 +203,14 @@ describe("the address of what is shown", () => {
   it("is the folder at home, the book for its page and the chapter for the text", () => {
     expect(addressOf("/read/", showing({ kind: "home" }))).toBe("/read/");
     expect(addressOf("/read/", showing({ kind: "home", place: "plans" }))).toBe("/read/plans");
+    const question = questionBy("hell") ?? null;
+    const learn = { ...showing({ kind: "home", place: "learn" }), question };
+    expect(addressOf("/read/", learn)).toBe("/read/learn/what-is-hell");
+    // It stays open while the reader is elsewhere, which has an address of its own.
+    expect(addressOf("/read/", { ...showing({ kind: "home" }), question })).toBe("/read/");
+    expect(addressOf("/read/", { ...showing({ kind: "text" }), question })).toBe(
+      "/read/kjv/john/3",
+    );
     expect(addressOf("/read/", showing({ kind: "book", book: "1SA" }))).toBe("/read/kjv/1-samuel");
     expect(addressOf("/read/", showing({ kind: "text" }))).toBe("/read/kjv/john/3");
   });
@@ -198,6 +231,11 @@ describe("the address of what is shown", () => {
   it("titles the tab as the ready-made page is titled", () => {
     expect(titleOf(showing({ kind: "home" }))).toBe("Read the Bible online · Sinai");
     expect(titleOf(showing({ kind: "home", place: "watch" }))).toBe("Watch · Sinai");
+    const learn = showing({ kind: "home", place: "learn" });
+    expect(titleOf(learn)).toBe("Questions about Christianity · Sinai");
+    expect(titleOf({ ...learn, question: questionBy("hell") ?? null })).toBe(
+      "What is hell? · Sinai",
+    );
     expect(titleOf(showing({ kind: "book", book: "JHN" }))).toBe(
       "John · King James Version (KJV) · Sinai",
     );

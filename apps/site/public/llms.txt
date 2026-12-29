@@ -21,6 +21,22 @@ The book is the translation's own name for it, in lower case with hyphens: `1-sa
 - [Berean Standard Bible](https://www.sinaibible.com/read/bsb/genesis/1): `bsb`, modern English. Public domain.
 - [Svenska 1917](https://www.sinaibible.com/read/swe1917/forsta-moseboken/1): `swe1917`, Swedish, with the Apocrypha. Public domain.
 
+## Questions about Christianity
+
+What Christians believe and why, where they disagree, and what to do with it, at https://www.sinaibible.com/read/learn. Each page gives a short answer, what the Bible says, the main views with who holds them and what is said against them, and the works they come from. It takes no side between them.
+
+- [Does God exist?](https://www.sinaibible.com/read/learn/does-god-exist)
+- [Who was Jesus?](https://www.sinaibible.com/read/learn/who-was-jesus)
+- [Why did Jesus have to die?](https://www.sinaibible.com/read/learn/why-did-jesus-have-to-die)
+- [Did Jesus really rise from the dead?](https://www.sinaibible.com/read/learn/did-jesus-really-rise-from-the-dead)
+- [What does it mean to be saved?](https://www.sinaibible.com/read/learn/what-does-it-mean-to-be-saved)
+- [Why does God allow suffering?](https://www.sinaibible.com/read/learn/why-does-god-allow-suffering)
+- [Can you trust the Bible?](https://www.sinaibible.com/read/learn/can-you-trust-the-bible)
+- [Why are there so many churches?](https://www.sinaibible.com/read/learn/why-are-there-so-many-churches)
+- [What happens when you die?](https://www.sinaibible.com/read/learn/what-happens-when-you-die)
+- [What is hell?](https://www.sinaibible.com/read/learn/what-is-hell)
+- [How should you live your life?](https://www.sinaibible.com/read/learn/how-should-you-live-your-life)
+
 ## The guides
 
 Each chapter page opens with a guide written for Sinai: one paragraph on the point of the chapter, the chapter step by step with verse ranges, and why it matters. Where Christians read a passage differently, the guide says so. English chapters have English guides and Swedish chapters Swedish ones. Each book's page has an introduction: what the book is about, who wrote it and when, how it goes, and its best-known passages.
