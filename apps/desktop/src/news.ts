@@ -27,6 +27,15 @@ const watch = { way: "Watch", to: { place: "watch" } } as const;
 
 export const NEWS: readonly News[] = [
   {
+    version: "0.3.37",
+    lines: [
+      {
+        text: "Three new films: the road to Emmaus (Luke 24), Pentecost (Acts 2) and Saul on the road to Damascus (Acts 9). There are thirty-three now.",
+        ...watch,
+      },
+    ],
+  },
+  {
     version: "0.3.36",
     lines: [
       {
