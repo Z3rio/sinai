@@ -1,0 +1,667 @@
+[
+  {
+    "verse": 1,
+    "who": null,
+    "text": "And Saul, yet breathing out threatenings and slaughter against the disciples of the Lord, went unto the high priest,",
+    "dur": 7.28,
+    "loud": 1.29,
+    "t": [
+      0.0, 0.29, 1.23, 1.44, 1.93, 2.14, 2.77, 2.98, 3.47, 3.86, 4.07, 4.56, 4.72, 4.93, 5.78, 6.07,
+      6.36, 6.59, 6.88
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 2,
+    "who": null,
+    "text": "And desired of him letters to Damascus to the synagogues, that if he found any of this way, whether they were men or women, he might bring them bound unto Jerusalem.",
+    "dur": 10.38,
+    "loud": 1.44,
+    "t": [
+      0.0, 0.24, 0.69, 0.88, 1.11, 1.57, 1.75, 2.26, 2.44, 2.68, 3.9, 4.13, 4.28, 4.43, 4.71, 4.9,
+      5.05, 5.29, 6.05, 6.41, 6.64, 6.87, 7.06, 7.21, 8.14, 8.32, 8.64, 8.97, 9.24, 9.57, 9.85
+    ],
+    "parts": [0, 10, 18]
+  },
+  {
+    "verse": 3,
+    "who": null,
+    "text": "And as he journeyed, he came near Damascus: and suddenly there shined round about him a light from heaven:",
+    "dur": 6.85,
+    "loud": 1.39,
+    "t": [
+      0.0, 0.21, 0.37, 0.53, 1.53, 1.75, 2.09, 2.43, 3.63, 3.84, 4.3, 4.61, 4.97, 5.28, 5.59, 5.8,
+      5.92, 6.23, 6.49
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 4,
+    "who": null,
+    "text": "And he fell to the earth, and heard a voice saying unto him,",
+    "dur": 3.85,
+    "loud": 1.2,
+    "t": [0.0, 0.19, 0.34, 0.58, 0.73, 0.92, 1.87, 2.11, 2.45, 2.58, 2.93, 3.32, 3.61],
+    "parts": [0]
+  },
+  {
+    "verse": 4,
+    "who": "Jesus",
+    "text": "Saul, Saul, why persecutest thou me?",
+    "dur": 3.85,
+    "loud": 0.99,
+    "t": [0.0, 0.95, 2.04, 2.35, 3.22, 3.61],
+    "parts": [0]
+  },
+  {
+    "verse": 5,
+    "who": null,
+    "text": "And he said,",
+    "dur": 0.75,
+    "loud": 2.2,
+    "t": [0.0, 0.25, 0.44],
+    "parts": [0]
+  },
+  {
+    "verse": 5,
+    "who": "Paul",
+    "text": "Who art thou, Lord?",
+    "dur": 1.62,
+    "loud": 1.33,
+    "t": [0.0, 0.21, 0.43, 0.79],
+    "parts": [0]
+  },
+  {
+    "verse": 5,
+    "who": null,
+    "text": "And the Lord said,",
+    "dur": 1.05,
+    "loud": 1.6,
+    "t": [0.0, 0.24, 0.47, 0.76],
+    "parts": [0]
+  },
+  {
+    "verse": 5,
+    "who": "Jesus",
+    "text": "I am Jesus whom thou persecutest: it is hard for thee to kick against the pricks.",
+    "dur": 5.8,
+    "loud": 1.11,
+    "t": [
+      0.0, 0.18, 0.44, 0.92, 1.32, 1.73, 3.13, 3.31, 3.49, 3.77, 4.0, 4.29, 4.46, 4.75, 5.18, 5.41
+    ],
+    "parts": [0, 6]
+  },
+  {
+    "verse": 6,
+    "who": null,
+    "text": "And he trembling and astonished said,",
+    "dur": 2.23,
+    "loud": 1.66,
+    "t": [0.0, 0.25, 0.45, 1.03, 1.28, 1.92],
+    "parts": [0]
+  },
+  {
+    "verse": 6,
+    "who": "Paul",
+    "text": "Lord, what wilt thou have me to do?",
+    "dur": 2.67,
+    "loud": 1.2,
+    "t": [0.0, 0.76, 1.08, 1.41, 1.73, 2.06, 2.26, 2.47],
+    "parts": [0]
+  },
+  {
+    "verse": 6,
+    "who": null,
+    "text": "And the Lord said unto him,",
+    "dur": 1.68,
+    "loud": 1.21,
+    "t": [0.0, 0.25, 0.5, 0.81, 1.12, 1.42],
+    "parts": [0]
+  },
+  {
+    "verse": 6,
+    "who": "Jesus",
+    "text": "Arise, and go into the city, and it shall be told thee what thou must do.",
+    "dur": 5.55,
+    "loud": 1.0,
+    "t": [
+      0.0, 1.18, 1.43, 1.62, 1.92, 2.16, 2.93, 3.17, 3.36, 3.71, 3.89, 4.19, 4.48, 4.77, 5.07, 5.36
+    ],
+    "parts": [0]
+  },
+  {
+    "verse": 7,
+    "who": null,
+    "text": "And the men which journeyed with him stood speechless, hearing a voice, but seeing no man.",
+    "dur": 5.88,
+    "loud": 1.51,
+    "t": [
+      0.0, 0.21, 0.42, 0.63, 0.94, 1.43, 1.69, 1.9, 2.21, 3.27, 3.71, 3.84, 4.67, 4.94, 5.39, 5.6
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 8,
+    "who": null,
+    "text": "And Saul arose from the earth; and when his eyes were opened, he saw no man: but they led him by the hand, and brought him into Damascus.",
+    "dur": 9.43,
+    "loud": 1.17,
+    "t": [
+      0.0, 0.22, 0.48, 0.8, 1.07, 1.28, 2.28, 2.48, 2.72, 2.92, 3.16, 3.4, 4.24, 4.46, 4.74, 4.95,
+      5.84, 6.03, 6.26, 6.44, 6.63, 6.77, 6.96, 7.81, 8.03, 8.46, 8.68, 8.95
+    ],
+    "parts": [0, 12, 23]
+  },
+  {
+    "verse": 9,
+    "who": null,
+    "text": "And he was three days without sight, and neither did eat nor drink.",
+    "dur": 4.47,
+    "loud": 1.57,
+    "t": [0.0, 0.23, 0.41, 0.64, 0.97, 1.25, 1.68, 2.66, 2.91, 3.38, 3.62, 3.87, 4.12],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 10,
+    "who": null,
+    "text": "And there was a certain disciple at Damascus, named Ananias; and to him said the Lord in a vision,",
+    "dur": 6.92,
+    "loud": 1.34,
+    "t": [
+      0.0, 0.23, 0.56, 0.79, 0.92, 1.36, 1.84, 2.02, 3.01, 3.56, 4.9, 5.12, 5.29, 5.51, 5.78, 6.0,
+      6.27, 6.44, 6.56
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 10,
+    "who": "Jesus",
+    "text": "Ananias.",
+    "dur": 0.97,
+    "loud": 1.53,
+    "t": [0.0],
+    "parts": [0]
+  },
+  {
+    "verse": 10,
+    "who": null,
+    "text": "And he said,",
+    "dur": 0.75,
+    "loud": 2.2,
+    "t": [0.0, 0.25, 0.44],
+    "parts": [0]
+  },
+  {
+    "verse": 10,
+    "who": "Ananias of Damascus",
+    "text": "Behold, I am here, Lord.",
+    "dur": 1.88,
+    "loud": 1.13,
+    "t": [0.0, 0.66, 0.84, 1.09, 1.48],
+    "parts": [0]
+  },
+  {
+    "verse": 11,
+    "who": null,
+    "text": "And the Lord said unto him,",
+    "dur": 1.68,
+    "loud": 1.21,
+    "t": [0.0, 0.25, 0.5, 0.81, 1.12, 1.42],
+    "parts": [0]
+  },
+  {
+    "verse": 11,
+    "who": "Jesus",
+    "text": "Arise, and go into the street which is called Straight, and enquire in the house of Judas for one called Saul, of Tarsus: for, behold, he prayeth,",
+    "dur": 12.38,
+    "loud": 0.96,
+    "t": [
+      0.0, 1.18, 1.4, 1.57, 1.84, 2.06, 2.43, 2.75, 2.92, 3.28, 4.36, 4.61, 5.09, 5.29, 5.55, 5.91,
+      6.11, 6.48, 6.73, 6.99, 7.41, 8.29, 8.6, 9.69, 10.6, 11.68, 11.88
+    ],
+    "parts": [0, 10, 21]
+  },
+  {
+    "verse": 12,
+    "who": "Jesus",
+    "text": "And hath seen in a vision a man named Ananias coming in, and putting his hand on him, that he might receive his sight.",
+    "dur": 8.22,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.29, 0.65, 1.0, 1.23, 1.39, 1.88, 2.04, 2.33, 2.75, 3.3, 3.78, 4.45, 4.66, 5.07, 5.29,
+      5.55, 5.72, 6.41, 6.7, 6.88, 7.21, 7.65, 7.89
+    ],
+    "parts": [0, 12]
+  },
+  {
+    "verse": 13,
+    "who": null,
+    "text": "Then Ananias answered,",
+    "dur": 1.65,
+    "loud": 1.47,
+    "t": [0.0, 0.39, 0.98],
+    "parts": [0]
+  },
+  {
+    "verse": 13,
+    "who": "Ananias of Damascus",
+    "text": "Lord, I have heard by many of this man, how much evil he hath done to thy saints at Jerusalem:",
+    "dur": 6.47,
+    "loud": 0.94,
+    "t": [
+      0.0, 0.33, 0.48, 0.81, 1.2, 1.4, 1.73, 1.94, 2.27, 2.88, 3.15, 3.48, 3.82, 4.03, 4.36, 4.69,
+      4.9, 5.18, 5.63, 5.84
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 14,
+    "who": "Ananias of Damascus",
+    "text": "And here he hath authority from the chief priests to bind all that call on thy name.",
+    "dur": 5.4,
+    "loud": 1.02,
+    "t": [
+      0.0, 0.26, 0.58, 0.79, 1.11, 1.72, 2.04, 2.31, 2.69, 3.18, 3.39, 3.71, 3.97, 4.29, 4.61, 4.82,
+      5.08
+    ],
+    "parts": [0, 15]
+  },
+  {
+    "verse": 15,
+    "who": null,
+    "text": "But the Lord said unto him,",
+    "dur": 1.55,
+    "loud": 1.12,
+    "t": [0.0, 0.23, 0.46, 0.75, 1.03, 1.32],
+    "parts": [0]
+  },
+  {
+    "verse": 15,
+    "who": "Jesus",
+    "text": "Go thy way: for he is a chosen vessel unto me, to bear my name before the Gentiles, and kings, and the children of Israel:",
+    "dur": 9.12,
+    "loud": 1.07,
+    "t": [
+      0.0, 0.26, 0.59, 1.23, 1.48, 1.67, 1.87, 2.01, 2.42, 2.84, 3.15, 3.77, 3.97, 4.28, 4.49, 4.8,
+      5.23, 5.49, 6.41, 6.73, 7.63, 7.86, 8.09, 8.57, 8.74
+    ],
+    "parts": [0, 11, 18]
+  },
+  {
+    "verse": 16,
+    "who": "Jesus",
+    "text": "For I will shew him how great things he must suffer for my name’s sake.",
+    "dur": 4.1,
+    "loud": 1.07,
+    "t": [0.0, 0.24, 0.37, 0.66, 0.95, 1.19, 1.43, 1.77, 2.17, 2.35, 2.65, 3.04, 3.28, 3.47, 3.81],
+    "parts": [0]
+  },
+  {
+    "verse": 17,
+    "who": null,
+    "text": "And Ananias went his way, and entered into the house; and putting his hands on him said,",
+    "dur": 5.9,
+    "loud": 1.79,
+    "t": [
+      0.0, 0.28, 0.82, 1.16, 1.45, 2.28, 2.48, 2.87, 3.12, 3.32, 4.14, 4.35, 4.75, 4.96, 5.27, 5.43,
+      5.64
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 17,
+    "who": "Ananias of Damascus",
+    "text": "Brother Saul, the Lord, even Jesus, that appeared unto thee in the way as thou camest, hath sent me, that thou mightest receive thy sight, and be filled with the Holy Ghost.",
+    "dur": 12.47,
+    "loud": 0.99,
+    "t": [
+      0.0, 0.53, 1.23, 1.51, 2.07, 2.54, 3.51, 3.78, 4.26, 4.54, 4.81, 4.98, 5.21, 5.43, 5.61, 5.88,
+      6.57, 6.92, 7.26, 7.91, 8.22, 8.52, 9.05, 9.53, 9.78, 10.53, 10.76, 10.94, 11.33, 11.62,
+      11.85, 12.14
+    ],
+    "parts": [0, 6, 16, 25]
+  },
+  {
+    "verse": 18,
+    "who": null,
+    "text": "And immediately there fell from his eyes as it had been scales: and he received sight forthwith, and arose, and was baptized.",
+    "dur": 8.6,
+    "loud": 1.25,
+    "t": [
+      0.0, 0.23, 0.86, 1.19, 1.46, 1.74, 1.97, 2.24, 2.42, 2.6, 2.82, 3.1, 4.02, 4.23, 4.39, 4.82,
+      5.12, 6.18, 6.48, 7.41, 7.7, 7.99
+    ],
+    "parts": [0, 12, 19]
+  },
+  {
+    "verse": 19,
+    "who": null,
+    "text": "And when he had received meat, he was strengthened. Then was Saul certain days with the disciples which were at Damascus.",
+    "dur": 7.78,
+    "loud": 1.4,
+    "t": [
+      0.0, 0.2, 0.45, 0.61, 0.81, 1.23, 1.94, 2.09, 2.28, 3.97, 4.25, 4.48, 4.76, 5.19, 5.47, 5.75,
+      5.97, 6.51, 6.84, 7.12, 7.29
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 20,
+    "who": null,
+    "text": "And straightway he preached Christ in the synagogues, that he is the Son of God.",
+    "dur": 4.72,
+    "loud": 1.19,
+    "t": [0.0, 0.22, 0.83, 1.0, 1.46, 1.82, 1.99, 2.21, 3.32, 3.58, 3.75, 3.92, 4.13, 4.34, 4.51],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 21,
+    "who": null,
+    "text": "But all that heard him were amazed, and said;",
+    "dur": 2.85,
+    "loud": 1.16,
+    "t": [0.0, 0.21, 0.42, 0.67, 0.98, 1.19, 1.44, 2.21, 2.5],
+    "parts": [0]
+  },
+  {
+    "verse": 21,
+    "who": "Everyone",
+    "text": "Is not this he that destroyed them which called on this name in Jerusalem, and came hither for that intent, that he might bring them bound unto the chief priests?",
+    "dur": 10.2,
+    "loud": 1.41,
+    "t": [
+      0.0, 0.19, 0.45, 0.75, 0.95, 1.25, 1.84, 2.14, 2.51, 2.92, 3.12, 3.42, 3.73, 3.93, 4.85, 5.09,
+      5.39, 5.79, 6.04, 6.33, 7.11, 7.4, 7.58, 7.92, 8.26, 8.55, 8.89, 9.18, 9.41, 9.75
+    ],
+    "parts": [0, 14, 29]
+  },
+  {
+    "verse": 22,
+    "who": null,
+    "text": "But Saul increased the more in strength, and confounded the Jews which dwelt at Damascus, proving that this is very Christ.",
+    "dur": 8.05,
+    "loud": 1.26,
+    "t": [
+      0.0, 0.21, 0.46, 0.95, 1.16, 1.41, 1.57, 2.61, 2.86, 3.51, 3.76, 4.07, 4.44, 4.8, 5.0, 6.18,
+      6.62, 6.91, 7.19, 7.37, 7.66
+    ],
+    "parts": [0, 7, 15]
+  },
+  {
+    "verse": 23,
+    "who": null,
+    "text": "And after that many days were fulfilled, the Jews took counsel to kill him:",
+    "dur": 4.83,
+    "loud": 1.21,
+    "t": [0.0, 0.22, 0.54, 0.82, 1.09, 1.36, 1.63, 2.76, 3.01, 3.31, 3.61, 4.08, 4.27, 4.58],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 24,
+    "who": null,
+    "text": "But their laying await was known of Saul. And they watched the gates day and night to kill him.",
+    "dur": 5.67,
+    "loud": 1.24,
+    "t": [
+      0.0, 0.22, 0.54, 0.9, 1.22, 1.44, 1.75, 1.92, 3.01, 3.21, 3.47, 3.85, 4.06, 4.35, 4.56, 4.76,
+      5.06, 5.22, 5.47
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 25,
+    "who": null,
+    "text": "Then the disciples took him by night, and let him down by the wall in a basket.",
+    "dur": 5.08,
+    "loud": 1.37,
+    "t": [
+      0.0, 0.28, 0.51, 1.04, 1.32, 1.54, 1.72, 2.67, 2.91, 3.14, 3.38, 3.66, 3.85, 4.08, 4.37, 4.55,
+      4.68
+    ],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 26,
+    "who": null,
+    "text": "And when Saul was come to Jerusalem, he assayed to join himself to the disciples: but they were all afraid of him, and believed not that he was a disciple.",
+    "dur": 9.62,
+    "loud": 1.18,
+    "t": [
+      0.0, 0.23, 0.51, 0.79, 1.02, 1.3, 1.48, 2.53, 2.71, 3.14, 3.32, 3.6, 4.04, 4.21, 4.44, 5.55,
+      5.73, 5.95, 6.17, 6.34, 6.64, 6.78, 7.48, 7.7, 8.16, 8.38, 8.65, 8.82, 9.04, 9.16
+    ],
+    "parts": [0, 7, 15]
+  },
+  {
+    "verse": 27,
+    "who": null,
+    "text": "But Barnabas took him, and brought him to the apostles, and declared unto them how he had seen the Lord in the way, and that he had spoken to him, and how he had preached boldly at Damascus in the name of Jesus.",
+    "dur": 13.45,
+    "loud": 1.28,
+    "t": [
+      0.0, 0.23, 0.73, 1.02, 1.82, 2.01, 2.38, 2.58, 2.73, 2.92, 3.84, 4.05, 4.5, 4.75, 5.01, 5.22,
+      5.39, 5.6, 5.86, 6.07, 6.32, 6.49, 6.7, 7.56, 7.75, 7.99, 8.14, 8.33, 8.65, 8.8, 9.77, 10.0,
+      10.24, 10.42, 10.66, 11.15, 11.54, 11.73, 12.22, 12.41, 12.64, 12.93, 13.11
+    ],
+    "parts": [0, 10, 23, 38]
+  },
+  {
+    "verse": 28,
+    "who": null,
+    "text": "And he was with them coming in and going out at Jerusalem.",
+    "dur": 3.2,
+    "loud": 1.33,
+    "t": [0.0, 0.23, 0.4, 0.62, 0.9, 1.18, 1.55, 1.73, 1.95, 2.27, 2.5, 2.68],
+    "parts": [0]
+  },
+  {
+    "verse": 29,
+    "who": null,
+    "text": "And he spake boldly in the name of the Lord Jesus, and disputed against the Grecians: but they went about to slay him.",
+    "dur": 7.65,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.23, 0.42, 0.76, 1.15, 1.33, 1.56, 1.85, 2.03, 2.27, 2.55, 3.39, 3.62, 4.1, 4.53, 4.76,
+      5.97, 6.18, 6.44, 6.7, 7.01, 7.18, 7.44
+    ],
+    "parts": [0, 11, 16]
+  },
+  {
+    "verse": 30,
+    "who": null,
+    "text": "Which when the brethren knew, they brought him down to Cæsarea, and sent him forth to Tarsus.",
+    "dur": 6.22,
+    "loud": 1.23,
+    "t": [
+      0.0, 0.29, 0.54, 0.74, 1.17, 1.94, 2.21, 2.64, 2.86, 3.13, 3.31, 4.32, 4.59, 4.92, 5.18, 5.57,
+      5.78
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 31,
+    "who": null,
+    "text": "Then had the churches rest throughout all Judæa and Galilee and Samaria, and were edified; and walking in the fear of the Lord, and in the comfort of the Holy Ghost, were multiplied.",
+    "dur": 12.65,
+    "loud": 1.4,
+    "t": [
+      0.0, 0.35, 0.64, 0.92, 1.53, 1.88, 2.61, 2.89, 3.31, 3.59, 4.13, 4.42, 5.55, 5.77, 6.03, 7.0,
+      7.2, 7.57, 7.72, 7.91, 8.15, 8.3, 8.5, 9.27, 9.47, 9.62, 9.82, 10.2, 10.35, 10.55, 10.79,
+      11.66, 11.98
+    ],
+    "parts": [0, 12, 23, 31]
+  },
+  {
+    "verse": 32,
+    "who": null,
+    "text": "And it came to pass, as Peter passed throughout all quarters, he came down also to the saints which dwelt at Lydda.",
+    "dur": 7.83,
+    "loud": 1.37,
+    "t": [
+      0.0, 0.24, 0.42, 0.71, 0.9, 1.78, 1.97, 2.31, 2.71, 3.32, 3.56, 4.59, 4.78, 5.09, 5.39, 5.7,
+      5.89, 6.14, 6.55, 6.91, 7.27, 7.47
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 33,
+    "who": null,
+    "text": "And there he found a certain man named Æneas, which had kept his bed eight years, and was sick of the palsy.",
+    "dur": 7.4,
+    "loud": 1.3,
+    "t": [
+      0.0, 0.27, 0.66, 0.87, 1.26, 1.41, 1.92, 2.19, 2.58, 3.26, 3.6, 3.84, 4.13, 4.36, 4.6, 4.94,
+      5.98, 6.2, 6.42, 6.69, 6.86, 7.08
+    ],
+    "parts": [0, 9, 16]
+  },
+  {
+    "verse": 34,
+    "who": null,
+    "text": "And Peter said unto him,",
+    "dur": 1.48,
+    "loud": 1.5,
+    "t": [0.0, 0.25, 0.61, 0.92, 1.22],
+    "parts": [0]
+  },
+  {
+    "verse": 34,
+    "who": "Peter",
+    "text": "Æneas, Jesus Christ maketh thee whole: arise, and make thy bed.",
+    "dur": 6.15,
+    "loud": 1.04,
+    "t": [0.0, 1.37, 1.77, 2.24, 2.7, 3.05, 3.8, 5.04, 5.3, 5.62, 5.89],
+    "parts": [0, 6]
+  },
+  {
+    "verse": 34,
+    "who": null,
+    "text": "And he arose immediately.",
+    "dur": 1.57,
+    "loud": 1.36,
+    "t": [0.0, 0.26, 0.47, 0.85],
+    "parts": [0]
+  },
+  {
+    "verse": 35,
+    "who": null,
+    "text": "And all that dwelt at Lydda and Saron saw him, and turned to the Lord.",
+    "dur": 4.25,
+    "loud": 1.12,
+    "t": [0.0, 0.23, 0.46, 0.74, 1.07, 1.25, 1.59, 1.82, 2.15, 2.38, 3.08, 3.29, 3.63, 3.79, 4.0],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 36,
+    "who": null,
+    "text": "Now there was at Joppa a certain disciple named Tabitha, which by interpretation is called Dorcas: this woman was full of good works and almsdeeds which she did.",
+    "dur": 10.15,
+    "loud": 1.19,
+    "t": [
+      0.0, 0.23, 0.57, 0.8, 0.98, 1.32, 1.45, 1.88, 2.38, 2.71, 3.7, 4.06, 4.25, 5.11, 5.31, 5.72,
+      6.73, 7.01, 7.33, 7.56, 7.84, 8.01, 8.29, 8.62, 8.84, 9.37, 9.7, 9.92
+    ],
+    "parts": [0, 10, 16]
+  },
+  {
+    "verse": 37,
+    "who": null,
+    "text": "And it came to pass in those days, that she was sick, and died: whom when they had washed, they laid her in an upper chamber.",
+    "dur": 8.8,
+    "loud": 1.48,
+    "t": [
+      0.0, 0.25, 0.44, 0.75, 0.94, 1.24, 1.44, 1.8, 2.61, 2.83, 3.0, 3.18, 3.9, 4.19, 5.22, 5.46,
+      5.7, 5.94, 6.13, 7.09, 7.34, 7.59, 7.8, 7.96, 8.12, 8.41
+    ],
+    "parts": [0, 8, 19]
+  },
+  {
+    "verse": 38,
+    "who": null,
+    "text": "And forasmuch as Lydda was nigh to Joppa, and the disciples had heard that Peter was there, they sent unto him two men, desiring him that he would not delay to come to them.",
+    "dur": 11.35,
+    "loud": 1.34,
+    "t": [
+      0.0, 0.28, 0.93, 1.14, 1.54, 1.82, 2.16, 2.38, 3.1, 3.33, 3.56, 4.1, 4.33, 4.66, 4.94, 5.28,
+      5.51, 6.52, 6.81, 7.09, 7.38, 7.61, 7.85, 8.65, 9.09, 9.3, 9.55, 9.71, 10.01, 10.22, 10.52,
+      10.68, 10.93, 11.1
+    ],
+    "parts": [0, 8, 17, 33]
+  },
+  {
+    "verse": 39,
+    "who": null,
+    "text": "Then Peter arose and went with them. When he was come, they brought him into the upper chamber: and all the widows stood by him weeping, and shewing the coats and garments which Dorcas made, while she was with them.",
+    "dur": 13.95,
+    "loud": 1.2,
+    "t": [
+      0.0, 0.29, 0.63, 0.97, 1.21, 1.49, 1.78, 3.07, 3.32, 3.48, 3.68, 4.42, 4.63, 4.97, 5.14, 5.36,
+      5.53, 5.79, 6.6, 6.82, 7.04, 7.27, 7.64, 7.96, 8.13, 8.35, 9.34, 9.57, 10.0, 10.23, 10.57,
+      10.8, 11.28, 11.62, 12.0, 12.87, 13.13, 13.32, 13.5, 13.73
+    ],
+    "parts": [0, 7, 18, 26, 35]
+  },
+  {
+    "verse": 40,
+    "who": null,
+    "text": "But Peter put them all forth, and kneeled down, and prayed; and turning him to the body said,",
+    "dur": 6.33,
+    "loud": 1.54,
+    "t": [
+      0.0, 0.21, 0.51, 0.71, 0.96, 1.17, 1.92, 2.17, 2.63, 3.39, 3.63, 4.56, 4.78, 5.19, 5.41, 5.58,
+      5.79, 6.06
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 40,
+    "who": "Peter",
+    "text": "Tabitha, arise.",
+    "dur": 1.95,
+    "loud": 1.06,
+    "t": [0.0, 1.11],
+    "parts": [0]
+  },
+  {
+    "verse": 40,
+    "who": null,
+    "text": "And she opened her eyes: and when she saw Peter, she sat up.",
+    "dur": 4.38,
+    "loud": 1.21,
+    "t": [0.0, 0.21, 0.43, 0.78, 1.0, 1.87, 2.09, 2.35, 2.56, 2.78, 3.52, 3.83, 4.14],
+    "parts": [0]
+  },
+  {
+    "verse": 41,
+    "who": null,
+    "text": "And he gave her his hand, and lifted her up, and when he had called the saints and widows, presented her alive.",
+    "dur": 7.47,
+    "loud": 1.34,
+    "t": [
+      0.0, 0.23, 0.4, 0.68, 0.91, 1.13, 2.03, 2.23, 2.55, 2.75, 3.49, 3.68, 3.91, 4.06, 4.25, 4.57,
+      4.76, 5.07, 5.26, 6.16, 6.8, 7.08
+    ],
+    "parts": [0, 10, 19]
+  },
+  {
+    "verse": 42,
+    "who": null,
+    "text": "And it was known throughout all Joppa; and many believed in the Lord.",
+    "dur": 4.17,
+    "loud": 1.5,
+    "t": [0.0, 0.21, 0.37, 0.57, 0.87, 1.4, 1.6, 2.45, 2.69, 2.97, 3.47, 3.65, 3.89],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 43,
+    "who": null,
+    "text": "And it came to pass, that he tarried many days in Joppa with one Simon a tanner.",
+    "dur": 5.33,
+    "loud": 1.44,
+    "t": [
+      0.0, 0.24, 0.43, 0.73, 0.92, 1.77, 2.07, 2.26, 2.73, 3.03, 3.33, 3.52, 3.88, 4.18, 4.42, 4.78,
+      4.91
+    ],
+    "parts": [0]
+  }
+]

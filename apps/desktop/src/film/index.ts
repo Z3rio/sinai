@@ -7,6 +7,7 @@ import type { Location } from "../types";
 import { FIRST_KINGS_19 } from "./1-kings-19";
 import { FIRST_SAMUEL_17 } from "./1-samuel-17";
 import { ACTS_2 } from "./acts-2";
+import { ACTS_9 } from "./acts-9";
 import { DANIEL_3 } from "./daniel-3";
 import { DANIEL_6 } from "./daniel-6";
 import { EXODUS_3 } from "./exodus-3";
@@ -72,6 +73,7 @@ export const STORIES: Partial<Record<string, Story>> = {
   "kjv JHN 11": JOHN_11,
   "kjv JHN 20": JOHN_20,
   "kjv ACT 2": ACTS_2,
+  "kjv ACT 9": ACTS_9,
   "kjv REV 21": REVELATION_21,
 };
 
