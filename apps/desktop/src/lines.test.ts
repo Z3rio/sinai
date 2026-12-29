@@ -150,6 +150,22 @@ describe("who says it", () => {
       ],
       ["The Jews", "She goeth unto the grave to weep there."],
     ]);
+    expect(
+      said(
+        "ACT",
+        9,
+        6,
+        "And he trembling and astonished said, Lord, what wilt thou have me to do? And the Lord said unto him, Arise, and go into the city, and it shall be told thee what thou must do.",
+      ),
+    ).toEqual([
+      ["", "And he trembling and astonished said,"],
+      ["Paul", "Lord, what wilt thou have me to do?"],
+      ["", "And the Lord said unto him,"],
+      ["Jesus", "Arise, and go into the city, and it shall be told thee what thou must do."],
+    ]);
+    const sent =
+      "And forasmuch as Lydda was nigh to Joppa, and the disciples had heard that Peter was there, they sent unto him two men, desiring him that he would not delay to come to them.";
+    expect(said("ACT", 9, 38, sent)).toEqual([["", sent]]);
   });
 
   it("gives John the Baptist and Peter, who meet in Matthew 14, each a voice of his own", () => {

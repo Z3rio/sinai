@@ -281,7 +281,7 @@ const UNSAID = new Set(["GEN 4:8"]);
 // are a list (the Berean breaks one answer in two), and "" is the one who tells: in Ezekiel 37:3
 // the prophet's answer was God's, and elsewhere in his book what he says is told by himself. Where
 // the two Bibles break a verse unlike, each has its own. In place of a speech, the words one begins
-// at, up to the end of a verse that is otherwise told.
+// at, up to the end of a verse that is otherwise told, or up to the words named third.
 const RATHER = {
   "1KI 19:20": [1, "Elisha"],
   "EZK 37:3": [[2, 3], ""],
@@ -312,6 +312,11 @@ const RATHER = {
   "MAT 14:17": [1, "disciples"],
   // The Berean tells it without a quotation: "supposing she was going to the tomb".
   "kjv JHN 11:31": ["she goeth", "Jews who had been with Mary and Martha"],
+  // The Berean leaves out what Saul asks here.
+  "kjv ACT 9:6": ["lord, what wilt thou", "Paul", "and the lord said"],
+  "bsb ACT 9:20": ["“he is the son of god", "Paul"],
+  // "Desiring him that he would not delay": told, where the Berean has the two men say it.
+  "kjv ACT 9:38": [1, ""],
 };
 
 /** Gives each quoted stretch of a verse one of its speakers. */
@@ -727,7 +732,7 @@ for (const [id, verses] of Object.entries(out)) {
     last = `${book} ${chapter}`;
     const place = `${book} ${chapter}:${verse}`;
     const narrated = id === "kjv" && UNSAID.has(place);
-    const [nth, rather] = RATHER[`${id} ${place}`] ?? RATHER[place] ?? [];
+    const [nth, rather, again] = RATHER[`${id} ${place}`] ?? RATHER[place] ?? [];
     const nths = [nth].flat();
     let speech = 0;
     if (typeof nth === "string") {
@@ -735,6 +740,12 @@ for (const [id, verses] of Object.entries(out)) {
       const from = text.toLowerCase().indexOf(nth);
       if (from < 0) throw new Error(`${place} no longer says "${nth}".`);
       turns.push([from, rather]);
+      if (again !== undefined) {
+        const to = text.toLowerCase().indexOf(again, from);
+        if (to < 0) throw new Error(`${place} no longer says "${again}".`);
+        turns.push([to, ""]);
+        turns.sort(([a], [b]) => a - b);
+      }
     }
     for (const [at, speaker] of narrated ? [[0, ""]] : turns) {
       const now = index(speaker !== "" && nths.includes(++speech) ? rather : speaker);
