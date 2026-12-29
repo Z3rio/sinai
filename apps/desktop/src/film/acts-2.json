@@ -1,0 +1,600 @@
+[
+  {
+    "verse": 1,
+    "who": null,
+    "text": "And when the day of Pentecost was fully come, they were all with one accord in one place.",
+    "dur": 5.12,
+    "loud": 1.24,
+    "t": [
+      0.0, 0.22, 0.49, 0.71, 0.93, 1.1, 1.61, 1.83, 2.15, 2.91, 3.17, 3.42, 3.63, 3.89, 4.1, 4.45,
+      4.61, 4.82
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 2,
+    "who": null,
+    "text": "And suddenly there came a sound from heaven as of a rushing mighty wind, and it filled all the house where they were sitting.",
+    "dur": 6.75,
+    "loud": 1.24,
+    "t": [
+      0.0, 0.22, 0.7, 1.02, 1.3, 1.42, 1.75, 2.02, 2.39, 2.57, 2.74, 2.87, 3.29, 3.67, 4.33, 4.52,
+      4.67, 4.99, 5.18, 5.37, 5.65, 5.92, 6.16, 6.39
+    ],
+    "parts": [0, 14]
+  },
+  {
+    "verse": 3,
+    "who": null,
+    "text": "And there appeared unto them cloven tongues like as of fire, and it sat upon each of them.",
+    "dur": 5.28,
+    "loud": 1.28,
+    "t": [
+      0.0, 0.22, 0.54, 1.0, 1.27, 1.54, 1.91, 2.32, 2.59, 2.76, 2.93, 3.81, 4.01, 4.17, 4.37, 4.62,
+      4.87, 5.03
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 4,
+    "who": null,
+    "text": "And they were all filled with the Holy Ghost, and began to speak with other tongues, as the Spirit gave them utterance.",
+    "dur": 7.25,
+    "loud": 1.19,
+    "t": [
+      0.0, 0.2, 0.44, 0.68, 0.88, 1.21, 1.45, 1.64, 1.89, 2.76, 2.97, 3.28, 3.44, 3.75, 4.01, 4.31,
+      5.3, 5.48, 5.72, 6.12, 6.41, 6.7
+    ],
+    "parts": [0, 9, 16]
+  },
+  {
+    "verse": 5,
+    "who": null,
+    "text": "And there were dwelling at Jerusalem Jews, devout men, out of every nation under heaven.",
+    "dur": 5.85,
+    "loud": 1.29,
+    "t": [0.0, 0.23, 0.55, 0.83, 1.31, 1.48, 2.01, 2.81, 3.3, 4.0, 4.23, 4.41, 4.75, 5.13, 5.46],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 6,
+    "who": null,
+    "text": "Now when this was noised abroad, the multitude came together, and were confounded, because that every man heard them speak in his own language.",
+    "dur": 9.4,
+    "loud": 1.39,
+    "t": [
+      0.0, 0.23, 0.52, 0.81, 1.04, 1.43, 2.33, 2.57, 3.13, 3.43, 4.48, 4.69, 4.94, 6.09, 6.52, 6.8,
+      7.13, 7.35, 7.68, 7.96, 8.29, 8.47, 8.69, 8.92
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 7,
+    "who": null,
+    "text": "And they were all amazed and marvelled, saying one to another,",
+    "dur": 4.03,
+    "loud": 1.36,
+    "t": [0.0, 0.23, 0.52, 0.8, 1.04, 1.42, 1.66, 2.67, 3.09, 3.35, 3.55],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 7,
+    "who": "The Jews",
+    "text": "Behold, are not all these which speak Galilæans?",
+    "dur": 3.85,
+    "loud": 1.35,
+    "t": [0.0, 0.95, 1.25, 1.55, 1.85, 2.28, 2.72, 3.15],
+    "parts": [0]
+  },
+  {
+    "verse": 8,
+    "who": "The Jews",
+    "text": "And how hear we every man in our own tongue, wherein we were born?",
+    "dur": 4.67,
+    "loud": 1.18,
+    "t": [0.0, 0.27, 0.54, 0.87, 1.08, 1.47, 1.74, 1.95, 2.22, 2.49, 3.25, 3.78, 3.99, 4.33],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 9,
+    "who": "The Jews",
+    "text": "Parthians, and Medes, and Elamites, and the dwellers in Mesopotamia, and in Judæa, and Cappadocia, in Pontus, and Asia,",
+    "dur": 11.2,
+    "loud": 1.5,
+    "t": [
+      0.0, 1.13, 1.6, 2.39, 2.74, 3.75, 4.01, 4.28, 4.84, 5.04, 6.07, 6.43, 6.7, 7.3, 7.73, 9.04,
+      9.37, 10.32, 10.72
+    ],
+    "parts": [0, 5, 13]
+  },
+  {
+    "verse": 10,
+    "who": "The Jews",
+    "text": "Phrygia, and Pamphylia, in Egypt, and in the parts of Libya about Cyrene, and strangers of Rome, Jews and proselytes,",
+    "dur": 10.35,
+    "loud": 1.35,
+    "t": [
+      0.0, 1.1, 1.44, 2.47, 2.79, 3.64, 3.93, 4.16, 4.45, 4.87, 5.1, 5.52, 5.94, 6.77, 7.06, 7.75,
+      7.98, 8.66, 9.09, 9.45
+    ],
+    "parts": [0, 5, 13]
+  },
+  {
+    "verse": 11,
+    "who": "The Jews",
+    "text": "Cretes and Arabians, we do hear them speak in our tongues the wonderful works of God.",
+    "dur": 5.85,
+    "loud": 1.35,
+    "t": [
+      0.0, 0.56, 0.89, 1.89, 2.09, 2.28, 2.59, 2.9, 3.27, 3.46, 3.72, 4.19, 4.45, 5.04, 5.4, 5.6
+    ],
+    "parts": [0, 14]
+  },
+  {
+    "verse": 12,
+    "who": null,
+    "text": "And they were all amazed, and were in doubt, saying one to another,",
+    "dur": 4.58,
+    "loud": 1.42,
+    "t": [0.0, 0.22, 0.48, 0.75, 0.97, 1.92, 2.1, 2.32, 2.46, 3.25, 3.66, 3.91, 4.11],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 12,
+    "who": "The Jews",
+    "text": "What meaneth this?",
+    "dur": 1.52,
+    "loud": 1.43,
+    "t": [0.0, 0.43, 1.09],
+    "parts": [0]
+  },
+  {
+    "verse": 13,
+    "who": null,
+    "text": "Others mocking said,",
+    "dur": 1.32,
+    "loud": 1.42,
+    "t": [0.0, 0.46, 0.99],
+    "parts": [0]
+  },
+  {
+    "verse": 13,
+    "who": "The Jews",
+    "text": "These men are full of new wine.",
+    "dur": 2.12,
+    "loud": 1.23,
+    "t": [0.0, 0.4, 0.68, 0.95, 1.29, 1.51, 1.79],
+    "parts": [0]
+  },
+  {
+    "verse": 14,
+    "who": null,
+    "text": "But Peter, standing up with the eleven, lifted up his voice, and said unto them,",
+    "dur": 5.88,
+    "loud": 1.32,
+    "t": [0.0, 0.27, 1.17, 1.65, 1.83, 2.1, 2.33, 3.19, 3.6, 3.79, 4.04, 4.88, 5.09, 5.35, 5.61],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 14,
+    "who": "Peter",
+    "text": "Ye men of Judæa, and all ye that dwell at Jerusalem, be this known unto you, and hearken to my words:",
+    "dur": 9.07,
+    "loud": 0.91,
+    "t": [
+      0.0, 0.3, 0.69, 1.0, 2.1, 2.34, 2.59, 2.78, 3.08, 3.43, 3.62, 5.36, 5.54, 5.83, 6.17, 6.46,
+      7.36, 7.65, 8.2, 8.43, 8.65
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 15,
+    "who": "Peter",
+    "text": "For these are not drunken, as ye suppose, seeing it is but the third hour of the day.",
+    "dur": 5.97,
+    "loud": 0.95,
+    "t": [
+      0.0, 0.23, 0.55, 0.78, 1.0, 1.97, 2.24, 2.5, 3.5, 3.89, 4.07, 4.25, 4.48, 4.71, 5.05, 5.33,
+      5.51, 5.74
+    ],
+    "parts": [0, 8]
+  },
+  {
+    "verse": 16,
+    "who": "Peter",
+    "text": "But this is that which was spoken by the prophet Joel;",
+    "dur": 3.35,
+    "loud": 0.95,
+    "t": [0.0, 0.25, 0.56, 0.76, 1.07, 1.44, 1.69, 2.11, 2.31, 2.56, 3.04],
+    "parts": [0]
+  },
+  {
+    "verse": 17,
+    "who": "Peter",
+    "text": "And it shall come to pass in the last days, saith God, I will pour out of my Spirit upon all flesh: and your sons and your daughters shall prophesy, and your young men shall see visions, and your old men shall dream dreams:",
+    "dur": 15.32,
+    "loud": 0.91,
+    "t": [
+      0.0, 0.24, 0.43, 0.78, 1.07, 1.26, 1.55, 1.74, 1.98, 2.28, 2.9, 3.46, 4.37, 4.51, 4.82, 5.12,
+      5.37, 5.57, 5.76, 6.18, 6.49, 6.74, 7.53, 7.75, 8.03, 8.3, 8.53, 8.8, 9.33, 9.66, 10.72,
+      10.93, 11.19, 11.5, 11.72, 12.02, 12.24, 13.12, 13.37, 13.68, 13.93, 14.18, 14.54, 14.91
+    ],
+    "parts": [0, 10, 22, 30, 37]
+  },
+  {
+    "verse": 18,
+    "who": "Peter",
+    "text": "And on my servants and on my handmaidens I will pour out in those days of my Spirit; and they shall prophesy:",
+    "dur": 7.1,
+    "loud": 0.93,
+    "t": [
+      0.0, 0.24, 0.43, 0.62, 1.13, 1.37, 1.56, 1.75, 2.42, 2.56, 2.86, 3.15, 3.39, 3.58, 3.93, 4.23,
+      4.42, 4.61, 5.61, 5.87, 6.18, 6.56
+    ],
+    "parts": [0, 16]
+  },
+  {
+    "verse": 19,
+    "who": "Peter",
+    "text": "And I will shew wonders in heaven above, and signs in the earth beneath; blood, and fire, and vapour of smoke:",
+    "dur": 9.0,
+    "loud": 0.93,
+    "t": [
+      0.0, 0.24, 0.38, 0.68, 0.98, 1.44, 1.63, 2.04, 2.96, 3.18, 3.49, 3.66, 3.88, 4.2, 5.35, 6.27,
+      6.61, 7.53, 7.83, 8.33, 8.57
+    ],
+    "parts": [0, 8, 15]
+  },
+  {
+    "verse": 20,
+    "who": "Peter",
+    "text": "The sun shall be turned into darkness, and the moon into blood, before that great and notable day of the Lord come:",
+    "dur": 7.75,
+    "loud": 0.95,
+    "t": [
+      0.0, 0.25, 0.5, 0.86, 1.06, 1.48, 1.78, 2.83, 3.05, 3.26, 3.53, 3.8, 4.81, 5.2, 5.49, 5.83,
+      6.07, 6.52, 6.75, 6.94, 7.17, 7.46
+    ],
+    "parts": [0, 7]
+  },
+  {
+    "verse": 21,
+    "who": "Peter",
+    "text": "And it shall come to pass, that whosoever shall call on the name of the Lord shall be saved.",
+    "dur": 5.7,
+    "loud": 0.95,
+    "t": [
+      0.0, 0.23, 0.42, 0.76, 1.04, 1.22, 2.13, 2.4, 2.93, 3.25, 3.53, 3.7, 3.93, 4.2, 4.38, 4.6,
+      4.88, 5.2, 5.38
+    ],
+    "parts": [0, 16]
+  },
+  {
+    "verse": 22,
+    "who": "Peter",
+    "text": "Ye men of Israel, hear these words; Jesus of Nazareth, a man approved of God among you by miracles and wonders and signs, which God did by him in the midst of you, as ye yourselves also know:",
+    "dur": 15.3,
+    "loud": 0.9,
+    "t": [
+      0.0, 0.24, 0.54, 0.78, 1.82, 2.16, 2.55, 3.43, 3.85, 4.08, 5.38, 5.54, 5.82, 6.41, 6.63, 6.91,
+      7.32, 7.6, 7.82, 8.42, 8.7, 9.23, 9.51, 10.47, 10.78, 11.0, 11.21, 11.38, 11.59, 11.76, 11.98,
+      12.29, 12.45, 13.4, 13.63, 13.85, 14.59, 14.95
+    ],
+    "parts": [0, 7, 21, 33]
+  },
+  {
+    "verse": 23,
+    "who": "Peter",
+    "text": "Him, being delivered by the determinate counsel and foreknowledge of God, ye have taken, and by wicked hands have crucified and slain:",
+    "dur": 9.78,
+    "loud": 0.96,
+    "t": [
+      0.0, 1.03, 1.37, 1.91, 2.09, 2.32, 2.97, 3.41, 3.64, 4.39, 4.57, 5.33, 5.53, 5.85, 6.92, 7.18,
+      7.39, 7.82, 8.2, 8.52, 9.13, 9.4
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 24,
+    "who": "Peter",
+    "text": "Whom God hath raised up, having loosed the pains of death: because it was not possible that he should be holden of it.",
+    "dur": 7.72,
+    "loud": 0.98,
+    "t": [
+      0.0, 0.35, 0.63, 0.98, 1.45, 2.31, 2.68, 3.06, 3.28, 3.6, 3.78, 4.82, 5.2, 5.36, 5.56, 5.76,
+      6.18, 6.43, 6.59, 6.92, 7.08, 7.41, 7.57
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 25,
+    "who": "Peter",
+    "text": "For David speaketh concerning him, I foresaw the Lord always before my face, for he is on my right hand, that I should not be moved:",
+    "dur": 9.03,
+    "loud": 0.94,
+    "t": [
+      0.0, 0.26, 0.63, 1.18, 1.84, 2.53, 2.68, 3.18, 3.44, 3.77, 4.21, 4.65, 4.86, 5.74, 5.93, 6.08,
+      6.23, 6.38, 6.53, 6.81, 7.64, 7.89, 8.01, 8.36, 8.56, 8.72
+    ],
+    "parts": [0, 5, 13]
+  },
+  {
+    "verse": 26,
+    "who": "Peter",
+    "text": "Therefore did my heart rejoice, and my tongue was glad; moreover also my flesh shall rest in hope:",
+    "dur": 7.12,
+    "loud": 0.85,
+    "t": [
+      0.0, 0.62, 0.89, 1.1, 1.49, 2.45, 2.69, 2.87, 3.26, 3.5, 4.36, 4.93, 5.26, 5.47, 5.86, 6.25,
+      6.58, 6.79
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 27,
+    "who": "Peter",
+    "text": "Because thou wilt not leave my soul in hell, neither wilt thou suffer thine Holy One to see corruption.",
+    "dur": 6.97,
+    "loud": 0.91,
+    "t": [
+      0.0, 0.49, 0.81, 1.12, 1.38, 1.75, 1.96, 2.27, 2.47, 3.38, 3.87, 4.18, 4.49, 4.92, 5.29, 5.61,
+      5.86, 6.06, 6.32
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 28,
+    "who": "Peter",
+    "text": "Thou hast made known to me the ways of life; thou shalt make me full of joy with thy countenance.",
+    "dur": 6.2,
+    "loud": 0.92,
+    "t": [
+      0.0, 0.27, 0.54, 0.8, 1.12, 1.29, 1.46, 1.68, 1.95, 2.12, 3.07, 3.37, 3.73, 4.03, 4.22, 4.53,
+      4.72, 4.96, 5.27, 5.51
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 29,
+    "who": "Peter",
+    "text": "Men and brethren, let me freely speak unto you of the patriarch David, that he is both dead and buried, and his sepulchre is with us unto this day.",
+    "dur": 10.43,
+    "loud": 0.97,
+    "t": [
+      0.0, 0.23, 0.47, 1.69, 1.93, 2.12, 2.52, 2.87, 3.17, 3.41, 3.6, 3.84, 4.41, 5.35, 5.63, 5.81,
+      5.99, 6.28, 6.56, 6.79, 7.74, 7.99, 8.25, 8.84, 9.04, 9.35, 9.55, 9.86, 10.17
+    ],
+    "parts": [0, 13]
+  },
+  {
+    "verse": 30,
+    "who": "Peter",
+    "text": "Therefore being a prophet, and knowing that God had sworn with an oath to him, that of the fruit of his loins, according to the flesh, he would raise up Christ to sit on his throne;",
+    "dur": 11.57,
+    "loud": 0.89,
+    "t": [
+      0.0, 0.55, 0.9, 1.03, 2.04, 2.25, 2.63, 2.88, 3.09, 3.3, 3.59, 3.84, 4.0, 4.25, 4.41, 5.41,
+      5.63, 5.77, 5.95, 6.21, 6.35, 6.53, 7.5, 8.02, 8.19, 8.42, 9.19, 9.35, 9.66, 9.96, 10.13,
+      10.48, 10.64, 10.85, 11.01, 11.22
+    ],
+    "parts": [0, 14, 22]
+  },
+  {
+    "verse": 31,
+    "who": "Peter",
+    "text": "He seeing this before spake of the resurrection of Christ, that his soul was not left in hell, neither his flesh did see corruption.",
+    "dur": 8.78,
+    "loud": 0.97,
+    "t": [
+      0.0, 0.18, 0.56, 0.84, 1.22, 1.55, 1.73, 1.96, 2.65, 2.83, 3.82, 4.12, 4.37, 4.68, 4.93, 5.18,
+      5.48, 5.68, 6.55, 7.02, 7.27, 7.63, 7.88, 8.14
+    ],
+    "parts": [0, 10, 18]
+  },
+  {
+    "verse": 32,
+    "who": "Peter",
+    "text": "This Jesus hath God raised up, whereof we all are witnesses.",
+    "dur": 4.67,
+    "loud": 0.93,
+    "t": [0.0, 0.36, 0.8, 1.16, 1.46, 1.96, 2.85, 3.34, 3.55, 3.81, 4.07],
+    "parts": [0]
+  },
+  {
+    "verse": 33,
+    "who": "Peter",
+    "text": "Therefore being by the right hand of God exalted, and having received of the Father the promise of the Holy Ghost, he hath shed forth this, which ye now see and hear.",
+    "dur": 11.05,
+    "loud": 0.87,
+    "t": [
+      0.0, 0.57, 0.92, 1.11, 1.36, 1.71, 2.01, 2.2, 2.44, 3.41, 3.63, 3.99, 4.45, 4.62, 4.84, 5.2,
+      5.42, 5.83, 6.0, 6.22, 6.49, 7.51, 7.7, 7.99, 8.29, 8.64, 9.35, 9.73, 9.94, 10.2, 10.46, 10.73
+    ],
+    "parts": [0, 9, 21]
+  },
+  {
+    "verse": 34,
+    "who": "Peter",
+    "text": "For David is not ascended into the heavens: but he saith himself, The LORD said unto my Lord, Sit thou on my right hand,",
+    "dur": 9.1,
+    "loud": 0.92,
+    "t": [
+      0.0, 0.22, 0.54, 0.72, 0.94, 1.41, 1.68, 1.9, 3.17, 3.4, 3.57, 3.9, 5.31, 5.54, 5.82, 6.1,
+      6.38, 6.56, 7.37, 7.64, 7.97, 8.18, 8.38, 8.77
+    ],
+    "parts": [0, 8, 18]
+  },
+  {
+    "verse": 35,
+    "who": "Peter",
+    "text": "Until I make thy foes thy footstool.",
+    "dur": 2.6,
+    "loud": 0.94,
+    "t": [0.0, 0.43, 0.59, 0.95, 1.25, 1.61, 1.91],
+    "parts": [0]
+  },
+  {
+    "verse": 36,
+    "who": "Peter",
+    "text": "Therefore let all the house of Israel know assuredly, that God hath made that same Jesus, whom ye have crucified, both Lord and Christ.",
+    "dur": 10.68,
+    "loud": 0.92,
+    "t": [
+      0.0, 0.74, 1.05, 1.37, 1.68, 2.14, 2.38, 2.91, 3.29, 4.11, 4.43, 4.7, 5.02, 5.35, 5.67, 6.0,
+      6.93, 7.24, 7.43, 7.74, 9.16, 9.52, 9.88, 10.18
+    ],
+    "parts": [0, 9, 16]
+  },
+  {
+    "verse": 37,
+    "who": null,
+    "text": "Now when they heard this, they were pricked in their heart, and said unto Peter and to the rest of the apostles,",
+    "dur": 6.83,
+    "loud": 1.21,
+    "t": [
+      0.0, 0.23, 0.51, 0.78, 1.11, 1.95, 2.17, 2.39, 2.73, 2.87, 3.13, 3.95, 4.17, 4.45, 4.73, 5.05,
+      5.28, 5.45, 5.67, 5.95, 6.12, 6.35
+    ],
+    "parts": [0, 11]
+  },
+  {
+    "verse": 37,
+    "who": "The crowd",
+    "text": "Men and brethren, what shall we do?",
+    "dur": 2.6,
+    "loud": 1.02,
+    "t": [0.0, 0.26, 0.53, 1.52, 1.83, 2.2, 2.4],
+    "parts": [0]
+  },
+  {
+    "verse": 38,
+    "who": null,
+    "text": "Then Peter said unto them,",
+    "dur": 1.57,
+    "loud": 1.34,
+    "t": [0.0, 0.3, 0.66, 0.97, 1.27],
+    "parts": [0]
+  },
+  {
+    "verse": 38,
+    "who": "Peter",
+    "text": "Repent, and be baptized every one of you in the name of Jesus Christ for the remission of sins, and ye shall receive the gift of the Holy Ghost.",
+    "dur": 9.95,
+    "loud": 1.0,
+    "t": [
+      0.0, 1.37, 1.61, 1.8, 2.3, 2.65, 2.89, 3.07, 3.31, 3.5, 3.74, 4.03, 4.22, 4.56, 4.96, 5.2,
+      5.44, 6.0, 6.19, 7.06, 7.31, 7.5, 7.85, 8.31, 8.56, 8.86, 9.05, 9.3, 9.6
+    ],
+    "parts": [0, 16]
+  },
+  {
+    "verse": 39,
+    "who": "Peter",
+    "text": "For the promise is unto you, and to your children, and to all that are afar off, even as many as the Lord our God shall call.",
+    "dur": 9.28,
+    "loud": 0.92,
+    "t": [
+      0.0, 0.28, 0.56, 1.1, 1.31, 1.66, 2.41, 2.61, 2.76, 3.01, 4.1, 4.33, 4.51, 4.75, 5.03, 5.26,
+      5.55, 6.45, 6.77, 6.97, 7.29, 7.49, 7.75, 8.06, 8.32, 8.58, 8.96
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 40,
+    "who": null,
+    "text": "And with many other words did he testify and exhort, saying,",
+    "dur": 4.28,
+    "loud": 1.38,
+    "t": [0.0, 0.26, 0.58, 0.9, 1.27, 1.65, 1.91, 2.11, 2.61, 2.87, 3.72],
+    "parts": [0]
+  },
+  {
+    "verse": 40,
+    "who": "Peter",
+    "text": "Save yourselves from this untoward generation.",
+    "dur": 3.02,
+    "loud": 0.89,
+    "t": [0.0, 0.34, 1.05, 1.39, 1.73, 2.32],
+    "parts": [0]
+  },
+  {
+    "verse": 41,
+    "who": null,
+    "text": "Then they that gladly received his word were baptized: and the same day there were added unto them about three thousand souls.",
+    "dur": 7.58,
+    "loud": 1.2,
+    "t": [
+      0.0, 0.31, 0.62, 0.93, 1.35, 1.89, 2.14, 2.45, 2.76, 3.88, 4.09, 4.31, 4.57, 4.79, 5.1, 5.36,
+      5.67, 5.93, 6.19, 6.5, 6.81, 7.27
+    ],
+    "parts": [0, 9]
+  },
+  {
+    "verse": 42,
+    "who": null,
+    "text": "And they continued stedfastly in the apostles’ doctrine and fellowship, and in breaking of bread, and in prayers.",
+    "dur": 7.4,
+    "loud": 1.28,
+    "t": [
+      0.0, 0.25, 0.55, 1.13, 1.76, 1.95, 2.2, 2.73, 3.25, 3.5, 4.53, 4.76, 4.94, 5.43, 5.61, 6.42,
+      6.69, 6.9
+    ],
+    "parts": [0, 10]
+  },
+  {
+    "verse": 43,
+    "who": null,
+    "text": "And fear came upon every soul: and many wonders and signs were done by the apostles.",
+    "dur": 5.55,
+    "loud": 1.33,
+    "t": [
+      0.0, 0.26, 0.58, 0.89, 1.21, 1.58, 2.32, 2.57, 2.88, 3.35, 3.6, 3.96, 4.27, 4.58, 4.77, 5.02
+    ],
+    "parts": [0, 15]
+  },
+  {
+    "verse": 44,
+    "who": null,
+    "text": "And all that believed were together, and had all things common;",
+    "dur": 3.7,
+    "loud": 1.22,
+    "t": [0.0, 0.2, 0.41, 0.66, 1.09, 1.34, 2.27, 2.5, 2.72, 2.95, 3.32],
+    "parts": [0, 6]
+  },
+  {
+    "verse": 45,
+    "who": null,
+    "text": "And sold their possessions and goods, and parted them to all men, as every man had need.",
+    "dur": 5.92,
+    "loud": 1.16,
+    "t": [
+      0.0, 0.23, 0.51, 0.85, 1.49, 1.72, 2.54, 2.75, 3.11, 3.37, 3.54, 3.76, 4.53, 4.73, 5.1, 5.36,
+      5.61
+    ],
+    "parts": [0, 6]
+  },
+  {
+    "verse": 46,
+    "who": null,
+    "text": "And they, continuing daily with one accord in the temple, and breaking bread from house to house, did eat their meat with gladness and singleness of heart,",
+    "dur": 10.22,
+    "loud": 1.25,
+    "t": [
+      0.0, 0.25, 1.05, 1.68, 2.03, 2.33, 2.58, 2.99, 3.18, 3.42, 4.36, 4.58, 5.05, 5.37, 5.64, 5.96,
+      6.13, 7.04, 7.27, 7.5, 7.84, 8.12, 8.4, 8.89, 9.12, 9.71, 9.89
+    ],
+    "parts": [0, 10, 17]
+  },
+  {
+    "verse": 47,
+    "who": null,
+    "text": "Praising God, and having favour with all the people. And the Lord added to the church daily such as should be saved.",
+    "dur": 7.78,
+    "loud": 1.22,
+    "t": [
+      0.0, 0.6, 1.47, 1.68, 2.02, 2.36, 2.61, 2.82, 3.03, 4.2, 4.43, 4.66, 4.95, 5.28, 5.46, 5.69,
+      6.08, 6.41, 6.69, 6.87, 7.26, 7.44
+    ],
+    "parts": [0, 9]
+  }
+]
