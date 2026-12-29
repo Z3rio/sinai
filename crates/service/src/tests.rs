@@ -601,6 +601,17 @@ fn the_service_answers_by_name_with_the_arguments_the_interface_sends() {
     assert_eq!(watched[0]["watched"], 1_000);
     assert_eq!(call("read_chapters", serde_json::json!({})).unwrap(), read);
 
+    // So is a question read on Learn.
+    call(
+        "set_learned",
+        serde_json::json!({ "question": "hell", "learned": true }),
+    )
+    .unwrap();
+    assert_eq!(
+        call("learned_questions", serde_json::json!({})).unwrap(),
+        serde_json::json!([{ "question": "hell", "learned": 1_000 }])
+    );
+
     // Verses by heart and prayers take the reader's own date where they need one.
     let psalm = serde_json::json!({
         "book": "PSA", "chapter": 23, "verse": 1, "end_chapter": 23, "end_verse": 1

@@ -5,6 +5,7 @@ import {
   ChartNoAxesColumn,
   Compass,
   House,
+  Lightbulb,
   type LucideIcon,
   Play,
 } from "lucide-react";
@@ -25,6 +26,12 @@ export interface PlaceInfo {
 export const PLACES: readonly PlaceInfo[] = [
   { id: "today", name: "Today", words: "home start day verse", icon: House },
   { id: "read", name: "Read", words: "text bible chapter continue", icon: BookOpen },
+  {
+    id: "learn",
+    name: "Learn",
+    words: "questions christianity believe faith meaning ideas",
+    icon: Lightbulb,
+  },
   { id: "watch", name: "Watch", words: "films film listen hear chapters", icon: Play },
   {
     id: "explore",

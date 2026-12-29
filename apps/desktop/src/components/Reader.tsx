@@ -21,6 +21,7 @@ import { useAppearance } from "../appearance";
 import { useChapterAbout } from "../chapterAbout";
 import { useCompact } from "../compact";
 import { excerptKey, useExcerpts } from "../excerpts";
+import { openQuestion, questionsOf } from "../learn";
 import { glide, topWithin, useKeyboardScroll } from "../motion";
 import { chapterBook, neighbours } from "../navigation";
 import { useMarked, useNotes } from "../notes";
@@ -520,6 +521,8 @@ function ChapterEnd({
       : opening.get(excerptKey({ book: next.book, chapter: next.chapter, from: 1, to: 1 }));
   const chapters = book?.chapters ?? [];
   const tally = chapters.filter((chapter) => readInBook.has(chapter)).length;
+  const pane = usePane();
+  const questions = questionsOf(here.book, here.chapter);
 
   return (
     <nav aria-label="Chapters" className="chapter-end">
@@ -569,6 +572,27 @@ function ChapterEnd({
           {planName}: {lastDay ? "every day" : `day ${step.day + 1}`} is read
         </p>
       ) : null}
+      {questions.length === 0 ? null : (
+        <section className="chapter-questions" aria-label="Questions about this chapter">
+          <p className="caps m-0">Learn</p>
+          {questions.map((question) => (
+            <button
+              key={question.id}
+              type="button"
+              className="chapter-question"
+              onClick={() => openQuestion(question, pane.id)}
+            >
+              {question.asks}
+              <ArrowRight
+                size={15}
+                strokeWidth={1.75}
+                aria-hidden="true"
+                className="flex-none text-accent"
+              />
+            </button>
+          ))}
+        </section>
+      )}
       {next === null ? null : (
         <button
           type="button"

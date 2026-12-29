@@ -1507,6 +1507,28 @@ mod tests {
         assert_eq!(link.0.borrow().records.len(), 1);
     }
 
+    #[test]
+    fn a_question_read_travels_between_two_devices() {
+        let key = SyncKey::generate().unwrap();
+        let link = Link::default();
+        let mut desk = device(&key);
+        let mut phone = device(&key);
+
+        desk.set_learned("how-to-live", true, 10).unwrap();
+        run(&mut desk, &link, 100);
+        assert_eq!(run(&mut phone, &link, 101).changed, 1);
+        assert_eq!(
+            phone.learned_questions().unwrap()[0].question,
+            "how-to-live"
+        );
+
+        phone.set_learned("how-to-live", false, 20).unwrap();
+        run(&mut phone, &link, 102);
+        run(&mut desk, &link, 103);
+        assert!(desk.learned_questions().unwrap().is_empty());
+        assert_eq!(link.0.borrow().records.len(), 1);
+    }
+
     /// What a version from before films were marked does with a film watched: this code has not
     /// changed since, and to it `watched` was a kind like the one here.
     #[test]

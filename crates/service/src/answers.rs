@@ -14,8 +14,8 @@ use bible_core::module::{
     TopicMention, Verse, WordUse,
 };
 use bible_core::notes::{
-    ChapterMarks, Colour, Favourite, FollowedPlan, Highlight, Highlighted, Note, NoteDraft,
-    Passage, ReadChapter, WatchedChapter,
+    ChapterMarks, Colour, Favourite, FollowedPlan, Highlight, Highlighted, LearnedQuestion, Note,
+    NoteDraft, Passage, ReadChapter, WatchedChapter,
 };
 use bible_core::numbering::{Numbered, Way, renumber};
 use bible_core::plans::Plan;
@@ -179,6 +179,19 @@ pub fn watched_chapters(notes: &Notes) -> Result<Vec<WatchedChapter>, String> {
     notes
         .notebook()?
         .watched_chapters()
+        .map_err(|error| error.to_string())
+}
+
+pub fn set_learned(notes: &Notes, question: &str, learned: bool, now: i64) -> Result<(), String> {
+    notes
+        .notebook()?
+        .set_learned(question, learned, now)
+        .map_err(|error| error.to_string())
+}
+pub fn learned_questions(notes: &Notes) -> Result<Vec<LearnedQuestion>, String> {
+    notes
+        .notebook()?
+        .learned_questions()
         .map_err(|error| error.to_string())
 }
 

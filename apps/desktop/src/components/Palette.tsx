@@ -3,6 +3,7 @@ import {
   ArrowUp,
   Command as CommandIcon,
   CornerDownLeft,
+  Lightbulb,
   Search,
   Tags,
   TextSearch,
@@ -10,6 +11,7 @@ import {
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { errorMessage, search } from "../api";
 import { jump, nearest } from "../jump";
+import { findQuestions, openQuestion, type Question } from "../learn";
 import { chapterBook, neighbours } from "../navigation";
 import { verseCount } from "../numbers";
 import { PLACES, placeOf } from "../places";
@@ -35,7 +37,8 @@ type Row =
   | { kind: "command"; command: Command }
   /** `meant` is a search for what may have been meant, where the words typed found nothing. */
   | { kind: "search"; query: string; meant?: true }
-  | { kind: "theme"; called: string; topic: string };
+  | { kind: "theme"; called: string; topic: string }
+  | { kind: "question"; question: Question };
 
 /** A command's keys, written the way the platform writes them. */
 function keysOf(keys: Keys): string[] {
@@ -47,6 +50,9 @@ function keysOf(keys: Keys): string[] {
     key,
   ];
 }
+
+/** What is typed is put as a question, and not only words to look for. */
+const ASKING = /^(what|why|who|how|when|do|does|did|can|is|are|should)\s|\?$/i;
 
 /** How long typing must pause before the palette counts the verses a search would find. */
 const COUNT_DELAY = 120;
@@ -114,7 +120,15 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
             .map((command) => ({ kind: "command", command }))
         : [];
       if (!searchable) return places;
-      const rows: Row[] = [...places, ...commands, { kind: "search", query: words }];
+      const questions: Row[] = findQuestions(words).map((question) => ({
+        kind: "question",
+        question,
+      }));
+      const search: Row = { kind: "search", query: words };
+      // Words are looked for in the text, unless they are put as a question.
+      const rows: Row[] = ASKING.test(words)
+        ? [...places, ...commands, ...questions, search]
+        : [...places, ...commands, search, ...questions];
       // Words no verse has are not the end: what may have been meant, and the theme they name.
       if (suggestion !== undefined) rows.push({ kind: "search", query: suggestion, meant: true });
       if (foundNothing && theme !== null) rows.push({ kind: "theme", ...theme });
@@ -169,6 +183,7 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
     close();
     if (row.kind === "search") openSearch(row.query);
     else if (row.kind === "theme") openTheme(row.topic);
+    else if (row.kind === "question") openQuestion(row.question);
     else if (row.kind === "command") row.command.run();
     else void goTo({ book: row.book.code, chapter: row.chapter, verse: row.verse, to: row.to });
   };
@@ -311,12 +326,38 @@ function PaletteDialog({ books }: { books: readonly Book[] }) {
                   </div>
                 );
               }
+              if (row.kind === "question") {
+                return (
+                  // biome-ignore lint/a11y/useKeyWithClickEvents: the text field handles the keys
+                  <div
+                    key={`question-${row.question.id}`}
+                    id={`palette-row-${index}`}
+                    role="option"
+                    aria-selected={index === active}
+                    tabIndex={-1}
+                    onPointerMove={() => setActive(index)}
+                    onClick={() => choose(row)}
+                    className={`mt-1 flex h-10 items-center gap-3 rounded-lg px-2.5 text-[13.5px] ${
+                      index === active ? "bg-hover text-ink" : "text-muted"
+                    }`}
+                  >
+                    <Lightbulb
+                      size={15}
+                      strokeWidth={1.9}
+                      aria-hidden="true"
+                      className="-mx-[3px] flex-none text-faint"
+                    />
+                    <span className="truncate font-medium text-ink">{row.question.asks}</span>
+                    <span className="ml-auto flex-none text-[12px] text-faint">Learn</span>
+                  </div>
+                );
+              }
               if (row.kind === "command") {
                 const Icon = row.command.icon ?? CommandIcon;
                 return (
                   // biome-ignore lint/a11y/useKeyWithClickEvents: the text field handles the keys
                   <div
-                    key={row.command.id}
+                    key={`command-${row.command.id}`}
                     id={`palette-row-${index}`}
                     role="option"
                     aria-selected={index === active}

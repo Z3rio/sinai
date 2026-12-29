@@ -37,6 +37,8 @@ pub const COMMANDS: &[&str] = &[
     "read_chapters",
     "set_watched",
     "watched_chapters",
+    "set_learned",
+    "learned_questions",
     "set_favourite",
     "favourites",
     "highlighted",
@@ -89,6 +91,7 @@ pub const COMMANDS: &[&str] = &[
 pub const WRITES: &[&str] = &[
     "set_read",
     "set_watched",
+    "set_learned",
     "set_favourite",
     "save_note",
     "delete_note",
@@ -204,6 +207,15 @@ impl Service {
                 ))
             })(),
             "watched_chapters" => json(a::watched_chapters(&self.notes)),
+            "set_learned" => (|| {
+                json(a::set_learned(
+                    &self.notes,
+                    &arg("question").get::<String>()?,
+                    arg("learned").get()?,
+                    now,
+                ))
+            })(),
+            "learned_questions" => json(a::learned_questions(&self.notes)),
             "set_favourite" => (|| {
                 json(a::set_favourite(
                     &self.notes,

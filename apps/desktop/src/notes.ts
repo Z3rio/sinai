@@ -10,6 +10,7 @@ import type {
   Favourite,
   FollowedPlan,
   HowItWent,
+  LearnedQuestion,
   Location,
   Note,
   NoteDraft,
@@ -49,6 +50,8 @@ export interface ReadingRecord {
   read: ReadChapter[];
   /** The chapters whose film was watched to its end. */
   watched: WatchedChapter[];
+  /** The questions on Learn marked as read. */
+  learned: LearnedQuestion[];
   favourites: Favourite[];
   plan: FollowedPlan | null;
   /**
@@ -87,6 +90,8 @@ interface NotesState {
   setRead: (location: Location, read: boolean) => Promise<void>;
   /** Marks a chapter's film as watched to its end. */
   setWatched: (location: Location) => Promise<void>;
+  /** Marks a question on Learn as read, or as not read again. */
+  setLearned: (question: string, learned: boolean) => Promise<void>;
   /** Follows a reading plan from `start`, a local date; or moves the start of the one followed. */
   startPlan: (plan: string, start: string) => Promise<void>;
   /** Reads a plan again from `start`, counting only the chapters marked read from now on. */
@@ -163,6 +168,7 @@ export const notesInitialState = {
   progress: {
     read: [],
     watched: [],
+    learned: [],
     favourites: [],
     plan: null,
     minutes: null,
@@ -360,20 +366,23 @@ export const useNotes = create<NotesState>()((set, get) => {
     async loadProgress() {
       const request = ++latestProgress;
       try {
-        const [read, watched, favourites, plan, minutes, byHeart, prayers] = await Promise.all([
-          api.readChapters(),
-          api.watchedChapters(),
-          api.favourites(),
-          api.followedPlan(),
-          api.dayMinutes(),
-          api.byHeart(),
-          api.prayers(),
-        ]);
+        const [read, watched, learned, favourites, plan, minutes, byHeart, prayers] =
+          await Promise.all([
+            api.readChapters(),
+            api.watchedChapters(),
+            api.learnedQuestions(),
+            api.favourites(),
+            api.followedPlan(),
+            api.dayMinutes(),
+            api.byHeart(),
+            api.prayers(),
+          ]);
         if (request === latestProgress) {
           set({
             progress: {
               read,
               watched: watched ?? [],
+              learned: learned ?? [],
               favourites,
               plan,
               minutes: minutes ?? null,
@@ -407,6 +416,26 @@ export const useNotes = create<NotesState>()((set, get) => {
         set({ problem: api.errorMessage(error) });
       }
       if (get().progress.loaded) await get().loadProgress();
+    },
+
+    async setLearned(question, learned) {
+      // Shown at once; the notebook catches up.
+      set((state) => ({
+        progress: {
+          ...state.progress,
+          learned: [
+            ...(learned ? [{ question, learned: Date.now() }] : []),
+            ...state.progress.learned.filter((entry) => entry.question !== question),
+          ],
+        },
+      }));
+      try {
+        await api.setLearned(question, learned);
+        wrote();
+      } catch (error) {
+        set({ problem: api.errorMessage(error) });
+      }
+      await get().loadProgress();
     },
 
     async startPlan(plan, start) {

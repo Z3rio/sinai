@@ -1,0 +1,243 @@
+/*
+ * Learn: the questions in their order, like a book's contents (components/Learn.tsx).
+ */
+.learn-about {
+  max-width: 38rem;
+  margin: -14px 0 30px;
+  font-size: calc(15px * var(--text-size));
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.learn-path {
+  max-width: 44rem;
+}
+
+.learn-list {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.learn-row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+  width: calc(100% + 24px);
+  margin: 0 -12px;
+  padding: 11px 12px;
+  text-align: start;
+  border-radius: 8px;
+  transition: background-color 120ms;
+}
+
+.learn-row:hover {
+  background: var(--hover);
+}
+
+.learn-number {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.learn-number[data-read] {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.learn-asks {
+  font-family: var(--font-serif);
+  font-size: calc(22px * var(--text-size));
+  font-variation-settings: "opsz" 40;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.learn-line {
+  grid-column: 2;
+  font-size: calc(13px * var(--text-size));
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.learn-arrow {
+  grid-area: 1 / 3 / span 2;
+  color: var(--accent);
+}
+
+/*
+ * A question: a page to read, in the interface's face at a reading size, with the verses it quotes
+ * in the serif between its paragraphs (components/QuestionPage.tsx).
+ */
+.question-words {
+  max-width: 38rem;
+  font-size: calc(16px * var(--text-size));
+  line-height: 1.65;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.question-words p {
+  margin: 0 0 14px;
+}
+
+.question-words .question-short {
+  margin-bottom: 12px;
+  font-family: var(--font-serif);
+  font-size: calc(21px * var(--text-size));
+  font-variation-settings: "opsz" 24;
+  line-height: 1.5;
+}
+
+.question-words .question-held {
+  font-size: calc(13px * var(--text-size));
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.question-heading {
+  margin: 44px 0 12px;
+  font-family: var(--font-serif);
+  font-size: calc(24px * var(--text-size));
+  font-weight: 500;
+  font-variation-settings: "opsz" 40;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.question-words h3 {
+  margin: 0 0 2px;
+  font-size: calc(17px * var(--text-size));
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* A verse stands in from the text by a rule in the colour of its part of the Bible. */
+.question-verse {
+  margin: 4px 0 18px;
+  padding: 4px 12px 6px 16px;
+  border-left: 2px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+}
+
+.question-verse .passage-words {
+  font-size: calc(17.5px * var(--text-size));
+}
+
+.question-terms {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.question-term {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 0 16px;
+}
+
+.question-terms dt {
+  font-weight: 600;
+}
+
+.question-terms dd {
+  margin: 0;
+}
+
+.question-views {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.question-views > li {
+  padding: 18px 0 8px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.question-take {
+  margin-top: 44px;
+  padding: 0 0 4px;
+  border-top: 2px solid var(--ink);
+}
+
+.question-take > .question-heading {
+  margin-top: 18px;
+}
+
+/* Another question named in the words leads to its page. */
+.question-link {
+  display: inline;
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.question-link:hover {
+  color: var(--accent);
+}
+
+.question-take ul {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 22px;
+  padding: 0 0 0 1.1em;
+  list-style: disc;
+}
+
+.question-take li::marker {
+  color: var(--accent);
+}
+
+.question-words .today-way {
+  height: auto;
+  min-height: 34px;
+  padding-block: 6px;
+  text-align: start;
+}
+
+.question-watch {
+  margin: 40px 0 0;
+}
+
+.question-minutes {
+  color: var(--muted);
+}
+
+.question-sources {
+  margin-top: 40px;
+  font-size: calc(12.5px * var(--text-size));
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.question-sources h2 {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.question-sources ul {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container reading (max-width: 520px) {
+  .question-term {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

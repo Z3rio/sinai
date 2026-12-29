@@ -64,7 +64,8 @@ CREATE TABLE highlights (
 
 /// Marks the reader sets on a place: `kind` is `favourite`, `read` or `watched` (the chapter's
 /// film, watched to its end), a `verse` of 0 stands for the whole chapter, and `marked` is 0 once
-/// the mark is taken away again.
+/// the mark is taken away again. A question read on Learn is a mark too, `learned`: its name
+/// stands where a book's code does, and its chapter and verse are 0.
 const MARKS: &str = "
 CREATE TABLE marks (
     kind    TEXT NOT NULL,
@@ -133,6 +134,7 @@ CREATE TABLE prayers (
 const FAVOURITE: &str = "favourite";
 const READ: &str = "read";
 const WATCHED: &str = "watched";
+const LEARNED: &str = "learned";
 
 /// The verses a note is about: from one verse to another, in one book.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -263,6 +265,15 @@ pub struct WatchedChapter {
     pub chapter: u16,
     /// When it was last watched to its end, in milliseconds since the Unix epoch.
     pub watched: i64,
+}
+
+/// A question on Learn that the reader has read.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LearnedQuestion {
+    /// The name the interface knows the question by.
+    pub question: String,
+    /// When it was marked as read, in milliseconds since the Unix epoch.
+    pub learned: i64,
 }
 
 /// A favourite: one verse, or a whole chapter.
@@ -611,6 +622,20 @@ impl Notebook {
                 chapter,
                 watched,
             })
+            .collect())
+    }
+
+    /// Marks a question on Learn as read, or as not read again.
+    pub fn set_learned(&mut self, question: &str, learned: bool, now: i64) -> Result<()> {
+        self.set_marks(LEARNED, question, 0, 0..=0, learned, now)
+    }
+
+    /// Every question marked as read, the most recently read first.
+    pub fn learned_questions(&self) -> Result<Vec<LearnedQuestion>> {
+        let learned = self.chapters_marked(LEARNED)?;
+        Ok(learned
+            .into_iter()
+            .map(|(question, _, learned)| LearnedQuestion { question, learned })
             .collect())
     }
 
@@ -1259,6 +1284,25 @@ mod tests {
             ));
         }
         assert_eq!(notebook.plan().unwrap(), None);
+    }
+
+    #[test]
+    fn a_question_read_is_kept_apart_from_the_text() {
+        let mut notebook = Notebook::in_memory().unwrap();
+        notebook.set_learned("hell", true, 5).unwrap();
+        notebook.set_learned("god", true, 6).unwrap();
+        notebook.set_learned("hell", false, 7).unwrap();
+        let learned = notebook.learned_questions().unwrap();
+        assert_eq!(
+            learned,
+            [LearnedQuestion {
+                question: "god".into(),
+                learned: 6
+            }]
+        );
+        assert!(notebook.read_chapters().unwrap().is_empty());
+        assert!(notebook.watched_chapters().unwrap().is_empty());
+        assert!(notebook.favourites().unwrap().is_empty());
     }
 
     #[test]

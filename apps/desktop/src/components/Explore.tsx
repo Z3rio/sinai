@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, CircleQuestionMark, Hourglass } from "lucide-react";
+import { ArrowRight, ChevronDown, Hourglass } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { getChapter, lexiconEntries, placesOnMap, themeNames } from "../api";
 import { FEELINGS, type Feeling, personFor, placeFor, themeFor, wordFor } from "../explore";
@@ -6,7 +6,6 @@ import { changePage } from "../motion";
 import { bookName, chapterBook } from "../navigation";
 import { loadChapterNames, namedInChapter } from "../people";
 import { addDays } from "../plans";
-import { leftAt, minutesOf, QUESTIONS, type Question } from "../questions";
 import { openTheme, openTool, type StudyTool, TOOLS } from "../study";
 import { verseFor } from "../today";
 import type { Book, Favourite, Location, ModuleInfo, ReadChapter } from "../types";
@@ -14,7 +13,6 @@ import { ByHeartPanel } from "./ByHeart";
 import { PlaceHead, usePaneGoTo } from "./HomePage";
 import { TAGGED } from "./PassageList";
 import { PeoplePlacesCard } from "./PeoplePlacesCard";
-import { QuestionPage } from "./QuestionPage";
 import { RecallPanel } from "./Recall";
 import { Sitting } from "./Sitting";
 import { Lemma, wordsOf } from "./WordsPane";
@@ -69,9 +67,8 @@ async function findWord(today: string, translation: string) {
 /**
  * Explore: the study tools, out of their menu. A card each with what it is and what it has for
  * today, which changes at midnight (`src/explore.ts`); a press opens it in the tool itself.
- * Nothing here is a tool of its own. Before them the questions people ask, each opening a page of
- * its own in the place of the cards (`QuestionPage.tsx`), and with them five minutes on a theme: a
- * word for how the reader is opens a sitting there (`Sitting.tsx`).
+ * Nothing here is a tool of its own. With them, five minutes on a theme: a word for how the
+ * reader is opens a sitting in the place of the cards (`Sitting.tsx`).
  * Besides the tools, practice: verses by heart (`ByHeart.tsx`) and Recall's questions.
  */
 export function Explore({
@@ -95,13 +92,12 @@ export function Explore({
   const theme = index === null ? null : themeFor(index, today);
   // Only the words whose theme is in the index that is here.
   const feelings = FEELINGS.filter(({ topic }) => index?.names.includes(topic));
-  // The question or the sitting open in the place of the cards. Each opens at its head.
-  const [open, setOpen] = useState<Feeling | Question | null>(leftAt.question);
+  // The sitting open in the place of the cards. Either opens at its head.
+  const [sitting, setSitting] = useState<Feeling | null>(null);
   const page = useRef<HTMLDivElement>(null);
-  const show = (next: Feeling | Question | null) =>
+  const sit = (feeling: Feeling | null) =>
     void changePage(() => {
-      setOpen(next);
-      leftAt.question = next !== null && "asks" in next ? next : null;
+      setSitting(feeling);
       const scroller = page.current?.closest(".scroller");
       if (scroller != null) scroller.scrollTop = 0;
     });
@@ -129,29 +125,6 @@ export function Explore({
     ) : null;
   const toggle = (id: string) => setOpened(opened === id ? null : id);
 
-  const questions = (
-    <section
-      className="home-panel explore-card"
-      style={{ order: -2 }}
-      aria-labelledby="explore-questions"
-    >
-      <h2 id="explore-questions" className="home-heading">
-        <CircleQuestionMark size={13} strokeWidth={1.75} aria-hidden="true" />
-        Questions
-      </h2>
-      <p className="explore-about">
-        What Christians believe and why, where they disagree, and what to do with it.
-      </p>
-      {QUESTIONS.map((question) => (
-        <Pick
-          key={question.id}
-          name={question.asks}
-          line={`${question.line} · ${minutesOf(question)}\u00a0min`}
-          onPress={() => show(question)}
-        />
-      ))}
-    </section>
-  );
   const five =
     feelings.length === 0 ? null : (
       <section
@@ -167,7 +140,7 @@ export function Explore({
         <ul className="today-ways explore-feelings" aria-label="How you are">
           {feelings.map((feeling) => (
             <li key={feeling.word}>
-              <button type="button" className="today-way" onClick={() => show(feeling)}>
+              <button type="button" className="today-way" onClick={() => sit(feeling)}>
                 {feeling.word}
               </button>
             </li>
@@ -270,12 +243,11 @@ export function Explore({
   // pane they are one, in the cards' own order.
   return (
     <div ref={page}>
-      {open === null ? (
+      {sitting === null ? (
         <>
           <PlaceHead title="Explore" />
           <div className="home-grid explore">
             <div className="explore-column">
-              {questions}
               {themes}
               {map}
               {words}
@@ -288,10 +260,14 @@ export function Explore({
             </div>
           </div>
         </>
-      ) : "asks" in open ? (
-        <QuestionPage key={open.id} question={open} info={info} books={books} onOpen={show} />
       ) : (
-        <Sitting feeling={open} info={info} books={books} today={today} onBack={() => show(null)} />
+        <Sitting
+          feeling={sitting}
+          info={info}
+          books={books}
+          today={today}
+          onBack={() => sit(null)}
+        />
       )}
     </div>
   );

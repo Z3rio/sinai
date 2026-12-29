@@ -109,7 +109,7 @@ file format for texts. Runs on every desktop system, with phone and web planned.
 1. Reading first. Every study feature must leave the reading experience intact.
 2. Fast and quiet. Nothing moves, loads or asks for attention unless the reader caused it.
 3. The text is the authority. The interface never decorates, paraphrases or competes with it. Where
-   Sinai explains in its own words (the chapter guides, the questions on Explore) it stands apart
+   Sinai explains in its own words (the chapter guides, the questions on Learn) it stands apart
    from the text and says where it comes from. Where Christians disagree it gives each side its
    best reason and the objection to it, and takes no side.
 4. Private by default. Offline, no account, nothing collected.

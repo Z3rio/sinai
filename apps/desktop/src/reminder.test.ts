@@ -53,6 +53,7 @@ describe("what the phone is told", () => {
       progress: {
         read: [],
         watched: [],
+        learned: [],
         favourites: [],
         plan: null,
         minutes: null,
@@ -87,6 +88,7 @@ describe("what the phone is told", () => {
       progress: {
         read: [{ book: "GEN", chapter: 1, read: at(20, 7) }],
         watched: [],
+        learned: [],
         favourites: [],
         plan: null,
         minutes: null,
@@ -113,6 +115,7 @@ describe("what the phone is told", () => {
       progress: {
         read: [],
         watched: [],
+        learned: [],
         favourites: [],
         plan: null,
         minutes: null,
@@ -174,6 +177,7 @@ describe("what an iPhone is told", () => {
       progress: {
         read: [],
         watched: [],
+        learned: [],
         favourites: [],
         plan: null,
         minutes: null,

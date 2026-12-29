@@ -327,7 +327,7 @@ over 360ms) to leave the page alone.
 **On a computer the reading pane is a workspace** (`styles/workspace.css`,
 [docs/workspace.md](docs/workspace.md)). Beside the sidebar, the window's own bar (44px, the
 line of the sidebar head) holds what belongs to the whole window: the book list toggle, the
-[places](#navigation) (Today, Read, Watch, Explore, Plans, Stats, Yours), while reading the place
+[places](#navigation) (Today, Read, Learn, Watch, Explore, Plans, Stats, Yours), while reading the place
 being read as a button that opens Go to, and at its right three [named buttons](#buttons): Read aloud, Study and
 View. Below it the panes. Text panes are pages: in Inset each is its own card (12px radius, the
 pane shadow) with 8px of ground between them, and that ground is the border that is dragged; in
@@ -462,11 +462,11 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
 ### Navigation
 
 - **Places** (`components/Places.tsx`, `src/places.ts`): the app's seven places as plain
-  words across the window's bar, after the book list toggle: Today, Read, Watch, Explore, Plans,
+  words across the window's bar, after the book list toggle: Today, Read, Learn, Watch, Explore, Plans,
   Stats, Yours. Inter 12.5px at 500, muted, ink under the pointer; the one showing is in ink
   with a 5px square in `--accent-mark` under it, as in the dock, which glides to the next one
   shown (see Motion).
-  Today, Watch, Explore, Plans, Stats and Yours are [home's pages](#home-and-book-pages); Read
+  Today, Learn, Watch, Explore, Plans, Stats and Yours are [home's pages](#home-and-book-pages); Read
   is the text where the reader last was, and a book's own page counts as reading. While
   reading, the place being read follows them after a 14px hairline. Where the bar is short of
   room the part of the Bible goes first (under 980px), then the buttons' words (840px, or 870px
@@ -516,7 +516,7 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   verse picked where the bar comes up scrolls clear of it.
 - **The phone's top bars:** over the text, read aloud on the left and the translation and
   appearance on the right; the place, the chapters and the study tools are the dock's. Over
-  home, its places at the left (Today, Watch, Explore, Plans, Stats, Yours: 14px, 44px tall,
+  home, its places at the left (Today, Learn, Watch, Explore, Plans, Stats, Yours: 14px, 44px tall,
   6px at each side so the six stand side by side at 375px, the square under the one showing) and Settings at the right. Over a book's page, "‹ Books" at the left, back to the books.
 - **Books and Study** (phone): screens of their own over the page, on the pane colour with the
   grain, ending above the dock; they fade in and out in 160ms. Books has the title in Literata
@@ -634,7 +634,7 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
 
 The app opens on **home**, at **Today**; a book's name in the sidebar opens its **page**, and a
 second press there folds its chapters. Home has six pages, the [places](#navigation) Today,
-Watch, Explore, Plans, Stats and Yours (`components/HomePage.tsx`). All sit in the same pane and top bar as the
+Learn, Watch, Explore, Plans, Stats and Yours (`components/HomePage.tsx`). All sit in the same pane and top bar as the
 text. Home wears the colour of the place to go back to; a book page wears its book's.
 
 - **Home's pages:** a 62rem column, 92px from the top, 48px at the sides (24px in a narrow pane).
@@ -749,11 +749,32 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   **Listen**: a row like Today's with headphones in the accent in place of the circle, "Read
   aloud", the next chapter to read and "The page follows the voice."; a press opens the chapter
   and reads it aloud.
+- **Learn** (`components/Learn.tsx`, `styles/learn.css`; the words in `src/learn`): the questions
+  people ask about Christianity, a page each. The place is a book's contents: a muted line on what it
+  is, "Begin here" as the heading with how many are read, and the questions numbered in the order
+  they are best read in. A row is its number (a tick in the accent once read), the question in the
+  serif at 22px, a muted 13px line on what its page holds with its minutes, and an arrow.
+  - **A question's page** (`components/QuestionPage.tsx`) takes the place of the list, in a column
+    of 38rem. The question is its name; under it the whole answer in the serif at 21px, then the
+    page in the interface's face at 16px, with headings in the serif at 24px. A verse stands between
+    the paragraphs under its name, set in by a 2px rule in the colour of its part of the Bible, in
+    the translation being read; a press goes to it, and the page is found again at that verse. Words
+    and names stand in a column of their own beside what they mean. The ways of understanding
+    something follow one another under hairlines: the name, who holds it in muted 13px, why, a
+    verse, and what others answer. It ends under a rule in ink with "Take this with you", three
+    lines, and "Try it this week", one thing to do, and "Mark as read" as a chapter has it. Then a
+    video where there is one ("Hear it argued": a link out to YouTube that says whose side it is on;
+    nothing of it is loaded here), the ways on (a chapter, the next question not read) and its
+    sources in muted 12.5px.
+  - **Another question named in the words** is underlined in the accent, and opens its page.
+  - **From the text and the search.** Under a chapter that a question quotes or leads to, "Learn" in
+    caps and the question at 14px with an arrow, above the way on. In the search a question is a row
+    with a light bulb: under "Search for", or over it when what is typed is put as a question.
 - **Explore** (`components/Explore.tsx`, `styles/explore.css`; the day's picks in
   `src/explore.ts`): the study tools out of their menu, a card each, and no tool of its own.
-  Two columns 44px apart, each as long as its own cards (Questions, Themes, Map, Hebrew and Greek; Five
+  Two columns 44px apart, each as long as its own cards (Themes, Map, Hebrew and Greek; Five
   minutes on a theme, By heart, People and places, Recall); under 760px one column, in the order
-  Questions, Five minutes on a theme, Themes, People and places, Map, By heart, Recall, Hebrew and Greek,
+  Five minutes on a theme, Themes, People and places, Map, By heart, Recall, Hebrew and Greek,
   but By heart first of all on a day verses are due, so that Today's row leads straight to it. A card is a panel under a strong hairline: the tool's icon at 13px
   and its name as the heading, a muted 13px line on what it is, what it has for today, and
   "Open the themes" in muted 12.5px at 500, which opens the tool as the Study menu does.
@@ -773,18 +794,6 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   - **By heart** ([verses by heart](#verses-by-heart)) is practice, as Recall is, so it stands
     with the tools rather than under Yours: what the reader learns, not what they made.
   - A tool with nothing for the day keeps its card, its line and its way in.
-  - **Questions** stands first, a question mark in a ring and its name as the heading: what people
-    ask about Christianity, each a row as a day's pick is, with what its page holds and its minutes.
-  - **A question's page** (`components/QuestionPage.tsx`, written in `src/questions.ts`) takes the
-    place of the cards as the sitting does, in a column of 38rem. The question is its name; under it
-    the whole answer in the serif at 21px, then the page in the interface's face at 16px, with
-    headings in the serif at 24px. A verse stands between the paragraphs under its name, set in by
-    a 2px rule in the colour of its part of the Bible, in the translation being read; a press goes
-    to it, and the page is found again at that verse. Words and names stand in a column of their
-    own beside what they mean. The ways of understanding something follow one another under
-    hairlines: the name, who holds it in muted 13px, why, a verse, and what others answer. It ends
-    under a rule in ink with "Take this with you", three lines, and "Try it this week", one thing to
-    do; then the ways on (a chapter, the next question) and its sources in muted 12.5px.
   - **Five minutes on a theme** is the one card that is no tool: an hourglass and its name as
     the heading, "A few short passages for how you are today." and eight plain words as hairline
     buttons like Today's ways on, wrapping: Afraid, Anxious, Thankful, Grieving, Tired, Lonely,
