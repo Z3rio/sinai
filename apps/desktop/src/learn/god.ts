@@ -3,22 +3,22 @@ import type { Question } from "./types";
 export const god: Question = {
   id: "god",
   asks: "Does God exist?",
-  line: "Four reasons to think so, three to doubt it",
+  line: "The arguments for and against",
   words: "god exist real proof evidence atheist atheism faith believe creator",
   short:
-    "Nobody has settled it with an argument that convinces everyone. The Bible does not even try: it begins with God already there. But believers have long given their reasons and doubters have answered them, and what you make of it changes how you see everything else.",
+    "No argument has ever convinced everyone, and the Bible hardly offers one: it opens with God already there. Philosophers have argued about it since Plato all the same. These are some of the best known reasons, on both sides.",
   pieces: [
     { heading: "Where the Bible starts" },
-    { text: "The Bible does not argue that there is a God. Its first line takes it for granted." },
+    { text: "The first line of the Bible takes it for granted that there is a God." },
     { verse: "GEN 1:1" },
     {
       text: "Paul comes closest to an argument. God’s power, he writes, can be seen from what has been made, clearly enough that nobody has an excuse.",
     },
     { verse: "ROM 1:20" },
     {
-      text: "How far that takes you by thinking alone, Christians disagree. The Catholic Church teaches that reason by itself can know that there is a God. Karl Barth, one of the great Protestant thinkers of the 1900s, said no: we know God only because he makes himself known.",
+      text: "Christians disagree on how far thinking alone can take you. The Catholic Church teaches that reason by itself can know that there is a God. Karl Barth, one of the great Protestant thinkers of the 1900s, said no: we know God only because he makes himself known.",
     },
-    { heading: "Four reasons people give" },
+    { heading: "Reasons to believe it" },
     {
       views: [
         {
@@ -28,7 +28,7 @@ export const god: Question = {
             "Things have causes. Follow the causes back, and there must be a first one that nothing else caused. Aquinas was not thinking of a first moment long ago: he meant what keeps everything in being now. Craig does mean a beginning, and points to the Big Bang.",
           verse: "HEB 3:4",
           against:
-            "Bertrand Russell asked why the world itself could not be the one thing without a cause. And a first cause need not be someone who knows you or loves you. The argument stops far short of the God of the Bible.",
+            "Bertrand Russell asked why the world itself could not be the one thing without a cause. And a first cause need not be someone who knows you or loves you, so even if the argument works, it stops far short of the God of the Bible.",
         },
         {
           name: "It looks as if it was meant",
@@ -55,11 +55,11 @@ export const god: Question = {
             "Most believers did not argue their way to God. They tell of being met: in prayer, in trouble, in a church or a wood. We trust what we see and hear unless there is a reason not to. Alston argued that it can be just as reasonable to trust this.",
           verse: "ACT 17:27",
           against:
-            "People of different religions have such experiences, and draw different conclusions from them. The mind can make a great deal by itself. And some search honestly for years and meet nobody.",
+            "People of different religions have such experiences and draw different conclusions from them, and the mind can produce a great deal by itself. There are also people who search honestly for years and never have such a meeting.",
         },
       ],
     },
-    { heading: "Three reasons to doubt" },
+    { heading: "Reasons to doubt it" },
     {
       terms: [
         [
@@ -72,13 +72,13 @@ export const god: Question = {
         ],
         [
           "No need",
-          "Lightning and illness once seemed to need God. Now we can explain them without him. Believers answer that he was never there to fill the gaps: he is the reason that there is a world to explain at all.",
+          "Lightning and illness once seemed to need God. Now we can explain them without him. Believers say that God was never meant as an explanation of that kind. For them he is the reason that there is a world at all.",
         ],
       ],
     },
-    { heading: "The hard question" },
+    { heading: "“If you can’t prove it, why believe it?”" },
     {
-      text: "“If you can’t prove it, why believe it?” In 1877 W. K. Clifford wrote that it is always wrong to believe anything on too little evidence. William James answered him: some questions will not wait. If you demand proof before you trust anyone, you will never have a friend. Those who side with Clifford reply that wanting something to be true does not make it so.",
+      text: "In 1877 W. K. Clifford wrote that it is always wrong to believe anything on too little evidence. William James answered him: some questions will not wait. If you demand proof before you trust anyone, you will never have a friend. Those who side with Clifford reply that wanting something to be true does not make it so.",
     },
     {
       text: "Blaise Pascal, a mathematician of the 1600s, thought that reason cannot decide it, and that you have to live one way or the other all the same. To someone who wanted to believe and could not, his advice was to begin by living as believers do.",
@@ -89,9 +89,9 @@ export const god: Question = {
     { verse: "MRK 9:24" },
   ],
   take: [
-    "No argument has settled it for everyone, on either side. Each one is a reason to weigh.",
+    "None of these arguments has settled it for everyone, on either side. Some of them may still weigh with you.",
     "A first cause is not yet the God of the Bible. Christians say that you see who he is in Jesus.",
-    "In the Bible you can take your doubt to God himself.",
+    "The father in Mark 9 told Jesus how little faith he had, and he was helped all the same.",
   ],
   attempt:
     "Which reason on this page weighs most with you, for or against? Write it down in two sentences. Then ask someone who thinks otherwise what weighs most with them, and only listen.",

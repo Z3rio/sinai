@@ -1,55 +1,35 @@
 // Learn: questions people ask about Christianity, each answered on a page of its own. What the Bible
 // says, how it has been understood, by whom and why, what the others answer, and at the end what to
-// take with you and one thing to try. Written for Sinai by hand, a file each.
+// take with you and one thing to try. Written for Sinai, a file each. On the web each has a page of its
+// own too (crates/cli/src/pages.rs).
 //
 // The rules they are written by: where Christians disagree the page says so, gives each side its
 // best reason and the objection to it, and takes no side; nor does it between those who believe and
 // those who do not. What someone is said to have held is checked before it goes out, and the works
-// the ideas come from stand at the foot. The verses quoted are shown in the translation being read,
+// the ideas come from stand at the foot. The words are plain ones: no line that counts what is on the
+// page, no “not this but that”, no neat saying to close a paragraph. The verses quoted are shown in the translation being read,
 // so the words around them must hold in every one; they are numbered as in the King James Version,
 // and none is from a chapter another translation here numbers differently. A video is linked, never
 // shown here: nothing is asked of the network until the reader presses it.
 
 import { create } from "zustand";
+import { askedQuestion } from "../address";
 import { showPlace } from "../places";
 import { minutesFor } from "../today";
 import type { Reference } from "../types";
-import { bible } from "./bible";
-import { churches } from "./churches";
-import { cross } from "./cross";
-import { death } from "./death";
-import { god } from "./god";
-import { hell } from "./hell";
-import { howToLive } from "./howToLive";
-import { jesus } from "./jesus";
-import { resurrection } from "./resurrection";
-import { saved } from "./saved";
-import { suffering } from "./suffering";
+import { QUESTIONS } from "./questions";
 import type { Piece, Question } from "./types";
 
+export { QUESTIONS } from "./questions";
 export type { Piece, Question } from "./types";
-
-/** In the order they are best read in, each leading to the next. */
-export const QUESTIONS: readonly Question[] = [
-  god,
-  jesus,
-  cross,
-  resurrection,
-  saved,
-  suffering,
-  bible,
-  churches,
-  death,
-  hell,
-  howToLive,
-];
 
 /**
  * The question open on Learn, and the verse of it that was pressed: kept while the reader is in the
- * text or at another place, so the page is found again where it was left.
+ * text or at another place, so the page is found again where it was left. On the web it begins with
+ * the one the address asks for.
  */
 export const useLearn = create<{ question: Question | null; verse: string | null }>(() => ({
-  question: null,
+  question: askedQuestion,
   verse: null,
 }));
 

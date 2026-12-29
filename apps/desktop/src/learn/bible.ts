@@ -3,15 +3,15 @@ import type { Question } from "./types";
 export const bible: Question = {
   id: "bible",
   asks: "Can you trust the Bible?",
-  line: "How it came to us, and three things people mean by “true”",
+  line: "How it came to us, and what people mean when they call it true",
   words:
     "bible trust true reliable manuscripts copies errors contradictions inspired inerrant history slavery archaeology",
   short:
-    "It depends on what you trust it for. The text has come down to us well, and finds in the ground have confirmed parts of its history. Other parts are disputed, and much of what matters most cannot be checked at all. And when Christians call the Bible true, they do not all mean the same thing.",
+    "That depends on what you want to trust it for. The text has come down to us well, and finds in the ground have confirmed parts of its history. Other parts are disputed, and much of what matters most cannot be checked at all. Christians who call the Bible true do not all mean the same thing by it, either.",
   pieces: [
     { heading: "Is it what they wrote?" },
     {
-      text: "Not one original has survived, of any book in it. We have copies of copies. For books that old, that is normal. What is unusual is how many copies there are: more than five thousand Greek manuscripts of the New Testament, in whole or in part, the oldest scraps probably from the 100s.",
+      text: "Not one original has survived, of any book in it. We have copies of copies. That is normal for books so old, but the number of copies is not: more than five thousand Greek manuscripts of the New Testament, in whole or in part, the oldest scraps probably from the 100s.",
     },
     {
       text: "Compare them, and you find hundreds of thousands of differences. Most are spelling, word order and slips of the pen, and few change the meaning. Some do matter. The end of the Gospel of Mark, from 16:9 on, and the story in John 8 of the woman caught in adultery are missing from the oldest copies, and most newer Bibles say so. Bart Ehrman, who has written a whole book about such changes and is no longer a believer, grants that the central Christian beliefs do not hang on them.",
@@ -36,7 +36,7 @@ export const bible: Question = {
         ],
       ],
     },
-    { heading: "Three things people mean by “true”" },
+    { heading: "What people mean by “true”" },
     {
       views: [
         {
@@ -46,7 +46,7 @@ export const bible: Question = {
             "If God stands behind it, and God does not lie, then it holds in everything, history and nature too, once you have understood what each writer meant to say.",
           verse: "2TI 3:16",
           against:
-            "The verse says that Scripture comes from God’s breath and is useful, but not that it has no mistakes. The Gospels differ on details, and so do Kings and Chronicles. Those who hold this view answer that most such differences can be explained, and that they mean the text as it was first written.",
+            "The verse says that Scripture comes from God’s breath and is useful, but not that it has no mistakes. The Gospels differ on details, and so do Kings and Chronicles. Defenders think that most such differences can be explained, and they are speaking of the text as it was first written.",
         },
         {
           name: "True in what it is there to teach",
@@ -61,16 +61,16 @@ export const bible: Question = {
           name: "Human words through which God speaks",
           held: "many liberal Protestants, and in his own way Karl Barth",
           because:
-            "It was written by people who bore witness to God, and like all witnesses they could be mistaken. For Barth the Bible is not God’s word as a thing lying on a shelf. It becomes so when God speaks to someone through it.",
+            "It was written by people who bore witness to God, and like all witnesses they could be mistaken. For Barth, the Bible becomes God’s word when God speaks to someone through it. A copy lying on a shelf is not that yet.",
           verse: "HEB 4:12",
           against:
             "If any line of it can be mistaken, it is easy to hear only what you think already. And Jesus seems to lean harder on it than that: when he is tempted, he answers each time with what is written.",
         },
       ],
     },
-    { heading: "The hard question" },
+    { heading: "“What about slavery, and the wars?”" },
     {
-      text: "“What about slavery, and the wars?” The Old Testament has rules for owning slaves, and in the book of Joshua whole cities are killed at God’s command. Christians do not agree on what to say to it.",
+      text: "The Old Testament has rules for owning slaves, and in the book of Joshua whole cities are killed at God’s command. Christians have tried to explain this in several ways.",
     },
     {
       terms: [
@@ -79,8 +79,8 @@ export const bible: Question = {
           "God takes people where they are and leads them on. The same Bible says that everyone is made in God’s image, and that in Christ there is neither slave nor free.",
         ],
         [
-          "It is told large",
-          "Tales of victory in those days overstated, and the peoples who are said to be wiped out are still there in the book of Judges.",
+          "The stories exaggerate",
+          "Tales of victory in those days exaggerated, and the peoples who are said to be wiped out are still there in the book of Judges.",
         ],
         [
           "It was a judgement",
@@ -93,14 +93,14 @@ export const bible: Question = {
       ],
     },
     {
-      text: "In America people used the Bible to defend slavery, and others used it to end it. So how you read it matters as much as what it says. Most Christians would name the same measure: the rest is read in the light of Jesus.",
+      text: "In America people used the Bible to defend slavery, and others used it to end it. Asked how to tell a good reading from a bad one, most Christians would say that the rest of the Bible is to be read in the light of Jesus.",
     },
     { verse: "HEB 1:1-2" },
   ],
   take: [
     "The New Testament we read is, as far as anyone can check, close to what was written. The Old can be checked back to a century or two before Christ.",
-    "Before you ask whether a text is true, ask what kind of text it is: a poem, a law, a letter, a story.",
-    "“True” does not mean the same to all Christians. Ask which of the three is meant.",
+    "It matters whether you are reading a poem, a law, a letter or a story. Find that out first, and then ask if it is true.",
+    "Two Christians who both call the Bible true may mean quite different things by it.",
   ],
   attempt:
     "Read one book of the Bible from beginning to end in one sitting. Take Philemon: it is a letter about a slave and his master, and it fits on a page. What is Paul asking for, and what does he leave unsaid?",

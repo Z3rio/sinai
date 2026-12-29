@@ -5,7 +5,8 @@
 //! a ready-made page beside it for every chapter of every Bible in a folder of modules
 //! (`kjv/john/3.html`), with the chapter's text and its guide; one for every book
 //! (`kjv/john.html`), with the book's introduction and its chapters; the way to all of them
-//! into the first page; and `sitemap.xml`, which lists them.
+//! into the first page; and `sitemap.xml`, which lists them. Learn and each of its questions have
+//! theirs too (`learn.html`, `learn/what-is-hell.html`; [`learn`]).
 //!
 //! Each is the web build's own page with a title, a description and the text put in, wearing
 //! the reading surface's classes. A reader does not see it: it carries the engine's answers to
@@ -13,6 +14,8 @@
 //! as its script is in, and takes the page's place. Only where that takes seconds is the page
 //! shown (`apps/desktop/src/styles/ahead.css`). The app reads and writes the same addresses and
 //! titles (`apps/desktop/src/address.ts`): change them together.
+
+mod learn;
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -68,6 +71,7 @@ struct Written {
     translations: usize,
     books: usize,
     chapters: usize,
+    questions: usize,
 }
 
 /// What the app says about a book before it is read
@@ -110,10 +114,13 @@ impl Bible {
         self.slugs.get(at).map(String::as_str)
     }
 
+    fn book(&self, code: &str) -> Option<&Book> {
+        self.books.iter().find(|book| book.code == code)
+    }
+
     fn has(&self, code: &str, chapter: u16) -> bool {
-        self.books
-            .iter()
-            .any(|book| book.code == code && book.chapters.contains(&chapter))
+        self.book(code)
+            .is_some_and(|book| book.chapters.contains(&chapter))
     }
 }
 
@@ -186,6 +193,8 @@ struct Site {
     /// The chapter guides, by the language they are written in.
     guides: HashMap<String, Guides>,
     introductions: HashMap<String, Introduction>,
+    /// Learn's, in their order.
+    questions: Vec<learn::Question>,
     mould: Mould,
     /// The app's own engine, to answer as it does.
     engine: Service,
@@ -195,15 +204,17 @@ struct Site {
 pub fn write(
     modules: &Path,
     introductions: Option<&Path>,
+    questions: Option<&Path>,
     site: &Path,
     address: &str,
 ) -> Result<()> {
-    let written = build(modules, introductions, site, address)?;
+    let written = build(modules, introductions, questions, site, address)?;
     println!(
-        "Pages: {} translations, {} books, {} chapters, in {}.",
+        "Pages: {} translations, {} books, {} chapters, {} questions, in {}.",
         written.translations,
         written.books,
         written.chapters,
+        written.questions,
         site.display()
     );
     Ok(())
@@ -214,18 +225,23 @@ pub fn write(
 fn build(
     modules: &Path,
     introductions: Option<&Path>,
+    questions: Option<&Path>,
     site: &Path,
     address: &str,
 ) -> Result<Written> {
     let first = site.join("index.html");
     let page = fs::read_to_string(&first)
         .with_context(|| format!("could not read {}", first.display()))?;
-    let made = Site::open(modules, introductions, &page, address)?;
+    let mut made = Site::open(modules, introductions, &page, address)?;
+    if let Some(file) = questions {
+        made.questions = learn::read(file)?;
+    }
 
     let mut written = Written {
         translations: made.bibles.len(),
         books: 0,
         chapters: 0,
+        questions: made.questions.len(),
     };
     let mut addresses = vec![made.base.clone()];
     for bible in &made.bibles {
@@ -246,6 +262,19 @@ fn build(
         }
     }
     fs::write(&first, made.first()?)?;
+    if !made.questions.is_empty() {
+        let folder = site.join("learn");
+        fs::create_dir_all(&folder)?;
+        fs::write(site.join("learn.html"), made.learn()?)?;
+        addresses.push(made.learn_path());
+        for question in &made.questions {
+            fs::write(
+                folder.join(format!("{}.html", slug(&question.asks))),
+                made.question(question)?,
+            )?;
+            addresses.push(made.question_path(question));
+        }
+    }
 
     let mut sitemap = String::from(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
@@ -314,6 +343,7 @@ impl Site {
             bibles,
             guides,
             introductions: read,
+            questions: Vec::new(),
             mould: Mould::new(page)?,
             engine: Service::open(Ok(modules), None, Notes::open_file(Path::new(":memory:"))),
         })
@@ -456,6 +486,7 @@ impl Site {
              <p class=\"book-summary\">Chapter by chapter, with short guides to what happens \
              and why it matters. Free, with no account and no advertising.</p></header>",
         );
+        self.links(&mut ahead, "Learn", self.questions.iter());
         for bible in &self.bibles {
             let _ = write!(
                 ahead,
@@ -593,13 +624,6 @@ impl Site {
             escape(&known.written)
         );
 
-        let range = |from: u16, to: u16| {
-            if to == from {
-                from.to_string()
-            } else {
-                format!("{from}–{to}")
-            }
-        };
         let row = |ahead: &mut String, path: String, place: String, title: &str, serif: &str| {
             let _ = write!(
                 ahead,
@@ -722,11 +746,9 @@ impl Site {
                 escape(name)
             );
         }
-        let _ = write!(
-            ahead,
-            "</nav>{}</main>",
-            self.credit(bible, book, Some(chapter))
-        );
+        ahead.push_str("</nav>");
+        self.asked_of(&mut ahead, bible, &book.code, chapter);
+        let _ = write!(ahead, "{}</main>", self.credit(bible, book, Some(chapter)));
 
         let point = guide.as_ref().map(|guide| point_of(&guide.nodes));
         let opening = || words(text.verses.iter().flat_map(|verse| &verse.nodes));
@@ -952,6 +974,15 @@ pub fn slug(name: &str) -> String {
         }
     }
     slug.trim_end_matches('-').to_owned()
+}
+
+/// Chapters or verses from one to another, or the one.
+fn range(from: u16, to: u16) -> String {
+    if to == from {
+        from.to_string()
+    } else {
+        format!("{from}–{to}")
+    }
 }
 
 /// Text as it stands in a page and in an attribute.
@@ -1279,7 +1310,7 @@ mod tests {
     #[test]
     fn a_chapter_has_a_page_with_its_text_its_guide_and_the_ways_on() {
         let (_dir, modules, built) = site();
-        let written = build(&modules, None, &built, "https://example.org/read/").unwrap();
+        let written = build(&modules, None, None, &built, "https://example.org/read/").unwrap();
         assert_eq!(
             (written.translations, written.books, written.chapters),
             (2, 3, 4)
@@ -1367,6 +1398,7 @@ mod tests {
         build(
             &modules,
             Some(&introductions),
+            None,
             &built,
             "https://example.org/read/",
         )
@@ -1408,6 +1440,73 @@ mod tests {
             )));
         }
         assert_eq!(sitemap.matches("<url>").count(), 1 + 3 + 4);
+    }
+
+    #[test]
+    fn learn_and_each_of_its_questions_have_a_page() {
+        let (dir, modules, built) = site();
+        let questions = dir.path().join("learn.json");
+        fs::write(
+            &questions,
+            r#"[{"id": "birth", "asks": "What is it to be born again?", "line": "A teacher asks.",
+                 "words": "born", "short": "A *new* beginning, not a second birth.",
+                 "pieces": [
+                   {"heading": "Where it is from"}, {"text": "Jesus says it <once>."},
+                   {"verse": "JHN 3:1-2"}, {"verse": "ROM 8:1"},
+                   {"terms": [["Again", "Or from above. [Who asked?](who)"]]},
+                   {"views": [{"name": "At once", "held": "some", "because": "It is.",
+                               "verse": "JHN 4:1", "against": "It takes time."}]}],
+                 "take": ["Ask."], "attempt": "Read it aloud.",
+                 "read": {"verse": "JHN 3:1", "about": "the night visit"},
+                 "watch": {"id": "abc", "title": "Born twice", "minutes": 12},
+                 "sources": ["John, *Gospel*"]},
+                {"id": "who", "asks": "Who asked?", "line": "One man.", "words": "",
+                 "short": "Nicodemus.", "pieces": [], "take": [], "attempt": "",
+                 "read": {"verse": "ROM 8:1", "about": "not in this Bible"}, "sources": []}]"#,
+        )
+        .unwrap();
+        let address = "https://example.org/read/";
+        let written = build(&modules, None, Some(&questions), &built, address).unwrap();
+        assert_eq!(written.questions, 2);
+
+        let page =
+            fs::read_to_string(built.join("learn/what-is-it-to-be-born-again.html")).unwrap();
+        for part in [
+            "<title>What is it to be born again? · Sinai</title>",
+            "<link rel=\"canonical\" href=\"https://example.org/read/learn/what-is-it-to-be-born-again\">",
+            "<p class=\"question-short\">A <em>new</em> beginning, not a second birth.</p>",
+            "<p>Jesus says it &lt;once&gt;.</p>",
+            // Both verses, in the Bible the app opens with, and the way to them.
+            "href=\"/read/kjv/john/3#v1\">John 3:1–2</a> <span class=\"passage-words\">There was a man \
+             of the Pharisees &lt;named&gt; Nicodemus: Jesus answered, Ye must be born again.</span>",
+            "<dd>Or from above. <a class=\"question-link\" href=\"/read/learn/who-asked\">Who asked?</a></dd>",
+            "<p class=\"question-held\">Held by some.</p>",
+            "<li>John, <em>Gospel</em></li>",
+            "<li><a href=\"/read/learn/who-asked\">Who asked?</a></li>",
+            "[\"get_chapter\",{\"book\":\"JHN\",\"chapter\":4},",
+        ] {
+            assert!(page.contains(part), "{part}");
+        }
+        // That Bible has no Romans, so nothing is quoted from it.
+        assert!(!page.contains("Romans"));
+
+        let learn = fs::read_to_string(built.join("learn.html")).unwrap();
+        assert!(learn.contains("<title>Questions about Christianity · Sinai</title>"));
+        assert!(learn.contains("href=\"/read/learn/who-asked\">Who asked?</a>"));
+        // A chapter in English leads to the questions that quote it, and the first page to all.
+        let to = "<a href=\"/read/learn/what-is-it-to-be-born-again\">";
+        for (file, leads) in [
+            ("kjv/john/3.html", true),
+            ("kjv/1-samuel/1.html", false),
+            ("swe1917/johannes/3.html", false),
+            ("index.html", true),
+        ] {
+            let page = fs::read_to_string(built.join(file)).unwrap();
+            assert_eq!(page.contains(to), leads, "{file}");
+        }
+        let sitemap = fs::read_to_string(built.join("sitemap.xml")).unwrap();
+        assert!(sitemap.contains("<loc>https://example.org/read/learn</loc>"));
+        assert!(sitemap.contains("<loc>https://example.org/read/learn/who-asked</loc>"));
     }
 
     #[test]

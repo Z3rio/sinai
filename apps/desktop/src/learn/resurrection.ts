@@ -3,16 +3,16 @@ import type { Question } from "./types";
 export const resurrection: Question = {
   id: "resurrection",
   asks: "Did Jesus really rise from the dead?",
-  line: "What everyone has to explain, and how they do it",
+  line: "How believers and doubters explain the first Easter",
   words: "jesus rise risen rose resurrection easter empty tomb miracle witnesses proof evidence",
   short:
-    "If it did not happen, Paul wrote, then Christian faith is empty. Most historians, believers or not, agree that his followers were soon convinced that they had seen him alive. The question is what convinced them: that he was, or something else.",
+    "If it did not happen, Paul wrote, then Christian faith is empty. Most historians, believers or not, agree that his followers were soon convinced that they had seen him alive. The argument is over what convinced them.",
   pieces: [
-    { heading: "Everything hangs on it" },
+    { heading: "Why Paul says it matters" },
     { verse: "1CO 15:14" },
     { heading: "What most historians grant" },
     {
-      text: "Not all the scholars who study this are believers. Still, most of them agree on a few things.",
+      text: "Not all the scholars who study this are believers, but most of them agree on a few things.",
     },
     {
       terms: [
@@ -38,7 +38,7 @@ export const resurrection: Question = {
     {
       text: "On the empty tomb they agree less. In all four Gospels it is women who find it. In those days a woman’s word often counted for less, so many say that nobody making up a story would have chosen them. Others point out that Paul says that he was buried but never mentions an empty tomb, and that crucified men were often left without a grave.",
     },
-    { heading: "Four ways to explain it" },
+    { heading: "How people explain it" },
     {
       views: [
         {
@@ -48,7 +48,7 @@ export const resurrection: Question = {
             "It explains everything at once: the tomb, those who saw him, and why Jews began to say such a thing. Many of them expected the dead to rise at the end of time. But nobody, Wright argues, expected one man to rise in the middle of it, so something must have made them think so.",
           verse: "LUK 24:39",
           against:
-            "Dead people stay dead: hardly anything is better known. David Hume argued that we should believe in a miracle only if it would be a greater miracle for the witnesses to be wrong, and that this has never been so. Believers answer that this decides the matter before looking. If there is a God, it is not so unlikely.",
+            "Hardly anything is better known than that the dead stay dead. David Hume argued that we should believe in a miracle only if it would be a greater miracle for the witnesses to be wrong, and that this has never been so. To believers this decides the matter before looking. If there is a God, they say, it is not so unlikely.",
         },
         {
           name: "They saw him in visions",
@@ -57,7 +57,7 @@ export const resurrection: Question = {
             "People who grieve quite often see or hear the one they have lost. Peter, who had denied knowing Jesus, may have been the first, and his certainty spread to the others. What Acts tells of Paul is a light and a voice.",
           verse: "ACT 9:3-4",
           against:
-            "Visions usually come to one person at a time, and people who see their dead seldom conclude that the grave is empty. Nor was Paul grieving. Those who hold this view answer that certainty is catching, and that guilt can do what grief does.",
+            "Visions usually come to one person at a time, and people who see their dead seldom conclude that the grave is empty. Nor was Paul grieving. Their reply is that such certainty spreads easily from one person to the next, and that guilt can bring on visions just as grief can.",
         },
         {
           name: "There was a mistake or a trick",
@@ -79,9 +79,9 @@ export const resurrection: Question = {
         },
       ],
     },
-    { heading: "The hard question" },
+    { heading: "“Don’t the Gospels contradict each other?”" },
     {
-      text: "“Don’t the Gospels contradict each other?” They do differ: on how many women went to the tomb, on who met them there, and on whether the disciples saw him in Galilee, in Jerusalem or both. Doubters see a story that grew. Others see what you would expect of real witnesses, who agree on the main thing and not on the details, and say that an invented story would have been tidied up.",
+      text: "They do differ: on how many women went to the tomb, on who met them there, and on whether the disciples saw him in Galilee, in Jerusalem or both. Doubters see a story that grew. Others see what you would expect of real witnesses, who agree on the main thing and not on the details, and say that an invented story would have been tidied up.",
     },
     {
       text: "One of the Twelve would not take the others’ word for it either. Thomas asks to see for himself, and he is not sent away.",
@@ -89,13 +89,13 @@ export const resurrection: Question = {
     { verse: "JHN 20:27" },
     { heading: "What it would mean" },
     {
-      text: "For Christians Easter does more than prove Jesus right. It is the beginning of what they hope for everyone: [What happens when you die?](death)",
+      text: "Christians believe that Easter proved Jesus right. They also see in it the beginning of what they hope for everyone: [What happens when you die?](death)",
     },
   ],
   take: [
-    "Something turned frightened people into a movement. Everyone has to explain what.",
-    "What you think is possible decides much of what you find likely. Know what you bring with you.",
-    "Thomas asked to see. Asking is allowed.",
+    "Most historians agree that his followers were soon sure that they had seen him alive. Every explanation has to deal with that.",
+    "How likely you find it depends a good deal on whether you think that miracles can happen at all. It helps to know which way you lean.",
+    "If you doubt it, so did Thomas, who was one of the Twelve.",
   ],
   attempt:
     "Read the four accounts one after the other: Matthew 28, Mark 16, Luke 24 and John 20. Write down one thing they all say and one where they differ. Then ask yourself what you would expect of four witnesses.",

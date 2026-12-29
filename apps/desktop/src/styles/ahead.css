@@ -75,6 +75,11 @@
   list-style: none;
 }
 
+/* The questions on Learn, without the app's numbers and ticks. */
+.ahead .learn-list li {
+  margin: 0 0 16px;
+}
+
 /* A chapter of a book's page is a link here, where the app has a button. */
 .ahead .book-cell {
   display: grid;

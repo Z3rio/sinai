@@ -15,15 +15,15 @@ export const howToLive: Question = {
     },
     { verse: "MIC 6:8" },
     {
-      text: "Love here is less a feeling than something you do. When Jesus is asked who counts as a neighbour, he tells of a man beaten up by the road, and of the one who stopped to help: a Samaritan, from a people his listeners looked down on.",
+      text: "Love, here, is something you do. When Jesus is asked who counts as a neighbour, he tells of a man beaten up by the road, and of the one who stopped to help: a Samaritan, from a people his listeners looked down on.",
     },
     { heading: "What comes first" },
     {
-      text: "People often hear Christianity like this: behave well, and God will accept you. The Bible mostly tells it the other way round. The Ten Commandments do not open with a rule. They open with a rescue.",
+      text: "People often hear Christianity like this: behave well, and God will accept you. The Bible mostly tells it the other way round. Before the Ten Commandments give a single rule, God says what he has already done for the people he is speaking to.",
     },
     { verse: "EXO 20:2" },
     {
-      text: "First God sets them free, then he shows them how free people live. Paul says the same of faith: you are saved by grace, as a gift, and made for good works. James adds the warning that faith without works is dead. [What does it mean to be saved?](saved)",
+      text: "God sets them free first, and gives them the rules afterwards. Paul says the same of faith: you are saved by grace, as a gift, and made for good works. James adds the warning that faith without works is dead. [What does it mean to be saved?](saved)",
     },
     { verse: "EPH 2:8-10" },
     {
@@ -31,7 +31,7 @@ export const howToLive: Question = {
     },
     { heading: "How literally do you take it?" },
     {
-      text: "Jesus’ longest answer is the Sermon on the Mount, Matthew 5 to 7. Turn the other cheek. Love your enemies. Do not worry about tomorrow. Christians have never agreed on what to do with it.",
+      text: "Jesus’ longest answer is the Sermon on the Mount, Matthew 5 to 7. Turn the other cheek. Love your enemies. Do not worry about tomorrow. Christians have long argued over who can be expected to live like that.",
     },
     {
       views: [
@@ -42,7 +42,7 @@ export const howToLive: Question = {
             "The words are plain, and they are meant for everyone who follows him. So no violence, no revenge and no oaths, whatever it costs. Many of them still refuse to go to war.",
           verse: "MAT 5:44",
           against:
-            "It is one thing to turn your own cheek, and another to turn someone else’s. Critics ask who is to stop the violent if every Christian steps aside.",
+            "You can turn your own cheek, but the next blow may fall on someone else. Who is to stop the violent if every Christian steps aside?",
         },
         {
           name: "Rules for all, and more for some",
@@ -66,7 +66,7 @@ export const howToLive: Question = {
     },
     { heading: "What to do, or who to become" },
     {
-      text: "There is another way to ask the question. Instead of “what must I do?”, ask “who am I turning into?” Some of the deepest Christian thinking starts there.",
+      text: "There is another way to ask the question. Instead of “what must I do?”, ask “who am I turning into?” A good deal of Christian thinking starts there.",
     },
     {
       terms: [
@@ -85,19 +85,19 @@ export const howToLive: Question = {
       ],
     },
     {
-      text: "Paul’s word for it is fruit. You do not build fruit. You look after the tree.",
+      text: "Paul calls it the fruit of the Spirit, something that grows in a person.",
     },
     { verse: "GAL 5:22-23" },
-    { heading: "The hard question" },
+    { heading: "“Can’t you be a good person without God?”" },
     {
-      text: "“Can’t you be a good person without God?” Paul himself writes that people who do not have God’s law can still do what it asks, because it is written in their hearts. What Christians add is where they believe that goodness comes from, and what there is to fall back on when you fail.",
+      text: "Paul himself writes that people who do not have God’s law can still do what it asks, because it is written in their hearts. What Christians add is where they believe that goodness comes from, and what there is to fall back on when you fail.",
     },
     { verse: "ROM 2:14-15" },
   ],
   take: [
     "Love God, and love the person next to you. Jesus hangs everything else on those two.",
-    "In the Bible’s order you are loved first. How you live is the answer to it, not the price of it.",
-    "Ask what you are doing, and also who you are turning into.",
+    "In the Bible God’s love comes first, and how you live is your answer to it.",
+    "Aquinas thought that a good habit can be trained until it is part of you. Which one would you start with?",
   ],
   attempt:
     "Is there someone you have fallen out with? Jesus says to go and put that right before you do anything religious (Matthew 5:23–24). Take the first step this week, even if it is only a message.",

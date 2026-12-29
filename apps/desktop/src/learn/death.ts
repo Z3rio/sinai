@@ -13,18 +13,18 @@ export const death: Question = {
       text: "In most of the Old Testament the dead are simply dead. They go down to Sheol, good and bad alike, and it is quiet there.",
     },
     { verse: "ECC 9:5" },
-    { text: "Late in the Old Testament something else breaks through, most clearly in Daniel." },
+    { text: "Late in the Old Testament a different hope appears, most clearly in Daniel." },
     { verse: "DAN 12:2" },
     {
       text: "By the time of Jesus the Jews were divided over it. The Pharisees believed that the dead would rise, and the Sadducees did not. In Mark 12 the Sadducees try to make the idea look foolish, and Jesus takes the other side.",
     },
     { heading: "What the New Testament hopes for" },
     {
-      text: "Not that we will be rid of the body, but that it will be raised and changed. Paul compares it to a seed: what comes up is not the same as what was put in the ground, and yet it comes from it.",
+      text: "The hope is that the body will be raised, and changed. Paul compares it to a seed: what comes up is not the same as what was put in the ground, and yet it comes from it.",
     },
     { verse: "1CO 15:42-44" },
     {
-      text: "And the Bible’s last picture is not of people going up to heaven. It is of a city coming down from there, and of God living among people.",
+      text: "The Bible ends with a picture of a city that comes down from heaven, where God lives among people.",
     },
     { verse: "REV 21:2-3" },
     { heading: "And until then?" },
@@ -43,7 +43,7 @@ export const death: Question = {
           name: "First made ready",
           held: "the Catholic Church",
           because:
-            "Most of us die neither wicked nor finished. Purgatory is not a second chance, nor a smaller hell. It is the last cleansing of people who are already saved, and the living can help them with their prayers. Those who need no cleansing are with God at once.",
+            "Most of us die neither wicked nor finished. Purgatory is the last cleansing of people who are already saved. It gives nobody a second chance, and the Church says that it is quite different from hell. The living can help them with their prayers. Those who need no cleansing are with God at once.",
           verse: "1CO 3:15",
           against:
             "Protestants object that the Bible does not teach it, and that Christ has already done what was needed. The clearest text about praying for the dead, in 2 Maccabees, stands in a book that they do not count as part of the Bible. The Orthodox pray for the dead too, but do not accept purgatory as the Catholic Church teaches it.",
@@ -61,26 +61,26 @@ export const death: Question = {
     },
     { heading: "What will it be like?" },
     {
-      text: "The Bible gives pictures and not a map: a feast, a wedding, a city whose gates are never shut, a river with trees along it. Harps are there, in Revelation, but not people sitting on clouds with wings of their own. That comes from art.",
+      text: "The Bible only gives pictures: a feast, a wedding, a city whose gates are never shut, a river with trees along it. Harps are there, in Revelation, but not people sitting on clouds with wings of their own. That comes from art.",
     },
     {
       text: "Will we know each other? The Bible does not say it outright. But the friends of Jesus knew him when he had risen, though not always at first. It speaks of a judgement too, and that has a page of its own: [What is hell?](hell)",
     },
-    { heading: "The hard question" },
+    { heading: "“Isn’t it just wishful thinking?”" },
     {
-      text: "“Isn’t it just wishful thinking?” Sigmund Freud thought so. In 1927 he called religion an illusion: something we believe because we wish it were true. He granted that this does not make it false. Christians answer that it cuts both ways, since someone may also wish that there is no God. What we wish for does not tell us what is so.",
+      text: "Sigmund Freud thought so. In 1927 he called religion an illusion: something we believe because we wish it were true. He granted that this does not make it false. Christians say that this cuts both ways, since someone may also wish that there is no God.",
     },
     {
-      text: "Christians say that their hope rests on something else, on what happened to one man: [Did Jesus really rise from the dead?](resurrection) From here, nobody can check the rest.",
+      text: "Christians say that their hope rests on something else, on what happened to one man: [Did Jesus really rise from the dead?](resurrection) The rest is something that nobody alive can check.",
     },
     {
       text: "Nor does hope do away with grief. In John 11, on the way to the grave of his friend Lazarus and shortly before he calls him out of it, Jesus weeps.",
     },
   ],
   take: [
-    "The Christian hope is a world made new, with bodies in it, and not only a place for souls.",
-    "What happens until then is where the churches differ, and the Bible says little.",
-    "Hope does not do away with grief. Jesus wept too.",
+    "Christians hope for a world made new and for the dead to be raised with bodies, which is more than souls going to heaven.",
+    "The Bible says little about what happens until then, and the churches differ.",
+    "You can hope for all this and still grieve. Jesus wept on the way to the grave of his friend.",
   ],
   attempt:
     "What would you want to have said, and to whom, if there were no more time? Say it to them this week.",

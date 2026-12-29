@@ -222,10 +222,11 @@ Without it the job only notes that there is no token. The first deploy creates t
 read.sinaibible.com, where Sinai on the web was first, is still one of its domains, and only
 sends on to www.sinaibible.com/read.
 
-A page for every book and chapter is written into the build (`bible build-pages`, the last step
-of `web:build`), with `sitemap.xml` beside them. Home's other places (`/read/watch`,
-`/read/learn`, `/read/explore`, `/read/plans`, `/read/stats`, `/read/yours`) have no page of their own: the deploy's routes hand them the first
-page, where the app reads which was asked for. Search engines are told of both sitemaps in
+A page for every book and chapter, for Learn and for each of its questions is written into the
+build (`bible build-pages`, the last step of `web:build`), with `sitemap.xml` beside them. Home's
+other places (`/read/watch`, `/read/explore`, `/read/plans`, `/read/stats`, `/read/yours`) have no
+page of their own: the deploy's routes hand them the first page, where the app reads which was
+asked for. Search engines are told of both sitemaps in
 `apps/site/public/robots.txt`. The domain is also registered in Google Search Console, where
 both sitemaps were handed in once: the `google-site-verification` TXT record in its DNS on
 Vercel is what proves it is ours, so it has to stay. Bing Webmaster Tools has `www.sinaibible.com`

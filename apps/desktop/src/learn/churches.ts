@@ -3,19 +3,19 @@ import type { Question } from "./types";
 export const churches: Question = {
   id: "churches",
   asks: "Why are there so many churches?",
-  line: "Three great partings, and what is still shared",
+  line: "How they came apart, and what they still share",
   words:
     "church churches denominations catholic orthodox protestant lutheran reformed anglican baptist methodist pentecostal reformation pope split schism",
   short:
-    "Jesus prayed that his followers would be one, and they are not. There were three great partings: over how to speak of Christ, over the pope, and over how we are saved. Power had a hand in all of them. And yet most churches still hold to the same creed.",
+    "Jesus prayed that his followers would be one. They have since parted over how to speak of Christ, over the pope and over how we are saved, and power had a hand in it each time. Most churches still hold to the same creed.",
   pieces: [
-    { heading: "What was meant" },
+    { heading: "The prayer of Jesus" },
     { verse: "JHN 17:21" },
     {
       text: "There were quarrels from the start. Some twenty years after Jesus, Paul scolds the Christians in Corinth for splitting into parties, each with its favourite preacher.",
     },
     { verse: "1CO 1:12-13" },
-    { heading: "Three great partings" },
+    { heading: "The great partings" },
     {
       terms: [
         [
@@ -61,7 +61,7 @@ export const churches: Question = {
         ],
       ],
     },
-    { heading: "Three ways to look at it" },
+    { heading: "Is there one true church?" },
     {
       views: [
         {
@@ -93,23 +93,23 @@ export const churches: Question = {
         },
       ],
     },
-    { heading: "What they share" },
+    { heading: "Still in common" },
     {
       text: "Nearly all of them believe what the creed of Nicaea says: in one God, Father, Son and Holy Spirit, in Jesus Christ who died and rose, in forgiveness, and in the life to come. They read the same New Testament. And nearly all of them baptise and share bread and wine.",
     },
-    { heading: "The hard question" },
+    { heading: "“If God is real, why can’t his own people agree?”" },
     {
-      text: "“If God is real, why can’t his own people agree?” You may hear that there are more than forty thousand denominations. That figure counts a church once for every country it is in, so the Catholic Church alone is in it many times over.",
+      text: "You may hear that there are more than forty thousand denominations. That figure counts a church once for every country it is in, so the Catholic Church alone is in it many times over.",
     },
     {
-      text: "Still, the question stands. Christians have not only argued over these things. They have gone to war and burned each other over them. Many of them would say that this is just what the Bible tells you to expect of people, and that it was never kept secret: many of the letters in the New Testament are written to churches in trouble. But Jesus also gave everyone else a way to judge his followers, and by that measure they have often failed.",
+      text: "A smaller number does not make the question go away. Christians have gone to war over these things, and burned each other. Many of them would say that this is just what the Bible tells you to expect of people, and that it was never kept secret: many of the letters in the New Testament are written to churches in trouble. But Jesus also gave everyone else a way to judge his followers, and by that measure they have often failed.",
     },
     { verse: "JHN 13:35" },
   ],
   take: [
-    "The great partings were about something real, and about power as well.",
+    "The churches parted over real disagreements about Christ, the pope and salvation, and also because of power.",
     "Nearly all churches share the faith of the old creed. They do not agree on how much the rest matters.",
-    "Before you decide that a church is wrong, ask what it is trying to protect.",
+    "Try to find out what a church you disagree with wants to protect.",
   ],
   attempt:
     "Go to a service in a church of another kind than the one you know, or watch one. Look for one thing they have that you would miss if it were gone.",

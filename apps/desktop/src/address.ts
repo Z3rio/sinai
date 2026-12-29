@@ -1,13 +1,16 @@
 // Sinai on the web gives every place an address of its own under the folder it is served from:
 // /read/ is Today, /read/learn, /read/watch, /read/explore, /read/plans, /read/stats and
 // /read/yours home's other places, /read/kjv/john a book's page and /read/kjv/john/3 a chapter, with #v16 for a
-// verse. The app opens where the
+// verse; /read/learn/what-is-hell is a question on Learn. The app opens where the
 // address says and keeps the address at what is being read, so a chapter can be shared as a link.
-// The server has a ready-made page at each book and chapter (crates/cli/src/pages.rs), which
-// spells the books and the titles the same way: change them together. Home's places are all
-// served the first page (the routes in .github/workflows/ci.yml).
+// The server has a ready-made page at each book and chapter, at Learn and at each of its questions
+// (crates/cli/src/pages.rs), which spells the books and the titles the same way: change them
+// together. Home's other places are all served the first page (the routes in
+// .github/workflows/ci.yml).
 
 import { listBooks, verseInTranslations } from "./api";
+import { QUESTIONS } from "./learn/questions";
+import type { Question } from "./learn/types";
 import { chapterBook } from "./navigation";
 import type { HomePlace, Page } from "./store";
 import type { Book, Location, ModuleInfo } from "./types";
@@ -34,9 +37,18 @@ export interface Asked {
 /** Home's places that have an address of their own; Today is the top. */
 const PLACES: readonly HomePlace[] = ["learn", "watch", "explore", "plans", "stats", "yours"];
 
+/** The question on Learn an address names, spelled as it is asked: /read/learn/what-is-hell. */
+export function questionAt(base: string, path: string): Question | null {
+  const learn = `${base}learn/`;
+  if (!path.startsWith(learn)) return null;
+  const asks = path.slice(learn.length).replace(/\/$/, "");
+  return QUESTIONS.find((question) => slugOf(question.asks) === asks) ?? null;
+}
+
 /** The place of home an address names: Today at the top, null anywhere else. */
 export function placeBy(base: string, path: string): HomePlace | null {
   if (!path.startsWith(base)) return null;
+  if (questionAt(base, path) !== null) return "learn";
   const rest = path.slice(base.length).replace(/\/$/, "");
   return rest === "" ? "today" : (PLACES.find((place) => place === rest) ?? null);
 }
@@ -69,6 +81,12 @@ export const asked: Asked | null =
 export const askedPlace: HomePlace | null =
   import.meta.env.MODE === "web" && typeof location !== "undefined"
     ? placeBy(import.meta.env.BASE_URL, location.pathname)
+    : null;
+
+/** The question on Learn this page was opened at. */
+export const askedQuestion: Question | null =
+  import.meta.env.MODE === "web" && typeof location !== "undefined"
+    ? questionAt(import.meta.env.BASE_URL, location.pathname)
     : null;
 
 /**
@@ -135,7 +153,13 @@ export interface Showing {
   books: readonly Book[];
   page: Page;
   location: Location;
+  /** The question open on Learn. */
+  question?: Question | null;
 }
+
+/** The question being shown: the one open on Learn, while Learn is. */
+const questionOf = ({ page, question }: Showing): Question | null =>
+  page.kind === "home" && page.place === "learn" ? (question ?? null) : null;
 
 /** The book being shown: the one whose page it is, or the one being read. Null at home. */
 function bookOf({ books, page, location }: Showing): Book | null {
@@ -145,6 +169,8 @@ function bookOf({ books, page, location }: Showing): Book | null {
 }
 
 export function addressOf(base: string, showing: Showing): string {
+  const question = questionOf(showing);
+  if (question !== null) return `${base}learn/${slugOf(question.asks)}`;
   const book = bookOf(showing);
   if (book === null)
     return `${base}${showing.page.kind === "home" ? (showing.page.place ?? "") : ""}`;
@@ -169,9 +195,12 @@ export function verseLink(
 }
 
 export function titleOf(showing: Showing): string {
+  const question = questionOf(showing);
+  if (question !== null) return `${question.asks} · Sinai`;
   const book = bookOf(showing);
   if (book === null) {
     const place = showing.page.kind === "home" ? showing.page.place : undefined;
+    if (place === "learn") return "Questions about Christianity · Sinai";
     return place === undefined
       ? "Read the Bible online · Sinai"
       : `${place[0]?.toUpperCase()}${place.slice(1)} · Sinai`;
@@ -192,6 +221,11 @@ export function askedNow(): Asked | null {
 /** The place of home the page is at now, if it is at one. */
 export function placeNow(): HomePlace | null {
   return placeBy(import.meta.env.BASE_URL, location.pathname);
+}
+
+/** The question on Learn the page is at now, if it is at one. */
+export function questionNow(): Question | null {
+  return questionAt(import.meta.env.BASE_URL, location.pathname);
 }
 
 /**
@@ -232,7 +266,7 @@ export function leaveAhead(): number | null {
     }
   }
   if (seen) return Number(reached.id.slice(1));
-  const scroller = document.querySelector(".page, .book")?.closest(".scroller");
+  const scroller = document.querySelector(".page, .book, .question")?.closest(".scroller");
   if (scroller) scroller.scrollTop = scrollTop;
   return null;
 }

@@ -3,13 +3,13 @@ import type { Question } from "./types";
 export const hell: Question = {
   id: "hell",
   asks: "What is hell?",
-  line: "Four words, one valley, and four ways to understand it",
+  line: "Sheol, Gehenna, Dante and what Christians believe",
   words:
     "hell gehenna sheol hades judgement punishment eternal fire flames damned devil lake loving",
   short:
-    "The Bible warns of a judgement after death, and Jesus speaks of it more than once. What that judgement is, Christians have never fully agreed on. Some say punishment without end, some say being cut off from God, some say an end to existing, and a few believe that nobody is lost for ever.",
+    "The Bible warns of a judgement after death, and Jesus speaks of it more than once. Christians have never fully agreed on what it is. Most churches have taught punishment without end. Many today speak of being cut off from God, some think that the lost stop existing, and a few believe that nobody is lost for ever.",
   pieces: [
-    { heading: "One word that hides four" },
+    { heading: "One English word for four others" },
     {
       text: "Older English Bibles, such as the King James Version, say “hell” for four different words. They do not mean the same thing.",
     },
@@ -17,7 +17,7 @@ export const hell: Question = {
       terms: [
         [
           "Sheol",
-          "Hebrew. Where the dead go, good and bad alike. It is a silent, shadowy place and not a punishment. Newer translations keep the word, or say “the grave”.",
+          "Hebrew. Where the dead go, good and bad alike. It is a silent, shadowy place, and going there is not a punishment in itself. Newer translations keep the word, or say “the grave”.",
         ],
         [
           "Hades",
@@ -55,7 +55,7 @@ export const hell: Question = {
     {
       text: "Much of what we see in our heads is not from the Bible at all. The circles, and a torment to fit every sin, come from Dante’s poem *Inferno*, written in the early 1300s. And in the Bible the devil does not rule hell: he is thrown into the fire himself.",
     },
-    { heading: "Four ways to understand it" },
+    { heading: "What Christians believe about it" },
     {
       views: [
         {
@@ -74,7 +74,7 @@ export const hell: Question = {
             "If God is the source of everything good, then losing him is the worst that can happen, and the flames are a picture of that loss. The Catholic Catechism calls separation from God the chief punishment of hell. Pope John Paul II said that hell is a state more than a place, the state of those who freely cut themselves off. Lewis wrote that its doors are locked on the inside.",
           verse: "2TH 1:9",
           against:
-            "This says what hell is and not how long it lasts, so many hold it together with the first, the Catholic Church among them. Critics find it too mild: in the Bible people are sent away by a judge, they do not only walk off. And some Orthodox Christians turn it round. Nobody can get away from God, they say, and it is his love itself that burns those who hate it.",
+            "This view leaves open how long hell lasts, so many hold it together with the first, the Catholic Church among them. Others find it too mild, since in the Bible people are sent away by a judge and do not simply walk off. And some Orthodox Christians turn it round. Nobody can get away from God, they say, and it is his love itself that burns those who hate it.",
         },
         {
           name: "An end to existing",
@@ -96,31 +96,37 @@ export const hell: Question = {
         },
       ],
     },
-    { heading: "The hard question" },
+    { heading: "“How can a loving God send anyone to hell?”" },
     {
-      text: "“How can a loving God send anyone to hell?” It is the question most people really mean, and each view answers it in its own way.",
+      text: "Each of these views has its own answer.",
     },
     {
       terms: [
         [
           "The first",
-          "A God who shrugged at cruelty would not be loving. Evil is worse than we think, and so is what it deserves.",
+          "A loving God could not shrug at cruelty, they say, and we underestimate both how bad evil is and what it deserves.",
         ],
-        ["The second", "He sends nobody. He lets people have what they chose."],
-        ["The third", "He keeps nobody alive in order to suffer."],
-        ["The fourth", "In the end, he does not."],
+        [
+          "The second",
+          "People choose to be without God, and he lets them have what they chose. On this view he sends nobody.",
+        ],
+        [
+          "The third",
+          "The lost stop existing, so God is not keeping anyone alive in order to suffer.",
+        ],
+        ["The fourth", "God may punish for a time, but in the end nobody is left there."],
       ],
     },
     { heading: "What the warnings are for" },
     {
-      text: "When Jesus says Gehenna he is talking to his own followers or to religious leaders. He does not use it to frighten outsiders. And in his longest scene of judgement, in Matthew 25, the ones sent away are not asked what they believed. They are told whom they walked past.",
+      text: "When Jesus says Gehenna he is talking to his own followers or to religious leaders. He does not use the word to frighten outsiders. In his longest scene of judgement, in Matthew 25, people are sent away because of those they did not help, and nothing is said about what they believed.",
     },
     { verse: "MAT 25:45" },
   ],
   take: [
-    "“Hell” is one English word for several ideas. When someone uses it, ask which one they mean.",
-    "The Bible speaks of fire and of darkness. Whether they are pictures, and of what, is where serious Christians differ.",
-    "Jesus used the warning to change how his listeners lived, not to satisfy their curiosity.",
+    "“Hell” is one English word for several ideas, so it is worth knowing which one is meant.",
+    "The Bible speaks of fire and of darkness. Serious Christians differ on whether these are pictures, and of what.",
+    "When Jesus warned of it, he wanted his listeners to change how they lived.",
   ],
   attempt:
     "Matthew 25 names the hungry, the stranger, the sick and the prisoner. Think of one person near you who fits, and do one thing for them before the week is over.",

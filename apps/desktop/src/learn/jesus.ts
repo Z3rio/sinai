@@ -6,7 +6,7 @@ export const jesus: Question = {
   line: "What historians agree on, and who Christians say he is",
   words: "jesus christ messiah son of god man divine incarnation historical nicaea prophet",
   short:
-    "A Jewish teacher from Galilee, put to death by the Romans around the year 30: on that much nearly every historian agrees. Christians say more. They say that in him God himself came to live as one of us. How that can be, it took the church some four hundred years to put into words.",
+    "Nearly every historian agrees that he was a Jewish teacher from Galilee whom the Romans put to death around the year 30. Christians believe that in him God himself came to live as one of us, and it took the church some four hundred years to find words for how that could be.",
   pieces: [
     { heading: "What historians agree on" },
     {
@@ -27,7 +27,7 @@ export const jesus: Question = {
       terms: [
         [
           "Christ",
-          "A title and not a surname. It is Greek for the Hebrew *Messiah*, “the anointed one”: the king whom many Jews hoped that God would send.",
+          "A title, though it looks like a surname. It is Greek for the Hebrew *Messiah*, “the anointed one”: the king whom many Jews hoped that God would send.",
         ],
         [
           "Son of Man",
@@ -46,10 +46,10 @@ export const jesus: Question = {
     { text: "In the Gospel of John he speaks more openly, and his listeners pick up stones." },
     { verse: "JHN 8:58" },
     {
-      text: "“I am” is how God names himself to Moses in Exodus 3. Many scholars think that John is telling us what the church had come to see in Jesus, more than the words he used. Others answer that in Mark, too, he does what only God can do: he forgives sins.",
+      text: "“I am” is how God names himself to Moses in Exodus 3. Many scholars think that John is telling us what the church had come to see in Jesus, more than the words he used. Others find the same claim in Mark, where he forgives a man’s sins and some of those listening think that only God can do that.",
     },
     { verse: "MRK 2:5-7" },
-    { heading: "Four ways to understand him" },
+    { heading: "Who people say he is" },
     {
       views: [
         {
@@ -59,7 +59,7 @@ export const jesus: Question = {
             "He is one person, wholly God and wholly human. The council of Nicaea said in 325 that the Son is of one being with the Father, and the council of Chalcedon in 451 that he is both at once, without either being lost in the other. Some eastern churches, such as the Coptic, refused the wording of Chalcedon but believe the same of him. The reason that Athanasius gave: only the one who made us could make us new.",
           verse: "JHN 1:14",
           against:
-            "How can he be God and still not know the day of the end, as he says of himself in Mark 13? Jews and Muslims object that God is one, and does not become a man. Many Christians answer that he chose to live within the limits of a human life, others that he meant it was not his to tell. They say that it is more than we can fully grasp, but not a contradiction.",
+            "How can he be God and still not know the day of the end, as he says of himself in Mark 13? Jews and Muslims object that God is one, and does not become a man. Many Christians answer that he chose to live within the limits of a human life, others that he meant it was not his to tell. They grant that nobody can fully grasp it, but deny that it is a contradiction.",
         },
         {
           name: "The highest of all that God made",
@@ -77,7 +77,7 @@ export const jesus: Question = {
             "The Quran honours him as Isa, born of the virgin Mary, a messenger who did miracles with God’s leave. But God has no son. And they neither killed him nor crucified him, it says, though it was made to look so.",
           verse: "MAT 21:11",
           against:
-            "The Quran came some six hundred years later, and that he was crucified is among the best attested facts of his life, for nearly all historians, believers or not. Muslims answer that God himself has told them what the others got wrong.",
+            "The Quran came some six hundred years later, and nearly all historians, whatever they believe themselves, count the crucifixion among the best attested facts of his life. Muslims hold that God himself has told them what the others got wrong.",
         },
         {
           name: "A teacher whom others came to call God",
@@ -90,18 +90,18 @@ export const jesus: Question = {
         },
       ],
     },
-    { heading: "The hard question" },
+    { heading: "“Can’t he just have been a good man?”" },
     {
-      text: "“Can’t he just have been a good man?” C. S. Lewis thought that this is the one thing you cannot say. Someone who goes about forgiving what people have done to others is either lying, out of his mind, or who he says he is.",
+      text: "C. S. Lewis thought that this is the one thing you cannot say. Someone who goes about forgiving what people have done to others is either lying, out of his mind, or who he says he is.",
     },
     {
-      text: "Critics answer that there is a fourth possibility: that the story grew as it was told. So the question comes back to how far you trust the Gospels: [Can you trust the Bible?](bible) And to what happened after he died: [Did Jesus really rise from the dead?](resurrection)",
+      text: "Critics point to a fourth possibility, that the story grew as it was told. How likely that is depends on how far you trust the Gospels ([Can you trust the Bible?](bible)) and on what you think happened after he died ([Did Jesus really rise from the dead?](resurrection)).",
     },
   ],
   take: [
-    "That he lived and was crucified is hardly in doubt. The question is who he was.",
-    "“Christ” is a title. To say “Jesus Christ” is already to have answered his question.",
-    "The churches do not say that he was half God and half man. They say that he is wholly both.",
+    "Hardly any historian doubts that he lived and was crucified. People disagree about who he was.",
+    "“Christ” began as a title. To call him Jesus Christ was to say that he is the Messiah.",
+    "The churches teach that he is wholly God and also wholly human, so calling him half God and half man gets them wrong.",
   ],
   attempt:
     "Read the Gospel of Mark as if you had never heard of him. It takes less than two hours, so a few chapters a day will do. When you come to “Who do you say that I am?” in chapter 8, write your own answer in one sentence.",

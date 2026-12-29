@@ -3,7 +3,7 @@ import type { Question } from "./types";
 export const saved: Question = {
   id: "saved",
   asks: "What does it mean to be saved?",
-  line: "Saved from what, and what it asks of you",
+  line: "Grace, faith and works in the different churches",
   words:
     "saved salvation save grace faith works justification born again predestination chosen baptism",
   short:
@@ -16,24 +16,21 @@ export const saved: Question = {
     { verse: "LUK 8:48" },
     {
       terms: [
-        [
-          "From sin",
-          "Not only from the wrong things you have done, but from the pull towards them.",
-        ],
+        ["From sin", "From the wrong things you have done, and from the pull towards them."],
         ["From death", "Paul calls it the last enemy."],
         ["From judgement", "From standing before God with nothing but your own record."],
         ["For a new life", "One that begins now, and does not end when you die."],
       ],
     },
     {
-      text: "So it is more than a ticket to heaven. The New Testament says that people have been saved (Ephesians 2:8), that they are being saved (1 Corinthians 1:18) and that they will be saved (Romans 5:9).",
+      text: "The New Testament says that people have been saved (Ephesians 2:8), that they are being saved (1 Corinthians 1:18) and that they will be saved (Romans 5:9). So the word covers a good deal more than getting into heaven.",
     },
     { heading: "What the churches agree on" },
     {
       text: "Nobody can earn the start of it. In the early 400s Pelagius taught that people are able to live as God commands if only they want to. Augustine answered that nobody can even begin without God’s help, and the church condemned what Pelagius taught. Catholic, Orthodox and Protestant churches all say that God takes the first step.",
     },
     { verse: "TIT 3:5" },
-    { heading: "Four ways to understand it" },
+    { heading: "How the churches say it happens" },
     {
       views: [
         {
@@ -43,13 +40,13 @@ export const saved: Question = {
             "It is received by faith alone. God counts what Christ has done as yours, all at once, as when a judge acquits someone. Good works follow, as fruit grows on a living tree, but they are not the reason.",
           verse: "ROM 3:28",
           against:
-            "The one place in the Bible that has the words “faith alone” is in the letter of James, and he says that it is not by faith alone. Protestants answer that James means a faith that is only words.",
+            "The one place in the Bible that has the words “faith alone” is in the letter of James, and he says that it is not by faith alone. Protestants take James to mean a faith that is only words.",
         },
         {
           name: "You are made right with God",
           held: "the Catholic Church",
           because:
-            "Grace does not only acquit you, it changes you. It is given in baptism, and grows as you work with it, in prayer, in the sacraments and in love. Catholics speak of merit, but call that a gift as well. A grave sin can break it off, and confession is the way back.",
+            "Grace acquits you and changes you as well. It is given in baptism, and grows as you work with it, in prayer, in the sacraments and in love. Catholics speak of merit, but call that a gift as well. A grave sin can break it off, and confession is the way back.",
           verse: "JAS 2:24",
           against:
             "Protestants have feared that you can never feel safe if any of it rests on you. Catholics answer that it rests on God, who does not let go of you unless you let go of him. In 1999 the Catholic Church and the Lutheran World Federation declared that on this question what they had condemned in each other in the 1500s does not fit what the other teaches today. Not all Lutherans agreed.",
@@ -61,7 +58,7 @@ export const saved: Question = {
             "Sin is more of an illness than a crime, and the church is a hospital. To be saved is to be healed, and to share more and more in God’s own life. They call it *theosis*.",
           verse: "2PE 1:4",
           against:
-            "Western Christians often miss the guilt in this: someone who is ill does not need to be forgiven. The Orthodox answer that they pray for forgiveness all the time. They only do not start there.",
+            "Western Christians often miss the guilt in this: someone who is ill does not need to be forgiven. The Orthodox answer that they pray for forgiveness all the time, and only start from somewhere else.",
         },
         {
           name: "You are born again",
@@ -83,11 +80,10 @@ export const saved: Question = {
     },
     { verse: "EPH 1:4-5" },
     {
-      text: "Jacob Arminius, around 1600, and later Wesley answered that God offers it to everyone, and that you can say no. The Catholic and Orthodox churches say so too. They have verses of their own.",
+      text: "Jacob Arminius, around 1600, and later Wesley answered that God offers it to everyone, and that you can say no. So do the Catholic and Orthodox churches, and this side has its verses too.",
     },
     { verse: "1TI 2:3-4" },
-    { heading: "The hard question" },
-    { text: "“What about people who have never heard of Jesus?”" },
+    { heading: "“What about people who have never heard of Jesus?”" },
     {
       terms: [
         [
@@ -107,9 +103,9 @@ export const saved: Question = {
     },
   ],
   take: [
-    "In the Bible, being saved is being rescued, healed and set free. It begins now.",
-    "All the large churches call it a gift. What they argue over is how you receive it.",
-    "If someone asks whether you are saved, ask what they mean by it: a verdict, a healing, a moment or a long road.",
+    "In the Bible, being saved means being rescued, healed or set free, and it begins in this life.",
+    "All the large churches call it a gift. They argue over how you receive it.",
+    "“Are you saved?” can be a question about a verdict, a healing, one moment or a whole life, depending on who asks it.",
   ],
   attempt:
     "Once this week, do something good that nobody will ever find out about. Notice what it is like when there is nothing to earn by it.",

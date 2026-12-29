@@ -3,15 +3,15 @@ import type { Question } from "./types";
 export const cross: Question = {
   id: "cross",
   asks: "Why did Jesus have to die?",
-  line: "One death, and four ways to say what it did",
+  line: "How the Bible and the churches explain his death",
   words:
     "jesus die death cross crucified atonement sacrifice ransom blood sins forgive forgiveness",
   short:
-    "Christians agree that Jesus died “for us”, and that his death put right what was wrong between people and God. How it did so, none of the creeds that the churches share explains. The Bible speaks of it in several pictures, and different churches have leaned on different ones.",
+    "Christians agree that Jesus died “for us”, and that his death put right what was wrong between people and God. None of the creeds that the churches share says how. The Bible uses several pictures for it, and different churches have leaned on different ones.",
   pieces: [
     { heading: "What happened" },
     {
-      text: "The Romans crucified people to frighten the rest. It was a death for slaves and rebels, and the charge written over Jesus was that he was the king of the Jews. A historian needs no more reason than that: he was seen as a threat. But his followers were soon saying that something else had been going on as well.",
+      text: "The Romans crucified people to frighten the rest. It was a death for slaves and rebels, and the charge written over Jesus was that he was the king of the Jews. For a historian that is reason enough: he was seen as a threat. His followers, though, were soon saying that something else had been going on as well.",
     },
     { verse: "1CO 15:3" },
     {
@@ -36,7 +36,7 @@ export const cross: Question = {
       ],
     },
     { verse: "MRK 10:45" },
-    { heading: "Four ways to understand it" },
+    { heading: "How the churches have explained it" },
     {
       views: [
         {
@@ -64,25 +64,25 @@ export const cross: Question = {
             "A good judge does not look away from evil. On the cross God takes the sentence on himself, and so he can forgive without pretending that the wrong did not matter.",
           verse: "ISA 53:5",
           against:
-            "Critics ask how it can be just to punish someone innocent, and some have called it a father hurting his own child. Those who hold it, such as John Stott, answer that the Father and the Son are one God and act together: it is the judge himself who steps down and takes our place.",
+            "It does not seem just to punish someone innocent, and some have called it a father hurting his own child. John Stott and others who hold it say that the Father and the Son are one God and act together, so that the judge himself steps down and takes our place.",
         },
         {
           name: "He shows how far love goes",
           held: "Peter Abelard in the 1100s, as he is usually read, and many liberal Protestants since",
           because:
-            "What stands between us and God is not his anger but our own cold and frightened hearts. When we see how far he is willing to go for us, something in us changes, and we begin to love him back.",
+            "God’s anger is not the obstacle, on this view. The trouble is in us, in hearts that are cold and frightened. When we see how far he is willing to go for us, something in us changes, and we begin to love him back.",
           verse: "ROM 5:8",
           against:
-            "Is it enough to be moved? Suppose that someone jumps into a river to prove their love for you, while you stand safe on the bank. If you were in no danger, the critics say, it proves nothing. Something must have been done by it as well.",
+            "Suppose that someone jumps into a river to prove their love for you while you stand safe on the bank. You were in no danger, so it proves nothing. Those who object say that the cross must have done something for us as well as move us.",
         },
       ],
     },
     {
       text: "Many Christians hold more than one of these. C. S. Lewis compared the theories to theories about food: you can eat your dinner and be fed by it without knowing how it feeds you.",
     },
-    { heading: "The hard question" },
+    { heading: "“Why would God need blood in order to forgive?”" },
     {
-      text: "“Why would God need blood in order to forgive?” Some answer that he did not. It was we who needed it, to be able to believe that we are forgiven. Others answer that forgiving always costs the one who forgives. If somebody breaks what is yours and you let it go, the loss is yours to carry. On the cross, they say, God carries it. Others again say that in a sense he did need it: what is wrong leads to death, and Hebrews 9:22 says that without blood there is no forgiveness.",
+      text: "Some say that God did not need it. We did, to be able to believe that we are forgiven. Another answer is that forgiving always costs the one who forgives. If somebody breaks what is yours and you let it go, you carry the loss, and on this view God carries it on the cross. There are also Christians who say that in a sense he did need it: what is wrong leads to death, and Hebrews 9:22 says that without blood there is no forgiveness.",
     },
     {
       text: "And in the Gospels nobody sacrifices Jesus against his will. In Mark he asks, the night before, to be spared it, and then says yes. In John he says that he lays his life down himself.",
@@ -90,9 +90,9 @@ export const cross: Question = {
     { verse: "JHN 10:18" },
   ],
   take: [
-    "“For us” is what Christians share. How it works is where they differ, and many hold several pictures at once.",
-    "When someone explains the cross, listen for the picture: a battle, a debt, a court, or love.",
-    "Many Christians say that forgiving always costs the one who forgives. Is it so in your own life?",
+    "Christians share the words “for us”. They explain them differently, and many hold several explanations at once.",
+    "When someone explains the cross, listen for the picture they are using. Is it a battle, a debt, a court, or an act of love?",
+    "Many Christians say that forgiving always costs the one who forgives. Has it been so for you?",
   ],
   attempt:
     "Is there something small that someone owes you, a favour or an apology, that you keep going back to? Let it go this week, carry the cost yourself, and do not mention it to them.",

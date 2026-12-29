@@ -143,6 +143,9 @@ enum Command {
         /// A folder of the app's introductions to the books (JSON), for the books' own pages.
         #[arg(long)]
         introductions: Option<PathBuf>,
+        /// Learn's questions (JSON, from `apps/desktop/scripts/learn.mjs`), for a page each.
+        #[arg(long)]
+        questions: Option<PathBuf>,
         /// The built web version: its index.html is the page they are made from, and they are
         /// written beside it, with a sitemap.
         #[arg(long)]
@@ -463,9 +466,16 @@ fn main() -> Result<()> {
         Command::BuildPages {
             modules,
             introductions,
+            questions,
             site,
             address,
-        } => pages::write(&modules, introductions.as_deref(), &site, &address)?,
+        } => pages::write(
+            &modules,
+            introductions.as_deref(),
+            questions.as_deref(),
+            &site,
+            &address,
+        )?,
         Command::Show {
             module,
             book,
