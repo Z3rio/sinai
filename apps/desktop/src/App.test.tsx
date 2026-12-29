@@ -12,6 +12,7 @@ import { useNews } from "./news";
 import { notesInitialState, useNotes } from "./notes";
 import { addDays, forgetPlans } from "./plans";
 import { localDate } from "./progress";
+import { leftAt } from "./questions";
 import { useReminder } from "./reminder";
 import { useSettings } from "./settings";
 import { initialState, useReader } from "./store";
@@ -597,6 +598,7 @@ describe("App", () => {
     useReader.setState({ ...initialState, page: { kind: "text" } });
     useNotes.setState(notesInitialState);
     useOpened.setState({ opened: {} });
+    leftAt.question = null;
     // A reader who has been welcomed, with nothing new to be told.
     useWelcome.setState({ seen: true, newcomer: null, first: "read" });
     useNews.setState({ news: null, current: null });
@@ -1448,6 +1450,38 @@ describe("App", () => {
     expect(
       await screen.findByRole("region", { name: "People and places in this chapter" }, slow),
     ).toBeInTheDocument();
+  });
+
+  it("answers a question on a page of its own, found again after a verse of it", async () => {
+    useReader.setState({ page: { kind: "home", place: "explore" } });
+    serveModule();
+    const user = userEvent.setup();
+    render(<App />);
+
+    const card = within(await screen.findByRole("region", { name: "Questions" }));
+    await user.click(card.getByRole("button", { name: /^What is hell\?.*\smin$/ }));
+    // The page stands in the place of the cards, each way of understanding it with its verse.
+    const title = { level: 1, name: "What is hell?" };
+    expect(await screen.findByRole("heading", title)).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 2, name: "Themes" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Being cut off from God" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Try it this week" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Genesis 37:35/ })).toBeInTheDocument();
+    // This Bible has no Matthew, so nothing leads there.
+    expect(screen.queryByRole("button", { name: /25:46/ })).toBeNull();
+
+    // From another place of the window the page is found as it was left.
+    await user.click(place("Yours"));
+    await user.click(place("Explore"));
+    expect(await screen.findByRole("heading", title)).toBeInTheDocument();
+
+    // On to the next question, and back to the cards.
+    await user.click(screen.getByRole("button", { name: "How should you live your life?" }));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "How should you live your life?" }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Back to Explore" }));
+    expect(await screen.findByRole("region", { name: "Questions" })).toBeInTheDocument();
   });
 
   it("gives five minutes on a theme for how the reader is, and a way on", async () => {

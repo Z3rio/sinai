@@ -751,9 +751,9 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   and reads it aloud.
 - **Explore** (`components/Explore.tsx`, `styles/explore.css`; the day's picks in
   `src/explore.ts`): the study tools out of their menu, a card each, and no tool of its own.
-  Two columns 44px apart, each as long as its own cards (Themes, Map, Hebrew and Greek; Five
+  Two columns 44px apart, each as long as its own cards (Questions, Themes, Map, Hebrew and Greek; Five
   minutes on a theme, By heart, People and places, Recall); under 760px one column, in the order
-  Five minutes on a theme, Themes, People and places, Map, By heart, Recall, Hebrew and Greek,
+  Questions, Five minutes on a theme, Themes, People and places, Map, By heart, Recall, Hebrew and Greek,
   but By heart first of all on a day verses are due, so that Today's row leads straight to it. A card is a panel under a strong hairline: the tool's icon at 13px
   and its name as the heading, a muted 13px line on what it is, what it has for today, and
   "Open the themes" in muted 12.5px at 500, which opens the tool as the Study menu does.
@@ -773,6 +773,18 @@ text. Home wears the colour of the place to go back to; a book page wears its bo
   - **By heart** ([verses by heart](#verses-by-heart)) is practice, as Recall is, so it stands
     with the tools rather than under Yours: what the reader learns, not what they made.
   - A tool with nothing for the day keeps its card, its line and its way in.
+  - **Questions** stands first, a question mark in a ring and its name as the heading: what people
+    ask about Christianity, each a row as a day's pick is, with what its page holds and its minutes.
+  - **A question's page** (`components/QuestionPage.tsx`, written in `src/questions.ts`) takes the
+    place of the cards as the sitting does, in a column of 38rem. The question is its name; under it
+    the whole answer in the serif at 21px, then the page in the interface's face at 16px, with
+    headings in the serif at 24px. A verse stands between the paragraphs under its name, set in by
+    a 2px rule in the colour of its part of the Bible, in the translation being read; a press goes
+    to it, and the page is found again at that verse. Words and names stand in a column of their
+    own beside what they mean. The ways of understanding something follow one another under
+    hairlines: the name, who holds it in muted 13px, why, a verse, and what others answer. It ends
+    under a rule in ink with "Take this with you", three lines, and "Try it this week", one thing to
+    do; then the ways on (a chapter, the next question) and its sources in muted 12.5px.
   - **Five minutes on a theme** is the one card that is no tool: an hourglass and its name as
     the heading, "A few short passages for how you are today." and eight plain words as hairline
     buttons like Today's ways on, wrapping: Afraid, Anxious, Thankful, Grieving, Tired, Lonely,

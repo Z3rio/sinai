@@ -126,6 +126,14 @@ right there, the place with a small map. A word from today's verse opens that ve
 Hebrew or Greek beside it. Recall asks its question on the page. Under each, **Open** shows the
 tool itself beside what you are reading.
 
+**Questions**, first on Explore, is for the things people ask about Christianity: "What is hell?",
+"How should you live your life?" Each opens a page of six or seven minutes in plain words. It says
+what the Bible says, how Christians have understood it, who holds which view and why, and what the
+others answer. Sinai takes no side. The verses are in the translation you are reading: press one to
+read it where it stands, then press **Explore** to come back to the same spot. At the end are a few
+things to take with you, one thing to try this week, a chapter to read on with, and the books
+the ideas come from.
+
 **By heart**, on Explore, is for learning verses by heart. Take one up by selecting it in the
 text and pressing **By heart** in the bar (a run of up to ten verses works too), from a favourite
 here, or from Recall. A few come back each day, at most five, at gaps that widen as you know them
