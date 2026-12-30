@@ -148,6 +148,36 @@ function aimOf(box: HTMLElement): number {
   return box.scrollTop;
 }
 
+/** Where something lies, from its top to its foot, in px. */
+export interface Extent {
+  top: number;
+  bottom: number;
+}
+
+/** Where `piece`, as it lies in the window now, will be in `box` once a glide under way is over. */
+export function restingPlace(box: HTMLElement, piece: Extent): Extent {
+  const shift = box.scrollTop - aimOf(box) - box.getBoundingClientRect().top;
+  return { top: piece.top + shift, bottom: piece.bottom + shift };
+}
+
+/** What is brought into sight keeps this far from the top bar, and from the foot, in px. */
+const ROOM_ABOVE = 24;
+const ROOM_BELOW = 88;
+
+/**
+ * Glides `box` as little as it takes for `piece`, as it lies in the window now, to be in sight
+ * below the `covered` px at its top. A piece too long for the room keeps its start in sight.
+ */
+export function bringIntoSight(box: HTMLElement, piece: Extent, covered: number): void {
+  const { top, bottom } = restingPlace(box, piece);
+  const first = covered + ROOM_ABOVE;
+  const last = box.clientHeight - ROOM_BELOW;
+  const by = top < first ? top - first : Math.max(0, Math.min(bottom - last, top - first));
+  const max = Math.max(0, box.scrollHeight - box.clientHeight);
+  const to = Math.round(Math.min(max, Math.max(0, aimOf(box) + by)));
+  if (Math.abs(to - aimOf(box)) > 1) glide(box, to);
+}
+
 const EDITABLE = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
 /** Things that answer the arrow keys themselves. */
 const OWN_KEYS =

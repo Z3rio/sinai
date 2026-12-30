@@ -1,5 +1,5 @@
 import { ArrowLeft, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { personOrPlace } from "../api";
 import { chapterBook } from "../navigation";
 import { RELATIONS } from "../people";
@@ -50,6 +50,13 @@ export function PeoplePlacesCard({
   const current = trail[trail.length - 1] ?? id;
   const translation = useReader(translationId);
 
+  // The button pressed goes away with what the card showed, so the card itself has the focus.
+  const body = useRef<HTMLDivElement>(null);
+  const turn = (to: (now: string[]) => string[]) => {
+    setTrail(to);
+    body.current?.focus({ preventScroll: true });
+  };
+
   // A new name tapped starts the card afresh.
   useEffect(() => setTrail([id]), [id]);
 
@@ -78,7 +85,7 @@ export function PeoplePlacesCard({
         type="button"
         className="name-card-icon"
         aria-label="Back"
-        onClick={() => setTrail((now) => now.slice(0, -1))}
+        onClick={() => turn((now) => now.slice(0, -1))}
       >
         <ArrowLeft size={15} strokeWidth={2} aria-hidden="true" />
       </button>
@@ -92,7 +99,12 @@ export function PeoplePlacesCard({
 
   if (loaded.status !== "ready" || loaded.id !== current) {
     return (
-      <div className="name-card-body" aria-busy={loaded.status === "loading"}>
+      <div
+        ref={body}
+        tabIndex={-1}
+        className="name-card-body"
+        aria-busy={loaded.status === "loading"}
+      >
         <div className="name-card-head">
           {back}
           <p className="name-card-status">
@@ -108,7 +120,7 @@ export function PeoplePlacesCard({
   const point = found.point;
   const more = found.verses - found.samples.length;
   return (
-    <div className="name-card-body">
+    <div ref={body} tabIndex={-1} className="name-card-body">
       <div className="name-card-head">
         {back}
         <div className="name-card-title">
@@ -161,7 +173,7 @@ export function PeoplePlacesCard({
                       <button
                         type="button"
                         className="name-card-link"
-                        onClick={() => setTrail((now) => [...now, relative.id])}
+                        onClick={() => turn((now) => [...now, relative.id])}
                       >
                         {relative.name}
                       </button>

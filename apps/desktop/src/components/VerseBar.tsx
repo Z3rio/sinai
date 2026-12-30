@@ -1,17 +1,21 @@
+import type { RefObject } from "react";
 import { verseLink } from "../address";
 import { wayToShare } from "../api";
 import { isLearning, LONGEST } from "../byHeart";
 import { chapterBook } from "../navigation";
 import { useNotes } from "../notes";
+import { namesOnPage } from "../people";
 import { localDate } from "../progress";
 import { type Selection, verseLabel, versesAsText, versesIn } from "../selection";
 import type { Book, Chapter, Colour, ModuleInfo } from "../types";
+import { namesLabel, showNames } from "./ContextMenu";
 import { SelectionBar } from "./SelectionBar";
 import { usePicture } from "./VersePicture";
 
 /** The bar over the verses picked in a chapter, on its page or in the listening view. */
 export function VerseBar({
-  selection: { from, to },
+  selection,
+  page,
   measure,
   clear,
   chapter,
@@ -21,6 +25,8 @@ export function VerseBar({
   books,
 }: {
   selection: Selection;
+  /** The text the verses are in, which knows whom it names. */
+  page: RefObject<HTMLElement | null>;
   /** Where the verses are on screen now. */
   measure: () => DOMRect | null;
   /** Lets go of the verses, once something was done with them. */
@@ -31,6 +37,8 @@ export function VerseBar({
   info: ModuleInfo;
   books: readonly Book[];
 }) {
+  const { from, to } = selection;
+  const names = namesOnPage(page.current, from, to);
   const location = { book: chapter.book, chapter: chapter.chapter };
   const reference = `${chapterBook(books, location.book)} ${location.chapter}:${verseLabel(from, to)}`;
   const text = () => versesAsText(chapter.verses, from, to, reference);
@@ -43,6 +51,9 @@ export function VerseBar({
   return (
     <SelectionBar
       label={verseLabel(from, to)}
+      pick={selection.byKeys === true ? selection : null}
+      namesLabel={namesLabel(names)}
+      onNames={(anchor, byKeys) => showNames(names, anchor, byKeys)}
       current={sharedColour(highlights, from, to)}
       highlighted={anyHighlighted(highlights, from, to)}
       measure={measure}

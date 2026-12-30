@@ -884,6 +884,11 @@ button.note-place:hover {
     0 0 0 3.5px var(--swatch);
 }
 
+/* Outside the ring of the colour the verses have. */
+.swatch[aria-pressed="true"]:focus-visible {
+  outline-offset: 5px;
+}
+
 .swatch[data-colour="yellow"] {
   --swatch: oklch(0.87 0.16 95);
 }
@@ -921,6 +926,7 @@ button.note-place:hover {
 .selection-bar[data-docked] .selection-part {
   display: flex;
   flex: 1 1 auto;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
 }

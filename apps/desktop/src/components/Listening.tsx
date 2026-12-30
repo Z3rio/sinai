@@ -539,7 +539,8 @@ function Script({ books, place }: { books: readonly Book[]; place: Location }) {
                       className="listening-number"
                       data-favourite={favourites.has(number) ? "" : undefined}
                       aria-label={`Select verse ${number}`}
-                      onClick={(event) => pickVerse(number, event.shiftKey)}
+                      aria-pressed={marked !== null && number >= marked.from && number <= marked.to}
+                      onClick={(event) => pickVerse(number, event.shiftKey, event.detail === 0)}
                     >
                       <span>{number}</span>
                     </button>
@@ -576,6 +577,7 @@ function Script({ books, place }: { books: readonly Book[]; place: Location }) {
       {selection === null || reading.status !== "ready" || info === null ? null : (
         <VerseBar
           selection={selection}
+          page={text}
           measure={measure}
           clear={clear}
           chapter={reading.chapter}

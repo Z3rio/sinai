@@ -9,6 +9,8 @@ export interface Selection {
   anchor: number;
   /** Made by selecting text, which the browser draws itself; otherwise by verse numbers. */
   byText: boolean;
+  /** Picked with Enter or Space, so the bar over the verses takes the focus. */
+  byKeys?: boolean;
 }
 
 /** The verse a piece of the page belongs to, if it is a verse of the text in `page`. */
@@ -88,20 +90,45 @@ export function useVerseSelection(page: RefObject<HTMLElement | null>, place: st
     };
   }, [page]);
 
-  /** A verse number was clicked: select it, take it away again, or run on to it with Shift. */
-  const pickVerse = useCallback((verse: number, extend: boolean) => {
+  /**
+   * A verse number was clicked: select it, take it away again, or run on to it with Shift. Pressed
+   * by keyboard, a verse already picked stays so: the bar over it is what is asked for then.
+   */
+  const pickVerse = useCallback((verse: number, extend: boolean, byKeys = false) => {
     window.getSelection()?.removeAllRanges();
     setSelection((now) => {
+      if (byKeys && now?.byText === false && verse >= now.from && verse <= now.to) {
+        return { ...now, byKeys };
+      }
       if (extend && now !== null) {
         return {
           from: Math.min(now.anchor, verse),
           to: Math.max(now.anchor, verse),
           anchor: now.anchor,
           byText: false,
+          byKeys,
         };
       }
       if (now !== null && !now.byText && now.from === verse && now.to === verse) return null;
-      return { from: verse, to: verse, anchor: verse, byText: false };
+      return { from: verse, to: verse, anchor: verse, byText: false, byKeys };
+    });
+  }, []);
+
+  /**
+   * Shift with an arrow key: from verse `at` to the `next`. A run that ends at `at` goes on or
+   * draws back; otherwise one starts there.
+   */
+  const pickRun = useCallback((at: number, next: number) => {
+    window.getSelection()?.removeAllRanges();
+    setSelection((now) => {
+      const goesOn = now?.byText === false && (at === now.from || at === now.to);
+      const anchor = goesOn ? now.anchor : at;
+      return {
+        from: Math.min(anchor, next),
+        to: Math.max(anchor, next),
+        anchor,
+        byText: false,
+      };
     });
   }, []);
 
@@ -153,6 +180,7 @@ export function useVerseSelection(page: RefObject<HTMLElement | null>, place: st
     selection: pressing ? null : selection,
     marked: selection,
     pickVerse,
+    pickRun,
     clear,
     press,
     measure,

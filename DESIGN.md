@@ -592,18 +592,33 @@ hairlines. In Edge the top of the page carries a 1px accent line that fades out 
   nearly opaque in light, thin glazes in dark so the text stays light. Verse by verse they are a
   rounded panel behind the verse; neighbouring highlighted verses join into one. In paragraphs
   they sit behind the words like a highlighter pen, square-cornered so the mark runs unbroken.
-- **Picking verses:** a verse number is a button (pointer only, out of the tab order). Picked
-  verses wait in an 11% wash of the section's colour and their numbers take the accent.
+- **Picking verses:** a verse number is a button, and a press picks its verse; Shift runs on to
+  another. Picked verses wait in an 11% wash of the section's colour and their numbers take the
+  accent.
+- **By keyboard** (`src/verseKeys.ts`) the whole text is one stop for Tab, however long the
+  chapter: the verse last at or, once that is scrolled away, the first on the screen. Up and Down go
+  from verse to verse, Left and Right through everything in the text that can be pressed
+  (footnotes and note markers too, which are no stops of their own), and the text glides only as
+  far as it takes to show where the focus is. Enter or Space picks the verse and moves the focus to
+  the selection bar; Shift with an arrow picks a run, and Enter then goes to its bar. The ring goes
+  round the number, not the verse. After a press of the pointer the arrows scroll the page as
+  before, and so do Page Up and Down, Home and End at any time. A chapter gone to from the text
+  has the focus at the verse gone to, or at its first where that is on the screen.
 - **Selection bar:** a 40px raised pill above the selection (below it near the top bar): the
   verse numbers in faint tabular figures, five 20px swatches (the current colour gets a ring),
   an eraser when something is highlighted, a hairline, then Note, the star, By heart (a book
   with a heart, in the accent while the verses are being learnt, not filled so the heart shows;
-  left out for more than ten), Copy and Picture. It
-  follows the text as it scrolls and keeps the text selection when pressed. On a touch screen it
+  left out for more than ten), Copy and Picture, and, where the verses name someone or somewhere,
+  People and places: a menu of them, or for a single one ("About Nicodemus") the card at once. It
+  follows the text as it scrolls and keeps the text selection when pressed. Verses picked by
+  keyboard give it the focus: Left, Right, Home and End go along it, Tab goes back to the text with
+  the verses still picked, Escape lets go of them, and however it closes the focus is back at the
+  verse. On a touch screen it
   lies across the foot of the screen, clear of the system's own menu, with 26px swatches and 44px
   buttons that say what they do, an 11px word under each icon: Note, Favourite, By heart, Copy, Picture and,
   where the system can send things on, Share (the verses, their reference and a link to them on the
-  web). They go on a second row where one is too narrow, as on every phone held upright, and all
+  web). The names are tapped in the text there; their button is for a screen reader and the keys,
+  and seen only while it has the focus. They go on a second row where one is too narrow, as on every phone held upright, and all
   five fit a phone 320px wide.
 - **Note marker:** a 13px sticky-note icon in the accent after the verse a note starts at, at
   75% opacity, opening the note in the panel.
@@ -1479,7 +1494,8 @@ resizing and leaving the window.
   the five highlight swatches (Left and Right move along it, the current colour has its ring, the
   active one an accent outline), Remove highlight when there is one, Write a note, Learn by
   heart (Stop learning by heart for one being learnt; not for more than ten verses, as on the
-  selection bar), and Search for
+  selection bar), People and places where the verses name any (as on the selection bar; the card
+  opened takes the focus, keeps Tab inside and gives the focus back to the verse), and Search for
   the selected words (a phrase when there are several, verse numbers left out). A right-click on
   picked verses keeps them picked; on another verse, the menu is about that verse alone.
 - **Anywhere else:** Copy when text is selected, and Go to a passage… (the palette).
@@ -1966,7 +1982,8 @@ control takes one of the kinds below; it does not bring an animation of its own.
   is first drawn, and never scrolls there from the top.
 - The keys glide the text: Space and Shift+Space, Page Up and Down, the arrows (40px) and Home
   and End, wherever the focus is on the page, but not in a field, the book list, the notes or a
-  menu. A screen's step leaves 48px of the last one in sight below the bar. A key pressed again
+  menu; with the focus on a verse come to by keyboard, the arrows go from verse to verse instead
+  ([Notes and highlights](#notes-and-highlights)). A screen's step leaves 48px of the last one in sight below the bar. A key pressed again
   mid-glide goes on from where the glide was going.
 - On a phone the text, the lists and the notes scroll with momentum and give at their own ends;
   the window itself, and the bar with it, never bounces.
