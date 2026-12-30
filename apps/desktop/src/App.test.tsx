@@ -892,7 +892,7 @@ describe("App", () => {
     });
 
     await user.click(page.getByRole("button", { name: "Select verse 2" }));
-    const again = screen.getByRole("toolbar", { name: "Verses 2" });
+    const again = screen.getByRole("toolbar", { name: "Verse 2" });
     expect(within(again).getByRole("button", { name: "Highlight yellow" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -911,7 +911,7 @@ describe("App", () => {
 
     await user.click(page.getByRole("button", { name: "Select verse 2" }));
     await user.click(
-      within(screen.getByRole("toolbar", { name: "Verses 2" })).getByRole("button", {
+      within(screen.getByRole("toolbar", { name: "Verse 2" })).getByRole("button", {
         name: "Note",
       }),
     );
@@ -2270,7 +2270,7 @@ describe("App", () => {
     const page = within(screen.getByRole("main"));
 
     await user.click(page.getByRole("button", { name: "Select verse 1" }));
-    const bar = screen.getByRole("toolbar", { name: "Verses 1" });
+    const bar = screen.getByRole("toolbar", { name: "Verse 1" });
     await user.click(within(bar).getByRole("button", { name: "Add to favourites" }));
     expect(page.getByText("In").closest(".verse")).toHaveAttribute("data-favourite", "");
     expect(mockedInvoke).toHaveBeenCalledWith("set_favourite", {
@@ -2334,7 +2334,7 @@ describe("App", () => {
     const page = within(screen.getByRole("main"));
 
     await user.click(page.getByRole("button", { name: "Select verse 1" }));
-    const bar = screen.getByRole("toolbar", { name: "Verses 1" });
+    const bar = screen.getByRole("toolbar", { name: "Verse 1" });
     await user.click(within(bar).getByRole("button", { name: "Learn by heart" }));
     const today = localDate(Date.now());
     expect(mockedInvoke).toHaveBeenCalledWith("add_by_heart", {
@@ -2600,7 +2600,7 @@ describe("App", () => {
       const page = within(screen.getByRole("main"));
 
       await user.click(page.getByRole("button", { name: "Select verse 1" }));
-      const bar = screen.getByRole("toolbar", { name: "Verses 1" });
+      const bar = screen.getByRole("toolbar", { name: "Verse 1" });
       expect(bar).toHaveAttribute("data-docked");
       expect(bar.style.top).toBe("");
 
@@ -2611,7 +2611,7 @@ describe("App", () => {
         text: "John 1:1\nIn the beginning was the Word.",
         url: "https://www.sinaibible.com/read/kjv/john/1#v1",
       });
-      expect(screen.queryByRole("toolbar", { name: "Verses 1" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("toolbar", { name: "Verse 1" })).not.toBeInTheDocument();
     } finally {
       Reflect.deleteProperty(navigator, "share");
       matchMedia.mockRestore();
@@ -2774,7 +2774,7 @@ describe("App", () => {
 
       await user.click(page.getByRole("button", { name: "Select verse 2" }));
       await user.click(
-        within(screen.getByRole("toolbar", { name: "Verses 2" })).getByRole("button", {
+        within(screen.getByRole("toolbar", { name: "Verse 2" })).getByRole("button", {
           name: "Note",
         }),
       );

@@ -211,12 +211,12 @@ it("numbers each verse once, and does with a picked verse what the page does", a
   expect(within(view).getAllByRole("button", { name: /^Select verse/ })).toHaveLength(2);
 
   fireEvent.click(number(10));
-  const bar = screen.getByRole("toolbar", { name: "Verses 10" });
+  const bar = screen.getByRole("toolbar", { name: "Verse 10" });
   await act(async () =>
     fireEvent.click(within(bar).getByRole("button", { name: "Add to favourites" })),
   );
   expect(number(10)).toHaveAttribute("data-favourite");
-  expect(screen.queryByRole("toolbar", { name: "Verses 10" })).toBeNull();
+  expect(screen.queryByRole("toolbar", { name: "Verse 10" })).toBeNull();
 
   // Escape and a press beside a picked verse only let go of it.
   fireEvent.click(number(10));
@@ -226,7 +226,7 @@ it("numbers each verse once, and does with a picked verse what the page does", a
   const line = screen.getByRole("button", { name: "I heard thy voice in the garden." });
   fireEvent.pointerDown(line);
   fireEvent.click(line);
-  expect(screen.queryByRole("toolbar", { name: "Verses 10" })).toBeNull();
+  expect(screen.queryByRole("toolbar", { name: "Verse 10" })).toBeNull();
   expect(useSpeech.getState().line).toBe(0);
 
   await act(async () =>

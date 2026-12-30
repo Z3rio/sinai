@@ -373,7 +373,14 @@ function Editor({ editing, books }: { editing: Editing; books: readonly Book[] }
   // Writing starts in the text, or in the title of a new study note.
   // biome-ignore lint/correctness/useExhaustiveDependencies: only when the editor opens
   useLayoutEffect(() => {
+    const [before, box] = [document.activeElement, card.current];
+    const byKeys = before?.matches(":focus-visible") === true;
     if (!study || draft.id !== null) text.current?.focus();
+    // Come to with the keys, it gives the focus back to where it was: the verse, for a note on one.
+    if (!byKeys || !(before instanceof HTMLElement)) return;
+    return () => {
+      if (box?.contains(document.activeElement)) before.focus({ preventScroll: true });
+    };
   }, []);
 
   const keys = (event: React.KeyboardEvent) => {

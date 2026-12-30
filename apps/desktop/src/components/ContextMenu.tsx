@@ -6,15 +6,20 @@ import {
   Headphones,
   Image,
   type LucideIcon,
+  MapPin,
   NotebookPen,
   TextQuote,
   TextSearch,
+  User,
+  Users,
 } from "lucide-react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { create } from "zustand";
 import { isLearning, LONGEST } from "../byHeart";
 import { chapterBook } from "../navigation";
 import { useNotes } from "../notes";
+import { type NameOnPage, namesOnPage } from "../people";
 import { localDate } from "../progress";
 import { clearVerseSelection, verseAt, verseLabel, versesAsText, versesIn } from "../selection";
 import { readAloudFrom, useSpeech } from "../speech";
@@ -65,6 +70,17 @@ interface Range {
   from: number;
   to: number;
 }
+
+interface MenuState {
+  /** The menu that is open; null while none is. */
+  menu: Menu | null;
+  show: (menu: Menu | null) => void;
+}
+
+const useMenu = create<MenuState>()((set) => ({
+  menu: null,
+  show: (menu) => set({ menu }),
+}));
 
 const EDGE = 8;
 const MOD = APPLE ? "\u2318" : "Ctrl+";
@@ -134,7 +150,11 @@ function copyEntry(text: string): Action {
 }
 
 /** Copy, highlight, write a note on, and search from the verses `range` of the open chapter. */
-function verseMenu(range: Range, text: string | null): Pick<Menu, "label" | "entries"> | null {
+function verseMenu(
+  range: Range,
+  text: string | null,
+  page: HTMLElement,
+): Pick<Menu, "label" | "entries"> | null {
   const { library, reading, openSearch } = useReader.getState();
   if (library.status !== "ready" || reading.status !== "ready") return null;
   const { location } = reading;
@@ -249,6 +269,23 @@ function verseMenu(range: Range, text: string | null): Pick<Menu, "label" | "ent
       },
     });
   }
+  const names = namesOnPage(page, from, to);
+  const called = namesLabel(names);
+  if (called !== undefined) {
+    entries.push(
+      { kind: "line" },
+      {
+        kind: "action",
+        key: "names",
+        label: called,
+        icon: iconOf(names),
+        run: () => {
+          const anchor = versesBox(page, range);
+          if (anchor !== null) showNames(names, anchor, true);
+        },
+      },
+    );
+  }
   if (query !== null) {
     entries.push(
       { kind: "line" },
@@ -265,6 +302,41 @@ function verseMenu(range: Range, text: string | null): Pick<Menu, "label" | "ent
     );
   }
   return { label: reference, entries };
+}
+
+/** What the way to the names in some verses is called: who it is where there is one, or none. */
+export const namesLabel = (names: readonly NameOnPage[]): string | undefined =>
+  names.length > 1 ? "People and places" : names[0] && `About ${names[0].name}`;
+
+const iconOf = (names: readonly NameOnPage[]) =>
+  names.length > 1 ? Users : names[0]?.kind === "place" ? MapPin : User;
+
+/**
+ * Opens the card of the one person or place named, or a menu of them where there are several, by
+ * `anchor`. The card is the one a press of the name in the text opens.
+ */
+export function showNames(names: readonly NameOnPage[], anchor: DOMRect, byKeyboard: boolean) {
+  const open = ({ element }: NameOnPage) => {
+    clearVerseSelection();
+    element.click();
+  };
+  const [only] = names;
+  if (only !== undefined && names.length === 1) return open(only);
+  useMenu.getState().show({
+    id: ++opened,
+    label: "People and places",
+    entries: names.map((name) => ({
+      kind: "action",
+      key: name.id,
+      label: name.name,
+      icon: iconOf([name]),
+      run: () => open(name),
+    })),
+    left: anchor.left,
+    top: anchor.bottom + 4,
+    above: anchor.top - 4,
+    byKeyboard,
+  });
 }
 
 /** Anywhere else: copy what is selected, and go to a passage. */
@@ -355,7 +427,8 @@ function menuFor(target: Element | null, pointer: { x: number; y: number } | nul
   }
   if (range !== null && page !== null && anchor === null) anchor = versesBox(page, range);
 
-  const content = range !== null ? verseMenu(range, text) : generalMenu(target, text);
+  const content =
+    range !== null && page !== null ? verseMenu(range, text, page) : generalMenu(target, text);
   if (content === null) return null;
 
   if (pointer !== null) {
@@ -384,7 +457,7 @@ function menuFor(target: Element | null, pointer: { x: number; y: number } | nul
  * builds Shift+right-click also gives the native menu, for Inspect.
  */
 export function ContextMenu() {
-  const [menu, setMenu] = useState<Menu | null>(null);
+  const { menu, show } = useMenu();
   // The context-menu key opens the menu on its own key press; the event the web view sends
   // after it is then only kept from showing the native one.
   const fromKeyboard = useRef(0);
@@ -397,7 +470,7 @@ export function ContextMenu() {
       event.preventDefault();
       if (performance.now() < fromKeyboard.current) return;
       if (target?.closest(".context-menu")) return;
-      setMenu(menuFor(target, { x: event.clientX, y: event.clientY }));
+      show(menuFor(target, { x: event.clientX, y: event.clientY }));
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10")) return;
@@ -405,7 +478,9 @@ export function ContextMenu() {
       if (focused !== null && isEditable(focused)) return;
       event.preventDefault();
       fromKeyboard.current = performance.now() + 800;
-      setMenu(menuFor(focused === document.body ? null : focused, null));
+      // From the bar over the verses picked, it is about them.
+      const nowhere = focused === document.body || focused?.closest(".selection-bar") != null;
+      show(menuFor(nowhere ? null : focused, null));
     };
     document.addEventListener("contextmenu", onContextMenu);
     window.addEventListener("keydown", onKey);
@@ -413,10 +488,10 @@ export function ContextMenu() {
       document.removeEventListener("contextmenu", onContextMenu);
       window.removeEventListener("keydown", onKey);
     };
-  }, []);
+  }, [show]);
 
   if (menu === null) return null;
-  return <MenuSurface key={menu.id} menu={menu} onClose={() => setMenu(null)} />;
+  return <MenuSurface key={menu.id} menu={menu} onClose={() => show(null)} />;
 }
 
 interface Stop {
@@ -482,16 +557,25 @@ function MenuSurface({ menu, onClose }: { menu: Menu; onClose: () => void }) {
     setPlace({ left, top, origin: `${y} ${x}` });
   }, [menu]);
 
+  const placed = place !== null;
   useEffect(() => {
+    // Out of sight until it has its place, and what is out of sight cannot have the focus.
+    if (!placed) return;
     const target = active === null ? box.current : (items.current.get(active) ?? null);
     target?.focus({ preventScroll: true });
-  }, [active]);
+    // A long run of verses names more than the menu has room for, and it scrolls.
+    target?.scrollIntoView?.({ block: "nearest" });
+  }, [active, placed]);
+
+  const giveBack = useCallback(() => {
+    // The bar over the verses is hidden while the menu is open, and could not take it.
+    delete document.documentElement.dataset.menu;
+    if (before instanceof HTMLElement && before.isConnected) before.focus({ preventScroll: true });
+  }, [before]);
 
   useEffect(() => {
-    const close = (giveBack: boolean) => {
-      if (giveBack && before instanceof HTMLElement && before.isConnected) {
-        before.focus({ preventScroll: true });
-      }
+    const close = (back: boolean) => {
+      if (back) giveBack();
       onClose();
     };
     const choose = (stop: Stop | undefined) => {
@@ -505,9 +589,9 @@ function MenuSurface({ menu, onClose }: { menu: Menu; onClose: () => void }) {
       if (outside(event)) close(false);
     };
     const onScroll = (event: Event) => {
-      if (outside(event)) close(false);
+      if (outside(event)) close(true);
     };
-    const onLeave = () => close(false);
+    const onLeave = () => close(true);
     const onKey = (event: KeyboardEvent) => {
       const at = stops.findIndex((stop) => stop.key === activeKey.current);
       const current = stops[at];
@@ -567,12 +651,12 @@ function MenuSurface({ menu, onClose }: { menu: Menu; onClose: () => void }) {
       window.removeEventListener("keydown", onKey, true);
       delete document.documentElement.dataset.menu;
     };
-  }, [stops, before, onClose]);
+  }, [stops, giveBack, onClose]);
 
   const choose = (key: string) => {
     const stop = stops.find((candidate) => candidate.key === key);
     if (stop === undefined) return;
-    if (before instanceof HTMLElement && before.isConnected) before.focus({ preventScroll: true });
+    giveBack();
     onClose();
     stop.run();
   };

@@ -91,7 +91,10 @@ export function Reader({
   const loadNotes = useNotes((state) => state.loadChapter);
   const { highlights, marks, favourites, noted } = useMarked(location);
   const page = useRef<HTMLElement>(null);
-  const { selection, marked, pickVerse, clear, press, measure } = useVerseSelection(page, place);
+  const { selection, marked, pickVerse, pickRun, clear, press, measure } = useVerseSelection(
+    page,
+    place,
+  );
   const speaking = useSpeech((state) =>
     state.place?.book === location.book && state.place.chapter === location.chapter
       ? state.verse
@@ -148,9 +151,10 @@ export function Reader({
       favourites,
       speaking,
       onVerse: pickVerse,
+      onRun: pickRun,
       onNote: (id) => useNotes.getState().show(id),
     };
-  }, [noted, highlights, favourites, marked, pickVerse, speaking]);
+  }, [noted, highlights, favourites, marked, pickVerse, pickRun, speaking]);
 
   // A chapter arrives from the side it lies on: later ones from the right, earlier ones from
   // the left. Where the reader came from is kept until the place changes again.
@@ -338,6 +342,7 @@ export function Reader({
       {selection === null || reading.status !== "ready" ? null : (
         <VerseBar
           selection={selection}
+          page={page}
           measure={measure}
           clear={clear}
           chapter={reading.chapter}

@@ -1,5 +1,15 @@
 import { StickyNote } from "lucide-react";
-import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type MouseEvent,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import { type TextLayout, useAppearance } from "../appearance";
 import {
@@ -12,10 +22,19 @@ import {
 } from "../layout";
 import { MARK_CLASS } from "../marks";
 import { mark, moves, stroke } from "../motion";
-import { nameKey, namesByWord, nameWords, useChapterNames, useNamesInText } from "../people";
+import {
+  nameAttributes,
+  nameKey,
+  namesByWord,
+  nameWords,
+  useChapterNames,
+  useNamesInText,
+} from "../people";
 import { useReader } from "../store";
 import { smallCapitals } from "../text";
 import type { Colour, HeadingKind, Location, Mention, NamedWord, Verse } from "../types";
+import { backToText, useVerseKeys } from "../verseKeys";
+import { useTabInside } from "./Modal";
 import { PeoplePlacesCard } from "./PeoplePlacesCard";
 
 const FOOTNOTE_LABELS = "abcdefghijklmnopqrstuvwxyz";
@@ -33,6 +52,8 @@ interface ShownName {
   above: boolean;
   /** The most the card can grow before it leaves the window. */
   room: number;
+  /** Opened from the keyboard, by way of the verse: the card takes the focus and gives it back. */
+  byKeys: boolean;
 }
 
 /** A footnote being shown, with where its marker sits in the window. */
@@ -44,6 +65,19 @@ interface ShownFootnote {
   above: boolean;
   /** Pinned open by a click, so it stays when the pointer leaves. */
   pinned: boolean;
+  marker: HTMLElement;
+}
+
+/** Where the card of a footnote goes: over its marker, or under it near the top. */
+function besideMarker(marker: HTMLElement): Pick<ShownFootnote, "left" | "top" | "above"> {
+  const box = marker.getBoundingClientRect();
+  const above = box.top > 140;
+  const centred = box.left + box.width / 2 - CARD_WIDTH / 2;
+  return {
+    left: Math.max(EDGE, Math.min(centred, window.innerWidth - CARD_WIDTH - EDGE)),
+    top: above ? box.top - 8 : box.bottom + 8,
+    above,
+  };
 }
 
 /** A run of verses in the chapter, first and last. */
@@ -63,8 +97,13 @@ export interface Markup {
   favourites?: ReadonlySet<number>;
   /** The verse being read aloud. */
   speaking?: number | null;
-  /** A verse number was clicked; with Shift held the selection runs on to it. */
-  onVerse: (verse: number, extend: boolean) => void;
+  /**
+   * A verse number was pressed; with Shift held the selection runs on to it. `byKeys` is a press
+   * that no pointer made: Enter, Space or a screen reader's.
+   */
+  onVerse: (verse: number, extend: boolean, byKeys: boolean) => void;
+  /** Shift with an arrow key picks from the verse the reader is at to the next. */
+  onRun?: (at: number, next: number) => void;
   onNote: (id: string) => void;
 }
 
@@ -129,6 +168,20 @@ function verseAttributes(context: Context, verse: number | undefined) {
   };
 }
 
+/** What a verse's number is to a screen reader, and what pressing it does. */
+function numberButton(context: Context, verse: number) {
+  return {
+    type: "button" as const,
+    // The text is one stop for Tab, which `useVerseKeys` puts on one of these.
+    tabIndex: -1,
+    "aria-label": `Select verse ${verse}`,
+    "aria-pressed": inRange(context.markup.selected, verse),
+    // A click that no pointer made has no count of clicks (`detail` 0).
+    onClick: (event: MouseEvent) =>
+      context.markup.onVerse(verse, event.shiftKey, event.detail === 0),
+  };
+}
+
 export function ChapterText({
   verses,
   layout = "paragraphs",
@@ -157,12 +210,20 @@ export function ChapterText({
   const [shown, setShown] = useState<ShownFootnote | null>(null);
   const showing = shown !== null;
 
-  // The card is placed against the window, so it must not outlive a scroll of the text.
+  // The card is placed against the window, so it must not outlive a scroll of the text. One come
+  // to with the keys, which bring it into sight, goes along with its marker.
   useEffect(() => {
     if (!showing) return;
-    const hide = () => setShown(null);
-    window.addEventListener("scroll", hide, true);
-    return () => window.removeEventListener("scroll", hide, true);
+    const follow = () =>
+      setShown((now) =>
+        now !== null &&
+        now.marker === document.activeElement &&
+        now.marker.matches(":focus-visible")
+          ? { ...now, ...besideMarker(now.marker) }
+          : null,
+      );
+    window.addEventListener("scroll", follow, true);
+    return () => window.removeEventListener("scroll", follow, true);
   }, [showing]);
 
   // A translation that numbers its words has its names found by their numbers; in one that
@@ -181,6 +242,8 @@ export function ChapterText({
   const scripture = useRef<HTMLDivElement>(null);
   const [named, setNamed] = useState<ShownName | null>(null);
   useTappedNames(scripture, names.size > 0, setNamed);
+  useVerseKeys(scripture, page, focus, markup.onRun);
+  const keys = useId();
 
   // A highlight made while the chapter is read is drawn across its verses like a stroke of a
   // marker pen, one taken away is rubbed out the same way, and a new favourite's star pops
@@ -269,17 +332,7 @@ export function ChapterText({
     names,
     byWord: !numbered,
     show(id, text, marker, pinned) {
-      const box = marker.getBoundingClientRect();
-      const above = box.top > 140;
-      const centred = box.left + box.width / 2 - CARD_WIDTH / 2;
-      setShown({
-        id,
-        text,
-        left: Math.max(EDGE, Math.min(centred, window.innerWidth - CARD_WIDTH - EDGE)),
-        top: above ? box.top - 8 : box.bottom + 8,
-        above,
-        pinned,
-      });
+      setShown({ id, text, marker, pinned, ...besideMarker(marker) });
     },
     hide(id, evenIfPinned) {
       setShown((now) => (now?.id === id && (evenIfPinned || !now.pinned) ? null : now));
@@ -287,7 +340,15 @@ export function ChapterText({
   };
 
   return (
-    <div ref={scripture} className="scripture" data-layout={page.layout}>
+    // biome-ignore lint/a11y/useSemanticElements: a group of verses, not a form
+    <div
+      ref={scripture}
+      role="group"
+      aria-label="Verses"
+      aria-describedby={keys}
+      className="scripture"
+      data-layout={page.layout}
+    >
       {page.layout === "verses"
         ? page.blocks.map((block, index) => (
             // A chapter's blocks never change in place, so their position is a stable identity.
@@ -298,6 +359,10 @@ export function ChapterText({
             // biome-ignore lint/suspicious/noArrayIndexKey: as above
             <BlockView key={index} block={block} context={context} />
           ))}
+      <p id={keys} hidden>
+        The arrow keys go from verse to verse. Enter picks a verse, and Shift with an arrow picks
+        several.
+      </p>
       {shown === null
         ? null
         : createPortal(
@@ -320,6 +385,7 @@ export function ChapterText({
         : createPortal(
             <NameCard
               named={named}
+              onLeave={() => backToText(scripture.current)}
               onClose={() => setNamed(null)}
               onGo={(at) => {
                 setNamed(null);
@@ -344,14 +410,22 @@ function useTappedNames(
   useEffect(() => {
     const element = scripture.current;
     if (!active || element === null) return;
-    const tapped = (event: MouseEvent) => {
+    const tapped = (event: globalThis.MouseEvent) => {
       if (!(event.target instanceof Element)) return;
       const name = event.target.closest<HTMLElement>("[data-name]");
       const id = name?.dataset.name?.split(" ")[0];
       if (name === null || name === undefined || id === undefined) return;
       const selection = window.getSelection();
       if (selection !== null && selection.rangeCount > 0 && !selection.isCollapsed) return;
-      const box = name.getBoundingClientRect();
+      const at = name.getBoundingClientRect();
+      // A name asked for from a long run of verses may be out of sight: its card keeps to the edge.
+      const inWindow = (y: number) => Math.max(EDGE, Math.min(y, window.innerHeight - EDGE));
+      const box = {
+        left: at.left,
+        width: at.width,
+        top: inWindow(at.top),
+        bottom: inWindow(at.bottom),
+      };
       const width = Math.min(NAME_CARD_WIDTH, window.innerWidth - EDGE * 2);
       const centred = box.left + box.width / 2 - width / 2;
       const below = window.innerHeight - box.bottom - EDGE - 8;
@@ -364,6 +438,7 @@ function useTappedNames(
         top: upwards ? box.top - 8 : box.bottom + 8,
         above: upwards,
         room: Math.max(upwards ? above : below, 160),
+        byKeys: event.detail === 0,
       });
     };
     element.addEventListener("click", tapped);
@@ -374,19 +449,38 @@ function useTappedNames(
 /** The card of a tapped name, held against the window until it is closed, scrolled or left. */
 function NameCard({
   named,
+  onLeave,
   onClose,
   onGo,
 }: {
   named: ShownName;
+  /** Puts the focus back in the text, when the card goes away with it. */
+  onLeave: () => void;
   onClose: () => void;
   onGo: (at: { book: string; chapter: number; verse: number }) => void;
 }) {
   const card = useRef<HTMLDivElement>(null);
+  useTabInside(card);
+
+  const leave = useRef(onLeave);
+  leave.current = onLeave;
+  const { byKeys } = named;
+  useLayoutEffect(() => {
+    const box = card.current;
+    if (!byKeys || box === null) return;
+    box.focus({ preventScroll: true });
+    return () => {
+      if (box.contains(document.activeElement)) leave.current();
+    };
+  }, [byKeys]);
+
   useEffect(() => {
     const inside = (target: EventTarget | null) =>
       target instanceof Node && card.current?.contains(target) === true;
-    const away = (event: Event) => {
-      if (!inside(event.target)) onClose();
+    const away = ({ target }: Event) => {
+      // The menu it was chosen from scrolls once more, as the picture of it that fades out.
+      if (target instanceof Element && target.closest("[data-leaving]") !== null) return;
+      if (!inside(target)) onClose();
     };
     const key = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -412,6 +506,7 @@ function NameCard({
       ref={card}
       role="dialog"
       aria-label="Person or place"
+      tabIndex={-1}
       className="name-card pop"
       style={{
         left: named.left,
@@ -453,14 +548,7 @@ function VerseView({ block, context }: { block: VerseBlock; context: Context }) 
       {number === null ? (
         <span className="verse-label" />
       ) : (
-        <button
-          type="button"
-          tabIndex={-1}
-          className="verse-label"
-          data-verse={number}
-          aria-label={`Select verse ${number}`}
-          onClick={(event) => context.markup.onVerse(number, event.shiftKey)}
-        >
+        <button {...numberButton(context, number)} className="verse-label" data-verse={number}>
           {number}
         </button>
       )}
@@ -508,6 +596,7 @@ function NoteMarker({ verse, context }: { verse: number; context: Context }) {
   return (
     <button
       type="button"
+      tabIndex={-1}
       className="note-marker"
       aria-label={`Your note on verse ${verse}`}
       onClick={() => context.markup.onNote(id)}
@@ -533,14 +622,7 @@ function renderInline(inline: Inline, index: number, context: Context): ReactNod
         <span key={key} data-v={inline.number}>
           {index > 0 ? " " : null}
           <sup className="verse-number" data-verse={inline.number} {...marks}>
-            <button
-              type="button"
-              tabIndex={-1}
-              aria-label={`Select verse ${inline.number}`}
-              onClick={(event) => context.markup.onVerse(inline.number, event.shiftKey)}
-            >
-              {inline.number}
-            </button>
+            <button {...numberButton(context, inline.number)}>{inline.number}</button>
           </sup>
         </span>
       );
@@ -551,6 +633,7 @@ function renderInline(inline: Inline, index: number, context: Context): ReactNod
         <button
           key={key}
           type="button"
+          tabIndex={-1}
           className="footnote"
           data-v={verse}
           aria-label={`Note: ${inline.text}`}
@@ -578,7 +661,7 @@ function renderInline(inline: Inline, index: number, context: Context): ReactNod
           key={key}
           className={className === "" ? undefined : className}
           data-strong={inline.strong.length > 0 ? inline.strong.join(" ") : undefined}
-          data-name={named}
+          {...(named === undefined ? {} : nameAttributes(named))}
           {...marks}
         >
           {inline.marks.includes("divine_name")
@@ -594,8 +677,8 @@ function renderInline(inline: Inline, index: number, context: Context): ReactNod
 }
 
 /**
- * Who or what a word names, by its Strong's numbers in its verse: the ids, the one named most
- * often first. Only a capitalised word is a name; "house" in "the house of Millo" shares its
+ * Who or what a word names, by its Strong's numbers in its verse, the one named most often
+ * first. Only a capitalised word is a name; "house" in "the house of Millo" shares its
  * number with Beth-millo but is not tapped.
  */
 function namedBy(
@@ -607,7 +690,7 @@ function namedBy(
   if (verse === undefined || context.names.size === 0 || !capitalised(text)) return undefined;
   for (const number of strong) {
     const found = context.names.get(nameKey(verse, number));
-    if (found !== undefined) return found.map((mention) => mention.id).join(" ");
+    if (found !== undefined) return found;
   }
   return undefined;
 }
@@ -644,7 +727,7 @@ function namedWords(text: string, verse: number | undefined, context: Context): 
     if (found === undefined) continue;
     if (start > from) pieces.push(text.slice(from, start));
     pieces.push(
-      <span key={start} data-name={found.map((mention) => mention.id).join(" ")}>
+      <span key={start} {...nameAttributes(found)}>
         {text.slice(start, end)}
       </span>,
     );

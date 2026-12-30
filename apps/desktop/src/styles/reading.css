@@ -330,6 +330,35 @@
   transition: color 120ms;
 }
 
+/* The ring of the focus goes round the number alone: its button reaches to the verse's words. */
+.verse-label:focus-visible,
+.verse-number button:focus-visible {
+  position: relative;
+  outline: none;
+}
+
+.verse-label:focus-visible::after,
+.verse-number button:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: -5px calc(0.8rem - 5px) -5px 0;
+  border-radius: 5px;
+  outline: 2px solid var(--accent);
+}
+
+/* Round the star of a favourite too. */
+.verse[data-favourite] .verse-label:focus-visible::after {
+  left: -8px;
+}
+
+/* A raised number has no height of its own. */
+.verse-number button:focus-visible::after {
+  inset: calc(50% - 0.85em) -4px;
+  height: 1.7em;
+  border-radius: 4px;
+  outline-offset: -2px;
+}
+
 .verse-label:hover,
 .verse-number button:hover,
 .verse[data-selected] .verse-label,
@@ -1034,6 +1063,12 @@
   padding: 12px 14px 12px;
   font-size: calc(13px * var(--text-size));
   line-height: 1.5;
+}
+
+/* The card's own scrolling would cut off a ring outside it. */
+.name-card-body:focus-visible {
+  outline-offset: -2px;
+  border-radius: 9px;
 }
 
 .name-card-head {

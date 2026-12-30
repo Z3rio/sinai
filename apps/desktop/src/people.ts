@@ -96,6 +96,44 @@ export function namesByWord(
   return found;
 }
 
+/** What the text says of a name in it, for whoever finds it on the page (`namesOnPage`). */
+export const nameAttributes = (found: readonly (Mention | NamedWord)[]) => ({
+  "data-name": found.map((mention) => mention.id).join(" "),
+  "data-called": found[0]?.name,
+  "data-named": found[0]?.kind,
+  "data-about": found[0] !== undefined && "about" in found[0] ? found[0].about : undefined,
+});
+
+/** Someone or somewhere named in verses on the page, with the name that opens their card. */
+export interface NameOnPage {
+  id: string;
+  name: string;
+  kind: Mention["kind"];
+  element: HTMLElement;
+}
+
+/**
+ * Who and what verses `from` to `to` of the text in `page` name, each once, in order. Two of one
+ * name are told apart by who they are, where the text knows it.
+ */
+export function namesOnPage(page: HTMLElement | null, from: number, to: number): NameOnPage[] {
+  const found = new Map<string, NameOnPage>();
+  for (const element of page?.querySelectorAll<HTMLElement>("[data-name]") ?? []) {
+    const verse = Number(element.closest<HTMLElement>("[data-v]")?.dataset.v);
+    const id = element.dataset.name?.split(" ")[0];
+    if (id === undefined || !(verse >= from && verse <= to) || found.has(id)) continue;
+    const name = element.dataset.called ?? element.textContent;
+    const kind = element.dataset.named === "place" ? "place" : "person";
+    found.set(id, { id, name, kind, element });
+  }
+  const names = [...found.values()];
+  return names.map((one) => {
+    const { about } = one.element.dataset;
+    const alone = names.every(({ id, name }) => id === one.id || name !== one.name);
+    return alone || about === undefined ? one : { ...one, name: `${one.name}, ${about}` };
+  });
+}
+
 const RUN = /[\p{Alphabetic}\p{N}]+/gu;
 const UPPER = /^\p{Uppercase}/u;
 
